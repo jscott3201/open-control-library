@@ -9,7 +9,7 @@
 #                                 #         clean build and a fresh Python environment
 #
 # Today the per-PR gate is the whole gate, so `full` adds no check. It removes what an earlier run
-# left behind (both Rust build directories, the Python environment, the installed mdBook), which
+# left behind (the Rust build directories, the Python environment, the installed mdBook), which
 # is the state a CI runner starts in. A check that outgrows the per-PR budget is added under
 # `full` here, to release-gate.yml and removed from pr-gate.yml in one change.
 #
@@ -102,7 +102,7 @@ MDBOOK_DIR=target/mdbook-bin
 GATE_PYTHON="${OCL_GATE_PYTHON:-python3}"
 
 clean_build_outputs() {
-  rm -rf "$VENV" "$MDBOOK_DIR" tools/routine-compiler/target tools/verify/target
+  rm -rf "$VENV" "$MDBOOK_DIR" tools/routine-compiler/target tools/verify/target target/debug
 }
 
 python_environment() {
@@ -136,6 +136,7 @@ step 'tracked-file scan (home paths, UUID shapes, secrets)' bash .github/scripts
 # ── pr-gate.yml job `lint` ───────────────────────────────────────────────────
 step 'svg fitment lint' python3 tools/lint/svg_fitment.py
 step 'registry lint' python3 tools/lint/registry.py
+step 'data package matches the tree' python3 tools/lint/package.py
 step 'point semantic lint' python3 tools/lint/point_semantics.py
 step 'routine catalog lint: unit tests' python3 -m unittest discover -s tools/lint/tests -v
 step 'routine catalog lint: schemas' python3 tools/lint/routine_schemas.py
@@ -202,6 +203,7 @@ engine_step 'G36 reference subsequences replayed (not deployment qualification)'
 engine_step 'fault verifier unit tests' \
   cargo test --locked --manifest-path tools/verify/Cargo.toml
 engine_step 'fault library linted and replayed' fault_library
+engine_step 'data package tests' cargo test --locked
 engine_step 'original tiny FPU fixture replayed through the pinned engine' dataset_fixture_replay
 
 # ── pr-gate.yml job `book` ───────────────────────────────────────────────────

@@ -10,8 +10,8 @@
 #
 # What it runs: the workflow rules and their fixtures, the tracked-file scan, the lints and unit
 # tests, the engine verification (G36 source inventory and declarations, the routine catalog, the
-# reference replay of both routine subsequences, the fault verifier over every bundle, the dataset
-# fixture replay) and the book build. That is the whole gate today, in about five minutes. A check
+# reference replay of both routine subsequences, the fault verifier over every bundle, the data
+# package's tests, the dataset fixture replay) and the book build. That is the whole gate today, in about five minutes. A check
 # that outgrows that budget moves to release-gate.yml by editing both files and .agents/gate.sh
 # together.
 #
@@ -118,6 +118,9 @@ jobs:
       - name: registry lint
         run: python3 tools/lint/registry.py
 
+      - name: data package matches the tree
+        run: python3 tools/lint/package.py
+
       - name: point semantic lint
         run: python3 tools/lint/point_semantics.py
 
@@ -209,6 +212,9 @@ jobs:
         run: |
           cargo test --locked --manifest-path tools/verify/Cargo.toml
           cargo run --locked --manifest-path tools/verify/Cargo.toml -- --all
+
+      - name: Test the data package
+        run: cargo test --locked
 
       - name: Replay original tiny FPU fixture through pinned engine
         run: |

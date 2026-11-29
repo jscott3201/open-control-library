@@ -1,0 +1,36 @@
+# The data package: the fault bundles of this library as a Cargo package, so that a host can
+# take the library as a git dependency at one pinned commit (SCHEMA.md, "The data package").
+#
+# It carries data and nothing else. It has no dependencies, and it loads, replays, compiles
+# and compares no graph: the engine does that, in the host. Nothing is published to crates.io;
+# `publish` is left at its default so that a downstream licence check reads the licence below.
+#
+# The two tool manifests under tools/ are separate packages and are not members of anything
+# declared here.
+
+[package]
+name = "open-control-library"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "The Open Control Library's fault bundles as data: each rule's CXF graph, vectors and card, by bundle id"
+repository = "https://github.com/jscott3201/open-control-library"
+readme = false
+# Every path is anchored and plain. tools/lint/package.py checks that the list covers each
+# embedded file and matches no diagram.
+include = [
+    "/Cargo.toml",
+    "/build.rs",
+    "/src/*.rs",
+    "/ENGINE_PIN",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+    "/faults/registry.json",
+    "/faults/*/*/rule.cxf.jsonld",
+    "/faults/*/*/vectors.json",
+    "/faults/*/*/card.md",
+]
+
+[lib]
+name = "open_control_library"
+path = "src/lib.rs"
