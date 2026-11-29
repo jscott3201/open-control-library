@@ -1,11 +1,16 @@
 """The data package check refuses a tree its generated table does not match."""
 
+import contextlib
+import io
 import json
+import os
 import shutil
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PRODUCT_ROOT / "tools" / "lint"))
@@ -118,6 +123,37 @@ class DataPackageCheckTests(unittest.TestCase):
         self.add_include("/")
         self.assert_refused("is not anchored and plain")
 
+    def assert_pattern_refused(self, pattern, toml_text=None):
+        # Each of these ships assets/architecture.svg under cargo, which reads it as a gitignore
+        # pattern, while `fnmatch` reads it as matching nothing; the check refuses to read it.
+        (self.root / "assets").mkdir()
+        (self.root / "assets/architecture.svg").touch()
+        self.add_include(pattern if toml_text is None else toml_text)
+        findings = self.findings()
+        self.assertTrue(
+            any(repr(pattern) in finding and "holds a character outside" in finding
+                for finding in findings),
+            f"no finding names {pattern!r}: {findings}",
+        )
+
+    def test_a_negated_bracket_pattern_is_refused(self):
+        self.assert_pattern_refused("/assets/[^z]*")
+
+    def test_a_brace_pattern_is_refused(self):
+        self.assert_pattern_refused("/{assets,src}")
+
+    def test_a_pattern_with_trailing_whitespace_is_refused(self):
+        self.assert_pattern_refused("/assets ")
+
+    def test_a_pattern_with_a_backslash_escape_is_refused(self):
+        # The manifest holds `/ass\ets`; TOML needs the backslash written twice.
+        self.assert_pattern_refused("/ass\\ets", toml_text="/ass\\\\ets")
+
+    def test_every_pattern_of_the_real_manifest_is_plain(self):
+        manifest = tomllib.loads((PRODUCT_ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+        for pattern in manifest["package"]["include"]:
+            self.assertTrue(package.PLAIN_PATTERN.fullmatch(pattern), pattern)
+
     def test_include_matching_follows_gitignore(self):
         self.assertTrue(package.included("assets/a.svg", ["/assets"]))
         self.assertTrue(package.included("assets/a.svg", ["/assets/"]))
@@ -154,6 +190,43 @@ class DataPackageCheckTests(unittest.TestCase):
         self.assertEqual(package.compare_listing(listing, rows),
                          ["cargo package --list: does not ship"
                           " faults/ahu/AHU-0001/vectors.json"])
+
+    def fake_cargo(self, script):
+        """A PATH holding only a `cargo` that runs the given shell script body."""
+        bin_directory = self.root / "fake-bin"
+        bin_directory.mkdir()
+        if script is not None:
+            cargo = bin_directory / "cargo"
+            cargo.write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+            cargo.chmod(0o755)
+        return mock.patch.dict(os.environ, {"PATH": str(bin_directory)})
+
+    def run_main_with_cargo(self):
+        output = io.StringIO()
+        arguments = ["package.py", "--cargo", "--root", str(self.root)]
+        with mock.patch.object(sys, "argv", arguments), contextlib.redirect_stdout(output):
+            result = package.main()
+        return result, output.getvalue()
+
+    def assert_cargo_failure(self, script, fragment):
+        with self.fake_cargo(script):
+            listing, error = package.cargo_listing(self.root)
+            result, output = self.run_main_with_cargo()
+        self.assertEqual(listing, [])
+        self.assertIsNotNone(error)
+        self.assertIn(fragment, error)
+        self.assertEqual(result, 1)
+        self.assertIn(f"FAIL: {error}", output)
+        self.assertNotIn("OK:", output)
+
+    def test_a_cargo_that_exits_non_zero_is_a_finding(self):
+        self.assert_cargo_failure("echo broken >&2; exit 3", "exit 3: broken")
+
+    def test_a_cargo_that_lists_nothing_is_a_finding(self):
+        self.assert_cargo_failure("exit 0", "listed no files")
+
+    def test_a_missing_cargo_is_a_finding(self):
+        self.assert_cargo_failure(None, "could not run")
 
     def test_an_include_list_that_drops_an_embedded_file_is_refused(self):
         self.edit("Cargo.toml", '    "/faults/*/*/vectors.json",\n', "")

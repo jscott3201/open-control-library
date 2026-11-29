@@ -147,8 +147,6 @@ pub fn bundle(id: &str) -> Option<&'static Bundle> {
 
 #[cfg(test)]
 mod tests {
-    extern crate std;
-
     use super::{ENGINE_PIN, FAULT_REGISTRY, Kind, LIBRARY_COMMIT, bundle, bundles};
     use std::string::String;
     use std::vec::Vec;
