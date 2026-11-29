@@ -32,7 +32,7 @@ Decided on 2026-11-29 (section 11 has the full list):
   2026-11-28 that the rename lands inside #108. #108 stays the mechanical conversion its issue
   describes.
 - **A point that belongs to a part of the equipment always carries the part's class as a
-  qualifier**, whether or not another point shares its class. This extends the third bullet above.
+  qualifier**, whether or not another point shares its class. This extends the fourth bullet above.
 - **Diagrams keep short display labels.** No diagram is redrawn.
 - **The dictionaries, the ontology pin record and the extension vocabulary reach a host through
   the data package** (#128).
@@ -104,8 +104,11 @@ A boundary input name is one of two forms.
 - `<Qualifier>` is present exactly when section 3.3 or 3.4 requires it. A name with a qualifier
   that no rule requires is refused, so the same point is never spelled two ways.
 - The name carries no namespace. The dictionary says which ontology the class belongs to
-  (section 5). The extension's identifier is a URN today and may move, so it is written in one
-  place and never inside a graph, a card or a vector file.
+  (section 5). The extension's identifier is a URN today and may move. It is in nine tracked files
+  today (among them `SCHEMA.md`, the pin record and the vocabulary), and section 5 copies it into
+  each dictionary's `namespaces`. A host reads it from the pin record (`local.namespace`), or from
+  a dictionary's `namespaces`, which is held equal to it, and never types it. It is never written
+  inside a graph, a card or a vector file.
 
 **Checked (Q1).** The engine's authoring crate accepts these names and limits their length. At
 engine `development` commit `21ef42e`, `crates/leverage/oce-author/src/identifier.rs` defines an
@@ -124,7 +127,7 @@ the present `ENGINE_PIN` does not have.
 |---|---|
 | N-B1 | The class is the most specific class that is true of the point. A fan status is `Fan_On_Off_Status`, not `On_Off_Status`. |
 | N-B2 | An extension class name is written as Brick writes one (words with a capital first letter, joined by single underscores, ending in the kind of point, such as `_Sensor`, `_Status`, `_Setpoint` or `_Command`), holds no double underscore, and is not the local name of any class in the pinned Brick release, deprecated classes and aliases included. |
-| N-B3 | No deprecated class and no alias. Where Brick declares two names for one class, the name is the one Brick does not mark with `brick:aliasOf`. `Discharge_Air_Temperature_Sensor` is an alias of `Supply_Air_Temperature_Sensor`, so a terminal unit's discharge sensor is `Supply_Air_Temperature_Sensor`, qualified by its equipment where a rule also reads the air handler's. |
+| N-B3 | No deprecated class and no alias. Where Brick declares two names for one class, the name is the one Brick does not mark with `brick:aliasOf`. `Discharge_Air_Temperature_Sensor` is an alias of `Supply_Air_Temperature_Sensor`, so a terminal unit's discharge sensor is `Supply_Air_Temperature_Sensor`, qualified by its equipment where its dictionary also holds the air handler's (N-B6a). |
 | N-B4 | Water is entering and leaving, never supply and return. Brick 1.5 added `Supply_` and `Return_` water classes beside the `Entering_` and `Leaving_` ones; they are not aliases, and the library uses entering and leaving throughout. |
 | N-B5 | Air at an air handler or a terminal is supply air at the class level, never discharge air (N-B3). |
 | N-B11 | An input name, qualifier included, is at most 64 bytes, the engine's limit for an authored name. An extension class is named so that its qualified forms fit. |
@@ -204,13 +207,14 @@ say where the point sits in their own name and carry no qualifier.
 **Checked (Q3).** Each qualifier in both tables was looked up in the Brick 1.5.0 release file by
 script (section 13). All fourteen part qualifiers, and `Variable_Air_Volume_Box` and
 `Air_Handling_Unit`, are Brick classes under `brick:Equipment`, not deprecated and not aliases.
-`Supply_Fan`, `Variable_Air_Volume_Box` and `Air_Handling_Unit` each have an alias
-(`Discharge_Fan`, `VAV`, `AHU`); the name used is the one Brick does not mark with `brick:aliasOf`
-(N-B3). Brick 1.5.0 has no basin heater class other than `Collection_Basin_Water_Heater`, and no
-class for an energy recovery ventilator at all (`Heat_Wheel` is one kind of recovery device, not
-the unit), so `Energy_Recovery_Ventilator` is an extension equipment class. `Heat_Exchanger` is
-the Brick class above `Heat_Wheel` and `Plate_Heat_Exchanger`, which is why it is proposed for the
-ERV's recovery device.
+Four of them have aliases: `Supply_Fan` (`Discharge_Fan`), `Heat_Exchanger` (`HX`),
+`Variable_Air_Volume_Box` (`VAV`) and `Air_Handling_Unit` (`AHU`, `Air_Handler_Unit`); the name
+used is the one Brick does not mark with `brick:aliasOf` (N-B3). Brick 1.5.0 has no basin heater
+class other than `Collection_Basin_Water_Heater`, and no class for an energy recovery ventilator
+at all (`Heat_Wheel` is one kind of recovery device, not the unit), so
+`Energy_Recovery_Ventilator` is an extension equipment class. `Heat_Exchanger` is the Brick class
+above `Heat_Wheel` and `Plate_Heat_Exchanger`, which is why it is proposed for the ERV's recovery
+device.
 
 How Brick arranges the valve classes matters to a host that matches by subclass (section 12).
 `Hot_Water_Valve` and `Reheat_Valve` are subclasses of `Heating_Valve`. `Cooling_Valve` has no
@@ -317,8 +321,13 @@ same name on both sides and say nothing.
 dictionary or of a dictionary it imports. A name that more than one of those dictionaries defines
 is refused as ambiguous, so the order in which they are searched does not matter. The `aliases`
 key goes away unless the rename finds a point that must keep a different name on each side; none
-is known. #108 brings every dictionary to one shape with an empty `aliases` list first; the rename
-pull request removes the key.
+is known. #108 brings the twelve dictionaries that have no `aliases` key today to one shape with
+an empty `aliases` list (`zone` has one already); the rename pull request removes the key. Two
+dictionaries carry non-empty aliases today, four in all, each a same-name alias of a `zone` point:
+`sys` has `occ_sensor`, and `vav` has `zone_temp`, `zone_temp_sp_htg` and `zone_temp_sp_clg`.
+#108 converts them unchanged. Under Q4 the rename pull request drops all four: `sys` and `vav`
+already import `zone`, so the four renamed `zone` points resolve through the import under P-5 as
+proposed here, and no rule's input changes because of it.
 
 **Checked: one class does not always carry one unit.** `Thermal_Power_Sensor` is kW on
 `hp#thermal_power`, `hw#thermal_power` and `hx#heat_transfer_rate`, and tons on
@@ -351,7 +360,7 @@ QUDT the tag, the commit and a digest per file.
   pinned Python requirements (`tools/lint/requirements-routine-schemas.txt`), so no new
   requirement is needed.
 - The same lint checks every `ontology: ocl` name against the tracked extension vocabulary and
-  applies N-B2.
+  applies N-B2. Which file that is depends on section 12, item 7.
 - The 223 terms keep their present pin and their present `reader` status. Whether ASHRAE 223 is
   published, and under what licence, is not confirmed, so no 223 file is fetched or committed.
 
@@ -390,7 +399,8 @@ Made in the rename pull request, with the corpus, as standing rule 4 requires.
 | P-7 | Rewritten for `class`, `component`, `role` and `derivation`. The direction rule (a command or a setpoint maps to an actuatable property) stays. |
 | P-8 | Brick terms move from `reader` to the lint of section 5. 223 terms stay `reader`. |
 | Role points, `derived: true` | Both paragraphs are replaced by the `role` and `derivation` fields. The exception "a role entry has `brick: null`" ends: every entry has a class. |
-| New: N-B1 to N-B11 | Added under the point dictionaries, each with its check. Lint: the form of a name (3.1), N-B2, N-B3, N-B6 as far as "the name agrees with `component`", N-B7, N-B9, N-B10, N-B11. `reader`: N-B1, N-B4, N-B5, N-B8, and whether an entry's `component` is true. |
+| New: N-B1 to N-B11 | Added under the point dictionaries, each with its check. Lint: the form of a name (3.1), N-B2, N-B3, N-B6 as far as "the name agrees with `component`", N-B6a as far as "a non-part qualifier appears only where two points of one dictionary would otherwise share a name", N-B7, N-B9, N-B10, N-B11. `reader`: N-B1, N-B4, N-B5, N-B6a as far as which point of a colliding pair takes the qualifier, N-B8, and whether an entry's `component` is true. |
+| C-6 | Unchanged as a rule: `adjudicates.points` is still a subset of the card's `points`, and `tools/verify` still resolves it. The names in it are the new input names (section 7). |
 | D rules | New: each boundary input of a rule appears in `diagram.svg` under its dictionary `label`. Checked by `tools/lint/svg_fitment.py` or a lint beside it. D-2 (a label fits its rectangle) is unchanged. |
 | C-4, G-7 | Unchanged. The card's `points` are still bare names that resolve in the family dictionary, and still equal the graph's boundary inputs. The names are different names. |
 | G-9, G-11 | Unchanged, and still read correctly. The input name is a name. The graph carries no `@brick` tag and no unit; the dictionary holds the class and the unit, and the host feeds the unit the dictionary states. |
@@ -405,7 +415,10 @@ rename reaches further. **Checked** by script and `grep` at `fe7060a`.
 |---|---|---|
 | `faults/*/*/diagram.svg`, 137 files | Every one of the 365 rule inputs is drawn as a text label with today's name. The fitment lint (D-2) measures each label against its rectangle. | **Settled:** nothing is redrawn. The labels stay and become the dictionary's `label` values; a lint holds the two together (section 6). By the fitment lint's width model most input labels would overflow their rectangles if drawn with the new names (estimated, not run through the lint). |
 | Card prose | All 137 card bodies name at least one input in running text or in the equation block. | Prose and equations use the display label, so they do not change. The card's `points` list uses the input name. |
+| Card `adjudicates.points` | Six cards list bare input names here: FPB-0005, SYS-0005, SYS-0006, SYS-0009, SYS-0010 and VAV-0010. C-6 requires each to be among the card's `points`, and `tools/verify` resolves them. | Uses the input name, like `points`, so C-6 still holds. |
 | `energy_impact.runtime_estimation` | 41 cards name an input in this formula. | Uses the display label, like the prose. |
+| `faults/*/README.md`, `playbooks/*.md` | Six family READMEs (`chw`, `hx`, `rtu`, `sys`, `tower`, `vav`) and three playbooks (`chiller-efficiency`, `hydronic-heat-exchanger-faults`, `rtu-compressor-refrigerant`) name points by today's name in backticks. | **Proposed:** the rule that prose uses the display label covers README and playbook prose too, so these do not change. |
+| `tools/lint/tests/test_point_resolution.py` | Resolves today's names (`zone_temp`, `occ_sensor`) through the P-4 aliases. | Rewritten with the P-4 and P-5 change. |
 | Dictionary `notes` | 77 entries cite "Brick 1.4.4"; more than 60 cite another point by its old name. | Rewritten where no longer true (section 4). |
 | `tools/dataset_harness/` | The LBNL adapter, its test and the fixture manifest map dataset columns to input names. | Converted with the rename. #108 lists the harnesses as callers converted in L4 (#109); the rename pull request says which of the two changes them. |
 | `tools/simharness/harness.py` | Builds vector files with input names written in the script. | As for the dataset harness. |
@@ -420,7 +433,8 @@ rename reaches further. **Checked** by script and `grep` at `fe7060a`.
 1. This note is reviewed and ruled on. What remains for the review is every statement marked
    proposed and every question in section 12.
 2. The separate issue of section 5 lands: the re-pin to Brick 1.5.0 and QUDT 3.3.0, the fetch of
-   the Brick file, and the extension class list.
+   the Brick file, and the extension class list. This step is open: tracking issue #105 places
+   the Brick 1.5 and QUDT 3.3 pass in L6, outside the milestone (section 12, item 13).
 3. #107 runs as planned, on the present names. It converts three fault bundles (AHU-0004,
    AHU-0016, AHU-0022) and two routine bundles by hand and stamps them. It proves the bar; it is
    not the rename.
@@ -448,13 +462,22 @@ scenario, every boundary output at every tick has the value it had before the re
 exactly, and the scenario total is the same before and after. A scenario that differs is a finding
 (standing rule 1), not something to adjust.
 
+**Open: what runs that proof** (section 12, item 14). Comparing every output at every tick needs a
+tool that exports them, and standing rule 5 bars writing one here. At engine `development` commit
+`21ef42e`, the replay library `oce-replay` keeps a per-frame trace (`Trace`, one row per attempted
+frame with one cell per output), but no `oce` command and no receipt was found that writes every
+output at every tick (read with `git grep`; not run). So the proof needs either an engine
+capability that does this, consumed at `ENGINE_PIN`, or an engine issue filed and landed first.
+
 ## 9. What a host may rely on afterwards
 
 These hold whatever section 12 decides.
 
 - An input name is stable: it changes only when the point's class or part changes, never because
-  another point was added to a dictionary. (The three qualifiers of N-B6a are the exception until
-  section 12 is answered.)
+  another point was added to a dictionary. (While N-B6a is collision-driven, any name that carries
+  no part qualifier is the exception until section 12 is answered: a point of the same class added
+  to its dictionary can give a plain name a qualifier, and one removed can take an N-B6a qualifier
+  away.)
 - The dictionary entry for an input says its class and the class's ontology, its part if it has
   one, its role if it is a role input, its unit, and its derivation if the host computes it.
 - The extension namespace identifier is read from the pinned data (section 5), never typed.
@@ -521,22 +544,40 @@ dictionary's `component.relation` names the relationship from a short closed lis
 equipment, serving equipment), and a second field says a point belongs to the site or the zone;
 (b) only parts are qualified, and the three other cases get flow-position or equipment-specific
 extension classes instead. The same question decides whether N-B6a stays collision-driven, which
-leaves those three names unstable in the way the owner's decision removed for parts.
+leaves those three names unstable in the way the owner's decision removed for parts. N-B6a also
+does not say which of two colliding points takes the qualifier: in `vav` both do
+(`…__Variable_Air_Volume_Box` and `…__Air_Handling_Unit`), in `erv` only one does
+(`erv_oa_entering_temp`; `oat` stays plain).
+
+Five of the 38 part points do not fit N-B8 as written ("a part of the equipment the rule is
+applied to"), by their dictionaries' own notes. `hw#hw_pump_status` and `hw#hw_pump_vfd_speed`
+belong to a hot water pump, which in the plant is a sibling of the boiler, not a part of it.
+`sys` is a cross-equipment dictionary with no single owning equipment: `sys#sf_status` is the
+supply fan of the air handler paired with an exhaust fan (SYS-0008), `sys#ef_status` the exhaust
+fan of that pair, and `sys#rht_vlv_cmd` a zone's reheat valve (SYS-0007); each is a part of
+equipment of another family, not of a `sys` equipment. N-B8 is not widened here; which relationship
+these five qualifiers stand for is part of this question.
 
 **3. Does a host match a class exactly or by subclass?** The note does not say. With subclass
 matching, a site's `Hot_Water_Valve` or `Reheat_Valve` satisfies `…__Heating_Valve`, but a site's
 `Chilled_Water_Valve` does not satisfy `…__Cooling_Valve`, because Brick 1.5.0 does not place it
 under `Cooling_Valve` (checked, section 3.3). With exact matching neither does. The proposed part
 qualifiers mix general and specific classes (`Heating_Valve`, `Reheat_Valve`, `Damper`,
-`Outside_Damper`, `Fan`, `Supply_Fan`), so the answer changes which sites bind.
+`Outside_Damper`, `Fan`, `Supply_Fan`), so the answer changes which sites bind. One instance:
+`vav#zone_dmpr_pos` is proposed with the qualifier `Damper`, while Brick 1.5.0 has `Zone_Damper`,
+a subclass of `Damper`; with exact matching a site that types the box's damper `Zone_Damper` does
+not bind.
 
-**4. Parts Brick cannot name.** Four points belong to something for which no fitting Brick
-equipment class was found. `hp#aux_heat_status` is the status of an auxiliary heat source and
+**4. Parts Brick cannot name.** Five points belong to something for which the first pass found no
+fitting Brick equipment class. `hp#aux_heat_status` is the status of an auxiliary heat source and
 `rtu#htg_status` of a gas, electric or coil heat source; both are left without a part here.
 `erv#erv_recovery_cmd` and `erv#erv_recovery_status` are proposed on `Heat_Exchanger`, though the
 commanded device may be a wheel drive or a run-around pump. `sys#lighting_status` is
-`On_Off_Status` of lighting equipment, in a dictionary with no single owning equipment. Choices
-for each: an extension equipment class, the nearest Brick class, or no part.
+`On_Off_Status` of lighting equipment, in a dictionary with no single owning equipment. Two live
+Brick 1.5.0 classes are candidates (checked: declared, not deprecated, not aliases):
+`Lighting_Equipment`, under `brick:Equipment`, for `sys#lighting_status`, and `Heating_Coil`, under
+`Coil`, for `rtu#htg_status`, though it fits only the coil case. Choices for each: an extension
+equipment class, the nearest Brick class (those two included), or no part.
 
 **5. Where is the family's own equipment class recorded?** A dictionary's `equipment` is a key
 (`vav`). The Brick class of the equipment a rule is applied to is prose in the dictionary's notes
@@ -590,6 +631,22 @@ checked for them. The points: `ahu#clg_vlv_baseline`, `ahu#expected_mode`,
 `pmp#pump_kw_expected`, `rtu#cond_sat_temp`, `rtu#cond_split_baseline`, `rtu#evap_sat_temp`,
 `sys#ahu_clg_vlv_max`, `sys#ahu_htg_vlv_max`, `vav#satisfied_zone_fraction` and
 `vav#zone_temp_neighbor_median`.
+
+**13. How does the re-pin fit tracking issue #105?** #105 lists L6 ("Brick 1.5 and QUDT 3.3 pass,
+semantic records in every bundle") outside the milestone, waiting on engine M8 and `oce-bind`, and
+says that in the milestone names and layout change once. The separate re-pin issue of section 5
+pulls part of L6 forward (the pins, the fetch, the Brick lint), and the rename changes names a
+second time after #108. Section 8 places the re-pin before #107 and #108; nothing yet says whether
+it may land before #108, only after it, or must wait for L6. Choices seen: amend #105 to take the
+re-pin into the milestone and say where it lands relative to #108; or keep L6 as #105 states it,
+which moves the re-pin, and with it the Brick lint of section 5, out of this sequence.
+
+**14. What tool proves the rename changed no behaviour?** Section 8 asks for every boundary output
+at every tick to compare exactly before and after. The engine's `oce-replay` library keeps such a
+trace, but no `oce` command or receipt found at engine commit `21ef42e` exports it, and standing
+rule 5 bars writing one here. Choices seen: an existing engine capability, if one is found, named
+in the rename issue and consumed at `ENGINE_PIN`; or an engine issue for one, landed before the
+rename pull request.
 
 ## 13. How the checks were made
 
