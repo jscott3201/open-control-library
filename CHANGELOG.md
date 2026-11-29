@@ -32,8 +32,8 @@ whose numbers overlap GitHub's.
 ### Added
 
 - The repository is a Cargo package, `open-control-library`, that carries the
-  fault bundles as data (issue #125). A host takes it as a git dependency at one
-  pinned commit: `bundles()` lists the 137 fault bundles the registry lists,
+  fault bundles as data (GitHub #126, issue #125). A host takes it as a git
+  dependency at one pinned commit: `bundles()` lists the 137 fault bundles the registry lists,
   `bundle(id)` finds one, and each returns its CXF graph, its vector file and its
   card byte for byte as tracked. `ENGINE_PIN` is a constant, and `LIBRARY_COMMIT`
   is the commit the package was built from when the checkout says so. The
