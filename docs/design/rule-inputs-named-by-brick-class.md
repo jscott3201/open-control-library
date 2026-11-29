@@ -4,9 +4,10 @@ Design note for issue #123. Status: **draft for review**. Nothing in this note i
 tree. It settles the naming rules the one-time corpus conversion (#108) applies, so that every
 fault rule's boundary changes once and every content id is recomputed once.
 
-Each statement below is marked **settled** (an owner decision recorded on #123), **proposed** (this
-note's recommendation, for the review to accept or change) or **open** (a question the review must
-answer before #108 starts).
+Each statement below is marked **settled** (an owner decision), **proposed** (this note's
+recommendation, for the review to accept or change) or **checked** (verified first-hand, with what
+was read). The six questions the first draft left open were answered on 2026-11-29: four by the
+owner and two by checks. Section 10 lists them.
 
 ## 1. What is decided already
 
@@ -41,7 +42,8 @@ From the per-point alignment pass against the released `Brick.ttl` for 1.5.0, at
 | Measured point Brick cannot name: a new extension class (8 classes) | 10 |
 | Computed value under the derived-value parent | 29 |
 
-So 135 points carry a Brick 1.5 class, and 95 of 137 rules bind on Brick classes alone. 22 points
+So 135 points carry a Brick 1.5 class, and 95 of 137 rules bind on Brick classes alone. (The
+answer to Q2 in section 3.2 moves one of those points, read by one rule, to an extension class.) 22 points
 share a class within their family: 12 are told apart by component and 10 by flow position. Six
 rules read both members of a pair: AHU-0016, AHU-0025, AHU-0029, FCU-0007, HX-0002 and SYS-0008.
 
@@ -68,11 +70,14 @@ A boundary input name is one of two forms.
   (section 5). The extension's identifier is a URN today and may move, so it is written in one
   place and never inside a graph, a card or a vector file.
 
-The name is an ordinary identifier in the engine's text form: letters, digits and underscores,
-starting with a letter. **Open (Q1):** that `oce` at the pin L2 advances to accepts a boundary name
-with capitals and a double underscore, and that it has no length limit below 80 characters. The
-longest name in this note is 58 characters. This is checked on the engine before #108, not
-assumed.
+**Checked (Q1).** The engine's authoring crate accepts these names and limits their length. At
+engine `development` commit `21ef42e`, `crates/leverage/oce-author/src/identifier.rs` defines an
+authored name, a boundary input included, as `[A-Za-z_][A-Za-z0-9_]*`, at most 64 bytes
+(`MAX_IDENTIFIER_BYTES`), and not a Modelica reserved word or a text-form keyword. Capitals and a
+double underscore are inside that pattern, and every reserved word is lower case, so no class name
+collides with one. The limit is real: the longest name in this note is 58 bytes. Rule N-B11 below
+holds every input name to it. The check was read from the source at that commit; it was not run
+through `oce`, which the present `ENGINE_PIN` does not have.
 
 ### 3.2 Which class (proposed)
 
@@ -83,20 +88,26 @@ assumed.
 | N-B3 | No deprecated class and no alias. Where Brick declares two names for one class, the name is the one Brick does not mark as the alias. `Discharge_Air_Temperature_Sensor` is an alias of `Supply_Air_Temperature_Sensor`, so a terminal unit's discharge sensor is `Supply_Air_Temperature_Sensor`, qualified by its equipment where a rule also reads the air handler's. |
 | N-B4 | Water is entering and leaving, never supply and return. Brick 1.5 added `Supply_` and `Return_` water classes beside the `Entering_` and `Leaving_` ones; they are not aliases, and the library uses entering and leaving throughout. |
 | N-B5 | Air at an air handler or a terminal is supply air at the class level, never discharge air (N-B3). |
+| N-B11 | An input name, qualifier included, is at most 64 bytes, the engine's limit for an authored name. An extension class is named so that its qualified forms fit. |
 
 The four replacements: `Chilled_Water_Supply_Flow_Sensor` to `Leaving_Chilled_Water_Flow_Sensor`,
 `Hot_Water_Supply_Flow_Sensor` to `Leaving_Hot_Water_Flow_Sensor`,
 `Zone_Air_Heating_Temperature_Setpoint` to `Heating_Zone_Air_Temperature_Setpoint`, and
 `Zone_Air_Cooling_Temperature_Setpoint` to `Cooling_Zone_Air_Temperature_Setpoint`.
 
-The nine points Brick 1.5 can name: `ahu#operating_state` and `fcu#operating_state` on
+The points Brick 1.5 can name: `ahu#operating_state` and `fcu#operating_state` on
 `Operating_Mode_Status`; `hp#thermal_power`, `hw#thermal_power` and `hx#heat_transfer_rate` on
 `Thermal_Power_Sensor`; `tower#oa_wetbulb` on `Outside_Air_Wet_Bulb_Temperature_Sensor`;
-`sys#occ_scheduled` and `vav#occ_scheduled` on `Occupied_Mode_Status`; and
-`sys#demand_override_active` on `Overridden_On_Status`. **Open (Q2):** `Occupied_Mode_Status` is a
-near fit for a schedule input, and `Overridden_On_Status` is defined by Brick as equipment turned
-on when the schedule says off, which is narrower than a demand-response override. The review
-accepts both, or moves either point to an extension class.
+and `sys#occ_scheduled` and `vav#occ_scheduled` on `Occupied_Mode_Status`. All of these classes
+exist in the Brick 1.5.0 release file, none deprecated and none an alias (checked, section 10).
+
+**Settled (Q2, owner decision of 2026-11-29).** The schedule inputs take `Occupied_Mode_Status`,
+a near fit that is accepted. `sys#demand_override_active` does not take `Overridden_On_Status`:
+Brick defines that class as equipment turned on while the schedule says off, which is narrower
+than a demand-response override. It gets a local extension class, placeholder name
+`Demand_Override_Status`. That makes eight points Brick 1.5 newly names, not nine, and eleven
+measured points in nine extension classes, not ten in eight; 134 of the 183 points then carry a
+Brick 1.5 class.
 
 ### 3.3 The component qualifier (proposed)
 
@@ -111,7 +122,7 @@ the point is a point of.
 | sys | `sf_status` | `Fan_On_Off_Status__Supply_Fan` |
 | sys | `ef_status` | `Fan_On_Off_Status__Exhaust_Fan` |
 | tower | `tower_fan_cmd` | `Start_Stop_Command__Cooling_Tower_Fan` |
-| tower | `tower_basin_heater_cmd` | `Start_Stop_Command__Basin_Heater` |
+| tower | `tower_basin_heater_cmd` | `Start_Stop_Command__Collection_Basin_Water_Heater` |
 | erv | `erv_oa_entering_temp` | `Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilator` |
 | erv | `oat` | `Outside_Air_Temperature_Sensor` |
 | vav | `vav_dat` | `Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box` |
@@ -123,10 +134,15 @@ the point is a point of.
 | N-B7 | A component qualifier is a class of the pinned Brick release under `brick:Equipment`, or an extension equipment class, by the same rules N-B1 to N-B3. |
 | N-B8 | The qualifier names what the point is a point of in the site model (`brick:isPointOf`), so a host resolves the input by class and by that one relationship, and by nothing else. |
 
-The alignment pass checked point classes, not component classes. A component Brick lacks (a basin
-heater may be one) becomes an extension equipment class. **Open (Q3):** the exact Brick component
-class for each qualifier above is confirmed against the pinned `Brick.ttl` when the pin lands. The
-table shows the intended components; it is not a checked list of class names.
+**Checked (Q3).** Each qualifier in the table was looked up in the Brick 1.5.0 release file
+(section 10). `Heating_Valve`, `Cooling_Valve`, `Supply_Fan`, `Exhaust_Fan`, `Cooling_Tower_Fan`,
+`Collection_Basin_Water_Heater`, `Variable_Air_Volume_Box` and `Air_Handling_Unit` are Brick
+classes. `Supply_Fan`, `Variable_Air_Volume_Box` and `Air_Handling_Unit` each have an alias
+(`Discharge_Fan`, `VAV`, `AHU`); the name used is the one Brick does not derive from the other
+(N-B3). Brick 1.5.0 has no basin heater class other than `Collection_Basin_Water_Heater`, and no
+class for an energy recovery ventilator at all, so `Energy_Recovery_Ventilator` is an extension
+equipment class. More specific valve classes exist (`Hot_Water_Valve`, `Chilled_Water_Valve`); the
+qualifier is the general one, because a rule does not depend on the coil's medium.
 
 ### 3.4 Role inputs (proposed)
 
@@ -153,8 +169,9 @@ The names are placeholders until the extension vocabulary's draft (the planning 
 13 Dec 2026 for the draft and 18 Jan 2027 for a stable list). The form is fixed here; the list is
 fixed there, before #108 starts.
 
-Measured points Brick cannot name, 10 points in 8 classes: `Bypass_Status`, `Chiller_Load_Sensor`,
-`Compressor_Discharge_Refrigerant_Temperature_Sensor`, `Defrost_Status`, `Firing_Rate_Sensor`,
+Measured points Brick cannot name, 11 points in 9 classes: `Bypass_Status`, `Chiller_Load_Sensor`,
+`Compressor_Discharge_Refrigerant_Temperature_Sensor`, `Defrost_Status`, `Demand_Override_Status`
+(Q2), `Firing_Rate_Sensor`,
 `Frost_Protection_Status`, `Liquid_Line_Refrigerant_Temperature_Sensor` and
 `Suction_Refrigerant_Temperature_Sensor`.
 
@@ -201,12 +218,14 @@ The old names are not kept in any file: formats change in place and carry no rea
 shape (standing rule 4). The pull request of #108 holds the full old-to-new table in its
 description and `CHANGELOG.md` lists the rules by id.
 
-Imports and aliases keep their mechanism. An alias exists so a family can use a `zone` point under
-the family's own bare name; after the rename the bare name is the class name in both files, so
-most aliases become an import with the same name on both sides. **Open (Q4):** whether an alias
-whose `name` equals its target's fragment is still written, or whether an import alone makes the
-imported names resolvable. The second removes about one list per dictionary and changes P-4 and
-P-5.
+**Settled (Q4, owner decision of 2026-11-29): an import is enough.** An alias exists today so a
+family can use a `zone` point under the family's own bare name. After the rename the bare name is
+the class name in both files, so an alias would have the same name on both sides and say nothing.
+Same-name aliases are dropped: a bare name resolves first as a concrete point of the family
+dictionary and then as a concrete point of a dictionary it imports. A name that two imported
+dictionaries both define, or that the family and an import both define, is refused as ambiguous.
+The `aliases` key goes away unless the conversion finds a point that must keep a different name
+on each side; none is known.
 
 **Not verified:** that one class carries one unit across every family. Where two families feed the
 same class in different units today, the conversion finds it; the rule proposed is that the unit
@@ -236,13 +255,16 @@ page.
 - The 223 terms keep their present pin and their present `reader` status. Whether ASHRAE 223 is
   published, and under what licence, is not confirmed, so no 223 file is fetched or committed.
 
-**Open (Q5):** the quantity kind `PressureDifference`, used on `pmp#pump_dp` and `chw#dp_sp`, does
-not exist in QUDT 3.3.0. The dictionaries need another kind for those two points before the QUDT
-pin moves. Brick uses its own `Differential_Pressure` there.
+**Settled (Q5, owner decision of 2026-11-29).** The quantity kind `PressureDifference`, used on
+`pmp#pump_dp` and `chw#dp_sp`, does not exist in QUDT 3.3.0. The two points take the QUDT kind
+`Pressure`; the Brick class and the 223 pattern say that the value is a difference. That
+`Pressure` is in the QUDT 3.3.0 quantity-kind file is confirmed when that file is pinned; this
+note did not load it.
 
-**Open (Q6):** Brick and the dictionaries' 223 patterns disagree on the kind of a percent signal
-(Brick: `Position`, `Speed`; the dictionaries: `DimensionlessRatio`). Proposed: the dictionary
-keeps the 223 pattern's kind and the lint does not compare it with Brick's.
+**Settled (Q6, owner decision of 2026-11-29).** Brick and the dictionaries' 223 patterns disagree
+on the kind of a percent signal (Brick: `Position`, `Speed`; the dictionaries:
+`DimensionlessRatio`). The dictionary keeps the 223 pattern's kind, and the lint does not compare
+it with Brick's.
 
 ## 6. Changes to `SCHEMA.md`
 
@@ -251,19 +273,20 @@ Made in the pull request of #108, with the corpus, as standing rule 4 requires.
 | Rule | Change |
 |---|---|
 | P-2 | Rewritten. A point's canonical identity stays `points/<family>.points.json#<name>`; `name` is an input name in the form of section 3. The snake-case and suffix convention (`_sp`, `_cmd`, `_status`, `_fbk`) is removed: the class says what the point is. |
-| P-5 | Unchanged in mechanism: a bare name resolves in one dictionary. Amended only if Q4 removes same-name aliases. |
+| P-4, P-5 | Rewritten (Q4). P-4's alias rules are removed with the `aliases` key. P-5: a bare name resolves as a concrete point of the family dictionary, then of a dictionary it imports; a name defined in more than one of them is refused. P-1 loses `aliases` from the closed key set. |
 | P-6 | Unchanged. The pin record gains the Brick asset's URL and digest. |
 | P-7 | Rewritten for `class`, `component`, `role` and `derivation`. The direction rule (a command or a setpoint maps to an actuatable property) stays. |
 | P-8 | Brick terms move from `reader` to the lint of section 5. 223 terms stay `reader`. |
 | Role points, `derived: true` | Both paragraphs are replaced by the `role` and `derivation` fields. The exception "a role entry has `brick: null`" ends: every entry has a class. |
-| New: N-B1 to N-B10 | Added under the point dictionaries, each with its check: the lint for form, existence, deprecation, aliases and "a qualifier only where required"; `reader` for N-B1 and N-B8. |
+| New: N-B1 to N-B11 | Added under the point dictionaries, each with its check: the lint for form, existence, deprecation, aliases and "a qualifier only where required"; `reader` for N-B1 and N-B8. |
 | C-4, G-7 | Unchanged. The card's `points` are still bare names that resolve in the family dictionary, and still equal the graph's boundary inputs. The names are different names. |
 | G-9, G-11 | Unchanged, and still read correctly. The input name is a name. The graph carries no `@brick` tag and no unit; the dictionary holds the class and the unit, and the host feeds the unit the dictionary states. |
 | T-2 | Unchanged: a vector names an input bare, as `graph.oce` declares it. |
 
 ## 7. Sequence
 
-1. This note is reviewed and ruled on. Q1 to Q6 are answered on #123.
+1. This note is reviewed and ruled on. Q1 to Q6 are answered (section 10); what remains for the
+   review is every statement marked proposed.
 2. The extension vocabulary's class list is fixed (section 3.5), and the Brick asset's digest is
    recorded.
 3. #107 (five bundles) runs as planned, on the present names. It proves the bar; it is not the
@@ -294,3 +317,22 @@ compared exactly, as the re-pin to engine `v0.4.0` was proved. A scenario that d
 All 137 fault content ids change, once, in #108; `CHANGELOG.md` lists them by rule id. The routine
 bundles are untouched, as the issue's do-not-touch list requires. Rule logic, vectors' expected outputs, tolerances and `ENGINE_PIN` are not changed
 by the rename.
+
+## 10. Questions answered on 2026-11-29
+
+| # | Question | Answer | By |
+|---|---|---|---|
+| Q1 | Does the engine accept these boundary names? | Yes, up to 64 bytes. Read from `oce-author`'s identifier rules at engine commit `21ef42e`; not run through `oce`. Adds N-B11. | check |
+| Q2 | Accept the two near-fit Brick classes? | `Occupied_Mode_Status` for the schedule inputs; a local class for the demand override. | owner |
+| Q3 | Is each component qualifier a Brick class? | Eight are. The basin heater is `Collection_Basin_Water_Heater`. An energy recovery ventilator has no Brick class and becomes an extension equipment class. | check |
+| Q4 | Keep same-name aliases? | No. An import makes the imported names resolvable. | owner |
+| Q5 | Quantity kind for the two differential pressure points? | QUDT `Pressure`. | owner |
+| Q6 | Whose quantity kind for percent signals? | The 223 pattern's; the lint does not compare it with Brick's. | owner |
+
+The Brick checks (Q3 and the class names of section 3.2) read the release asset `Brick.ttl` of
+`v1.5.0`, `owl:versionInfo "1.5.0"`, SHA-256
+`f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9`, fetched on 2026-11-29. They
+looked for the class declaration, `owl:deprecated`, and which of two equivalent classes is
+declared a subclass of the other. No class name in that file holds two underscores in a row. The
+file was read as text; it was not loaded into an RDF library or run through a SHACL validator.
+
