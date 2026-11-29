@@ -4,11 +4,13 @@
 The root `Cargo.toml` makes this repository a Cargo package that carries the fault bundles as
 data (SCHEMA.md, "The data package"). `src/bundles.rs` is generated: one row per fault bundle
 that `faults/registry.json` lists, embedding the bundle's graph, vectors and card with
-`include_bytes!`, and the engine pin as a constant. This file is the one place that names the
-bundle's files, so a change of layout is made here and the table is written again.
+`include_bytes!`, and the engine pin as a constant. The bundle's file names are written here,
+one name per role for every bundle, and in the `include` list of `Cargo.toml`; a change of
+layout changes both and writes the table again.
 
     python3 tools/lint/package.py           # check; exits 1 with one line per finding
     python3 tools/lint/package.py --write   # write src/bundles.rs, then check
+    python3 tools/lint/package.py --cargo   # check, then compare with `cargo package --list`
 
 The check proves:
   * `src/bundles.rs` is byte for byte what this generator writes from the tree;
@@ -16,8 +18,12 @@ The check proves:
     no bundle directory exists that the registry does not list;
   * `ENGINE_PIN` holds one 40-hex commit, which the generated constant repeats;
   * the manifest's `include` list covers every embedded file and every source file of the
-    package, and matches no diagram;
+    package, and matches no `.svg` anywhere in the tree;
   * the manifest has a licence, is not marked unpublished and has no dependencies.
+
+With `--cargo` it also runs `cargo package --list --allow-dirty --locked` and fails unless cargo
+lists exactly the files the package should ship and the files cargo writes itself: the include
+list is read here as a subset of what cargo reads, and cargo's own listing is the authority.
 
 It reads file names and the registry. It opens no graph and no vector file.
 """
@@ -28,6 +34,7 @@ import argparse
 import fnmatch
 import json
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -55,6 +62,11 @@ SHIPPED = (
 )
 # A suffix the package never ships.
 EXCLUDED_SUFFIXES = (".svg",)
+# Files `cargo package` adds to every package it lists, whatever `include` says.
+CARGO_WRITES = ("Cargo.lock", "Cargo.toml.orig")
+# The packaging record, which cargo writes only when the package is in a git checkout.
+CARGO_VCS_RECORD = ".cargo_vcs_info.json"
+CARGO_LIST = ("cargo", "package", "--list", "--allow-dirty", "--locked")
 
 ID_PATTERN = re.compile(r"^[A-Z]+-[0-9]{4}$")
 FAMILY_PATTERN = re.compile(r"^[a-z]+$")
@@ -125,18 +137,44 @@ def tree_bundles(root: Path) -> set[tuple[str, str]]:
 
 
 def included(path: str, patterns: list[str]) -> bool:
-    """Whether a manifest `include` pattern matches the path.
+    """Whether a manifest `include` pattern matches the path or a directory above it.
 
-    Cargo reads the patterns as gitignore patterns. The manifest writes each one anchored
-    (a leading `/`), with `*` inside one path segment only, which is the subset matched here.
+    Cargo reads the patterns as gitignore patterns, and a pattern that matches a directory
+    takes every file under it: `/assets` ships `assets/architecture.svg`, and `/faults/*/*`
+    ships every file of every bundle. The manifest writes each pattern anchored (a leading
+    `/`), with `*` inside one path segment only, which is the subset matched here; a trailing
+    `/` matches directories only.
     """
+    segments = path.split("/")
     for pattern in patterns:
-        parts, segments = pattern.lstrip("/").split("/"), path.split("/")
-        if len(parts) == len(segments) and all(
-            fnmatch.fnmatchcase(segment, part) for part, segment in zip(parts, segments)
-        ):
+        directories_only = pattern.endswith("/")
+        parts = pattern.strip("/").split("/")
+        if len(parts) > len(segments) or (directories_only and len(parts) == len(segments)):
+            continue
+        if all(fnmatch.fnmatchcase(segment, part) for part, segment in zip(parts, segments)):
             return True
     return False
+
+
+def tree_files(root: Path) -> list[str]:
+    """Every file cargo could package: in a git checkout, the tracked files and the untracked
+    ones git does not ignore, as cargo lists them; elsewhere every file below the root."""
+    if (root / ".git").exists():
+        result = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=root, capture_output=True, check=True,
+        )
+        return sorted({path for path in result.stdout.decode("utf-8").split("\0") if path})
+    return sorted(
+        path.relative_to(root).as_posix() for path in root.rglob("*")
+        if path.is_file() and ".git" not in path.relative_to(root).parts
+    )
+
+
+def embedded_paths(rows: list[tuple[str, str]]) -> list[str]:
+    """The path of every file the generated table embeds."""
+    return [f"faults/{family}/{bundle_id}/{name}" for family, bundle_id in rows
+            for name in EMBEDDED]
 
 
 def check(root: Path) -> list[str]:
@@ -158,8 +196,7 @@ def check(root: Path) -> list[str]:
     for family, bundle_id in sorted(tree_bundles(root) - listed):
         findings.append(f"faults/{family}/{bundle_id}: a bundle directory the registry does"
                         " not list")
-    embedded = [f"faults/{family}/{bundle_id}/{name}" for family, bundle_id in rows
-                for name in EMBEDDED]
+    embedded = embedded_paths(rows)
     for path in embedded:
         if not (root / path).is_file():
             findings.append(f"{path}: missing, and the package embeds it")
@@ -176,22 +213,49 @@ def check(root: Path) -> list[str]:
                             " and depends on nothing")
     patterns = package.get("include", [])
     for pattern in patterns:
-        if not pattern.startswith("/") or "**" in pattern or "!" in pattern:
+        if (not pattern.startswith("/") or not pattern.strip("/") or "**" in pattern
+                or "!" in pattern):
             findings.append(f"Cargo.toml: include pattern {pattern!r} is not anchored and"
                             " plain, so this check cannot read it")
     for path in (*SHIPPED, *embedded):
         if not included(path, patterns):
             findings.append(f"Cargo.toml: `include` does not cover {path}")
-    for path in sorted(str(p.relative_to(root)) for p in (root / "faults").rglob("*")
-                       if p.is_file()):
+    for path in tree_files(root):
         if path.endswith(EXCLUDED_SUFFIXES) and included(path, patterns):
             findings.append(f"Cargo.toml: `include` ships {path}")
     return findings
 
 
+def compare_listing(listing: list[str], rows: list[tuple[str, str]]) -> list[str]:
+    """Findings for a `cargo package --list` output that is not exactly the expected files:
+    those the package ships, the files cargo writes, and the packaging record if listed."""
+    expected = {*SHIPPED, *embedded_paths(rows), *CARGO_WRITES}
+    listed = set(listing) - {CARGO_VCS_RECORD}
+    findings = [f"cargo package --list: ships {path}, which the package must not"
+                for path in sorted(listed - expected)]
+    findings += [f"cargo package --list: does not ship {path}"
+                 for path in sorted(expected - listed)]
+    return findings
+
+
+def cargo_listing(root: Path) -> tuple[list[str], str | None]:
+    """The files `cargo package --list` names, or an error."""
+    try:
+        result = subprocess.run(CARGO_LIST, cwd=root, capture_output=True, text=True,
+                                check=False)
+    except OSError as error:
+        return [], f"{' '.join(CARGO_LIST)}: could not run: {error}"
+    if result.returncode != 0:
+        return [], (f"{' '.join(CARGO_LIST)}: exit {result.returncode}:"
+                    f" {result.stderr.strip()}")
+    return [line for line in result.stdout.splitlines() if line], None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help=f"write {GENERATED} first")
+    parser.add_argument("--cargo", action="store_true",
+                        help="also compare with `cargo package --list`")
     parser.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
     arguments = parser.parse_args()
     root = arguments.root.resolve()
@@ -201,13 +265,19 @@ def main() -> int:
         (root / GENERATED).write_text(render(registry_rows(root, scratch), pin),
                                       encoding="utf-8")
     findings = check(root)
+    rows = registry_rows(root, [])
+    listing: list[str] = []
+    if arguments.cargo:
+        listing, error = cargo_listing(root)
+        findings += [error] if error else compare_listing(listing, rows)
     for finding in findings:
         print(f"FAIL: {finding}")
     if findings:
         return 1
-    rows = registry_rows(root, [])
     print(f"OK: data package: {len(rows)} fault bundles, {len(rows) * len(EMBEDDED)} embedded"
           f" files, no diagram shipped, engine pin {(root / 'ENGINE_PIN').read_text().strip()}")
+    if arguments.cargo:
+        print(f"OK: cargo package --list names exactly the {len(listing)} expected files")
     return 0
 
 

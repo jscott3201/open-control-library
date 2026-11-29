@@ -177,6 +177,7 @@ PR_GATE = {
         "cargo test --locked --manifest-path tools/verify/Cargo.toml",
         REPLAY_FAULT_LIBRARY,
         "cargo test --locked",
+        "python3 tools/lint/package.py --cargo",
         REPLAY_DATASET,
         ASSERT_DATASET,
     ),

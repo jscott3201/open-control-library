@@ -204,6 +204,8 @@ engine_step 'fault verifier unit tests' \
   cargo test --locked --manifest-path tools/verify/Cargo.toml
 engine_step 'fault library linted and replayed' fault_library
 engine_step 'data package tests' cargo test --locked
+engine_step 'data package ships exactly its files (cargo package --list)' \
+  python3 tools/lint/package.py --cargo
 engine_step 'original tiny FPU fixture replayed through the pinned engine' dataset_fixture_replay
 
 # ── pr-gate.yml job `book` ───────────────────────────────────────────────────

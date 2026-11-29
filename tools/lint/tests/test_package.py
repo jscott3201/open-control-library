@@ -90,6 +90,71 @@ class DataPackageCheckTests(unittest.TestCase):
                   '    "/faults/*/*/card.md",\n    "/faults/*/*/*.svg",\n')
         self.assert_refused("`include` ships faults/ahu/AHU-0001/diagram.svg")
 
+    def add_include(self, pattern):
+        self.edit("Cargo.toml", '    "/faults/*/*/card.md",\n',
+                  f'    "/faults/*/*/card.md",\n    "{pattern}",\n')
+
+    def test_a_pattern_that_takes_each_bundle_directory_whole_is_refused(self):
+        # gitignore semantics: a pattern that matches a directory ships everything under it.
+        self.add_include("/faults/*/*")
+        self.assert_refused("`include` ships faults/ahu/AHU-0001/diagram.svg")
+
+    def test_a_pattern_that_takes_a_family_directory_whole_is_refused(self):
+        self.add_include("/faults/*")
+        self.assert_refused("`include` ships faults/vav/VAV-0001/diagram.svg")
+
+    def test_a_directory_only_pattern_is_refused(self):
+        self.add_include("/faults/")
+        self.assert_refused("`include` ships faults/ahu/AHU-0001/diagram.svg")
+
+    def test_a_pattern_that_ships_a_diagram_outside_faults_is_refused(self):
+        (self.root / "assets").mkdir()
+        (self.root / "assets/architecture.svg").touch()
+        self.assertEqual(self.findings(), [])
+        self.add_include("/assets")
+        self.assert_refused("`include` ships assets/architecture.svg")
+
+    def test_a_pattern_that_is_only_the_root_is_refused(self):
+        self.add_include("/")
+        self.assert_refused("is not anchored and plain")
+
+    def test_include_matching_follows_gitignore(self):
+        self.assertTrue(package.included("assets/a.svg", ["/assets"]))
+        self.assertTrue(package.included("assets/a.svg", ["/assets/"]))
+        self.assertTrue(package.included("faults/ahu/AHU-0001/x", ["/faults/*/*"]))
+        self.assertTrue(package.included("ENGINE_PIN", ["/ENGINE_PIN"]))
+        # A trailing slash matches directories only, never the file of that name.
+        self.assertFalse(package.included("ENGINE_PIN", ["/ENGINE_PIN/"]))
+        # `*` stays inside one segment, and a longer pattern matches no shorter path.
+        self.assertFalse(package.included("src/sub/a.rs", ["/src/*.rs"]))
+        self.assertFalse(package.included("faults/registry.json", ["/faults/*/*/card.md"]))
+
+    def expected_listing(self):
+        rows = package.registry_rows(self.root, [])
+        return [*package.SHIPPED, *package.embedded_paths(rows), *package.CARGO_WRITES]
+
+    def test_the_expected_cargo_listing_is_clean_with_or_without_the_record(self):
+        rows = package.registry_rows(self.root, [])
+        listing = self.expected_listing()
+        self.assertEqual(package.compare_listing(listing, rows), [])
+        self.assertEqual(
+            package.compare_listing([*listing, package.CARGO_VCS_RECORD], rows), [])
+
+    def test_a_cargo_listing_that_ships_a_diagram_is_refused(self):
+        rows = package.registry_rows(self.root, [])
+        findings = package.compare_listing(
+            [*self.expected_listing(), "assets/architecture.svg"], rows)
+        self.assertEqual(findings, ["cargo package --list: ships assets/architecture.svg,"
+                                    " which the package must not"])
+
+    def test_a_cargo_listing_that_lacks_an_embedded_file_is_refused(self):
+        rows = package.registry_rows(self.root, [])
+        listing = [path for path in self.expected_listing()
+                   if path != "faults/ahu/AHU-0001/vectors.json"]
+        self.assertEqual(package.compare_listing(listing, rows),
+                         ["cargo package --list: does not ship"
+                          " faults/ahu/AHU-0001/vectors.json"])
+
     def test_an_include_list_that_drops_an_embedded_file_is_refused(self):
         self.edit("Cargo.toml", '    "/faults/*/*/vectors.json",\n', "")
         self.assert_refused("`include` does not cover faults/ahu/AHU-0001/vectors.json")
