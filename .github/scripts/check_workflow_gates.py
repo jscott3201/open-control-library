@@ -142,6 +142,7 @@ PR_GATE = {
         INSTALL_REQUIREMENTS,
         "python3 tools/lint/svg_fitment.py",
         "python3 tools/lint/registry.py",
+        "python3 tools/lint/package.py",
         "python3 tools/lint/point_semantics.py",
         "python3 -m unittest discover -s tools/lint/tests -v",
         "python3 tools/lint/routine_schemas.py",
@@ -175,6 +176,8 @@ PR_GATE = {
         " --report target/g36-reference-results.json",
         "cargo test --locked --manifest-path tools/verify/Cargo.toml",
         REPLAY_FAULT_LIBRARY,
+        "cargo test --locked",
+        "python3 tools/lint/package.py --cargo",
         REPLAY_DATASET,
         ASSERT_DATASET,
     ),
@@ -222,7 +225,7 @@ SCRIPT_OPTIONS = "set -euo pipefail"
 SCRIPT_FUNCTIONS = {
     "clean_build_outputs": (
         "rm -rf target/gate-venv target/mdbook-bin tools/routine-compiler/target"
-        " tools/verify/target",
+        " tools/verify/target target/debug",
     ),
     "python_environment": (
         "if [ ! -x target/gate-venv/bin/python3 ]; then",
