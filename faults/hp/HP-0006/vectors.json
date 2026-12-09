@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_txv_control_floor.cxf.jsonld",
+      "description": "Treats the valve as inside its control range at exactly the minimum subcooling."
+    },
+    {
+      "path": "mutants/short_bypass_delay.cxf.jsonld",
+      "description": "Reports the bypass-leakage signature one minute early."
+    },
+    {
+      "path": "mutants/txv_gate_after_timer.cxf.jsonld",
+      "description": "Credits the leakage pattern while the expansion valve is outside its control range."
+    }
+  ],
   "scenarios": [
     {
       "name": "no_fault_at_commissioned_nominals",
@@ -223,6 +237,51 @@
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1860, "to_s": 2340, "equals": true },
         { "output": "yFault", "from_s": 2460, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "leakage_timer_starts_inside_txv_control_range",
+      "description": "Evaporating, discharge and condensing temperatures differ from nominal by +3, +8 and −4 K. Subcooling starts at 0.5 K, exactly the excluded TXV floor, then rises to 2 K at 1200 s. Both values meet the subcooling-fall test; only the latter permits the 1800 s leakage timer to run.",
+      "inputs": {
+        "evap_sat_temp": 13.0,
+        "comp_discharge_temp": 74.0,
+        "cond_sat_temp": 36.0,
+        "liquid_temp": [
+          {
+            "t": 0,
+            "value": 35.5
+          },
+          {
+            "t": 1200,
+            "value": 34.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yTxvOk",
+          "from_s": 60,
+          "to_s": 1140,
+          "equals": false
+        },
+        {
+          "output": "yTxvOk",
+          "from_s": 1260,
+          "to_s": 2940,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 1260,
+          "to_s": 2940,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 3060,
+          "to_s": 3600,
+          "equals": true
+        }
       ]
     }
   ]

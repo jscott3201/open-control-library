@@ -4,6 +4,16 @@
     "step_s": 10,
     "horizon_s": 2400
   },
+  "mutants": [
+    {
+      "path": "mutants/short_compressor_start_proof.cxf.jsonld",
+      "description": "Allows 290 seconds instead of 300 for independent compressor start proof."
+    },
+    {
+      "path": "mutants/raw_unexpected_compressor_run.cxf.jsonld",
+      "description": "Raises the aggregate alarm on an uncommanded compressor run without serving the stop proof time."
+    }
+  ],
   "scenarios": [
     {
       "name": "agreement_stopped",

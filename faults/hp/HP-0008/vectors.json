@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 720
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_auxiliary_lockout.cxf.jsonld",
+      "description": "Flags outdoor temperature exactly at the configured auxiliary-heat lockout as above it."
+    },
+    {
+      "path": "mutants/short_auxiliary_overlap.cxf.jsonld",
+      "description": "Reports prohibited concurrent heat after four minutes instead of five."
+    },
+    {
+      "path": "mutants/lockout_after_overlap_timer.cxf.jsonld",
+      "description": "Credits non-defrost concurrent operation toward the alarm before heating mode and outdoor lockout both qualify."
+    }
+  ],
   "scenarios": [
     {
       "name": "cooling_mode",
@@ -552,6 +566,58 @@
         {
           "output": "yConcurrentHeat",
           "from_s": 0,
+          "to_s": 720,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "permitted_overlap_does_not_age_lockout_alarm",
+      "description": "The compressor and auxiliary source run together in heating outside defrost. OAT rises from 4 to 6 °C at 360 s. Only time above the 5 °C lockout counts toward the 300 s persistence; the earlier permitted overlap gives no credit.",
+      "inputs": {
+        "comp_status": true,
+        "aux_heat_status": true,
+        "defrost_status": false,
+        "mode_command": 1,
+        "oat": [
+          {
+            "t": 0,
+            "value": 4.0
+          },
+          {
+            "t": 360,
+            "value": 6.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yConcurrentHeat",
+          "from_s": 60,
+          "to_s": 300,
+          "equals": true
+        },
+        {
+          "output": "yAboveLockout",
+          "from_s": 60,
+          "to_s": 300,
+          "equals": false
+        },
+        {
+          "output": "yAboveLockout",
+          "from_s": 420,
+          "to_s": 600,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 420,
+          "to_s": 600,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 720,
           "to_s": 720,
           "equals": true
         }

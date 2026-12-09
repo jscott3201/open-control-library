@@ -4,6 +4,24 @@
     "step_s": 300,
     "horizon_s": 12000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_defrost_frequency.cxf.jsonld",
+      "description": "Treats exactly four starts in a completed hour as excess defrost frequency."
+    },
+    {
+      "path": "mutants/short_defrost_duration.cxf.jsonld",
+      "description": "Starts the overlong-cycle branch after ten minutes instead of fifteen."
+    },
+    {
+      "path": "mutants/short_anomaly_delay.cxf.jsonld",
+      "description": "Reports the combined defrost anomaly after 25 minutes instead of 30."
+    },
+    {
+      "path": "mutants/count_defrost_completions.cxf.jsonld",
+      "description": "Counts completed defrost cycles instead of starts in the trailing window."
+    }
+  ],
   "scenarios": [
     {
       "name": "no_defrost_activity",
@@ -729,6 +747,89 @@
         {
           "output": "yFault",
           "from_s": 5400,
+          "to_s": 12000,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "frequency_persistence_begins_with_fifth_start",
+      "description": "After an idle hour, seven cold-weather cycles last only 300 or 600 s each. The fifth starts at 6300 s but ends at 6900 s. Every trailing hour from 6300 through 8400 s contains at least five starts, so by 8400 s the start count has served the 1800 s delay. A completion count has served only 1500 s.",
+      "inputs": {
+        "oat": 0.0,
+        "defrost_status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 3900,
+            "value": true
+          },
+          {
+            "t": 4200,
+            "value": false
+          },
+          {
+            "t": 4500,
+            "value": true
+          },
+          {
+            "t": 4800,
+            "value": false
+          },
+          {
+            "t": 5100,
+            "value": true
+          },
+          {
+            "t": 5400,
+            "value": false
+          },
+          {
+            "t": 5700,
+            "value": true
+          },
+          {
+            "t": 6000,
+            "value": false
+          },
+          {
+            "t": 6300,
+            "value": true
+          },
+          {
+            "t": 6900,
+            "value": false
+          },
+          {
+            "t": 7200,
+            "value": true
+          },
+          {
+            "t": 7500,
+            "value": false
+          },
+          {
+            "t": 7800,
+            "value": true
+          },
+          {
+            "t": 8100,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 8400,
+          "to_s": 8400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 9600,
           "to_s": 12000,
           "equals": false
         }

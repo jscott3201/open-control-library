@@ -5,7 +5,7 @@ derived_from: null
 id: HP-0007
 name: Heat-pump compressor proof-of-operation failure
 equipment: hp
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -53,6 +53,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:21714d82c64a542b7686c649bae38b9cbcbd8bed00c1509e7419c0b3fb9b6335"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:6aaeb847e56effa0335e4987faaca36b"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description
@@ -122,8 +127,8 @@ not claim avoided energy or emissions for fail-to-start without another model.
 - **Fleet OR aggregation has a documented blind spot: a lag compressor can fail while
   the lead keeps both OR signals true.** Per-compressor instances are required whenever
   telemetry permits.
-- **A brief compressor-off interval during defrost is raw fail-to-start if the final
-  command stays true.** The host excludes the transition unless the OEM final command
+- **A compressor-off interval during defrost is a fail-to-start candidate if the
+  final command stays true. The diagnostic asserts only after start_proof_time.** The host excludes the transition unless the OEM final command
   already represents it.
 
 ## Notes

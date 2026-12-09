@@ -5,7 +5,7 @@ derived_from: null
 id: HP-0004
 name: Refrigerant undercharge — superheat/subcooling divergence
 equipment: hp
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -26,7 +26,7 @@ suppressed_by: []
 related: [HP-0001, HP-0005, RTU-0002, RTU-0008, HP-0007]
 playbooks: [heat-pump-faults]
 operating_states: "mechanical cooling, compressor running, unit not in defrost — all three host-gated"
-preconditions: "The compressor must be running and the unit must not be in defrost. Both are host gates on comp_status and defrost_status: with the compressor off all four temperatures equalise and both differences collapse to zero, and a defrost cycle deliberately reverses the circuit, which scrambles every refrigerant-side temperature this rule reads (HP-0002/HP-0003 precedent). The compressor must also have held its current capacity for min_runtime_for_eval (15 min); superheat overshoots for minutes after a start or a capacity step while the expansion valve catches up. evap_sat_temp and cond_sat_temp are host-derived P-T lookups and the lookup MUST be configured for the refrigerant actually in the machine — a wrong refrigerant biases both differences at once and in opposite directions, which is this rule's exact fault pattern. The suction and liquid probes must be in good contact with the line and insulated from ambient air; an uninsulated liquid-line probe reads high in a hot plant room and fabricates collapsed subcooling. Read yTxvSaturated as diagnostic context, NOT as an evaluability gate: this rule has no in-graph NO_EVAL test and false never means healthy (see Deviations)."
+preconditions: "The compressor must be running and the unit must not be in defrost. Both are host gates on comp_status and defrost_status: with the compressor off all four temperatures equalise and both differences collapse to zero, and a defrost cycle deliberately reverses the circuit, which scrambles every refrigerant-side temperature this rule reads (HP-0002/HP-0003 precedent). The compressor must also have held its current capacity for min_runtime_for_eval (15 min); superheat overshoots for minutes after a start or a capacity step while the expansion valve catches up. evap_sat_temp and cond_sat_temp are host-derived P-T lookups and the lookup MUST be configured for the refrigerant actually in the machine — a wrong refrigerant biases both differences at once and in opposite directions, which is this rule's exact fault pattern. The suction and liquid probes must be in good contact with the line and insulated from ambient air; an uninsulated liquid-line probe reads high in a hot plant room and fabricates collapsed subcooling. Read yTxvSaturated as diagnostic context, NOT as an evaluability gate: this rule has no in-graph NO_EVAL test and a false yTxvSaturated alone says nothing about yFault (see Deviations)."
 points:
   - suction_temp
   - evap_sat_temp
@@ -66,6 +66,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:e1834fd537e774bc722a7c8cc3d654b136560e03ddff3b8fe1d53b16fcfef711"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:92130c5e6ed1606840358640c99c01cf"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -108,8 +113,8 @@ Only the two together indict the charge.
 Both comparisons are strict, so a unit exactly on either band reads healthy,
 and both bands are per-unit commissioning values — the shipped defaults are
 placeholders, not thresholds anyone measured on the machine in front of you.
-`persist` requires 30 continuous minutes; `delayOnInit = true` holds that
-window across a controller restart rather than alarming on the first tick.
+`persist` requires 30 continuous minutes; `delayOnInit = true` requires a fresh
+window after restart rather than alarming on the first tick.
 `yTxvSaturated` reports whether the liquid line is still measurably subcooled.
 It does not gate the alarm, and the reason it must not is the card's main
 deviation.
@@ -165,7 +170,7 @@ refrigerant-tracking obligations should account for it separately.
   is a host-fitted line (HP-0001). Charging-chart-style nominal targets stand in
   — a real simplification, named as one on RTU-0002's precedent, and the reason
   bands left at their defaults can alarm on a healthy machine forever.
-- **Only the TXV-saturated row of the chart is encoded.** In SP 1087's zone A
+- **The two-feature signature comes from the TXV-saturated row; the alarm does not require a saturated valve.** In SP 1087's zone A
   (valve still in control) undercharge moves *no* superheat at all — only
   subcooling, condensing temperature and the two air-side deltas — so a mild
   charge loss the valve is absorbing reads healthy here. Earlier investigators
@@ -218,5 +223,5 @@ confirm the fix. HP-0001 sees the same fault as a COP shortfall without
 naming it, and HP-0005 is the overcharge branch, which is why the three carry
 each other in `related`. The
 [heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook orders the
-on-site work; its step 1 already sends the technician to superheat and
+on-site work; its Step 3, COP item 1 sends the technician to superheat and
 subcooling, which is the measurement this rule automates.

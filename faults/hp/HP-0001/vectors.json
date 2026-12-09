@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 9000 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_cop_allowance.cxf.jsonld",
+      "description": "Reports degradation when measured COP only equals the fitted allowance."
+    },
+    {
+      "path": "mutants/short_cop_delay.cxf.jsonld",
+      "description": "Reports sustained COP degradation five minutes early."
+    },
+    {
+      "path": "mutants/power_floor_after_timer.cxf.jsonld",
+      "description": "Credits low COP at standby draw before the power floor permits evaluation."
+    }
+  ],
   "scenarios": [
     {
       "name": "on_the_baseline_line",
@@ -49,7 +63,7 @@
     },
     {
       "name": "cop_exactly_at_the_allowance",
-      "description": "Threshold edge: 5.95 kW over 2.0 kW is COP 2.975, exactly cop_ratio_threshold × expected (0.85 × 3.5). The comparison is a strict `<`, so a unit sitting precisely on the allowance reads healthy. Both operands are binary-exact here, so this is a true boundary pin and not a near miss.",
+      "description": "Threshold edge: 5.95 kW over 2.0 kW is COP 2.975, exactly cop_ratio_threshold × expected (0.85 × 3.5). The comparison is a strict `<`, so a unit sitting precisely on the allowance reads healthy. The quotient and allowance round to the same floating-point value, so this pins equality even though 2.975 is not exactly representable in binary.",
       "inputs": { "oat": 10.0, "thermal_power": 5.95, "elec_power": 2.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
@@ -85,7 +99,7 @@
     },
     {
       "name": "compressor_off_divide_by_zero",
-      "description": "The case the floor exists for: the unit is off, both meters read 0.0, and the quotient is 0/0 = NaN. yPowerOk is false and yFault never asserts. Without the floor this rule would spend every idle hour reporting a catastrophically degraded heat pump.",
+      "description": "The case the floor exists for: the unit is off, both meters read 0.0, and the quotient is 0/0 = NaN. yPowerOk is false and yFault never asserts. NaN does not compare below the allowance. The floor distinguishes an unevaluable compressor and also blocks a false alarm at positive standby draw with no heat output.",
       "inputs": { "oat": 10.0, "thermal_power": 0.0, "elec_power": 0.0 },
       "expect": [
         { "output": "yPowerOk", "from_s": 0, "to_s": 9000, "equals": false },
@@ -110,7 +124,7 @@
     },
     {
       "name": "alarm_clears_after_charge_restored",
-      "description": "Recovery: a 20% shortfall alarms at 3600 s, the technician tops up the refrigerant charge at t = 5400 s (playbook step 2.1.1), and thermal output returns to 7.0 kW. yFault drops on that same tick — TrueDelay only delays the rising edge.",
+      "description": "Recovery: a 20% shortfall alarms at 3600 s, the technician tops up the refrigerant charge at t = 5400 s (playbook Step 3, COP item 1), and thermal output returns to 7.0 kW. yFault drops on that same tick — TrueDelay only delays the rising edge.",
       "inputs": {
         "oat": 10.0,
         "elec_power": 2.0,
@@ -145,6 +159,50 @@
         { "output": "yPowerOk", "from_s": 0, "to_s": 5100, "equals": true },
         { "output": "yPowerOk", "from_s": 5400, "to_s": 9000, "equals": false },
         { "output": "yFault", "from_s": 5700, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "standby_draw_does_not_age_cop_degradation",
+      "description": "At zero thermal output, COP is zero at both draws. The first 4200 s at 0.25 kW are below the 0.5 kW floor and cannot count. At 2 kW the unit must serve a fresh 3600 s of evaluable degradation.",
+      "inputs": {
+        "thermal_power": 0.0,
+        "elec_power": [
+          {
+            "t": 0,
+            "value": 0.25
+          },
+          {
+            "t": 4200,
+            "value": 2.0
+          }
+        ],
+        "oat": 10.0
+      },
+      "expect": [
+        {
+          "output": "yPowerOk",
+          "from_s": 300,
+          "to_s": 3900,
+          "equals": false
+        },
+        {
+          "output": "yPowerOk",
+          "from_s": 4500,
+          "to_s": 7500,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 4500,
+          "to_s": 7500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 8100,
+          "to_s": 9000,
+          "equals": true
+        }
       ]
     }
   ]

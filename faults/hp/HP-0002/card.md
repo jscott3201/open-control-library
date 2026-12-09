@@ -5,7 +5,7 @@ derived_from: null
 id: HP-0002
 name: Defrost cycle anomaly
 equipment: hp
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -29,7 +29,7 @@ points:
   - oat
 outputs:
   - name: yFault
-    description: True while at least one of the three defrost defects — too many cycles in the trailing hour, one cycle running past max_defrost_duration, or a cycle running at a mild outdoor temperature — has held continuously for alarm_delay
+    description: True while the combined defrost-anomaly signal has held continuously for alarm_delay. Too many starts in the trailing hour, a cycle reaching max_defrost_duration, or defrost at mild outdoor temperature can keep that signal true
 params:
   max_defrost_frequency:
     default: 4.0
@@ -49,7 +49,7 @@ params:
   max_defrost_duration:
     default: 900.0
     unit: s
-    description: Continuous defrost time above which one cycle counts as overlong (15 min)
+    description: Continuous defrost time at which an ongoing cycle counts as overlong (15 min)
     cxf: tooLong.delayTime
   defrost_unnecessary_temp:
     default: 7.0
@@ -69,6 +69,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:413e86876399dbb98ad6de97f594634188a972f4833a8accf934ea5b2a0c1e37"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:da371078674a540de3791872c6060b1f"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -163,8 +168,8 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
 - **`defrost_unnecessary_temp` has no default in the reference's tunables
   table** — the card names it in the equation and then lists only the other
   three. The 7.0 °C shipped here comes from the same document's remediation
-  playbooks (step 1.b: defrost should not be needed above 7 °C / 45 °F), the
-  nearest in-document authority and the number a technician would verify by hand.
+  playbooks; the library's heat-pump playbook repeats it in Step 1, item 4
+  (defrost should not be needed above 7 °C / 45 °F).
 - **The rolling count is built from a moving average, because the block set has
   no windowed counter.** `Integers.OnCounter` counts monotonically from a reset,
   so "cycles in the trailing hour" would need a host-driven hourly reset — a
@@ -174,7 +179,7 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
 - **`count_scale` is coupled to the host's tick interval:** `k = count_window /
   dt`, and the default 12.0 is correct only at the 300 s tick the vectors use. A
   host ticking every 60 s must set 60.0; leaving it at 12.0 reports a fifth of
-  the true cadence and the branch never fires. The failure is silent — a mis-set
+  the true cadence: at the default limit, it would take more than 20 starts per hour to trip the branch. The failure is silent — a mis-set
   scale still produces a plausible number — so it belongs on any deployment
   checklist.
 - **The tick interval has a legal band, and its ceiling is half what a level
@@ -190,8 +195,8 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
   should take it (and set `count_scale = 60.0`).
 - **The first hour reads as a rate, not a count, and `alarm_delay` does not
   cover it.** While `t < count_window` the moving average divides by elapsed time
-  rather than by the window, so the first defrost start of a run reads as 12/h —
-  the pace, extrapolated. AHU-0004's `alarm_delay` equals its `count_window`,
+  rather than by the window, so a first start at 300 s reads as 12/h;
+  a later first start in that hour gives a lower extrapolated rate. AHU-0004's `alarm_delay` equals its `count_window`,
   so `delayOnInit` blocks any verdict until the window fills; here it is 1800 s
   against 3600 s and does not, which is why the frontmatter requires the host to
   report NO_EVAL for the first hour.
@@ -232,9 +237,9 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
   rather than encoded in the block graph. Severity 3 and `method: rule` are the
   reference's chapter 11 card; its §5.8.4 index carries no severity column.
 - The reference publishes no test vectors. Every scenario in `vectors.json` is
-  authored from the equation, and every assertion edge was derived by replaying
-  the graph at the pinned engine rev rather than by closed-form arithmetic — the
-  moving average's warm-up trajectory does not match hand-computed statistics.
+  authored from the equation, and the pinned engine replays each assertion. The
+  start-versus-completion scenario waits for the counting window to fill,
+  so its timing follows directly from the starts in each trailing hour.
 
 ## Notes
 
@@ -242,11 +247,10 @@ The three branches point at different service work even though they share a
 playbook. Cadence with normal-length cycles is a coil or a charge problem; a
 cycle that will not terminate is the defrost sensor or the board, and the branch
 most likely to be a single failed part; cycles at mild outdoor temperatures are
-almost always the sensor reading low. Step 2.b of the
-[heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook works that
-order, and its resolution test is deliberately stricter than this alarm — under
-4 cycles/h *and* under 10 minutes each over 48 h, so a unit at 4 cycles an hour
-of 14 minutes apiece clears every branch here while spending a fifth of its
-heating hours in defrost. Check HP-0001 on the same unit before ordering a
+almost always the sensor reading low. Step 3, item 3 of the
+[heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook covers those checks. Its resolution test (Step 4, item 3) is deliberately stricter than this alarm — under
+4 cycles/h *and* under 10 minutes each over 48 h, so a unit with four evenly spaced 14-minute cycles per hour in cold weather
+is within the count and duration limits but spends 56 of every 60 minutes
+in defrost. Check HP-0001 on the same unit before ordering a
 coil cleaning: low charge frosts a coil sooner, and if both rules fire the
 charge is the more likely root cause and the cheaper one to verify.

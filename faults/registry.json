@@ -534,7 +534,7 @@
       "family": "hp",
       "name": "COP degradation vs baseline",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HP-FC-050"
     },
     {
@@ -542,7 +542,7 @@
       "family": "hp",
       "name": "Defrost cycle anomaly",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HP-FC-051"
     },
     {
@@ -550,7 +550,7 @@
       "family": "hp",
       "name": "Reversing valve fault",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HP-FC-052"
     },
     {
@@ -558,7 +558,7 @@
       "family": "hp",
       "name": "Refrigerant undercharge \u2014 superheat/subcooling divergence",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HP-FC-053"
     },
     {
@@ -566,7 +566,7 @@
       "family": "hp",
       "name": "Refrigerant overcharge \u2014 high liquid subcooling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HP-FC-054"
     },
     {
@@ -574,7 +574,7 @@
       "family": "hp",
       "name": "Reversing-valve internal bypass leakage",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HP-FC-055"
     },
     {
@@ -582,7 +582,7 @@
       "family": "hp",
       "name": "Heat-pump compressor proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -590,7 +590,7 @@
       "family": "hp",
       "name": "Auxiliary heat active above lockout with compressor running",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
