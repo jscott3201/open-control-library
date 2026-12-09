@@ -79,10 +79,9 @@ values.
    where the design calls for a wider range, commission it; a legitimately
    narrow commissioned range is a design limitation to record, not a
    missing reset to invent.
-3. Prove the commissioned driver path end to end (valve-position/zone
-   requests for a demand-based DP reset; the actual sensed driver — outdoor
-   air only where the design.reset is outdoor-air-based — for temperature
-   reset), in range and calibrated. A correct sequence fed by a dead input
+3. Prove that each commissioned driver reaches the loop controller: valve or
+   zone requests for demand-based DP reset, and outdoor temperature for a
+   weather-based HWS reset. Check sensor range and calibration. A correct sequence fed by a dead input
    is a sensor/driver finding, not a reset finding — see
    [sensor-drift](sensor-drift.md).
 4. Respect the commissioned floors. Boiler minimum-temperature protection,

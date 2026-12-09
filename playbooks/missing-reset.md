@@ -8,7 +8,10 @@
 | **Typical cost** | $0 remote / $2,000–$5,000 if controller upgrade needed |
 | **Energy impact** | EEM-05 (SAT reset): 1–4.4% site energy, 2.5% national median. EEM-12 (DSP reset): 1–3% site energy via cubed fan law. Combined, absent in 74% of buildings (PNNL 151-building study). |
 
-Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156). The reference's row names only the AHU rules; CHW-0002, CHW-0003, HW-0006, and HW-0008 are library-authored plant-side additions bound here directly. The HW pair is commissioned in [hydronic-dp-hws-reset](hydronic-dp-hws-reset.md); the CHW pair follows the same trend method in the plant controller. AHU-0035 and AHU-0036 are CLU-02 members and also bind this guide directly, as listed in the header row.
+Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156).
+The reference covers AHUs. The library also uses this guide for CHW-0002,
+CHW-0003, HW-0006 and HW-0008. AHU-0035 and AHU-0036 both bind it directly;
+only AHU-0035 is a member of CLU-02.
 
 ## Step 1 — Verify the fault
 
@@ -22,11 +25,12 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156). The
    all near 0%.
 3. Check whether zone-level demand requests reach the AHU controller — if no
    requests arrive, the issue is at the zone level or the comms path.
-4. Plant-side readings (CHW-0002/CHW-0003 on chilled water, HW-0006/HW-0008
-   on hot water) use the same flat-setpoint-while-load-moves test against the
-   commissioned sequence for that loop; work the HW pair in
-   [hydronic-dp-hws-reset](hydronic-dp-hws-reset.md) rather than by analogy
-   to the AHU examples alone.
+4. For a plant, trend the active setpoint against the driver in the commissioned
+   sequence. For HW-0006/HW-0008, see [hydronic DP and HWS reset](hydronic-dp-hws-reset.md);
+   [hot-water plant faults](hot-water-plant-faults.md) covers the wider investigation.
+5. If the setpoint responds but SAT does not track it, use
+   [SAT tracking and tuning](sat-tracking-tuning.md). If the coil command is
+   saturated, use the [coil capacity checks](coil-capacity.md).
 
 ## Step 2 — Remote fix
 
@@ -62,10 +66,3 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156). The
 4. Expected savings: ~2.5% of site energy from SAT reset alone (PNNL national
    median); DSP reset adds 1–3% via the cubed fan law (a 20% fan-speed
    reduction yields ~49% fan-power reduction).
-
-## Related guides
-
-- [hydronic-dp-hws-reset](hydronic-dp-hws-reset.md) — commissioned HW-0006/HW-0008 sequences and the HW-0005–HW-0008 investigation group.
-- [hot-water-plant-faults](hot-water-plant-faults.md) — full HW plant diagnosis around the reset findings.
-- [coil-capacity](coil-capacity.md) — a saturated coil held to a design-day setpoint this guide's reset would have avoided.
-- [sat-tracking-tuning](sat-tracking-tuning.md) — AHU-0033 when the setpoint moves but the loop does not follow it.
