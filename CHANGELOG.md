@@ -16,6 +16,14 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the hydronic heat-exchanger fault bundles
+
+`HX-0001`, `HX-0002` and `HX-0003` each catch three mutants at engine `v0.8.0`.
+Two new scenarios check that above-expected effectiveness is healthy (`HX-0001`)
+and that time spent disabled does not count toward the secondary missing-flow
+alarm (`HX-0002`). HX grows from 47 to 49 scenarios. The gate now labels the
+empty inherited fault sweep explicitly. (GitHub #148)
+
 ### Convert the final two inherited faults
 
 `HP-0002` and `HW-0001` now ship authored graphs and exact vectors as drafts.

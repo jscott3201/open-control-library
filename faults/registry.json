@@ -694,7 +694,7 @@
       "family": "hx",
       "name": "Hydronic heat-exchanger effectiveness degradation",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -702,7 +702,7 @@
       "family": "hx",
       "name": "Heat exchanger active with one-side flow missing",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -710,7 +710,7 @@
       "family": "hx",
       "name": "Heat transfer persists with control valve commanded closed",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

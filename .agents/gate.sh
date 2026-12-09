@@ -206,7 +206,7 @@ engine_step 'G36 reference matrices replayed (not deployment qualification)' \
   --report target/g36-reference-results.json
 engine_step 'fault verifier unit tests' \
   cargo test --locked --manifest-path tools/verify/Cargo.toml
-engine_step 'fault library linted and replayed' fault_library
+engine_step 'inherited fault verifier sweep (unconverted dirs)' fault_library
 engine_step 'check verifier coverage and replay converted bundles with oce' python3 tools/lint/verification_coverage.py
 engine_step 'data package tests' cargo test --locked
 engine_step 'data package ships exactly its files (cargo package --list)' \

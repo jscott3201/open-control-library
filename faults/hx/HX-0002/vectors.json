@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_secondary_floor.cxf.jsonld",
+      "description": "Treats secondary flow exactly at the commissioned minimum as missing."
+    },
+    {
+      "path": "mutants/short_secondary_persistence.cxf.jsonld",
+      "description": "Shortens only the secondary missing-flow timer to 14 minutes, allowing an early secondary alarm."
+    },
+    {
+      "path": "mutants/secondary_command_after_timer.cxf.jsonld",
+      "description": "Gates the secondary alarm after its timer, letting time with exchange disabled count toward a missing-flow alarm."
+    }
+  ],
   "scenarios": [
     {
       "name": "disabled_with_no_flow",
@@ -702,6 +716,56 @@
         {
           "output": "yFault",
           "from_s": 960,
+          "to_s": 3000,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "secondary_missing_timer_starts_when_exchange_is_enabled",
+      "description": "Secondary flow is absent for 20 minutes before exchange is enabled. Only the subsequent commanded interval counts toward the 15-minute delay; primary flow stays established.",
+      "inputs": {
+        "exchange_cmd": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 1200,
+            "value": true
+          }
+        ],
+        "primary_flow": 10.0,
+        "secondary_flow": 0.0
+      },
+      "expect": [
+        {
+          "output": "yPrimaryFlowMissing",
+          "from_s": 0,
+          "to_s": 3000,
+          "equals": false
+        },
+        {
+          "output": "ySecondaryFlowMissing",
+          "from_s": 0,
+          "to_s": 2040,
+          "equals": false
+        },
+        {
+          "output": "ySecondaryFlowMissing",
+          "from_s": 2160,
+          "to_s": 3000,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2040,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2160,
           "to_s": 3000,
           "equals": true
         }

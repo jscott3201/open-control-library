@@ -1,0 +1,298 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.control_valve_cmd"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.heat_transfer_rate"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.yValveClosed"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.yTransferPresent"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.valveClosed"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.transferHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.candidate"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.persist"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.valveClosed",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.valveClosed.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.valveClosed.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.valveClosed.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.valveClosed.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "5.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.valveClosed.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.valveClosed.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.candidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.yValveClosed"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.transferHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.transferHigh.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.transferHigh.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.transferHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.transferHigh.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "5.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.transferHigh.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.transferHigh.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.candidate.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.yTransferPresent"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.candidate",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.candidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.candidate.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.candidate.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.candidate.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.candidate.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.candidate.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.persist.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.persist",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.persist.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.persist.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.persist.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.persist.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.persist.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "900.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.persist.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.persist.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.persist.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.control_valve_cmd",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.valveClosed.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.heat_transfer_rate",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0003.transferHigh.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.yValveClosed",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0003.yTransferPresent",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

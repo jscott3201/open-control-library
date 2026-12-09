@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_shortfall.cxf.jsonld",
+      "description": "Flags an effectiveness shortfall equal to the allowance instead of requiring it to exceed the allowance."
+    },
+    {
+      "path": "mutants/short_persistence.cxf.jsonld",
+      "description": "Alarms after 14 minutes of low effectiveness instead of waiting the full 15 minutes."
+    },
+    {
+      "path": "mutants/absolute_shortfall.cxf.jsonld",
+      "description": "Treats an improvement above expected effectiveness as degradation by comparing the absolute deviation."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_heating_effectiveness",
@@ -473,6 +487,28 @@
           "from_s": 960,
           "to_s": 3000,
           "equals": true
+        }
+      ]
+    },
+    {
+      "name": "effectiveness_above_expected_by_more_than_allowance_stays_clear",
+      "description": "Actual effectiveness exceeds expected by 0.25: the allowance applies only to a shortfall, so neither output asserts.",
+      "inputs": {
+        "effectiveness": 0.875,
+        "effectiveness_expected": 0.625
+      },
+      "expect": [
+        {
+          "output": "yEffectivenessLow",
+          "from_s": 0,
+          "to_s": 3000,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 3000,
+          "equals": false
         }
       ]
     }

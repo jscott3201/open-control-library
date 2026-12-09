@@ -18,9 +18,9 @@ and an HX bank whose temperatures/flows do not preserve one coherent identity.
 
 | ID | Name | Sev | Method | Status |
 |---|---|---:|---|---|
-| HX-0001 | Hydronic heat-exchanger effectiveness degradation | 3 | statistical | **draft** |
-| HX-0002 | Heat exchanger active with one-side flow missing | 2 | rule | **draft** |
-| HX-0003 | Heat transfer persists with control valve commanded closed | 3 | rule | **draft** |
+| HX-0001 | Hydronic heat-exchanger effectiveness degradation | 3 | statistical | **verified** |
+| HX-0002 | Heat exchanger active with one-side flow missing | 2 | rule | **verified** |
+| HX-0003 | Heat transfer persists with control valve commanded closed | 3 | rule | **verified** |
 
 ## Topology and telemetry
 

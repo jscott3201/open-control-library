@@ -5,7 +5,7 @@ derived_from: null
 id: HX-0002
 name: Heat exchanger active with one-side flow missing
 equipment: hx
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -58,6 +58,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: QUALITATIVE_ONLY
+verified:
+  content_id: "oce:canon1:9ae507cfd84b8478e15171ebf068a87b98a02093f236a9677952cda82d3c4916"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:da18d804076eadb1904ef6b3b0ca9240"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

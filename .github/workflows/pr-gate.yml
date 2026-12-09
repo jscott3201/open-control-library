@@ -217,7 +217,7 @@ jobs:
             --oce target/gate/oce-tools/bin/oce \
             --report target/g36-reference-results.json
 
-      - name: Lint and verify fault library
+      - name: Inherited fault verifier tests and sweep (unconverted dirs)
         run: |
           cargo test --locked --manifest-path tools/verify/Cargo.toml
           cargo run --locked --manifest-path tools/verify/Cargo.toml -- --all | tee target/gate/verify-all.log

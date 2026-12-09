@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_transfer_limit.cxf.jsonld",
+      "description": "Counts transfer exactly at the no-load limit as evidence of flow through the closed valve."
+    },
+    {
+      "path": "mutants/short_persistence.cxf.jsonld",
+      "description": "Raises the isolation fault after 14 minutes of closed-valve transfer instead of the required 15 minutes."
+    },
+    {
+      "path": "mutants/positive_transfer_only.cxf.jsonld",
+      "description": "Tests signed transfer directly, missing sustained reverse heat transfer through a valve commanded closed."
+    }
+  ],
   "scenarios": [
     {
       "name": "closed_valve_no_transfer",
