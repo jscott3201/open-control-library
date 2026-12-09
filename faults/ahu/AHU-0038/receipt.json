@@ -1,0 +1,390 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 7200,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 4,
+      "entries": [
+        {
+          "content_id": "oce:canon1:1aa6e70187cc1a1a5e169a7fa2bbf7adeac61dab5eee3970631449ab3c57f249",
+          "digest": "fnv1a128:b3f28287943dab8f563ff3ac468aef94",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0038.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/inclusive_command_creep.cxf.jsonld",
+          "scenario": "excess_exactly_at_the_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:1d5425d7d0f438fb0709b837303acac841c935dfc7b701d7bc9d04668017062a",
+          "digest": "fnv1a128:fcb0d5c516920f1b74fed1e8d9f7b98a",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0038.yInControlOk",
+            "t": 0.0
+          },
+          "path": "mutants/inclusive_tracking_band.cxf.jsonld",
+          "scenario": "in_control_band_exactly_at_the_edge_is_no_eval",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:c40a7a343b50504008d38be7ef88c64e5b4f9196519e47db0c604b1afe9684b7",
+          "digest": "fnv1a128:4e64757df5dc599cfd82f52da2169c5a",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0038.yFault",
+            "t": 3540.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "fouled_coil_alarms_at_the_persistence_edge",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:a6e611dc8d87bd94c9137584b7be2a2df80af36ba57852989f52fb769b886d3c",
+          "digest": "fnv1a128:d0262a84afbeb1d742a60b47da969f14",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0038.yInControlOk",
+            "t": 0.0
+          },
+          "path": "mutants/signed_tracking_error.cxf.jsonld",
+          "scenario": "overcooling_side_of_the_band_is_no_eval",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 4
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "clean_coil_holding_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "fouled_coil_alarms_at_the_persistence_edge",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "excess_exactly_at_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "excess_just_above_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "in_control_band_exactly_at_the_edge_is_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "in_control_band_just_inside_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "loop_lost_control_is_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "overcooling_side_of_the_band_is_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "fan_off_signature_is_absent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "loop_excursion_restarts_persistence",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "excess_dip_restarts_persistence",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "coil_cleaned_mid_run_clears_the_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "baseline_fitted_on_a_fouled_coil_stays_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 1573,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 3025,
+        "failed": 0,
+        "masked": 0,
+        "passed": 3025
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 13,
+        "total": 13
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:3006b5827a3578be9cf3f8d9b01f42fa748ba8649bb041ffafde3d2c4da429e3",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:6ed410d0eb294f71cd599a3efc84fc93",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:c60d8a0edbd0d2ead749b6eba3974283",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

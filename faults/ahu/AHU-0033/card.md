@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0033
 name: Supply air temperature tracking error
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -60,12 +60,16 @@ validation:
     scenarios: 48
     failures: 8
     notes: "winter-only: fleet publishes one constant cooling-oriented SAT setpoint, so heating-season tracking error is real per the rule but the setpoint no longer means the active mode's target; per-mode setpoint binding required at deployment"
+verified:
+  content_id: "oce:canon1:eef4006c8711d8ce37a657870c5afa625c7f2ec1dffcb5e6b67ca3bd706d4b8b"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:5bb221754e049d69815095e9a76299ff"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
 
-The supply air is not at its setpoint, and no actuator is at its stop. That
-second half is what makes this rule worth having separately. A loop whose valve
+The supply air is not tracking its active setpoint. This rule can detect a sustained miss even when no actuator is at its stop; it does not test actuator position. A loop whose valve
 has saturated is the easy case — the controller has asked for everything it has
 and the air is still wrong — and AHU-0007 and AHU-0013 state it, one per
 coil. A loop sitting 3 K off setpoint with its valve modulating around 60% is
@@ -106,10 +110,8 @@ conjunct is what makes its rule specific and also what makes it blind. Rule 25
 buys generality by spending specificity: it says the unit is not delivering what
 it was asked for and nothing at all about why. Persistence and the host's mode
 gate are the only things keeping that statement from being noise, which is why
-both are set conservatively; `delayOnInit = true` holds the hour across a
-controller restart. `gapBig` is strict, as the source's rule 25 is, so a miss
-sitting exactly on 1.7 K reads healthy — though exact equality is not reachable
-in doubles from a realistic temperature pair (see Deviations).
+both are set conservatively; `delayOnInit = true` requires the full delay for a condition already true at initialization. `gapBig` is strict, as the source's rule 25 is, so a miss
+sitting exactly on 1.7 K reads healthy — though the original occupied-temperature examples bracket the threshold rather than reaching binary equality (see Deviations).
 
 ## Possible Diagnoses
 
@@ -176,8 +178,7 @@ whatever downstream compensation stops.
   a loop 30 minutes or six months off setpoint at 60% command is working
   through nothing. This rule takes the other half of the trade and pays with a
   longer persistence and a stricter host gate.
-- The overlap with AHU-0007 and AHU-0013 is real and not suppressed: a
-  saturated valve missing setpoint trips this rule too, an hour later. The two
+- The overlap with AHU-0007 and AHU-0013 is real and not suppressed: a miss above 1.7 K sustained for an hour can trip this rule as well. With a common onset, that is 30 min after the valve-gated siblings at their defaults. The two
   findings are different statements and the gated one is more informative when
   both are true, so a host wanting one alarm should rank rather than silence.
 - εt = 1.7 °C ships flat as the source states it, not composed. The
@@ -197,10 +198,7 @@ whatever downstream compensation stops.
   because their second conjunct is rare enough that most transients never reach
   their timer, whereas here the timer is the only defence.
 - No boundary rewrite: rule 25 is already strict, unlike the G36 `≥` the sibling
-  cards convert. Exact equality is also unreachable — the double nearest 1.7
-  needs mantissa bits down to 2⁻⁵² and a difference of two temperatures in the
-  8–16 binade is a multiple of 2⁻⁴⁹ — so the vectors bracket the line instead
-  of landing on it. Same class of finding as HW-0004's 5.55 K trip line.
+  cards convert. For a pair of temperatures both in [8, 16) °C, the gap is a multiple of 2⁻⁴⁹, whereas the stored threshold needs bits down to 2⁻⁵². The occupied-temperature examples bracket it; a separate synthetic property with smaller operands reaches it exactly. Same class of finding as HW-0004's 5.55 K trip line.
 - Mode scope follows the source's Table 2 (Modes 1–4), not Table 1's "all
   occupied modes" heading, which would include APAR's unknown mode. That is
   where the report puts mode transitions and simultaneous heating and cooling,

@@ -3,11 +3,7 @@
 Air handling unit fault detection rules (`AHU-*`). Source grounding: HVAC
 FDD Reference v1.0 ch.9 (adapted authority — see each card's Deviations
 section) and ASHRAE Guideline 36-2021 §5.16.14 for the 001-range.
-AHU-0032–068 are **library-authored extensions** past the reference's
-ch.9 range (which ends at 065), grounded in Bushby, Castro, Schein &
-House (2001), NIST/CEC PIER Project 2.3 — the original APAR rule set —
-with AHU-0034 additionally corroborated by PNNL-27338 §3.4 (HW-0004
-extension precedent: explicit non-reference sourcing on each card).
+AHU-0032–0039 are **library-authored extensions**. AHU-0032–0034 draw on the original APAR rule set (Bushby, Castro, Schein & House); AHU-0034 also cites PNNL-27338 §3.4. The subsequent cards identify their own sources. The reference's 31 AHU entries correspond to AHU-0001–0031 in the current index.
 
 Point dictionary: [`points/ahu.points.json`](../../points/ahu.points.json).
 
@@ -42,18 +38,18 @@ Point dictionary: [`points/ahu.points.json`](../../points/ahu.points.json).
 | AHU-0025 | Heating/cooling lockout not active | 3 | rule | **verified** |
 | AHU-0026 | OA damper not closed when unoccupied | 3 | rule | **verified** |
 | AHU-0027 | Manual override active | 4 | rule | **verified** |
-| AHU-0028 | Mixing box damper fault | 3 | rule | **draft** |
-| AHU-0029 | Operating mode mismatch | 3 | rule | **draft** |
-| AHU-0030 | Excess OA during heating | 3 | rule | **draft** |
-| AHU-0031 | Fan at excess static pressure | 3 | rule | **draft** |
-| AHU-0032 | SAT too high vs RAT in cooling | 3 | rule | **draft** |
-| AHU-0033 | SAT tracking error (ungated, all occupied modes) | 3 | rule | **draft** |
-| AHU-0034 | Economizing past changeover | 3 | rule | **draft** |
-| AHU-0035 | Supply air temperature too high for the zone population | 3 | rule | **draft** |
-| AHU-0036 | Duct static pressure too low for the zone population | 3 | rule | **draft** |
-| AHU-0037 | Economizing when it should not (damper position) | 3 | rule | **draft** |
-| AHU-0038 | Cooling coil valve-position creep (fouling / authority loss) | 3 | statistical | **draft** |
-| AHU-0039 | Supply fan proof-of-operation failure | 2 | rule | **draft** |
+| AHU-0028 | Mixing box damper fault | 3 | rule | **verified** |
+| AHU-0029 | Operating mode mismatch | 3 | rule | **verified** |
+| AHU-0030 | Excess OA during heating | 3 | rule | **verified** |
+| AHU-0031 | Fan at excess static pressure | 3 | rule | **verified** |
+| AHU-0032 | SAT too high vs RAT in cooling | 3 | rule | **verified** |
+| AHU-0033 | SAT tracking error (ungated, all occupied modes) | 3 | rule | **verified** |
+| AHU-0034 | Economizing past changeover | 3 | rule | **verified** |
+| AHU-0035 | Supply air temperature too high for the zone population | 3 | rule | **verified** |
+| AHU-0036 | Duct static pressure too low for the zone population | 3 | rule | **verified** |
+| AHU-0037 | Economizing when it should not (damper position) | 3 | rule | **verified** |
+| AHU-0038 | Cooling coil valve-position creep (fouling / authority loss) | 3 | statistical | **verified** |
+| AHU-0039 | Supply fan proof-of-operation failure | 2 | rule | **verified** |
 
 Reference note: the FDD Reference's index (§5.8.1) lists 31 AHU codes while its
 ch.9 header claims "20 fully specified" — some 0xx cards in the reference are

@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0038
 name: Cooling coil valve-position creep (fouling / authority loss)
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -61,6 +61,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:3006b5827a3578be9cf3f8d9b01f42fa748ba8649bb041ffafde3d2c4da429e3"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:c60d8a0edbd0d2ead749b6eba3974283"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -100,10 +105,8 @@ before the comparison, so an overcooling loop is out of the band the same as an
 undercooling one; without it, a coil running 1.5 K cold with its valve wide open
 would read as in control and be alarmed as fouled.
 
-Both comparisons are strict: a valve sitting exactly on the creep line, and a
-loop sitting exactly on the band edge, both read healthy. `persist` requires the
-full hour continuously and `delayOnInit = true` holds that window across a
-controller restart. Any interruption of either conjunct restarts it, so the
+Both comparisons are strict: command excess exactly on the creep line does not alarm. At the tracking-band edge `yInControlOk` is false, so the host reports NO_EVAL. `persist` requires the
+full hour continuously and `delayOnInit = true` requires the full delay for a condition already true at initialization. Any interruption of either conjunct restarts it, so the
 alarm follows the last excursion rather than the fault's onset.
 
 ## Possible Diagnoses

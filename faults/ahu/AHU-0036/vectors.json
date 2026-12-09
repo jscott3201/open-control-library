@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_upper_half_average.cxf.jsonld",
+      "description": "Includes equality at the upper half average limit (90.0)."
+    },
+    {
+      "path": "mutants/inclusive_lower_half_average.cxf.jsonld",
+      "description": "Includes equality at the lower half average limit (25.0)."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/either_half.cxf.jsonld",
+      "description": "Treats either half of the damper population as sufficient evidence of low pressure."
+    }
+  ],
   "scenarios": [
     {
       "name": "good_operation_dampers_50_to_75",
@@ -21,7 +39,7 @@
     },
     {
       "name": "busy_zones_only_bottom_half_closed",
-      "description": "The discrimination this rule exists for: the top half averages 95% (a few zones at load, or one damper stuck open) while the bottom half sits at 15% — pressure is reaching the zones that are not asking, so the population test stays silent where a max-based test would fire",
+      "description": "The discrimination this rule exists for: the top half averages 95% while the full distribution and cause are not inputs while the bottom half sits at 15% — pressure is reaching the zones that are not asking, so the population test stays silent where a max-based test would fire",
       "inputs": { "zone_dmpr_high_avg": 95.0, "zone_dmpr_low_avg": 15.0, "sf_status": true },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
@@ -45,7 +63,7 @@
     },
     {
       "name": "both_halves_just_above_thresholds",
-      "description": "Edge case, other side: 90.1% and 25.1% clear both thresholds by a tenth of a percent — the alarm still lands at 900 s",
+      "description": "Edge case, other side: 90.1% and 25.1% clear both thresholds by a tenth of a percentage point — the alarm still lands at 900 s",
       "inputs": { "zone_dmpr_high_avg": 90.1, "zone_dmpr_low_avg": 25.1, "sf_status": true },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },

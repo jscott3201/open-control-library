@@ -1,0 +1,17 @@
+sequence ahu_0032
+derived_from none
+in sat : Real
+in rat : Real
+out yFault : Boolean
+block gap = CDL.Reals.Subtract
+block excess = CDL.Reals.AddParameter(p = 1.1)
+block otherSide = CDL.Reals.LessThreshold(t = 1.7)
+block tooWarm = CDL.Logical.Not
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+gap.y -> excess.u
+excess.y -> otherSide.u
+otherSide.y -> tooWarm.u
+tooWarm.y -> persist.u
+persist.y -> yFault
+sat -> gap.u1
+rat -> gap.u2

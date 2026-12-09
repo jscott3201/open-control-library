@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0036
 name: Duct static pressure too low for the zone population
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -55,6 +55,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:a1f95f9e41b45af087fa8c11dfb5911caac4a554f0142f20cf5a95707135e981"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:81cbc39e87648ff47a5a306b7300fa26"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -85,17 +90,12 @@ Block graph (`graph.cxf.jsonld`):
 
 The host does the sort and hands the rule two ordinary Reals (see the point
 dictionary); the graph adds thresholds, the fan gate, and persistence. The
-second conjunct is the whole point. A single stuck-open damper, or a handful of
-zones at real load, lifts only the top half — it sits in that half by
-construction and cannot move the bottom-half average at all — so the population
-form separates a starved trunk from a busy one, which neither AHU-0001 (one
-pressure pair plus fan speed) nor AHU-0031 (the single `zone_dmpr_pos_max`) can
-do. Both comparisons are strict, so a half sitting exactly on its threshold
+second conjunct is the whole point. Ranking makes both half-averages sensitive to population changes: a damper moving into the top half can displace another into the bottom half. Requiring both averages to clear their limits distinguishes a broadly open population from high readings confined to the top half. Both comparisons are strict, so a half sitting exactly on its threshold
 reads healthy. `sf_status` is wired ahead of `persist` rather than left to the
 host: dampers drive open against a dead duct, so the fault signature is present
 every night, and the gate has to reset the timer rather than merely mask its
 output. `persist` requires 15 minutes of continuous violation and
-`delayOnInit = true` holds that window across a controller restart.
+`delayOnInit = true` requires the full delay for a condition already true at initialization.
 
 ## Possible Diagnoses
 
@@ -114,9 +114,8 @@ output. `persist` requires 15 minutes of continuous violation and
 ## Energy Impact
 
 COMFORT_ENERGY, MEDIUM confidence, QUALITATIVE_ONLY. There is no savings term
-to publish, and the reference declines to claim one: raising duct static
-pressure raises fan power by the cube law, so the direct energy effect of the
-fix is negative. The recoverable energy is second-order — fan hours extended to
+to publish, and the reference declines to claim one: raising the setpoint can require more fan power. The rule measures neither
+fan speed nor power, and the affinity law does not cube pressure. The recoverable energy is second-order — fan hours extended to
 chase zone temperatures, a supply air setpoint dropped to compensate for
 airflow that never arrives, and overrides layered on to quiet complaints.
 Confidence is MEDIUM rather than HIGH because the thresholds are published and

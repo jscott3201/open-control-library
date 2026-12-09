@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 10800 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_tracking_error.cxf.jsonld",
+      "description": "Includes equality at the tracking error limit (1.7)."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/warm_error_only.cxf.jsonld",
+      "description": "Ignores supply temperatures below setpoint."
+    }
+  ],
   "scenarios": [
     {
       "name": "sat_tracks_its_setpoint",
@@ -30,7 +44,7 @@
     },
     {
       "name": "edge_positive_gap_at_the_threshold",
-      "description": "Strict boundary, clear side. 14.7 − 13.0 is the closest a realistic temperature pair gets to APAR's 1.7 K threshold from below: the difference evaluates to 1.6999999999999993, one ulp under the parameter, and GreaterThreshold is u > t, so it reads healthy.",
+      "description": "Strict boundary, clear side. 14.7 − 13.0 evaluates to 1.6999999999999993, three binary64 ulps below the stored 1.7 K parameter, and GreaterThreshold is u > t, so it reads healthy.",
       "inputs": { "sat": 14.7, "sat_sp": 13.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 10800, "equals": false }
@@ -47,7 +61,7 @@
     },
     {
       "name": "edge_negative_gap_at_the_threshold",
-      "description": "Same boundary on the cold side: sat − sat_sp = −1.6999999999999993, |gap| sits on the line and reads healthy. The band is symmetric, so both signs have to be pinned.",
+      "description": "Same boundary on the cold side: sat − sat_sp = −1.6999999999999993, |gap| is three binary64 ulps below the stored threshold and reads healthy. The band is symmetric, so both signs have to be pinned.",
       "inputs": { "sat": 13.0, "sat_sp": 14.7 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 10800, "equals": false }
@@ -120,7 +134,7 @@
     },
     {
       "name": "oscillating_miss_never_alarms",
-      "description": "Pins the blind spot persistence buys. SAT swings between 16.0 °C and 13.2 °C every 20 minutes against a 13.0 °C setpoint — a hunting loop that spends half its day outside the band — and the timer resets on every compliant tick, so this rule stays silent. AHU-0022 is the rule that reports it.",
+      "description": "Pins the blind spot persistence buys. SAT swings between 16.0 °C and 13.2 °C every 20 minutes against a 13.0 °C setpoint — a hunting loop that spends half its day outside the band — and the timer resets on every compliant tick, so this rule stays silent. AHU-0022 tests a different hunting property; this trace does not establish its verdict.",
       "inputs": {
         "sat": [
           { "t": 0, "value": 16.0 },
@@ -137,6 +151,22 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 10800, "equals": false }
+      ]
+    },
+    {
+      "name": "absolute_tracking_error_equal_to_stamped_allowance_stays_clear",
+      "description": "Synthetic comparator boundary: the binary-exact inputs put the tested magnitude exactly at the stamped 1.7 K allowance; equality remains clear for longer than the alarm delay.",
+      "inputs": {
+        "sat": 2,
+        "sat_sp": 0.3000000000000000444089209850062616169452667236328125
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        }
       ]
     }
   ]

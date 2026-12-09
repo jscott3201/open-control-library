@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0039
 name: Supply fan proof-of-operation failure
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -13,7 +13,7 @@ category: PROTECTIVE
 confidence: HIGH
 estimation_method: PROXY_ESTIMATION
 source:
-  - "Library-authored: HVAC FDD Reference v1.0 §9 carries no proof-of-operation card for the AHU family (its ch.9 range is transcribed in AHU-0001–0031), so the name, severity, category and both proof times are argued on this card"
+  - "Library-authored: HVAC FDD Reference v1.0 §9 carries no proof-of-operation card for the AHU family (its ch.9 range is transcribed in AHU-0001–0031), so the name, severity and category are assigned here; both 15 s proof times are transcribed from G36 §5.16.13.2"
   - "Buildings.Controls.OBC.CDL.Logical.Proof (Hu & Wetter, March 2023), read at engine pin e2ff2f8 from third_party/modelica-buildings-cdl/Buildings/Controls/OBC/CDL/Logical/Proof.mo — the standardized command-vs-status idiom and the vocabulary this card's two directions inherit (yLocFal / yLocTru). The block is exported at the pin and is deliberately NOT used; see Deviations"
   - "ASHRAE Guideline 36-2021 §5.1.6 — the 'proven' definition (the equipment's DI status point matches the state set by its DO command point) — and §5.16.13.2, this exact fault as the VAV AHU supply-fan alarm: status different from command for 15 s, commanded-on/status-off Level 2, commanded-off/status-on Level 4 (identical wording for the other air-handling classes at §5.17.3.2/§5.18.12.2/§5.19.2.2/§5.22.5.2). Clause numbers verified against the standard text after authoring; both proof times are transcribed from that 15 s window (see Deviations)"
   - "points/ahu.points.json sf_cmd and sf_status — the command/status pair the dictionary already names for this rule, and the run-enable-not-speed-reference binding note that makes sf_cmd meaningful on a VFD-driven fan"
@@ -55,6 +55,11 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:264e733259f56d4e186bb4d33d2f3f78e6a00658081e40ca4a9b548f0ea0beb1"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:cd8c8f067dedfec87819fd28623bf79d"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -190,7 +195,7 @@ read the alarm.
   `sf_cmd` and `stopMismatch` needs `NOT sf_cmd`, so they cannot be true on one
   tick, and a `TrueDelay` outputs false whenever its input is false, so neither
   flag outlives its branch. `direction_flip_never_asserts_both` pins the
-  handover, including the real 120 s gap in `yFault` between the two.
+  handover, including the 15 s gap in `yFault` between the two.
 - **Both proof times ship at G36's 15 s, transcribed, with the argued
   device-physics numbers demoted to retune guidance.** The card originally
   argued 120 s from drive ramps and coast-down; the standard's own number for
@@ -227,7 +232,7 @@ read the alarm.
   after-hours waste, AHU-0018 fires on the same event with its own numbers.
 - **HIGH confidence claims the verdict, not the diagnosis; PROXY_ESTIMATION
   splits the two directions.** No model, no threshold, no derived quantity —
-  "these two booleans have disagreed for two minutes" is exactly what the graph
+  "these two booleans have disagreed in the same direction for 15 s at the defaults" is exactly what the graph
   computes and reports, so the breadth lives in the twelve-item diagnosis list
   rather than in the verdict (PMP-0001 chose MEDIUM for a rule whose flow
   conjunct carries real measurement risk). On the energy side
@@ -255,12 +260,10 @@ read the alarm.
 ## Notes
 
 Read this card before trusting any fan-gated verdict on the same air handler.
-AHU-0026 asks whether the OA damper is open while the fan runs unoccupied and
-SYS-0008 asks whether exhaust and supply move together; both take `sf_status` at
-face value, and while `yFault` is active that face value is what is in dispute.
+AHU-0026 checks the damper command during reported unoccupied fan operation; SYS-0008 compares fan statuses and schedule. Both depend on `sf_status`. A command/status disagreement calls for checking both signals and the equipment; it does not establish that status is wrong.
 A proof failure poisons the precondition of the whole fan-gated family, which is
 why it ships as a first-class rule rather than a data-quality note.
 
-The gap worth naming: there is no proof-of-operation playbook. Someone standing
+The [proof-of-operation playbook](../../../playbooks/proof-of-operation.md) covers the field checks. Someone standing
 at the AHU needs the HOA-switch-and-overload walk, the belt check, and the
 current-switch-versus-DP-switch question this card's `preconditions` turns on.

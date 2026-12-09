@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_corrected_temperature_gap.cxf.jsonld",
+      "description": "Includes equality at the corrected temperature gap limit (1.7)."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/subtracted_return_fan_rise.cxf.jsonld",
+      "description": "Subtracts the return-fan correction instead of adding it to SAT minus RAT."
+    }
+  ],
   "scenarios": [
     {
       "name": "cooling_air_well_below_the_space",
@@ -12,7 +26,7 @@
     },
     {
       "name": "supply_inside_the_fan_and_sensor_allowance",
-      "description": "Supply air reads 0.5 K warmer than return air. The return-fan rise credit alone (1.1 K) more than covers that, so the comparison lands at 1.6 K against a 1.7 K allowance and the single conjunct is false — the rule's only blocking condition, exercised alone",
+      "description": "Supply air reads 0.5 K warmer than return air. Adding the 1.1 K return-fan correction gives 1.6 K, so the comparison lands at 1.6 K against a 1.7 K allowance and the single conjunct is false — the rule's only blocking condition, exercised alone",
       "inputs": { "sat": 24.5, "rat": 24.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
@@ -20,7 +34,7 @@
     },
     {
       "name": "excess_just_inside_the_allowance",
-      "description": "Threshold edge, healthy side: a 0.59 K gap puts the comparison at 1.69 K, one hundredth of a kelvin inside epsilon_t. Reachable as an exact double from these operands, unlike a nominal 0.60 (see the next two scenarios)",
+      "description": "Threshold edge, healthy side: a 0.59 K gap puts the comparison at 1.69 K, one hundredth of a kelvin inside epsilon_t. These decimal values are approximate; rounding does not change this verdict",
       "inputs": { "sat": 24.59, "rat": 24.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
@@ -36,7 +50,7 @@
     },
     {
       "name": "nominal_edge_operands_land_faulted",
-      "description": "The same nominal 0.60 K gap written as 24.6 − 24.0 lands on 0.6000000000000014 instead, the comparison on 1.7000000000000015, and the alarm asserts. The trip line falls between two doubles no realistic temperature pair can reach, so at exactly epsilon_t the verdict is decided by the ulp of the subtraction rather than by the rule — see Deviations",
+      "description": "The same nominal 0.60 K gap written as 24.6 − 24.0 lands on 0.6000000000000014 instead, the comparison on 1.7000000000000015, and the alarm asserts. At these room-temperature operands the computed excess is above, not equal to, the stored threshold — see Deviations",
       "inputs": { "sat": 24.6, "rat": 24.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -72,7 +86,7 @@
     },
     {
       "name": "return_sensor_reading_low",
-      "description": "A plausible 22 °C supply against a 19 °C return in a building nowhere near 19 °C: the same 3 K violation, but here the return-air sensor is what is wrong. The rule reports the contradiction and cannot say which of the two sensors is lying",
+      "description": "A plausible 22 °C supply against a 19 °C return in a building nowhere near 19 °C: a 3 K SAT-minus-RAT gap and 4.1 K corrected excess, but here the return-air sensor is what is wrong. The rule reports the contradiction and cannot say which of the two sensors is lying",
       "inputs": { "sat": 22.0, "rat": 19.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -111,7 +125,7 @@
     },
     {
       "name": "oscillating_excess_never_alarms",
-      "description": "A cooling loop hunting on a 10-minute period drives supply air between 26 °C and 20 °C. Its mean sits well outside the allowance and an hourly evaluation of averaged data would report the fault, but persistence restarts on every compliant tick, so this rule stays silent — the limit of substituting TrueDelay for a data window (see Deviations)",
+      "description": "Supply air alternates between 26 °C and 20 °C at 600 s intervals. Over a complete 1200 s cycle its mean is 23 °C; mean corrected excess is 23 − 24 + 1.1 = 0.1 K, inside the 1.7 K allowance. Each warm interval is shorter than 1800 s and the cool interval resets persistence.",
       "inputs": {
         "sat": [
           { "t": 0, "value": 26.0 },
@@ -128,6 +142,22 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "corrected_gap_equal_to_stamped_allowance_stays_clear",
+      "description": "Synthetic comparator boundary: the binary-exact inputs put the tested magnitude exactly at the stamped 1.7 K allowance; equality remains clear for longer than the alarm delay.",
+      "inputs": {
+        "sat": 2,
+        "rat": 1.4000000000000001332267629550187848508358001708984375
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 5400,
+          "equals": false
+        }
       ]
     }
   ]

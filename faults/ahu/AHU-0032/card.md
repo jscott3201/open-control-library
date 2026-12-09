@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0032
 name: SAT too high vs RAT in cooling
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -63,6 +63,11 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
+verified:
+  content_id: "oce:canon1:2f4465296e88772cc899b950f389b9e15c661c276a0566f7baa1c1758c33bb9c"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:31f3a50537b62383fee812acae13a938"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -104,12 +109,10 @@ back, `tooWarm` against the 1.7 °C allowance. The two source constants stay
 separate parameters rather than collapsing into one 0.6 °C threshold, because
 they are retuned for unrelated reasons: `return_fan_rise` is a fact about the
 installation and is 0 on any unit without a return fan, while `epsilon_t` is a
-sensor-uncertainty allowance. The comparison is strict, as in APAR, and at the
-shipped defaults the boundary is not decidable in floating point (see
-Deviations) — an ambiguity of femtokelvins on instruments rated to ±0.5 K.
+sensor-uncertainty allowance. The comparison is strict, as in APAR, and near room temperature a nominal 0.60 K gap can round to either side of the shipped threshold (see Deviations) — an ambiguity of femtokelvins on instruments rated to ±0.5 K.
 `persist` requires 30 continuous minutes, which separates a unit that cannot
 cool from a chilled-water valve still stroking after a mode change; recovery is
-immediate, and `delayOnInit = true` holds the window across a restart.
+immediate, and `delayOnInit = true` requires the full delay for a condition already true at initialization.
 
 ## Possible Diagnoses
 
@@ -151,8 +154,7 @@ Scope 2, PROXY_EMISSIONS, MEDIUM confidence. The dominant term is purchased
 electricity — fans moving air that does no work, plus chiller or compressor
 energy in the mechanical modes — so a marginal operating emissions rate is the
 right basis, and the load lands across occupied daytime hours where that rate is
-highest in most grids. Diagnosis 5 is the exception: a gas or electric heating
-source that never shut off gives the fault a scope 1 half, matching AHU-0012's
+highest in most grids. Diagnosis 5 is the exception: on-site fuel combustion for unwanted heating adds Scope 1 emissions; purchased electricity for heating remains Scope 2, matching AHU-0012's
 `1+2`. The frontmatter records the scope this rule usually carries.
 
 ## Deviations
@@ -174,8 +176,7 @@ source that never shut off gives the fault a scope 1 half, matching AHU-0012's
   three). One of the two terms is 0 for an entire population — units with no
   return fan, and units whose return-air sensor sits upstream of it — and asking
   a host to recompute `1.7 − 0.0` by hand is worse than one extra block.
-- The strict `>` is APAR's own, but at the shipped defaults the boundary is not
-  decidable: near room temperature the difference of two doubles moves in steps
+- The strict `>` is APAR's own. The synthetic equality property reaches the shipped threshold exactly; near room temperature the difference of two doubles moves in steps
   of ~3.6 × 10⁻¹⁵ K, so reachable values of `excess` straddle `fl(1.7)` without
   hitting it and a nominal 0.60 K gap reads healthy or faulted depending on
   which operands produced it. Both sides are pinned as vectors so the behaviour
