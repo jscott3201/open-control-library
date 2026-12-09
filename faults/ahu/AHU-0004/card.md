@@ -166,9 +166,9 @@ number is an order of magnitude, not an estimate. Avoided-emissions basis: N/A.
 - **Startup artifact (a): the first-tick pulse is inert.** `Integers.Change`
   compares against `pre_u_start` on the first tick, so a unit loading in OS#3
   registers a change at t = 0. It encloses no area because `dt` is zero there,
-  so it never reaches the count. `chg.pre_u_start` is written explicitly as 0
-  rather than left to the engine default (also 0) and is not exposed as a card
-  parameter, since nothing it can do survives tick 0.
+  so it never reaches the count. The card parameter `initial_state` names the
+  inherited graph's explicit `chg.pre_u_start = 0` (also the class default).
+  Changing it can affect the first pulse, but not the count or the verdict.
 - **Startup artifact (b): the first hour reads as a rate, not a count.** While
   `t < count_window` the moving average divides by elapsed time, so two changes
   in the first ten minutes read as 12/hr — the pace, extrapolated. Defensible,

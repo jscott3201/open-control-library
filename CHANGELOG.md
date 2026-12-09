@@ -29,6 +29,9 @@ whose numbers overlap GitHub's.
     `spec:fnv1a128:b6f9f49809abb0d556cdc3f8c04e1b26`, 2/2 caught. `seven_per_hour_stays_clear` catches `count_threshold_low`; `sustained_thrash` catches `no_persistence`.
   - `AHU-0022`: `oce:canon1:41929ad6002ca4fd71b8fd8363a1a5fdb9339e5706a1f5e3afe17b51f4951e53`,
     `spec:fnv1a128:13e60abb94aac9703e2a5100ece2e53d`, 3/3 caught. `marginal_oscillation` catches `absolute_threshold_high`; `hunting_onset` catches `ratio_threshold_high` and `no_persistence`.
+  The converted fault lint checks card metadata, cluster and playbook references,
+  adjudications, parameter paths in the emitted graph, and the diagram link.
+  `AHU-0004` documents why `initial_state` names an explicit but inert default.
   The gate compares regenerated graph and mutant CXF, receipts, and card stamps;
   the other 134 faults and two reference routines retain their inherited replay
   (GitHub #130).

@@ -7,6 +7,16 @@ from pathlib import Path
 import yaml
 
 NAMESPACE = "urn:open-control-library:bundle:"
+CARD_SCHEMA = (
+    "cxf-library/fault-card/v1"  # SCHEMA.md, "Identifiers": retained until L3.
+)
+CATEGORIES = (
+    "CRITICAL_WASTE",
+    "EFFICIENCY_LOSS",
+    "EXCESS_CONSUMPTION",
+    "COMFORT_ENERGY",
+    "PROTECTIVE",
+)
 
 
 def check_files(directory: Path, files: set[str], directories: set[str]) -> None:
@@ -26,12 +36,65 @@ def check_files(directory: Path, files: set[str], directories: set[str]) -> None
             )
 
 
-def graph_root(path: Path, sequence: str) -> dict:
+def read_graph(path: Path, sequence: str) -> tuple[dict, list[dict]]:
     nodes = json.loads(path.read_bytes())["@graph"]
     roots = [node for node in nodes if node.get("@type") == "S231:Block"]
     if len(roots) != 1 or roots[0]["@id"] != NAMESPACE + sequence:
         raise ValueError(f"{path}: expected root {NAMESPACE}{sequence}")
-    return roots[0]
+    return roots[0], nodes
+
+
+def check_references(card: dict, repo: Path) -> None:
+    clusters = json.loads((repo / "clusters/clusters.json").read_bytes())
+    cluster_ids = {cluster["id"] for cluster in clusters["clusters"]}
+    playbooks = {
+        path.stem for path in (repo / "playbooks").glob("*.md") if path.is_file()
+    }
+    for field, entries, valid in (
+        ("clusters", card.get("clusters", []), cluster_ids),
+        ("playbooks", card.get("playbooks"), playbooks),
+    ):
+        if not isinstance(entries, list):
+            raise TypeError(f"card.md: {field} must be a list (C-5)")
+        for entry in entries:
+            if not isinstance(entry, str) or entry not in valid:
+                raise ValueError(f"card.md: unknown {field} entry {entry!r} (C-5)")
+
+    if "adjudicates" in card:
+        adj = card["adjudicates"]
+        if not isinstance(adj, dict) or adj.get("verdict") not in (
+            "invalid_while_active",
+            "ambiguous",
+        ):
+            raise ValueError("card.md: invalid adjudicates.verdict (C-6)")
+        points = adj.get("points")
+        if (
+            not isinstance(points, list)
+            or not points
+            or any(p not in card["points"] for p in points)
+        ):
+            raise ValueError(
+                "card.md: adjudicates.points must be a nonempty subset of points (C-6)"
+            )
+
+
+def check_parameters(params: object, root_id: str, nodes: list[dict]) -> None:
+    if not isinstance(params, dict):
+        raise TypeError("card.md: params must be a map (C-7)")
+    assigned = {node["@id"] for node in nodes if "S231:value" in node}
+    for name, spec in params.items():
+        paths = spec.get("cxf") if isinstance(spec, dict) else None
+        if isinstance(paths, str):
+            paths = [paths]
+        if not isinstance(paths, list) or not paths:
+            raise ValueError(
+                f"card.md: params.{name}.cxf requires at least one path (C-7)"
+            )
+        for path in paths:
+            if not isinstance(path, str) or f"{root_id}.{path}" not in assigned:
+                raise ValueError(
+                    f"card.md: params.{name}.cxf path {path!r} has no S231:value node (C-7)"
+                )
 
 
 def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
@@ -71,12 +134,28 @@ def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
 
 def lint_fault(directory: Path, status: str) -> None:
     text = (directory / "card.md").read_text()
-    opening, front, _ = text.split("---\n", 2)
+    opening, front, body = text.split("---\n", 2)
     if opening:
         raise ValueError("card.md: missing front matter")
     card = yaml.safe_load(front)
+    if card.get("schema") != CARD_SCHEMA:
+        raise ValueError(f"card.md: expected schema {CARD_SCHEMA} (C-1)")
     if card["kind"] != "fault" or card["id"] != directory.name:
         raise ValueError("card.md: kind or id differs from the bundle location")
+    if card.get("equipment") != directory.parent.name:
+        raise ValueError(
+            f"card.md: equipment differs from family folder {directory.parent.name} (C-2)"
+        )
+    if card.get("method") not in ("rule", "statistical", "ml", "meta"):
+        raise ValueError("card.md: invalid method (C-3)")
+    if card.get("category") not in CATEGORIES:
+        raise ValueError("card.md: invalid category (C-3)")
+    severity = card.get("severity")
+    if type(severity) is not int or severity not in range(1, 5):
+        raise ValueError("card.md: severity must be an integer from 1 to 4 (C-3)")
+    check_references(card, directory.parents[2])
+    if not re.search(r"\[[^\]\n]*\]\((?:\./)?diagram\.svg\)", body):
+        raise ValueError("card.md: body must link diagram.svg (D-1)")
     if status not in ("draft", "verified") or card["status"] != status:
         raise ValueError("card.md: invalid fault status or disagreement with registry")
     stamped = status == "verified"
@@ -104,7 +183,7 @@ def lint_fault(directory: Path, status: str) -> None:
     if stamped:
         files.add("receipt.json")
     mutants = directory / "mutants"
-    check_files(directory, files, {"mutants"} if names or mutants.exists() else set())
+    check_files(directory, files, {"mutants"} if names else set())
     if mutants.is_dir():
         check_files(
             mutants,
@@ -113,9 +192,12 @@ def lint_fault(directory: Path, status: str) -> None:
         )
 
     sequence = directory.name.lower().replace("-", "_")
-    root = graph_root(directory / "graph.cxf.jsonld", sequence)
+    root, nodes = read_graph(directory / "graph.cxf.jsonld", sequence)
+    check_parameters(card.get("params"), root["@id"], nodes)
     for path in paths:
-        graph_root(directory / path, sequence)
+        read_graph(directory / path, sequence)
+    if card["derived_from"] == "none":
+        raise ValueError("card.md: use YAML null for absent derived_from (G-4)")
     provenance = "none" if card["derived_from"] is None else card["derived_from"]
     if (
         f"derived_from {provenance}"
