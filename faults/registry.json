@@ -390,7 +390,7 @@
       "family": "erv",
       "name": "Sensible effectiveness degradation",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "ERV-FC-050"
     },
     {
@@ -398,7 +398,7 @@
       "family": "erv",
       "name": "Frost protection not engaging",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "ERV-FC-051"
     },
     {
@@ -406,7 +406,7 @@
       "family": "erv",
       "name": "Frost protection active above release conditions",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -414,7 +414,7 @@
       "family": "erv",
       "name": "Recovery device proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -422,7 +422,7 @@
       "family": "erv",
       "name": "Supply/exhaust airflow imbalance",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

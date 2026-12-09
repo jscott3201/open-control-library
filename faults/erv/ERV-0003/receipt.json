@@ -1,0 +1,333 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 2400,
+      "step_s": 30
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:d9c382875ff7514fea5a666ea0ee6f3db6448ebc4472c6fe5a629b9258c4c541",
+          "digest": "fnv1a128:d37a618e3805653d59b95318b4dfe2dd",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:erv_0003.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/inclusive_release.cxf.jsonld",
+          "scenario": "oat_exactly_at_release_is_healthy",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:db05f0eb8e86457826ed2f07ad96373cd0d6f78b381c4703794ee3451cb60b11",
+          "digest": "fnv1a128:687280813dfef4dd5fb7e168f902be78",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:erv_0003.yFault",
+            "t": 870.0
+          },
+          "path": "mutants/short_release_delay.cxf.jsonld",
+          "scenario": "warm_frost_mode_asserts_after_the_delay",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:144e617c4ec675aaaea2527388d6f37c68337255f36ba4dfc9b757d6c8e0d282",
+          "digest": "fnv1a128:2151cf7127675f1d0248c4ab9077da47",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:erv_0003.yFault",
+            "t": 930.0
+          },
+          "path": "mutants/inactive_frost_state.cxf.jsonld",
+          "scenario": "warm_frost_mode_asserts_after_the_delay",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 81,
+          "failed": 0,
+          "masked": 0,
+          "passed": 81
+        },
+        "name": "disabled_unit_holds_the_alarm_down",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 81,
+          "failed": 0,
+          "masked": 0,
+          "passed": 81
+        },
+        "name": "frost_protection_below_release_is_healthy",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 81,
+          "failed": 0,
+          "masked": 0,
+          "passed": 81
+        },
+        "name": "oat_exactly_at_release_is_healthy",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 80,
+          "failed": 0,
+          "masked": 0,
+          "passed": 80
+        },
+        "name": "warm_frost_mode_asserts_after_the_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 81,
+          "failed": 0,
+          "masked": 0,
+          "passed": 81
+        },
+        "name": "warm_excursion_just_short_of_delay_stays_clear",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 80,
+          "failed": 0,
+          "masked": 0,
+          "passed": 80
+        },
+        "name": "warm_excursion_asserts_after_crossing",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 80,
+          "failed": 0,
+          "masked": 0,
+          "passed": 80
+        },
+        "name": "frost_flag_clear_restarts_persistence",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 81,
+          "failed": 0,
+          "masked": 0,
+          "passed": 81
+        },
+        "name": "repeated_short_warm_excursions_do_not_accumulate",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 80,
+          "failed": 0,
+          "masked": 0,
+          "passed": 80
+        },
+        "name": "sequence_release_clears_an_active_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 81,
+          "failed": 0,
+          "masked": 0,
+          "passed": 81
+        },
+        "name": "oat_returns_to_release_one_step_before_maturity",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 81,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 80,
+          "failed": 0,
+          "masked": 0,
+          "passed": 80
+        },
+        "name": "frost_releases_two_steps_after_maturity",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 891,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 886,
+        "failed": 0,
+        "masked": 0,
+        "passed": 886
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 11,
+        "total": 11
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:497acbe39602bbf409a791f2c162bf213ca4be58b3f48065ca820c067f50b46b",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:08309f8891e0092746fca6a86fc1349e",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:29b5c3326eef0ea1c62265145a5b77b9",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

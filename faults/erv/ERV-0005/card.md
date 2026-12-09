@@ -5,7 +5,7 @@ derived_from: null
 id: ERV-0005
 name: Supply/exhaust airflow imbalance
 equipment: erv
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -65,6 +65,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:391bcfca5f579f78d16ba693fe987a5d42e3de14ef3412a9afb08b6832804491"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:2f42ca22ce187a05be7a9fcafaad9ab8"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description

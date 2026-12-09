@@ -4,6 +4,24 @@
     "step_s": 30,
     "horizon_s": 2700
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_supply_difference.cxf.jsonld",
+      "description": "Flags supply-high airflow even when its excess is exactly the allowed difference."
+    },
+    {
+      "path": "mutants/inclusive_exhaust_difference.cxf.jsonld",
+      "description": "Flags exhaust-high airflow even when its excess is exactly the allowed difference."
+    },
+    {
+      "path": "mutants/short_supply_delay.cxf.jsonld",
+      "description": "Raises the supply-high fault one 30-second sample early."
+    },
+    {
+      "path": "mutants/supply_normalization.cxf.jsonld",
+      "description": "Scales the permitted imbalance by supply airflow instead of by the mean of both streams."
+    }
+  ],
   "scenarios": [
     {
       "name": "balanced_positive_flows_are_healthy",
@@ -740,6 +758,41 @@
         { "output": "yFault", "from_s": 0, "to_s": 870, "equals": false },
         { "output": "yFault", "from_s": 930, "to_s": 930, "equals": true },
         { "output": "yFault", "from_s": 960, "to_s": 2700, "equals": false }
+      ]
+    },
+    {
+      "name": "exhaust_excess_equal_to_the_allowed_difference_stays_clear",
+      "description": "At mean flow 1000 L/s an exhaust excess of exactly 150 L/s is allowed; neither high-flow flag nor the alarm asserts.",
+      "inputs": {
+        "erv_supply_airflow": 925.0,
+        "erv_exhaust_airflow": 1075.0,
+        "erv_enabled": true
+      },
+      "expect": [
+        {
+          "output": "yFlowOk",
+          "from_s": 0,
+          "to_s": 2700,
+          "equals": true
+        },
+        {
+          "output": "ySupplyHigh",
+          "from_s": 0,
+          "to_s": 2700,
+          "equals": false
+        },
+        {
+          "output": "yExhaustHigh",
+          "from_s": 0,
+          "to_s": 2700,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2700,
+          "equals": false
+        }
       ]
     }
   ]

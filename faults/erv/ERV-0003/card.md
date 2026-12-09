@@ -5,7 +5,7 @@ derived_from: null
 id: ERV-0003
 name: Frost protection active above release conditions
 equipment: erv
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -52,6 +52,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:497acbe39602bbf409a791f2c162bf213ca4be58b3f48065ca820c067f50b46b"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:29b5c3326eef0ea1c62265145a5b77b9"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

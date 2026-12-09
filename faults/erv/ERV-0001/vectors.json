@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_delta.cxf.jsonld",
+      "description": "Evaluates effectiveness at the minimum air temperature difference instead of requiring it to be exceeded."
+    },
+    {
+      "path": "mutants/short_degradation_delay.cxf.jsonld",
+      "description": "Alarms after 29 minutes of degraded effectiveness instead of 30."
+    },
+    {
+      "path": "mutants/winter_delta_only.cxf.jsonld",
+      "description": "Uses the signed available temperature rise for evaluability, suppressing summer degradation."
+    }
+  ],
   "scenarios": [
     {
       "name": "reference_good_effectiveness",

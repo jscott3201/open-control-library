@@ -4,6 +4,20 @@
     "step_s": 30,
     "horizon_s": 2400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_release.cxf.jsonld",
+      "description": "Flags an active frost sequence exactly at the release temperature."
+    },
+    {
+      "path": "mutants/short_release_delay.cxf.jsonld",
+      "description": "Allows only 870 seconds instead of 900 for frost protection to release."
+    },
+    {
+      "path": "mutants/inactive_frost_state.cxf.jsonld",
+      "description": "Reuses the cold-weather protection-inactive test in the warm-weather release rule."
+    }
+  ],
   "scenarios": [
     {
       "name": "disabled_unit_holds_the_alarm_down",
