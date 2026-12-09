@@ -26,7 +26,7 @@ suppressed_by: []
 related: [AHU-0021, AHU-0030, AHU-0006, AHU-0034]
 playbooks: [economizer-failure]
 operating_states: "occupied, supply fan running — host-gated. Whether outdoor conditions favor economizing is not a host mode here: it is tested in-rule by unfavSel from oat and rat. Unoccupied hours belong to AHU-0026, where the damper expectation is closed rather than minimum."
-preconditions: "Supply fan running, and the unit past its start-up transient — a morning warm-up purge or a scheduled pre-occupancy flush opens the damper by design and needs a host NO_EVAL, not a fault. min_damper_sp must be set to the unit's own commissioned minimum damper position before deployment: 20% is PNNL's default, and a unit whose design minimum is 30% alarms continuously against it. OAT sensor quality is a host gate, since a sensor reading high manufactures this fault out of a working economizer. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it has no minimum position to hold. The rule reads the damper command, so it is silent on a damper commanded to minimum and stuck open — that is AHU-0020 and AHU-0028. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running, and the unit past its start-up transient — a morning warm-up purge or a scheduled pre-occupancy flush opens the damper by design and needs a host NO_EVAL, not a fault. min_damper_sp must be set to the unit's own commissioned minimum damper position before deployment: the default 20% minimum gives a strict threshold of 30%. A command at 30% does not alarm; a higher commissioned minimum left unconfigured can cause a false alarm during unfavorable conditions. OAT sensor quality is a host gate, since a sensor reading high manufactures this fault out of a working economizer. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it has no minimum position to hold. The rule reads the damper command, so it is silent on a damper commanded to minimum and stuck open — that is AHU-0020 and AHU-0028. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - oat
   - rat
@@ -82,14 +82,13 @@ verified:
 
 ## Description
 
-Nothing about the weather favors free cooling and the outdoor-air damper is open
-well past its minimum position anyway. Whatever the coils are doing, they are
-doing it to more outdoor air than the ventilation calculation asked for, and
-outdoor air no cooler than the air it displaces is a load, not a resource. This is
+The outdoor-air damper command stays above the scaled minimum while the
+temperature comparison calls for minimum outdoor air. Damper position, actual
+outdoor-air fraction and coil load are not inputs. This is
 the raw-damper half of the economizer question: it never divides one temperature
 difference by another, so it keeps working in the conditions where the
-outdoor-air fraction cannot be computed at all — which is most of the band it
-fires in. AHU-0021 and AHU-0030 measure how much extra air arrives; this rule
+temperature-based outdoor-air fraction is not reliable. AHU-0021 and AHU-0030
+estimate that fraction when outdoor and return air are sufficiently far apart; this rule
 asks only whether the damper had any business being open, and answers from the
 command the controller wrote.
 
@@ -144,17 +143,16 @@ when nothing favors economizing:
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. At the stamped defaults the rule sees a high damper command when outdoor air is less than 1 K cooler than return air or warmer. If command tracks fraction, the signed sensible-load proxy is `(oa_dmpr_cmd − min_damper_sp)/100 ×
-supply_airflow × ρ·cp × (oat − rat)`, every term but the airflow already on this
-rule's wires. This term is zero at equal temperatures and can be negative while the rule still alarms. The graph measures neither outdoor-air fraction nor latent load. Cooling-dominant and sharply seasonal.
+The catalog classifies this estimate as EXCESS_CONSUMPTION, HIGH confidence,
+DIRECT_MEASUREMENT. At the stamped defaults the rule sees a high damper command when outdoor air is less than 1 K cooler than return air or warmer. If command tracks fraction, the signed sensible-load proxy is `(oa_dmpr_cmd − min_damper_sp)/100 ×
+supply_airflow × ρ·cp × (oat − rat)`, with volumetric airflow, air density and specific heat supplied by the host. This term is zero at equal temperatures and can be negative while the rule still alarms. The graph measures neither outdoor-air fraction nor latent load. Cooling-dominant and sharply seasonal.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; typical 1,000-6,000 kg CO₂e/yr,
-matching AHU-0034's range for the same equipment and the same mechanical cooling.
-The whole impact is electric compressor or chiller work, and the hours are the
-grid's worst — hot afternoons coincident with cooling peaks — so value it at the
-marginal operating emissions rate (MOER) rather than an average grid factor.
+The catalog lists Scope 2, DIRECT_EMISSIONS, HIGH confidence and the same
+1,000–6,000 kg CO₂e/yr range as AHU-0034. The alarm can occur without
+mechanical cooling. To estimate avoided emissions from purchased electricity,
+use the change in kWh and the marginal operating emissions rate for those hours.
 
 ## Deviations
 

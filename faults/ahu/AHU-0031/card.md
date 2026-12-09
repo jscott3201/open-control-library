@@ -69,10 +69,8 @@ verified:
 The fan holds duct static pressure at the top of its band while every zone
 damper sits well below fully open. Together those facts say the setpoint is
 higher than the system needs: the dampers are throttling away pressure the fan
-spent energy producing, and the excess leaves as noise, leakage, and heat. Fan
-power scales with the cube of pressure, so a setpoint 20% above what the worst
-zone needs costs roughly half again the fan energy — and trimming it back
-returns that energy immediately at no capital cost. DSP reset is absent in 74%
+spent energy producing, and the excess leaves as noise, leakage, and heat. Trimming an excessive setpoint can reduce fan energy. The pressure and damper
+readings alone do not say how much power a 20% setpoint change would save. DSP reset is absent in 74%
 of buildings (PNNL 151-building study); this is the CLU-02 member that catches
 the resulting operating symptom.
 

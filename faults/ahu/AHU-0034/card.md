@@ -104,13 +104,11 @@ verified:
 
 ## Description
 
-Outdoor air stopped being worth having and the dampers never found out. The unit
-opened wide for free cooling on a mild morning, the afternoon turned hot, and
-the sequence that should have stepped the dampers back to minimum did not run —
-so the coil carries the load plus the load the open dampers keep importing. On a
-30 °C afternoon against 22 °C return air, every point of outdoor air fraction
-above the ventilation minimum hands the coil another 8 °C of sensible lift on
-that share of the airflow, and more once the outdoor air is humid. This is
+The cooling valve and outdoor-air damper are still commanded open after the
+temperature comparison calls for changeover. At 30 °C outdoors and 22 °C
+return, any extra outdoor air actually admitted replaces return air 8 K
+cooler. The commands identify what to investigate; they do not establish
+damper position, outdoor-air fraction or which part of the sequence failed. This is
 AHU-0017 run backwards: same four points, same three conjuncts, same graph
 with the temperature and damper comparisons both reversed, and because both
 cards use the same deadband around the same comparison they cannot assert on one
@@ -145,10 +143,8 @@ Thresholding the difference is what lets one `temp_deadband` serve both, and it
 is the operand order — `oat` on `u1` in both subtractions — that makes this the
 reverse of AHU-0017, where `oat` sits on `u2`. `clgOn` and `dmprHigh` carry
 the APAR Mode-3 actuator signature in-graph, so the finding is self-evident from
-the rule rather than dependent on how a host classified the mode; the cooling
-conjunct is load-bearing, since with the coil shut there is no mechanical
-cooling being paid for and an open damper is a purge cycle or a comfort problem
-instead. All three comparisons are strict, so a damper commanded to exactly 75%,
+the rule rather than dependent on how a host classified the mode; the cooling-command gate excludes high damper commands outside this mode
+signature. It does not establish coil output or the reason for the damper command. All three comparisons are strict, so a damper commanded to exactly 75%,
 a cooling valve at exactly 10%, or an excess of exactly 1.0 °C does not trip the
 rule. `persist` requires 30 continuous minutes, long enough to ride out the
 damper stroke and the marginal minutes either side of the changeover point;
@@ -177,11 +173,10 @@ territory, recorded as a blind spot under Deviations.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is the
-sensible load the unit imports above its ventilation minimum,
+The catalog classifies this estimate as EXCESS_CONSUMPTION, HIGH confidence,
+DIRECT_MEASUREMENT. Its formula for sensible load above ventilation minimum is
 `(oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp ×
-(oat − rat)`, and every term but the design fraction and the airflow is already
-on this rule's wires. It is a signed sensible-load proxy: damper command is not outdoor-air fraction, and the temperature term can change sign on the fixed-limit configuration. Estimating cooling energy also requires actual airflow, moisture conditions and equipment efficiency.
+(oat − rat)`, using host-supplied design fraction, volumetric airflow, air density and specific heat. It is a signed sensible-load proxy: damper command is not outdoor-air fraction, and the temperature term can change sign on the fixed-limit configuration. Estimating cooling energy also requires actual airflow, moisture conditions and equipment efficiency.
 PNNL-27338 §3's 5–20% of cooling energy covers economizer faults as a class,
 including AHU-0017's direction and AHU-0021's, so read `savings_range` as
 the size of the family rather than of this member. Cooling-dominant and sharply
@@ -189,12 +184,10 @@ seasonal — born on a mild shoulder-season afternoon, billed in July.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; typical 1,000-6,000 kg CO₂e/yr,
-scaled from AHU-0017's range for the same equipment and the same mechanical
-cooling. The whole impact is electric compressor or chiller work, so it lands in
-purchased electricity, and the hours are the grid's worst: this fault bills
-during hot afternoons coincident with cooling peaks, so use the marginal
-operating emissions rate (MOER), not an average grid factor.
+The catalog lists Scope 2, DIRECT_EMISSIONS, HIGH confidence and a range of
+1,000–6,000 kg CO₂e/yr scaled from AHU-0017. The range is not an observed
+result. For purchased cooling electricity, a site estimate needs the change
+in kWh and the marginal operating emissions rate for those hours.
 
 ## Deviations
 

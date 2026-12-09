@@ -114,9 +114,8 @@ output. `persist` requires 15 minutes of continuous violation and
 ## Energy Impact
 
 COMFORT_ENERGY, MEDIUM confidence, QUALITATIVE_ONLY. There is no savings term
-to publish, and the reference declines to claim one: raising duct static
-pressure raises fan power by the cube law, so the direct energy effect of the
-fix is negative. The recoverable energy is second-order — fan hours extended to
+to publish, and the reference declines to claim one: raising the setpoint can require more fan power. The rule measures neither
+fan speed nor power, and the affinity law does not cube pressure. The recoverable energy is second-order — fan hours extended to
 chase zone temperatures, a supply air setpoint dropped to compensate for
 airflow that never arrives, and overrides layered on to quiet complaints.
 Confidence is MEDIUM rather than HIGH because the thresholds are published and

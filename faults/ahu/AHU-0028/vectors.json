@@ -4,11 +4,11 @@
   "mutants": [
     {
       "path": "mutants/inclusive_lower_mixing_limit.cxf.jsonld",
-      "description": "Includes equality at the lower mixing limit limit (2.0)."
+      "description": "Includes equality at the lower mixing limit (2.0)."
     },
     {
       "path": "mutants/inclusive_upper_mixing_limit.cxf.jsonld",
-      "description": "Includes equality at the upper mixing limit limit (2.0)."
+      "description": "Includes equality at the upper mixing limit (2.0)."
     },
     {
       "path": "mutants/short_alarm_delay.cxf.jsonld",
