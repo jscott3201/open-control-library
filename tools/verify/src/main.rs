@@ -532,7 +532,7 @@ fn prepare_scenario(rule_bytes: &[u8], scenario: &Scenario) -> Result<Replay, St
         .topology()
         .boundary_outputs
         .into_iter()
-        .map(|declared| declared.path)
+        .map(|declared| declared.path.to_string())
         .collect();
 
     let mut events: Vec<InputEvent> = Vec::new();
@@ -725,10 +725,9 @@ fn trace_vectors(fault_dir: &Path, vectors_path: &Path) -> Result<TraceDocument,
         .load_cxf(&rule_bytes)
         .map_err(|e| format!("load_cxf failed while identifying rule: {e}"))?;
     let rule_content_id = identity_engine
-        .export_cxf()
-        .map_err(|e| format!("export_cxf failed while identifying rule: {e}"))?
-        .content_id_complete()
-        .map_err(|e| format!("rule content id unavailable: {e}"))?;
+        .content_id()
+        .map_err(|e| format!("rule content id unavailable: {e}"))?
+        .to_string();
     let mut scenarios = Vec::with_capacity(vectors.scenarios.len());
     for scenario in &vectors.scenarios {
         scenarios.push(trace_scenario(&rule_bytes, &vectors.clock, scenario)?);
@@ -789,19 +788,16 @@ fn verify_fault_dir(dir: &Path, replay_only: bool) -> Result<bool, String> {
 
     println!("{}", dir.display());
 
-    // Diagnostic identity: load once and report the engine's exported content id.
+    // Diagnostic identity: load once and report the engine's canonical content id.
     let mut engine = Engine::new();
     let mut content_id = None;
     match engine.load_cxf(&rule_bytes) {
-        Ok(_) => match engine.export_cxf() {
-            Ok(report) => match report.content_id_complete() {
-                Ok(id) => {
-                    println!("  content_id: {id}");
-                    content_id = Some(id);
-                }
-                Err(e) => println!("  content_id unavailable (export warnings): {e}"),
-            },
-            Err(e) => println!("  export_cxf failed: {e}"),
+        Ok(_) => match engine.content_id() {
+            Ok(id) => {
+                println!("  content_id: {id}");
+                content_id = Some(id.to_string());
+            }
+            Err(e) => println!("  content_id unavailable: {e}"),
         },
         Err(e) => return Err(format!("load_cxf failed: {e}")),
     }
@@ -832,7 +828,7 @@ fn verify_fault_dir(dir: &Path, replay_only: bool) -> Result<bool, String> {
                     && recorded != actual
                 {
                     errors.push(format!(
-                        "verified.content_id `{recorded}` != engine export `{actual}` — re-verify and update the card"
+                        "verified.content_id `{recorded}` != engine content id `{actual}` — re-verify and update the card"
                     ));
                 }
                 if errors.is_empty() {
@@ -870,7 +866,7 @@ fn verify_fault_dir(dir: &Path, replay_only: bool) -> Result<bool, String> {
     Ok(all_pass)
 }
 
-/// Every `faults/<equip>/<FAULT-ID>/` directory containing a rule document, sorted.
+/// Every unconverted `faults/<equip>/<FAULT-ID>/` directory with a rule document, sorted.
 fn discover_fault_dirs(faults_root: &Path) -> Result<Vec<PathBuf>, String> {
     let mut dirs = Vec::new();
     for equip in
@@ -882,7 +878,10 @@ fn discover_fault_dirs(faults_root: &Path) -> Result<Vec<PathBuf>, String> {
         }
         for fault in std::fs::read_dir(&equip).map_err(|e| e.to_string())? {
             let fault = fault.map_err(|e| e.to_string())?.path();
-            if fault.is_dir() && fault.join("rule.cxf.jsonld").is_file() {
+            if fault.is_dir()
+                && !fault.join("graph.oce").is_file()
+                && fault.join("rule.cxf.jsonld").is_file()
+            {
                 dirs.push(fault);
             }
         }
@@ -1921,6 +1920,10 @@ fn main() -> ExitCode {
             }
         };
         println!("discovered {} fault dirs", args.len());
+        if args.is_empty() {
+            println!("no unconverted fault scenarios were tested");
+            return ExitCode::SUCCESS;
+        }
     }
     if args.is_empty() {
         eprintln!(

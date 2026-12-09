@@ -68,9 +68,9 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:4a421aa419bd1f1fe626202c9cccf494"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:6e77a0f4787108468720afd6e9fa94dfdb7691ed98f321ba5df33994f9627dd0"
+  date: 2026-12-09
 ---
 
 ## Description

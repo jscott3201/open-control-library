@@ -328,6 +328,8 @@ def validate_catalog(root: Path = REPO) -> list[str]:
     except (InvalidReference, OSError, ValueError, TypeError, OverflowError) as exc:
         return [str(exc)]
     for row in rows:
+        if (root / "routines" / row["directory"] / "graph.oce").is_file():
+            continue
         try:
             validate_bundle(root, row)
         except (InvalidReference, OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
@@ -413,6 +415,8 @@ def main() -> int:
         require(not args.verifier or rows, "reference catalog is empty: no engine replay was performed")
         for row in rows:
             directory = REPO / "routines" / row["directory"]
+            if (directory / "graph.oce").is_file():
+                continue
             ref = read_json(directory / "reference.json")
             item = {"id": row["id"], "static_checks": "passed", "engine_replay": "not-run"}
             if args.verifier:

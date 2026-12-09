@@ -18,7 +18,7 @@ def main() -> int:
         return 2
     vectors = json.loads(Path(sys.argv[3]).read_text())
     card = Path(sys.argv[2]) / "card.md"
-    content_id = re.search(r'content_id:\s*"(cxf:[^"]+)"', card.read_text()).group(1)
+    content_id = re.search(r'content_id:\s*"(oce:canon1:[0-9a-f]{64})"', card.read_text()).group(1)
     step = vectors["clock"]["step_s"]
     horizon = vectors["clock"]["horizon_s"]
     count = int(horizon // step) + 1

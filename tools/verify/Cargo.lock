@@ -828,7 +828,7 @@ dependencies = [
 
 [[package]]
 name = "oce-api"
-version = "0.4.0"
+version = "0.8.0"
 dependencies = [
  "oce-blocks",
  "oce-cxf",
@@ -838,12 +838,13 @@ dependencies = [
  "oce-semantics",
  "oce-validate",
  "serde_json",
+ "sha2",
  "thiserror",
 ]
 
 [[package]]
 name = "oce-blocks"
-version = "0.4.0"
+version = "0.8.0"
 dependencies = [
  "libm",
  "oce-model",
@@ -851,7 +852,7 @@ dependencies = [
 
 [[package]]
 name = "oce-cxf"
-version = "0.4.0"
+version = "0.8.0"
 dependencies = [
  "oce-blocks",
  "oce-diag",
@@ -864,11 +865,11 @@ dependencies = [
 
 [[package]]
 name = "oce-diag"
-version = "0.4.0"
+version = "0.8.0"
 
 [[package]]
 name = "oce-expr"
-version = "0.4.0"
+version = "0.8.0"
 dependencies = [
  "libm",
  "oce-model",
@@ -877,7 +878,7 @@ dependencies = [
 
 [[package]]
 name = "oce-graph"
-version = "0.4.0"
+version = "0.8.0"
 dependencies = [
  "oce-blocks",
  "oce-model",
@@ -886,14 +887,14 @@ dependencies = [
 
 [[package]]
 name = "oce-model"
-version = "0.4.0"
+version = "0.8.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "oce-semantics"
-version = "0.4.0"
+version = "0.8.0"
 dependencies = [
  "oce-diag",
  "oce-model",
@@ -902,7 +903,7 @@ dependencies = [
 
 [[package]]
 name = "oce-validate"
-version = "0.4.0"
+version = "0.8.0"
 dependencies = [
  "oce-blocks",
  "oce-diag",
@@ -1329,9 +1330,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.151"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -1358,6 +1359,17 @@ name = "sha1"
 version = "0.10.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3bf829a2d51ab4a5ddf1352d8470c140cadc8301b2ae1789db023f01cedd6ba"
+dependencies = [
+ "cfg-if",
+ "cpufeatures",
+ "digest",
+]
+
+[[package]]
+name = "sha2"
+version = "0.10.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
 dependencies = [
  "cfg-if",
  "cpufeatures",

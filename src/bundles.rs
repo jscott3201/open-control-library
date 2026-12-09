@@ -5,7 +5,7 @@
 use crate::Bundle;
 
 /// The engine commit named by `ENGINE_PIN` at the commit this package was built from.
-pub(crate) const ENGINE_PIN: &str = "07f5c2ff6cd76cce6e01400ddc84dfbae70084ad";
+pub(crate) const ENGINE_PIN: &str = "603641e211ffecbf7c3c02f40dd61213536c69b0";
 
 /// The fault registry, `faults/registry.json`, as tracked.
 pub(crate) const FAULT_REGISTRY: &[u8] = include_bytes!("../faults/registry.json");

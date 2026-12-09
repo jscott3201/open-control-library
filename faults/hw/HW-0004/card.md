@@ -71,9 +71,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; gated only where the boiler is active and hw_pump_vfd_speed remains a flow-fraction proxy. July had no evaluable boiler-active window and is not counted"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:022b2acd6415b5ce7aaba663fa8c3c49"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:5eab075ac4c6bd47b031440ad5def2bcd16a6a206db7ba7228c74d10deae94f6"
+  date: 2026-12-09
 ---
 
 ## Description

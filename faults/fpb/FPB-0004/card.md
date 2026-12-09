@@ -52,7 +52,7 @@ energy_impact:
   climate_sensitivity: both
   runtime_estimation: "PROXY_ESTIMATION only: integrate positive expected-minus-actual fan-path airflow over evaluable fault hours. Do not convert to kWh without pressure/power and a causal model."
 emissions: {scope: "2", method: QUALITATIVE_EMISSIONS}
-verified: {engine_rev: 07f5c2f, content_id: "cxf:fnv1a128:6329b30093556d09175f8d877b734a2a", date: 2026-11-09}
+verified: {engine_rev: 603641e, content_id: "oce:canon1:d9b833de7c22ff58423441e9c679a1a9a6fd199c6c6a079f2b81704c1507f3a0", date: 2026-12-09}
 ---
 
 ## Description

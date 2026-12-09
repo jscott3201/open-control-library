@@ -102,7 +102,7 @@ MDBOOK_DIR=target/mdbook-bin
 GATE_PYTHON="${OCL_GATE_PYTHON:-python3}"
 
 clean_build_outputs() {
-  rm -rf "$VENV" "$MDBOOK_DIR" tools/routine-compiler/target tools/verify/target target/debug
+  rm -rf "$VENV" "$MDBOOK_DIR" tools/routine-compiler/target tools/verify/target target/debug target/oce-build
 }
 
 python_environment() {
@@ -162,6 +162,10 @@ pinned_sources() {
   bash .github/scripts/pinned-sources.sh check && select_engine_toolchain && sources_ok=1
 }
 
+install_oce() {
+  (cd ../open-control && CARGO_TARGET_DIR="$OLDPWD/target/oce-build" cargo install --locked --path crates/leverage/oce-cli --root "$OLDPWD/target/gate/oce-tools")
+}
+
 fault_library() {
   cargo run --locked --manifest-path tools/verify/Cargo.toml -- --all | tee target/gate/verify-all.log
 }
@@ -179,6 +183,7 @@ dataset_fixture_replay() {
 # `step` calls the function in this shell, so the toolchain it exports reaches every cargo command
 # below, and `sources_ok` tells `engine_step` whether to run.
 step 'pinned sources at their pins, and the toolchain the pinned engine names' pinned_sources
+engine_step 'install oce from the pinned source' install_oce
 
 engine_step 'G36 source inventory' \
   python3 tools/lint/g36_source.py --check \
@@ -203,6 +208,7 @@ engine_step 'G36 reference subsequences replayed (not deployment qualification)'
 engine_step 'fault verifier unit tests' \
   cargo test --locked --manifest-path tools/verify/Cargo.toml
 engine_step 'fault library linted and replayed' fault_library
+engine_step 'check verifier coverage and replay converted bundles with oce' python3 tools/lint/verification_coverage.py
 engine_step 'data package tests' cargo test --locked
 engine_step 'data package ships exactly its files (cargo package --list)' \
   python3 tools/lint/package.py --cargo
@@ -235,6 +241,11 @@ for routine in json.load(open("target/g36-reference-results.json"))["routines"]:
 PY
   else
     echo '  reference replay: not run'
+  fi
+  if [ -s target/gate/verification-coverage.txt ]; then
+    sed 's/^/  /' target/gate/verification-coverage.txt
+  else
+    echo '  verifier coverage: no completed report'
   fi
 }
 

@@ -56,9 +56,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:d6dd066552fff48e4a1b0ebab1cff9e6"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:9089c5a13e72846b39b6e82c62ea8eae5cafcf865100c64fded2061538c3ae72"
+  date: 2026-12-09
 ---
 
 ## Description

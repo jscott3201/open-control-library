@@ -57,7 +57,7 @@ energy_impact:
   climate_sensitivity: neutral
   runtime_estimation: "QUALITATIVE_ONLY. Disagreement hours measure diagnostic exposure, not energy waste."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
-verified: {engine_rev: 07f5c2f, content_id: "cxf:fnv1a128:dea3bb3d4caf1dc61fdbb108eaaa20e3", date: 2026-11-09}
+verified: {engine_rev: 603641e, content_id: "oce:canon1:f234f5b025f20fcd3d2058fd5c0b52455d0fc297293c9a3d33a7cffd99e79b76", date: 2026-12-09}
 ---
 
 ## Description

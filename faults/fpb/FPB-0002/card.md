@@ -54,7 +54,7 @@ energy_impact:
   climate_sensitivity: both
   runtime_estimation: "QUALITATIVE_ONLY. Flow error-hours do not establish avoidable energy without pressure, load, thermal state, and a causal diagnosis."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
-verified: {engine_rev: 07f5c2f, content_id: "cxf:fnv1a128:5c3e3827711a6dd02246c4398a19d26c", date: 2026-11-09}
+verified: {engine_rev: 603641e, content_id: "oce:canon1:b6efbd30d576095757cd0a25309a42e8dc15180f938223e516b874ae49b27493", date: 2026-12-09}
 ---
 
 ## Description

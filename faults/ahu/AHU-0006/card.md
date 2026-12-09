@@ -70,9 +70,9 @@ validation:
     failures: 31
     notes: "all failures are DCV-driven: Controller:MechanicalVentilation holds ventilation flow at VAV turndown, so OA fraction legitimately exceeds the fixed minimum (~86% at -7.8 degC OAT); rule needs a DCV-aware host precondition"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:89896c77a2581ab67082184d505bc7db"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:98e6d3216dc94c6e6f618441c315fba1b2be783ebc970dded6d1639007ab6513"
+  date: 2026-12-09
 ---
 
 ## Description

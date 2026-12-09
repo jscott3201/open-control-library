@@ -6,8 +6,8 @@ git tags (`vX.Y.Z`); each pins one open-control engine revision through
 `ENGINE_PIN`, and every rule marked `verified` in that release passed its
 vectors against that revision.
 
-A rule's identity across releases is its `verified.content_id`, the engine's
-exported `cxf:fnv1a128:` tag. A change to a rule's logic, thresholds or vectors
+A rule's identity is its `verified.content_id`, the engine's canonical
+`oce:canon1:` id at `v0.8.0`. A change to a rule's logic, thresholds or vectors
 is a rule change and is listed here by rule ID.
 
 Pull requests are cited with their forge: `(GitHub #N)` for this repository on
@@ -17,6 +17,17 @@ whose numbers overlap GitHub's.
 ## [Unreleased]
 
 ### Engine pin
+
+- Advance `ENGINE_PIN` to engine `v0.8.0` (`603641e`). The inherited verifier
+  passed all 1,760 fault scenarios and 361 reference routine scenarios at that pin.
+  All 140 CXF files change only the `S231` binding. All 137 verified cards now
+  record their measured canonical id, revision and date: `AHU-0001..0039`,
+  `CHW-0001..0009`, `ERV-0001..0005`, `FCU-0001..0007`, `FPB-0001..0006`,
+  `HP-0001..0008`, `HW-0001..0012`, `HX-0001..0003`, `PMP-0001..0006`,
+  `RTU-0001..0011`, `SYS-0001..0010`, `TOWER-0001..0006`, `VAV-0001..0010`
+  and `VFD-0001..0005`. The gate builds `oce` at the same pin and checks that
+  each fault and routine registry row has exactly one verifier. No bundle is
+  converted; no logic, vector or expectation changed (issue #107).
 
 - `ENGINE_PIN` is `07f5c2ff6cd76cce6e01400ddc84dfbae70084ad`, the commit the
   open-control-engine tag `v0.4.0` points at (GitHub #103). It replaces
