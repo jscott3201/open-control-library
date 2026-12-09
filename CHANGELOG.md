@@ -22,7 +22,7 @@ whose numbers overlap GitHub's.
 One final defrost reset and four final boiler resets were each 300 s beyond
 their horizon; removing them leaves every sampled input and expectation unchanged.
 All 24 scenarios pass pinned `oce` replay. All 139 registered bundles are now
-converted; the inherited fault sweep discovers none. (GitHub #120)
+converted; the inherited fault sweep discovers none. (GitHub #133)
 
 ### Convert 132 fault bundles to draft at engine 0.8.0
 
