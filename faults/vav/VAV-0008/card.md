@@ -304,9 +304,10 @@ is worth recording because it was the open question for the whole family:
 DAG never sees a cycle and the block-level emit-before sort skips the cut input
 entirely. Nothing about the loop needed working around.
 
-`VAV-0010` tests for zone temperature sensor drift by neighbour comparison. It is deliberately not in `related`, because it does not co-occur
-with this rule — it is the rule that decides whether this one's input can be
-believed, and diagnosis 3 is the whole of the overlap.
+`VAV-0010` tests for zone temperature sensor drift by neighbour comparison.
+Both rules can alarm on the same zone. VAV-0010 is omitted from `related`
+here because its role is to adjudicate the `zone_temp` input used by this
+rule (diagnosis 3).
 
 The family splits by error signal, not by fault: VAV-0007 accumulates airflow
 error, this card zone temperature error, VAV-0009 the reheat-coil temperature
