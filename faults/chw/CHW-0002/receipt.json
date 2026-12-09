@@ -1,0 +1,414 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 777600,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 7,
+      "entries": [
+        {
+          "content_id": "oce:canon1:672cdbc2df8482422a460bc228887d87ae6aab7320f34c1d392f09715224ce27",
+          "digest": "fnv1a128:bf1f96d52cf89601ea045e943f4bef22",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0002.yFault",
+            "t": 691200.0
+          },
+          "path": "mutants/inclusive_setpoint_flatness.cxf.jsonld",
+          "scenario": "sp_at_flat_tolerance",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:12e7cf3a5a46646e6ec463fbe67f858b49802ede4282d7db80484c0c3e31c29f",
+          "digest": "fnv1a128:a9eee41eb0e30df3477c6aeb5974d9e9",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0002.yFault",
+            "t": 690900.0
+          },
+          "path": "mutants/short_setpoint_dwell.cxf.jsonld",
+          "scenario": "fixed_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:25ecd8b16420febe62b4fbc33b9159eec03a84efe40e2229e3f18da9e870ae1a",
+          "digest": "fnv1a128:9bcacbf0c539a19f8937fda8cd81b891",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:chw_0002.yLoadVaried",
+            "t": 604500.0
+          },
+          "path": "mutants/short_load_dwell.cxf.jsonld",
+          "scenario": "flat_load_no_eval",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:2fcb2ebe1121938f6d9a8828e33e0582a11db0afdc5617a39219d67d9c2f33da",
+          "digest": "fnv1a128:cc3bd5ccfacc3bd25a702e2a957a3701",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0002.yFault",
+            "t": 690900.0
+          },
+          "path": "mutants/short_failed_reset_alarm.cxf.jsonld",
+          "scenario": "fixed_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f3bdd7af68dceb3e1600c66a35a78d7c1111ef9388b7607259b25f2895847105",
+          "digest": "fnv1a128:441b44640e2ec50cd4d4841351c39c1d",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:chw_0002.yFault",
+            "t": 691500.0
+          },
+          "path": "mutants/early_setpoint_reference.cxf.jsonld",
+          "scenario": "weekly_setpoint_reference_includes_the_boundary_sample",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:7b2725be98255cea4814a1024240c26d30b6c09b9bf1c05cdc9d1a4c66738fef",
+          "digest": "fnv1a128:1984ba69c2afa1c4c5823c63824f6311",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0002.yLoadVaried",
+            "t": 605100.0
+          },
+          "path": "mutants/early_load_reference.cxf.jsonld",
+          "scenario": "weekly_load_reference_includes_the_boundary_sample",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f92a325d9d827cddecfc6d3c8004310da0f776e4fb07334e6c78679daf507dda",
+          "digest": "fnv1a128:4e70e07b2dc95f8d50ecf885c45a315b",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:chw_0002.yLoadVaried",
+            "t": 605100.0
+          },
+          "path": "mutants/upward_load_variation_only.cxf.jsonld",
+          "scenario": "a_drop_in_load_keeps_flat_setpoint_evaluable",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 7
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "reset_working",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "fixed_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "flat_load_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "sp_at_flat_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2593,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2593
+        },
+        "name": "sp_within_flat_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "load_at_variation_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "load_within_variation_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "sp_goes_flat_mid_run",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2593,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2593
+        },
+        "name": "reset_resumes",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 575,
+          "failed": 0,
+          "masked": 0,
+          "passed": 575
+        },
+        "name": "weekly_setpoint_reference_includes_the_boundary_sample",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 3167,
+          "failed": 0,
+          "masked": 0,
+          "passed": 3167
+        },
+        "name": "weekly_load_reference_includes_the_boundary_sample",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2878,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2878
+        },
+        "name": "a_drop_in_load_keeps_flat_setpoint_evaluable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 31116,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 48108,
+        "failed": 0,
+        "masked": 0,
+        "passed": 48108
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 12,
+        "total": 12
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:b1e50b881558eee1cb552572220ff9769bcbf2c8c18698fbb4fcd52e29f3dc56",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:1c0bcd6a8f862fca2732887a32181a21",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:a856b5d0b3ac536d57e1b7293a9f0f49",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

@@ -5,7 +5,7 @@ derived_from: null
 id: CHW-0003
 name: CHW loop DP reset not functioning
 equipment: chw
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -59,6 +59,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:bd2154ba74b6c2c64aae974013da5bffb9c3fc3cdfef88486309bdebd85cbd50"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:b5ed08ec35afaafba949f9b04c68cc37"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -98,12 +103,12 @@ has stayed within `sp_flat_tolerance` of it continuously for a full window.
 
 The demand condition needs no baseline. The reference's
 `max(chw_valve_positions) < high_valve_threshold` over the window is exactly
-equivalent to "the most-open valve stays below the threshold continuously" —
-one `LessThreshold` plus a dwell, an exact transformation rather than an
-approximation. Both comparisons are strict, so a valve at exactly 90% is not low
+equivalent, at evaluator ticks, to the most-open valve reading below the
+threshold at every tick in the window. One `LessThreshold` plus a dwell
+tests this; an excursion between ticks is invisible. Both comparisons are strict, so a valve at exactly 90% is not low
 demand and a setpoint deviating exactly 7.5 kPa is not flat; both boundaries
 fall on the no-fault side. Every `TrueDelay` carries `delayOnInit = true`, and
-worst-case time to alarm from cold start is `evaluation_window + alarm_delay` —
+the earliest possible alarm from cold start is after `evaluation_window + alarm_delay` —
 4 days.
 
 ## Possible Diagnoses
@@ -137,13 +142,11 @@ excess pump energy. Avoided-emissions basis: MOER (marginal).
   graph cannot tell a maximum over ten coils from a maximum over three.
 - **Windowed range → deviation from a sampled baseline** on the setpoint chain,
   with `sp_flat_tolerance = min_expected_sp_range/2`, exactly as AHU-0023/AHU-0024;
-  CDL has no windowed min/max block. Detection is equivalent for a setpoint that
-  moves and returns and slightly conservative for monotonic drift inside one
-  window. The valve chain is not an approximation.
-- **`Reals.MovingAverage` rejected, and the tick band that follows.** Its fixed
-  64-checkpoint ring needs `dt ≥ evaluation_window/63` — 4,114 s at three days —
-  before the window stops silently dropping its oldest samples, and no BAS ticks
-  that slowly. The sampler-and-dwell replacement has no lower bound on tick
+  CDL has no windowed min/max block. A 10 kPa excursion from the held baseline and back resets the dwell even
+  though its full range is below 15 kPa. The valve chain tests low demand
+  directly at evaluator ticks.
+- **Sampling limits.** The pressure test uses deviation from a sampled
+  reference, not a moving average. The sampler-and-dwell test has no lower bound on tick
   period; its upper bound is what you need to see, since an excursion shorter
   than one tick is invisible to the dwells. Trend at 5–15 min.
 - **`high_valve_threshold` is adopted, not transcribed.** The chapter names it
@@ -174,7 +177,7 @@ excess pump energy. Avoided-emissions basis: MOER (marginal).
   setpoint resets correctly while the pumps fail to track it is a different
   fault. Diagnosis 4 is invisible here — a badly placed sensor produces a
   plausible flat setpoint this rule reports as a missing reset, which is why the
-  playbook's first step is to check where the sensor is. Diagnosis 3 is worse
+  sensor-location check in this card's Notes matters. Diagnosis 3 is worse
   than invisible: it corrupts the input the rule leans on, and a defaulted-to-zero
   feedback reads as a permanent low maximum. And a loop whose pumps are off for
   the window holds both signals flat, which only the host's operating-state gate

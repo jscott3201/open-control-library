@@ -5,7 +5,7 @@ derived_from: null
 id: CHW-0008
 name: Chiller proof-of-operation failure
 equipment: chw
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -53,6 +53,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:8e00197300ba681b9f1567dc40578cbd2a8ae3623df010d6cb8764b313b7b9e8"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:ad331d250d5a33f5bb251190d7492620"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

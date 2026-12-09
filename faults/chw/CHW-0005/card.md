@@ -5,7 +5,7 @@ derived_from: null
 id: CHW-0005
 name: Chiller condenser approach high
 equipment: chw
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -27,7 +27,7 @@ suppressed_by: []
 related: [CHW-0001, CHW-0004, CHW-0007, TOWER-0001, TOWER-0005, HP-0004]
 playbooks: [cooling-tower-performance, chiller-efficiency]
 operating_states: "Chiller running and loaded above min_load_for_eval, settled after a start or a capacity step — one instance per machine, each carrying that machine's commissioned clean approach. The rule's yLoadOk covers the load half of that state; running and settled are the host's to enforce."
-preconditions: "cond_sat_temp and cwst must describe the same machine at the same moment, in °C, and cwst must be the WARM water leaving the condenser on its way to the tower. The point dictionary flags this as the entry's main hazard: trade usage often calls the cold tower-leaving water 'CW supply', and binding that instead adds the condenser range — commonly 3-5 K — to every reading, which is most of a shipped 10 K band and alarms permanently on a clean machine (pinned by entering_condenser_water_bound_by_mistake). cond_sat_temp is host-derived: either the saturated condensing temperature the chiller controller already publishes, which is the cheaper and safer source, or a P-T lookup the host runs against the machine's own refrigerant. A lookup against the wrong refrigerant biases the approach by whole kelvin in either direction, and the graph cannot see the derivation. clean_approach must be this machine's commissioned clean-condenser approach measured at a load comparable to the evaluation window, not the shipped 5.0 K, and re-measured after any tube cleaning; until it is, the rule ships a deliberately silent placeholder rather than a threshold (see Deviations). Sensor calibration decides marginal findings — a 0.5 K offset on the shipped 10 K line is 5% of the decision, and much more of it once a site commissions a tighter band. Condenser water flow must be at or near design: an approach widened by low flow is a real finding but a different repair, and nothing in the rule separates the two. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a clean condenser."
+preconditions: "cond_sat_temp and cwst must describe the same machine at the same moment, in °C, and cwst must be the WARM water leaving the condenser on its way to the tower. The point dictionary flags this as the entry's main hazard: trade usage often calls the cold tower-leaving water 'CW supply', and binding that instead adds the condenser range — commonly 3-5 K — to every reading, which can lift a clean machine's indicated approach above the shipped 10 K band (pinned by entering_condenser_water_bound_by_mistake). cond_sat_temp is host-derived: either the saturated condensing temperature the chiller controller already publishes, which is the cheaper and safer source, or a P-T lookup the host runs against the machine's own refrigerant. A lookup against the wrong refrigerant biases the approach by whole kelvin in either direction, and the graph cannot see the derivation. clean_approach must be this machine's commissioned clean-condenser approach measured at a load comparable to the evaluation window, not the shipped 5.0 K, and re-measured after any tube cleaning; until it is, the rule tests the shipped 10 K placeholder rather than a site-specific limit (see Deviations). Sensor calibration decides marginal findings — a 0.5 K offset on the shipped 10 K line is 5% of the decision, and much more of it once a site commissions a tighter band. Condenser water flow must be at or near design: an approach widened by low flow is a real finding but a different repair, and nothing in the rule separates the two. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a clean condenser."
 points:
   - cond_sat_temp
   - cwst
@@ -46,12 +46,12 @@ params:
   approach_fault_multiple:
     default: 2.0
     unit: "1"
-    description: "Multiple of the clean approach at which the condenser is called fouled. 2.0 is the reference's remediation-playbook rule of thumb — an approach more than 2x design indicates fouling on that side — and is the same band shape batch 18's tower cards adopt. Kept separate from clean_approach so a site can retune the tolerance and the commissioned baseline independently."
+    description: "Multiple of the clean approach that must be exceeded to flag high condenser approach. 2.0 is the reference's remediation-playbook rule of thumb — an approach more than 2x design indicates fouling on that side — and is the same band shape batch 18's tower cards adopt. Kept separate from clean_approach so a site can retune the tolerance and the commissioned baseline independently."
     cxf: approachLimit.k
   min_load_for_eval:
     default: 40.0
     unit: "%"
-    description: "Chiller load below which approach is not evaluated. Approach scales with the heat flux across the tubes, so a lightly loaded machine makes a small approach whether its condenser is clean or fouled. ADOPTED from CHW-0004's floor for the same chiller_load point; the sources supply no load gate of their own."
+    description: "Chiller load at or below which approach is not evaluated. Approach scales with the heat flux across the tubes, so a lightly loaded machine makes a small approach whether its condenser is clean or fouled. ADOPTED from CHW-0004's floor for the same chiller_load point; the sources supply no load gate of their own."
     cxf: loadOk.t
   alarm_delay:
     default: 3600.0
@@ -66,6 +66,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:13307d46cccf0db864db7535c6cede9521cbcafb833b02a0d2ad68943ab4b460"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:2c38ad48ed940572d5028930f4c5a8a5"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -163,7 +168,8 @@ hot afternoons, which are also the hours the dirtiest generator is dispatched.
   and the playbook writes it in the order that cannot be right physically. The
   shipped pair reproduces BEE's shell-and-tube band (5 K clean, 10 K trip) and is
   therefore biased toward silence: on a machine whose true clean approach is 1 K,
-  an uncommissioned instance never alarms. That is the intended direction.
+  the shipped rule stays clear until approach exceeds 10 K for the full
+  delay at qualifying load. That is the intended direction.
 - **`approach_fault_multiple = 2.0` is the one fault-side number any source
   supplies.** The reference's remediation playbook states that an approach more
   than 2x design indicates fouling on that side; the deep-read literature offers
@@ -195,7 +201,7 @@ hot afternoons, which are also the hours the dirtiest generator is dispatched.
   than faking one, and the failure it prevents is a host reading silence as health.
 - **A fixed band across the whole load range is a simplification.** Approach rises
   with load on a clean machine too, so one line evaluated anywhere above 40% is
-  loose at 90% load and tight at 45%. A load-normalized band is the RP-1043-shaped
+  closer to the clean-machine approach at 90% load than at 45%. A load-normalized band is the RP-1043-shaped
   successor; nothing in the sources says how approach should scale, so it is not
   expressible as a placeholder.
 - **Strict `>` at the band and at the load floor.** CDL `Reals` has no
@@ -206,27 +212,26 @@ hot afternoons, which are also the hours the dirtiest generator is dispatched.
   CHW-0004's `yLoadOk` and HP-0001's `yPowerOk`.
 - **Nothing guards the mis-binding in either direction.** Bound to the entering
   (cold) condenser water, the rule adds the condenser range to every reading and
-  alarms forever; fed a saturation temperature from the wrong refrigerant table,
-  it goes quiet on a fouled machine. Both are pinned as vectors and left to
+  can alarm on a clean machine. A saturation estimate biased low enough to
+  bring the indicated approach back inside the band can hide a real fault. Both are pinned as vectors and left to
   `preconditions`, because the graph cannot see a derivation it does not perform.
   Commissioning check: read the approach once on a machine known clean and confirm
   it lands where the manufacturer's data says it should.
 - **Persistence stands in for averaging.** The rule consumes instantaneous points,
-  so an approach oscillating either side of the band never accumulates the hour.
+  so repeated excursions below the band interrupt the timer. No alarm matures
+  unless a loaded, above-band episode lasts the full hour.
   Fouling is steady and reads the same either way; a hunting condenser water valve
   does not, and is a finding this rule cannot make.
 - `persist.delayOnInit = true` (CDL default `false`), the library's standing
   choice: a machine already above its band at controller restart waits out the
   full hour rather than alarming on the first tick.
-- **`clusters: [CLU-06, CLU-10]` with CLU-06 the obvious candidate.** `clusters/clusters.json`
-  groups the chilled water plant syndrome behind CHW-0001 as trigger, and a
-  fouled condenser drives kW/ton up exactly as that cluster describes. Membership
-  is the cluster owner's edit.
-- **`playbooks` cites two and only one names this card back.**
-  `cooling-tower-performance`'s Applies-To row already carries CHW-0005 and its
-  Step 1 describes this test correctly; `chiller-efficiency`'s row does not yet,
-  and that edit belongs to the index owner — the sequencing CHW-0004 and
-  HW-0004 both recorded.
+- **`clusters: [CLU-06, CLU-10]`.** `clusters/clusters.json` lists this rule
+  in chilled-water plant inefficiency (trigger CHW-0001) and condenser-side
+  degradation (trigger TOWER-0001).
+- **Both cited playbooks cover CHW-0005.** `cooling-tower-performance`
+  names it in the Applies-To row and addresses condenser approach in Step 2D.
+  `chiller-efficiency` covers CHW-0001 through CHW-0009 and compares the
+  two approaches in Step 5, item 4.
 - **No published test vectors exist.** No source specifies cases for this test, so
   every scenario in `vectors.json` is authored from the equation and replayed
   against the pinned engine rev.
@@ -239,9 +244,9 @@ hot afternoons, which are also the hours the dirtiest generator is dispatched.
 Read `yLoadOk` before `yFault`, and read this rule next to CHW-0001. A fouled
 condenser raises kW/ton, so the efficiency alarm usually fires first and says
 only that the machine costs more than it should; the approach says which heat
-exchanger to open. If both are quiet and kW/ton is still high, the evaporator
-side is the remaining candidate and no card covers it — the `evap_sat_temp`
-route HP-0004 takes on packaged equipment. Trend approach against load for a
+exchanger to open. If condenser approach is normal but kW/ton is high, check evaporator
+approach with CHW-0006; it reads `evap_sat_temp` and leaving chilled-water
+temperature. Trend approach against load for a
 week before scheduling a cleaning: an approach that widens with load points at
 fouling or at flow, while one flat and wide across the range points at
 non-condensables or at a mis-set `clean_approach`.

@@ -16,6 +16,16 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the chilled-water plant fault bundles
+
+`CHW-0001`, `CHW-0002`, `CHW-0003`, `CHW-0004`, `CHW-0005`, `CHW-0006`,
+`CHW-0007`, `CHW-0008` and `CHW-0009` catch all 35 mutants at engine
+`v0.8.0`. Ten new scenarios pin when sampled references refresh, which dwell
+controls reset detection, when tonnage and load permit the alarm timer to
+run, and why a negative evaporator approach stays clear. CHW grows from 129
+to 139 scenarios. Correct card descriptions of diagnostic timing, operating
+limits and the related plant rules and playbooks. (GitHub #156)
+
 ### Verify the heat pump fault bundles
 
 `HP-0001`, `HP-0002`, `HP-0003`, `HP-0004`, `HP-0005`, `HP-0006`, `HP-0007`

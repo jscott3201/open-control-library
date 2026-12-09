@@ -4,6 +4,24 @@
     "step_s": 60,
     "horizon_s": 3600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_warm_limit.cxf.jsonld",
+      "description": "Calls a discharge exactly on the warm tracking limit out of band."
+    },
+    {
+      "path": "mutants/inclusive_cold_limit.cxf.jsonld",
+      "description": "Calls a discharge exactly on the cold tracking limit out of band."
+    },
+    {
+      "path": "mutants/short_tracking_delay.cxf.jsonld",
+      "description": "Reports a sustained leaving-water error after 14 minutes instead of 15."
+    },
+    {
+      "path": "mutants/running_gate_after_timer.cxf.jsonld",
+      "description": "Credits out-of-band water temperature before the machine is both running and loaded."
+    }
+  ],
   "scenarios": [
     {
       "name": "running_loaded_on_setpoint",

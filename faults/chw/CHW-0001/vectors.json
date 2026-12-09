@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 7200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_efficiency_allowance.cxf.jsonld",
+      "description": "Calls a machine degraded at the fitted allowance itself."
+    },
+    {
+      "path": "mutants/short_efficiency_delay.cxf.jsonld",
+      "description": "Raises the efficiency alarm after 59 minutes of degradation instead of 60."
+    },
+    {
+      "path": "mutants/tonnage_floor_after_timer.cxf.jsonld",
+      "description": "Credits high kW/ton while tonnage is too low to evaluate efficiency."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_chiller_at_baseline",
@@ -373,6 +387,58 @@
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
         { "output": "yLoadOk", "from_s": 0, "to_s": 7200, "equals": true },
         { "output": "yTonsOk", "from_s": 0, "to_s": 7200, "equals": true }
+      ]
+    },
+    {
+      "name": "unqualified_tonnage_does_not_age_degradation",
+      "description": "At fixed load and water temperatures, kW/ton exceeds the allowance both before and after the tonnage rises from 8 to 16. Only the second interval is above the 10-ton floor. Its full 3600 s starts at 1200 s.",
+      "inputs": {
+        "chiller_kw": 32.0,
+        "chiller_tons": [
+          {
+            "t": 0,
+            "value": 8.0
+          },
+          {
+            "t": 1200,
+            "value": 16.0
+          }
+        ],
+        "chiller_load": 64.0,
+        "cwst": 32.0,
+        "chwst": 8.0
+      },
+      "expect": [
+        {
+          "output": "yTonsOk",
+          "from_s": 60,
+          "to_s": 1140,
+          "equals": false
+        },
+        {
+          "output": "yTonsOk",
+          "from_s": 1260,
+          "to_s": 7200,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 60,
+          "to_s": 1140,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 1260,
+          "to_s": 4740,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4860,
+          "to_s": 7200,
+          "equals": true
+        }
       ]
     }
   ]

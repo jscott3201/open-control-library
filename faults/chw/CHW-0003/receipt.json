@@ -1,0 +1,378 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 432000,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 6,
+      "entries": [
+        {
+          "content_id": "oce:canon1:c9c6971ce70be492798394f9b9630e3e231adaf2f2bb304652d113efbcfcab7b",
+          "digest": "fnv1a128:634d2cde75407f713b4cef70c0be68e8",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0003.yFault",
+            "t": 345600.0
+          },
+          "path": "mutants/inclusive_low_valve_demand.cxf.jsonld",
+          "scenario": "valve_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:19bee857f03df496c245c2c3187de2364162c822169701603d2eb9a3e844580e",
+          "digest": "fnv1a128:ec402cc95df55d88ee4dc4a3a1134b20",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0003.yFault",
+            "t": 348900.0
+          },
+          "path": "mutants/short_pressure_dwell.cxf.jsonld",
+          "scenario": "pressure_flatness_restarts_after_an_excursion",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:76be838d1ed4d36994dde1b79071d1543e5575275e9365a059f3a75df6c037a5",
+          "digest": "fnv1a128:4e0a5a6a731ab2ed8d9a18ec91c97130",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0003.yFault",
+            "t": 388500.0
+          },
+          "path": "mutants/short_valve_dwell.cxf.jsonld",
+          "scenario": "valve_drops_mid_run",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:840784ff9e520c5eeac01f232e7a197f0d887775be3bad2710d2c35c65722a73",
+          "digest": "fnv1a128:3dad3370f3cabe395de0a61d2f38f409",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0003.yFault",
+            "t": 345300.0
+          },
+          "path": "mutants/short_pressure_reset_alarm.cxf.jsonld",
+          "scenario": "fixed_sp_low_valve",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:d29bb282bbde3a20fbbb912bf8f2902e6c9faeb9baa562dbaf8bb296fba237d9",
+          "digest": "fnv1a128:b7546f7167d2b2ea40ba816bd1efbe10",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:chw_0003.yFault",
+            "t": 345900.0
+          },
+          "path": "mutants/early_pressure_reference.cxf.jsonld",
+          "scenario": "three_day_pressure_reference_includes_the_boundary_sample",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:31a6b090c8f34b4fba0b54e84ab80dd6f82dd47d1203db332b53e8f11a28152f",
+          "digest": "fnv1a128:c56f38ee6816cd48024d8e6cba5330b9",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0003.yFault",
+            "t": 345600.0
+          },
+          "path": "mutants/upward_pressure_reset_only.cxf.jsonld",
+          "scenario": "a_downward_pressure_reset_breaks_flatness",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 6
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "reset_working",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "fixed_sp_low_valve",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "valve_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "valve_just_below_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "sp_at_flat_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "sp_within_flat_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "valve_drops_mid_run",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "valve_opens_resets",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1427,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1427
+        },
+        "name": "pressure_flatness_restarts_after_an_excursion",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 575,
+          "failed": 0,
+          "masked": 0,
+          "passed": 575
+        },
+        "name": "three_day_pressure_reference_includes_the_boundary_sample",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1151,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1151
+        },
+        "name": "a_downward_pressure_reset_breaks_flatness",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 15851,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 14681,
+        "failed": 0,
+        "masked": 0,
+        "passed": 14681
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 11,
+        "total": 11
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:bd2154ba74b6c2c64aae974013da5bffb9c3fc3cdfef88486309bdebd85cbd50",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:fa1e1362776888419e4d7b6db010d267",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:b5ed08ec35afaafba949f9b04c68cc37",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

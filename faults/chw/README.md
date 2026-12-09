@@ -15,15 +15,15 @@ and the chiller-plant entries in the project’s internal research triage (licen
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| CHW-0001 | Chiller efficiency (kW/ton) degradation | 3 | statistical | **draft** |
-| CHW-0002 | CHWST reset not functioning | 3 | statistical | **draft** |
-| CHW-0003 | CHW loop DP reset not functioning | 3 | statistical | **draft** |
-| CHW-0004 | Chilled water low delta-T syndrome | 3 | rule | **draft** |
-| CHW-0005 | Chiller condenser approach high | 3 | rule | **draft** |
-| CHW-0006 | Chiller evaporator approach high | 3 | rule | **draft** |
-| CHW-0007 | Chilled-water supply temperature tracking failure | 3 | rule | **draft** |
-| CHW-0008 | Chiller proof-of-operation failure | 2 | rule | **draft** |
-| CHW-0009 | Chiller short-cycling | 2 | rule | **draft** |
+| CHW-0001 | Chiller efficiency (kW/ton) degradation | 3 | statistical | **verified** |
+| CHW-0002 | CHWST reset not functioning | 3 | statistical | **verified** |
+| CHW-0003 | CHW loop DP reset not functioning | 3 | statistical | **verified** |
+| CHW-0004 | Chilled water low delta-T syndrome | 3 | rule | **verified** |
+| CHW-0005 | Chiller condenser approach high | 3 | rule | **verified** |
+| CHW-0006 | Chiller evaporator approach high | 3 | rule | **verified** |
+| CHW-0007 | Chilled-water supply temperature tracking failure | 3 | rule | **verified** |
+| CHW-0008 | Chiller proof-of-operation failure | 2 | rule | **verified** |
+| CHW-0009 | Chiller short-cycling | 2 | rule | **verified** |
 
 Severity and method per the reference's ch.13 cards. CHW-0005/CHW-0006 are
 the approach pair resolving the reference's dangling CHW-FC-008/009 playbook

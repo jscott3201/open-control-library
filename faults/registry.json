@@ -318,7 +318,7 @@
       "family": "chw",
       "name": "Chiller efficiency (kW/ton) degradation",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "CHW-FC-050"
     },
     {
@@ -326,7 +326,7 @@
       "family": "chw",
       "name": "CHWST reset not functioning",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "CHW-FC-051"
     },
     {
@@ -334,7 +334,7 @@
       "family": "chw",
       "name": "CHW loop DP reset not functioning",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "CHW-FC-052"
     },
     {
@@ -342,7 +342,7 @@
       "family": "chw",
       "name": "Chilled water low delta-T syndrome",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "CHW-FC-053"
     },
     {
@@ -350,7 +350,7 @@
       "family": "chw",
       "name": "Chiller condenser approach high",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "CHW-FC-054"
     },
     {
@@ -358,7 +358,7 @@
       "family": "chw",
       "name": "Chiller evaporator approach high",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -366,7 +366,7 @@
       "family": "chw",
       "name": "Chilled-water supply temperature tracking failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -374,7 +374,7 @@
       "family": "chw",
       "name": "Chiller proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -382,7 +382,7 @@
       "family": "chw",
       "name": "Chiller short-cycling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

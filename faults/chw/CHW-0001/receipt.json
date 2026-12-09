@@ -1,0 +1,564 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 7200,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:42999abbf37cb73d5c90f99f2758b723994c13100d0bd6a5bc8d495bfcc4c27a",
+          "digest": "fnv1a128:88ab52de843b25f5bf36d2b5d70f01df",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0001.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/inclusive_efficiency_allowance.cxf.jsonld",
+          "scenario": "measured_exactly_at_the_allowance",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:91bfaf5a2e98e159e3edffe12969a96e47326fb047cea17eb8d15ce261de073b",
+          "digest": "fnv1a128:244ae884c9ff3d3ceadcf909a68baf30",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0001.yFault",
+            "t": 3540.0
+          },
+          "path": "mutants/short_efficiency_delay.cxf.jsonld",
+          "scenario": "degraded_chiller_alarms_at_60_min",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f15fb09bc4d92c830adde56a44364cecbbe75df14fea26cfbc87d7681795a5eb",
+          "digest": "fnv1a128:fe2852058e138822b5d7414a9900b7ff",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 3,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0001.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/tonnage_floor_after_timer.cxf.jsonld",
+          "scenario": "unqualified_tonnage_does_not_age_degradation",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "healthy_chiller_at_baseline",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "degraded_chiller_alarms_at_60_min",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "measured_exactly_at_the_allowance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "measured_just_above_the_allowance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "measured_just_below_the_allowance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "same_kw_per_ton_is_a_fault_on_cool_condenser_water",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "same_kw_per_ton_is_healthy_on_warm_condenser_water",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "raised_chwst_tightens_the_allowance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "same_kw_per_ton_is_healthy_at_a_colder_chwst",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "low_load_is_not_evaluated",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "load_exactly_at_the_evaluability_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "load_just_below_the_evaluability_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "load_just_above_the_evaluability_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "zero_tons_holds_the_quotient_down",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "tons_exactly_at_the_divide_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "tons_just_above_the_divide_floor_still_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "degradation_starts_mid_run",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "degradation_clears_after_service",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "tons_signal_drops_after_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "load_drops_after_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "intermittent_degradation_never_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 237,
+          "failed": 0,
+          "masked": 0,
+          "passed": 237
+        },
+        "name": "unqualified_tonnage_does_not_age_degradation",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 2662,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 7860,
+        "failed": 0,
+        "masked": 0,
+        "passed": 7860
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 22,
+        "total": 22
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:b0ef7e724367e6cadf4b2ca45c07cc5f34f0014086f09a0e7c0d830c93d10821",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:b6c6d049258a0cae2cd8dd2601e99474",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:f8986bb42c980743ebf983e266bac07d",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

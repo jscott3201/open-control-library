@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 7200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_low_delta_t.cxf.jsonld",
+      "description": "Reports low delta-T when the plant exactly meets the permitted fraction of design."
+    },
+    {
+      "path": "mutants/short_low_delta_delay.cxf.jsonld",
+      "description": "Reports low chilled-water delta-T one minute early."
+    },
+    {
+      "path": "mutants/load_after_delta_t_timer.cxf.jsonld",
+      "description": "Times low delta-T at light load before the load floor permits evaluation."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_delta_t",
@@ -113,7 +127,7 @@
     },
     {
       "name": "load_just_above_the_evaluability_floor",
-      "description": "40.1% load with the same collapsed delta-T: evaluable, and the alarm lands at exactly alarm_delay. One tenth of a percent of chiller load is the whole difference between this scenario and the previous one.",
+      "description": "40.1% load with the same collapsed delta-T: evaluable, and the alarm lands at exactly alarm_delay. This is 0.1 percentage point above the floor, versus 0.1 point below in the previous scenario.",
       "inputs": {
         "chwst": 6.0,
         "chwrt": 8.0,
@@ -211,6 +225,56 @@
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
         { "output": "yFault", "from_s": 3600, "to_s": 7200, "equals": true },
         { "output": "yLoadOk", "from_s": 0, "to_s": 7200, "equals": true }
+      ]
+    },
+    {
+      "name": "low_delta_t_at_light_load_does_not_age_alarm",
+      "description": "Return minus supply remains 8 - 6 = 2 K, below the 2.8 K limit. Load first exceeds 40% at 1200 s. The earlier light-load interval contributes nothing to the 3600 s alarm delay.",
+      "inputs": {
+        "chwrt": 8.0,
+        "chwst": 6.0,
+        "chiller_load": [
+          {
+            "t": 0,
+            "value": 32.0
+          },
+          {
+            "t": 1200,
+            "value": 64.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yLoadOk",
+          "from_s": 60,
+          "to_s": 1140,
+          "equals": false
+        },
+        {
+          "output": "yLoadOk",
+          "from_s": 1260,
+          "to_s": 7200,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 60,
+          "to_s": 1140,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 1260,
+          "to_s": 4740,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4860,
+          "to_s": 7200,
+          "equals": true
+        }
       ]
     }
   ]

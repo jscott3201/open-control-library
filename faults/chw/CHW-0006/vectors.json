@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 7200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_approach_band.cxf.jsonld",
+      "description": "Flags evaporator approach exactly at the commissioned band."
+    },
+    {
+      "path": "mutants/short_approach_delay.cxf.jsonld",
+      "description": "Reports excessive evaporator approach one minute early."
+    },
+    {
+      "path": "mutants/unsigned_evaporator_approach.cxf.jsonld",
+      "description": "Uses the magnitude of the water-to-refrigerant gap when the indicated evaporating temperature exceeds the leaving water temperature."
+    }
+  ],
   "scenarios": [
     {
       "name": "clean_evaporator_at_load",
@@ -113,7 +127,7 @@
     },
     {
       "name": "load_just_above_the_evaluability_floor",
-      "description": "40.1% load with the same widened approach: evaluable, and the alarm lands at exactly alarm_delay. One tenth of a percent of chiller load is the whole difference between this scenario and the previous one.",
+      "description": "40.1% load with the same widened approach: evaluable, and the alarm lands at exactly alarm_delay. This is 0.1 percentage point above the floor, versus 0.1 point below in the previous scenario.",
       "inputs": {
         "chwst": 7.0,
         "evap_sat_temp": -5.0,
@@ -250,6 +264,29 @@
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
         { "output": "yLoadOk", "from_s": 0, "to_s": 7200, "equals": true }
+      ]
+    },
+    {
+      "name": "large_negative_evaporator_approach_is_not_excessive_lift",
+      "description": "The indicated evaporating temperature is above the leaving water: approach = 6 - 18 = -12 K. Even under continuous qualifying load, this signed value never exceeds the positive 10 K band.",
+      "inputs": {
+        "chwst": 6.0,
+        "evap_sat_temp": 18.0,
+        "chiller_load": 64.0
+      },
+      "expect": [
+        {
+          "output": "yLoadOk",
+          "from_s": 60,
+          "to_s": 7200,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 60,
+          "to_s": 7200,
+          "equals": false
+        }
       ]
     }
   ]

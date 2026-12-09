@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 14400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_start_limit.cxf.jsonld",
+      "description": "Alarms at the permitted three starts instead of requiring a fourth."
+    },
+    {
+      "path": "mutants/short_count_window.cxf.jsonld",
+      "description": "Enters 59 minutes for the history window while retaining the hourly count scale."
+    },
+    {
+      "path": "mutants/count_stops_instead_of_starts.cxf.jsonld",
+      "description": "Counts ON-to-OFF proof transitions instead of machine starts."
+    }
+  ],
   "scenarios": [
     {
       "name": "no_starts",
