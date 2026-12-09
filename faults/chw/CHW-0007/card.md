@@ -69,9 +69,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive per-machine electricity is the run-status proxy, PLR is per-machine load, and direct evaporator outlet temperature is compared with the shared target. Expectations begin 1800 s after the same machine runs above 20%; January had no evaluable window and is not counted"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:c2159704c8d4e994bfed070006ff5d4e"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:7e343c3010ec96340fe59c9af3c2aacf048451b60c7f235a63615f5a0e060593"
+  date: 2026-12-09
 ---
 
 ## Description

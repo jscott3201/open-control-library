@@ -64,9 +64,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; hw_pump_vfd_speed is a flow-fraction proxy (affinity-law approximation)"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:6d35dff9c968ba4897bf8966d5555c16"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:e869b390fdbea74865f584a9e413c673efa2624521717899fbd591b4745fa454"
+  date: 2026-12-09
 ---
 
 ## Description

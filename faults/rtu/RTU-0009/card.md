@@ -53,9 +53,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:6ae419eb306de9d41cfb42dd50a196d8"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:64a6de69421c9d249d1d430ef794a5b8a4a596b50f08faf5aec7de9423b9244d"
+  date: 2026-12-09
 ---
 
 ## Description

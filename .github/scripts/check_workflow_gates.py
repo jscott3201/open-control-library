@@ -113,6 +113,11 @@ EXPORT_TOOLCHAIN = 'echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"'
 CI_OK_COMMAND = "NEEDS_JSON=${{ toJSON(needs) }} python3 .github/scripts/ci_ok.py"
 CHECK_SOURCES = "bash .github/scripts/pinned-sources.sh check"
 REPLAY_FAULT_LIBRARY = "cargo run --locked --manifest-path tools/verify/Cargo.toml -- --all"
+LOG_FAULT_REPLAY = REPLAY_FAULT_LIBRARY + " | tee target/gate/verify-all.log"
+INSTALL_OCE = (
+    '(cd ../open-control && CARGO_TARGET_DIR="$OLDPWD/target/oce-build"'
+    ' cargo install --locked --path crates/leverage/oce-cli --root "$OLDPWD/target/gate/oce-tools")'
+)
 REPLAY_DATASET = (
     "python3 tools/dataset_harness/harness.py replay"
     " --adapter lbl-fpu"
@@ -159,6 +164,7 @@ PR_GATE = {
         TOOLCHAIN_CHANNEL,
         INSTALL_TOOLCHAIN,
         EXPORT_TOOLCHAIN,
+        INSTALL_OCE,
         INSTALL_REQUIREMENTS,
         "python3 tools/lint/g36_source.py --check"
         " --release-root ../modelica-buildings-release"
@@ -175,7 +181,8 @@ PR_GATE = {
         " --verifier tools/verify/target/debug/cxf-verify"
         " --report target/g36-reference-results.json",
         "cargo test --locked --manifest-path tools/verify/Cargo.toml",
-        REPLAY_FAULT_LIBRARY,
+        LOG_FAULT_REPLAY,
+        "python3 tools/lint/verification_coverage.py",
         "cargo test --locked",
         "python3 tools/lint/package.py --cargo",
         REPLAY_DATASET,
@@ -225,7 +232,7 @@ SCRIPT_OPTIONS = "set -euo pipefail"
 SCRIPT_FUNCTIONS = {
     "clean_build_outputs": (
         "rm -rf target/gate-venv target/mdbook-bin tools/routine-compiler/target"
-        " tools/verify/target target/debug",
+        " tools/verify/target target/debug target/oce-build",
     ),
     "python_environment": (
         "if [ ! -x target/gate-venv/bin/python3 ]; then",
@@ -247,8 +254,9 @@ SCRIPT_FUNCTIONS = {
     "pinned_sources": (
         CHECK_SOURCES + " && select_engine_toolchain && sources_ok=1",
     ),
+    "install_oce": (INSTALL_OCE,),
     "fault_library": (
-        REPLAY_FAULT_LIBRARY + " | tee target/gate/verify-all.log",
+        LOG_FAULT_REPLAY,
     ),
     "dataset_fixture_replay": (
         REPLAY_DATASET + " &&",
@@ -259,6 +267,7 @@ SCRIPT_STEP_FUNCTIONS = (
     "clean_build_outputs",
     "python_environment",
     "pinned_sources",
+    "install_oce",
     "fault_library",
     "dataset_fixture_replay",
 )

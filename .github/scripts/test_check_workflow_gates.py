@@ -169,7 +169,7 @@ GATE_USE_CHECKOUT = GATE_JOB + "    timeout-minutes: 45\n    steps:\n" + USE_CHE
 GATE_CHECKOUT_REF = GATE_USE_CHECKOUT + "        with:\n          ref: ${{ env.CHECKOUT_REF }}\n"
 REGISTRY_LINT = "      - run: |\n          python3 tools/lint/registry.py\n"
 REGISTRY_LINT_RUN = "        run: |\n          python3 tools/lint/registry.py\n"
-FAULT_LIBRARY = f"      - run: |\n          {gates.REPLAY_FAULT_LIBRARY}\n"
+FAULT_LIBRARY = f"      - run: |\n          {gates.LOG_FAULT_REPLAY}\n"
 FULL_GATE = "      - run: |\n          bash .agents/gate.sh full\n"
 RESULT_CHECK = "        run: python3 .github/scripts/ci_ok.py\n"
 BOOK_CHECKOUT_TOKEN = "          persist-credentials: false\n      - run: mdbook build book\n"
@@ -446,7 +446,7 @@ ACCEPTED = [
      "    needs: [book, verify, lint, no-secret-scan, workflow-rules]\n"),
     ("gate-commands", "a pinned line is written with a continuation", PR,
      FAULT_LIBRARY, "      - run: |\n          cargo run --locked \\\n"
-                    "            --manifest-path tools/verify/Cargo.toml -- --all\n"),
+                    "            --manifest-path tools/verify/Cargo.toml -- --all | tee target/gate/verify-all.log\n"),
     ("gate-commands", "a run block has a blank line and its step a name", PR,
      REGISTRY_LINT, "      - name: Registry lint\n        run: |\n\n"
                     "          python3 tools/lint/registry.py\n"),
@@ -606,7 +606,7 @@ class PinnedGateCommands(unittest.TestCase):
     def test_a_gate_script_without_any_one_command_of_a_step_function_is_refused(self):
         inside = [command for command in gates.GATE_COMMANDS if gates.embedded(command)]
         self.assertEqual(inside, [
-            gates.CHECK_SOURCES, gates.TOOLCHAIN_CHANNEL, gates.REPLAY_FAULT_LIBRARY,
+            gates.CHECK_SOURCES, gates.TOOLCHAIN_CHANNEL, gates.INSTALL_OCE, gates.LOG_FAULT_REPLAY,
             gates.REPLAY_DATASET, gates.ASSERT_DATASET,
         ])
         for command in inside:

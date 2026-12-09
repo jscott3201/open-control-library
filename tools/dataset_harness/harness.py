@@ -40,7 +40,7 @@ MAX_TRACE_SAMPLES = 1_000_000
 MAX_TRACE_STDOUT_BYTES = 256 * 1024 * 1024
 MAX_TRACE_STDERR_BYTES = 2 * 1024 * 1024
 TRACE_TIMEOUT_S = 300
-CONTENT_ID_PATTERN = re.compile(r'content_id:\s*"(cxf:[^"]+)"')
+CONTENT_ID_PATTERN = re.compile(r'content_id:\s*"(oce:canon1:[0-9a-f]{64})"')
 
 
 def parse_datetime_bound(value: str | None, *, end: bool = False) -> datetime | None:
@@ -215,7 +215,7 @@ def run_trace(verifier: Path | None, rule: str, vectors_path: Path) -> dict[str,
         raise DatasetError(
             f"{rule}: verifier was built from engine revision {trace.get('engine_source_revision')!r}, expected {ENGINE_PIN}"
         )
-    if not isinstance(trace.get("rule_content_id"), str) or not trace["rule_content_id"].startswith("cxf:"):
+    if not isinstance(trace.get("rule_content_id"), str) or not trace["rule_content_id"].startswith("oce:canon1:"):
         raise DatasetError(f"{rule}: verifier trace lacks a valid rule content id")
     expected_content_id = recorded_rule_content_id(rule)
     if trace["rule_content_id"] != expected_content_id:

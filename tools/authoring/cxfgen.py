@@ -112,7 +112,7 @@ class Doc:
             "S231:hasOutput": [self._iri(o) for o in self.outputs],
         }
         return {
-            "@context": {"S231": "http://data.ashrae.org/S231P#", "base": self.ns},
+            "@context": {"S231": "http://data.ashrae.org/S231#", "base": self.ns},
             "@graph": [root] + self.nodes,
         }
 

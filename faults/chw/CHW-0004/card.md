@@ -69,9 +69,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; gated only where chiller load exceeded 40%. The January rerun had no evaluable loaded window and is not counted; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:f12c5169f0aa1755a37402fe2dbfe04a"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:2521f9796e0d4bd99347d91bf2616d6ffe64a956ccde77ea8c99d756313ddd01"
+  date: 2026-12-09
 ---
 
 ## Description

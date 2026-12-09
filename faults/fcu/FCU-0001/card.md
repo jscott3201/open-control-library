@@ -59,9 +59,9 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:db6929d05cee5a6cd064e2a6dcf3b1d3"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:5f82e95080188e415ae3ca9e0029f87409944b4ef1e2b6e32fc4bcab5b1a1677"
+  date: 2026-12-09
 ---
 
 ## Description

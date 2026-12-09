@@ -58,9 +58,9 @@ emissions:
   scope: "2"
   method: MEASURED_KWH_X_GRID_FACTOR
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:8d0553cbafa876eb8c3007a3178aa9a3"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:421b4ad281048fe1700873c0772e011472d35be299d08c4130a6fb981722a85f"
+  date: 2026-12-09
 ---
 
 ## Description

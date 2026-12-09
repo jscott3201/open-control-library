@@ -48,9 +48,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:c975d4eb5acff4ebf97b661be18c5552"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:83becc9e6ce4151bee04cb33b68a977efb05a8b41307836df30e75d2841e79ab"
+  date: 2026-12-09
 ---
 
 ## Description

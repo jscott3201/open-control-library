@@ -69,9 +69,9 @@ validation:
     failures: 31
     notes: "same DCV excess-OA events as AHU-0006 (see its note); winter-dominant"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:a9c58cb4c0e46fe131faed48a0c8efc0"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:8ed39adec41251f49b50a8c156d3b723654aa5064353c3ce0f74aea095b6c048"
+  date: 2026-12-09
 ---
 
 ## Description

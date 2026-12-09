@@ -60,9 +60,9 @@ validation:
     failures: 1
     notes: "single RunPeriod with timeline/cadence validation; graph copies use count_scale=60. Both January machines and one July machine are clear; the other July power-based status series contains repeated sampled starts and correctly raises the raw cycling finding. Cycles completed inside 120 s remain unobservable and no OEM damage claim is inferred"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:1d73386b26deb3b315e35f31e43ffbff"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:4430f8fcf3691cfe7ac40a95581fbc0ca7937eee889c29bc07df471898e51ca2"
+  date: 2026-12-09
 ---
 
 ## Description

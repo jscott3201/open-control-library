@@ -59,7 +59,7 @@ energy_impact:
   climate_sensitivity: heating season and hot-water availability
   runtime_estimation: "PROXY_ESTIMATION only: combine validated coil airflow with positive expected-minus-actual rise over evaluable fault hours. Do not call the gap avoidable energy until cause is isolated."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
-verified: {engine_rev: 07f5c2f, content_id: "cxf:fnv1a128:573e7d690f4b0f4e699a19df07db6869", date: 2026-11-09}
+verified: {engine_rev: 603641e, content_id: "oce:canon1:e8c5de84732553cb07711122313f988f32f89a5a4d8bd72945fa04974e8f0724", date: 2026-12-09}
 ---
 
 ## Description

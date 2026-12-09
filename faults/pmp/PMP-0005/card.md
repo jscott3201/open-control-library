@@ -60,9 +60,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and native mass-flow magnitude is converted at 997 kg/m3. Validates healthy yFault only, not signed direction or realistic reverse leakage"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:d567fd02bea2ecc336bdf44f7680de4a"
-  date: 2026-11-09
+  engine_rev: 603641e
+  content_id: "oce:canon1:492ea9bbb346410b9514ff83c748e4a6c27163d7fdbdb9e25a8a3f920f8352c3"
+  date: 2026-12-09
 ---
 
 ## Description
