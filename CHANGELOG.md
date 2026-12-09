@@ -27,7 +27,7 @@ whose numbers overlap GitHub's.
   `RTU-0001..0011`, `SYS-0001..0010`, `TOWER-0001..0006`, `VAV-0001..0010`
   and `VFD-0001..0005`. The gate builds `oce` at the same pin and checks that
   each fault and routine registry row has exactly one verifier. No bundle is
-  converted; no logic, vector or expectation changed (issue #107).
+  converted; no logic, vector or expectation changed (GitHub #129).
 
 - `ENGINE_PIN` is `07f5c2ff6cd76cce6e01400ddc84dfbae70084ad`, the commit the
   open-control-engine tag `v0.4.0` points at (GitHub #103). It replaces
