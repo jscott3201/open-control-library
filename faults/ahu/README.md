@@ -28,20 +28,20 @@ Point dictionary: [`points/ahu.points.json`](../../points/ahu.points.json).
 | AHU-0011 | OAT too low for mechanical cooling | 3 | rule | **verified** |
 | AHU-0012 | SAT too high vs MAT in cooling | 3 | rule | **verified** |
 | AHU-0013 | SAT too high at full cooling | 3 | rule | **verified** |
-| AHU-0014 | Inactive cooling coil temperature drop | 2 | rule | **draft** |
-| AHU-0015 | Inactive heating coil temperature rise | 2 | rule | **draft** |
+| AHU-0014 | Inactive cooling coil temperature drop | 2 | rule | **verified** |
+| AHU-0015 | Inactive heating coil temperature rise | 2 | rule | **verified** |
 | AHU-0016 | Simultaneous heating and cooling | 2 | rule | **verified** |
-| AHU-0017 | Economizer not operational when favorable | 3 | rule | **draft** |
-| AHU-0018 | Unoccupied override — running during off-hours | 3 | rule | **draft** |
-| AHU-0019 | SAT setpoint too low (over-cooling) | 3 | rule | **draft** |
-| AHU-0020 | Stuck actuator | 2 | rule | **draft** |
-| AHU-0021 | Excess outdoor air while occupied | 3 | rule | **draft** |
+| AHU-0017 | Economizer not operational when favorable | 3 | rule | **verified** |
+| AHU-0018 | Unoccupied override — running during off-hours | 3 | rule | **verified** |
+| AHU-0019 | SAT setpoint too low (over-cooling) | 3 | rule | **verified** |
+| AHU-0020 | Stuck actuator | 2 | rule | **verified** |
+| AHU-0021 | Excess outdoor air while occupied | 3 | rule | **verified** |
 | AHU-0022 | SAT hunting | 3 | statistical | **verified** |
-| AHU-0023 | SAT reset missing | 3 | statistical | **draft** |
-| AHU-0024 | DSP reset missing | 3 | statistical | **draft** |
-| AHU-0025 | Heating/cooling lockout not active | 3 | rule | **draft** |
-| AHU-0026 | OA damper not closed when unoccupied | 3 | rule | **draft** |
-| AHU-0027 | Manual override active | 4 | rule | **draft** |
+| AHU-0023 | SAT reset missing | 3 | statistical | **verified** |
+| AHU-0024 | DSP reset missing | 3 | statistical | **verified** |
+| AHU-0025 | Heating/cooling lockout not active | 3 | rule | **verified** |
+| AHU-0026 | OA damper not closed when unoccupied | 3 | rule | **verified** |
+| AHU-0027 | Manual override active | 4 | rule | **verified** |
 | AHU-0028 | Mixing box damper fault | 3 | rule | **draft** |
 | AHU-0029 | Operating mode mismatch | 3 | rule | **draft** |
 | AHU-0030 | Excess OA during heating | 3 | rule | **draft** |

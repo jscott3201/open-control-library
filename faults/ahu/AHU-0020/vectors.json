@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_position_error.cxf.jsonld",
+      "description": "Treats equality at the position error limit (10.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector clock step."
+    },
+    {
+      "path": "mutants/short_position_error_dwell.cxf.jsonld",
+      "description": "Shortens the position error dwell by one vector step."
+    },
+    {
+      "path": "mutants/positive_error_only.cxf.jsonld",
+      "description": "Misses a position that overshoots its command."
+    }
+  ],
   "scenarios": [
     {
       "name": "tracking_normally",
@@ -26,7 +44,7 @@
     },
     {
       "name": "stuck_sustained",
-      "description": "Reference vector: command 80% against feedback 20% held past 45 min — the alarm lands at stuck_duration + alarm_delay = 2100 s, well before the reference's 2700 s observation point",
+      "description": "Reference vector: command 80% against feedback 20% held past 45 min — the two delays total 2100 s (clear through 2040 s, true from 2160 s), well before the reference's 2700 s observation point",
       "inputs": { "actuator_cmd": 80.0, "actuator_pos": 20.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2040, "equals": false },
@@ -43,7 +61,7 @@
     },
     {
       "name": "error_just_over_threshold",
-      "description": "Edge case: command 50%, feedback 39.5% — a 10.5% delta clears the threshold and alarms at 2100 s",
+      "description": "Edge case: command 50%, feedback 39.5% — a 10.5% delta clears the threshold and gives a 2100 s maturity (clear through 2040 s, true from 2160 s)",
       "inputs": { "actuator_cmd": 50.0, "actuator_pos": 39.5 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2040, "equals": false },
@@ -52,7 +70,7 @@
     },
     {
       "name": "reverse_error_is_symmetric",
-      "description": "Feedback above command (20% commanded, 80% reported) — `absErr` makes the test direction-blind, so an over-travelled or reverse-wired actuator alarms on the same 2100 s schedule",
+      "description": "Feedback above command (20% commanded, 80% reported) — `absErr` makes the test direction-blind, so an over-travelled or reverse-wired actuator has the same 2100 s maturity (clear through 2040 s, true from 2160 s)",
       "inputs": { "actuator_cmd": 20.0, "actuator_pos": 80.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2040, "equals": false },
@@ -78,7 +96,7 @@
     },
     {
       "name": "error_clears_during_debounce",
-      "description": "Transient: the error survives stuck_duration (timer satisfied at 1800 s) but the actuator frees itself at 1920 s, inside the 300 s debounce — no alarm ever asserts",
+      "description": "Transient: the error survives stuck_duration (nominal internal expiry 1800 s; only yFault is observed) but the actuator frees itself at 1920 s, inside the 300 s debounce — no alarm ever asserts",
       "inputs": {
         "actuator_cmd": 80.0,
         "actuator_pos": [
@@ -92,7 +110,7 @@
     },
     {
       "name": "error_returns_restarts_stuck_timer",
-      "description": "Transient: the actuator tracks briefly at t=600 and jams again at t=900 — the stuck timer restarts from the second jam, pushing the alarm to 900 + 2100 = 3000 s",
+      "description": "Transient: the actuator tracks briefly at t=600 and jams again at t=900 — the stuck timer restarts from the second jam, giving a maturity of 900 + 2100 = 3000 s (clear through 2940 s, true from 3060 s)",
       "inputs": {
         "actuator_cmd": 80.0,
         "actuator_pos": [

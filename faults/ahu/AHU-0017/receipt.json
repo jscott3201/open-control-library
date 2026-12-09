@@ -1,0 +1,321 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 3600,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 5,
+      "entries": [
+        {
+          "content_id": "oce:canon1:a82b4565fe7e4e332e814d28f6fc998b4bb9584c120b1f38ab0d276bf837e125",
+          "digest": "fnv1a128:c785018a41e86da7b3bd1761a82d6d07",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0017.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_differential_deadband.cxf.jsonld",
+          "scenario": "deadband_edge_then_favorable",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:8c7a4e761e2148e93bd18f39f7f0bda41b21796d8d5fb800af4c8f4b846b35c1",
+          "digest": "fnv1a128:a475c9732b4fe4aec38bf0d5788b9413",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0017.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_cooling_command.cxf.jsonld",
+          "scenario": "cooling_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:21e0c5e2cd9445af134018b553923bf6b0e8248d2453ea57c371b9038d3411bd",
+          "digest": "fnv1a128:bf1cc23783c9669cc89da878ae04ae69",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0017.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_economizer_damper.cxf.jsonld",
+          "scenario": "damper_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:0b4516fadc3582cfdbb71eefe6449571b09f23589ca09abc969966fd883f0d8e",
+          "digest": "fnv1a128:4170999087b0dd34732494466df87408",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0017.yFault",
+            "t": 1740.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "favorable_damper_at_min",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:218d30857b37a8610e7d8040c014192c2bcaec11ea64bb4c2c3048a7e8f19ce3",
+          "digest": "fnv1a128:b7d4da4c11d7be472d78ab8b6579e297",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0017.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/damper_after_timer.cxf.jsonld",
+          "scenario": "damper_cycle_resets_persistence",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 5
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "favorable_damper_open",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 60,
+          "failed": 0,
+          "masked": 0,
+          "passed": 60
+        },
+        "name": "favorable_damper_at_min",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "not_favorable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "no_cooling_call",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "damper_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "cooling_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 60,
+          "failed": 0,
+          "masked": 0,
+          "passed": 60
+        },
+        "name": "deadband_edge_then_favorable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "damper_opens_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 60,
+          "failed": 0,
+          "masked": 0,
+          "passed": 60
+        },
+        "name": "damper_cycle_resets_persistence",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 549,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 546,
+        "failed": 0,
+        "masked": 0,
+        "passed": 546
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 9,
+        "total": 9
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:b54344396ec08536d2edb076a1d90f5abbebfb62f69dde4c83050da4072ad7bc",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:0457f2cece536b0961b4c26b29a446b8",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:32555941aadccacb9f7df7c6e52aafbb",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

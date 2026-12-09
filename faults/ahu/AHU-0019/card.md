@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0019
 name: Supply air temperature setpoint too low (over-cooling)
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -54,18 +54,23 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:8006b21603989fc3821f4e49fbac841780a597b82978b89220b2b1f6206f5916"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:9c381490596a5319aeb117240490248d"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
 
-The supply air temperature setpoint sits below the minimum recommended value
-while a large share of the zones served are running reheat. Air colder than any
-zone asked for costs chiller energy to make and then boiler or electric reheat
-energy to undo, so every degree of over-cooling is paid for twice — and the
-zones stay comfortable throughout, which is why a setpoint parked at 10 °C
-survives for years. SAT reset is absent in 74% of buildings (PNNL 151-building
-study); this is the CLU-02 member fault that shows the missing reset actually
-costing money.
+The supply air temperature setpoint sits below the minimum recommended value while a
+large share of the zones served are running reheat. Air colder than any zone asked
+for costs chiller energy to make and then boiler or electric reheat energy to undo,
+so every degree of over-cooling is paid for twice — and the zones stay comfortable
+throughout, which is why a setpoint parked at 10 °C survives for years. The
+missing-reset playbook reports 74% prevalence for the combined SAT/DSP reset problem
+(PNNL 151-building study); this is the CLU-02 member fault that shows the missing
+reset actually costing money.
 
 ## Detection Logic
 
@@ -81,15 +86,14 @@ Block graph (`graph.cxf.jsonld`):
 
 Two threshold tests feed one conjunction and one timer. `spLow` watches the
 setpoint, not the measured SAT: this rule is about what the sequence asked for,
-while a unit that cannot hold its setpoint (AHU-0007, AHU-0013) or hunts
-around it (AHU-0022) is a separate finding. `rhtHigh` supplies the
-corroboration that turns "cold setpoint" into "waste" — without a reheat
-majority, a 10 °C setpoint may simply be serving a high-load hour. Both
-comparisons are strict, so a setpoint parked exactly on the 12 °C limit, or
-exactly half the zones reheating, does not trip the rule. `persist` requires 60
-minutes of continuous violation — enough to ride out morning cool-down and the
-reheat spike after an occupied-mode transition — and `delayOnInit = true`
-holds that window across a controller restart.
+while a unit that cannot hold its setpoint (AHU-0007, AHU-0013) or hunts around it
+(AHU-0022) is a separate finding. `rhtHigh` supplies the corroboration that turns
+"cold setpoint" into "waste" — without a reheat majority, a 10 °C setpoint may
+simply be serving a high-load hour. Both comparisons are strict, so a setpoint
+parked exactly on the 12 °C limit, or exactly half the zones reheating, does not
+trip the rule. `persist` requires 60 minutes of continuous violation — enough to
+ride out morning cool-down and the reheat spike after an occupied-mode transition —
+and `delayOnInit = true` starts that full window again at a controller restart.
 
 ## Possible Diagnoses
 
@@ -121,13 +125,12 @@ operating emissions rate (MOER).
 
 ## Deviations
 
-- The reference's single 50% zone-count fraction diverges from its own PNNL
-  source: PNNL-27338 §2.2.2–2.2.3 tests two quantities — zones with reheat
-  valves open (>10%) exceeding 25%, AND fleet-average reheat command above 50%.
-  This card follows the reference. Sites wanting the PNNL-literal form retune
-  `reheat_fraction_threshold` to 0.25; the magnitude conjunct is not
-  expressible without a host-derived mean reheat command, which the point
-  dictionary does not yet carry.
+- The reference's single 50% zone-count fraction diverges from its own PNNL source:
+  PNNL-27338 §2.2.2–2.2.3 tests two quantities — zones with reheat valves open
+  (>10%) exceeding 25%, AND fleet-average reheat command above 50%. This card
+  follows the reference. Retuning `reheat_fraction_threshold` to 0.25 reproduces
+  only the zone-count test, and only if the host counts valves above 10%. The
+  fleet-average command is a separate conjunct; this graph has no such input.
 - The reference counts reheating zones across a per-zone valve command array.
   Library v1 avoids array boundary points, so the host does the counting and
   feeds the scalar `zone_reheat_fraction` (flagged `derived` in the dictionary,
@@ -138,9 +141,9 @@ operating emissions rate (MOER).
   is 0.5. Hosts feeding a 0–100 percentage fire this rule on nearly every tick.
 - Both comparisons are strict (`<`, `>`); the reference does not specify
   boundary behavior, so the library's strict convention applies.
-- The reference tags this fault for both AHU and RTU. This card is the
-  AHU-family instance; an RTU-0004 would restate it against the RTU's
-  discharge setpoint and its zone group.
+- The reference tags this fault for both AHU and RTU. This card is the AHU-family
+  instance; an RTU counterpart would need the discharge setpoint and served-zone
+  reheat fraction. RTU-0004 is an economizer rule.
 - Operating-state gating (OS 2, 3, 4 — occupied) and the multi-zone
   precondition are declared in frontmatter for host enforcement rather than
   encoded in the block graph, per the library's design stance.
@@ -150,11 +153,11 @@ operating emissions rate (MOER).
 
 ## Notes
 
-AHU-0023 and this rule are the two halves of the same CLU-02 story. FC-057 is
-the statistical trigger — it proves the setpoint never moves. This rule is the
-harm case: the setpoint is parked low *and* the zones downstream are burning
-fuel to undo it. Fix order is FC-057's fix — program the reset per G36 §5.16.2
-(playbook `missing-reset`, step 2.2) — after which this rule should clear
-within one occupied day. Before raising the setpoint, check the zone minimum
-flows: a box with a 40% minimum will reheat at any SAT and will keep this rule
-firing after the reset is programmed.
+AHU-0023 and this rule are the two halves of the same CLU-02 story. AHU-0023 is the
+statistical trigger: it tests for setpoint variation below a tolerance, not exact
+constancy. This rule is the harm case: the setpoint is parked low *and* the zones
+downstream are burning fuel to undo it. Check the SAT reset first (playbook
+`missing-reset`, step 2.2). This rule clears when either the low setpoint or
+widespread reheat condition ends. The playbook calls for seven days of follow-up
+trending. High minimum flows can contribute to reheat; one box reheating cannot by
+itself satisfy the rule's majority test on a multi-zone system.

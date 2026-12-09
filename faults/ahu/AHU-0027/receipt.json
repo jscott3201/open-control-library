@@ -1,0 +1,228 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 172800,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:42866132a27fd44761f5ebea8b524f186cb53d93677e5a23bec75770e51ff9a8",
+          "digest": "fnv1a128:97c1059283561aceb0d46f0ccc7f1bfc",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0027.yFault",
+            "t": 89700.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "override_forty_eight_hours",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:c8b2dfd2a373e87ea9f36e2e967a3cf3827f6ecfe4c4a33d5df93b8421c96b4e",
+          "digest": "fnv1a128:abb808f192f1ec59870ec6d40161841e",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0027.yFault",
+            "t": 89700.0
+          },
+          "path": "mutants/short_override_age.cxf.jsonld",
+          "scenario": "override_forty_eight_hours",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:1918aa8d257f0a59e45d780a5b98065ad61a1b7a4882abaccba7b61a15c42b9e",
+          "digest": "fnv1a128:2d6be21783ca787d7cd23fc6d17a5248",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0027.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/preaged_override_at_start.cxf.jsonld",
+          "scenario": "override_two_hours",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 577,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 577,
+          "failed": 0,
+          "masked": 0,
+          "passed": 577
+        },
+        "name": "no_override",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 577,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 577,
+          "failed": 0,
+          "masked": 0,
+          "passed": 577
+        },
+        "name": "override_two_hours",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 577,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 576,
+          "failed": 0,
+          "masked": 0,
+          "passed": 576
+        },
+        "name": "override_forty_eight_hours",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 577,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 577,
+          "failed": 0,
+          "masked": 0,
+          "passed": 577
+        },
+        "name": "release_just_before_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 577,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 577,
+          "failed": 0,
+          "masked": 0,
+          "passed": 577
+        },
+        "name": "release_resets_duration",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 577,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 576,
+          "failed": 0,
+          "masked": 0,
+          "passed": 576
+        },
+        "name": "reoverride_restarts_duration",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 3462,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 3460,
+        "failed": 0,
+        "masked": 0,
+        "passed": 3460
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 6,
+        "total": 6
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:d6b0a2d798e190f0c73103ab60b1613f5485bca443b49ea47b09cec2d9b1fea3",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:09e34f56108c15e49d62b4cf1d1a9ea6",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:dbd46affa852d948fb9a395d933cfcac",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

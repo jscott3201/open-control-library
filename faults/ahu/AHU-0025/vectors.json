@@ -1,6 +1,32 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_heating_command.cxf.jsonld",
+      "description": "Treats equality at the heating command limit (5.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/inclusive_cooling_command.cxf.jsonld",
+      "description": "Treats equality at the cooling command limit (5.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/inclusive_heating_lockout.cxf.jsonld",
+      "description": "Treats equality at the heating lockout limit (18.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/inclusive_cooling_lockout.cxf.jsonld",
+      "description": "Treats equality at the cooling lockout limit (10.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector clock step."
+    },
+    {
+      "path": "mutants/both_lockouts_required.cxf.jsonld",
+      "description": "Requires the warm-weather heating and cold-weather cooling violations simultaneously."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_heating_in_winter",
@@ -38,7 +64,7 @@
     },
     {
       "name": "valve_exactly_at_threshold",
-      "description": "Edge case: heating valve sits exactly at valve_open_threshold (5%) in 25 °C weather — the strict `>` means the coil does not count as open",
+      "description": "Both valves are commanded to exactly 5% at 25 °C. Heating does not exceed the strict open limit; cold-weather cooling lockout is inapplicable.",
       "inputs": { "htg_vlv_cmd": 5.0, "clg_vlv_cmd": 5.0, "oat": 25.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
@@ -46,7 +72,7 @@
     },
     {
       "name": "oat_at_heating_lockout_then_above",
-      "description": "Edge case: OAT sits exactly at heating_lockout_temp (18 °C) with the heating valve open — no alarm; at t=1200 OAT rises to 18.1 °C and the alarm follows 1800 s later",
+      "description": "Edge case: OAT sits exactly at heating_lockout_temp (18 °C) with the heating valve open — no alarm; at t=1200 OAT rises to 18.1 °C and the 3000 s maturity is bracketed by clear at 2940 s and alarm at 3060 s",
       "inputs": {
         "htg_vlv_cmd": 30.0,
         "clg_vlv_cmd": 0.0,
@@ -85,7 +111,7 @@
     },
     {
       "name": "valve_cycle_resets_persistence",
-      "description": "Transient: cooling valve closes at t=900 and reopens at t=1200 in 2 °C air — persistence restarts from the reopen, so the alarm lands at 3000 s, not 1800 s",
+      "description": "Transient: cooling valve closes at t=900 and reopens at t=1200 in 2 °C air — persistence restarts from the reopen, so the 3000 s maturity is bracketed by clear at 2940 s and alarm at 3060 s",
       "inputs": {
         "htg_vlv_cmd": 0.0,
         "clg_vlv_cmd": [
@@ -98,6 +124,23 @@
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2940, "equals": false },
         { "output": "yFault", "from_s": 3060, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "cooling_at_the_open_command_limit_does_not_violate_lockout",
+      "description": "Outdoor air at 4 °C is below the 10 °C cooling lockout, but a 5% cooling command is exactly at the strict open limit and does not qualify. Heating is closed.",
+      "inputs": {
+        "oat": 4,
+        "htg_vlv_cmd": 0,
+        "clg_vlv_cmd": 5
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 3600,
+          "equals": false
+        }
       ]
     }
   ]

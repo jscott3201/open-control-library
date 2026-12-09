@@ -16,6 +16,16 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the second twelve air-handler drafts
+
+`AHU-0014`, `AHU-0015`, `AHU-0017`, `AHU-0018`, `AHU-0019`, `AHU-0020`,
+`AHU-0021`, `AHU-0023`, `AHU-0024`, `AHU-0025`, `AHU-0026` and `AHU-0027`
+catch all 54 mutants at engine `v0.8.0`. Eight new scenarios cover outdoor-air
+evaluability, reset sampling and dwell boundaries, and cooling-command equality.
+The twelve bundles grow from 90 to 98 scenarios. Document AHU-0017's unreachable
+fixed high-limit path at its stamped defaults and correct the cards and scenario
+descriptions on timing, units, host inputs and diagnostic limits. (GitHub #162)
+
 ### Verify the first twelve air-handler drafts
 
 `AHU-0001`, `AHU-0002`, `AHU-0003`, `AHU-0005`, `AHU-0006`, `AHU-0007`,

@@ -1,0 +1,285 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 7200,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 4,
+      "entries": [
+        {
+          "content_id": "oce:canon1:36fb70629656f38403f0c8e9b958db4ebdc83c9d8cb9b1b9adf4b08fa6908a4f",
+          "digest": "fnv1a128:24a4c9bb8af3237b9038b3cc1cf5eea2",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0019.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/inclusive_low_setpoint.cxf.jsonld",
+          "scenario": "setpoint_exactly_at_low_limit",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:4856b44c8c25141e672db646fe40dd55238210ef23a4c9c17931a4f743c63f4a",
+          "digest": "fnv1a128:b1476e9153e9f8192ad65b13af2d4374",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0019.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/inclusive_reheat_fraction.cxf.jsonld",
+          "scenario": "reheat_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:ae8caaaa5db7a4c2300b793e3ff7edd43a9731c4e95c7c2a2beac818ac2afdff",
+          "digest": "fnv1a128:2183a880ec97ae8ed02b481336090b0d",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0019.yFault",
+            "t": 3540.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "setpoint_low_with_widespread_reheat",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:1d3a16d1b1a6bfe7413f321dd873f0e2b7cd09bcfe845bafec9c7f4fef3e9fd3",
+          "digest": "fnv1a128:c8ab20eda3907c13061b0021689f191e",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0019.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/either_symptom.cxf.jsonld",
+          "scenario": "setpoint_low_but_reheat_light",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 4
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "setpoint_above_limit_light_reheat",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "setpoint_low_but_reheat_light",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 120,
+          "failed": 0,
+          "masked": 0,
+          "passed": 120
+        },
+        "name": "setpoint_low_with_widespread_reheat",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "setpoint_exactly_at_low_limit",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "reheat_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "reheat_burst_clears_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "reset_raises_setpoint_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 120,
+          "failed": 0,
+          "masked": 0,
+          "passed": 120
+        },
+        "name": "reheat_dip_restarts_persistence",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 968,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 966,
+        "failed": 0,
+        "masked": 0,
+        "passed": 966
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 8,
+        "total": 8
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:8006b21603989fc3821f4e49fbac841780a597b82978b89220b2b1f6206f5916",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:b16d94793cb49977dbfaa8271e7cdce1",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:9c381490596a5319aeb117240490248d",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

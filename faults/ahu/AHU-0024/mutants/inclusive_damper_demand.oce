@@ -1,0 +1,28 @@
+sequence ahu_0024
+derived_from none
+in dsp_sp : Real
+in zone_dmpr_pos_max : Real
+out yFault : Boolean
+block spRef = CDL.Discrete.Sampler(samplePeriod = 259200.0)
+block spDev = CDL.Reals.Subtract
+block spAbs = CDL.Reals.Abs
+block spFlat = CDL.Reals.LessThreshold(t = 25.0)
+block spFlatHeld = CDL.Logical.TrueDelay(delayTime = 259200.0, delayOnInit = true)
+block otherSide = CDL.Reals.GreaterThreshold(t = 70.0)
+block dmprLow = CDL.Logical.Not
+block dmprLowHeld = CDL.Logical.TrueDelay(delayTime = 259200.0, delayOnInit = true)
+block flatAndLow = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 86400.0, delayOnInit = true)
+spRef.y -> spDev.u2
+spDev.y -> spAbs.u
+spAbs.y -> spFlat.u
+spFlat.y -> spFlatHeld.u
+spFlatHeld.y -> flatAndLow.u1
+dmprLow.y -> dmprLowHeld.u
+dmprLowHeld.y -> flatAndLow.u2
+flatAndLow.y -> persist.u
+persist.y -> yFault
+dsp_sp -> spRef.u
+dsp_sp -> spDev.u1
+zone_dmpr_pos_max -> otherSide.u
+otherSide.y -> dmprLow.u

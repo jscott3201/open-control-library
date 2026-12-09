@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_low_setpoint.cxf.jsonld",
+      "description": "Treats equality at the low setpoint limit (12.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/inclusive_reheat_fraction.cxf.jsonld",
+      "description": "Treats equality at the reheat fraction limit (0.5) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector clock step."
+    },
+    {
+      "path": "mutants/either_symptom.cxf.jsonld",
+      "description": "Alarms on a low setpoint or widespread reheat alone."
+    }
+  ],
   "scenarios": [
     {
       "name": "setpoint_above_limit_light_reheat",
@@ -20,7 +38,7 @@
     },
     {
       "name": "setpoint_low_with_widespread_reheat",
-      "description": "Reference vector: SAT setpoint 10 °C with 65% of zones reheating — over-cooling paid for by reheat; alarms after alarm_delay (3600 s)",
+      "description": "Reference vector: SAT setpoint 10 °C with 65% of zones reheating — over-cooling paid for by reheat; the 3600 s maturity is bracketed by clear at 3540 s and alarm at 3660 s",
       "inputs": { "sat_sp": 10.0, "zone_reheat_fraction": 0.65 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -59,7 +77,7 @@
     },
     {
       "name": "reset_raises_setpoint_before_delay",
-      "description": "Transient: reheat stays at 0.65 but a working SAT reset walks the setpoint from 10 °C to 13.5 °C at t=1800 — the fault condition ends before it can alarm",
+      "description": "Transient: reheat stays at 0.65 but a working SAT reset steps the setpoint from 10 °C to 13.5 °C at t=1800 — the fault condition ends before it can alarm",
       "inputs": {
         "sat_sp": [
           { "t": 0, "value": 10.0 },
@@ -73,7 +91,7 @@
     },
     {
       "name": "reheat_dip_restarts_persistence",
-      "description": "Transient: reheat dips to 0.40 at t=900 and returns to 0.65 at t=1200 against a 10 °C setpoint — persistence restarts from the return, so the alarm lands at 4800 s, not 3600 s",
+      "description": "Transient: reheat dips to 0.40 at t=900 and returns to 0.65 at t=1200 against a 10 °C setpoint — persistence restarts from the return, so the 4800 s maturity is bracketed by clear at 4740 s and alarm at 4860 s",
       "inputs": {
         "sat_sp": 10.0,
         "zone_reheat_fraction": [

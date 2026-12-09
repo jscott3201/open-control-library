@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0015
 name: Inactive heating coil temperature rise
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 2
@@ -35,7 +35,7 @@ params:
   coil_rise_threshold:
     default: 4.1623
     unit: "°C"
-    description: "Temperature rise across the heating coil that stops being fan heat and sensor noise and starts being heat. Composed from the G36 §5.16.14 internal variables as sqrt(eHCET² + eHCLT²) + dTSF = sqrt(3² + 1²) + 1 = 4.1623, using the proxied epsilons Table 5.16.14.5 prescribes when the coil is read through MAT and SAT (eHCET = eMAT = 3 °C, eHCLT = eSAT = 1 °C) and the fan-heat term dTSF = 1 °C, which belongs here because the supply fan sits between the two sensors and its rise would otherwise be charged to the coil. Retunes: dedicated sensors bracketing the coil with the fan outside the pair drop the dTSF term and their own epsilons, giving sqrt(2)·1 ≈ 1.41 for a matched ±1 °C pair or 3.1623 if the entering sensor keeps a 3 °C band; a site that measures a fan rise other than 1 °C substitutes it directly"
+    description: "Temperature rise across the heating coil that stops being fan heat and sensor noise and starts being heat. Composed from the G36 §5.16.14 internal variables as sqrt(eHCET² + eHCLT²) + dTSF = sqrt(3² + 1²) + 1 ≈ 4.1623, using the proxied epsilons Table 5.16.14.5 prescribes when the coil is read through MAT and SAT (eHCET = eMAT = 3 °C, eHCLT = eSAT = 1 °C) and the fan-heat term dTSF = 1 °C, which belongs here because the supply fan sits between the two sensors and its rise would otherwise be charged to the coil. Retunes: dedicated sensors bracketing the coil with the fan outside the pair drop the dTSF term and their own epsilons, giving sqrt(2)·1 ≈ 1.41 for a matched ±1 °C pair or 3.1623 if the entering sensor keeps a 3 °C band; a site that measures a fan rise other than 1 °C substitutes it directly"
     cxf: riseBig.t
   alarm_delay:
     default: 1800.0
@@ -46,7 +46,7 @@ energy_impact:
   affected_subsystem: AHU heating coil, and in OS#3-#4 the cooling coil paying to undo it
   savings_range: "0.5-5% of site energy (HVAC FDD Reference §5.8.1 index row, mapped there to PNNL EEM-03)"
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((sat − mat) − dTSF) — the thermal power the coil is adding to air no sequence asked it to heat. The fan's rise is subtracted because it is part of the measured rise and none of it is the coil's doing; the remainder is what the leak contributes. Design airflow stands in unless a measurement station is bound; in OS#3-#4 the cooling coil is paying the same bill a second time to take the heat back out"
+  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((sat − mat) − dTSF) — a fan-corrected estimate of net heating between the sensors. Active cooling in OS#3–#4 can mask additional heating; the two temperatures alone do not separate the coils. Design airflow stands in unless a measurement station is bound; in OS#3-#4 the cooling coil is paying the same bill a second time to take the heat back out"
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
@@ -57,16 +57,20 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
+verified:
+  content_id: "oce:canon1:2b630b8b8ae21a18b4a3915a7bd31ff819df6390e69a9f1f68aa7ed54f7c1a9f"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:093378faf461f8e9d41c59f4b343e9f2"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
 
-In OS#2, OS#3, and OS#4 the heating coil is closed by definition — G36
-identifies all three states partly by `HC = 0`. Air crossing the unit should
-pick up the supply fan's degree of shaft work and nothing more. When SAT reads
-several degrees above MAT anyway, hot water is moving through a valve that
-reports itself shut, or an electric or gas stage is energized that nothing
-called for.
+In OS#2, OS#3, and OS#4 the heating coil is closed by definition — G36 identifies
+all three states partly by `HC = 0`. The fan warms the air, but in OS#3 and OS#4 the
+active cooling coil can reduce the net rise or produce a drop. When SAT reads
+several degrees above MAT anyway, hot water is moving through a valve that reports
+itself shut, or an electric or gas stage is energized that nothing called for.
 
 In OS#3 and OS#4 the cooling coil is running at the same time, so every
 kilowatt the leaking coil adds is a kilowatt the chiller is paid to remove —
@@ -141,14 +145,15 @@ rule already reads *are* the measurement.
 waste_kw = supply_airflow_m3s × 1.2 × 1.005 × ((sat − mat) − dTSF)
 ```
 
-Subtracting the fan rise is not a rounding detail — at the threshold it is 1.0
-of a 4.16 °C measured rise, so crediting it to the coil would overstate the
-waste by about a third, and more on any smaller leak. Design airflow is the one
-substitution. HIGH confidence because a sustained rise across a coil commanded
-shut has no benign explanation other than a sensor, and the sensor case shows
-up as a rise that does not move with load. Cooling-dominant, following the
-operating states: all three are cooling-side, and in OS#3–#4 the leak is paid
-for twice, once at the boiler and once at the chiller.
+Subtracting the fan rise is not a rounding detail — at the threshold it is 1.0 of a
+4.16 °C measured rise, so crediting it to the coil would overstate the waste by
+about a third, and more on any smaller leak. Design airflow substitutes for measured
+flow when needed. In OS#3–#4 an active cooling coil can mask some of the unwanted
+heating, so the estimate is net heating. HIGH confidence because a sustained rise
+across a coil commanded shut has no benign explanation other than a sensor, and the
+sensor case shows up as a rise that does not move with load. Cooling-dominant,
+following the operating states: all three are cooling-side, and in OS#3–#4 the leak
+is paid for twice, once at the boiler and once at the chiller.
 
 ## Emissions Impact
 
@@ -225,15 +230,15 @@ for the fuel half.
 
 ## Notes
 
-This rule and AHU-0012 test the same sign, on the same two sensors, in
-overlapping states, and both exist on purpose. AHU-0012 thresholds at
-eSAT + eMAT + ΔTSF = 5.0 °C — bands added linearly, worst case — while this one
-adds them in quadrature to 4.1623 °C, the sharper composition when the errors
-are independent, so this rule alarms first by 0.84 °C of rise. FC#12's
-diagnosis list is broad and includes cooling-side capacity failures; FC#15 names
-the heating coil and its sensors and nothing else, so a host that wants one
-alarm should keep this one. Start at the sensors, since a MAT reading low or a
-SAT reading high produces this trace with nothing wrong in the mechanical room;
-an active AHU-0028 should already be suppressing the rule. Then isolate the
-coil and watch the rise collapse to fan heat — or, on electric or gas heat,
-check the stage's contactor or safety interlock.
+This rule and AHU-0012 test the same sign, on the same two sensors, in overlapping
+states, and both exist on purpose. AHU-0012 thresholds at eSAT + eMAT + ΔTSF = 5.0
+°C — bands added linearly, worst case — while this one adds them in quadrature to
+4.1623 °C, the sharper composition when the errors are independent, so this rule can
+detect a sustained rise about 0.84 °C smaller; a step above both limits can trip
+both at the same time. FC#12 includes cooling-capacity failures, unintended heating
+and sensor errors; FC#15 specifically names the heating valve and the two coil
+temperature sensors, so a host that wants one alarm should keep this one. Start at
+the sensors, since a MAT reading low or a SAT reading high produces this trace with
+nothing wrong in the mechanical room; an active AHU-0028 should already be
+suppressing the rule. Then isolate the coil and watch the rise collapse to fan heat
+— or, on electric or gas heat, check the stage's contactor or safety interlock.

@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0024
 name: Duct static pressure reset not functioning
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -52,24 +52,27 @@ params:
     description: Fault persistence before alarm (24 h)
     cxf: persist.delayTime
 energy_impact:
-  affected_subsystem: AHU fan energy (cubic relationship)
-  savings_range: 1-3% site energy; fan power ∝ pressure³ (PNNL-25985 EEM-12)
+  affected_subsystem: AHU fan energy (cubic fan-speed estimate)
+  savings_range: 1-3% site energy (PNNL-25985 EEM-12)
   climate_sensitivity: neutral
-  runtime_estimation: "fan_waste_kw = ahu_fan_design_kw × [1 − (1 − SP_reduction/100)³] — a 20% DSP reduction yields ~49% fan energy savings"
+  runtime_estimation: "estimated fan power saved = baseline fan kW × [1 − (new speed / baseline speed)³] at comparable operating conditions; a 20% speed reduction gives ~49% less power"
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:8c85bc6140c92f9362233a93fccc6d325940823198cabbc16d5afc423fa82337"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:a64f33d4826e367db7d8f77778f67e6e"
+  mutants: { caught: 7, total: 7 }
 ---
 
 ## Description
 
-The duct static pressure setpoint remains fixed despite varying zone demand.
-A functioning DSP reset (G36 §5.16.1 trim-and-respond) lowers the setpoint
-when zone dampers are not widely open; because fan power scales with the cube
-of pressure, even small reductions produce outsized savings. The other half of
-the "74% problem" with AHU-0023 — absent in 74% of buildings (PNNL
-151-building study) — and a member of cluster CLU-02 with the same $0
-desk-only fix.
+The duct static pressure setpoint remains fixed despite varying zone demand. A
+functioning DSP reset (G36 §5.16.1 trim-and-respond) lowers the setpoint when zone
+dampers are not widely open; lower pressure demand can reduce fan speed and power.
+This rule is a member of CLU-02. The missing-reset playbook cites 74% prevalence for
+the combined SAT/DSP reset problem and describes the remote sequence fix.
 
 ## Detection Logic
 
@@ -87,13 +90,12 @@ Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0024 block graph](diagram.svg)
 
-The setpoint chain mirrors AHU-0023's sampled-baseline flatness detector.
-The demand condition needs no baseline at all: the reference's
-`max(zone_dmpr_pos_all) < 70%` over the window is *exactly* equivalent to
-"the highest zone damper stays below 70% continuously," which is one
-`LessThreshold` plus a dwell `TrueDelay` on the host-aggregated maximum.
-Worst-case time to alarm from cold start: `evaluation_window + alarm_delay`
-(4 days).
+The setpoint chain mirrors AHU-0023's sampled-baseline flatness detector. The demand
+condition needs no baseline at all: the reference's `max(zone_dmpr_pos_all) < 70%`
+over the window is *exactly* equivalent to "the highest zone damper stays below 70%
+continuously," which is one `LessThreshold` plus a dwell `TrueDelay` on the
+host-aggregated maximum. Earliest alarm from cold start under continuous flatness
+and low demand: `evaluation_window + alarm_delay` (4 days).
 
 ## Possible Diagnoses
 
@@ -104,35 +106,35 @@ Worst-case time to alarm from cold start: `evaluation_window + alarm_delay`
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-12). Fan energy
-scales with the cube of duct pressure: a 20% setpoint reduction yields ~49%
-fan energy savings. Savings 1–3% of site energy; climate-neutral. Prevalence:
-74% of buildings.
+EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-12). The playbook's
+example uses fan speed: a 20% reduction gives about 49% less power under the
+cube-law estimate. A pressure setpoint alone does not determine the speed change or
+the energy saved. Savings 1–3% of site energy; climate-neutral. The playbook reports
+74% prevalence for missing SAT/DSP reset combined.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 400–3,000 kg CO₂e/yr
-(excess fan energy, cubic law). Avoided-emissions basis: MOER.
+Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 400–3,000 kg CO₂e/yr (excess fan
+energy, cubic fan-speed estimate). Avoided-emissions basis: MOER.
 
 ## Deviations
 
-- **`zone_dmpr_pos_all` (array) → host-derived `zone_dmpr_pos_max`
-  (scalar).** The reference consumes every zone damper position; library v1
-  avoids array boundary points, so the host aggregates the maximum across the
-  zones served and feeds one scalar (flagged `derived` in the point
-  dictionary). The zone-side underlying points get their semantic tags when
-  the VAV dictionary lands.
-- **Windowed range → sampled-baseline flatness** on the setpoint chain, as
-  AHU-0023 (`sp_flat_tolerance = min_expected_sp_range/2`; same
-  `MovingAverage` ring-capacity rationale). The damper condition is an exact
-  transformation, not an approximation: `max over window < t` ⇔ `continuously
-  below t`.
+- **`zone_dmpr_pos_all` (array) → host-derived `zone_dmpr_pos_max` (scalar).** The
+  reference consumes every zone damper position; library v1 avoids array boundary
+  points, so the host aggregates the maximum across the zones served and feeds one
+  scalar (flagged `derived` in the point dictionary). The VAV dictionary defines
+  `zone_dmpr_pos`; the AHU dictionary marks its host-computed maximum as derived and
+  provisional.
+- **Windowed range → sampled-baseline flatness** on the setpoint chain, as AHU-0023
+  (`sp_flat_tolerance = min_expected_sp_range/2`; compares against a held sample
+  rather than a moving mean). The damper condition is an exact transformation, not
+  an approximation: `max over window < t` ⇔ `continuously below t`.
 - `delayOnInit = true` on all `TrueDelay`s (startup conservatism per
   AHU-0016).
 
 ## Notes
 
-Evaluate together with AHU-0023: both fire → CLU-02 confirmed, one
-trim-and-respond programming visit fixes both. The reference's PNNL-27338
-AIRCx corollary — DSP > 0.2 in. w.g. during unoccupied hours — is covered
-separately by the after-hours rules (AHU-0018 family).
+Evaluate together with AHU-0023: both fire → CLU-02 confirmed, one trim-and-respond
+programming visit fixes both. The reference's PNNL-27338 AIRCx corollary — DSP > 0.2
+in. w.g. during unoccupied hours — is a separate diagnostic. AHU-0018 checks fan
+status, schedule and override; it does not measure duct pressure.

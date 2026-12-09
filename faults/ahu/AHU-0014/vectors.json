@@ -1,10 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_coil_drop.cxf.jsonld",
+      "description": "Treats equality at the coil drop limit (4.1623) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector clock step."
+    },
+    {
+      "path": "mutants/reversed_coil_drop.cxf.jsonld",
+      "description": "Reverses the inlet and outlet temperatures for the coil drop."
+    }
+  ],
   "scenarios": [
     {
       "name": "heating_state_with_the_cooling_coil_off",
-      "description": "OS#1: a 18 °C mixture leaves the unit at 19 °C. The only thing the air crossed between the two sensors was the supply fan, so it gained dTSF = 1 °C and the cooling coil took nothing back. `drop` = mat − sat = −1 °C, the healthy signature of an inactive cooling coil on a draw-through unit",
+      "description": "In OS#1 the cooling coil is off; 18 °C mixed air and 19 °C supply air give a net 1 °C rise. The vector does not separate fan heat from heating-coil output. The measured drop is −1 °C, so it stays clear.",
       "inputs": { "mat": 18.0, "sat": 19.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
@@ -12,7 +26,7 @@
     },
     {
       "name": "drop_exactly_at_threshold",
-      "description": "Threshold edge: mat − sat = 4.1623 °C exactly, the composed sqrt(eCCET² + eCCLT²) + dTSF allowance. `dropBig` is a strict `>`, so a drop sitting precisely on the allowance reads healthy — G36's `≥` would report it (see Deviations)",
+      "description": "The staged mat − sat equals the stamped, rounded drop threshold of 4.1623 °C. `dropBig` is strict, so equality stays clear.",
       "inputs": { "mat": 20.0, "sat": 15.8377 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
@@ -20,7 +34,7 @@
     },
     {
       "name": "drop_just_over_threshold",
-      "description": "Threshold edge, other side: mat − sat = 4.2623 °C clears the strict comparison on the first tick and the alarm asserts one alarm_delay (1800 s) later",
+      "description": "mat − sat = 4.2623 °C exceeds the strict limit. The 1800 s delay is bracketed: clear through 1500 s, alarming from 2100 s.",
       "inputs": { "mat": 20.0, "sat": 15.7377 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -47,7 +61,7 @@
     },
     {
       "name": "modest_drop_below_shipped_default",
-      "description": "A real but small leak: measured mat − sat = 3.5 °C, which after adding the fan's 1 °C rise back is a true coil drop of about 4.5 °C. The shipped 4.1623 °C threshold is measured against mat − sat, so it demands a true drop of ~5.16 °C and stays silent here. A site that retunes to sqrt(10) − 1 = 2.1623 (keeping the mat/sat binding but dropping the fan-heat term from the allowance) catches this leak; the shipped default is deliberately the quieter one",
+      "description": "A real but small leak: measured mat − sat = 3.5 °C, which after adding the fan's 1 °C rise back is a true coil drop of about 4.5 °C. The shipped 4.1623 °C threshold is measured against mat − sat, so it demands a true drop of ~5.16 °C and stays silent here. A site that retunes to sqrt(10) − 1 ≈ 2.1623 (accounting for the fan rise in the measured drop) catches this leak; the shipped default is deliberately the quieter one",
       "inputs": { "mat": 20.0, "sat": 16.5 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
@@ -55,7 +69,7 @@
     },
     {
       "name": "transient_clears_before_alarm_delay",
-      "description": "Transient: an 8 °C drop persists for 1200 s while chilled water still standing in a just-closed coil boils off, then SAT returns to mat + fan heat. Anything shorter than alarm_delay never reaches the operator",
+      "description": "Transient: an 8 °C drop persists for 1200 s while chilled water still standing in a just-closed coil warms up, then SAT returns to mat + fan heat. Anything shorter than alarm_delay never reaches the operator",
       "inputs": {
         "mat": 20.0,
         "sat": [
@@ -69,7 +83,7 @@
     },
     {
       "name": "fault_clears_on_recovery",
-      "description": "A sustained 8 °C drop alarms at 1800 s; the leaking valve is isolated at t = 3000 and SAT climbs back to mat + fan heat. `TrueDelay` has no off-delay, so the alarm drops on that tick",
+      "description": "The sustained 8 °C drop qualifies. The alarm is clear through 1500 s and true from 2100 through 2700 s. Recovery at 3000 s removes the condition; the alarm is checked clear from 3300 s.",
       "inputs": {
         "mat": 20.0,
         "sat": [
@@ -85,7 +99,7 @@
     },
     {
       "name": "oscillating_drop_never_alarms",
-      "description": "A DX stage short-cycling on a 10-minute period swings the drop between 8 °C and −1 °C. Its mean is well outside the allowance and G36's 5-minute rolling average would report the fault, but persistence restarts on every compliant tick, so this rule stays silent — the limit of substituting TrueDelay for averaging (see Deviations)",
+      "description": "The drop alternates between 8 and −1 °C every 600 s. A full cycle lasts 1200 s and averages 3.5 °C, below the 4.1623 °C allowance. Each compliant interval resets persistence before 1800 s; this vector does not test a rolling-average rule.",
       "inputs": {
         "mat": 20.0,
         "sat": [

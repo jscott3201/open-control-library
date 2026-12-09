@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0023
 name: Supply air temperature reset not functioning
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -31,7 +31,7 @@ outputs:
   - name: yFault
     description: True while the SAT setpoint has stayed flat over the evaluation window despite sufficient OAT variation, for at least alarm_delay
   - name: yOatVaried
-    description: Evaluability signal — true when OAT has varied enough within the evaluation window for the rule to be meaningful; false means NO_EVAL
+    description: Evaluability signal — true until a full continuous window of flat OAT completes, including during startup; false means NO_EVAL
 params:
   evaluation_window:
     default: 604800.0
@@ -68,18 +68,22 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
+verified:
+  content_id: "oce:canon1:27b8ebf318d87b8ca8994d472e0c487688b61191380d62d9df38b0954ef723ac"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:caaf90cf6b5fabde61a1aa82b25abf24"
+  mutants: { caught: 9, total: 9 }
 ---
 
 ## Description
 
-The supply air temperature setpoint remains fixed over an extended evaluation
-window despite varying outdoor-air and load conditions. A functioning SAT
-reset (G36 §5.16.2 trim-and-respond) modulates the setpoint warmer as loads
-decrease, cutting mechanical cooling and downstream VAV reheat. PNNL's
-151-building field study found SAT reset absent in **74% of buildings** — this
-rule and its twin AHU-0024 are the "74% problem," the trigger pair for
-cluster CLU-02, and the fix is a $0 desk-only sequence change worth ~2.5% of
-site energy on its own.
+The supply air temperature setpoint remains fixed over an extended evaluation window
+despite varying outdoor-air and load conditions. A functioning SAT reset (G36
+§5.16.2 trim-and-respond) modulates the setpoint warmer as loads decrease, cutting
+mechanical cooling and downstream VAV reheat. The missing-reset playbook reports
+**74%** for the combined SAT/DSP reset problem. This rule triggers CLU-02; its DSP
+counterpart AHU-0024 is a member, and the fix is a $0 desk-only sequence change
+worth ~2.5% of site energy on its own.
 
 ## Detection Logic
 
@@ -98,16 +102,15 @@ Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0023 block graph](diagram.svg)
 
-Two symmetric chains compare each signal against a weekly sample-and-hold
-baseline (`Discrete.Sampler`, which emits the live input on its first tick —
-no startup artifact). `spFlatHeld` asserts only after the setpoint has stayed
-within tolerance of its baseline continuously for a full window; any reset
-activity ≥ 1 °C resets it. `oatFlatHeld` does the same for OAT, and its
-negation is `yOatVaried`: "not varied" is defined as a full window of
-continuous flatness. In the synchronous dataflow both dwell timers fire on
-the same tick in the all-flat case, so the fault conjunction is false by
-construction — no boundary race — and `persist` (24 h) filters any residual
-transient. Worst-case time to alarm from cold start:
+Two symmetric chains compare each signal against a weekly sample-and-hold baseline
+(`Discrete.Sampler`, which emits the live input on its first tick — no startup
+artifact). `spFlatHeld` asserts only after the setpoint has stayed within tolerance
+of its baseline continuously for a full window; a deviation of at least 1 °C from
+the currently held baseline resets it. `oatFlatHeld` does the same for OAT, and its
+negation is `yOatVaried`: "not varied" is defined as a full window of continuous
+flatness. In the synchronous dataflow both dwell timers fire on the same tick in the
+all-flat case, so the fault conjunction is false by construction. With continuously
+flat setpoint and qualifying weather, the earliest alarm from cold start is
 `evaluation_window + alarm_delay` (8 days).
 
 ## Possible Diagnoses
@@ -120,10 +123,10 @@ transient. Worst-case time to alarm from cold start:
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-05). A fixed-low
-SAT over-cools the air stream and drives downstream VAV reheat; savings from
-enabling reset are 1–4.4% of site energy (2.5% national weighted median),
-heating-dominant by climate. Prevalence: 74% of buildings.
+EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-05). A fixed-low SAT
+over-cools the air stream and drives downstream VAV reheat; savings from enabling
+reset are 1–4.4% of site energy (2.5% national weighted median), heating-dominant by
+climate. The 74% prevalence applies to the combined missing-reset problem.
 
 ## Emissions Impact
 
@@ -132,14 +135,13 @@ Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 800–5,000 kg CO₂e/yr
 
 ## Deviations
 
-- Windowed range → deviation from a weekly sampled baseline. The reference
-  computes `max − min` over the window and CDL has no windowed min/max, so
-  each signal is compared against a `Discrete.Sampler` hold refreshed once per
-  window, with tolerances at half the reference ranges. Equivalent detection
-  for signals that move and return, slightly conservative for monotonic drift
-  within one window. `Reals.MovingAverage` was rejected: the engine implements
-  it with a 64-checkpoint ring, so a 7-day window silently degrades at BAS tick
-  rates, while the sampler is exact at any tick rate.
+- Windowed range → deviation from a weekly sampled baseline. The reference computes
+  `max − min` over the window and CDL has no windowed min/max, so each signal is
+  compared against a `Discrete.Sampler` hold refreshed once per window, with
+  tolerances at half the reference ranges. The baseline test is not a rolling range:
+  a change coincident with a sample becomes the new reference, and a one-sided
+  deviation can reach half the range without traversing the full range. A moving
+  average measures a mean instead of distance from a held reference.
 - NO_EVAL is surfaced as the second output `yOatVaried`, since boolean block
   logic cannot express a tri-state; false means NO_EVAL, never healthy. Its
   inverted-flat semantics make it optimistically true during the first window

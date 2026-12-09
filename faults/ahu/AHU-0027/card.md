@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0027
 name: Manual override detected on critical control point
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 4
@@ -48,6 +48,11 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:d6b0a2d798e190f0c73103ab60b1613f5485bca443b49ea47b09cec2d9b1fea3"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:dbd46affa852d948fb9a395d933cfcac"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -76,13 +81,13 @@ Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0027 block graph](diagram.svg)
 
-Two delays in series measure the duration rather than reading it: `staleOvr`
-turns true only after `override_active` has been continuously true for
-`max_override_duration` (24 h), and `persist` requires a further `alarm_delay`
-(1 h) before `yFault` asserts — 25 h total for an override that is never
-released. Any release, however brief, drops both timers to false and discards
-the accumulated duration, so the alarm only ever describes one continuous
-override. An override released and re-applied restarts the full 25 h.
+Two delays in series measure the duration rather than reading it: `staleOvr` turns
+true only after `override_active` has been continuously true for
+`max_override_duration` (24 h), and `persist` requires a further `alarm_delay` (1 h)
+before `yFault` asserts — 25 h total for an override that is never released. A
+release observed at a tick drops both timers to false and discards the accumulated
+duration. The alarm measures continuity of the sampled flag. If a release is
+sampled before re-application, the next override starts a fresh 25 h.
 
 ## Possible Diagnoses
 
@@ -111,12 +116,12 @@ damper can drive both. No magnitude range until the point is known.
 
 ## Deviations
 
-- The reference's host-computed `override_duration` point is dropped: the
-  duration is measured in-rule with a `TrueDelay` chain, so the rule deploys
-  against a raw BAS flag with no host-side state machine and no derived point
-  whose reset semantics would have to be specified and trusted. What is
-  implemented — continuous override, any release resets — matches the
-  reference's intent for a stale override.
+- The reference's host-computed `override_duration` point is dropped: the duration
+  is measured in-rule with a `TrueDelay` chain, so the rule deploys against a raw
+  BAS flag with no host-side state machine and no derived point whose reset
+  semantics would have to be specified and trusted. What is implemented — continuous
+  observed override, a sampled release resets — matches the reference's intent for a
+  stale override.
 - The trade-off is that the duration does not survive a controller restart:
   with `delayOnInit = true` an override already active for a week re-times from
   the restart and alarms 25 h later. That is the conservative direction; a host
@@ -126,8 +131,9 @@ damper can drive both. No magnitude range until the point is known.
   even though a single 90000 s delay would behave identically at the default
   values. A site that wants a 4 h override limit changes one parameter.
 - The reference tags this fault for AHU, RTU, VAV, CHW, and HW. This is the
-  AHU-family instance; the block graph is equipment-agnostic and each sibling
-  family binds `override_active` from its own point dictionary.
+  AHU-family instance; the block graph is equipment-agnostic and only the AHU
+  dictionary currently defines `override_active`. A sibling would need an override
+  binding before it could use the graph.
 
 ## Notes
 

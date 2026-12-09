@@ -1,6 +1,28 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_differential_deadband.cxf.jsonld",
+      "description": "Treats equality at the differential deadband limit (1.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/inclusive_cooling_command.cxf.jsonld",
+      "description": "Treats equality at the cooling command limit (10.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/inclusive_economizer_damper.cxf.jsonld",
+      "description": "Treats equality at the economizer damper limit (25.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector clock step."
+    },
+    {
+      "path": "mutants/damper_after_timer.cxf.jsonld",
+      "description": "Times favorable weather with active cooling before checking whether the damper was at minimum."
+    }
+  ],
   "scenarios": [
     {
       "name": "favorable_damper_open",
@@ -12,7 +34,7 @@
     },
     {
       "name": "favorable_damper_at_min",
-      "description": "Reference vector: same favorable conditions and cooling call, but the damper sits at 15% — mechanical cooling with the economizer shut; alarms after alarm_delay (1800 s)",
+      "description": "Reference vector: same favorable conditions and cooling call, but the damper sits at 15% — mechanical cooling with the economizer shut; the 1800 s maturity is bracketed by clear at 1740 s and alarm at 1860 s",
       "inputs": { "oat": 10.0, "rat": 22.0, "clg_vlv_cmd": 40.0, "oa_dmpr_cmd": 15.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
@@ -53,7 +75,7 @@
     },
     {
       "name": "deadband_edge_then_favorable",
-      "description": "Edge case: rat − oat sits exactly on temp_deadband (1.0 °C) — no alarm; at t=1200 the return air rises to 22.5 °C, opening the gap to 1.5 °C, and the alarm follows 1800 s later",
+      "description": "Edge case: rat − oat sits exactly on temp_deadband (1.0 °C) — no alarm; at t=1200 the return air rises to 22.5 °C, opening the gap to 1.5 °C, and the 3000 s maturity is bracketed by clear at 2940 s and alarm at 3060 s",
       "inputs": {
         "oat": 21.0,
         "rat": [
@@ -86,7 +108,7 @@
     },
     {
       "name": "damper_cycle_resets_persistence",
-      "description": "Transient: the damper opens at t=900 and falls back to minimum at t=1200 under an unbroken favorable-plus-cooling condition — persistence restarts from the reclose, so the alarm lands at 3000 s, not 1800 s",
+      "description": "Transient: the damper opens at t=900 and falls back to minimum at t=1200 under an unbroken favorable-plus-cooling condition — persistence restarts from the reclose, so the new maturity is 3000 s (clear through 2940 s, true from 3060 s)",
       "inputs": {
         "oat": 10.0,
         "rat": 22.0,

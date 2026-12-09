@@ -1,0 +1,28 @@
+sequence ahu_0025
+derived_from none
+in htg_vlv_cmd : Real
+in clg_vlv_cmd : Real
+in oat : Real
+out yFault : Boolean
+block htgOpen = CDL.Reals.GreaterThreshold(t = 5.0)
+block otherSide = CDL.Reals.LessThreshold(t = 18.0)
+block oatWarm = CDL.Logical.Not
+block htgMiss = CDL.Logical.And
+block clgOpen = CDL.Reals.GreaterThreshold(t = 5.0)
+block oatCold = CDL.Reals.LessThreshold(t = 10.0)
+block clgMiss = CDL.Logical.And
+block anyMiss = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+htgOpen.y -> htgMiss.u1
+oatWarm.y -> htgMiss.u2
+htgMiss.y -> anyMiss.u1
+clgOpen.y -> clgMiss.u1
+oatCold.y -> clgMiss.u2
+clgMiss.y -> anyMiss.u2
+anyMiss.y -> persist.u
+persist.y -> yFault
+htg_vlv_cmd -> htgOpen.u
+clg_vlv_cmd -> clgOpen.u
+oat -> otherSide.u
+otherSide.y -> oatWarm.u
+oat -> oatCold.u

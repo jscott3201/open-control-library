@@ -1,0 +1,38 @@
+sequence ahu_0017
+derived_from none
+in oat : Real
+in rat : Real
+in clg_vlv_cmd : Real
+in oa_dmpr_cmd : Real
+out yFault : Boolean
+block ddbGap = CDL.Reals.Subtract
+block ddbFav = CDL.Reals.GreaterThreshold(t = 1.0)
+block hlConst = CDL.Reals.Sources.Constant(k = 21.0)
+block hlGap = CDL.Reals.Subtract
+block hlFav = CDL.Reals.GreaterThreshold(t = 1.0)
+block isDDB = CDL.Logical.Sources.Constant(k = true)
+block favSel = CDL.Logical.Switch
+block clgOn = CDL.Reals.GreaterThreshold(t = 10.0)
+block otherSide = CDL.Reals.GreaterThreshold(t = 25.0)
+block dmprLow = CDL.Logical.Not
+block econMiss = CDL.Logical.And
+block econMiss2 = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+ddbGap.y -> ddbFav.u
+ddbFav.y -> favSel.u1
+hlConst.y -> hlGap.u1
+hlGap.y -> hlFav.u
+hlFav.y -> favSel.u3
+isDDB.y -> favSel.u2
+favSel.y -> econMiss.u1
+clgOn.y -> econMiss.u2
+dmprLow.y -> econMiss2.u2
+econMiss.y -> econMiss2.u1
+econMiss2.y -> persist.u
+persist.y -> yFault
+oat -> ddbGap.u2
+oat -> hlGap.u2
+rat -> ddbGap.u1
+clg_vlv_cmd -> clgOn.u
+oa_dmpr_cmd -> otherSide.u
+otherSide.y -> dmprLow.u
