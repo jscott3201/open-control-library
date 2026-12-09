@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0001
 name: Boiler short-cycling
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -56,10 +58,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:e88c67c13f41f7e73f833e13cb62d2ab239de463312bddb6c18ae35e883eb45f"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -84,7 +82,7 @@ count  = MovingAverage(start, count_window) × count_scale   starts in the trail
 yFault = count > max_starts_per_hour, sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0001 block graph](diagram.svg)
 

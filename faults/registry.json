@@ -542,7 +542,7 @@
       "family": "hp",
       "name": "Defrost cycle anomaly",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HP-FC-051"
     },
     {
@@ -598,7 +598,7 @@
       "family": "hw",
       "name": "Boiler short-cycling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HW-FC-050"
     },
     {

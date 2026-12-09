@@ -35,11 +35,9 @@ A rule ships as a **bundle**: one folder whose files travel together.
 | `diagram.svg` | the block graph, drawn |
 
 `AHU-0016`, `AHU-0004` and `AHU-0022` ship all seven entries above. Another
-132 faults are **draft**: their scenarios pass exact replay, but they have no
-mutants, receipt or verification stamp. `HP-0002` and `HW-0001` still ship
-`rule.cxf.jsonld`, inherited vectors and their older verification stamps.
-The inherited verifier runs their 24 scenarios while [#120](https://github.com/jscott3201/open-control-library/issues/120)
-tracks five input steps beyond the replay horizon.
+134 faults are **draft**: their scenarios pass exact replay, but they have no
+mutants, receipt or verification stamp. Pinned `oce` replays all 1,760 fault
+scenarios and the 21 authored scenarios in the two reference routines.
 
 A converted bundle is **verified** when the pinned `oce` tool has replayed
 every scenario green and every mutant has failed at least one expectation.

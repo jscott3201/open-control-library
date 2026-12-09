@@ -16,6 +16,14 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Convert the final two inherited faults
+
+`HP-0002` and `HW-0001` now ship authored graphs and exact vectors as drafts.
+One final defrost reset and four final boiler resets were each 300 s beyond
+their horizon; removing them leaves every sampled input and expectation unchanged.
+All 24 scenarios pass pinned `oce` replay. All 139 registered bundles are now
+converted; the inherited fault sweep discovers none. (GitHub #120)
+
 ### Convert 132 fault bundles to draft at engine 0.8.0
 
 The following faults ship authored `graph.oce`, emitted CXF and exact vectors. Their

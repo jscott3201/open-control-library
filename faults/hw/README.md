@@ -20,7 +20,7 @@ placeholders rather than portable defaults.
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| HW-0001 | Boiler short-cycling | 2 | rule | **verified** |
+| HW-0001 | Boiler short-cycling | 2 | rule | **draft** |
 | HW-0002 | Boiler efficiency degradation | 3 | statistical | **draft** |
 | HW-0003 | Boiler/HW pump on above OAT lockout | 3 | rule | **draft** |
 | HW-0004 | HW loop low delta-T | 3 | rule | **draft** |
