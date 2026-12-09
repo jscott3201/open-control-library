@@ -1,0 +1,33 @@
+sequence rtu_0005
+derived_from none
+in oat : Real
+in rat : Real
+in mat : Real
+out yFault : Boolean
+out yTempDeltaOk : Boolean
+block matRat = CDL.Reals.Subtract
+block oatRat = CDL.Reals.Subtract
+block oaf = CDL.Reals.Divide
+block designConst = CDL.Reals.Sources.Constant(k = 0.15)
+block margin = CDL.Reals.Subtract
+block marginHigh = CDL.Reals.GreaterThreshold(t = 0.15)
+block winterDelta = CDL.Reals.MultiplyByParameter(k = -1.0)
+block deltaOk = CDL.Reals.GreaterThreshold(t = 6.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+matRat.y -> oaf.u1
+oatRat.y -> oaf.u2
+oatRat.y -> winterDelta.u
+oaf.y -> margin.u1
+designConst.y -> margin.u2
+margin.y -> marginHigh.u
+marginHigh.y -> gate.u1
+winterDelta.y -> deltaOk.u
+deltaOk.y -> gate.u2
+deltaOk.y -> yTempDeltaOk
+gate.y -> persist.u
+persist.y -> yFault
+oat -> oatRat.u1
+rat -> matRat.u2
+rat -> oatRat.u2
+mat -> matRat.u1

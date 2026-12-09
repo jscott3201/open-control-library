@@ -1,0 +1,333 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 7200,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:fee53b775efd323cecc485c5ed6bccd28624aafa76d8e737ac4a4c1a2b4bd43a",
+          "digest": "fnv1a128:e183f8589fffdddb939c52040714fe30",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0009.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/inclusive_high_subcooling.cxf.jsonld",
+          "scenario": "subcooling_exactly_at_the_band",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f3b7bc795f1e7d359afd33c93f3baa9b21b086409cce5471faf880f324b795fc",
+          "digest": "fnv1a128:6e17f2a7c5db8219a6437b35bbc57faa",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0009.yFault",
+            "t": 840.0
+          },
+          "path": "mutants/short_overcharge_delay.cxf.jsonld",
+          "scenario": "overcharged_liquid_backs_up",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:6a6000f0d2c22624da02718e61ddff5c8113febcbbc90ff61d7fc5ca9efcd1b1",
+          "digest": "fnv1a128:63c93614cddcf8406f66b639cb6450c2",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0009.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/unsigned_subcooling.cxf.jsonld",
+          "scenario": "ungated_off_cycle_stays_silent",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "nominal_subcooling_healthy",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "design_day_lift_same_subcooling_healthy",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "overcharged_liquid_backs_up",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "subcooling_exactly_at_the_band",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "subcooling_just_above_the_band",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "two_phase_liquid_line_reads_healthy",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "ungated_off_cycle_stays_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "stage_down_transient_never_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "delay_runs_from_the_crossing_not_from_load",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 120,
+          "failed": 0,
+          "masked": 0,
+          "passed": 120
+        },
+        "name": "alarm_clears_after_charge_recovered_to_nameplate",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "low_ambient_head_pressure_control_alarms_as_designed",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 1331,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 1330,
+        "failed": 0,
+        "masked": 0,
+        "passed": 1330
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 11,
+        "total": 11
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:64a6de69421c9d249d1d430ef794a5b8a4a596b50f08faf5aec7de9423b9244d",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:23b2450d34e7e3f0a1b0079f71cde44f",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:73fd87f256d251c4dd385080c71446c3",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

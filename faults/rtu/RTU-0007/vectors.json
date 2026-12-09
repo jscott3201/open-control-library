@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_condenser_excess.cxf.jsonld",
+      "description": "Reports condenser split excess exactly at the allowed fraction."
+    },
+    {
+      "path": "mutants/short_compressor_warmup.cxf.jsonld",
+      "description": "Qualifies the compressor after fourteen minutes instead of fifteen."
+    },
+    {
+      "path": "mutants/time_excess_after_warmup.cxf.jsonld",
+      "description": "Adds a second fifteen-minute wait for fouling after the compressor is already qualified."
+    }
+  ],
   "scenarios": [
     {
       "name": "clean_condenser_running",
@@ -115,7 +129,7 @@
     },
     {
       "name": "short_cycling_unit_never_reaches_the_runtime_gate",
-      "description": "A fouled unit that also short-cycles: 10 min on, 10 min off, 10 min on. Each stop resets the delay, so the first window that completes 900 s of continuous running starts at 1200 s and arms at 2100 s. Below a 15-minute duty cycle this rule reports nothing at all and RTU-0001 is the finding.",
+      "description": "A fouled unit that also short-cycles: 10 min on, 10 min off, then continuously on from 1200 s to 3600 s. Each stop resets the delay, so the first window that completes 900 s of continuous running starts at 1200 s and arms at 2100 s. A run shorter than 15 minutes yields no coil verdict; RTU-0001 separately tests the rate of starts.",
       "inputs": {
         "cond_leaving_temp": 55.0,
         "oat": 35.0,
@@ -192,7 +206,7 @@
     },
     {
       "name": "excess_flickering_across_the_threshold_chatters",
-      "description": "Blind spot, pinned: a unit whose relative excess alternates between 0.35 and 0.25 every 300 s — a condenser fan cycling on head pressure, or a marginal coil in gusty wind. yFault follows every crossing because the rule debounces arming, not excess. A host that alarms on the raw output gets one alarm per crossing.",
+      "description": "Blind spot, pinned: a unit whose relative excess starts at 0.35, alternates between 0.25 and 0.35 every 300 s from 1200 through 2100 s, then holds at 0.35 — a condenser fan cycling on head pressure, or a marginal coil in gusty wind. yFault follows every crossing because the rule debounces arming, not excess. A host that alarms on the raw output gets one alarm per crossing.",
       "inputs": {
         "cond_leaving_temp": [
           { "t": 0, "value": 43.5 },

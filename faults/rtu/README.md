@@ -13,21 +13,22 @@ Point dictionary: [`points/rtu.points.json`](../../points/rtu.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| RTU-0001 | Compressor short-cycling | 2 | rule | **draft** |
-| RTU-0002 | Evaporator coil fouling | 3 | statistical | **draft** |
-| RTU-0003 | SAT/MAT inconsistency (AFDD0) | 3 | rule | **draft** |
-| RTU-0004 | Economizer not modulating | 3 | rule | **draft** |
-| RTU-0005 | Excess outdoor air | 3 | rule | **draft** |
-| RTU-0006 | Insufficient ventilation | 2 | rule | **draft** |
-| RTU-0007 | Condenser airflow restriction | 3 | statistical | **draft** |
-| RTU-0008 | Refrigerant undercharge — superheat/subcooling divergence | 3 | rule | **draft** |
-| RTU-0009 | Refrigerant overcharge — high liquid subcooling | 3 | rule | **draft** |
-| RTU-0010 | RTU supply-fan proof-of-operation failure | 2 | rule | **draft** |
-| RTU-0011 | RTU supply-air temperature tracking failure | 3 | rule | **draft** |
+| RTU-0001 | Compressor short-cycling | 2 | rule | **verified** |
+| RTU-0002 | Evaporator coil fouling | 3 | statistical | **verified** |
+| RTU-0003 | SAT/MAT inconsistency (AFDD0) | 3 | rule | **verified** |
+| RTU-0004 | Economizer not modulating | 3 | rule | **verified** |
+| RTU-0005 | Excess outdoor air | 3 | rule | **verified** |
+| RTU-0006 | Insufficient ventilation | 2 | rule | **verified** |
+| RTU-0007 | Condenser airflow restriction | 3 | statistical | **verified** |
+| RTU-0008 | Refrigerant undercharge — superheat/subcooling divergence | 3 | rule | **verified** |
+| RTU-0009 | Refrigerant overcharge — high liquid subcooling | 3 | rule | **verified** |
+| RTU-0010 | RTU supply-fan proof-of-operation failure | 2 | rule | **verified** |
+| RTU-0011 | RTU supply-air temperature tracking failure | 3 | rule | **verified** |
 
-Severity and method for RTU-0001..009 follow the reference's ch.11 cards (its
-§5.8.3 index carries no severity column); RTU-0010 is a severity-2 library
-proof-of-operation adaptation and RTU-0011 is a library tracking adaptation.
+RTU-0001..007 follow the reference's ch.11 cards (its §5.8.3 index carries
+no severity column). RTU-0008 and RTU-0009 are library-authored charge rules;
+RTU-0010 is a severity-2 proof-of-operation adaptation and RTU-0011 a tracking
+adaptation.
 RTU-0007 shipped once the host-fitted-baseline
 convention resolved its two-variable (stage AND outdoor temperature) curve
 as the derived point `cond_split_baseline`; its remaining constraint is the

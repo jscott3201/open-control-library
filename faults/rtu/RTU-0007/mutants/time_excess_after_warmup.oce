@@ -1,0 +1,28 @@
+sequence rtu_0007
+derived_from none
+in cond_leaving_temp : Real
+in oat : Real
+in cond_split_baseline : Real
+in comp_status : Boolean
+out yFault : Boolean
+out yRuntimeOk : Boolean
+block split = CDL.Reals.Subtract
+block excess = CDL.Reals.Subtract
+block ratio = CDL.Reals.Divide
+block excessHigh = CDL.Reals.GreaterThreshold(t = 0.3)
+block runtimeOk = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block gate = CDL.Logical.And
+block excessHeld = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+split.y -> excess.u1
+excess.y -> ratio.u1
+ratio.y -> excessHigh.u
+excessHigh.y -> gate.u1
+runtimeOk.y -> gate.u2
+runtimeOk.y -> yRuntimeOk
+gate.y -> excessHeld.u
+excessHeld.y -> yFault
+cond_leaving_temp -> split.u1
+oat -> split.u2
+cond_split_baseline -> excess.u2
+cond_split_baseline -> ratio.u2
+comp_status -> runtimeOk.u

@@ -4,6 +4,24 @@
     "step_s": 60,
     "horizon_s": 1500
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_warm_error.cxf.jsonld",
+      "description": "Includes temperature error exactly at the warm tolerance."
+    },
+    {
+      "path": "mutants/inclusive_cold_error.cxf.jsonld",
+      "description": "Includes temperature error exactly at the cold tolerance."
+    },
+    {
+      "path": "mutants/short_tracking_delay.cxf.jsonld",
+      "description": "Reports tracking failure after fourteen minutes."
+    },
+    {
+      "path": "mutants/conditioning_after_tracking_timer.cxf.jsonld",
+      "description": "Allows an ungated temperature error to age before fan and conditioning proof arrive."
+    }
+  ],
   "scenarios": [
     {
       "name": "fan_off_with_large_error",

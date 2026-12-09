@@ -1,0 +1,27 @@
+sequence rtu_0008
+derived_from none
+in suction_temp : Real
+in evap_sat_temp : Real
+in cond_sat_temp : Real
+in liquid_temp : Real
+out yFault : Boolean
+out yTxvSaturated : Boolean
+block superheat = CDL.Reals.Subtract
+block subcool = CDL.Reals.Subtract
+block shHigh = CDL.Reals.GreaterThreshold(t = 15.0)
+block scLow = CDL.Reals.LessThreshold(t = 3.0)
+block txvSat = CDL.Reals.LessThreshold(t = 0.5)
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+superheat.y -> shHigh.u
+subcool.y -> scLow.u
+subcool.y -> txvSat.u
+shHigh.y -> both.u1
+txvSat.y -> both.u2
+txvSat.y -> yTxvSaturated
+both.y -> persist.u
+persist.y -> yFault
+suction_temp -> superheat.u1
+evap_sat_temp -> superheat.u2
+cond_sat_temp -> subcool.u1
+liquid_temp -> subcool.u2

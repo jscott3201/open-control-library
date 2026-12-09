@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 9000 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_split_degradation.cxf.jsonld",
+      "description": "Reports degradation exactly at the permitted fraction of the stage baseline."
+    },
+    {
+      "path": "mutants/short_fouling_delay.cxf.jsonld",
+      "description": "Reports a low split five minutes before the full hour."
+    },
+    {
+      "path": "mutants/normalize_by_measured_split.cxf.jsonld",
+      "description": "Divides the split shortfall by the measured split rather than by the commissioned stage baseline."
+    }
+  ],
   "scenarios": [
     {
       "name": "stage1_healthy",
@@ -101,7 +115,7 @@
     },
     {
       "name": "stage_change_restarts_persistence",
-      "description": "A 7 °C split that is healthy on stage 1 becomes a fault the moment the unit stages up at t = 1800 s; the full 60 min runs from the stage change, not from the start of the low split",
+      "description": "A 7 °C split that is healthy on stage 1 begins to exceed the degradation threshold when the unit stages up at t = 1800 s; the full 60 min runs from the stage change, not from the start of the low split",
       "inputs": {
         "rat": 24.0,
         "sat": 17.0,

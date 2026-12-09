@@ -5,7 +5,7 @@ derived_from: null
 id: RTU-0006
 name: Insufficient ventilation air
 equipment: rtu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -24,7 +24,7 @@ suppressed_by: [AHU-0028]
 related: [RTU-0005, AHU-0006, AHU-0026, RTU-0010]
 playbooks: [economizer-failure]
 operating_states: "occupied with the supply fan running — both conjuncts are in the graph (occ_schedule, sf_status), because the reference writes them into the fault equation and both are canonical RTU points"
-preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point, and a stale or unknown schedule makes the verdict NO_EVAL rather than healthy. MAT must pass its integrity gate (AHU-0028, see suppressed_by): the fraction is a ratio of temperature differences, so a biased mixed-air reading moves it directly, and this rule's deficit branch is exactly where a low MAT lands. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
+preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point, and a stale or unknown schedule makes the verdict NO_EVAL rather than healthy. MAT must pass its integrity gate (AHU-0028, see suppressed_by): the fraction is a ratio of temperature differences, so a biased mixed-air reading moves it directly, and a low MAT biases the fraction downward when oat > rat but upward when oat < rat. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
   - oat
   - rat
@@ -65,6 +65,11 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:45b82201fa9b2ec2614f5f290aaf33ae60040e7a70899839ecec74977bd69745"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:64247e5e41e08f75056b1cebfd149d18"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -113,7 +118,7 @@ unevaluable. Both comparisons are strict: a fraction sitting exactly at
 `design_min_oa_fraction − oa_deficit_margin` is not a fault, and a difference of
 exactly `min_delta` is not evaluable. `persist` requires 30 continuous minutes,
 riding out a damper stroke and a purge cycle; recovery is immediate, and
-`delayOnInit = true` holds the window across a restart.
+`delayOnInit = true` requires a fresh 30 minutes if a deficit is present at initialization.
 
 ## Possible Diagnoses
 

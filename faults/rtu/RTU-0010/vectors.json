@@ -4,6 +4,20 @@
     "step_s": 10,
     "horizon_s": 2400
   },
+  "mutants": [
+    {
+      "path": "mutants/short_start_proof.cxf.jsonld",
+      "description": "Reports missing start proof ten seconds early."
+    },
+    {
+      "path": "mutants/short_stop_proof.cxf.jsonld",
+      "description": "Reports unexpected run proof ten seconds early."
+    },
+    {
+      "path": "mutants/raw_stop_alarm.cxf.jsonld",
+      "description": "Uses the raw stop mismatch in the aggregate alarm instead of waiting for the fan to coast down."
+    }
+  ],
   "scenarios": [
     {
       "name": "agreement_stopped",
@@ -1044,7 +1058,7 @@
     },
     {
       "name": "occupied_continuous_fan_transition",
-      "description": "A continuously commanded and proven fan remains in agreement across an occupancy transition; schedule state is intentionally not an input to this final-command proof rule.",
+      "description": "A continuously commanded and proven fan remains in agreement throughout the example; schedule state is intentionally not an input to this final-command proof rule.",
       "inputs": {
         "sf_cmd": true,
         "sf_status": true
@@ -1072,7 +1086,7 @@
     },
     {
       "name": "valid_ninety_second_post_heat_run",
-      "description": "A true final command remains on through the 90 s post-heat run; command and proof drop together at 390 s, so the sequence stays in agreement.",
+      "description": "The final command and proof are true from initialization; no heat input marks the start of post-heat. Command and proof drop together at 390 s, so the sequence stays in agreement.",
       "inputs": {
         "sf_cmd": [
           {
