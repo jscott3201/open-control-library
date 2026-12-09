@@ -16,6 +16,16 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the system-level fault bundles
+
+`SYS-0001`, `SYS-0002`, `SYS-0003`, `SYS-0004`, `SYS-0005`, `SYS-0006`,
+`SYS-0007`, `SYS-0008`, `SYS-0009` and `SYS-0010` catch all 35 mutants at
+engine `v0.8.0`. Three new scenarios pin when no-demand flow starts aging
+the alarm, which sample sets the flatline reference, and how downward motion
+restarts the stillness window. SYS grows from 123 to 126 scenarios. Correct
+card, scenario and family-index prose, including the valve equality cases,
+persistence at maturity, sensor history, and catalog references. (GitHub #157)
+
 ### Verify the chilled-water plant fault bundles
 
 `CHW-0001`, `CHW-0002`, `CHW-0003`, `CHW-0004`, `CHW-0005`, `CHW-0006`,

@@ -1,0 +1,396 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 3600,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:eeeb802245097ff6d05120b26db586cddc81f9a6e19d9d2df3bef8ad58b3f522",
+          "digest": "fnv1a128:4b55b5e5a8f03a96b3db85018b8a65c4",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0001.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/inclusive_no_demand_flow.cxf.jsonld",
+          "scenario": "flow_exactly_at_the_no_demand_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:3c9a123b30473101097ec5a72be110c47600da754bc2d53b6621d888247bde11",
+          "digest": "fnv1a128:013801ca9aa66f686d224f26044ccb92",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0001.yFault",
+            "t": 840.0
+          },
+          "path": "mutants/short_flow_waste_delay.cxf.jsonld",
+          "scenario": "flow_with_every_valve_shut",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:84f4757d0b49becb16a5973055f05213f5356d89716b1539f3a8db5f6f30ade1",
+          "digest": "fnv1a128:e23b361c37c35840d0a86159e5a01c57",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0001.yFault",
+            "t": 1200.0
+          },
+          "path": "mutants/flow_proof_after_timer.cxf.jsonld",
+          "scenario": "closed_valves_do_not_age_the_delay_without_flow",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "plant_shut_down_with_no_demand",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "flow_with_real_cooling_demand",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "flow_with_every_valve_shut",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "flow_exactly_at_the_no_demand_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "flow_just_above_the_no_demand_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "valve_max_exactly_at_the_closed_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "valve_max_just_below_the_closed_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "one_open_valve_holds_the_aggregate_up",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "demand_stops_while_the_pump_runs",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "demand_returns_before_the_delay_matures",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "demand_returns_on_the_maturity_tick",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "demand_returns_one_tick_after_maturity",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "pump_stops_and_the_fault_clears",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 60,
+          "failed": 0,
+          "masked": 0,
+          "passed": 60
+        },
+        "name": "closed_valves_do_not_age_the_delay_without_flow",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 854,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 853,
+        "failed": 0,
+        "masked": 0,
+        "passed": 853
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 14,
+        "total": 14
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:83120dafbabd3383115e435dee84e1dccd7a6517065050bf88ca2455720bf01f",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:d49a1894385a06de47d760e930d79e3d",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:33ef6199543294450d7d8d924e0e85b8",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

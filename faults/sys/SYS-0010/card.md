@@ -5,7 +5,7 @@ derived_from: null
 id: SYS-0010
 name: Sensor spike / rate-of-change violation
 equipment: sys
-status: draft
+status: verified
 phase: 3
 method: rule
 severity: 3
@@ -18,7 +18,7 @@ source:
   - "Liao, Cai, Cheng, Dubey, Rajesh 2021, Sensors 21(13) 4358, doi:10.3390/s21134358 — a cheap deterministic sensor-rule layer under a heavier diagnostic layer"
   - "Dey & Dong 2016, Energy and Buildings 130 177-187, doi:10.1016/j.enbuild.2016.08.017 — the sensor-bias ambiguity this family removes before the equipment rules are read"
   - "Sibling precedent: AHU-0028 and RTU-0003 (physical-plausibility rules already shipping under the same stance), AHU-0023 (discrete baseline plus Subtract/Abs), VAV-0001 (per-binding placeholder parameter)"
-  - "Engine pin e2ff2f8: crates/oce-blocks/src/discrete.rs (UnitDelay warmup and sample grid), logical_timing.rs (TrueDelay init branch)"
+  - "Pinned engine (see ENGINE_PIN): crates/oce-blocks/src/discrete.rs (UnitDelay warmup and sample grid), logical_timing.rs (TrueDelay init branch)"
 g36: null
 clusters: [CLU-09]
 suppresses: []
@@ -61,6 +61,11 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:042745ff930bc9dd6998480c6c945bc7825c3b2da6d7c21eeefd5757c3552085"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:d40a3b40a333b391deabbb856800d3df"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -128,8 +133,8 @@ shipped `max_step_per_sample = 10.0` and no other binding. Coil-leaving air can
 fall 8-10 K within a minute of a large stage cutting in, and a duct probe in a
 2.5 m/s stream filters that with a 30-60 s time constant, so one 60 s sample
 carries 60-85% of a true step: the largest genuine one-minute excursion reaching
-the reading is of order 6-8 K. Ten sits above every transient the plant can
-produce and below the 15 K per minute that is not a temperature at all. Nothing
+the reading is of order 6-8 K. The 10 K bound exceeds this example's estimated probe response.
+Check actual start, stop and stage transients before applying it to a site. Nothing
 about that argument survives a change of binding or of `sample_period` — a 300 s
 sample admits the entire stage transient — so re-derive the bound from the
 physics rather than multiplying this one.
@@ -261,8 +266,8 @@ Avoided-emissions basis: N/A.
 - **The rule cannot see drift, ramps, or anything that stays under the bound.**
   Five consecutive 5 K steps carry a reading from 22 to 47 °C — physically absurd
   in a duct, and silent, because each individual step is legal. A step bound sees
-  steps. Slow monotone drift is structurally invisible to this rule and to
-  SYS-0009 alike, which is the argument for SYS-0005 being a third shape
+  steps. Slow monotone drift can stay below this step bound. SYS-0009 can
+  instead call it flatline if movement stays inside its window band, which is the argument for SYS-0005 being a third shape
   rather than a variation on these two.
 - **`adjudicates` cards must not be suppressible, so `suppressed_by` is empty
   and must stay empty:** if an equipment fault could silence the sensor rule that
@@ -270,7 +275,7 @@ Avoided-emissions basis: N/A.
   ends. `suppresses` is empty for a different reason — the fan-out of an
   adjudicated point is derived by the host from other cards' `points` lists, not
   hand-written here, which is the entire argument for keying the field to the
-  point. AHU-0028's fourteen-entry `suppresses` list is the counter-example:
+  point. AHU-0028's thirteen-entry `suppresses` list is the counter-example:
   correct today, silently incomplete the first time someone authors an AHU rule
   that reads `mat`.
 - **Severity 3 and COMFORT_ENERGY follow AHU-0028 and RTU-0003 rather than
@@ -280,14 +285,10 @@ Avoided-emissions basis: N/A.
   RTU-0001's short-cycled compressor), and stretching it to cover avoided false
   alarms would make one category mean two unrelated things. Note SYS-0009 takes
   the opposite call, so the family is split and reconciling it is library-wide.
-- **`clusters: []`, and CLU-09 is the open question.** `clusters/clusters.json`
-  gives CLU-09 the trigger `AHU-0028` and lists SYS-0005 and SYS-0006 as
-  members; with the FC-100 family landing, the trigger is arguably one of the sys
-  rules and 062 becomes a member. That is a single-writer file, so this card
-  declares nothing and this bullet is the flag.
+- **Sensor integrity cluster.** CLU-09 names SYS-0005 as its trigger and
+  lists SYS-0010 and AHU-0028 among its members.
 - **[`sensor-drift`](../../../playbooks/sensor-drift.md) is the right playbook
-  and does not yet name this rule;** adding SYS-0009 and SYS-0010 to its
-  Applies-To row is the playbook owner's edit. Step 1's portable-reference
+  and names this rule.** Its Applies-To row lists both SYS-0009 and SYS-0010. Step 1's portable-reference
   comparison and step 3's recalibrate-or-replace both transfer. Step 2's BAS
   offset does not: an offset corrects a bias and does nothing for a sensor that
   jumps.

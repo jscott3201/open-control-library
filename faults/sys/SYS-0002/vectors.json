@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_no_demand_flow.cxf.jsonld",
+      "description": "Counts hot-water flow exactly at the minimum as excess flow."
+    },
+    {
+      "path": "mutants/short_flow_waste_delay.cxf.jsonld",
+      "description": "Reports unnecessary flow after fourteen minutes rather than fifteen."
+    },
+    {
+      "path": "mutants/no_heat_demand_after_timer.cxf.jsonld",
+      "description": "Times hot-water flow even while heating valves call for it, then checks that the valves have closed."
+    }
+  ],
   "scenarios": [
     {
       "name": "plant_shut_down_with_no_demand",
@@ -244,7 +258,7 @@
     },
     {
       "name": "demand_returns_one_tick_after_maturity",
-      "description": "The same edge from above: the valve reopens one tick later and leaves exactly one tick of alarm at 900 s. The realized test is therefore 'no demand with flow for strictly more than alarm_delay' at tick resolution.",
+      "description": "The same edge from above: the valve reopens one tick later and leaves exactly one tick of alarm at 900 s. The realized test is therefore 'no demand with flow for at least alarm_delay, including the maturity tick'.",
       "inputs": {
         "hw_flow": 12.0,
         "ahu_htg_vlv_max": [

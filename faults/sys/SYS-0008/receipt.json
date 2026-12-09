@@ -1,0 +1,390 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 7200,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 4,
+      "entries": [
+        {
+          "content_id": "oce:canon1:568b1b439dfa4462df1343e824cb081a1bced8da78fc0ed63409b9136243fe45",
+          "digest": "fnv1a128:a6d4be70a3b3a4f4cba7d73456aaa966",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0008.yExhaustWithoutSupply",
+            "t": 1740.0
+          },
+          "path": "mutants/short_exhaust_only_dwell.cxf.jsonld",
+          "scenario": "exhaust_on_supply_off",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:39b03a08cdd7aa2471a33402304576598b2c784419da7bf1314575d3235c1877",
+          "digest": "fnv1a128:3e82f730551851dc9235da0c362d8cc4",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0008.ySupplyWithoutExhaust",
+            "t": 1740.0
+          },
+          "path": "mutants/short_supply_only_dwell.cxf.jsonld",
+          "scenario": "supply_on_exhaust_off_occupied",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:be5af6494e841e2c4670d2c46f3b5a99c49d862a3cf9fd020fc0cf1d02e874e5",
+          "digest": "fnv1a128:787d8c135b2215b113495ce5d9889424",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 3,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0008.yFault",
+            "t": 2640.0
+          },
+          "path": "mutants/short_pressure_alarm_delay.cxf.jsonld",
+          "scenario": "exhaust_on_supply_off",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:a11cdd715a6e5586498b450a88a8179157f08922ff65a16ba87bfd3646f14577",
+          "digest": "fnv1a128:3430d61fee63b6fb4c64af0910800162",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0008.ySupplyWithoutExhaust",
+            "t": 1800.0
+          },
+          "path": "mutants/unoccupied_supply_counts.cxf.jsonld",
+          "scenario": "supply_on_exhaust_off_unoccupied",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 4
+    },
+    "scenarios": [
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "both_on_occupied",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "both_off_unoccupied",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "exhaust_on_supply_off",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "supply_on_exhaust_off_occupied",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "supply_on_exhaust_off_unoccupied",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "both_off_during_occupied_hours",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "exhaust_stops_on_the_sustain_tick",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "exhaust_stops_one_tick_after_the_sustain",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 212,
+          "failed": 0,
+          "masked": 0,
+          "passed": 212
+        },
+        "name": "misalignment_clears_one_tick_before_the_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "misalignment_clears_one_tick_after_the_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 167,
+          "failed": 0,
+          "masked": 0,
+          "passed": 167
+        },
+        "name": "supply_fan_starts_and_realigns",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "occupancy_starts_the_supply_only_clock",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 363,
+          "failed": 0,
+          "masked": 0,
+          "passed": 363
+        },
+        "name": "direction_alternates_so_neither_branch_sustains",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 1573,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 3767,
+        "failed": 0,
+        "masked": 0,
+        "passed": 3767
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 13,
+        "total": 13
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:50b6fc2491bf4d03b085748b46b4bba1d883684b80f927c287bb553e10531466",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:6b74be56373f0e119d85ee8c54343b32",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:f0107c95b46d7edde12d7aac6eafd503",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

@@ -5,7 +5,7 @@ derived_from: null
 id: SYS-0007
 name: Zone heating active during summer / warm weather
 equipment: sys
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -54,6 +54,11 @@ energy_impact:
 emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:adaa5710cff4eba5ff90151771461c4b4a02f83af245917edfa0e63355b3faa3"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:fbee90015f5298d11d4d3f31d8882f13"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -104,14 +109,15 @@ The reference's four, in its order:
 
 1. **Zone heating lockout not programmed by OAT** — the sequence has no weather
    term at all. The common case, the cheap fix, and why findings arrive in batches
-2. **Reheat valve stuck open** — mechanical, and distinguishable from the trend:
-   a stuck valve reads the same command all day and ignores a commanded close
+2. **Reheat valve stuck open** — check position feedback or water-side evidence.
+   This rule reads the command, so a stuck-open valve commanded shut does not
+   satisfy its reheat condition
 3. **Zone controller demanding heat due to sensor error** — a zone temperature
    sensor reading low makes the box genuinely believe the space is cold, and
    every part of the control chain then behaves correctly
 4. **Perimeter heating operating independently of BAS** — baseboard or radiant
-   perimeter on its own thermostat or reset curve, which the BAS neither
-   commands nor sees
+   perimeter on its own thermostat or reset curve. Independent heat alone
+   cannot trigger this rule unless the monitored reheat command also qualifies
 
 ## Energy Impact
 
@@ -165,9 +171,7 @@ should follow the actual heating source (the same caveat VAV-0006 carries).
   threshold, so it fires on a zone that is genuinely cold and genuinely being
   heated — because above 21 degC outdoors the reference's claim is that no zone
   should be heating at all. A box tripping this one alone is reheating with its
-  damper open, which points at diagnosis 3 or an overcooled supply duct. Both
-  are CLU-05 members with VAV-0006 as trigger, so the cluster encodes the fix
-  order.
+  damper open, which points at diagnosis 3 or an overcooled supply duct. CLU-05 lists SYS-0007 as a member and VAV-0006 as its trigger.
 - **No occupancy gate, no mode gate, no supply-fan gate.** The reference
   specifies none, and adding one would change the fault: unoccupied reheat above
   21 degC outdoors is a worse instance of it, not an exception. The one
@@ -183,8 +187,7 @@ should follow the actual heating source (the same caveat VAV-0006 carries).
 - **`clusters: [CLU-05]` is a declaration, not an edit.** CLU-05 already lists
   SYS-0007 as a member with VAV-0006 as trigger.
   `playbooks/vav-min-flow-reheat.md` already names SYS-0007 in its step 2.3
-  text but not in its Applies-To row; adding the ID there is the playbook
-  owner's edit, flagged rather than made.
+  text and in its Applies-To row.
 - **The reference's Notes block is truncated mid-sentence in the source
   document** — "Found in ~20% of buildings. In perimeter zones this is
   especially" — and is quoted below as far as the source runs. The perimeter-zone

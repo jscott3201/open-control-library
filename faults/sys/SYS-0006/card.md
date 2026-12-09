@@ -5,7 +5,7 @@ derived_from: null
 id: SYS-0006
 name: Virtual sensor drift detection
 equipment: sys
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -15,8 +15,8 @@ estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0006 (pdf pp. 144-145) — the residual equation, both published thresholds, the four diagnoses, the whole impact profile, and the Koo & Yoon note"
   - "The reference's own provenance line for that card: Koo & Yoon 2022; Sun et al. 2024 (virtual sensor RMSE 0.30 °C, bias > 1 °C detected reliably)"
-  - "Accepted design: internal sensor-health design note (local-only, not distributed) (§2 stance, §2.3 the adjudicates contract, §4.3 the MovingAverage ring floor, §4.4 vector strategy)"
-  - "Library precedent: SYS-0005 (the pair form of the same question), SYS-0009/SYS-0010 (the role-point sensor family), AHU-0022 (Reals.MovingAverage at a 64-checkpoint ring), HP-0001 and VAV-0001 (host-fitted baselines consumed as ordinary points)"
+  - "Accepted design: internal sensor-health design note (local-only, not distributed) (§2 stance, §2.3 the adjudicates contract, §4.3 MovingAverage history, §4.4 vector strategy)"
+  - "Library precedent: SYS-0005 (the pair form of the same question), SYS-0009/SYS-0010 (the role-point sensor family), AHU-0022 (Reals.MovingAverage), HP-0001 and VAV-0001 (host-fitted baselines consumed as ordinary points)"
 g36: null
 clusters: [CLU-09]
 suppresses: []
@@ -27,7 +27,7 @@ adjudicates:
 related: [SYS-0005, SYS-0009, SYS-0010, AHU-0028, RTU-0003]
 playbooks: [sensor-drift]
 operating_states: "all, within the operating envelope the virtual sensor was trained on. The graph has no gate and evaluates whenever the host publishes a prediction, so the envelope is the host's to enforce: a Ridge model fitted over a summer learning period is extrapolating in January, and its extrapolation error arrives here as a residual indistinguishable from sensor drift. Where the host cannot vouch for the prediction it should stop publishing virtual_value rather than publish a guess."
-preconditions: "physical_sensor and virtual_value are a ROLE PAIR, not canonical names: the host's instance configuration records which real point physical_sensor is bound to, and that record is what resolves this card's adjudicates target. Both thresholds are in the BOUND point's units — the reference's 1.5 and 3.0 are its temperature defaults and MUST be retuned for any other quantity kind. Four host obligations decide whether this rule means anything. (1) The model must never take the accused sensor as one of its own features: a regression that can see physical_sensor predicts it perfectly, the residual collapses to zero, and the rule goes permanently silent while reporting health. (2) The learning period must be known-good. A model trained while the sensor was already 2 K high learns the bias as truth, and the drift becomes invisible from the moment it is fitted — this rule cannot detect a fault that predates its own baseline. (3) Model health is a separate question with a separate rule: the reference's META-FC-050 (statistical model confidence degradation) is what says the Ridge fit has stopped tracking, and a host running it should read a degraded model as NO_EVAL here rather than as sensor drift. (4) Delivery quality is resolved before this rule runs, not by it — a value held over from a dead subscription reads as a residual, and the rule is right about the number it was given and wrong about the sensor (design doc §2.2). Recommended: report NO_EVAL for the first `window` after load, where both statistics are computed over a partial window; the graph will still produce a verdict there, and `bias_present_at_load` pins what that verdict looks like."
+preconditions: "physical_sensor and virtual_value are a ROLE PAIR, not canonical names: the host's instance configuration records which real point physical_sensor is bound to, and that record is what resolves this card's adjudicates target. Both thresholds are in the BOUND point's units — the reference's 1.5 and 3.0 are its temperature defaults and MUST be retuned for any other quantity kind. Four host obligations decide whether this rule means anything. (1) The model must never take the accused sensor as one of its own features: a model that uses physical_sensor as a feature can reproduce its error and hide drift in the residual. (2) The learning period must be known-good. A model trained while the sensor was already 2 K high can absorb that offset. Further drift away from the fitted baseline can still produce a detectable residual. (3) Model health is a separate question with a separate rule: the reference's META-FC-050 (statistical model confidence degradation) is what says the Ridge fit has stopped tracking, and a host running it should read a degraded model as NO_EVAL here rather than as sensor drift. (4) Delivery quality is resolved before this rule runs, not by it — a value held over from a dead subscription reads as a residual, and the rule is right about the number it was given and wrong about the sensor (design doc §2.2). Recommended: report NO_EVAL for the first `window` after load, where both statistics are computed over a partial window; the graph will still produce a verdict there, and `bias_present_at_load` pins what that verdict looks like."
 points:
   - physical_sensor
   - virtual_value
@@ -52,7 +52,7 @@ params:
   window:
     default: 3600.0
     unit: s
-    description: "Rolling window both statistics are computed over (60 min). LIBRARY-CHOSEN — the reference's tunables line is truncated in the source pdf and publishes no window. One card parameter binds both MovingAverage instances and hosts must set them together; a host ticking faster than window/63 (57.1 s at the default) silently shortens the window through the block's 64-checkpoint ring."
+    description: "Rolling window both statistics are computed over (60 min). LIBRARY-CHOSEN — the reference's tunables line is truncated in the source pdf and publishes no window. One card parameter binds both MovingAverage instances and hosts must set them together. The pinned block retains the full window at a 30 s tick as well as at the shipped 60 s tick."
     cxf: [muResid.delta, muSq.delta]
   alarm_delay:
     default: 1800.0
@@ -67,6 +67,11 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:97f524d16a4eee89a4acd5d7569895c27ff65a5fa94144fefc94250c67b3be16"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:ab3135676ab91b056ba51e8d8b4b41c6"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -129,8 +134,8 @@ The warmup convention is the exception to that patience: until the window fills,
 `MovingAverage` divides by elapsed time rather than by the window, so a bias
 already present when the controller starts is in the mean within one tick and
 the alarm lands one `alarm_delay` later. `persist` asserts at exactly
-`T + delayTime` and the disjunction must be held continuously — a branch that
-trips and drops resets the timer. `delayOnInit = true` (CDL default `false`) on
+`T + delayTime` and the disjunction must be held continuously. The timer resets only when
+both branches are false on the same tick. `delayOnInit = true` (CDL default `false`) on
 `persist`.
 
 ## Possible Diagnoses
@@ -195,11 +200,9 @@ emits nothing. The quantity is entirely cascade, which is why
   non-negative quantities. Publishing `noise_threshold_sq = 9.0` and skipping
   two blocks was rejected: the reference publishes 3.0 °C, and a tunable in
   degrees-squared is hostile to whoever retunes it on site.
-- **Sibling note, not an edit:** AHU-0022 states that squaring inside a moving
-  average is not expressible in this block set and substitutes mean absolute
-  deviation. This card shows the variance form is expressible; whoever owns
-  AHU-0022 should reconcile the two, though the MAD substitution is defensible
-  there because its ratio test is scale-invariant.
+- **AHU-0022 uses mean absolute deviation** in its variability ratio.
+  SYS-0006 instead computes variance from the first two moments; neither rule
+  needs a dedicated standard-deviation block.
 - **The absolute value on the bias branch is an addition.** The reference writes
   `rolling_mean(residual, window) > bias_threshold` with no `| |`, which as
   written detects only sensors reading *high* — a transmitter drifting 3 K low
@@ -213,20 +216,17 @@ emits nothing. The quantity is entirely cascade, which is why
   matches the 60 min `drift_duration` the reference publishes for SYS-0005;
   `alarm_delay = 1800 s` is SYS-0005's published `AlarmDelay`. A site with a
   slower trend interval should raise `window` before anything else.
-- **`Reals.MovingAverage`'s 64-checkpoint ring sets a minimum tick interval.**
-  The block stores one checkpoint per tick and drops the oldest in-window
-  checkpoint beyond 64, so the tick interval must be at least `window/63` —
-  57.1 s at the shipped window. A host ticking every 30 s gets a silently
-  truncated window: the rule still detects, against half the history the card
-  claims. AHU-0022 hit the same floor; `window` binds *both* MovingAverage
-  instances and hosts must move them together.
+- **Both statistics need the same history.** The pinned moving average
+  sizes its checkpoint ring from `delta`; a 30 s tick still covers the full
+  hour. Set `muResid.delta` and `muSq.delta` together so the mean and second
+  moment describe the same interval.
 - **No window-fill gate in the graph**, because the block divides by elapsed
   time until its window fills — a residual present at load is in the mean within
   one tick. That is the honest behaviour of a statistic computed over the data
   available, but it is less data, so `preconditions` recommends the host report
   NO_EVAL for the first `window` after a restart, the call AHU-0022 makes for
-  its own warmup. Unlike AHU-0022 this rule has no ratio test, so a short
-  window cannot manufacture a fault; it can only be noisier.
+  its own warmup. A transient can exceed the threshold over a partial window even if it
+  would have stayed inside the band with a full hour of history.
 - **`virtual_value` is consumed and deliberately not adjudicated.** It is not a
   sensor, nothing downstream consumes it, and its health is a model question the
   reference gives its own rule (META-FC-050); a host running that rule should
@@ -252,8 +252,8 @@ emits nothing. The quantity is entirely cascade, which is why
 - **`persist.delayOnInit = true`** (CDL default `false`), the library's standing
   choice: a residual already outside the band at controller restart waits out
   the full 30 minutes rather than alarming on the first tick. `TrueDelay`
-  asserts at exactly `T + delayTime`, so the realized test is "either branch
-  held for strictly more than `alarm_delay`" at tick resolution.
+  asserts at exactly `T + delayTime`, so the alarm matures when the OR has stayed true for at least
+  `alarm_delay`, including the maturity tick.
 - **`clusters: [CLU-09]` is a declaration, not an edit.** CLU-09 already lists
   SYS-0006 as a member with SYS-0005 as trigger, and
   `playbooks/sensor-drift.md` already names this rule in its Applies-To row and
@@ -286,9 +286,9 @@ or an air handler changed sequence is a stale model, not a drifted sensor, and
 META-FC-050 is the rule that says so.
 
 Retraining resets what this rule can see, so build it into the procedure. A
-model refitted while the accused sensor is drifting learns the drift as truth
-and the residual returns to zero — the finding disappears, nothing was repaired,
-and the sensor is permanently invisible to the rule. Retrain after the
+model refitted on biased readings may absorb the bias into its baseline.
+The finding can clear without a repair; subsequent drift away from the new
+baseline can still raise it again. Retrain after the
 calibration, never before, and treat a fault that cleared without a work order
 as a retraining event to be explained.
 

@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 5400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_warm_weather_lockout.cxf.jsonld",
+      "description": "Treats outdoor temperature exactly at the warm-weather lockout as above it."
+    },
+    {
+      "path": "mutants/short_reheat_delay.cxf.jsonld",
+      "description": "Reports warm-weather reheat after 29 minutes rather than 30."
+    },
+    {
+      "path": "mutants/warm_weather_after_timer.cxf.jsonld",
+      "description": "Counts cold-weather reheat toward the delay before outdoor air crosses the lockout."
+    }
+  ],
   "scenarios": [
     {
       "name": "winter_reheat_normal",
@@ -209,7 +223,7 @@
     },
     {
       "name": "valve_closes_one_tick_later",
-      "description": "The same edge from above: the valve shuts one tick after maturity, leaving exactly one tick of alarm at 1800 s. The realized test is 'both conditions held for strictly more than alarm_delay' at tick resolution.",
+      "description": "The same edge from above: the valve shuts one tick after maturity, leaving exactly one tick of alarm at 1800 s. The realized test is 'both conditions held for at least alarm_delay, including the maturity tick'.",
       "inputs": {
         "rht_vlv_cmd": [
           {

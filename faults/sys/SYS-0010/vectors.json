@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 1800
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_step_bound.cxf.jsonld",
+      "description": "Reports a step equal to the configured physical bound as implausible."
+    },
+    {
+      "path": "mutants/short_history_warmup.cxf.jsonld",
+      "description": "Marks the sensor history usable after one sample period instead of two."
+    },
+    {
+      "path": "mutants/one_sided_spike.cxf.jsonld",
+      "description": "Looks only for upward jumps and misses an equally large downward spike."
+    }
+  ],
   "scenarios": [
     {
       "name": "steady_reading_and_the_unit_delay_warmup_artifact",

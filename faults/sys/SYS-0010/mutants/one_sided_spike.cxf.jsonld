@@ -1,0 +1,356 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.sensor_value"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.yHistoryOk"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.prev"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.step"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.tooFast"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.always"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.historyOk"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.gate"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.prev",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.prev.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.prev.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.prev.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.prev.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "60.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.prev.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.prev.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.step.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.step",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.step.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.step.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.step.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.step.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.step.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.step.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.tooFast.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.tooFast",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.tooFast.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.tooFast.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.tooFast.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.tooFast.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "10.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.tooFast.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.tooFast.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.gate.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.always",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.always.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.always.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.always.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.always.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.historyOk.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.historyOk",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.historyOk.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.historyOk.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.historyOk.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.historyOk.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.historyOk.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "120.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.historyOk.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.historyOk.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.historyOk.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.gate.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.yHistoryOk"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.gate",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.gate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.gate.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.gate.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.gate.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.gate.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.gate.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.sensor_value",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.prev.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:sys_0010.step.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:sys_0010.yHistoryOk",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

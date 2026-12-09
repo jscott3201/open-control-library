@@ -5,7 +5,7 @@ derived_from: null
 id: SYS-0004
 name: Exhaust fan running during unoccupied hours
 equipment: sys
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -46,6 +46,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:5494b2dbc7b5e5ffaaf24f33d387f29f3b5a50d96b7f1918f4f4db700a3559db"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:409b6ffeb2e6b67188394b266258daf5"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description
@@ -84,7 +89,7 @@ The reverse edge is instant — `TrueDelay` delays only the rising edge, so a
 matured finding drops on the tick the occupied period opens.
 
 `persist` asserts at exactly `T + delayTime`, so the realized test is "running
-unoccupied and unjustified for strictly more than `alarm_delay`" at tick
+unoccupied and unjustified for at least `alarm_delay`" at tick
 resolution, and an interruption discards the elapsed time rather than pausing
 it. `delayOnInit = true` (CDL default `false`) makes a controller restarting at
 02:00 into a running fan wait out the full 15 minutes.
@@ -122,9 +127,8 @@ metre twice — once to heat it and once in perimeter complaints next morning.
 
 Scope 2, DIRECT_EMISSIONS, HIGH confidence; the reference's range is 200-2,000
 kg CO₂e/yr covering the fan plus the conditioning penalty. Avoided-emissions
-basis MOER (marginal) — like the other after-hours faults this one runs
-overnight when the marginal generator is dirtiest, so its emissions weight runs
-ahead of its energy cost. The conditioning half is Scope 1 wherever the makeup
+basis MOER (marginal) — the unoccupied schedule can include daylight hours, and
+marginal emissions depend on the region and actual operating hours. The conditioning half is Scope 1 wherever the makeup
 air is heated by a fuel-fired plant; the reference assigns the whole card Scope
 2 and this transcribes that assignment rather than splitting it.
 
@@ -155,7 +159,7 @@ air is heated by a fuel-fired plant; the reference assigns the whole card Scope
   a controller restarting at 02:00 into a running fan waits out the full 15
   minutes rather than alarming on its first tick.
 - **`TrueDelay` asserts at exactly `T + delayTime`,** so the realized test is
-  "running unoccupied and unjustified for strictly more than `alarm_delay`" at
+  "running unoccupied and unjustified for at least `alarm_delay`" at
   tick resolution.
 - **Overlaps SYS-0008 and neither rule suppresses the other.** A fan running
   unoccupied with its AHU off satisfies this rule and SYS-0008's condition 1

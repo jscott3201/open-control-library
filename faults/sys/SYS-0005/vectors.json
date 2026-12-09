@@ -4,6 +4,24 @@
     "step_s": 60,
     "horizon_s": 10800
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_pair_difference.cxf.jsonld",
+      "description": "Flags a pair whose absolute difference is exactly the allowed divergence."
+    },
+    {
+      "path": "mutants/short_pair_dwell.cxf.jsonld",
+      "description": "Qualifies divergence one minute before the one-hour dwell expires."
+    },
+    {
+      "path": "mutants/short_pair_alarm_delay.cxf.jsonld",
+      "description": "Applies only 29 minutes of further persistence after a pair qualifies."
+    },
+    {
+      "path": "mutants/one_sided_pair_difference.cxf.jsonld",
+      "description": "Detects disagreement only when member A reads higher than member B."
+    }
+  ],
   "scenarios": [
     {
       "name": "pair_agrees",
@@ -226,7 +244,7 @@
     },
     {
       "name": "divergence_clears_one_tick_later",
-      "description": "The same edge from above: reconvergence one tick later leaves exactly one tick of alarm at 5400 s. The realized test is therefore 'diverged for strictly more than drift_duration + alarm_delay' at tick resolution.",
+      "description": "The same edge from above: reconvergence one tick later leaves exactly one tick of alarm at 5400 s. The realized test is therefore 'diverged for at least drift_duration + alarm_delay, including the maturity tick'.",
       "inputs": {
         "sensor_value_a": [
           {

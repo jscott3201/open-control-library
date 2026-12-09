@@ -5,7 +5,7 @@ derived_from: null
 id: SYS-0002
 name: HW flow with no heating demand
 equipment: sys
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -40,7 +40,7 @@ params:
   valve_closed_threshold:
     default: 2.0
     unit: "%"
-    description: "Heating valve command at or below which a coil counts as closed (the reference's own 2%, inherited from SYS-0001). Applied to the served-set maximum, so it is the whole demand test. Sites whose valve commands park at a nonzero rest position must retune it above that position or accept a standing alarm."
+    description: "Heating valve command below which a coil counts as closed (the reference's own 2%, inherited from SYS-0001). Applied to the served-set maximum, so it is the whole demand test. Sites whose valve commands park at a nonzero rest position must retune it above that position or accept a standing alarm."
     cxf: valvesShut.t
   alarm_delay:
     default: 900.0
@@ -55,6 +55,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:8d89f5402c3ef78a3ca9f710e736c5883268aa599fc5f9f9469ea4d9bd5f9f51"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:c89978f509b966552fb81ba5e6209dd1"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -98,7 +103,7 @@ plant controller has never heard of — see preconditions.
 the fault. `flow_high` is strict in the reference too and needed no change.
 
 `persist` is a `TrueDelay` asserting at exactly `T + delayTime`, so the realized
-test is "flow with no demand for strictly more than `alarm_delay`" at tick
+test is "flow with no demand for at least `alarm_delay`" at tick
 resolution, and a dip discards the elapsed time rather than pausing it.
 `delayOnInit = true` (CDL default `false`) makes a loop already circulating at
 engine start wait out the full 15 minutes.
@@ -180,7 +185,7 @@ Scope 2 and onto MOER.
   loop already circulating with no demand at controller restart waits out the
   full 15 minutes rather than alarming on the first tick.
 - **`TrueDelay` asserts at exactly `T + delayTime`,** verified against the engine
-  at the pin rather than assumed, so the realized test is "strictly more than
+  at the pin rather than assumed, so the realized test is "at least
   `alarm_delay`" at tick resolution.
 - **Playbook binding.** Primary is `unnecessary-plant-operation`, CLU-07's
   declared slug; `stuck-actuator` stays bound for the valve half of the diagnoses
@@ -193,16 +198,15 @@ Scope 2 and onto MOER.
 ## Notes
 
 Settle the domestic hot water question before dispatching anything. On a
-combined plant this rule fires every summer hour, right about the numbers and
-wrong about the building, and the check is a drawing rather than a trend: does
+combined plant a domestic hot water call can qualify as unnecessary flow if the
+space-heating valve maximum stays below threshold for the full delay, and the check is a drawing rather than a trend: does
 this loop feed a service water heat exchanger. If it does, the binding is the
 defect — a heating-only loop or a host-side gate, not a work order.
 
 After that the finding is a question about the pump before it is a question
-about a valve. Pump commanded on is diagnosis 1 and BAS work, often a seasonal
-changeover nobody performed; pump off with flow on the meter leaves diagnoses 2
-and 3. Pull HW-0003 alongside: it asks whether the plant is running above its
-OAT lockout, this rule asks whether anything is calling for heat, and a site
-that trips both has no demand-side shutdown at all. Check the chilled water side
+about a valve. If the pump is commanded on, check schedules and seasonal changeover.
+With the pump off, check the meter zero and other circulation paths before
+attributing the finding to a leaking heating valve or bypass. Pull HW-0003 alongside: it asks whether the plant is running above its
+OAT lockout, this rule asks whether anything is calling for heat, and concurrent trips warrant checking both the demand and weather interlocks. Check the chilled water side
 too — CLU-07's trigger is SYS-0001, and the sequence gap is usually written
 once and copied.

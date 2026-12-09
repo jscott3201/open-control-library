@@ -1,0 +1,42 @@
+sequence sys_0006
+derived_from none
+in physical_sensor : Real
+in virtual_value : Real
+out yFault : Boolean
+out yBias : Boolean
+out yNoise : Boolean
+block resid = CDL.Reals.Subtract
+block muResid = CDL.Reals.MovingAverage(delta = 3540.0)
+block absMu = CDL.Reals.Abs
+block biasHigh = CDL.Reals.GreaterThreshold(t = 1.5)
+block sqResid = CDL.Reals.Multiply
+block muSq = CDL.Reals.MovingAverage(delta = 3600.0)
+block meanSq = CDL.Reals.Multiply
+block variance = CDL.Reals.Subtract
+block noiseThr = CDL.Reals.Sources.Constant(k = 3.0)
+block thrSq = CDL.Reals.Multiply
+block noiseHigh = CDL.Reals.Greater
+block anyDrift = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+resid.y -> muResid.u
+resid.y -> sqResid.u1
+resid.y -> sqResid.u2
+muResid.y -> absMu.u
+muResid.y -> meanSq.u1
+muResid.y -> meanSq.u2
+absMu.y -> biasHigh.u
+biasHigh.y -> anyDrift.u1
+biasHigh.y -> yBias
+sqResid.y -> muSq.u
+muSq.y -> variance.u1
+meanSq.y -> variance.u2
+variance.y -> noiseHigh.u1
+noiseThr.y -> thrSq.u1
+noiseThr.y -> thrSq.u2
+thrSq.y -> noiseHigh.u2
+noiseHigh.y -> anyDrift.u2
+noiseHigh.y -> yNoise
+anyDrift.y -> persist.u
+persist.y -> yFault
+physical_sensor -> resid.u1
+virtual_value -> resid.u2

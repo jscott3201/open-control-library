@@ -4,6 +4,28 @@
     "step_s": 60,
     "horizon_s": 21600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_mean_bias.cxf.jsonld",
+      "description": "Flags mean residual magnitude equal to the allowed bias."
+    },
+    {
+      "path": "mutants/short_mean_window.cxf.jsonld",
+      "description": "Computes the mean residual over 59 minutes instead of the common one-hour window."
+    },
+    {
+      "path": "mutants/short_second_moment_window.cxf.jsonld",
+      "description": "Computes the mean squared residual over 59 minutes instead of the common one-hour window."
+    },
+    {
+      "path": "mutants/short_virtual_sensor_alarm_delay.cxf.jsonld",
+      "description": "Reports sustained bias or noise one minute before the half-hour delay expires."
+    },
+    {
+      "path": "mutants/uncompensated_noise_power.cxf.jsonld",
+      "description": "Tests mean squared residual directly for noise without removing the squared mean bias."
+    }
+  ],
   "scenarios": [
     {
       "name": "virtual_and_physical_agree",

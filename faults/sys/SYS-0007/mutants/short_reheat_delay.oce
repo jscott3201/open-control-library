@@ -1,0 +1,15 @@
+sequence sys_0007
+derived_from none
+in rht_vlv_cmd : Real
+in oat : Real
+out yFault : Boolean
+block rhtOn = CDL.Reals.GreaterThreshold(t = 10.0)
+block warmOut = CDL.Reals.GreaterThreshold(t = 21.0)
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1740.0, delayOnInit = true)
+rhtOn.y -> both.u1
+warmOut.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+rht_vlv_cmd -> rhtOn.u
+oat -> warmOut.u

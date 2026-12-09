@@ -5,7 +5,7 @@ derived_from: null
 id: SYS-0003
 name: Lighting on with no occupancy
 equipment: sys
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 4
@@ -46,6 +46,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:943f77d227debf4471c809d0831d297c7e41f6caaec1c6946fe070c51eec2b2a"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:be9258735066d17d4b09a429c131ded5"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description
@@ -85,7 +90,7 @@ edge only, so a schedule that opens mid-fault clears the finding immediately and
 a later unoccupied period starts a fresh 30 minutes.
 
 `persist` asserts at exactly `T + delayTime`, so the realized test is "lit and
-unoccupied for strictly more than `alarm_delay`" at tick resolution. Continuous
+unoccupied for at least `alarm_delay`" at tick resolution. Continuous
 means continuous — someone crossing the room discards the elapsed time rather
 than pausing it, which is the intended trade: a full timer restart per PIR trip
 means an intermittent sensor produces silence rather than a stream of 30-minute
@@ -121,18 +126,12 @@ order for the next scheduled visit rather than a callout.
 
 Scope 2, DIRECT_EMISSIONS, HIGH confidence; the reference's range is 500-5,000
 kg CO₂e/yr, and its parenthetical is the point — "lighting waste, high MOER
-overnight." Avoided-emissions basis MOER (marginal). The fault runs almost
-entirely when solar is off the grid and the marginal generator is gas or coal,
-so its emissions rank routinely beats its energy-cost rank in regions with cheap
-overnight power.
+overnight." Avoided-emissions basis MOER (marginal). A closed schedule can include weekends and holidays in daylight.
+Use the grid's marginal rate for the hours when the lights actually run.
 
 ## Deviations
 
-- **Severity 4, from the chapter, against the family README's 3.**
-  `faults/sys/README.md` lists this rule at severity 3 and its own note says the
-  SYS-0001-057 rows are provisional transcriptions to be re-verified when each
-  card is authored. The chapter says "Severity: 4 (info)" and wins; the README
-  row needs updating by whoever owns that file.
+- **Severity 4 (info).** The family index records the chapter severity.
 - **`occ_scheduled` replaces the reference's schedule-evaluation call.** The
   reference writes `NOT in_occupied_schedule(current_time, occ_schedule)`, a
   function over a calendar; the block graph has no clock, so the host evaluates
@@ -153,7 +152,7 @@ overnight power.
   a controller restart into an already-lit empty building waits out the full 30
   minutes rather than alarming on the first tick.
 - **`TrueDelay` asserts at exactly `T + delayTime`,** so the realized test is
-  "lit and unoccupied for strictly more than `alarm_delay`" at tick resolution.
+  "lit and unoccupied for at least `alarm_delay`" at tick resolution.
 - **The rule sees status, never power.** `lighting_circuit_kw` in
   `runtime_estimation` is a host-side nameplate or metered value; no such point
   is bound and the graph produces a boolean. Accumulation is the host's.
@@ -163,11 +162,11 @@ overnight power.
 
 ## Notes
 
-Two failure paths lead to different trades. If `occ_sensor` and `occ_scheduled`
-disagree night after night, the schedule is the suspect and the fix is a BAS
-edit at $0. If they agree and the circuit stays on anyway, the suspect is
-downstream of the BAS — a HAND switch, a welded relay, a local timeclock — and
-the fix needs an electrician.
+If the occupancy sensor and the schedule disagree, either occupied signal
+inhibits the alarm. Check both against actual use before changing a schedule.
+When both are unoccupied but the lights stay on, compare the lighting command
+with circuit status before attributing the finding to a HAND switch, a welded
+relay or a local timeclock.
 
 Where this fires alongside AHU-0018 on the same nights, treat it as one
 finding. The [after-hours-operation](../../../playbooks/after-hours-operation.md)

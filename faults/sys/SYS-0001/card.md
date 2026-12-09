@@ -5,7 +5,7 @@ derived_from: null
 id: SYS-0001
 name: CHW flow with no cooling demand
 equipment: sys
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -39,7 +39,7 @@ params:
   valve_closed_threshold:
     default: 2.0
     unit: "%"
-    description: "Cooling valve command at or below which a coil counts as closed (the reference's own 2%). Applied to the served-set maximum, so it is the whole demand test. Sites whose valve commands park at a nonzero rest position must retune it above that position or accept a standing alarm."
+    description: "Cooling valve command below which a coil counts as closed (the reference's own 2%). Applied to the served-set maximum, so it is the whole demand test. Sites whose valve commands park at a nonzero rest position must retune it above that position or accept a standing alarm."
     cxf: valvesShut.t
   alarm_delay:
     default: 900.0
@@ -54,12 +54,18 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:83120dafbabd3383115e435dee84e1dccd7a6517065050bf88ca2455720bf01f"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:33ef6199543294450d7d8d924e0e85b8"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
 
 Water is moving and nothing is asking for it. Every cooling coil on the loop is
-commanded shut, so the chilled water comes back at the temperature it left and
+commanded shut. Without coil load the return can approach the supply temperature;
+leakage and distribution heat gains can still warm it. Meanwhile
 the pump energy that pushed it around the building turns into heat in the water
 it was supposed to cool; a chiller still enabled holds its evaporator and its
 controls alive for a load that is not there. Neither side can see the fault
@@ -93,11 +99,10 @@ loop, which is what the preconditions spend their length on.
 Both comparisons are single-sided and strict. `flow_high` is strict in the
 reference too; `valves_shut` is not — the reference writes `<=` and CDL `Reals`
 has no `LessEqual` — so a served-set maximum sitting at exactly 2.0% reads as
-demand rather than as closed, an error of one part in fifty of a valve command
-in the direction of silence.
+demand rather than as closed, a difference from the reference only at equality.
 
 `persist` is a `TrueDelay` asserting at exactly `T + delayTime`, so the
-realized test is "flow with no demand for strictly more than `alarm_delay`" at
+realized test is "flow with no demand for at least `alarm_delay`" at
 tick resolution, and any interruption discards the elapsed time rather than
 pausing it. `delayOnInit = true` (CDL default `false`) makes a loop already
 circulating at engine start wait out the full 15 minutes.
@@ -124,8 +129,8 @@ being served is zero by construction. `waste_kw = chw_pump_kw +
 chiller_standby_kw` is the reference's runtime term and both quantities are the
 host's; this rule reads a flow meter and a valve aggregate and never sees a kW,
 so DIRECT_MEASUREMENT holds only as far as the host's pump metering does.
-Climate sensitivity is Both — a loop left circulating in winter wastes as much
-as one left circulating in summer.
+Climate sensitivity is Both — unnecessary circulation can waste power in either
+season. Standby consumption depends on which plant equipment remains enabled.
 
 ## Emissions Impact
 
@@ -169,8 +174,7 @@ the moment someone stops the pump.
   a loop already circulating with no demand at controller restart waits out the
   full 15 minutes rather than alarming on the first tick.
 - **`TrueDelay` asserts at exactly `T + delayTime`,** verified against the
-  engine at the pin rather than assumed, so the realized test is "strictly more
-  than `alarm_delay`" at tick resolution.
+  engine at the pin rather than assumed, so the realized test is "at least `alarm_delay`" at tick resolution.
 - **Playbook binding.** Primary is `unnecessary-plant-operation`, CLU-07's
   declared slug; `stuck-actuator` stays bound as the secondary procedure for
   diagnoses 2 and 3.
@@ -181,11 +185,12 @@ the moment someone stops the pump.
 ## Notes
 
 Read the finding as a question about the pump before it is a question about a
-valve: if the pump is commanded on, the fault is diagnosis 1 or 4 and the work
-is in the BAS; if the pump is off and the meter still reads flow, diagnoses 2
-and 3 are what remain. PMP-0002 (deadheading) often fires on the same hour.
+valve: if it is commanded on, check the enable sequence and overrides. If it is off,
+verify the flow meter zero and look for another source of circulation before
+attributing the finding to a leaking valve or bypass. For the same flow measurement, the shipped PMP-0002 low-flow test
+(below 2 L/s) and this high-flow test (above 5 L/s) cannot both be true on one tick.
 
 SYS-0002 is the mirror, and a site with one usually has both — CLU-07 exists
-for that pairing, with this rule as the trigger. A plant tripping CHW-0004 at
-the same time is not showing two independent problems: flow with no load is the
-cleanest possible case of low delta-T syndrome.
+for that pairing, with this rule as the trigger. If CHW-0004 is also active, compare the two findings against actual load
+and loop temperatures. CHW-0004 requires qualifying chiller load; closed valve
+commands alone do not establish a low delta-T fault.

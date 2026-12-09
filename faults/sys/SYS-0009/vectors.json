@@ -4,6 +4,32 @@
     "step_s": 300,
     "horizon_s": 21600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_stillness_band.cxf.jsonld",
+      "description": "Treats motion exactly at the flatline band as stillness."
+    },
+    {
+      "path": "mutants/early_flatline_reference.cxf.jsonld",
+      "description": "Resamples the baseline every 6900 s rather than every 7200 s; the first refresh is one five-minute tick early."
+    },
+    {
+      "path": "mutants/short_stillness_dwell.cxf.jsonld",
+      "description": "Qualifies a still, active sensor after 115 minutes rather than two hours."
+    },
+    {
+      "path": "mutants/early_flatline_evaluability.cxf.jsonld",
+      "description": "Publishes an evaluable flatline verdict after only 115 minutes of continuous operation."
+    },
+    {
+      "path": "mutants/short_flatline_alarm_delay.cxf.jsonld",
+      "description": "Adds only ten minutes of further persistence after the stillness window instead of fifteen."
+    },
+    {
+      "path": "mutants/ignores_downward_motion.cxf.jsonld",
+      "description": "Uses signed deviation as stillness, so motion far below the held baseline fails to reset the dwell."
+    }
+  ],
   "scenarios": [
     {
       "name": "frozen_sensor_with_equipment_running",
@@ -446,7 +472,7 @@
     },
     {
       "name": "healthy_sensor_tracking_the_process",
-      "description": "The ordinary healthy case - a reading swinging 2.0 units as the process moves under control. Never silent for a full window, never alarms, and yWindowOk is true throughout the run so the silence is a verdict rather than an unasked question.",
+      "description": "The ordinary healthy case - a reading swinging 2.0 units as the process moves under control. Never silent for a full window, never alarms, and silence is an evaluable verdict only after the uninterrupted running window; the initial false yWindowOk means NO_EVAL.",
       "inputs": {
         "sensor_value": [
           {
@@ -850,6 +876,96 @@
           "from_s": 7800,
           "to_s": 21600,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "the_window_reference_includes_its_boundary_reading",
+      "description": "The active sensor changes from 16 to 18 exactly at the two-hour sample. The fresh baseline is 18, so the sampled deviation stays zero and the running stillness is uninterrupted. The stillness window qualifies at 7200 s, followed by 900 s of alarm persistence: clear at 7800 s, alarming by 8400 s.",
+      "inputs": {
+        "sensor_value": [
+          {
+            "t": 0,
+            "value": 16
+          },
+          {
+            "t": 7200,
+            "value": 18
+          }
+        ],
+        "equip_active": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 7800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 8400,
+          "to_s": 21600,
+          "equals": true
+        },
+        {
+          "output": "yWindowOk",
+          "from_s": 0,
+          "to_s": 6900,
+          "equals": false
+        },
+        {
+          "output": "yWindowOk",
+          "from_s": 7500,
+          "to_s": 21600,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "downward_motion_restarts_the_stillness_window",
+      "description": "A running sensor drops from 16 to 15 at 3600 s. Its 1-unit deviation exceeds the 0.25 band in magnitude, so the old stillness time is lost. It returns to 16 at 4200 s. A fresh 7200 s window and 900 s delay leave the alarm clear at 12000 s and mature by 12600 s; equipment evaluability has not restarted.",
+      "inputs": {
+        "sensor_value": [
+          {
+            "t": 0,
+            "value": 16
+          },
+          {
+            "t": 3600,
+            "value": 15
+          },
+          {
+            "t": 4200,
+            "value": 16
+          }
+        ],
+        "equip_active": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 12000,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 12600,
+          "to_s": 21600,
+          "equals": true
+        },
+        {
+          "output": "yWindowOk",
+          "from_s": 0,
+          "to_s": 6900,
+          "equals": false
+        },
+        {
+          "output": "yWindowOk",
+          "from_s": 7500,
+          "to_s": 21600,
+          "equals": true
         }
       ]
     }
