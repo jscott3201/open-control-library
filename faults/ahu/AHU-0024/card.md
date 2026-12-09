@@ -123,13 +123,16 @@ Climate-neutral.
 
 ## Emissions Impact
 Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-Excess fan energy is purchased electricity: convert the host-estimated kWh
-change above (from measured fan power/speeds at comparable conditions) at
-the marginal operating emissions rate (MOER).
+Excess fan energy is purchased electricity: convert only the matched
+measured kWh difference for the reset (metered fan power before/after at
+comparable airflow/damper demand) at the marginal operating emissions rate
+(MOER). A speed-cube illustration along an unchanged system curve at
+homologous points is a separate fan-model exercise, not an estimate across
+the reset, and converts to no emissions figure here.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The speed-based formula is retained only with measured baseline power and measured speeds at comparable conditions (was stated without those inputs and carried an annual kg range at HIGH confidence); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. A pressure setpoint change alone yields no energy estimate.
+- **Energy/emissions classification (catalog correction, GitHub #165).** For a reset, the estimate is matched measured fan kW before/after at comparable conditions only; a speed cube is retained solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the reset (which changes dampers/resistance and possibly staging). Formerly stated without those inputs at HIGH confidence with an annual kg range; classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. A pressure setpoint change alone yields no energy estimate.
 
 - **`zone_dmpr_pos_all` (array) → host-derived `zone_dmpr_pos_max` (scalar).** The
   reference consumes every zone damper position; library v1 avoids array boundary

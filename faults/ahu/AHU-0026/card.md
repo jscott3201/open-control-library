@@ -127,7 +127,7 @@ the overnight hours. This rule alone attributes nothing.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was scaled by design flow and presented as a measurement (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the generic percentages, the “about 10%” prevalence sentence and all annual kg figures removed. The estimate is sensible-only and signed by the host’s temperature inputs.
+- **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was scaled by design flow under an absolute-temperature term and presented as a measurement (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified QUALITATIVE_ONLY/QUALITATIVE_EMISSIONS at MEDIUM confidence. No signed estimate exists in-rule: this rule reads no temperatures, flows or power, an absolute term would falsely claim a sign and count beneficial economizing as waste, and any site attribution needs separate metered loads establishing mode and purpose for the flagged period. Generic percentages, the “about 10%” prevalence sentence and all annual kg figures are removed.
 
 - No grace period, matching the reference, where AHU-0018 grants 30 minutes.
   The difference is deliberate: legitimate unoccupied fan operation — setback,

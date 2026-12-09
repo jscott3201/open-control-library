@@ -130,13 +130,17 @@ estimate for this correction class, not a site prediction. Climate-neutral.
 
 ## Emissions Impact
 Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-Excess fan energy is purchased electricity: convert the host-estimated kWh
-change above (metered power or the qualified speed-based estimate) at the
-marginal operating emissions rate (MOER) for the occupied hours.
+Excess fan energy is purchased electricity: convert only the matched
+measured kWh difference for the setpoint change (metered fan power
+before/after at comparable airflow/damper demand/staging) at the marginal
+operating emissions rate (MOER) for the occupied hours. A speed-cube
+illustration along an unchanged system curve at homologous points is a
+separate fan-model exercise, not an estimate across the setpoint change,
+and converts to no emissions figure here.
 
 ## Deviations
 
-- **Energy/emissions classification (catalog correction, GitHub #165).** The previous `(needed_dsp/actual_dsp)³` pressure-ratio cube is replaced: affinity relates power to speed, not pressure (was PROXY/HIGH with an annual kg range); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, estimable only with measured fan power/speed at comparable conditions.
+- **Energy/emissions classification (catalog correction, GitHub #165).** The previous `(needed_dsp/actual_dsp)³` pressure-ratio cube is replaced: affinity relates power to speed, not pressure (was PROXY/HIGH with an annual kg range); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. For a setpoint change the estimate is matched measured fan kW only; a speed cube survives solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the change (which moves dampers/resistance and possibly staging).
 
 - The reference's `dsp >= dsp_sp × high_sp_fraction` becomes a strict `>`:
   CDL has no `Reals.GreaterEqual`, the exact-equality case has measure zero on

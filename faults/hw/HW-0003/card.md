@@ -43,7 +43,7 @@ params:
     cxf: sustained.delayTime
 energy_impact:
   affected_subsystem: Entire HW plant above lockout temp
-  savings_range: 100% of plant energy while active — boiler fuel and pump power both buy nothing
+  savings_range: "No generic savings range claimed. Only where the host independently meters fuel per firing boiler and power per running pump, and attributes the summed draw to flagged hours with no legitimate heating/DHW/freeze/process load being served, is that metered sum waste (see runtime_estimation); the rule itself has no meter input"
   climate_sensitivity: both (worst in the swing seasons)
   runtime_estimation: "Contingent host-side estimate only — this rule has NO meter input (its points are boiler_status, hw_pump_status and oat), so nothing here is measured by the rule. If the host independently meters both sums, waste_kw = (sum of metered fuel input over boilers actually firing) + (sum of metered electrical draw over pumps actually running) — the plant-level OR in the graph detects that anything is running; energy is summed per firing/running unit, never a single boiler’s value for a multi-boiler plant. Neither term is in this rule’s point set: the host supplies metered fuel power (HW-0002’s fuel_power where metered) and pump electrical draw, per unit."
 emissions:

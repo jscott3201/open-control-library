@@ -18,7 +18,7 @@ whose numbers overlap GitHub's.
 
 ### Correct energy, emissions and prevalence claims (catalog only)
 
-`AHU-0006`, `AHU-0014`, `AHU-0015`, `AHU-0017`, `AHU-0021`, `AHU-0025`, `AHU-0026`,
+`AHU-0006`, `AHU-0014`, `AHU-0015`, `AHU-0017`, `AHU-0021`, `AHU-0025`,
 `AHU-0030`, `AHU-0034` and `AHU-0037`: temperature-inferred mixing fractions, net
 sensible coil heat and actuator/damper commands were classified as
 `DIRECT_MEASUREMENT`/`DIRECT_EMISSIONS` (mostly at HIGH confidence) with generic
@@ -28,16 +28,21 @@ retain MEDIUM); each card now states its actual inputs (temperatures only, or
 commands only), the host-supplied quantities any retained estimate needs with
 units (airflow m³/s measured or design-stated, density, specific heat, capacities),
 preserves the estimate's sign, and claims no generic percentage or annual
-emissions figure. The unsourced "15% of buildings" (AHU-0021/AHU-0025/AHU-0030)
+emissions figure. `AHU-0026` is instead QUALITATIVE_ONLY/QUALITATIVE_EMISSIONS:
+its former absolute-temperature term falsely claimed a sign and counted
+beneficial economizing as waste, and its command/schedule/status inputs
+attribute nothing without separate metered site loads establishing mode and
+purpose. The unsourced "15% of buildings" (AHU-0021/AHU-0025/AHU-0030)
 and "about 10%" (AHU-0026) prevalence sentences are deleted; AHU-0017's Cowan
 figure is retained only scoped to the packaged-RTU economizer population surveyed.
-`AHU-0024`: the fan-speed cube estimate is retained only with measured baseline
-fan kW and measured speeds at comparable airflow/damper demand (a pressure
-setpoint alone yields no estimate); annual kg range removed, MEDIUM.
-`AHU-0031` and `HW-0006`: pressure-ratio/pressure-reduction cubed formulas
-replaced with measured-power or speed-based affinity estimates at comparable
-conditions (affinity relates power to speed, not pressure); AHU-0031 to MEDIUM,
-HW-0006 to MEDIUM. `HW-0006`, `HW-0007`, `HW-0008`: the combined 1–3% of site
+`AHU-0024`, `AHU-0031` and `HW-0006`: for a reset/setpoint change the estimate
+is matched measured kW only (metered fan/pump power before/after at
+comparable airflow/flow, damper/valve demand and staging); the former
+pressure-ratio/pressure-reduction cubes are deleted, and any speed cube
+survives only as a separate illustration along an unchanged system curve at
+homologous operating points under a site-calibrated fan/pump model — never
+as an estimate across the reset, which changes resistance/dampers/staging.
+Annual kg ranges removed; AHU-0024 and AHU-0031 to MEDIUM. `HW-0006`, `HW-0007`, `HW-0008`: the combined 1–3% of site
 energy reset figure (source and attribution unconfirmed; the AHU EEM-12 figure
 prices fan DSP reset) is removed everywhere, with all annual ranges; HW-0008
 confidence to MEDIUM. `HW-0003` and the HW index: the >25% lockout-prevalence
@@ -59,17 +64,12 @@ claimed) are corrected, as are the conflicting energy headers in the
 `stuck-actuator`, `simultaneous-hc` and `after-hours-operation` playbooks.
 `points/ahu.points.json`: the stale "VAV dictionary pending" notes now point to
 `zone_dmpr_pos` and `rht_vlv_cmd` in `points/vav.points.json`. Independent-review
-corrections in the same entry: `AHU-0026` is QUALITATIVE_ONLY/QUALITATIVE_EMISSIONS
-(its absolute-temperature term falsely claimed a sign and counted beneficial
-economizing as waste; attribution needs separate metered site loads);
-`RTU-0008`'s `d/(1 − d)` basis is corrected (valid only on baseline power;
-against current faulted power the extra draw is `P × d`, and the fault pattern
-does not establish `d` — matched metering preferred, assessment only otherwise,
-with RTU-0007/RTU-0009 put on the same stated-basis footing); `AHU-0024`,
-`AHU-0031` and `HW-0006` prefer matched measured kW for a reset, with any
-affinity cube bounded to a fixed system curve at homologous operating points
-under a site-calibrated fan/pump model and never applied across the
-resistance/damper/staging changes a reset makes; `AHU-0037`'s quoted PNNL term
+corrections in the same entry: `RTU-0008`'s `d/(1 − d)` basis is corrected
+(valid only on baseline power; against current faulted power the extra draw
+is `P × d`, and the fault pattern does not establish `d` — matched metering
+preferred, assessment only otherwise; RTU-0009 states the same basis and
+RTU-0007 offers matched metering only, its ambiguous single-`compressor_kw`
+multiplier removed); `AHU-0037`'s quoted PNNL term
 sign is corrected (its `(mat − oat)` term is differently signed from
 `(oat − rat)` and is no longer equated with it); the legacy index-copy energy
 notes on `AHU-0006`, `AHU-0014` and `AHU-0015` are reconciled with their

@@ -18,7 +18,7 @@ source:
   - "PNNL-23790 — the RTU AFDD algorithm report the rest of this chapter binds (AFDD0 in RTU-0003, AFDD1/AFDD3 in RTU-0004, AFDD4/AFDD5 in RTU-0005, AFDD6 in RTU-0006), cited here for its refrigerant-side fault studies; this condenser test is not one of its numbered algorithms"
   - "Catrini & Piacentino (2023) — packaged-unit fouling measurements RTU-0002 is built on (13.3% capacity reduction, up to 47% additional fan power, on the fouled/airflow-restricted units studied); cited here only as evidence that a coil-side restriction shows up as a temperature split, not as an energy figure for this rule"
   - "PNNL EEM-23 (advanced RTU controls, 3–11% electricity) — a retrofit-package population estimate sometimes mapped to this finding; not an energy claim for this rule and not carried in savings_range"
-  - "BEE/Devki Energy Consultancy, Best Practice Manual: HVAC Chillers (2006) §2.5.2 — the 2-4% of compressor power per °C of lift thumb-rule used in runtime_estimation (a chiller source applied to a DX machine; see Deviations)"
+  - "BEE/Devki Energy Consultancy, Best Practice Manual: HVAC Chillers (2006) §2.5.2 — a water-cooled-chiller lift thumb-rule formerly used in runtime_estimation; removed (see Deviations), retained here only as the record of that former proxy"
   - "points/rtu.points.json cond_split_baseline — the host-fitted baseline contract (per-stage curve against OAT, published strictly positive) that this rule divides by, and cond_leaving_temp, whose not-assumed presence on a packaged unit was the second half of the original deferral"
   - "Sibling precedent: RTU-0002 (relative-degradation ratio against a stage baseline, statistical method label, evaluability output), CHW-0005 (host-derived point the graph cannot see behind), HP-0004 (compressor settling as a runtime gate)"
 g36: null
@@ -54,7 +54,7 @@ energy_impact:
   affected_subsystem: RTU compressor — condensing pressure lift
   savings_range: "No generic savings range claimed for this finding. The former 5–15% of compressor energy band is a reference-chapter figure for this fault and the PNNL EEM-23 3–11% figure prices an advanced-RTU-controls retrofit package, not this fault; neither is carried as a site prediction here."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw ≈ compressor_kw × lift_sensitivity × relative_excess × cond_split_baseline, with lift_sensitivity ≈ 0.025 /K (BEE 2006 §2.5.2’s 2–4% per °C, midpoint, stated for water-cooled machines) and compressor_kw’s basis stated by the host (current faulted power vs baseline corrected power give different waste forms, as in RTU-0008/RTU-0009). This is an unvalidated proxy: air-side split stands in for refrigerant-side lift. Preferred estimate: matched metering of compressor power during flagged hours against a comparable clean-coil counterfactual at matched load/stage/OAT."
+  runtime_estimation: "Matched metering only: metered compressor power during flagged hours against a comparable clean-coil counterfactual at matched load, stage and OAT; the waste is the metered difference. No multiplier estimate is offered — an air-side split does not establish refrigerant-side lift, a per-degree power sensitivity, or which power basis (current faulted vs baseline corrected) a fraction would multiply (cf. RTU-0008/RTU-0009). Without matched metering this finding is qualitative."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -125,22 +125,18 @@ and a split of 13.0, and both sides are pinned.
    they cost nothing and the third one silences the rule permanently
 
 ## Energy Impact
-EFFICIENCY_LOSS, MEDIUM confidence, BASELINE_COMPARISON. The excess split the
-graph already computes feeds an unvalidated proxy:
-
-```
-waste_kw ≈ compressor_kw × 0.025 /K × relative_excess × cond_split_baseline
-```
-
-`compressor_kw` is host-supplied (metered preferred) and the 2–4%/K
-sensitivity is a chiller thumb rule applied to a DX machine, with air-side
-split standing in for refrigerant-side lift. No generic compressor-energy
-percentage is claimed for this finding, and the proxy does not corroborate
-any published band: a unit 43% over a 14 K baseline carries 6 K of excess
-split arithmetically, but converting that to compressor power needs the
-stated assumptions. Preferred: metered compressor kW during flagged hours
-against a comparable clean-coil counterfactual. Cooling-dominant, and worst
-on design days when the condenser is already working hardest.
+EFFICIENCY_LOSS, MEDIUM confidence, BASELINE_COMPARISON. Matched metering
+only: metered compressor power during flagged hours against a comparable
+clean-coil counterfactual at matched load, stage and outdoor-air
+temperature; the waste is the metered difference. No multiplier estimate is
+offered — the excess air-side split the graph computes does not establish
+refrigerant-side lift, a per-degree power sensitivity, or a power basis to
+multiply (current faulted vs baseline corrected give different forms, as in
+RTU-0008/RTU-0009), so the former `compressor_kw × 0.025/K × excess-split`
+proxy is removed rather than re-based. No generic compressor-energy
+percentage is claimed for this finding. Without matched metering the
+finding is qualitative. Cooling-dominant, and worst on design days when
+the condenser is already working hardest.
 
 ## Emissions Impact
 Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
@@ -202,12 +198,14 @@ marginal operating emissions rate (MOER) for the flagged hours.
   retrofit-gated in a way none of its RTU siblings are; the point dictionary
   says so and `preconditions` repeats it. A library that shipped this rule as
   broadly deployable would be overstating what a typical RTU can bind.
-- **The energy estimator borrows a chiller thumb-rule, and is a proxy only.**
-  BEE 2006 §2.5.2's 2–4% of compressor power per °C of lift is stated for
-  water-cooled machines; applying it to a DX rooftop unit via an air-side split
-  is an unvalidated approximation, and `runtime_estimation` writes it as one.
-  It does not corroborate the reference's former 5–15% band, which is removed
-  from `savings_range`; metered compressor power is the preferred estimate.
+- **No proxy estimator is offered; matched metering only.** BEE 2006
+  §2.5.2's 2–4% of compressor power per °C of lift is stated for water-cooled
+  machines; applying it to a DX rooftop unit via an air-side split needs a
+  power basis (current vs baseline) the multiplier form left ambiguous, so
+  the former proxy is removed from `runtime_estimation` outright rather than
+  re-based. The reference's former 5–15% band is likewise removed from
+  `savings_range`; the estimate is matched metered compressor power against
+  a comparable clean-coil counterfactual.
 - **The playbook's resolution target is tighter than this rule's alarm.** Step 4 item 3
   confirms the fix at the split returning within 20% of baseline while the
   rule alarms at 30%, so a coil cleaned back to 25% over clears the alarm
