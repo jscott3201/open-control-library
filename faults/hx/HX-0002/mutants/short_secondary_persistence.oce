@@ -1,0 +1,28 @@
+sequence hx_0002
+derived_from none
+in exchange_cmd : Boolean
+in primary_flow : Real
+in secondary_flow : Real
+out yFault : Boolean
+out yPrimaryFlowMissing : Boolean
+out ySecondaryFlowMissing : Boolean
+block primaryLow = CDL.Reals.LessThreshold(t = 1.0)
+block primaryCandidate = CDL.Logical.And
+block primaryHeld = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block secondaryLow = CDL.Reals.LessThreshold(t = 1.0)
+block secondaryCandidate = CDL.Logical.And
+block secondaryHeld = CDL.Logical.TrueDelay(delayTime = 840.0, delayOnInit = true)
+block anyMissing = CDL.Logical.Or
+primaryLow.y -> primaryCandidate.u2
+primaryCandidate.y -> primaryHeld.u
+primaryHeld.y -> anyMissing.u1
+primaryHeld.y -> yPrimaryFlowMissing
+secondaryLow.y -> secondaryCandidate.u2
+secondaryCandidate.y -> secondaryHeld.u
+secondaryHeld.y -> anyMissing.u2
+secondaryHeld.y -> ySecondaryFlowMissing
+anyMissing.y -> yFault
+exchange_cmd -> primaryCandidate.u1
+exchange_cmd -> secondaryCandidate.u1
+primary_flow -> primaryLow.u
+secondary_flow -> secondaryLow.u

@@ -1,0 +1,471 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.exchange_cmd"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primary_flow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondary_flow"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.yPrimaryFlowMissing"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.ySecondaryFlowMissing"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryLow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.anyMissing"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryLow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryLow.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryLow.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryLow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryLow.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryLow.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryLow.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "900.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primaryHeld.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.anyMissing.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.yPrimaryFlowMissing"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "840.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondaryHeld.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.anyMissing.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.ySecondaryFlowMissing"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.anyMissing",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Or",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.anyMissing.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.anyMissing.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.anyMissing.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.anyMissing.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.anyMissing.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.anyMissing.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.exchange_cmd",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryCandidate.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.primary_flow",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.primaryLow.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.secondary_flow",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.yPrimaryFlowMissing",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hx_0002.ySecondaryFlowMissing",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

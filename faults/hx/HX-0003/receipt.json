@@ -1,0 +1,396 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 3000,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:579ed6e4c60bf6284a79dc4c59b1fa417a32082b88e341896cb7c2cb625ccd6a",
+          "digest": "fnv1a128:d40c2dc80d9cf6f213414c5bb7c37eb9",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hx_0003.yTransferPresent",
+            "t": 0.0
+          },
+          "path": "mutants/inclusive_transfer_limit.cxf.jsonld",
+          "scenario": "transfer_exactly_at_limit",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:085e7d53b3803dc8613661a0ac85a754536501095e574074222502dace0bcc9e",
+          "digest": "fnv1a128:90fdf533ba9874d779d934bc8fabc2a1",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hx_0003.yFault",
+            "t": 840.0
+          },
+          "path": "mutants/short_persistence.cxf.jsonld",
+          "scenario": "closed_positive_transfer",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:8a1bf36149c61096c72d15f280f2873081763be4926ccac2b0a38dbfc784af0b",
+          "digest": "fnv1a128:3feab6941e9db0dc5a4c0448ac11ddc3",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hx_0003.yTransferPresent",
+            "t": 0.0
+          },
+          "path": "mutants/positive_transfer_only.cxf.jsonld",
+          "scenario": "closed_negative_transfer",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 153,
+          "failed": 0,
+          "masked": 0,
+          "passed": 153
+        },
+        "name": "closed_valve_no_transfer",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 153,
+          "failed": 0,
+          "masked": 0,
+          "passed": 153
+        },
+        "name": "open_valve_with_transfer",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 152,
+          "failed": 0,
+          "masked": 0,
+          "passed": 152
+        },
+        "name": "closed_positive_transfer",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 152,
+          "failed": 0,
+          "masked": 0,
+          "passed": 152
+        },
+        "name": "closed_negative_transfer",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 153,
+          "failed": 0,
+          "masked": 0,
+          "passed": 153
+        },
+        "name": "command_exactly_at_closed_limit",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 152,
+          "failed": 0,
+          "masked": 0,
+          "passed": 152
+        },
+        "name": "command_just_below_closed_limit",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 153,
+          "failed": 0,
+          "masked": 0,
+          "passed": 153
+        },
+        "name": "transfer_exactly_at_limit",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 153,
+          "failed": 0,
+          "masked": 0,
+          "passed": 153
+        },
+        "name": "negative_transfer_exactly_at_limit",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 152,
+          "failed": 0,
+          "masked": 0,
+          "passed": 152
+        },
+        "name": "transfer_just_above_limit",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 153,
+          "failed": 0,
+          "masked": 0,
+          "passed": 153
+        },
+        "name": "thermal_soak_ends_one_step_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 152,
+          "failed": 0,
+          "masked": 0,
+          "passed": 152
+        },
+        "name": "mature_transfer_alarm_recovers",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 153,
+          "failed": 0,
+          "masked": 0,
+          "passed": 153
+        },
+        "name": "two_short_transfer_episodes_reset",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 152,
+          "failed": 0,
+          "masked": 0,
+          "passed": 152
+        },
+        "name": "initial_transfer_obeys_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 51,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 152,
+          "failed": 0,
+          "masked": 0,
+          "passed": 152
+        },
+        "name": "natural_circulation_is_valid_finding",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 714,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 2135,
+        "failed": 0,
+        "masked": 0,
+        "passed": 2135
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 14,
+        "total": 14
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:8490315f50cab6cf0f63d275169270d4e673eb3adbd88dc67127e78b2b771ad0",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:baac16491827022505ee94deaf230ffd",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:62d10823ab2555393699bb0283b980f1",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

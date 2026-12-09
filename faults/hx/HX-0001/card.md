@@ -5,7 +5,7 @@ derived_from: null
 id: HX-0001
 name: Hydronic heat-exchanger effectiveness degradation
 equipment: hx
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -51,6 +51,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:35277991b932f55940da6be38d0a79f6edb88ee06e0d2788179999f940ca6e65"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:43f34fd49819252873b1fb0219aee884"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
