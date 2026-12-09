@@ -1,0 +1,21 @@
+sequence ahu_0036
+derived_from none
+in zone_dmpr_high_avg : Real
+in zone_dmpr_low_avg : Real
+in sf_status : Boolean
+out yFault : Boolean
+block highOpen = CDL.Reals.GreaterThreshold(t = 90.0)
+block otherSide = CDL.Reals.LessThreshold(t = 25.0)
+block lowOpen = CDL.Logical.Not
+block starved = CDL.Logical.And
+block gated = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+highOpen.y -> starved.u1
+lowOpen.y -> starved.u2
+starved.y -> gated.u1
+gated.y -> persist.u
+persist.y -> yFault
+zone_dmpr_high_avg -> highOpen.u
+zone_dmpr_low_avg -> otherSide.u
+otherSide.y -> lowOpen.u
+sf_status -> gated.u2

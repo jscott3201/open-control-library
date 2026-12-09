@@ -16,6 +16,18 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the final twelve air-handler drafts
+
+`AHU-0028`, `AHU-0029`, `AHU-0030`, `AHU-0031`, `AHU-0032`, `AHU-0033`,
+`AHU-0034`, `AHU-0035`, `AHU-0036`, `AHU-0037`, `AHU-0038` and `AHU-0039`
+catch all 49 mutants at engine `v0.8.0`. Six new properties grow the slice
+from 126 to 132 scenarios: the upper mixing bound, two mode-specific actuator
+violations, outdoor-air temperature separation and the exact temperature
+allowances for cooling and setpoint tracking. Document the unreachable fixed
+high-limit branches at the stamped defaults on AHU-0034 and AHU-0037. Correct
+the cards, AHU index and scenario descriptions. All 137 faults across fourteen
+families now ship verified, with 1,835 passing fault scenarios. (GitHub #163)
+
 ### Verify the second twelve air-handler drafts
 
 `AHU-0014`, `AHU-0015`, `AHU-0017`, `AHU-0018`, `AHU-0019`, `AHU-0020`,

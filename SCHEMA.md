@@ -4,11 +4,10 @@ This file is the normative contract for every file format in this repository. A 
 about a file is a requirement on that file. Where a tool enforces a requirement, the tool is named
 beside it; where no tool does yet, that is said beside it.
 
-**Conversion at L3 (#108).** One hundred and twenty-five faults (AHU-0001 through AHU-0027
-and all HX, ERV, VFD, FPB, PMP, TOWER, FCU, HP, CHW, SYS, VAV, RTU and HW faults) and both
-G36 reference routines have receipts with passing scenarios and caught mutants at engine `v0.8.0`.
-The remaining 12 AHU faults are converted drafts (B-7). No registered bundle
-uses the inherited format. The coverage check accounts for every registered directory exactly
+**Conversion at L3 (#108).** All 137 registered faults ship `verified` at engine `v0.8.0`.
+Their receipts cover 1,835 passing scenarios and show that every mutant is caught. Both G36
+routines retain `reference` status; their receipts cover another 21 passing scenarios and
+their mutants. No registered bundle uses the inherited format. The coverage check accounts for every registered directory exactly
 once. L4 (#109) retires inherited tooling. Standing rule 4's conversion exception lasts until L3 merges.
 
 The library holds **bundles**. A bundle is one directory that holds one piece of control logic, the

@@ -1,6 +1,28 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_differential_changeover.cxf.jsonld",
+      "description": "Includes equality at the differential changeover limit (1.0)."
+    },
+    {
+      "path": "mutants/inclusive_cooling_command.cxf.jsonld",
+      "description": "Includes equality at the cooling command limit (10.0)."
+    },
+    {
+      "path": "mutants/inclusive_damper_command.cxf.jsonld",
+      "description": "Includes equality at the damper command limit (75.0)."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/damper_after_timer.cxf.jsonld",
+      "description": "Times past-changeover cooling before checking the damper command."
+    }
+  ],
   "scenarios": [
     {
       "name": "past_changeover_damper_at_min",
@@ -12,7 +34,7 @@
     },
     {
       "name": "past_changeover_damper_still_open",
-      "description": "The fault: OAT 30 °C is 8 °C hotter than return air, mechanical cooling is running, and the OA damper is still at 95% — the unit never stopped economizing; alarms after alarm_delay (1800 s)",
+      "description": "The fault: OAT 30 °C is 8 °C hotter than return air, mechanical cooling is running, and the OA damper is still at 95% — the high damper command persists; actual position and airflow are not measured; alarms after alarm_delay (1800 s)",
       "inputs": { "oat": 30.0, "rat": 22.0, "clg_vlv_cmd": 40.0, "oa_dmpr_cmd": 95.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
@@ -29,7 +51,7 @@
     },
     {
       "name": "no_cooling_call",
-      "description": "Cooling conjunct blocking alone: hot outdoor air and a wide-open damper, but the cooling valve is shut — no mechanical cooling is paying for the outdoor air, so there is no waste to report",
+      "description": "Cooling conjunct blocking alone: hot outdoor air and a wide-open damper, but the cooling valve is shut — the cooling-command gate is false, so this rule cannot report a changeover fault",
       "inputs": { "oat": 30.0, "rat": 22.0, "clg_vlv_cmd": 0.0, "oa_dmpr_cmd": 95.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }

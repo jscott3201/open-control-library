@@ -222,7 +222,7 @@
       "family": "ahu",
       "name": "Mixing box damper fault \u2014 MAT outside the OAT/RAT envelope",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-062"
     },
     {
@@ -230,7 +230,7 @@
       "family": "ahu",
       "name": "AHU operating mode mismatch",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-063"
     },
     {
@@ -238,7 +238,7 @@
       "family": "ahu",
       "name": "Excess outdoor air during heating mode",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-064"
     },
     {
@@ -246,7 +246,7 @@
       "family": "ahu",
       "name": "Supply fan operating at excessive static pressure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-065"
     },
     {
@@ -254,7 +254,7 @@
       "family": "ahu",
       "name": "SAT too high vs RAT in cooling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-066"
     },
     {
@@ -262,7 +262,7 @@
       "family": "ahu",
       "name": "Supply air temperature tracking error",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-067"
     },
     {
@@ -270,7 +270,7 @@
       "family": "ahu",
       "name": "Economizing past changeover",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-068"
     },
     {
@@ -278,7 +278,7 @@
       "family": "ahu",
       "name": "Supply air temperature too high for the zone population",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -286,7 +286,7 @@
       "family": "ahu",
       "name": "Duct static pressure too low for the zone population",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -294,7 +294,7 @@
       "family": "ahu",
       "name": "Economizing when it should not (damper position)",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -302,7 +302,7 @@
       "family": "ahu",
       "name": "Cooling coil valve-position creep (fouling / authority loss)",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -310,7 +310,7 @@
       "family": "ahu",
       "name": "Supply fan proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

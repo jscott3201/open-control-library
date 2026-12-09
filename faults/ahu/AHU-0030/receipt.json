@@ -1,0 +1,300 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 3600,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 5,
+      "entries": [
+        {
+          "content_id": "oce:canon1:5bc608131b441407601d366513d6fd969faab034e2c9427bf49e7f431826752c",
+          "digest": "fnv1a128:c3b65410f0657cd9d8d09dd7791c7857",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0030.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_excess_fraction.cxf.jsonld",
+          "scenario": "margin_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:47180230494a215fe594eb203b8664a3e2753d76cb509a0649e39b57c40fa84f",
+          "digest": "fnv1a128:6d24660ac0aa7768d5e5f6d8182f7101",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0030.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_heating_command.cxf.jsonld",
+          "scenario": "valve_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:8d7be62c861e6831997d4a9ba62ac67688e24418599900d6f035d9f06e19ae6c",
+          "digest": "fnv1a128:569825c8835ebba2474a3ab5a6d74f49",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0030.yTempDeltaOk",
+            "t": 0.0
+          },
+          "path": "mutants/inclusive_temperature_separation.cxf.jsonld",
+          "scenario": "temperature_separation_must_exceed_six_before_persistence_starts",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:57cb38e8cc6e4e45e6da7476f8974b75ca8c9bb864e2ef6408488e7393bc6ed9",
+          "digest": "fnv1a128:593e4694d5430797da299d079b896d17",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0030.yFault",
+            "t": 1740.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "excess_oa_while_heating",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:c8f739de83cbce3e9db322a9881f9cf961a33076b2f9efe68e9b70b11f39fc09",
+          "digest": "fnv1a128:2d5bfa27b28dad2ab92c3399e18b63a4",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 3,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0030.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/separation_after_timer.cxf.jsonld",
+          "scenario": "temperature_separation_must_exceed_six_before_persistence_starts",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 5
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 122,
+          "failed": 0,
+          "masked": 0,
+          "passed": 122
+        },
+        "name": "normal_heating_ventilation",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 121,
+          "failed": 0,
+          "masked": 0,
+          "passed": 121
+        },
+        "name": "excess_oa_while_heating",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 122,
+          "failed": 0,
+          "masked": 0,
+          "passed": 122
+        },
+        "name": "small_delta_not_evaluable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "valve_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "margin_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 60,
+          "failed": 0,
+          "masked": 0,
+          "passed": 60
+        },
+        "name": "margin_just_over_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "valve_closes_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 119,
+          "failed": 0,
+          "masked": 0,
+          "passed": 119
+        },
+        "name": "temperature_separation_must_exceed_six_before_persistence_starts",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 488,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 727,
+        "failed": 0,
+        "masked": 0,
+        "passed": 727
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 8,
+        "total": 8
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:36f443e001d6ab777c523667b76854e949aea20838f5432584c0c8468cce1f12",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:7a75e9b9eb8ba91c63e1e47254ba7374",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:b93aa2fa951bd260084cd67253f8566d",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

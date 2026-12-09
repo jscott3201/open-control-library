@@ -1,0 +1,54 @@
+sequence ahu_0029
+derived_from none
+in expected_mode : Integer
+in htg_vlv_cmd : Real
+in clg_vlv_cmd : Real
+in oa_dmpr_cmd : Real
+out yFault : Boolean
+block kHeat = CDL.Integers.Sources.Constant(k = 1)
+block kEcon = CDL.Integers.Sources.Constant(k = 2)
+block kMech = CDL.Integers.Sources.Constant(k = 3)
+block isHeat = CDL.Integers.Equal
+block isEcon = CDL.Integers.Equal
+block isMech = CDL.Integers.Equal
+block clgOpen = CDL.Reals.GreaterThreshold(t = 5.0)
+block otherSide = CDL.Reals.LessThreshold(t = 5.0)
+block htgOpen = CDL.Logical.Not
+block dmprEcon = CDL.Reals.GreaterThreshold(t = 30.0)
+block heatBad = CDL.Logical.Or
+block mechBad = CDL.Logical.Or
+block econBad = CDL.Logical.Or
+block heatViol = CDL.Logical.And
+block mechViol = CDL.Logical.And
+block econViol = CDL.Logical.And
+block hmViol = CDL.Logical.Or
+block anyViol = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+kHeat.y -> isHeat.u2
+kEcon.y -> isEcon.u2
+kMech.y -> isMech.u2
+isHeat.y -> heatViol.u1
+isEcon.y -> econViol.u1
+isMech.y -> mechViol.u1
+clgOpen.y -> heatBad.u1
+clgOpen.y -> econBad.u1
+htgOpen.y -> mechBad.u1
+htgOpen.y -> econBad.u2
+dmprEcon.y -> heatBad.u2
+dmprEcon.y -> mechBad.u2
+heatBad.y -> heatViol.u2
+mechBad.y -> mechViol.u2
+econBad.y -> econViol.u2
+heatViol.y -> hmViol.u1
+mechViol.y -> hmViol.u2
+econViol.y -> anyViol.u2
+hmViol.y -> anyViol.u1
+anyViol.y -> persist.u
+persist.y -> yFault
+expected_mode -> isHeat.u1
+expected_mode -> isEcon.u1
+expected_mode -> isMech.u1
+htg_vlv_cmd -> otherSide.u
+otherSide.y -> htgOpen.u
+clg_vlv_cmd -> clgOpen.u
+oa_dmpr_cmd -> dmprEcon.u

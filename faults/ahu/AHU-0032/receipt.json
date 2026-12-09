@@ -1,0 +1,375 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 5400,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:1ba0ca604f9859dc151b07a00959d0a5597487fa3f3e174e9812b682bc018b7a",
+          "digest": "fnv1a128:17759b1bbbf3a621e86dc71a945b01bc",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0032.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_corrected_temperature_gap.cxf.jsonld",
+          "scenario": "corrected_gap_equal_to_stamped_allowance_stays_clear",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:4363140e1455cdd472330bcc0f3c0a311cf0748d93ba8a48ad03a0ba7466d299",
+          "digest": "fnv1a128:60b8807e4f8b5b227913a5dd21c9f572",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0032.yFault",
+            "t": 1500.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "nominal_edge_operands_land_faulted",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:47a92e9f2ddeeb6926901e1826ac59bcc7dc58264c1e251ef256bbdbcd14ffec",
+          "digest": "fnv1a128:99ad7d5b17bb60e171ca4efdbe9e4eba",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0032.yFault",
+            "t": 2100.0
+          },
+          "path": "mutants/subtracted_return_fan_rise.cxf.jsonld",
+          "scenario": "nominal_edge_operands_land_faulted",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "cooling_air_well_below_the_space",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "supply_inside_the_fan_and_sensor_allowance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "excess_just_inside_the_allowance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "nominal_edge_operands_land_healthy",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "nominal_edge_operands_land_faulted",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "excess_just_outside_the_allowance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "alarm_delay_edge_asserts_at_1800s",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "chilled_water_lost_during_mechanical_cooling",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "return_sensor_reading_low",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "transient_clears_before_alarm_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 17,
+          "failed": 0,
+          "masked": 0,
+          "passed": 17
+        },
+        "name": "fault_clears_on_recovery",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "oscillating_excess_never_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "corrected_gap_equal_to_stamped_allowance_stays_clear",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 247,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 241,
+        "failed": 0,
+        "masked": 0,
+        "passed": 241
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 13,
+        "total": 13
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:2f4465296e88772cc899b950f389b9e15c661c276a0566f7baa1c1758c33bb9c",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:9b42cb7b5ea5cf8191cb1c656db59229",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:31f3a50537b62383fee812acae13a938",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

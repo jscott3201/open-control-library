@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0034
 name: Economizing past changeover
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -18,7 +18,7 @@ source:
   - "PNNL-27338 §3.4 (Katipamula et al. 2018) — the same test seventeen years later: a damper-position-only 'economizing when it should not' check, gated on the differential dry-bulb comparison rather than a fixed changeover temperature"
   - "Both reports were read through internal paraphrased digests; neither is redistributed with this library"
   - "Sibling precedent: AHU-0017 (mirrored graph, changeover-type switch, every parameter shape); AHU-0030 (the heating-side excess-OA relative)"
-  - "Library extension: the HVAC FDD Reference v1.0 ch.9 specifies AHU-0001..065 and stops — see faults/ahu/README.md"
+  - "Library extension: the HVAC FDD Reference v1.0 ch.9's AHU entries correspond to AHU-0001–0031 in the current index — see faults/ahu/README.md"
 g36: null
 clusters: []
 suppresses: []
@@ -70,7 +70,7 @@ energy_impact:
   affected_subsystem: AHU mechanical cooling energy, from outdoor air imported above the ventilation minimum
   savings_range: "5-20% of cooling energy is PNNL-27338 §3's published range for correcting economizer faults as a class; neither source breaks out the share belonging to this direction alone"
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "excess_clg_kw = (oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp × (oat − rat) — the sensible load the unit imports above its ventilation minimum. design_min_oa_fraction and supply_airflow are host values, not points of this rule. Sensible only: on a humid day the latent term is the larger half, so this is a floor"
+  runtime_estimation: "excess_clg_kw = (oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp × (oat − rat) — the sensible load the unit imports above its ventilation minimum. design_min_oa_fraction and supply_airflow are host values, not points of this rule. Signed sensible proxy only: command is not measured outdoor-air fraction; the formula does not measure latent load or cooling power"
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
@@ -95,6 +95,11 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 26
     failures: 0
+verified:
+  content_id: "oce:canon1:c096abe0be124d966efdc958820dca3eaa5559569c95a8c1ec4d1f9b3f7b1d49"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:0739328f7333b3062f348532e3a706a1"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -147,7 +152,7 @@ instead. All three comparisons are strict, so a damper commanded to exactly 75%,
 a cooling valve at exactly 10%, or an excess of exactly 1.0 °C does not trip the
 rule. `persist` requires 30 continuous minutes, long enough to ride out the
 damper stroke and the marginal minutes either side of the changeover point;
-`delayOnInit = true` holds that window across a controller restart.
+`delayOnInit = true` requires the full delay for a condition already true at initialization.
 
 ## Possible Diagnoses
 
@@ -176,8 +181,7 @@ EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is the
 sensible load the unit imports above its ventilation minimum,
 `(oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp ×
 (oat − rat)`, and every term but the design fraction and the airflow is already
-on this rule's wires. It is a floor rather than a total: sensible-only, and in a
-humid climate the latent load of the excess outdoor air is the larger half.
+on this rule's wires. It is a signed sensible-load proxy: damper command is not outdoor-air fraction, and the temperature term can change sign on the fixed-limit configuration. Estimating cooling energy also requires actual airflow, moisture conditions and equipment efficiency.
 PNNL-27338 §3's 5–20% of cooling energy covers economizer faults as a class,
 including AHU-0017's direction and AHU-0021's, so read `savings_range` as
 the size of the family rather than of this member. Cooling-dominant and sharply
@@ -194,8 +198,7 @@ operating emissions rate (MOER), not an average grid factor.
 
 ## Deviations
 
-- This rule is a library extension, not a transcription: chapter 9 specifies
-  AHU-0001..065 and stops. The name, severity 3, phase 2 and `method: rule`
+- This rule is a library extension, not a transcription: the reference's AHU entries correspond to AHU-0001–0031 in the current index. The name, severity 3, phase 2 and `method: rule`
   are assigned here — severity 3 to match AHU-0017 and AHU-0030, phase 2
   because the rule presupposes a site that has already configured a changeover
   type and threshold for AHU-0017. The graph, parameters, diagnosis list and
@@ -261,21 +264,16 @@ operating emissions rate (MOER), not an average grid factor.
 ## Notes
 
 Read this card and AHU-0017 as one policy. They bind the same four points and
-carry the same six parameters with the same names and defaults, differing only
-in the direction of the temperature and damper comparisons. Retuning one without
+share five parameter names and defaults. The sixth is the damper limit: `econ_damper_high_threshold` is 75% here; the opposite-direction `econ_damper_threshold` is 25% on the sibling. Retuning one without
 the other is the mistake to guard against: raise `temp_deadband` here alone and
 the dead zone between the two rules goes lopsided; change `econ_type_is_ddb` on
 one and the pair answers two different questions about the same unit.
 
-With default parameters the shipped vectors exercise only the DDB branch —
-`vectors/v1` stages inputs, not parameters, so `hlConst`, `hlGap` and `hlPast`
-are structurally verified but never reach `yFault` through `u3`. A host setting
-`econ_type_is_ddb = false` should commission that path itself.
+At the stamped defaults `isDDB.k = true` always selects differential dry-bulb changeover. The fixed high-limit path (`hlConst`, `hlGap`, `hlPast`) is unreachable at `yFault`. T-3 keeps vectors on the stamped configuration. Changing the selector changes the content id; the fixed-limit configuration requires separate commissioning.
 
 Do not deploy on a unit without a return-air path: a 100%-outdoor-air or
 makeup-air unit has its damper open by design and every conjunct will hold every
 hot afternoon. When the alarm is real, command the OA damper to minimum and
 watch MAT fall toward return temperature. If it moves, the sequence never
 commanded minimum and the fix is at a desk; if it does not, AHU-0020 on the OA
-damper is the rule that will say so. Check the OAT sensor before either — a
-sensor reading 4 °C low manufactures this fault out of working economizer logic.
+damper is the rule that will say so. Check the OAT sensor before either — a low OAT used by the controller can keep its damper command high past true changeover. A low OAT supplied only to this diagnostic reduces `oat − rat` and can hide the fault.

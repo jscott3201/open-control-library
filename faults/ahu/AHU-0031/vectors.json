@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_terminal_demand.cxf.jsonld",
+      "description": "Includes equality at the terminal demand limit (50.0)."
+    },
+    {
+      "path": "mutants/inclusive_pressure_band.cxf.jsonld",
+      "description": "Counts equality at the pressure band as excessive."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/fan_after_timer.cxf.jsonld",
+      "description": "Counts high-pressure, low-demand time before fan operation is proved."
+    }
+  ],
   "scenarios": [
     {
       "name": "pressure_below_high_band",
@@ -12,7 +30,7 @@
     },
     {
       "name": "high_pressure_low_demand",
-      "description": "Reference vector: 390 Pa against a 400 Pa setpoint with the highest damper at 35% — pressure held at the top of the band while no zone needs air; alarms after alarm_delay (1800 s)",
+      "description": "Reference vector: 390 Pa against a 400 Pa setpoint with the highest damper at 35% — pressure held at the top of the band while the highest reported damper position is below 50%; alarms after alarm_delay (1800 s)",
       "inputs": { "dsp": 390.0, "dsp_sp": 400.0, "zone_dmpr_pos_max": 35.0, "sf_status": true },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },

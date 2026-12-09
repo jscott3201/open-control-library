@@ -1,10 +1,28 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_open_fraction.cxf.jsonld",
+      "description": "Includes equality at the open fraction limit (0.6)."
+    },
+    {
+      "path": "mutants/inclusive_reheat_fraction.cxf.jsonld",
+      "description": "Includes equality at the reheat fraction limit (0.25)."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/either_population.cxf.jsonld",
+      "description": "Treats widespread damper opening or little reheat alone as evidence of warm supply air."
+    }
+  ],
   "scenarios": [
     {
       "name": "dampers_open_few_reheating",
-      "description": "Reference vector: 75% of zones above the high-open damper threshold with 10% reheating — cooling starvation with nobody reheating; alarms after alarm_delay (1800 s), served in full from load because delayOnInit is true",
+      "description": "Reference vector: 75% of zones above the high-open damper threshold with 10% reheating — high open-damper fraction with few zones reheating; alarms after alarm_delay (1800 s), served in full from load because delayOnInit is true",
       "inputs": { "zone_dmpr_fraction_open": 0.75, "zone_reheat_fraction": 0.10 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },

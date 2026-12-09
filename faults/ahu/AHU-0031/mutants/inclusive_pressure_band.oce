@@ -1,0 +1,25 @@
+sequence ahu_0031
+derived_from none
+in dsp : Real
+in dsp_sp : Real
+in zone_dmpr_pos_max : Real
+in sf_status : Boolean
+out yFault : Boolean
+block scaled = CDL.Reals.MultiplyByParameter(k = 0.95)
+block below = CDL.Reals.Less
+block spHigh = CDL.Logical.Not
+block dmprLow = CDL.Reals.LessThreshold(t = 50.0)
+block demand = CDL.Logical.And
+block gated = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+scaled.y -> below.u2
+spHigh.y -> demand.u1
+dmprLow.y -> demand.u2
+demand.y -> gated.u1
+gated.y -> persist.u
+persist.y -> yFault
+dsp -> below.u1
+below.y -> spHigh.u
+dsp_sp -> scaled.u
+zone_dmpr_pos_max -> dmprLow.u
+sf_status -> gated.u2

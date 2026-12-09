@@ -4,6 +4,24 @@
     "step_s": 60,
     "horizon_s": 7200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_command_creep.cxf.jsonld",
+      "description": "Includes equality at the command creep limit (10.0)."
+    },
+    {
+      "path": "mutants/inclusive_tracking_band.cxf.jsonld",
+      "description": "Includes equality at the tracking band limit (1.0)."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/signed_tracking_error.cxf.jsonld",
+      "description": "Treats any negative tracking error as within the control band."
+    }
+  ],
   "scenarios": [
     {
       "name": "clean_coil_holding_setpoint",
@@ -50,7 +68,7 @@
     },
     {
       "name": "excess_just_above_the_threshold",
-      "description": "Boundary from above: one hundredth of a percent more valve opening puts the excess at 10.01 points and the rule alarms on the normal schedule.",
+      "description": "Boundary from above: one hundredth of a percentage point more valve command puts the excess at 10.01 points and the rule alarms on the normal schedule.",
       "inputs": {
         "clg_vlv_cmd": 52.01,
         "clg_vlv_baseline": 42.0,

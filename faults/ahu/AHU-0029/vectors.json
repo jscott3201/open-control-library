@@ -1,6 +1,32 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_cooling_command.cxf.jsonld",
+      "description": "Includes equality at the cooling command limit (5.0)."
+    },
+    {
+      "path": "mutants/inclusive_heating_command.cxf.jsonld",
+      "description": "Includes equality at the heating command limit (5.0)."
+    },
+    {
+      "path": "mutants/inclusive_economizer_command.cxf.jsonld",
+      "description": "Includes equality at the economizer command limit (30.0)."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/omit_economizer_cooling.cxf.jsonld",
+      "description": "Omits the economizer cooling violation from its mode."
+    },
+    {
+      "path": "mutants/omit_mechanical_damper.cxf.jsonld",
+      "description": "Omits the mechanical damper violation from its mode."
+    }
+  ],
   "scenarios": [
     {
       "name": "heating_mode_consistent",
@@ -12,7 +38,7 @@
     },
     {
       "name": "heating_mode_cooling_valve_open",
-      "description": "Reference vector: HEATING mode with the cooling valve at 20% — the chiller is fighting the mode. Violation is present from t=0, so delayOnInit makes the alarm land 1800 s in.",
+      "description": "Reference vector: HEATING mode with the cooling valve at 20% — the cooling command contradicts the mode; chiller operation is not an input. Violation is present from t=0, so delayOnInit makes the alarm land 1800 s in.",
       "inputs": { "expected_mode": 1, "htg_vlv_cmd": 40.0, "clg_vlv_cmd": 20.0, "oa_dmpr_cmd": 10.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -29,7 +55,7 @@
     },
     {
       "name": "econ_mode_heating_valve_open",
-      "description": "Reference vector: ECONOMIZER mode with the heating valve at 25% — the boiler is reheating air the damper just brought in for free cooling. Alarms after alarm_delay.",
+      "description": "Reference vector: ECONOMIZER mode with the heating valve at 25% — the heating command contradicts the economizer mode; boiler output and outdoor airflow are not measured. Alarms after alarm_delay.",
       "inputs": { "expected_mode": 2, "htg_vlv_cmd": 25.0, "clg_vlv_cmd": 0.0, "oa_dmpr_cmd": 80.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -47,7 +73,7 @@
     },
     {
       "name": "heating_mode_damper_economizing",
-      "description": "HEATING mode with the OA damper at 40% — the unit is pulling in cold outdoor air while the heating coil pays for it. Both coils are otherwise consistent with the mode; the damper alone raises the fault.",
+      "description": "HEATING mode with the OA damper at 40% — the OA damper command exceeds the 30% heating-mode limit. Both coils are otherwise consistent with the mode; the damper alone raises the fault.",
       "inputs": { "expected_mode": 1, "htg_vlv_cmd": 45.0, "clg_vlv_cmd": 0.0, "oa_dmpr_cmd": 40.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -111,6 +137,84 @@
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 2700, "equals": true },
         { "output": "yFault", "from_s": 3300, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "economizer_mode_excludes_heating_equality_and_times_clg_vlv_cmd",
+      "description": "In economizer mode the heating command at 5% is permitted. The clg_vlv_cmd step at 2400 s starts an independent mismatch that must persist for 1800 s.",
+      "inputs": {
+        "expected_mode": 2,
+        "htg_vlv_cmd": 5,
+        "clg_vlv_cmd": [
+          {
+            "t": 0,
+            "value": 0
+          },
+          {
+            "t": 2400,
+            "value": 16
+          }
+        ],
+        "oa_dmpr_cmd": 16
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2700,
+          "to_s": 3900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4500,
+          "to_s": 5400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "mechanical_mode_excludes_heating_equality_and_times_oa_dmpr_cmd",
+      "description": "In mechanical mode the heating command at 5% is permitted. The oa_dmpr_cmd step at 2400 s starts an independent mismatch that must persist for 1800 s.",
+      "inputs": {
+        "expected_mode": 3,
+        "htg_vlv_cmd": 5,
+        "clg_vlv_cmd": 0,
+        "oa_dmpr_cmd": [
+          {
+            "t": 0,
+            "value": 16
+          },
+          {
+            "t": 2400,
+            "value": 32
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2700,
+          "to_s": 3900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4500,
+          "to_s": 5400,
+          "equals": true
+        }
       ]
     }
   ]

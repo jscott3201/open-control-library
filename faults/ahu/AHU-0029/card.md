@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0029
 name: AHU operating mode mismatch
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -73,6 +73,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:6feea1cb075e58cc926243a7ad33445e4ff95f0a4244e7f0951ea51d0bb8788f"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:6d81ab04bc5a0d46f065283a283e4912"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -118,7 +123,7 @@ MECHANICAL_COOLING_MIN_OA but is the entire point of ECONOMIZER. All three
 comparisons are strict, so a valve parked at exactly 5% or a damper at exactly
 30% is not a violation. `persist` requires 30 minutes of continuous mismatch,
 giving actuators half an hour to catch up after a mode flip; `delayOnInit = true`
-holds that window across a controller restart. If `expected_mode` matches none
+requires the full delay for a condition already true at initialization. If `expected_mode` matches none
 of the three codes, every mode gate is false and the rule is silent no matter
 what the actuators are doing — that silence is NO_EVAL territory, not a health
 claim (see Deviations).
@@ -189,11 +194,8 @@ marginal operating emissions rate (MOER).
   after a controller restart.
 - Severity 3 (warning) and the MEDIUM/PROXY grades come from the reference's
   chapter 9 card, its only severity statement for this fault (the §5.8.1 index
-  carries no severity column). This chapter's README index still shows severity
-  2 and needs the same correction AHU-0025 received.
-- Frontmatter `g36` is null even though G36 §5.16 is in `source`: SCHEMA.md
-  reserves that field for the 001–049 G36-derived rules, and this is a
-  research-backed 050-range rule citing G36 for the mode definitions only.
+  carries no severity column). The AHU index also lists severity 3.
+- Frontmatter `g36` is null even though G36 §5.16 is in `source`: this rule cites G36 for mode definitions and is not itself a transcribed G36 fault.
 
 ## Notes
 

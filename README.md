@@ -34,11 +34,9 @@ A rule ships as a **bundle**: one folder whose files travel together.
 | `receipt.json` | the engine's own record of the run: which graph, which vectors, which engine version, every result |
 | `diagram.svg` | the block graph, drawn |
 
-One hundred and twenty-five faults ship all seven entries above: `AHU-0001` through
-`AHU-0027` and all HX, ERV, VFD, FPB, PMP, TOWER, FCU, HP, CHW, SYS, VAV, RTU
-and HW faults. The remaining 12 AHU faults are **draft**: their scenarios pass
-exact replay, but they have no mutants, receipt or verification stamp. Pinned `oce`
-replays all 1,829 fault scenarios and the 21 authored scenarios in the two reference routines.
+All 137 faults across the fourteen families ship **verified**, with all seven
+entries above. Pinned `oce` replays 1,835 fault scenarios and the 21 authored
+scenarios in the two reference routines.
 
 A converted bundle is **verified** when the pinned `oce` tool has replayed
 every scenario green and every mutant has failed at least one expectation.

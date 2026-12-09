@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_differential_changeover.cxf.jsonld",
+      "description": "Includes equality at the differential changeover limit (1.0)."
+    },
+    {
+      "path": "mutants/inclusive_scaled_minimum.cxf.jsonld",
+      "description": "Counts equality at the scaled minimum as excessive."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/damper_after_timer.cxf.jsonld",
+      "description": "Times unfavorable weather before checking the damper command."
+    }
+  ],
   "scenarios": [
     {
       "name": "damper_at_minimum_unfavorable",
@@ -46,7 +64,7 @@
     },
     {
       "name": "deadband_exactly_at_threshold",
-      "description": "Edge case: rat − oat sits exactly on temp_deadband (22.0 − 21.0 = 1.0 °C) with the damper wide open — the strict `<` leaves the outdoor condition counted as still favorable, so no alarm",
+      "description": "Edge case: rat − oat sits exactly on temp_deadband (22.0 − 21.0 = 1.0 °C) with the damper wide open — the strict `<` leaves the unfavorable gate false; equality also fails the strict favorable test, so no alarm",
       "inputs": { "oat": 21.0, "rat": 22.0, "oa_dmpr_cmd": 95.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }

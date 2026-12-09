@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_lower_mixing_limit.cxf.jsonld",
+      "description": "Includes equality at the lower mixing limit limit (2.0)."
+    },
+    {
+      "path": "mutants/inclusive_upper_mixing_limit.cxf.jsonld",
+      "description": "Includes equality at the upper mixing limit limit (2.0)."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector step."
+    },
+    {
+      "path": "mutants/lower_of_the_upper_limits.cxf.jsonld",
+      "description": "Uses the colder incoming stream as the upper mixing bound."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_mixing",
@@ -101,6 +119,23 @@
         { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
         { "output": "yFault", "from_s": 960, "to_s": 1740, "equals": true },
         { "output": "yFault", "from_s": 1860, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "upper_mixing_limit_excludes_equality",
+      "description": "At the warmer incoming stream plus the 2 K tolerance, MAT is still inside the permitted envelope.",
+      "inputs": {
+        "oat": 24,
+        "rat": 16,
+        "mat": 26
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 3600,
+          "equals": false
+        }
       ]
     }
   ]

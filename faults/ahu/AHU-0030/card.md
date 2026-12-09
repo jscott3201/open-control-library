@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0030
 name: Excess outdoor air during heating mode
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -32,7 +32,7 @@ points:
   - htg_vlv_cmd
 outputs:
   - name: yFault
-    description: True while the heating coil has been open and the outdoor air fraction more than oa_excess_margin above design, for at least alarm_delay, with the temperature difference large enough to evaluate
+    description: True while the heating valve command has exceeded its threshold and the outdoor air fraction more than oa_excess_margin above design, for at least alarm_delay, with the temperature difference large enough to evaluate
   - name: yTempDeltaOk
     description: Evaluability signal — true when |oat − rat| exceeds min_delta; false means NO_EVAL and the host must ignore yFault
 params:
@@ -49,7 +49,7 @@ params:
   min_delta:
     default: 6.0
     unit: "°C"
-    description: Minimum |oat − rat| for the fraction to be meaningful; below it the rule is not evaluable
+    description: Minimum |oat − rat| for the fraction to be meaningful; at or below it the rule is not evaluable
     cxf: deltaOk.t
   valve_open_threshold:
     default: 5.0
@@ -69,6 +69,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:36f443e001d6ab777c523667b76854e949aea20838f5432584c0c8468cce1f12"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:b93aa2fa951bd260084cd67253f8566d"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -108,13 +113,10 @@ gates the whole finding on `deltaOk`, whose output is also the boundary output
 `yTempDeltaOk`. That gate is what makes the unguarded division safe: CDL
 `Divide` follows IEEE-754, so `oat = rat` yields ±∞ or NaN rather than an error,
 and a near-zero denominator turns ordinary sensor noise into a fraction of any
-magnitude. NaN compares false everywhere, but ±∞ and a noise-inflated finite
-fraction can both raise `marginHigh`, and `and2` stops them. All three
-comparisons are strict: a valve parked at exactly 5%, a fraction sitting exactly
-at `design_min_oa_fraction + oa_excess_margin`, and a temperature difference of
-exactly `min_delta` all read as no-fault. `persist` requires 30 continuous
+magnitude. NaN compares false everywhere, but positive infinity or a large positive finite fraction can raise `marginHigh`, and `and2` stops them. All three
+comparisons are strict: the 5% heating-command edge and the fraction edge do not alarm. At exactly `min_delta`, `yTempDeltaOk` is false and the host reports NO_EVAL. `persist` requires 30 continuous
 minutes, riding out damper strokes and the mixing transient after a mode change;
-`delayOnInit = true` holds that window across a controller restart.
+`delayOnInit = true` requires the full delay for a condition already true at initialization.
 
 ## Possible Diagnoses
 
@@ -127,8 +129,7 @@ minutes, riding out damper strokes and the mixing transient after a mode change;
 
 EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is
 computable from live data: `excess_htg_kw = (actual_oaf −
-design_min_oa_fraction) × airflow × cp × (rat − oat)`, with the excess fraction
-already on the wire as `oaf − designConst.k`. Correcting it saves 3–15% of
+design_min_oa_fraction) × airflow × cp × (rat − oat)`, with mass airflow and the recomputed excess fraction supplied by the host. The bundle exports only `yFault` and `yTempDeltaOk`. Correcting it saves 3–15% of
 heating energy (PNNL EEM-06, OA damper faults; PNNL-27338), the top of that
 range in cold climates where `(rat − oat)` stays large for months. This is the
 defect AHU-0021 finds year-round, priced at its worst hour, which is why the

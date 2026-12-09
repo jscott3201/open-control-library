@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0028
 name: Mixing box damper fault — MAT outside the OAT/RAT envelope
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -66,6 +66,11 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
+verified:
+  content_id: "oce:canon1:7661ebe1baa165cac2640eb8c1fc942bd9a061e5dcfb7b8f037969c63219fbf7"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:f5528fdfeeecdcb57c2f11b221df31e7"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -77,7 +82,7 @@ and one of three things is wrong: a temperature sensor is out of calibration,
 the MAT sensor is reading a stratified or sun-struck slice of the plenum rather
 than the mixture, or the mixing box itself is short-circuiting. This is APAR
 Rule 1 (Schein et al. 2006), the sanity check every mixed-air diagnostic is
-built on — the trigger of cluster CLU-09 (Sensor Integrity Failure) and the
+built on — a member of cluster CLU-09 (Sensor Integrity Failure), whose trigger is SYS-0005 and the
 library's first use of the suppression mechanism, since the MAT-consuming rules
 are running on data known to be wrong while it is active. Roughly 15% of
 buildings have at least one AHU with a mixed-air sensor this far out.
@@ -100,7 +105,7 @@ gap is compared against `sensor_tolerance` by a strict `GreaterThreshold` — a
 gap of exactly 2.0 °C is not a fault, 2.1 °C is. `outOfRange` ORs the two sides
 and `persist` requires the excursion to hold for the full `alarm_delay`, so a
 MAT that swings out and back during a damper stroke never alarms. Recovery is
-immediate; `delayOnInit = true` holds the window across a controller restart.
+immediate; `delayOnInit = true` requires the full delay for a condition already true at initialization.
 Which bound is which flips with the season — in cooling weather OAT is the upper
 bound and RAT the lower — so `Min` and `Max` are used rather than a fixed
 OAT-below-RAT assumption. During 100% outdoor-air or 100% return-air operation
