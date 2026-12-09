@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0018
 name: Unoccupied override — equipment running during off-hours
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -30,7 +30,7 @@ points:
   - override_active
 outputs:
   - name: yFault
-    description: True while the supply fan has been running unoccupied, past the grace period, with no active override, for at least alarm_delay
+    description: True after the schedule has been unoccupied for grace_period and the fan-on, past-grace, no-override condition then persists for alarm_delay
 params:
   grace_period:
     default: 1800.0
@@ -50,6 +50,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:eef302d19c555c99e9c28bfe69e47c6c1eec4d90799aebc30d759de85dff8da9"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:d8fbd8685893bdd6a09bdb2efe9bb75d"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -76,13 +81,14 @@ Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0018 block graph](diagram.svg)
 
-`unoccGrace` implements the reference's grace period: the unoccupied state
-must persist for `grace_period` before it counts, so normal operation
-continuing briefly past schedule end never alarms. `persist` then requires the
-full justification-free condition (fan on · unoccupied past grace · no
-override) to hold for `alarm_delay`. Any re-occupancy, fan stop, or override
-activation resets the corresponding timer. Worst-case time to alarm after
-schedule end is `grace_period + alarm_delay` (default 45 min).
+`unoccGrace` implements the reference's grace period: the unoccupied state must
+persist for `grace_period` before it counts, so normal operation continuing briefly
+past schedule end never alarms. `persist` then requires the full justification-free
+condition (fan on · unoccupied past grace · no override) to hold for `alarm_delay`.
+Re-occupancy resets both timers; a fan stop or active override resets only the final
+timer. If the fan stays on and no override intervenes, alarm maturity is 45 minutes
+after schedule end. A fan starting after grace has elapsed needs only the 15-minute
+alarm delay.
 
 ## Possible Diagnoses
 
@@ -90,7 +96,8 @@ schedule end is `grace_period + alarm_delay` (default 45 min).
    common culprit)
 2. Stuck override in the BAS (BACnet priority array holding the fan on)
 3. Fan relay or contactor stuck closed
-4. Occupancy sensor triggering unnecessarily
+4. Fan control responding to a spurious occupancy signal while `occ_schedule`
+   remains false and no override is reported
 5. Night setback / morning warmup running too long
 
 ## Energy Impact

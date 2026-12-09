@@ -1,0 +1,339 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 777600,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 9,
+      "entries": [
+        {
+          "content_id": "oce:canon1:e86c85c185d8df3a8ac4fbbb19d05382225b07efb7ffc73dd6711a7a2da49d8f",
+          "digest": "fnv1a128:25d382b1d0f14c6a5e701c9508ec6150",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 691200.0
+          },
+          "path": "mutants/inclusive_sat_flatness.cxf.jsonld",
+          "scenario": "an_exact_setpoint_step_restarts_the_week_of_flatness",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:7faa6f6875ac7e1a75c7feb8cd2cc1446fabe98f59d4a45b3a086a06f550d50e",
+          "digest": "fnv1a128:c67726ab54718e029133490bfd327ce0",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 3,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0023.yOatVaried",
+            "t": 605100.0
+          },
+          "path": "mutants/inclusive_weather_flatness.cxf.jsonld",
+          "scenario": "an_exact_setpoint_step_restarts_the_week_of_flatness",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:ec8d0a7822e4531a31e9f07b333fd8901da56a7d13646a386b536ae93ce582c1",
+          "digest": "fnv1a128:600e356dad5caaf8ae62974e642273a2",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 691500.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "an_exact_setpoint_step_restarts_the_week_of_flatness",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:7fdf59d54946909a4830f1522d9ab6a0c236fbd2909be0a9d0ced8727b6dc53e",
+          "digest": "fnv1a128:ca89df36fc0672707d65f1671923bbdc",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 691500.0
+          },
+          "path": "mutants/short_setpoint_flat_dwell.cxf.jsonld",
+          "scenario": "an_exact_setpoint_step_restarts_the_week_of_flatness",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:b0c447e6f4a1927741a4b6f8c75a1ce44890cecb5cdd3cdfac1c2cd58cf91fc6",
+          "digest": "fnv1a128:6af6bb3047695564857dd9cebdc46dfe",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0023.yOatVaried",
+            "t": 604500.0
+          },
+          "path": "mutants/short_weather_flat_dwell.cxf.jsonld",
+          "scenario": "a_new_weekly_weather_reference_preserves_a_full_flat_week",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:3594495c23b7915f4171b212a0432800cc6d4d45bc81fd886fc568af24a91f3c",
+          "digest": "fnv1a128:deab167a6b16a12bfa95325309308e66",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 691500.0
+          },
+          "path": "mutants/early_setpoint_reference.cxf.jsonld",
+          "scenario": "the_week_boundary_setpoint_becomes_the_new_reference",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:2e3fc87a9c601bffad7d804e16e664b705a911a76ece2102560ebdab3b344b1f",
+          "digest": "fnv1a128:087084c076b5049404115fccca244f9e",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0023.yOatVaried",
+            "t": 605100.0
+          },
+          "path": "mutants/early_weather_reference.cxf.jsonld",
+          "scenario": "a_new_weekly_weather_reference_preserves_a_full_flat_week",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:836a3ee120b8a61e4035b6e8503c4d8254b41eb642c49664372c785d2290c0f2",
+          "digest": "fnv1a128:a3626447177581b8dbe14cdf83650447",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 3,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0023.yOatVaried",
+            "t": 605100.0
+          },
+          "path": "mutants/warming_weather_only.cxf.jsonld",
+          "scenario": "an_exact_setpoint_step_restarts_the_week_of_flatness",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:b21a4cd7b66a21d21a72cd0f7a1b4a7a3c8162bc5facb5016bfa2760a146d38d",
+          "digest": "fnv1a128:2ad9b37d6966acded8cf7bc3b88a491c",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 691200.0
+          },
+          "path": "mutants/rising_setpoint_only.cxf.jsonld",
+          "scenario": "an_exact_setpoint_step_restarts_the_week_of_flatness",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 9
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "reset_working",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5167,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5167
+        },
+        "name": "fixed_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5167,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5167
+        },
+        "name": "insufficient_oat_variation",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2593,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2593
+        },
+        "name": "reset_resumes",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5176,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5176
+        },
+        "name": "an_exact_setpoint_step_restarts_the_week_of_flatness",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2589,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2589
+        },
+        "name": "the_week_boundary_setpoint_becomes_the_new_reference",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5184,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5184
+        },
+        "name": "a_new_weekly_weather_reference_preserves_a_full_flat_week",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 18151,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 31062,
+        "failed": 0,
+        "masked": 0,
+        "passed": 31062
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 7,
+        "total": 7
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:27b8ebf318d87b8ca8994d472e0c487688b61191380d62d9df38b0954ef723ac",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:522ef431828ae8416d881dab52f972e7",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:caaf90cf6b5fabde61a1aa82b25abf24",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

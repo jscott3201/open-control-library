@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_excess_oa_margin.cxf.jsonld",
+      "description": "Treats equality at the excess oa margin limit (0.1) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/inclusive_temperature_separation.cxf.jsonld",
+      "description": "Treats equality at the temperature separation limit (6.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector clock step."
+    },
+    {
+      "path": "mutants/separation_after_timer.cxf.jsonld",
+      "description": "Counts excess outdoor-air time before the temperature separation is large enough to evaluate."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_ventilation",
@@ -13,7 +31,7 @@
     },
     {
       "name": "excess_outdoor_air",
-      "description": "Reference vector: OAF 0.40 (oat 2 °C, rat 22 °C, mat 14.0 °C) — 0.25 above design; alarms after alarm_delay (1800 s)",
+      "description": "Reference vector: OAF 0.40 (oat 2 °C, rat 22 °C, mat 14.0 °C) — 0.25 above design; the 1800 s maturity is bracketed by clear at 1740 s and alarm at 1860 s",
       "inputs": { "mat": 14.0, "rat": 22.0, "oat": 2.0 },
       "expect": [
         { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
@@ -80,6 +98,65 @@
         { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1860, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "an_unevaluable_fraction_cannot_age_the_excess_air_alarm",
+      "description": "The mixing fraction is one half both before and after 1200 s. The temperature separation increases from 4 to 16 K at 1200 s, so the 1800 s timer matures at 3000 s.",
+      "inputs": {
+        "mat": [
+          {
+            "t": 0,
+            "value": 22
+          },
+          {
+            "t": 1200,
+            "value": 16
+          }
+        ],
+        "rat": 24,
+        "oat": [
+          {
+            "t": 0,
+            "value": 20
+          },
+          {
+            "t": 1200,
+            "value": 8
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 1140,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 1260,
+          "to_s": 2940,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 3060,
+          "to_s": 3600,
+          "equals": true
+        },
+        {
+          "output": "yTempDeltaOk",
+          "from_s": 0,
+          "to_s": 1140,
+          "equals": false
+        },
+        {
+          "output": "yTempDeltaOk",
+          "from_s": 1260,
+          "to_s": 3600,
+          "equals": true
+        }
       ]
     }
   ]

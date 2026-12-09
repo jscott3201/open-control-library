@@ -110,7 +110,7 @@
       "family": "ahu",
       "name": "Inactive cooling coil temperature drop",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-014"
     },
     {
@@ -118,7 +118,7 @@
       "family": "ahu",
       "name": "Inactive heating coil temperature rise",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-015"
     },
     {
@@ -134,7 +134,7 @@
       "family": "ahu",
       "name": "Economizer not operational when favorable",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-051"
     },
     {
@@ -142,7 +142,7 @@
       "family": "ahu",
       "name": "Unoccupied override \u2014 equipment running during off-hours",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-052"
     },
     {
@@ -150,7 +150,7 @@
       "family": "ahu",
       "name": "Supply air temperature setpoint too low (over-cooling)",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-053"
     },
     {
@@ -158,7 +158,7 @@
       "family": "ahu",
       "name": "Stuck or failed actuator",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-054"
     },
     {
@@ -166,7 +166,7 @@
       "family": "ahu",
       "name": "Excess outdoor air during occupied hours",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-055"
     },
     {
@@ -182,7 +182,7 @@
       "family": "ahu",
       "name": "Supply air temperature reset not functioning",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-057"
     },
     {
@@ -190,7 +190,7 @@
       "family": "ahu",
       "name": "Duct static pressure reset not functioning",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-058"
     },
     {
@@ -198,7 +198,7 @@
       "family": "ahu",
       "name": "Heating or cooling coil lockout not active by OAT",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-059"
     },
     {
@@ -206,7 +206,7 @@
       "family": "ahu",
       "name": "Outdoor air damper not closed during unoccupied periods",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-060"
     },
     {
@@ -214,7 +214,7 @@
       "family": "ahu",
       "name": "Manual override detected on critical control point",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-061"
     },
     {

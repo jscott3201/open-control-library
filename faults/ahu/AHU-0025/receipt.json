@@ -1,0 +1,357 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 3600,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 6,
+      "entries": [
+        {
+          "content_id": "oce:canon1:b0f347b413860b08595005b736b9708c4f466abe1d9d4da4142a350ffb431ce5",
+          "digest": "fnv1a128:e77052c161a9acca15c8b8a93d8bab2d",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0025.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_heating_command.cxf.jsonld",
+          "scenario": "valve_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:af4ab47ba2f2e87541153a926370aacbfa11464242cd87d0903cfb1e9d435525",
+          "digest": "fnv1a128:eef4a0bb02d0f8615c1408c0e4f38911",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0025.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_cooling_command.cxf.jsonld",
+          "scenario": "cooling_at_the_open_command_limit_does_not_violate_lockout",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:2c644ef8dd4387f9e59ced62067b841db3aa53c76035fd91a5f8eaa53483d8b7",
+          "digest": "fnv1a128:71a7538bbe294067c6371268417438a3",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0025.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_heating_lockout.cxf.jsonld",
+          "scenario": "oat_at_heating_lockout_then_above",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:fd2034539249a5646f79c05b9affed4626e14d1c278c7cecadc60f4b32adc68b",
+          "digest": "fnv1a128:a99230b66098b530aec77c6c7eb0c2b3",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0025.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_cooling_lockout.cxf.jsonld",
+          "scenario": "oat_at_cooling_lockout",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:02629ef18a3a3fe8b6cf7eb35d7ec7f27182dbba77b415d097dd5e2712a1e824",
+          "digest": "fnv1a128:7627a2b657de9f54959269076bb72c65",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0025.yFault",
+            "t": 1740.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "heating_when_warm",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:641224bae50d9336232e756b27c74ea9a539dab1e0b13f514a0f977c3fa43014",
+          "digest": "fnv1a128:68f952f22ac1abb1bbbbe932e7871a6e",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0025.yFault",
+            "t": 1860.0
+          },
+          "path": "mutants/both_lockouts_required.cxf.jsonld",
+          "scenario": "heating_when_warm",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 6
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "normal_heating_in_winter",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 60,
+          "failed": 0,
+          "masked": 0,
+          "passed": 60
+        },
+        "name": "heating_when_warm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 60,
+          "failed": 0,
+          "masked": 0,
+          "passed": 60
+        },
+        "name": "cooling_when_cold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "normal_cooling_in_summer",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "valve_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 60,
+          "failed": 0,
+          "masked": 0,
+          "passed": 60
+        },
+        "name": "oat_at_heating_lockout_then_above",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "oat_at_cooling_lockout",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "warm_spell_clears_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 60,
+          "failed": 0,
+          "masked": 0,
+          "passed": 60
+        },
+        "name": "valve_cycle_resets_persistence",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "cooling_at_the_open_command_limit_does_not_violate_lockout",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 610,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 606,
+        "failed": 0,
+        "masked": 0,
+        "passed": 606
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 10,
+        "total": 10
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:50ee57f7d0d3a4cb3cb325b8f992f3076524216fb33f151d28ddf17ac957d361",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:d2c2d8d15293102c881719c9ac502cbe",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:f7ec19f30f4e4fa9dfeffa0ad782404f",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

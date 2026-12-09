@@ -1,0 +1,330 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 432000,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 7,
+      "entries": [
+        {
+          "content_id": "oce:canon1:efe2f5bc47529007b7d26ea97aa120fafa991d750f4aa6de7e0fb10dfa73f683",
+          "digest": "fnv1a128:4682a7ee284e491294096fe69af16eb8",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0024.yFault",
+            "t": 345600.0
+          },
+          "path": "mutants/inclusive_pressure_flatness.cxf.jsonld",
+          "scenario": "an_exact_downward_reset_restarts_the_pressure_window",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:9875c413a148d0f16766b8269ba0ed24627dd17db7f220f3e7bb176155b13766",
+          "digest": "fnv1a128:bd982747c5eb3d244a6f7a613ceab9e6",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0024.yFault",
+            "t": 345600.0
+          },
+          "path": "mutants/inclusive_damper_demand.cxf.jsonld",
+          "scenario": "damper_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:fc5b7087991bed4f1f384a6b8d41955b2486a8046541010f6c63d9c07fb1b374",
+          "digest": "fnv1a128:4c29038d7e4f86ae8524d8495f6fb5a9",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0024.yFault",
+            "t": 345900.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "an_exact_downward_reset_restarts_the_pressure_window",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:96a14ab3f21c57761a893b7e3c3cb9138a5177696cb08b4841d870a3f49a031e",
+          "digest": "fnv1a128:2582677086f371e27821fc0273aaabac",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0024.yFault",
+            "t": 345900.0
+          },
+          "path": "mutants/short_setpoint_flat_dwell.cxf.jsonld",
+          "scenario": "an_exact_downward_reset_restarts_the_pressure_window",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:54f144de7993e63851dc520098c7c65f4a1b77e766561e6886e399c5986bd202",
+          "digest": "fnv1a128:df4bfcfb2f215a9287fb997ba841b97c",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0024.yFault",
+            "t": 345900.0
+          },
+          "path": "mutants/short_low_demand_dwell.cxf.jsonld",
+          "scenario": "low_damper_demand_must_complete_its_own_three_days",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:6a13e5a3767ef982aee2e7fb693e7a1b4a1a5ed015b38dc203ed273465c657b2",
+          "digest": "fnv1a128:1156a79892e8025bf87e7f959074de78",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0024.yFault",
+            "t": 345900.0
+          },
+          "path": "mutants/early_pressure_reference.cxf.jsonld",
+          "scenario": "the_three_day_boundary_pressure_becomes_the_new_reference",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:110996a1f32f33afce840895478edcac6e0931947810647aa6976d8b3f9f5547",
+          "digest": "fnv1a128:27ecadf17bc8d66848c1d6e2e065b3c0",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0024.yFault",
+            "t": 345600.0
+          },
+          "path": "mutants/rising_setpoint_only.cxf.jsonld",
+          "scenario": "an_exact_downward_reset_restarts_the_pressure_window",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 7
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "reset_working",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1426,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1426
+        },
+        "name": "fixed_sp_low_demand",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "fixed_sp_high_demand",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "demand_rises_resets",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "damper_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1437,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1437
+        },
+        "name": "an_exact_downward_reset_restarts_the_pressure_window",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1439,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1439
+        },
+        "name": "the_three_day_boundary_pressure_becomes_the_new_reference",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1439,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1439
+        },
+        "name": "low_damper_demand_must_complete_its_own_three_days",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 11528,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 11505,
+        "failed": 0,
+        "masked": 0,
+        "passed": 11505
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 8,
+        "total": 8
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:8c85bc6140c92f9362233a93fccc6d325940823198cabbc16d5afc423fa82337",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:d74a26f5172902294892aed3e992963d",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:a64f33d4826e367db7d8f77778f67e6e",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

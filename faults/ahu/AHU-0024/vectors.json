@@ -4,6 +4,36 @@
     "step_s": 300,
     "horizon_s": 432000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_pressure_flatness.cxf.jsonld",
+      "description": "Treats equality at the pressure flatness limit (25.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/inclusive_damper_demand.cxf.jsonld",
+      "description": "Treats equality at the damper demand limit (70.0) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector clock step."
+    },
+    {
+      "path": "mutants/short_setpoint_flat_dwell.cxf.jsonld",
+      "description": "Shortens the setpoint flat dwell by one vector step."
+    },
+    {
+      "path": "mutants/short_low_demand_dwell.cxf.jsonld",
+      "description": "Shortens the low demand dwell by one vector step."
+    },
+    {
+      "path": "mutants/early_pressure_reference.cxf.jsonld",
+      "description": "Resamples the pressure baseline one step before its specified period."
+    },
+    {
+      "path": "mutants/rising_setpoint_only.cxf.jsonld",
+      "description": "Treats a pressure reset below baseline as flat, no matter how far it falls."
+    }
+  ],
   "scenarios": [
     {
       "name": "reset_working",
@@ -108,7 +138,7 @@
     },
     {
       "name": "fixed_sp_low_demand",
-      "description": "Reference vector: DSP_SP pinned while dampers well below 70%; fault after evaluation_window (3d) + alarm_delay (24h)",
+      "description": "Reference vector: DSP_SP pinned while dampers well below 70%; nominal maturity at 345600 s (clear through 343200 s, true from 348000 s)",
       "inputs": {
         "dsp_sp": 400.0,
         "zone_dmpr_pos_max": 45.0
@@ -146,7 +176,7 @@
     },
     {
       "name": "demand_rises_resets",
-      "description": "Low demand for 2.3 days, then dampers open past threshold before the window completes; dwell resets, never alarms",
+      "description": "Low demand lasts about 2.3 days. The input change is timestamped 200000 s, between 300 s samples; demand is high by the next grid tick, before the three-day dwell can finish.",
       "inputs": {
         "dsp_sp": 400.0,
         "zone_dmpr_pos_max": [
@@ -182,6 +212,115 @@
           "from_s": 0,
           "to_s": 432000,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "an_exact_downward_reset_restarts_the_pressure_window",
+      "description": "A fall from 400 to 375 Pa reaches the 25 Pa tolerance and is not flat. The reset ends at 600 s; low damper demand is continuous. The alarm matures at 600 + 259200 + 86400 = 346200 s.",
+      "inputs": {
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 400
+          },
+          {
+            "t": 300,
+            "value": 375
+          },
+          {
+            "t": 600,
+            "value": 400
+          }
+        ],
+        "zone_dmpr_pos_max": 32
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 900,
+          "to_s": 345900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 346500,
+          "to_s": 432000,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "the_three_day_boundary_pressure_becomes_the_new_reference",
+      "description": "Pressure rises by 64 Pa exactly at the three-day sample. The new pressure is its own baseline, so three days of flatness plus one alarm day mature at 345600 s under sustained low demand.",
+      "inputs": {
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 384
+          },
+          {
+            "t": 259200,
+            "value": 448
+          }
+        ],
+        "zone_dmpr_pos_max": 32
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 259500,
+          "to_s": 345300,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 345900,
+          "to_s": 432000,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "low_damper_demand_must_complete_its_own_three_days",
+      "description": "The pressure setpoint is steady from the start. The most-open damper first falls below 70% at 600 s. Low demand therefore completes three days at 259800 s; the extra alarm day ends at 346200 s.",
+      "inputs": {
+        "dsp_sp": 400,
+        "zone_dmpr_pos_max": [
+          {
+            "t": 0,
+            "value": 80
+          },
+          {
+            "t": 600,
+            "value": 64
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 300,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 900,
+          "to_s": 345900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 346500,
+          "to_s": 432000,
+          "equals": true
         }
       ]
     }

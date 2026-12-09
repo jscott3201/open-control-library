@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector clock step."
+    },
+    {
+      "path": "mutants/short_unoccupied_grace.cxf.jsonld",
+      "description": "Shortens the unoccupied grace by one vector step."
+    },
+    {
+      "path": "mutants/override_required.cxf.jsonld",
+      "description": "Treats an active override as evidence of an unjustified after-hours run."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_occupied",
@@ -20,7 +34,7 @@
     },
     {
       "name": "running_after_hours",
-      "description": "Reference vector: fan on, unoccupied, no override; alarms after grace_period (1800 s) + alarm_delay (900 s)",
+      "description": "Reference vector: fan on, unoccupied, no override; the two delays total 2700 s (clear through 2640 s, true from 2760 s)",
       "inputs": { "sf_status": true, "occ_schedule": false, "override_active": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2640, "equals": false },

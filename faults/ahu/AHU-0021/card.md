@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0021
 name: Excess outdoor air during occupied hours
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -47,7 +47,7 @@ params:
   oaf_temp_threshold:
     default: 6.0
     unit: "°C"
-    description: Minimum |oat − rat| for the fraction to be meaningful; below it the rule is not evaluable
+    description: Minimum |oat − rat| for the fraction to be meaningful; at or below it the rule is not evaluable
     cxf: deltaOk.t
   alarm_delay:
     default: 1800.0
@@ -70,6 +70,11 @@ validation:
     scenarios: 47
     failures: 31
     notes: "same DCV excess-OA events as AHU-0006 (see its note); winter-dominant"
+verified:
+  content_id: "oce:canon1:c83ab983990d3c3bb76d6ee487de535ce583df9f2b2826315444dd8d7cb0868b"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:03e57dd9c83539775268573346ce5e2e"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -99,23 +104,23 @@ Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0021 block graph](diagram.svg)
 
-`matRat` and `oatRat` form the two differences, `oaf` divides them, and
-`margin` subtracts the design fraction so that `marginHigh` tests the excess
-against a single positive threshold. `oatRat` fans out a second time into
-`absDelta` and `deltaOk`, whose output is both the boundary output
-`yTempDeltaOk` and the second input of `gate` — so `yFault` is held down over
-exactly the interval the host is told to disregard it. That matters because the
-division is unguarded: CDL `Divide` follows IEEE-754, so `oat = rat` yields ±∞
-or NaN rather than an error, and a near-zero denominator amplifies ordinary
-sensor noise into a fraction of any magnitude. NaN compares false everywhere,
-but ±∞ and a noise-inflated finite fraction can both raise `marginHigh`, and
-`gate` is what stops them. Both comparisons are strict: a fraction sitting
-exactly at `desired_oaf + oaf_threshold` is not a fault, and a temperature
-difference of exactly `oaf_temp_threshold` is not evaluable. The fraction is
-signed consistently across the year — summer both differences positive, winter
-both negative — so no seasonal branch is needed. `persist` requires 30
-continuous minutes, riding out damper strokes and the mixing transient after a
-mode change; `delayOnInit = true` holds that window across a restart.
+`matRat` and `oatRat` form the two differences, `oaf` divides them, and `margin`
+subtracts the design fraction so that `marginHigh` tests the excess against a single
+positive threshold. `oatRat` also drives `absDelta`, which feeds `deltaOk`. Its
+output is both the boundary output `yTempDeltaOk` and the second input of `gate` —
+so `yFault` is held down over exactly the interval the host is told to disregard it.
+That matters because the division is unguarded: CDL `Divide` follows IEEE-754, so
+`oat = rat` yields ±∞ or NaN rather than an error, and a near-zero denominator
+amplifies ordinary sensor noise into a fraction of any magnitude. NaN does not
+exceed the threshold, nor does negative infinity. Positive infinity or a
+sufficiently large finite fraction can raise `marginHigh`, and `gate` is what stops
+them. Both comparisons are strict: a fraction sitting exactly at `desired_oaf +
+oaf_threshold` is not a fault, and a temperature difference of exactly
+`oaf_temp_threshold` is not evaluable. The fraction is signed consistently across
+the year — summer both differences positive, winter both negative — so no seasonal
+branch is needed. `persist` requires 30 continuous minutes, riding out damper
+strokes and the mixing transient after a mode change; `delayOnInit = true` starts
+the full window again at a restart.
 
 ## Possible Diagnoses
 
@@ -129,15 +134,16 @@ mode change; `delayOnInit = true` holds that window across a restart.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is
-computable from live data: `excess_oa_kw = (actual_oaf − desired_oaf) ×
-airflow × cp × |oat − rat|`, with the excess fraction already on the wire as
-`oaf − designConst.k`. Correcting minimum ventilation saves 2–10% of AHU
-thermal energy (PNNL-27338), the upper half of that range in heating-dominant
-climates. PNNL EEM-17 (demand control ventilation) is the related retrofit and
-this rule is its screening test: a unit already over its design fraction with
-the dampers at minimum will not benefit from CO₂ control until the mechanical
-problem is fixed.
+EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is computable
+from live data: `excess_oa_kw = (actual_oaf − desired_oaf) × airflow × cp × |oat −
+rat|`, where `margin.y` is internal. Both boundary outputs are Boolean; a host
+estimating energy must recompute the excess fraction from the three temperatures and
+design fraction, and supply airflow and heat capacity. Correcting minimum
+ventilation saves 2–10% of AHU thermal energy (PNNL-27338), the upper half of that
+range in heating-dominant climates. PNNL EEM-17 (demand control ventilation) is the
+related retrofit and this rule is its screening test: a unit already over its design
+fraction with the dampers at minimum will not benefit from CO₂ control until the
+mechanical problem is fixed.
 
 ## Emissions Impact
 

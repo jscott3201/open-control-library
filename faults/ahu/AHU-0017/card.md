@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0017
 name: Economizer not operational when favorable
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -24,7 +24,7 @@ suppressed_by: []
 related: [AHU-0009, AHU-0011, AHU-0034]
 playbooks: [economizer-failure]
 operating_states: "OS 4 (mechanical cooling)"
-preconditions: "Supply fan running. The outdoor/return comparison must be evaluable: |oat - rat| >= TMIN (PNNL-27338 uses 5 °F for its outdoor-air-fraction work), since two sensors reading within their combined error of each other cannot establish which air is cooler. Hosts also gate on OAT sensor quality — a sensor reading high produces this fault's signature with the economizer control working correctly (diagnosis 4). When either gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running. The outdoor/return comparison must be evaluable: |oat - rat| >= TMIN (PNNL-27338 uses 5 °F for its outdoor-air-fraction work), since two sensors reading within their combined error of each other cannot establish which air is cooler. Hosts also gate on OAT sensor quality — a control sensor biased high can lock out free cooling while an independent, valid OAT input still shows favorable conditions (diagnosis 4). When either gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - oat
   - rat
@@ -93,18 +93,24 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 32
     failures: 0
+verified:
+  content_id: "oce:canon1:b54344396ec08536d2edb076a1d90f5abbebfb62f69dde4c83050da4072ad7bc"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:32555941aadccacb9f7df7c6e52aafbb"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
 
-Outdoor air is cool enough to do the cooling for free, but the outdoor-air
-damper sits at or near its minimum position while the cooling coil runs. Every
-kilowatt the compressor or chiller spends in that state buys cooling the
-economizer was standing by to provide at fan power alone. Common and cheap to
-fix: Cowan's 2004 field survey found 54% of RTU economizers carrying at least
-one fault, most often a disconnected damper linkage. Trigger rule for CLU-03
-(Economizer Failure) — fix it first, since a damper pinned at minimum also
-fails the mixed-air and OA-fraction tests in AHU-0009 and AHU-0011.
+Outdoor air is cool enough to do the cooling for free, but the outdoor-air damper
+sits at or near its minimum position while the cooling coil runs. Every kilowatt the
+compressor or chiller spends in that state buys cooling the economizer was standing
+by to provide at fan power alone. Common and cheap to fix: Cowan's 2004 field survey
+found 54% of RTU economizers carrying at least one fault, most often a disconnected
+damper linkage. Trigger rule for CLU-03 (Economizer Failure) — fix it first, then
+check AHU-0009 and AHU-0011 in their applicable operating states. Both compare
+outdoor temperature with the SAT setpoint; damper position alone does not establish
+either fault.
 
 ## Detection Logic
 
@@ -138,18 +144,21 @@ the full window.
 
 1. Economizer control sequence disabled or misconfigured in the BAS
 2. OA damper stuck at minimum position (linkage disconnected, blades bound)
-3. Damper actuator failure — no power, no air, or a burnt-out motor
+3. Damper actuator failure — check actual position against command. This rule tests
+   a low command; a damper mechanically stuck at minimum despite an open command is
+   invisible here.
 4. OAT sensor error, reading higher than actual, which locks out changeover
 5. Economizer lockout active when it should not be (seasonal or manual)
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is the
-mechanical cooling that free cooling would have displaced, readable straight
-off the valve command: `waste_kw = clg_vlv_cmd/100 × ahu_clg_capacity_kw`.
-Correcting economizer operation saves 5–20% of cooling energy (PNNL-27338 §3;
-PNNL EEM-06, OA damper faults and controls). Cooling-dominant, and worth most
-in mild shoulder-season weather — exactly when the damper should be modulating.
+CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is the mechanical
+cooling that free cooling would have displaced, estimated from the valve command and
+design capacity if delivered load scales with command: `waste_kw = clg_vlv_cmd/100 ×
+ahu_clg_capacity_kw`. Correcting economizer operation saves 5–20% of cooling energy
+(PNNL-27338 §3; PNNL EEM-06, OA damper faults and controls). Cooling-dominant, and
+worth most in mild shoulder-season weather — exactly when the damper should be
+modulating.
 
 ## Emissions Impact
 
@@ -181,10 +190,10 @@ grid factor.
 
 ## Notes
 
-With default parameters the shipped vectors exercise only the DDB branch —
-`vectors/v1` stages inputs, not parameters, so `hlConst`, `hlGap`, and `hlFav`
-are structurally verified but never reach `yFault` through `u3`. A host that
-sets `econ_type_is_ddb = false` should commission that path itself.
+At the stamped defaults, `isDDB.k = true` always selects differential dry-bulb
+changeover. The fixed high-limit path (`hlConst`, `hlGap`, `hlFav`) is unreachable
+at `yFault`. Verification covers the active comparison. Changing the selector
+changes the content id; commission the fixed high-limit configuration separately.
 
 `econ_hl_temp` defaults to 21 °C, near ASHRAE 90.1's 70 °F high limit for
 climate zones 4A–5A. Zones 1A–3A allow 75 °F (23.9 °C) and zones 5B–8 use

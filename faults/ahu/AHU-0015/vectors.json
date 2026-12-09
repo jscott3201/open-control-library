@@ -1,10 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_coil_rise.cxf.jsonld",
+      "description": "Treats equality at the coil rise limit (4.1623) as satisfying the comparison."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Shortens the final alarm delay by one vector clock step."
+    },
+    {
+      "path": "mutants/reversed_coil_rise.cxf.jsonld",
+      "description": "Reverses the inlet and outlet temperatures for the coil rise."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_unit_shows_fan_heat_only",
-      "description": "The pin this rule exists to keep clear: a draw-through unit with the heating coil shut still warms its air by dTSF = 1 °C crossing the supply fan, so sat − mat = +1.0 °C in every healthy OS#2-#4 hour. The 4.1623 °C threshold carries the fan-heat term precisely so this reads healthy forever; without it every healthy AHU in the fleet would alarm",
+      "description": "With both coils inactive, a 1 °C fan rise is below the 4.1623 °C allowance. Omitting the fan term would leave a 3.1623 °C threshold; this particular healthy input would still pass.",
       "inputs": { "mat": 18.0, "sat": 19.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
@@ -12,7 +26,7 @@
     },
     {
       "name": "rise_exactly_at_threshold",
-      "description": "Threshold edge: sat − mat = 4.1623 °C exactly, the composed sqrt(eHCET² + eHCLT²) + dTSF allowance. `riseBig` is a strict `>`, so a rise sitting precisely on the allowance reads healthy — G36's `≥` would report it (see Deviations)",
+      "description": "The staged sat − mat equals the stamped, rounded rise threshold of 4.1623 °C. `riseBig` is strict, so equality stays clear.",
       "inputs": { "mat": 15.8377, "sat": 20.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
@@ -20,7 +34,7 @@
     },
     {
       "name": "rise_just_over_threshold",
-      "description": "Threshold edge, other side: sat − mat = 4.2623 °C clears the strict comparison on the first tick and the alarm asserts one alarm_delay (1800 s) later",
+      "description": "sat − mat = 4.2623 °C exceeds the strict limit. The 1800 s delay is bracketed: clear through 1500 s, alarming from 2100 s.",
       "inputs": { "mat": 15.7377, "sat": 20.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -61,7 +75,7 @@
     },
     {
       "name": "fault_clears_on_recovery",
-      "description": "A sustained 7 °C rise alarms at 1800 s; the leaking valve is isolated at t = 3000 and SAT falls back to mat + fan heat. `TrueDelay` has no off-delay, so the alarm drops on that tick",
+      "description": "The sustained 7 °C rise qualifies. The alarm is clear through 1500 s and true from 2100 through 2700 s. Recovery at 3000 s removes the condition; the alarm is checked clear from 3300 s.",
       "inputs": {
         "mat": 16.0,
         "sat": [
@@ -77,7 +91,7 @@
     },
     {
       "name": "oscillating_rise_never_alarms",
-      "description": "An electric heating stage short-cycling on a 10-minute period swings the rise between 7 °C and 1 °C. Its mean is well outside the allowance and G36's 5-minute rolling average would report the fault, but persistence restarts on every compliant tick, so this rule stays silent — the limit of substituting TrueDelay for averaging (see Deviations)",
+      "description": "The rise alternates between 7 and 1 °C every 600 s. A full cycle lasts 1200 s and averages 4.0 °C, below the 4.1623 °C allowance. Each compliant interval resets persistence before 1800 s; this vector does not test a rolling-average rule.",
       "inputs": {
         "mat": 16.0,
         "sat": [

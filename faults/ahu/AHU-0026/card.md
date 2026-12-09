@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0026
 name: Outdoor air damper not closed during unoccupied periods
 equipment: ahu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -50,6 +50,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:90cbf40e0442a486bbd849652509ae456807ee39a695e081572710fc7b3802ef"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:22206bdbfb5c4638229b4c177e749621"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -78,35 +83,36 @@ Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0026 block graph](diagram.svg)
 
-`unoccRun` establishes that the fan is running while the schedule says
-unoccupied; `dmprOpen` tests the damper command against the closed threshold
-with a strict comparison, so a damper parked at exactly 5% (leakage band, or a
-minimum-position parameter never zeroed but within tolerance) does not alarm.
-`persist` requires the combination to hold for `alarm_delay`, which rides out
-the damper stroke at a scheduled occupied→unoccupied transition. Any fan stop,
-return to occupancy, or damper close resets the timer, and a damper that reopens
-restarts the full 15 min; `delayOnInit = true` holds the window across a
-controller restart.
+`unoccRun` establishes that the fan is running while the schedule says unoccupied;
+`dmprOpen` tests the damper command against the closed threshold with a strict
+comparison, so a damper parked at exactly 5% (leakage band, or a minimum-position
+parameter never zeroed but within tolerance) does not alarm. `persist` requires the
+combination to hold for `alarm_delay`, which rides out the damper stroke at a
+scheduled occupied→unoccupied transition. Any fan stop, return to occupancy, or
+damper close resets the timer, and a damper that reopens restarts the full 15 min;
+`delayOnInit = true` starts a fresh 15-minute window at a controller restart.
 
 ## Possible Diagnoses
 
 1. Minimum OA position not set to 0% in the unoccupied sequence — the damper
    holds its occupied minimum around the clock
-2. OA damper stuck open (seized linkage, failed actuator, disconnected crank
-   arm)
+2. Check actuator feedback if a mechanical fault is suspected. A damper stuck open
+   while commanded shut is invisible to this rule
 3. Economizer logic overriding unoccupied damper control — the economizer
    sees a favorable outdoor condition and modulates the damper open without
    consulting occupancy
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is the
-conditioning load on unnecessary outdoor air: `waste_kw = (oa_dmpr_cmd/100) ×
-design_oa_flow × cp × |OAT − RAT|`. With the damper open, 100% of ventilation
-energy during the unoccupied run is waste; measured against total off-hours
-energy the correction typically returns 3–10% (PNNL-25985 EEM-06, OA damper
-faults; PNNL RetuningOpps A11). Heating-dominant: the winter night is when
-|OAT − RAT| is largest.
+CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is the conditioning
+load on unnecessary outdoor air: `waste_kw = (oa_dmpr_cmd/100) × design_oa_flow × cp
+× |OAT − RAT|`. This estimate assumes outdoor airflow scales with damper command. It
+needs host-supplied OAT, RAT and design mass flow with specific heat, or volumetric
+flow with density times specific heat. None is measured by the graph. With the
+damper open, 100% of ventilation energy during the unoccupied run is waste; measured
+against total off-hours energy the correction typically returns 3–10% (PNNL-25985
+EEM-06, OA damper faults; PNNL RetuningOpps A11). Heating-dominant: the winter night
+is when |OAT − RAT| is largest.
 
 ## Emissions Impact
 
@@ -141,9 +147,10 @@ Avoided-emissions basis: MOER.
 
 ## Notes
 
-The remote fix is a sequence edit — zero the minimum OA position in unoccupied
-mode and gate the economizer on occupancy — Step 2 of the after-hours-operation
-playbook. Firing alongside AHU-0018 (the CLU-04 trigger), fix the schedule
-first: restoring the unoccupied period often closes the damper as a side effect.
-Firing *without* FC-052, the schedule is right and the damper sequence or the
-actuator is wrong.
+The remote fix is a sequence edit — zero the minimum OA position in unoccupied mode
+and check the economizer occupancy gate. The after-hours-operation playbook covers
+the separate schedule and override checks. Firing alongside AHU-0018 (the CLU-04
+trigger), fix the schedule first: restoring the unoccupied period often closes the
+damper as a side effect. If AHU-0018 is quiet, check its grace period and override
+input before concluding the schedule is right. Then compare damper command with
+feedback.

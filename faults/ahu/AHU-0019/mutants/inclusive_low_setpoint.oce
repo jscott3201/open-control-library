@@ -1,0 +1,17 @@
+sequence ahu_0019
+derived_from none
+in sat_sp : Real
+in zone_reheat_fraction : Real
+out yFault : Boolean
+block otherSide = CDL.Reals.GreaterThreshold(t = 12.0)
+block spLow = CDL.Logical.Not
+block rhtHigh = CDL.Reals.GreaterThreshold(t = 0.5)
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+spLow.y -> both.u1
+rhtHigh.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+sat_sp -> otherSide.u
+otherSide.y -> spLow.u
+zone_reheat_fraction -> rhtHigh.u
