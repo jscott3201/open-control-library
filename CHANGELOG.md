@@ -30,7 +30,7 @@ Three `airflow_setpoint` windows change `0.6` to `0.6000000000000001`: the corre
 binary64 result of the graph's own `0.2 + 0.5 × (1.0 − 0.2)` in subtract → multiply → add order.
 The other 42 Real windows keep their literals. The 16 and 324 independent matrix cases still
 run separately. The routine lint checks graph/interface agreement and card admission at every
-tick; `SCHEMA.md` records the converted/inherited lint handoff. (GitHub #107)
+tick; `SCHEMA.md` records the converted/inherited lint handoff. (GitHub #131)
 
 ### Converted fault bundles
 
