@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 2400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_overcooling.cxf.jsonld",
+      "description": "Reports overcooling at exactly the allowed setpoint undershoot."
+    },
+    {
+      "path": "mutants/short_overcooling_delay.cxf.jsonld",
+      "description": "Alarms after nine continuous minutes of loaded-fan overcooling instead of ten."
+    },
+    {
+      "path": "mutants/unsigned_setpoint_error.cxf.jsonld",
+      "description": "Uses absolute setpoint error so warm leaving water can report as overcooled."
+    }
+  ],
   "scenarios": [
     {
       "name": "on_setpoint_fan_loaded",
@@ -617,6 +631,36 @@
           "from_s": 660,
           "to_s": 2400,
           "equals": true
+        }
+      ]
+    },
+    {
+      "name": "water_above_setpoint_is_not_overcooled",
+      "description": "The fan is proven and loaded, but 28 °C leaving water is above the 25 °C setpoint. The signed undershoot is −3 K, so neither the overcooling flag nor the persistent alarm asserts.",
+      "inputs": {
+        "tower_leaving_temp": 28.0,
+        "tower_leaving_temp_sp": 25.0,
+        "tower_fan_status": true,
+        "tower_fan_speed": 50.0
+      },
+      "expect": [
+        {
+          "output": "yFanLoaded",
+          "from_s": 0,
+          "to_s": 2400,
+          "equals": true
+        },
+        {
+          "output": "yOvercooled",
+          "from_s": 0,
+          "to_s": 2400,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2400,
+          "equals": false
         }
       ]
     }

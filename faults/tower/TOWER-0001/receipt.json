@@ -1,0 +1,396 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 5400,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:d71b03b442db8e01968a176c0a576f76017b7024fdc4ac5e647daddf256028a0",
+          "digest": "fnv1a128:2bab6cbed754eecff096dd97ac7f27a3",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:tower_0001.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_high_approach.cxf.jsonld",
+          "scenario": "approach_exactly_at_the_band",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:1cc409d35e6c77988e31ccc5f0d8edd3ae4f5180f7fca8eadbf0aadbe24f98ca",
+          "digest": "fnv1a128:78daf0b811481fb2a6e0c486bdcede85",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:tower_0001.yFault",
+            "t": 1740.0
+          },
+          "path": "mutants/short_capacity_delay.cxf.jsonld",
+          "scenario": "fouled_fill_at_full_fan",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:1f8bb00adaebeebe2df191dcedbd627dcb1708001def738f4e8f9278e33bbc49",
+          "digest": "fnv1a128:60b1eb54de0415f810ad85faac7001b5",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:tower_0001.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/unsigned_high_approach.cxf.jsonld",
+          "scenario": "negative_approach_cannot_be_high_approach",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "healthy_tower_at_full_fan",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "fouled_fill_at_full_fan",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "part_load_high_approach_stays_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 91,
+          "failed": 0,
+          "masked": 0,
+          "passed": 91
+        },
+        "name": "approach_exactly_at_the_band",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 90,
+          "failed": 0,
+          "masked": 0,
+          "passed": 90
+        },
+        "name": "approach_just_past_the_band",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 91,
+          "failed": 0,
+          "masked": 0,
+          "passed": 91
+        },
+        "name": "fan_exactly_at_the_capacity_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 90,
+          "failed": 0,
+          "masked": 0,
+          "passed": 90
+        },
+        "name": "fan_just_past_the_capacity_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 91,
+          "failed": 0,
+          "masked": 0,
+          "passed": 91
+        },
+        "name": "brief_peak_never_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 90,
+          "failed": 0,
+          "masked": 0,
+          "passed": 90
+        },
+        "name": "capacity_reached_late_starts_the_clock",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 89,
+          "failed": 0,
+          "masked": 0,
+          "passed": 89
+        },
+        "name": "alarm_clears_when_the_fans_back_off",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "negative_approach_is_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "approach_exactly_zero_is_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "approach_just_above_zero_is_evaluable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "negative_approach_cannot_be_high_approach",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 1274,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 1905,
+        "failed": 0,
+        "masked": 0,
+        "passed": 1905
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 14,
+        "total": 14
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:bbfc9d4cde983cd4dfe6373becee6be5a47b127d2e0d05542a2c752845f2211d",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:880f7896fc18c4bcd3baa7961b6e1bc2",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:9db5bf9bc552a5e2f9a92eecef805e47",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

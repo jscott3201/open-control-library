@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 7200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_low_range.cxf.jsonld",
+      "description": "Reports collapsed range when range only equals the lower band."
+    },
+    {
+      "path": "mutants/short_range_delay.cxf.jsonld",
+      "description": "Reports range collapse after 59 minutes of qualifying fan operation instead of 60."
+    },
+    {
+      "path": "mutants/fan_gate_after_timer.cxf.jsonld",
+      "description": "Ages collapsed range while the fan is unloaded and checks the fan floor only at the alarm output."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_range",
@@ -198,6 +212,56 @@
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
         { "output": "yFault", "from_s": 3600, "to_s": 7200, "equals": true },
         { "output": "yFanOk", "from_s": 0, "to_s": 7200, "equals": true }
+      ]
+    },
+    {
+      "name": "unloaded_time_does_not_count_toward_range_collapse",
+      "description": "Range stays at 30 − 29.5 = 0.5 K, but the fan first clears its 30% floor at 1800 s. The 3600 s persistence starts there: the last clear tick before maturity is 5340 s.",
+      "inputs": {
+        "tower_entering_temp": 30.0,
+        "tower_leaving_temp": 29.5,
+        "tower_fan_speed": [
+          {
+            "t": 0,
+            "value": 20.0
+          },
+          {
+            "t": 1800,
+            "value": 60.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFanOk",
+          "from_s": 0,
+          "to_s": 1740,
+          "equals": false
+        },
+        {
+          "output": "yFanOk",
+          "from_s": 1860,
+          "to_s": 7200,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 1740,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 1860,
+          "to_s": 5340,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 5460,
+          "to_s": 7200,
+          "equals": true
+        }
       ]
     }
   ]

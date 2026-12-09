@@ -1,0 +1,35 @@
+sequence tower_0006
+derived_from none
+in oat : Real
+in tower_basin_temp : Real
+in tower_basin_heater_cmd : Boolean
+in tower_basin_heater_status : Boolean
+out yFault : Boolean
+out yHeaterFailToRun : Boolean
+out yLowBasinTemp : Boolean
+out yFreezeExposure : Boolean
+block freezeExposure = CDL.Reals.LessThreshold(t = 2.0)
+block aboveMinimum = CDL.Reals.GreaterThreshold(t = 4.0)
+block basinLow = CDL.Logical.Not
+block lowCondition = CDL.Logical.And
+block thermalProof = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+block notHeaterStatus = CDL.Logical.Not
+block heaterMismatch = CDL.Logical.And
+block heaterProof = CDL.Logical.TrueDelay(delayTime = 120.0, delayOnInit = true)
+block anyFault = CDL.Logical.Or
+freezeExposure.y -> lowCondition.u1
+freezeExposure.y -> yFreezeExposure
+basinLow.y -> lowCondition.u2
+lowCondition.y -> thermalProof.u
+thermalProof.y -> anyFault.u2
+thermalProof.y -> yLowBasinTemp
+notHeaterStatus.y -> heaterMismatch.u2
+heaterMismatch.y -> heaterProof.u
+heaterProof.y -> anyFault.u1
+heaterProof.y -> yHeaterFailToRun
+anyFault.y -> yFault
+oat -> freezeExposure.u
+tower_basin_temp -> aboveMinimum.u
+aboveMinimum.y -> basinLow.u
+tower_basin_heater_cmd -> heaterMismatch.u1
+tower_basin_heater_status -> notHeaterStatus.u

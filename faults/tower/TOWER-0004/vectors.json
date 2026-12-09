@@ -4,6 +4,16 @@
     "step_s": 60,
     "horizon_s": 1800
   },
+  "mutants": [
+    {
+      "path": "mutants/short_start_proof.cxf.jsonld",
+      "description": "Declares a failed start after one minute instead of allowing the full two-minute proof time."
+    },
+    {
+      "path": "mutants/raw_unexpected_run_alarm.cxf.jsonld",
+      "description": "Raises the aggregate alarm for a raw unexpected-run mismatch before its stop proof matures."
+    }
+  ],
   "scenarios": [
     {
       "name": "agreement_stopped",

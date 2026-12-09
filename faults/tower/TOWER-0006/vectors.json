@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 4200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_low_basin.cxf.jsonld",
+      "description": "Counts basin water exactly at the minimum temperature as too cold."
+    },
+    {
+      "path": "mutants/short_thermal_response.cxf.jsonld",
+      "description": "Raises the low-basin alarm after 29 minutes of continuous exposed cold instead of 30."
+    },
+    {
+      "path": "mutants/exposure_after_thermal_timer.cxf.jsonld",
+      "description": "Ages cold basin water before freeze exposure begins and tests outdoor exposure only at the thermal output."
+    }
+  ],
   "scenarios": [
     {
       "name": "warm_ambient_heater_off",
@@ -870,6 +884,75 @@
           "from_s": 0,
           "to_s": 4200,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "cold_basin_time_before_exposure_does_not_count",
+      "description": "The basin is already below 4 °C when outdoor temperature first falls below 2 °C at 2100 s. Only exposed time counts toward the 1800 s thermal delay; the heater command stays off.",
+      "inputs": {
+        "oat": [
+          {
+            "t": 0,
+            "value": 5.0
+          },
+          {
+            "t": 2100,
+            "value": 0.0
+          }
+        ],
+        "tower_basin_temp": 3.0,
+        "tower_basin_heater_cmd": false,
+        "tower_basin_heater_status": false
+      },
+      "expect": [
+        {
+          "output": "yFreezeExposure",
+          "from_s": 0,
+          "to_s": 2040,
+          "equals": false
+        },
+        {
+          "output": "yFreezeExposure",
+          "from_s": 2160,
+          "to_s": 4200,
+          "equals": true
+        },
+        {
+          "output": "yLowBasinTemp",
+          "from_s": 0,
+          "to_s": 2040,
+          "equals": false
+        },
+        {
+          "output": "yLowBasinTemp",
+          "from_s": 2160,
+          "to_s": 3840,
+          "equals": false
+        },
+        {
+          "output": "yLowBasinTemp",
+          "from_s": 3960,
+          "to_s": 4200,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2040,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2160,
+          "to_s": 3840,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 3960,
+          "to_s": 4200,
+          "equals": true
         }
       ]
     }

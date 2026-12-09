@@ -1,0 +1,711 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 4200,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:5983cb2083c7222c942d85e0d5a2b931339de0554c19a25b7b6eb91c825e3a1e",
+          "digest": "fnv1a128:d723b332807023345a1bf5534cee88e0",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:tower_0006.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_low_basin.cxf.jsonld",
+          "scenario": "basin_exact_boundary_clear",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:600ee65398bc5b907f020c02cc4ce9166dcc3ff82c1f580c4799e6f12beeb310",
+          "digest": "fnv1a128:895056283f27d913e79beda514f943e8",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:tower_0006.yLowBasinTemp",
+            "t": 1740.0
+          },
+          "path": "mutants/short_thermal_response.cxf.jsonld",
+          "scenario": "low_basin_at_initialization",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:cb5d7487e125a4684b60754e3ef0952bc87fedca7d561fedded09a8c8e839369",
+          "digest": "fnv1a128:3442cb0e40b81bf5d0388274f0a781c3",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 3,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:tower_0006.yLowBasinTemp",
+            "t": 2160.0
+          },
+          "path": "mutants/exposure_after_thermal_timer.cxf.jsonld",
+          "scenario": "cold_basin_time_before_exposure_does_not_count",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 142,
+          "failed": 0,
+          "masked": 0,
+          "passed": 142
+        },
+        "name": "warm_ambient_heater_off",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 213,
+          "failed": 0,
+          "masked": 0,
+          "passed": 213
+        },
+        "name": "freeze_exposure_safe_basin",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 140,
+          "failed": 0,
+          "masked": 0,
+          "passed": 140
+        },
+        "name": "heater_mismatch_at_initialization",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 140,
+          "failed": 0,
+          "masked": 0,
+          "passed": 140
+        },
+        "name": "low_basin_at_initialization",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 142,
+          "failed": 0,
+          "masked": 0,
+          "passed": 142
+        },
+        "name": "oat_exact_boundary_clear",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 142,
+          "failed": 0,
+          "masked": 0,
+          "passed": 142
+        },
+        "name": "oat_just_below_boundary",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "basin_exact_boundary_clear",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 80,
+          "failed": 0,
+          "masked": 0,
+          "passed": 80
+        },
+        "name": "basin_just_below_boundary",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "heater_mismatch_ends_one_tick_before_proof",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 75,
+          "failed": 0,
+          "masked": 0,
+          "passed": 75
+        },
+        "name": "mature_heater_alarm_recovers",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "low_condition_ends_one_tick_before_thermal_proof",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "mature_low_basin_alarm_recovers",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "exposure_ends_before_thermal_duration",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "basin_recovers_before_thermal_duration",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 151,
+          "failed": 0,
+          "masked": 0,
+          "passed": 151
+        },
+        "name": "heater_proven_but_basin_stays_low",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 142,
+          "failed": 0,
+          "masked": 0,
+          "passed": 142
+        },
+        "name": "uncommanded_heater_status_is_uncovered_hazard",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 142,
+          "failed": 0,
+          "masked": 0,
+          "passed": 142
+        },
+        "name": "low_basin_without_exposure_clear",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 176,
+          "failed": 0,
+          "masked": 0,
+          "passed": 176
+        },
+        "name": "both_branches_mature_independently",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "heater_command_chatter_never_matures",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "two_short_low_basin_episodes_do_not_accumulate",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "heater_status_chatter_never_matures",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "oat_threshold_chatter_resets_thermal_lane",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "basin_threshold_chatter_resets_thermal_lane",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 114,
+          "failed": 0,
+          "masked": 0,
+          "passed": 114
+        },
+        "name": "electrical_to_thermal_branch_handoff",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 80,
+          "failed": 0,
+          "masked": 0,
+          "passed": 80
+        },
+        "name": "mature_exposure_alarm_recovers",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 75,
+          "failed": 0,
+          "masked": 0,
+          "passed": 75
+        },
+        "name": "mature_heater_alarm_clears_on_command_withdrawal",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 80,
+          "failed": 0,
+          "masked": 0,
+          "passed": 80
+        },
+        "name": "drained_tower_raw_false_positive",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 142,
+          "failed": 0,
+          "masked": 0,
+          "passed": 142
+        },
+        "name": "heater_command_echo_raw_blind_spot",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 8,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 71,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 208,
+          "failed": 0,
+          "masked": 0,
+          "passed": 208
+        },
+        "name": "cold_basin_time_before_exposure_does_not_count",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 2059,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 3143,
+        "failed": 0,
+        "masked": 0,
+        "passed": 3143
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 29,
+        "total": 29
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:f1ff323c9006e5af54a838d2191edada2f1a94b451a78826f976b3cd0580963d",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:55d5bec90f53444f736fe2e63e75118c",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:4070d15c504039395b0cd532a69f59d3",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

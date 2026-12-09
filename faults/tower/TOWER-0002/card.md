@@ -5,7 +5,7 @@ derived_from: null
 id: TOWER-0002
 name: Tower range collapse
 equipment: tower
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -34,7 +34,7 @@ outputs:
   - name: yFault
     description: True while the tower range has stayed below range_low_band with the fan above min_fan_speed_for_eval, continuously for at least alarm_delay
   - name: yFanOk
-    description: Evaluability signal — true when tower_fan_speed is above min_fan_speed_for_eval, the speed below which so little air is moving that range says nothing about the condenser loop. False means NO_EVAL and the host must ignore yFault
+    description: Evaluability signal — true when tower_fan_speed is above min_fan_speed_for_eval, the speed at or below which so little air is moving that range says nothing about the condenser loop. False means NO_EVAL and the host must ignore yFault
 params:
   range_low_band:
     default: 1.0
@@ -44,7 +44,7 @@ params:
   min_fan_speed_for_eval:
     default: 30.0
     unit: "%"
-    description: "Tower fan speed below which range is not evaluated. ADOPTED — no source supplies a floor; 30% sits above the 20-25% minimum common in tower VFD sequences, so the gate excludes a tower idling at its drive floor rather than one working. Retune to this drive's minimum plus a margin."
+    description: "Tower fan speed at or below which range is not evaluated. ADOPTED — no source supplies a floor; 30% sits above the 20-25% minimum common in tower VFD sequences, so the gate excludes a tower idling at its drive floor rather than one working. Retune to this drive's minimum plus a margin."
     cxf: fanOk.t
   alarm_delay:
     default: 3600.0
@@ -59,6 +59,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:52e999eaaed24ef01dfe0551c5cda6f80a5e40cee462ae01a3bdaef3916ade85"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:271a5554784f0b91ae4d9d7c467dc529"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -184,7 +189,7 @@ is the host's own pump and chiller factors.
   will miss, carried in `preconditions`.
 - **There is no chiller-on conjunct, and that is a real blind spot.** A condenser
   loop circulating with no heat input equalises, range goes to zero, and the rule
-  alarms at full confidence on a plant with no tower defect. Adding a chiller
+  raises the raw range alarm on a plant with no tower defect. Adding a chiller
   status would import a plant-level condition into a tower rule and silence it
   through the off-cycles of a normally staging plant; HW-0004 rejected the same
   edge for the same reasons. The honest placement is `operating_states` plus a host
@@ -215,10 +220,8 @@ is the host's own pump and chiller factors.
   exists for the TOWER family to carry them, and the fault is a waste finding with
   no comfort or protection consequence — a collapsed range costs pump and chiller
   energy and nothing else fails.
-- **`clusters: [CLU-10]`.** `clusters/clusters.json` has no condenser-side cluster; CLU-06
-  is chilled water by name and membership. A tower syndrome (this rule,
-  TOWER-0001 and CHW-0005 all describing one condenser loop giving away
-  energy) is a reasonable future cluster and the cluster owner's edit.
+- **`clusters: [CLU-10]`.** TOWER-0001 triggers the condenser-side degradation cluster;
+  this rule and CHW-0005 are its members.
 - **`suppresses` and `suppressed_by` are both empty.** TOWER-0001 is the closest
   candidate, but approach and range answer different questions — a tower can fail
   both, either, or neither — and both findings stay separately actionable.

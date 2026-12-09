@@ -934,7 +934,7 @@
       "family": "tower",
       "name": "Tower approach high at fan capacity",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "TOWER-FC-050"
     },
     {
@@ -942,7 +942,7 @@
       "family": "tower",
       "name": "Tower range collapse",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "TOWER-FC-051"
     },
     {
@@ -950,7 +950,7 @@
       "family": "tower",
       "name": "Tower fan short-cycling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "TOWER-FC-052"
     },
     {
@@ -958,7 +958,7 @@
       "family": "tower",
       "name": "Tower fan proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -966,7 +966,7 @@
       "family": "tower",
       "name": "Condenser water overcooling with fan energy",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -974,7 +974,7 @@
       "family": "tower",
       "name": "Cooling-tower basin freeze-protection failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_approach.cxf.jsonld",
+      "description": "Treats approach exactly at the configured band as degraded."
+    },
+    {
+      "path": "mutants/short_capacity_delay.cxf.jsonld",
+      "description": "Alarms one minute early on sustained high approach at fan capacity."
+    },
+    {
+      "path": "mutants/unsigned_high_approach.cxf.jsonld",
+      "description": "Tests the magnitude of approach, treating water far below wet-bulb as high approach."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_tower_at_full_fan",
@@ -66,7 +80,7 @@
     },
     {
       "name": "brief_peak_never_alarms",
-      "description": "A load step, not a fault: approach jumps to 6.0 °C at t = 600 s with the fans already at 100% and recovers at t = 1800 s, 20 minutes short of alarm_delay. The timer resets on the recovery and nothing is reported.",
+      "description": "A load step, not a fault: approach jumps to 6.0 °C at t = 600 s with the fans already at 100% and recovers at t = 1800 s, 10 minutes short of alarm_delay. The timer resets on the recovery and nothing is reported.",
       "inputs": {
         "oa_wetbulb": 24.0,
         "tower_fan_speed": 100.0,
@@ -138,6 +152,29 @@
       "expect": [
         { "output": "yWetBulbOk", "from_s": 0, "to_s": 5400, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "negative_approach_cannot_be_high_approach",
+      "description": "At full fan the signed approach is 16 − 24 = −8 K. Its magnitude exceeds 5 K, but its sign rules out high approach. The wet-bulb check requires NO_EVAL.",
+      "inputs": {
+        "tower_leaving_temp": 16.0,
+        "oa_wetbulb": 24.0,
+        "tower_fan_speed": 100.0
+      },
+      "expect": [
+        {
+          "output": "yWetBulbOk",
+          "from_s": 0,
+          "to_s": 5400,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 5400,
+          "equals": false
+        }
       ]
     }
   ]
