@@ -5,7 +5,7 @@ derived_from: null
 id: CHW-0006
 name: Chiller evaporator approach high
 equipment: chw
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -26,7 +26,7 @@ suppressed_by: []
 related: [CHW-0001, CHW-0005, CHW-0007]
 playbooks: [chiller-efficiency]
 operating_states: "Chiller running and loaded above min_load_for_eval, settled after a start or a capacity step — one instance per machine, each carrying that machine's commissioned clean approach. The rule's yLoadOk covers the load half of that state; running and settled are the host's to enforce."
-preconditions: "chwst and evap_sat_temp must describe the same machine at the same moment, in °C, and chwst must be the COLD water LEAVING the evaporator on its way to the loop. Binding the return (chiller-entering) water instead adds the evaporator range — commonly 5-6 K — to every reading, which is most of a shipped 10 K band and alarms permanently on a clean barrel (pinned by chilled_water_return_bound_by_mistake); it is the evaporator-side twin of the mis-binding CHW-0005's cwst note warns about. evap_sat_temp is host-derived: either the saturated suction temperature the chiller controller already publishes, which is the cheaper and safer source, or a P-T lookup the host runs against the machine's own refrigerant. A lookup against the wrong refrigerant biases the approach by whole kelvin in either direction, and the graph cannot see the derivation. clean_approach must be this machine's commissioned clean-evaporator approach measured at a load comparable to the evaluation window, not the shipped 5.0 K, and re-measured after any tube cleaning; until it is, the rule ships a deliberately silent placeholder rather than a threshold (see Deviations). The shipped band is looser here than on the condenser side: a real evaporator approach is a few kelvin, so an uncommissioned instance is silent by construction. Chilled water flow must be at or near design: an approach widened by low flow is a real finding but a different repair, and nothing in the rule separates the two. On a glycol or process machine the band still applies, but its commissioned baseline is that machine's, not a water chiller's. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a clean evaporator."
+preconditions: "chwst and evap_sat_temp must describe the same machine at the same moment, in °C, and chwst must be the COLD water LEAVING the evaporator on its way to the loop. Binding the return (chiller-entering) water instead adds the evaporator range — commonly 5-6 K — to every reading, which can lift a clean barrel's indicated approach above the shipped 10 K band (pinned by chilled_water_return_bound_by_mistake); it is the evaporator-side twin of the mis-binding CHW-0005's cwst note warns about. evap_sat_temp is host-derived: either the saturated suction temperature the chiller controller already publishes, which is the cheaper and safer source, or a P-T lookup the host runs against the machine's own refrigerant. A lookup against the wrong refrigerant biases the approach by whole kelvin in either direction, and the graph cannot see the derivation. clean_approach must be this machine's commissioned clean-evaporator approach measured at a load comparable to the evaluation window, not the shipped 5.0 K, and re-measured after any tube cleaning; until it is, the rule tests the shipped 10 K placeholder rather than a site-specific limit (see Deviations). The shipped band is looser here than on the condenser side: a real evaporator approach is a few kelvin, so the shipped 10 K band can miss degradation on a machine with a much smaller clean approach. Chilled water flow must be at or near design: an approach widened by low flow is a real finding but a different repair, and nothing in the rule separates the two. On a glycol or process machine the band still applies, but its commissioned baseline is that machine's, not a water chiller's. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a clean evaporator."
 points:
   - chwst
   - evap_sat_temp
@@ -45,12 +45,12 @@ params:
   approach_fault_multiple:
     default: 2.0
     unit: "1"
-    description: "Multiple of the clean approach at which the evaporator is called fouled. 2.0 is the reference's remediation-playbook rule of thumb — an approach more than 2x design indicates fouling on that side — applied to the evaporator half of the same sentence CHW-0005 applies to the condenser half. Kept separate from clean_approach so a site can retune the tolerance and the commissioned baseline independently."
+    description: "Multiple of the clean approach that must be exceeded to flag high evaporator approach. 2.0 is the reference's remediation-playbook rule of thumb — an approach more than 2x design indicates fouling on that side — applied to the evaporator half of the same sentence CHW-0005 applies to the condenser half. Kept separate from clean_approach so a site can retune the tolerance and the commissioned baseline independently."
     cxf: approachLimit.k
   min_load_for_eval:
     default: 40.0
     unit: "%"
-    description: "Chiller load below which approach is not evaluated. Approach scales with the heat flux across the tubes, so a lightly loaded machine makes a small approach whether its evaporator is clean or fouled. ADOPTED from CHW-0004 and CHW-0005's floor on the same chiller_load point; the sources supply no load gate of their own."
+    description: "Chiller load at or below which approach is not evaluated. Approach scales with the heat flux across the tubes, so a lightly loaded machine makes a small approach whether its evaporator is clean or fouled. ADOPTED from CHW-0004 and CHW-0005's floor on the same chiller_load point; the sources supply no load gate of their own."
     cxf: loadOk.t
   alarm_delay:
     default: 3600.0
@@ -65,6 +65,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:6bae0b4a9753d3864b2a31eb1714fe660120f39cb5e6977d25faa93fd1474cee"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:9e6ccb8114ba9450bbc9a29cf4c1352e"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -166,12 +171,12 @@ is when the dirtiest generator on the grid is dispatched.
   site commissions `clean_approach`, this rule runs against a placeholder in the
   same sense HP-0001's shipped regression coefficients do.
 - **The shipped 5.0 K is CHW-0005's condenser number carried across, and it is
-  deliberately silent.** The one evaporator-specific magnitude in the grounding is
+  deliberately conservative.** The one evaporator-specific magnitude in the grounding is
   the reference playbook's "design typically 1-2 °F", which would put the trip near
   2 K and alarm on healthy barrels that run 2-3 K. Rather than ship a line that
-  fires on clean machines, this card ships the sibling's baseline: a 10 K
-  evaporator approach is past where a water chiller's own freeze protection would
-  have tripped it, so an uncommissioned instance says nothing at all.
+  fires on clean machines, this card ships the sibling's baseline: the shipped limit is 10 K.
+  The high-approach scenario exceeds it at qualifying load for a full hour.
+  This diagnostic does not establish whether freeze protection has tripped.
 - **`approach_fault_multiple = 2.0` is the one fault-side number any source
   supplies**, and it is literally the same sentence CHW-0005 cites — the playbook
   states it for whichever side the approach was measured on. Shipping the same
@@ -201,7 +206,7 @@ is when the dirtiest generator on the grid is dispatched.
   failure the gate prevents is a host reading silence as health.
 - **A fixed band across the whole load range is a simplification.** Evaporator
   approach rises with load on a clean machine too, so one line evaluated anywhere
-  above 40% is loose at 90% load and tight at 45%. A load-normalized band is the
+  above 40% is closer to the clean-machine approach at 90% load than at 45%. A load-normalized band is the
   RP-1043-shaped successor; nothing in the sources says how approach should scale,
   so it is not expressible as a placeholder.
 - **Strict `>` at the band and at the load floor.** CDL `Reals` has no
@@ -211,18 +216,19 @@ is when the dirtiest generator on the grid is dispatched.
   input compared against a parameter, which is what SCHEMA.md asks. Same stance as
   CHW-0004's and CHW-0005's `yLoadOk`.
 - **Nothing guards the mis-binding in either direction.** Bound to the chilled
-  water return, the rule adds the evaporator range to every reading and alarms
-  forever; fed a saturation temperature from the wrong refrigerant table, it goes
-  quiet on a starved barrel. Both are pinned as vectors and left to
+  water return, the rule adds the evaporator range to every reading and can
+  alarm on a clean barrel. A saturation estimate biased high enough to bring
+  the indicated approach back inside the band can hide a real fault. Both are pinned as vectors and left to
   `preconditions`, because the graph cannot see a derivation it does not perform.
   Commissioning check: read the approach once on a machine known clean and confirm
   it lands where the manufacturer's data says it should.
-- **`related: [CHW-0001, CHW-0005]`.** CHW-0001 is the symptom this rule explains
+- **CHW-0001 and CHW-0005 are the efficiency and condenser-side siblings.** CHW-0001 is the symptom this rule explains
   (kW/ton up, one heat exchanger named) and CHW-0005 is the other half of the pair;
   no suppression either way, because both approach rules can be true at once and
   each names a different repair.
 - **Persistence stands in for averaging.** The rule consumes instantaneous points,
-  so an approach oscillating either side of the band never accumulates the hour.
+  so repeated excursions below the band interrupt the timer. No alarm matures
+  unless a loaded, above-band episode lasts the full hour.
   Fouling and a lost charge are steady and read the same either way; a hunting
   expansion device does not, and is a finding this rule cannot make.
 - `persist.delayOnInit = true` (CDL default `false`), the library's standing
@@ -234,11 +240,9 @@ is when the dirtiest generator on the grid is dispatched.
   Condenser-Side Degradation and its trigger is TOWER-0001 — an evaporator finding
   shares neither its causes nor its investigation path, so claiming membership
   would be a false lead. Membership is the cluster owner's edit either way.
-- **`playbooks: [chiller-efficiency]` and its Applies-To row names this card only
-  as one of "the reference's CHW-FC-008/009, not yet authored".** Step 3.2 is
-  already the correct remediation branch for this finding; updating the row to the
-  authored IDs belongs to the index owner — the sequencing CHW-0004, CHW-0005, and
-  HW-0004 each recorded.
+- **`playbooks: [chiller-efficiency]`.** The Applies-To row includes CHW-0006
+  in CHW-0001 through CHW-0009. Step 5, item 4 compares the two approaches;
+  Step 6, item 2 gives the evaporator-side remediation.
 - **No published test vectors exist.** No source specifies cases for this test, so
   every scenario in `vectors.json` is authored from the equation and replayed
   against the pinned engine rev.

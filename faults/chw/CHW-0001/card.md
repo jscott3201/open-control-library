@@ -5,7 +5,7 @@ derived_from: null
 id: CHW-0001
 name: Chiller efficiency (kW/ton) degradation
 equipment: chw
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -61,7 +61,7 @@ params:
   degradation_ratio_threshold:
     default: 1.1
     unit: "1"
-    description: "Multiple of the baseline kW/ton the machine must stay below. 1.1 is the reference's 10% degradation_threshold written as a multiplier: fault when measured > 1.1 × expected. It is a multiplier, not a percentage — writing 10 here silences the rule (see Deviations)."
+    description: "Maximum permitted multiple of baseline kW/ton; equality is clear. 1.1 is the reference's 10% degradation_threshold written as a multiplier: fault when measured > 1.1 × expected. It is a multiplier, not a percentage — writing 10 here silences the rule (see Deviations)."
     cxf: allowed.k
   min_chiller_load:
     default: 30.0
@@ -71,7 +71,7 @@ params:
   min_chiller_tons:
     default: 10.0
     unit: tons
-    description: "Cooling output below which the kW/ton quotient is not evaluated. Guards the division — at zero tons the quotient is infinite or NaN. PER-MACHINE SITE CONFIGURATION: set it from the machine's real minimum output, not from zero (see Deviations). The shipped 10 tons suits a mid-size machine and is arbitrary on a 3,000-ton one."
+    description: "Cooling output at or below which the efficiency verdict is suppressed. The division still runs — at zero tons the quotient is infinite or NaN. PER-MACHINE SITE CONFIGURATION: set it from the machine's real minimum output, not from zero (see Deviations). The shipped 10 tons suits a mid-size machine and is arbitrary on a 3,000-ton one."
     cxf: tonsOk.t
   alarm_delay:
     default: 3600.0
@@ -86,6 +86,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:b0ef7e724367e6cadf4b2ca45c07cc5f34f0014086f09a0e7c0d830c93d10821"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:f8986bb42c980743ebf983e266bac07d"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -126,14 +131,13 @@ Block graph (`graph.cxf.jsonld`):
 
 `loadTerm`, `cwstTerm`, `chwstTerm`, the two `Reals.Add` blocks and `expected`
 are the fitted plane — the whole statistical content of the rule at runtime.
-`allowed` scales it by the tolerance, so the comparison is against a second plane
-parallel to the first rather than against a number: at the shipped placeholders a
+`allowed` scales it by the tolerance, so the allowance scales both the slopes and the intercept of the fitted plane: at the shipped placeholders a
 machine at 50% load with 30 °C condenser water making 6 °C chilled water is
 expected at 0.585 kW/ton and allowed 0.6435, and identical power and tonnage
 give opposite verdicts once the regressors move.
 
 `kwPerTon` is the only division and its denominator goes to zero whenever the
-machine unloads or the tons calculation fails; with tons at zero the quotient is
+machine unloads or the tons calculation fails; with positive power and zero tons the quotient is
 infinite and the comparison is true, so without `tonsOk` a dead flow meter would
 produce a permanent alarm. `tonsOk` and `loadOk` each drive a boundary output and
 a gate, so a machine below either floor holds `yFault` down and the host reads
@@ -166,7 +170,7 @@ The discriminator between 1 and 2 is the approach temperature on each side,
 which this rule does not read — a plant that trends both approaches alongside
 this alarm separates the two causes for free. The chapter's introduction
 promises approach-temperature analysis, but none of its specified rules performs
-it and neither does this library.
+it. CHW-0005 measures condenser approach and CHW-0006 measures evaporator approach.
 
 ## Energy Impact
 
@@ -238,10 +242,10 @@ dispatched.
   tonnage trend.
 - **The tons unit hazard is the biggest single way to deploy this rule wrong.**
   The kW/ton convention uses refrigeration tons while most BAS trend kW thermal
-  or derive tons from flow × delta-T; feeding kW thermal scales the quotient by
-  3.517, and because the host fits the coefficients against the same wrong
-  signal the baseline scales with it — the rule keeps working while every number
-  in it is meaningless to a human reading the alarm. Nothing in the graph can
+  or derive tons from flow × delta-T; feeding kW thermal in place of refrigeration tons divides the quotient by
+  about 3.517, and because the host fits the coefficients against the same wrong
+  signal the fitted baseline can scale with it. The comparison can still look
+  plausible, but the tonnage floor is now being applied to the wrong unit. Nothing in the graph can
   detect this; it is a binding-time check.
 - **Strict `>` at the allowance and at both floors.** CDL `Reals` has no
   `GreaterEqual`, and the reference's degradation test is strict too. The load
@@ -258,8 +262,8 @@ dispatched.
 - **The fitted plane is extrapolated without limit.** Nothing in the graph knows
   the range the regression was fitted over. Far enough outside it — and with the
   negative CHWST coefficient — `expected` can be driven non-positive, at which
-  point every measured quotient exceeds `allowed` and the rule alarms
-  permanently rather than going quiet (the opposite failure from HP-0001's,
+  point a positive measured quotient exceeds `allowed` and alarms if both
+  evaluability gates stay open for the full delay (the opposite failure from HP-0001's,
   because the comparison runs the other way). The block set has no domain guard,
   so it is a precondition; a host can clamp the regressors with `Reals.Limiter`
   upstream.
@@ -286,8 +290,8 @@ dispatched.
   the blind spot in terms this rule supports.
 - **`clusters: [CLU-06]` is the existing cluster set's membership, not this
   card's authorship** — `clusters/clusters.json` already names this fault as the
-  trigger of "Chilled Water Plant Inefficiency" with CHW-0002, 052 and 053 as
-  members, and its `playbook` slug resolves to the reference's transcribed
+  trigger of "Chilled Water Plant Inefficiency" with CHW-0002, CHW-0003, CHW-0004 and CHW-0005
+  as members, and its `playbook` slug resolves to the reference's transcribed
   `playbooks/chiller-efficiency.md`.
 - **`playbooks` cites `chiller-efficiency`,** the reference's own playbook for
   this fault; its Applies-To row names CHW-0001 and CLU-06 directly.

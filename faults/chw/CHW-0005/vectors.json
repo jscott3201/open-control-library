@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 7200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_approach_band.cxf.jsonld",
+      "description": "Flags condenser approach exactly at the commissioned band."
+    },
+    {
+      "path": "mutants/short_approach_delay.cxf.jsonld",
+      "description": "Reports excessive condenser approach one minute early."
+    },
+    {
+      "path": "mutants/load_after_condenser_timer.cxf.jsonld",
+      "description": "Credits a wide condenser approach before load exceeds the evaluability floor."
+    }
+  ],
   "scenarios": [
     {
       "name": "clean_condenser_at_load",
@@ -113,7 +127,7 @@
     },
     {
       "name": "load_just_above_the_evaluability_floor",
-      "description": "40.1% load with the same widened approach: evaluable, and the alarm lands at exactly alarm_delay. One tenth of a percent of chiller load is the whole difference between this scenario and the previous one.",
+      "description": "40.1% load with the same widened approach: evaluable, and the alarm lands at exactly alarm_delay. This is 0.1 percentage point above the floor, versus 0.1 point below in the previous scenario.",
       "inputs": {
         "cond_sat_temp": 42.0,
         "cwst": 30.0,
@@ -224,6 +238,56 @@
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
         { "output": "yLoadOk", "from_s": 0, "to_s": 7200, "equals": true }
+      ]
+    },
+    {
+      "name": "light_load_does_not_age_condenser_approach_alarm",
+      "description": "Condenser approach remains 44 - 32 = 12 K, above its 10 K band. Only time above 40% load counts. The load rises at 1200 s, so the earliest mature alarm is at 4800 s.",
+      "inputs": {
+        "cond_sat_temp": 44.0,
+        "cwst": 32.0,
+        "chiller_load": [
+          {
+            "t": 0,
+            "value": 32.0
+          },
+          {
+            "t": 1200,
+            "value": 64.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yLoadOk",
+          "from_s": 60,
+          "to_s": 1140,
+          "equals": false
+        },
+        {
+          "output": "yLoadOk",
+          "from_s": 1260,
+          "to_s": 7200,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 60,
+          "to_s": 1140,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 1260,
+          "to_s": 4740,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4860,
+          "to_s": 7200,
+          "equals": true
+        }
       ]
     }
   ]

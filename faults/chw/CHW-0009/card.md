@@ -5,7 +5,7 @@ derived_from: null
 id: CHW-0009
 name: Chiller short-cycling
 equipment: chw
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -66,6 +66,11 @@ validation:
     scenarios: 4
     failures: 1
     notes: "single RunPeriod with timeline/cadence validation; graph copies use count_scale=60. Both January machines and one July machine are clear; the other July power-based status series contains repeated sampled starts and correctly raises the raw cycling finding. Cycles completed inside 120 s remain unobservable and no OEM damage claim is inferred"
+verified:
+  content_id: "oce:canon1:4430f8fcf3691cfe7ac40a95581fbc0ca7937eee889c29bc07df471898e51ca2"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:487300d6f490ae0e0d854c2ec5eb0915"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -124,8 +129,8 @@ replacement are not inferable from status edges alone.
 - **The first full window is NO_EVAL.** Partial-window event pace and reload
   history loss are exposed in vectors rather than hidden.
 - **The legal evaluator band is `[evaluation_window/63,
-  evaluation_window/(2×max_starts))`.** The lower edge protects the 64-sample
-  ring; the upper edge preserves observability of the first integer count above
+  evaluation_window/(2×max_starts))`.** The lower edge preserves the card's specified host cadence; it is not a
+  64-sample limit of the pinned engine. The upper edge preserves observability of the first integer count above
   a strict threshold. Real OFF/ON dwell may require faster acquisition still.
 - **Confidence is MEDIUM rather than the brief's proposed HIGH.** Edge counting
   is direct, but the shipped count and status quality require commissioning.

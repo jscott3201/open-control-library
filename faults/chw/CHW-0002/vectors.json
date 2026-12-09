@@ -4,6 +4,36 @@
     "step_s": 300,
     "horizon_s": 777600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_setpoint_flatness.cxf.jsonld",
+      "description": "Counts a setpoint deviation equal to its tolerance as flat."
+    },
+    {
+      "path": "mutants/short_setpoint_dwell.cxf.jsonld",
+      "description": "Certifies a flat chilled-water setpoint five minutes before the full week."
+    },
+    {
+      "path": "mutants/short_load_dwell.cxf.jsonld",
+      "description": "Suppresses evaluation for flat load five minutes before the week has elapsed."
+    },
+    {
+      "path": "mutants/short_failed_reset_alarm.cxf.jsonld",
+      "description": "Reports a failed chilled-water temperature reset five minutes before its final day of persistence is complete."
+    },
+    {
+      "path": "mutants/early_setpoint_reference.cxf.jsonld",
+      "description": "Samples the setpoint reference five minutes before the weekly boundary."
+    },
+    {
+      "path": "mutants/early_load_reference.cxf.jsonld",
+      "description": "Samples the load reference five minutes before the weekly boundary."
+    },
+    {
+      "path": "mutants/upward_load_variation_only.cxf.jsonld",
+      "description": "Ignores load drops when testing departure from the sampled load."
+    }
+  ],
   "scenarios": [
     {
       "name": "reset_working",
@@ -1133,6 +1163,126 @@
           "from_s": 0,
           "to_s": 777600,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "weekly_setpoint_reference_includes_the_boundary_sample",
+      "description": "The first change from 6 to 8 degrees occurs on the weekly sampling tick. The old setpoint matched the old reference; the new setpoint matches the new reference. Load has varied, so the uninterrupted flat-setpoint week launches the 24 h alarm delay.",
+      "inputs": {
+        "chwst_sp": [
+          {
+            "t": 0,
+            "value": 6.0
+          },
+          {
+            "t": 604800,
+            "value": 8.0
+          }
+        ],
+        "chiller_load": [
+          {
+            "t": 0,
+            "value": 32.0
+          },
+          {
+            "t": 86400,
+            "value": 64.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 605100,
+          "to_s": 690900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 691500,
+          "to_s": 777600,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "weekly_load_reference_includes_the_boundary_sample",
+      "description": "Load is constant at 32% until it becomes 64% on the weekly sample. Load matches its contemporaneous held reference in both weeks. The flat-load dwell finishes after one uninterrupted week, so the diagnostic withdraws permission to evaluate.",
+      "inputs": {
+        "chwst_sp": 8.0,
+        "chiller_load": [
+          {
+            "t": 0,
+            "value": 32.0
+          },
+          {
+            "t": 604800,
+            "value": 64.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yLoadVaried",
+          "from_s": 300,
+          "to_s": 604500,
+          "equals": true
+        },
+        {
+          "output": "yLoadVaried",
+          "from_s": 605100,
+          "to_s": 777600,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 605100,
+          "to_s": 777600,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "a_drop_in_load_keeps_flat_setpoint_evaluable",
+      "description": "At one day load drops from 64% to 32%, a 32-point departure from its weekly baseline. The load cannot complete a flat week before the second weekly sample; after that sample there are only two days left. The constant setpoint's seven-day dwell and 24 h alarm delay both complete.",
+      "inputs": {
+        "chwst_sp": 8.0,
+        "chiller_load": [
+          {
+            "t": 0,
+            "value": 64.0
+          },
+          {
+            "t": 86400,
+            "value": 32.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yLoadVaried",
+          "from_s": 86700,
+          "to_s": 604500,
+          "equals": true
+        },
+        {
+          "output": "yLoadVaried",
+          "from_s": 605100,
+          "to_s": 777600,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 605100,
+          "to_s": 690900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 691500,
+          "to_s": 777600,
+          "equals": true
         }
       ]
     }

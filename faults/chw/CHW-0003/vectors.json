@@ -4,6 +4,32 @@
     "step_s": 300,
     "horizon_s": 432000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_low_valve_demand.cxf.jsonld",
+      "description": "Treats a valve at the high-demand threshold as spare pressure headroom."
+    },
+    {
+      "path": "mutants/short_pressure_dwell.cxf.jsonld",
+      "description": "Accepts a fixed differential-pressure setpoint five minutes before its three-day dwell."
+    },
+    {
+      "path": "mutants/short_valve_dwell.cxf.jsonld",
+      "description": "Accepts spare valve headroom five minutes before its three-day dwell."
+    },
+    {
+      "path": "mutants/short_pressure_reset_alarm.cxf.jsonld",
+      "description": "Reports a failed pressure reset five minutes before its final day of persistence is complete."
+    },
+    {
+      "path": "mutants/early_pressure_reference.cxf.jsonld",
+      "description": "Samples the pressure reference five minutes before the three-day boundary."
+    },
+    {
+      "path": "mutants/upward_pressure_reset_only.cxf.jsonld",
+      "description": "Treats a downward pressure reset as flat because its signed deviation is below the positive tolerance."
+    }
+  ],
   "scenarios": [
     {
       "name": "reset_working",
@@ -425,6 +451,103 @@
         {
           "output": "yFault",
           "from_s": 0,
+          "to_s": 432000,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "pressure_flatness_restarts_after_an_excursion",
+      "description": "Valve demand stays low. Pressure rises 16 kPa outside its flat band at 600 s and returns to its reference at 3600 s. The pressure lane, not the valve lane, now determines the end of the three-day dwell. The final day of persistence follows it.",
+      "inputs": {
+        "dp_sp": [
+          {
+            "t": 0,
+            "value": 64.0
+          },
+          {
+            "t": 600,
+            "value": 80.0
+          },
+          {
+            "t": 3600,
+            "value": 64.0
+          }
+        ],
+        "chw_valve_max": 50.0
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 3900,
+          "to_s": 348900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 349500,
+          "to_s": 432000,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "three_day_pressure_reference_includes_the_boundary_sample",
+      "description": "The pressure setpoint rises from 64 to 80 kPa exactly when its three-day reference is sampled. Its deviation from the contemporaneous reference is zero before and after the sample. Low valve demand and flat pressure both qualify after three days, followed by the 24 h alarm delay.",
+      "inputs": {
+        "dp_sp": [
+          {
+            "t": 0,
+            "value": 64.0
+          },
+          {
+            "t": 259200,
+            "value": 80.0
+          }
+        ],
+        "chw_valve_max": 50.0
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 259500,
+          "to_s": 345300,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 345900,
+          "to_s": 432000,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "a_downward_pressure_reset_breaks_flatness",
+      "description": "Pressure falls from 80 to 64 kPa after one day, a 16 kPa departure from its held reference. It first matches a new reference at day three: only two more days elapse, short of the required three-day dwell even with continuously low valve demand.",
+      "inputs": {
+        "dp_sp": [
+          {
+            "t": 0,
+            "value": 80.0
+          },
+          {
+            "t": 86400,
+            "value": 64.0
+          }
+        ],
+        "chw_valve_max": 50.0
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 259500,
           "to_s": 432000,
           "equals": false
         }

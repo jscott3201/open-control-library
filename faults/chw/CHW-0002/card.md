@@ -5,7 +5,7 @@ derived_from: null
 id: CHW-0002
 name: CHWST reset not functioning
 equipment: chw
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -31,7 +31,7 @@ outputs:
   - name: yFault
     description: True while the CHWST setpoint has stayed flat over the evaluation window despite sufficient chiller-load variation, for at least alarm_delay
   - name: yLoadVaried
-    description: Evaluability signal — true when chiller load has varied enough within the evaluation window for a flat setpoint to mean anything; false means NO_EVAL and the host must ignore yFault
+    description: Evaluability signal — true until load has stayed within its strict flatness tolerance for a full window, including during initial warm-up; false means NO_EVAL and the host must ignore yFault
 params:
   evaluation_window:
     default: 604800.0
@@ -61,6 +61,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:b1e50b881558eee1cb552572220ff9769bcbf2c8c18698fbb4fcd52e29f3dc56"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:a856b5d0b3ac536d57e1b7293a9f0f49"
+  mutants: { caught: 7, total: 7 }
 ---
 
 ## Description
@@ -100,8 +105,8 @@ This is AHU-0023's detector with the plant's points bound to it. Two symmetric
 chains compare each signal against a weekly `Discrete.Sampler` baseline, which
 emits the live input on its first tick, so there is no startup artifact.
 `spFlatHeld` asserts only after the setpoint has stayed within tolerance
-continuously for a full window, and any reset activity of 0.75 °C or more
-restarts it. `loadFlatHeld` does the same for load, and its negation is
+at every tick for a full window. An absolute deviation of 0.75 °C or more
+from the current sampled reference restarts the dwell. `loadFlatHeld` does the same for load, and its negation is
 `yLoadVaried` — "not varied" means a full window of continuous flatness, so the
 signal is optimistically true during the first window after startup, which is
 harmless because `yFault` needs that same window.
@@ -109,7 +114,7 @@ harmless because `yFault` needs that same window.
 Both dwell timers fire on the same tick when the plant is flat in both signals,
 so the fault conjunction is false by construction on that tick and there is no
 boundary race. `persist` (24 h) filters the remainder and every `TrueDelay`
-carries `delayOnInit = true`. Worst-case time to alarm from cold start is
+carries `delayOnInit = true`. The earliest possible alarm from cold start is after
 `evaluation_window + alarm_delay` — 8 days. Comparisons are strict, so a signal
 sitting exactly on a tolerance falls on the *not-flat* side.
 
@@ -142,14 +147,12 @@ suboptimal reset strategy. Avoided-emissions basis: MOER (marginal).
   computes `max(CHWST_SP) − min(CHWST_SP)` over the window; CDL's elementary
   library has no windowed min/max, so both chains compare against a
   `Discrete.Sampler` hold with tolerances at half the reference ranges.
-  Detection is equivalent for signals that move and return, and slightly
-  conservative for monotonic drift inside one window: a setpoint ramping by
+  A 1 °C excursion from the held baseline and back breaks flatness even
+  though the full range is below 1.5 °C. Monotonic drift can also differ: a setpoint ramping by
   1.4 °C across the week clears the dwell where a range test would still call it
   flat. AHU-0023 is the precedent and the mechanism is copied unchanged.
-- **`Reals.MovingAverage` rejected, and the tick band that follows.** The engine
-  implements it with a fixed 64-checkpoint ring, so a seven-day window would
-  need `dt ≥ 9,600 s` before it stops silently dropping its oldest samples. No
-  BAS ticks that slowly; AHU-0023 found this and this card inherits it. The
+- **Sampling limits.** A moving average would measure a mean, not the
+  deviation from the weekly reference. The
   sampler-and-dwell chain has no lower bound on tick period, and its upper bound
   is the one to watch — a reset excursion shorter than one tick is invisible to
   the flatness test, so trend at 5–15 min.
@@ -158,9 +161,9 @@ suboptimal reset strategy. Avoided-emissions basis: MOER (marginal).
   `min_expected_sp_range` and `AlarmDelay`, so the parameter has no published
   default. The shipped 20% (as `load_variation_tolerance = 10 %`, half-range)
   follows AHU-0023's `min_oat_range_for_eval` in shape and intent: a low bar a
-  real plant clears easily, not a discriminating threshold. A chiller that never
-  swings 20 points across seven days is base-loaded — NO_EVAL is the right
-  answer — or its load point is dead.
+  real plant clears easily, not a discriminating threshold. A load that stays strictly within 10 points of its sampled reference
+  for seven days makes the verdict NO_EVAL; check for base load or a dead
+  load point.
 - **Strict comparisons on both tolerances.** `Reals.LessThreshold` is `u < t`,
   so a setpoint deviating exactly 0.75 °C clears the flatness dwell and a load
   deviating exactly 10% counts as varied. Equality is measure-zero in continuous
@@ -182,7 +185,7 @@ suboptimal reset strategy. Avoided-emissions basis: MOER (marginal).
   temperature reset not functioning"; `name` carries the shorter index spelling
   from `faults/chw/README.md`, which owns names.
 - **Blind spots.** The rule reads the setpoint, never the water: a plant whose
-  setpoint moves while the chillers ignore it is CHW-0001's problem.
+  setpoint moves while the chillers fail to track it is covered by CHW-0007.
   Diagnoses 1–3 are one signature. A reset driven by something other than plant
   load — an OAT-scheduled CHWST reset in stable weather, or a demand-limited
   plant — is flat for legitimate reasons and reads as a fault whenever the load
