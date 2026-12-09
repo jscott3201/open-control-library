@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_relative_error.cxf.jsonld",
+      "description": "Flags relative flow error exactly at the 30% allowance."
+    },
+    {
+      "path": "mutants/short_tracking_dwell.cxf.jsonld",
+      "description": "Qualifies the tracking error after ten minutes instead of fifteen."
+    },
+    {
+      "path": "mutants/missing_tracking_alarm_delay.cxf.jsonld",
+      "description": "Reports a qualified tracking error immediately, omitting the additional five-minute alarm delay."
+    },
+    {
+      "path": "mutants/over_delivery_only.cxf.jsonld",
+      "description": "Uses signed rather than absolute tracking error and misses under-delivery."
+    }
+  ],
   "scenarios": [
     {
       "name": "tracking_normally",
@@ -41,7 +59,7 @@
     },
     {
       "name": "error_exactly_at_threshold",
-      "description": "Threshold edge, low side: 140 L/s against 200 L/s is 60/200 = 0.30 exactly in IEEE-754, the same double the threshold parameter carries. ratioHigh is a strict comparison, so an error sitting exactly on tracking_error_threshold reads clear and no timer starts.",
+      "description": "Threshold edge, low side: 140 L/s against 200 L/s is 60/200; division rounds to the same binary64 value as the 0.30 threshold parameter. ratioHigh is a strict comparison, so an error sitting exactly on tracking_error_threshold reads clear and no timer starts.",
       "inputs": {
         "zone_airflow": 140.0,
         "zone_airflow_sp": 200.0
@@ -102,7 +120,7 @@
     },
     {
       "name": "error_clears_between_delays",
-      "description": "Transient across the two-timer boundary: a 50% error runs from t=0 and clears at t=1000 s, after track has satisfied tracking_duration (t=900 s) but before persist has served its 300 s alarm_delay. The gate drops at t=1200 s, both timers discard their accumulated time, and nothing is reported. The duration condition alone is not a fault.",
+      "description": "Transient across the two-timer boundary: the 50% error starts at t=0 and track qualifies at 900 s. The 1000 s recovery takes effect on the 1200 s tick, when persist would otherwise mature. The gate drops on that tick, both timers discard their accumulated time, and nothing is reported. The duration condition alone is not a fault.",
       "inputs": {
         "zone_airflow": [
           { "t": 0, "value": 100.0 },
@@ -116,7 +134,7 @@
     },
     {
       "name": "brief_excursion",
-      "description": "Transient shorter than tracking_duration: the box loses flow for 700 s — a branch-pressure dip while a neighbouring zone opens up — and recovers. The gate is true for three ticks, short of the 900 s track needs, so no timer survives and no alarm is raised.",
+      "description": "Transient shorter than tracking_duration: the box loses flow for 700 s — a branch-pressure dip while a neighbouring zone opens up — and recovers. The 700 s recovery takes effect on the 900 s tick. The gate is true at 0, 300 and 600 s, then false when track would mature, so no timer survives and no alarm is raised.",
       "inputs": {
         "zone_airflow": [
           { "t": 0, "value": 100.0 },

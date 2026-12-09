@@ -4,6 +4,24 @@
     "step_s": 60,
     "horizon_s": 10800
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_drift.cxf.jsonld",
+      "description": "Reports a high deviation exactly equal to the configured drift threshold."
+    },
+    {
+      "path": "mutants/inclusive_low_drift.cxf.jsonld",
+      "description": "Reports a low deviation exactly equal to the configured drift threshold."
+    },
+    {
+      "path": "mutants/short_drift_delay.cxf.jsonld",
+      "description": "Reports persistent fleet divergence one minute before two full hours."
+    },
+    {
+      "path": "mutants/high_only_drift_alarm.cxf.jsonld",
+      "description": "Persists only positive drift for the aggregate alarm while still reporting both direction flags."
+    }
+  ],
   "scenarios": [
     {
       "name": "zones_agree",

@@ -1,0 +1,348 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 21600,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 4,
+      "entries": [
+        {
+          "content_id": "oce:canon1:372f7b0c86ce6ef64e61db6c40ff261c23b45363131aa9e8e65996495616d8a9",
+          "digest": "fnv1a128:1d89dece349389eae484e91d719d5aa0",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0006.yFault",
+            "t": 4500.0
+          },
+          "path": "mutants/inclusive_minimum_damper.cxf.jsonld",
+          "scenario": "damper_at_the_margin_is_not_at_minimum",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:354f8f7dc281720a4fe6ddf75a121b525b6d664b22f636914b446298c24d14c6",
+          "digest": "fnv1a128:5286c0111963485dea6ce76852669450",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0006.yFault",
+            "t": 4200.0
+          },
+          "path": "mutants/short_reheat_dwell.cxf.jsonld",
+          "scenario": "reheat_at_minimum_flow_cooling_season",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:005af8eb5839e3169a33dbaebbdebc6f59abdf6ee61f8e1a4c839e2fe7e4713b",
+          "digest": "fnv1a128:31da94f4235732c22c2620860d9bb5d2",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0006.yFault",
+            "t": 4200.0
+          },
+          "path": "mutants/short_reheat_alarm_delay.cxf.jsonld",
+          "scenario": "reheat_at_minimum_flow_cooling_season",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:df9ab54619f726f077a589c7a702979af9d378053c05c1eb9389adc013787ec1",
+          "digest": "fnv1a128:bf69007b2cca93d2670d255746bad74b",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0006.yFault",
+            "t": 5400.0
+          },
+          "path": "mutants/minimum_damper_after_dwell.cxf.jsonld",
+          "scenario": "damper_opens_mid_hold",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 4
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "normal_cooling_no_reheat",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 72,
+          "failed": 0,
+          "masked": 0,
+          "passed": 72
+        },
+        "name": "reheat_at_minimum_flow_cooling_season",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "reheat_in_heating_season",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "reheat_with_damper_open",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "thresholds_exactly_at_edges",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 72,
+          "failed": 0,
+          "masked": 0,
+          "passed": 72
+        },
+        "name": "thresholds_just_inside_edges",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "morning_reheat_burst_clears",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 72,
+          "failed": 0,
+          "masked": 0,
+          "passed": 72
+        },
+        "name": "damper_opens_mid_hold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 72,
+          "failed": 0,
+          "masked": 0,
+          "passed": 72
+        },
+        "name": "oat_crosses_into_cooling_season",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "reheat_waste_alarms_then_clears",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "damper_at_the_margin_is_not_at_minimum",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 803,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 797,
+        "failed": 0,
+        "masked": 0,
+        "passed": 797
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 11,
+        "total": 11
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:32022732df933de0bbdd4fcd6a24a0e25f55bde9382b614e9d50bfd55caf9333",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:415a935407dc8ee2de564369c74f298c",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:32837f7f9fdb628329570b9b403365c9",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

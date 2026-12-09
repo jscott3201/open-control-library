@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 9000 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_reheat_command.cxf.jsonld",
+      "description": "Treats a reheat command exactly at 10% as active."
+    },
+    {
+      "path": "mutants/short_waste_delay.cxf.jsonld",
+      "description": "Reports waste after 55 minutes rather than one hour."
+    },
+    {
+      "path": "mutants/reheat_after_timer.cxf.jsonld",
+      "description": "Times the oversized minimum alone before testing whether reheat is active."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_minimum",
@@ -89,6 +103,37 @@
         { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
         { "output": "yFault", "from_s": 3900, "to_s": 5100, "equals": true },
         { "output": "yFault", "from_s": 5700, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "oversized_minimum_does_not_age_the_delay_before_reheat",
+      "description": "The minimum stays at 128 L/s, above the 105 L/s allowance. Reheat first exceeds 10% at 4200 s. Only the joint condition counts toward the one-hour delay: still clear at 7500 s and alarming by 8100 s.",
+      "inputs": {
+        "zone_airflow_sp_min": 128,
+        "rht_vlv_cmd": [
+          {
+            "t": 0,
+            "value": 0
+          },
+          {
+            "t": 4200,
+            "value": 32
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 7500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 8100,
+          "to_s": 9000,
+          "equals": true
+        }
       ]
     }
   ]

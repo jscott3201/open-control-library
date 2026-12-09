@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 10800 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_alarm_limit.cxf.jsonld",
+      "description": "Reports the high-direction CUSUM when it equals the alarm limit."
+    },
+    {
+      "path": "mutants/inclusive_low_alarm_limit.cxf.jsonld",
+      "description": "Reports the low-direction CUSUM when it equals the alarm limit."
+    },
+    {
+      "path": "mutants/short_occupancy_exclusion.cxf.jsonld",
+      "description": "Starts accumulating after 59 occupied minutes rather than a full hour."
+    },
+    {
+      "path": "mutants/unoccupied_high_state_retained.cxf.jsonld",
+      "description": "Resets only the published high sum on an occupancy loss while retaining the upstream sum in feedback."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_noise_below_slack",
@@ -27,7 +45,7 @@
     },
     {
       "name": "sustained_over_delivery_alarms",
-      "description": "A steady +14.16 L/s (6 sigma) over-delivery on a 200 L/s setpoint — 7% of setpoint, well inside VAV-0004's 30% tracking band, so no threshold rule sees it. S climbs 3 per sample from the moment the gate opens and passes h = 20 seven samples later.",
+      "description": "A steady +14.16 L/s (6 sigma) over-delivery on a 200 L/s setpoint — 7% of setpoint, well inside VAV-0004's 30% tracking band, so no threshold rule sees it. S climbs 3 per sample from the moment the gate opens and passes h = 20 on its seventh accumulating sample.",
       "inputs": {
         "zone_airflow": 214.16,
         "zone_airflow_sp": 200.0,
@@ -57,7 +75,7 @@
     },
     {
       "name": "occupancy_reset_clears_accumulation",
-      "description": "Same 6 sigma bias as sustained_over_delivery_alarms, which alone alarms at 3960 s. Occupancy drops at 3900 s with S at 18, one sample short of h. The accumulator is forced to zero, and when occupancy returns at 4200 s the rule serves the first hour again before restarting from zero — so the alarm arrives at 8160 s instead.",
+      "description": "Same 6 sigma bias as sustained_over_delivery_alarms, which alone alarms at 3960 s. The last armed tick at 3840 s has S near 15 (five increments); occupancy drops at 3900 s. The accumulator is forced to zero, and when occupancy returns at 4200 s the rule serves the first hour again before restarting from zero — so the alarm arrives at 8160 s instead.",
       "inputs": {
         "zone_airflow": 214.16,
         "zone_airflow_sp": 200.0,
@@ -91,7 +109,7 @@
     },
     {
       "name": "alarm_limit_bracketed",
-      "description": "A +9.44 L/s (4 sigma) bias adds exactly 1 to S per sample, walking the accumulator across h one unit at a time: silent at S = 19 (4680 s), asserting at S = 21 (4800 s). The S = 20 sample is skipped because a normalized accumulator cannot be parked exactly on the limit.",
+      "description": "A +9.44 L/s (4 sigma) bias adds approximately 1 to S per sample, walking the accumulator across h one unit at a time: clear near S = 19 (4680 s), alarming near S = 21 (4800 s). This fixture brackets the limit without asserting 4740 s; the separate equality fixtures reach 20 exactly.",
       "inputs": {
         "zone_airflow": 209.44,
         "zone_airflow_sp": 200.0,
@@ -131,6 +149,98 @@
         { "output": "yHigh", "from_s": 0, "to_s": 10800, "equals": false },
         { "output": "yLow", "from_s": 0, "to_s": 10800, "equals": false },
         { "output": "yOccupiedOk", "from_s": 0, "to_s": 10800, "equals": false }
+      ]
+    },
+    {
+      "name": "a_high_flow_sum_equal_to_twenty_stays_clear",
+      "description": "After the occupancy exclusion, two one-minute errors of magnitude 29.5 L/s and eight of 7.375 L/s normalize to magnitudes 12.5 and 3.125. Subtracting slack 3 gives a sum of 2 x 9.5 + 8 x 0.125 = 20 at 4740 s. Equality is clear, and restoring flow at 4800 s drains the sum.",
+      "inputs": {
+        "zone_airflow_sp": 128,
+        "occ_scheduled": true,
+        "zone_airflow": [
+          {
+            "t": 0,
+            "value": 128
+          },
+          {
+            "t": 4200,
+            "value": 157.5
+          },
+          {
+            "t": 4320,
+            "value": 135.375
+          },
+          {
+            "t": 4800,
+            "value": 128
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        },
+        {
+          "output": "yHigh",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        },
+        {
+          "output": "yLow",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "a_low_flow_sum_equal_to_twenty_stays_clear",
+      "description": "After the occupancy exclusion, two one-minute errors of magnitude 29.5 L/s and eight of 7.375 L/s normalize to magnitudes 12.5 and 3.125. Subtracting slack 3 gives a sum of 2 x 9.5 + 8 x 0.125 = 20 at 4740 s. Equality is clear, and restoring flow at 4800 s drains the sum.",
+      "inputs": {
+        "zone_airflow_sp": 128,
+        "occ_scheduled": true,
+        "zone_airflow": [
+          {
+            "t": 0,
+            "value": 128
+          },
+          {
+            "t": 4200,
+            "value": 98.5
+          },
+          {
+            "t": 4320,
+            "value": 120.625
+          },
+          {
+            "t": 4800,
+            "value": 128
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        },
+        {
+          "output": "yHigh",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        },
+        {
+          "output": "yLow",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        }
       ]
     }
   ]

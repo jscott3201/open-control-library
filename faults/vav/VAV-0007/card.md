@@ -5,7 +5,7 @@ derived_from: null
 id: VAV-0007
 name: VAV airflow tracking CUSUM
 equipment: vav
-status: draft
+status: verified
 phase: 3
 method: statistical
 severity: 3
@@ -78,6 +78,11 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:5cdd8aa6436f517b67a90c4870167fe56a401af0ce7200ff85e2539a36fef6f9"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:9b8b647e3f51db1959252b796a24959a"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -90,7 +95,8 @@ This rule accumulates the error instead of thresholding it. Each sample's flow
 error is normalized against the box's own commissioned noise, the part of it that
 looks like ordinary variation is written off, and whatever is left is added to a
 running sum that grows only while the error keeps leaning the same way.
-Symmetric noise never builds; a small persistent bias always does. Two sums run,
+Errors inside the slack band do not build either sum from zero. A sustained
+one-sided bias beyond that band accumulates on its side. Two sums run,
 one per direction, so a box over-delivering and a box starving its zone arrive as
 different findings. This is the airflow channel of NIST's VPACC, the first of
 three (VAV-0008 temperature, VAV-0009 reheat-coil ΔT).
@@ -123,8 +129,8 @@ rule needs no warmup mask.
 There is no persistence timer, because `alarm_limit_h` is the timer: time enters
 through accumulated evidence rather than through a dwell on a boolean. That cuts
 both ways on the falling edge. A rule with a `TrueDelay` drops the moment its
-condition clears; this one drains at `slack_k` per sample from wherever the
-accumulator got to, so an alarm outlives the fix by however long the sum takes to
+condition clears; at the commissioned mean this one drains at `slack_k` per sample
+from the current sum, so an alarm outlives the fix by however long the sum takes to
 fall back through the limit — minutes for a small bias, an hour for a large one.
 The comparison is strict and the graph divides by `sigma_flow_error` unguarded,
 which is safe only because that divisor is a commissioned constant with a
@@ -142,8 +148,8 @@ sensor faults, and unstable airflow control.
    pickup reads low, the loop opens against it, and the *measured* error is small
    and one-signed for weeks, which is precisely the signature a threshold rule
    cannot see
-3. Unstable or badly retuned flow control — a loop that overshoots symmetrically
-   leaves both sums at zero, but one that limit-cycles around an offset does not
+3. Unstable or badly retuned flow control — small excursions inside the slack band leave both sums at zero;
+   sustained excursions beyond it can build a directional sum
 4. A mis-bound or stale `zone_airflow_sp` — a real sustained error against a
    number nobody is controlling to. Check the binding before the box
 5. Branch static pressure chronically short of what this box needs, in which case
@@ -216,9 +222,8 @@ not.
 - **`y_start` is left at the CDL default of 0.0 and no warmup gate is needed** —
   the opposite call from SYS-0010, and for a good reason rather than
   inconsistency. There the seed fabricated a step against a live reading; here
-  zero *is* the correct initial accumulator, so the delay's two-sample seed
-  persistence costs at most one sample of accumulation and can never invent a
-  fault.
+  zero *is* the correct initial accumulator, and both feedback paths are held at zero throughout the first-hour
+  exclusion. Seeding cannot cost an armed sample here.
 - **`sample_period` and the alarm limit are coupled through the tick.** The
   accumulators advance once per sample, so h is evidence per sample and
   time-to-alarm scales inversely with the tick rate. A host moving from 60 s to
@@ -230,19 +235,17 @@ not.
   here. Adding one would be redundant against evidence that is already
   time-integrated, and would delay a finding the accumulator has already
   established.
-- **The alarm drains rather than latching or clearing cleanly.** Once the error is
-  corrected the sum falls by k per sample and `yFault` stays true until it passes
-  back below h — 23 minutes in the pinned vector. Hosts should treat the assert
+- **The alarm drains rather than latching or clearing cleanly.** With error back at its mean, the sum falls by k per sample to a floor
+  of zero; the alarm clears at or below h. The recovery vector asserts
+  true through 6660 s and false from 6900 s. Hosts should treat the assert
   as the event and hold the work order, not track the falling edge.
-- **Strict `>` on both limits, bracketed rather than pinned.** The vectors walk
-  the accumulator across h one unit per sample and assert on the samples either
-  side, because a normalized running sum is a computed double that cannot be
-  parked exactly on the limit — AHU-0022's argument, and its arithmetic here is
-  off by an ulp per sample.
+- **Strict `>` on both limits.** The original `alarm_limit_bracketed` walks
+  across h and checks the ticks on either side. The two exact-equality
+  fixtures reach 20 on their respective charts at 4740 s and remain clear.
 - **Overlap with VAV-0004 is complementary, and neither suppresses the other.**
-  053 catches a big fast miss on one look (30% of setpoint, sustained 20 min);
+  VAV-0004 catches an error above 30% of an evaluable setpoint sustained for 20 min;
   this catches a small one that never clears — at the shipped parameters, roughly
-  7 to 60 L/s on a 200 L/s box, a band 053 is structurally blind to. A box far
+  7 to 60 L/s on a 200 L/s box, a band VAV-0004 does not report. A box far
   enough out will trip both, which is a corroboration rather than a duplicate.
 - **The library's units are the dictionary's, so the source's CFM figures are
   converted.** 5 CFM → 2.36 L/s at 0.4719 L/s per CFM; k and h are dimensionless
@@ -257,8 +260,7 @@ not.
   sensor, which is `stuck-actuator`'s subject and VAV-0004's binding for the
   same reasons. Both are recorded here because `playbooks/` is single-writer.
 - **Severity 3, phase 3, `method: statistical`, `g36: null`.** Severity follows
-  VAV-0004, the threshold rule on the same signal; phase 3 and the 1xx band are
-  SCHEMA.md's for advanced statistical rules, matching the reserved VAV-0010.
+  VAV-0004, the threshold rule on the same signal; phase 3 and the statistical method also appear on VAV-0010.
   VPACC predates G36 by two decades and no §5.16 clause covers terminal flow
   tracking.
 - **The direction flags are drawn as neutral pills, not red ones.** SYS-0006

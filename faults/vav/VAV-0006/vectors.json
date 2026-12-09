@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 21600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_minimum_damper.cxf.jsonld",
+      "description": "Includes a damper exactly at the upper bound for minimum position."
+    },
+    {
+      "path": "mutants/short_reheat_dwell.cxf.jsonld",
+      "description": "Qualifies cooling-season reheat after 55 rather than 60 minutes."
+    },
+    {
+      "path": "mutants/short_reheat_alarm_delay.cxf.jsonld",
+      "description": "Allows ten instead of fifteen additional minutes after reheat qualifies."
+    },
+    {
+      "path": "mutants/minimum_damper_after_dwell.cxf.jsonld",
+      "description": "Times warm-weather reheat before establishing that the damper is near minimum."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_cooling_no_reheat",
@@ -115,6 +133,23 @@
         { "output": "yFault", "from_s": 0, "to_s": 4200, "equals": false },
         { "output": "yFault", "from_s": 4800, "to_s": 10500, "equals": true },
         { "output": "yFault", "from_s": 11100, "to_s": 21600, "equals": false }
+      ]
+    },
+    {
+      "name": "damper_at_the_margin_is_not_at_minimum",
+      "description": "Reheat at 32% and outdoor air at 24 degrees both qualify. A damper fixed at exactly 35% does not satisfy the strict minimum-position test, however long the other terms hold.",
+      "inputs": {
+        "rht_vlv_cmd": 32,
+        "oat": 24,
+        "zone_dmpr_pos": 35
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 21600,
+          "equals": false
+        }
       ]
     }
   ]

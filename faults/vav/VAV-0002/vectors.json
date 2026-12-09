@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 21600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_maximum_request.cxf.jsonld",
+      "description": "Includes a request exactly at the 99% maximum-request threshold."
+    },
+    {
+      "path": "mutants/short_rogue_dwell.cxf.jsonld",
+      "description": "Qualifies the rogue request after 55 rather than 60 minutes."
+    },
+    {
+      "path": "mutants/short_rogue_alarm_delay.cxf.jsonld",
+      "description": "Allows only 25 minutes of additional persistence after the request qualifies."
+    },
+    {
+      "path": "mutants/satisfaction_after_rogue_dwell.cxf.jsonld",
+      "description": "Credits a maximum request before enough other zones are satisfied."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_diversity",

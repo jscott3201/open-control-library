@@ -5,7 +5,7 @@ derived_from: null
 id: VAV-0006
 name: Reheat waste during cooling season
 equipment: vav
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -65,6 +65,11 @@ energy_impact:
 emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:32022732df933de0bbdd4fcd6a24a0e25f55bde9382b614e9d50bfd55caf9333"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:32837f7f9fdb628329570b9b403365c9"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description

@@ -1,0 +1,357 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 10800,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 6,
+      "entries": [
+        {
+          "content_id": "oce:canon1:37595c7789e168c3463743760abbf06a7d6a76437ac1f5dccbff0cc614465d17",
+          "digest": "fnv1a128:55938076a8f0e2eb28267cda35553cc5",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0009.yFault",
+            "t": 5640.0
+          },
+          "path": "mutants/inclusive_high_alarm_limit.cxf.jsonld",
+          "scenario": "a_high_discharge_sum_equal_to_one_hundred_stays_clear",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:4323f00c9e4c231318bb818849e28f09fee9652a4553ea13f49ec7ff370581a2",
+          "digest": "fnv1a128:4b76e56383956467f38b91b2bc23cb31",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0009.yFault",
+            "t": 5640.0
+          },
+          "path": "mutants/inclusive_low_alarm_limit.cxf.jsonld",
+          "scenario": "a_low_discharge_sum_equal_to_one_hundred_stays_clear",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:8cd7780986d3ec2e88f58c2396d07dc75adb22ad821497ee44066318bc7df671",
+          "digest": "fnv1a128:d599718d91ba0c234380b844559e8203",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 4,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0009.yOccupiedOk",
+            "t": 3540.0
+          },
+          "path": "mutants/short_occupancy_exclusion.cxf.jsonld",
+          "scenario": "healthy_variation_below_slack",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:6f71282b96ebf6eb15329ef7cde7fc37ca605d4ae01a54ae63697d7c6c35ea7e",
+          "digest": "fnv1a128:1740b8775f87809443d92e0fd21bdbe9",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:vav_0009.yFault",
+            "t": 4320.0
+          },
+          "path": "mutants/slow_high_feedback.cxf.jsonld",
+          "scenario": "leak_accumulates_to_alarm",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:b23a58aa1e43d95246a0d5ae1a2886b322889fb0565476378cbd8adceb462a8e",
+          "digest": "fnv1a128:1d59dda6120e39f018eda19ab92c68f7",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:vav_0009.yFault",
+            "t": 4200.0
+          },
+          "path": "mutants/slow_low_feedback.cxf.jsonld",
+          "scenario": "negative_bias_accumulates_on_low_side",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:e11fa59dc0b5688fa77680679a56028871fdd1df97c038723db5cb934ab2699b",
+          "digest": "fnv1a128:40e82646e07e257bb9106abe118295b8",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0009.yFault",
+            "t": 4260.0
+          },
+          "path": "mutants/open_reheat_keeps_high_history.cxf.jsonld",
+          "scenario": "reheat_command_resets_accumulator",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 6
+    },
+    "scenarios": [
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 904,
+          "failed": 0,
+          "masked": 0,
+          "passed": 904
+        },
+        "name": "healthy_variation_below_slack",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 539,
+          "failed": 0,
+          "masked": 0,
+          "passed": 539
+        },
+        "name": "leak_accumulates_to_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 539,
+          "failed": 0,
+          "masked": 0,
+          "passed": 539
+        },
+        "name": "negative_bias_accumulates_on_low_side",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 358,
+          "failed": 0,
+          "masked": 0,
+          "passed": 358
+        },
+        "name": "unoccupied_resets_mid_accumulation",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 359,
+          "failed": 0,
+          "masked": 0,
+          "passed": 359
+        },
+        "name": "warmup_hour_runs_from_the_occupied_transition",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 360,
+          "failed": 0,
+          "masked": 0,
+          "passed": 360
+        },
+        "name": "reheat_command_resets_accumulator",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 177,
+          "failed": 0,
+          "masked": 0,
+          "passed": 177
+        },
+        "name": "alarm_clears_as_accumulator_drains_through_h",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 724,
+          "failed": 0,
+          "masked": 0,
+          "passed": 724
+        },
+        "name": "reheat_open_throughout_channel_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 543,
+          "failed": 0,
+          "masked": 0,
+          "passed": 543
+        },
+        "name": "a_high_discharge_sum_equal_to_one_hundred_stays_clear",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 543,
+          "failed": 0,
+          "masked": 0,
+          "passed": 543
+        },
+        "name": "a_low_discharge_sum_equal_to_one_hundred_stays_clear",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 1810,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 5046,
+        "failed": 0,
+        "masked": 0,
+        "passed": 5046
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 10,
+        "total": 10
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:16a14ab972b57ce9bf4d7b672c3800b632f31f5ce5e01a7192e68930ec53cc08",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:a6cc1b7ccd7731c163923f6889653b7b",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:c00893cd3e82a18661a8635a1b4bb819",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}
