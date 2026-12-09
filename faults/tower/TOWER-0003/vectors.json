@@ -4,10 +4,24 @@
     "step_s": 60,
     "horizon_s": 14400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_start_limit.cxf.jsonld",
+      "description": "Treats exactly five fan starts per hour as excessive."
+    },
+    {
+      "path": "mutants/short_cycling_delay.cxf.jsonld",
+      "description": "Alarms after 14 continuous minutes over the start limit instead of 15."
+    },
+    {
+      "path": "mutants/count_fan_stops.cxf.jsonld",
+      "description": "Accumulates fan stops instead of starts in the trailing count window."
+    }
+  ],
   "scenarios": [
     {
       "name": "three_starts_per_hour",
-      "description": "Normal staging: the tower cell is idle for the first 20 minutes, then runs 8 minutes and rests 12 \u2014 a 20-minute cycle, three starts an hour against a 5/h ceiling. The rolling count holds at 3.0 for the whole run, including the warm-up window, where three starts an hour also happens to be the extrapolated pace.",
+      "description": "Normal staging: the tower cell is idle for the first 20 minutes, then runs 8 minutes and rests 12 \u2014 a 20-minute cycle, three starts an hour against a 5/h ceiling. During warm-up the pace is zero before the first start and never exceeds 3/h. Once the window fills, every trailing hour contains exactly three starts.",
       "inputs": {
         "tower_fan_status": [
           {
@@ -854,7 +868,7 @@
     },
     {
       "name": "warmup_rate_asserts",
-      "description": "Startup artifact, and the reason the host must report NO_EVAL for the first count_window: two starts two minutes apart read as a 40/h pace, because the growing-window divisor is elapsed time rather than count_window. cntHigh is true from t = 60 s and alarm_delay (900 s) expires long before the window fills, so yFault asserts at t = 960 s on the strength of two starts. The reading decays as the window grows and falls below 5.0 at t = 1440 s, clearing the alarm.",
+      "description": "Startup artifact, and the reason the host must report NO_EVAL for the first count_window: two starts two minutes apart read as a 40/h pace, because the growing-window divisor is elapsed time rather than count_window. cntHigh is true from t = 60 s and alarm_delay (900 s) expires long before the window fills, so yFault asserts at t = 960 s on the strength of two starts. The reading decays as the window grows and reaches exactly 5.0 at t = 1440 s, clearing the alarm.",
       "inputs": {
         "tower_fan_status": [
           {
@@ -898,7 +912,7 @@
     },
     {
       "name": "startup_spike_clears",
-      "description": "Transient shorter than alarm_delay. A single start one tick after load extrapolates to a 60/h pace, so cntHigh is true from t = 60 s, but the reading decays with the growing window and drops below 5.0 at t = 720 s. cntHigh held for 600 s against a 900 s alarm_delay, so nothing asserts \u2014 the same single-start history as single_long_run, seen from inside the warm-up window.",
+      "description": "Transient shorter than alarm_delay. A single start one tick after load extrapolates to a 60/h pace, so cntHigh is true from t = 60 s, but the reading decays with the growing window and reaches exactly 5.0 at t = 720 s. cntHigh held for 660 s against a 900 s alarm_delay, so nothing asserts \u2014 the same single-start history as single_long_run, seen from inside the warm-up window.",
       "inputs": {
         "tower_fan_status": [
           {
@@ -922,7 +936,7 @@
     },
     {
       "name": "spread_burst_clears_before_delay",
-      "description": "Transient in the steady-state regime, and the contrast case for six_starts_per_hour_trips: the same six starts 600 s apart, but the burst stops after the sixth. count reaches 6.0 at t = 6600 s and falls back to 5.0 at t = 7200 s when the first start leaves the trailing hour, so cntHigh held 540 s against a 900 s alarm_delay and nothing asserts. How long a crossing survives is count_window minus the span of the starts that caused it.",
+      "description": "Transient in the steady-state regime, and the contrast case for six_starts_per_hour_trips: the same six starts 600 s apart, but the burst stops after the sixth. count reaches 6.0 at t = 6600 s and falls back to 5.0 at t = 7200 s when the first start leaves the trailing hour, so cntHigh held 600 s against a 900 s alarm_delay and nothing asserts. How long a crossing survives is count_window minus the span of the starts that caused it.",
       "inputs": {
         "tower_fan_status": [
           {

@@ -1,0 +1,532 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.oat"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.tower_basin_temp"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.tower_basin_heater_cmd"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.tower_basin_heater_status"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.yHeaterFailToRun"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.yLowBasinTemp"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.yFreezeExposure"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.basinLow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.lowCondition"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.thermalProof"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.notHeaterStatus"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterProof"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.anyFault"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "2.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.lowCondition.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.yFreezeExposure"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.basinLow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.basinLow.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.basinLow.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.basinLow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.basinLow.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "4.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.basinLow.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.basinLow.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.lowCondition.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.lowCondition",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.lowCondition.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.lowCondition.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.lowCondition.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.lowCondition.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.lowCondition.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.lowCondition.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.thermalProof.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.thermalProof",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.thermalProof.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.thermalProof.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.thermalProof.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.thermalProof.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.thermalProof.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1740.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.thermalProof.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.thermalProof.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.thermalProof.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.anyFault.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.yLowBasinTemp"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.notHeaterStatus",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.notHeaterStatus.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.notHeaterStatus.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.notHeaterStatus.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.notHeaterStatus.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterProof.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.heaterProof",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterProof.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterProof.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterProof.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterProof.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.heaterProof.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "120.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.heaterProof.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.heaterProof.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.heaterProof.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.anyFault.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.yHeaterFailToRun"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.anyFault",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Or",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.anyFault.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.anyFault.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.anyFault.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.anyFault.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.anyFault.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.anyFault.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.oat",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.tower_basin_temp",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.basinLow.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.tower_basin_heater_cmd",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.tower_basin_heater_status",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:tower_0006.notHeaterStatus.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.yHeaterFailToRun",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.yLowBasinTemp",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:tower_0006.yFreezeExposure",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

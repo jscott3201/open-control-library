@@ -5,7 +5,7 @@ derived_from: null
 id: TOWER-0003
 name: Tower fan short-cycling
 equipment: tower
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -64,6 +64,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:f65a2b2a6bff7798a5890d5fb74881d7d86ba1751e3695c37a08f12bedbd9d3a"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:19e11e92ee1c12c8258ce06fcab59291"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -187,8 +192,7 @@ Avoided-emissions basis: N/A.
   `Logical.Edge` compares `u` against `pre_u_start` on the first tick, so a fan
   already running when the rule loads registers a start at t = 0. It encloses no
   area (`dt` is zero on the first tick) and never reaches the count, so
-  `pre_u_start` is written explicitly as `false` and not exposed as a card
-  parameter.
+  `initial_running_status` exposes `start.pre_u_start` with a default of `false`.
 - **Startup artifact (b): the first hour reads as a pace, and here it can reach a
   verdict.** While `t < count_window` the moving average divides by elapsed time,
   so two starts in the first three minutes read as 40/h — the pace, extrapolated.
@@ -205,10 +209,11 @@ Avoided-emissions basis: N/A.
   threshold and it errs toward silence.
 - **How long a crossing survives is `count_window` minus the span of the starts
   that caused it.** Six starts inside ten minutes hold `cntHigh` for nearly an hour
-  and always alarm; six spread across fifty minutes hold it for 600 s and never do
-  — same starts per hour, opposite verdicts, and the difference is invisible in the
-  printed equation (`six_starts_per_hour_trips` against
-  `spread_burst_clears_before_delay` pins both). What the rule reports is cycling
+  and always alarm; six spread across fifty minutes hold it for 600 s and cannot alarm
+  if the burst stops. In
+  `six_starts_per_hour_trips` the starts continue every 600 s, so each new
+  start replaces the one leaving the window and the count stays at six.
+  In `spread_burst_clears_before_delay` the seventh start never comes. What the rule reports is cycling
   sustained above the ceiling, not every excursion through it.
 - **Severity 3, where RTU-0001's compressor sibling is severity 2.** Same
   detection shape, cheaper asset: a tower fan motor and gear reducer cost a

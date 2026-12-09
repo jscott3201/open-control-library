@@ -16,6 +16,15 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the cooling tower fault bundles
+
+`TOWER-0001`, `TOWER-0002`, `TOWER-0003`, `TOWER-0004`, `TOWER-0005` and
+`TOWER-0006` catch all 17 mutants at engine `v0.8.0`. Four new scenarios pin
+signed approach, loaded-fan time before a range alarm, signed setpoint error,
+and exposed cold-basin time. TOWER grows from 103 to 107 scenarios. Correct
+the transient and fan-floor descriptions, cluster membership, and the
+fan-start counting examples in `TOWER-0001` through `TOWER-0003`. (GitHub #153)
+
 ### Verify the hydronic pump fault bundles
 
 `PMP-0001`, `PMP-0002`, `PMP-0003`, `PMP-0004`, `PMP-0005` and `PMP-0006`

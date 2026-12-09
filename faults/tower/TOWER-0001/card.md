@@ -5,7 +5,7 @@ derived_from: null
 id: TOWER-0001
 name: Tower approach high at fan capacity
 equipment: tower
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -49,7 +49,7 @@ params:
   alarm_delay:
     default: 1800.0
     unit: s
-    description: "Continuous high approach at capacity required before the alarm asserts (30 min). Shorter than the library's usual hour because the fan gate already excludes transients and the at-capacity window itself may only last an hour or two on a shoulder-season peak."
+    description: "Continuous high approach at capacity required before the alarm asserts (30 min). Shorter than the library's usual hour because the fan gate already excludes part-load operation and the at-capacity window itself may only last an hour or two on a shoulder-season peak."
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Chiller compressor energy via condenser lift (the tower fan is already at capacity and spends nothing extra)
@@ -59,6 +59,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:bbfc9d4cde983cd4dfe6373becee6be5a47b127d2e0d05542a2c752845f2211d"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:9db5bf9bc552a5e2f9a92eecef805e47"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -197,7 +202,7 @@ its own factors.
   sign demands it (HP-0001's regression slope).
 - **`alarm_delay = 1800 s` departs from the hour its siblings use.** CHW-0004
   and HW-0004 require 60 minutes because their gates admit a lot of ordinary
-  operation; here the fan gate has already excluded everything transient, and a
+  operation; here the fan gate already excludes part-load operation, and a
   full-capacity window on a shoulder-season afternoon can be shorter than the
   alarm delay itself. Thirty minutes still covers a staging transition and a
   load step.
