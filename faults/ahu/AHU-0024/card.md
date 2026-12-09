@@ -10,7 +10,7 @@ phase: 2
 method: statistical
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0024"
@@ -53,9 +53,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU fan energy (cubic fan-speed estimate)
-  savings_range: 1-3% site energy (PNNL-25985 EEM-12)
+  savings_range: "1–3% of site energy is PNNL-25985 EEM-12’s population estimate for correcting missing DSP reset in AHUs; it is not a prediction for this site"
   climate_sensitivity: neutral
-  runtime_estimation: "estimated fan power saved = baseline fan kW × [1 − (new speed / baseline speed)³] at comparable operating conditions; a 20% speed reduction gives ~49% less power"
+  runtime_estimation: "Optional speed-based estimate only: saved_kw ≈ baseline_fan_kw × [1 − (new_speed/baseline_speed)³], where baseline_fan_kw and both speeds are MEASURED fan/VFD values at comparable airflow and zone-damper demand, and baseline_fan_kw is the measured power at baseline_speed under those same conditions. A pressure setpoint reduction alone determines neither the speed change nor the saving, and this rule reads no speed or power. The affinity form is approximate (fixed system curve, drive losses excluded); otherwise estimate from metered fan kW before/after at comparable conditions."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -72,7 +72,8 @@ The duct static pressure setpoint remains fixed despite varying zone demand. A
 functioning DSP reset (G36 §5.16.1 trim-and-respond) lowers the setpoint when zone
 dampers are not widely open; lower pressure demand can reduce fan speed and power.
 This rule is a member of CLU-02. The missing-reset playbook cites 74% prevalence for
-the combined SAT/DSP reset problem and describes the remote sequence fix.
+the combined SAT/DSP reset problem in the PNNL 151-building study, and describes
+the remote sequence fix.
 
 ## Detection Logic
 
@@ -105,19 +106,31 @@ and low demand: `evaluation_window + alarm_delay` (4 days).
 4. Zone damper feedback not connected to the AHU controller
 
 ## Energy Impact
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
+reads a duct-static-pressure setpoint and the maximum zone damper command; it
+measures no fan speed and no power, so no saving follows from the pressure
+signal alone. Where a host has measured fan data at comparable airflow and
+damper demand:
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-12). The playbook's
-example uses fan speed: a 20% reduction gives about 49% less power under the
-cube-law estimate. A pressure setpoint alone does not determine the speed change or
-the energy saved. Savings 1–3% of site energy; climate-neutral. The playbook reports
-74% prevalence for missing SAT/DSP reset combined.
+```
+saved_kw ≈ baseline_fan_kw × [1 − (new_speed/baseline_speed)³]
+```
+
+`baseline_fan_kw` and both speeds must be measured values under comparable
+operating conditions (a 20% *speed* reduction giving ~49% less power is the
+affinity illustration, 0.8³ = 0.512 — not a pressure-setpoint conversion).
+PNNL-25985 EEM-12's 1–3% of site energy is a population estimate for DSP-reset
+correction in AHUs, retained here only with that scope. Climate-neutral.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 400–3,000 kg CO₂e/yr (excess fan
-energy, cubic fan-speed estimate). Avoided-emissions basis: MOER.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+Excess fan energy is purchased electricity: convert the host-estimated kWh
+change above (from measured fan power/speeds at comparable conditions) at
+the marginal operating emissions rate (MOER).
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The speed-based formula is retained only with measured baseline power and measured speeds at comparable conditions (was stated without those inputs and carried an annual kg range at HIGH confidence); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. A pressure setpoint change alone yields no energy estimate.
 
 - **`zone_dmpr_pos_all` (array) → host-derived `zone_dmpr_pos_max` (scalar).** The
   reference consumes every zone damper position; library v1 avoids array boundary

@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: MEDIUM
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0025"
   - "PNNL RetuningOpps A02"
@@ -54,12 +54,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU heating or cooling energy (out-of-season operation)
-  savings_range: 5-15% of the affected subsystem's energy while the fault is active
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied coil capacities validated against delivered load (see runtime_estimation)"
   climate_sensitivity: both
-  runtime_estimation: "heating lockout: waste_kw = htg_vlv_cmd/100 × ahu_htg_capacity_kw; cooling lockout: waste_kw = clg_vlv_cmd/100 × ahu_clg_capacity_kw"
+  runtime_estimation: "Command-scaled proxies only: heating branch waste_kw ≈ htg_vlv_cmd/100 × ahu_htg_capacity_kw; cooling branch waste_kw ≈ clg_vlv_cmd/100 × ahu_clg_capacity_kw. Each assumes delivered coil load scales linearly with valve command and that no legitimate load (reheat, DHW, process, heat recovery) is being served — both host validations, not measurements by this rule. Capacities are host-supplied design values (kW thermal); confirm valve position/feedback and delivered capacity before attributing waste. Preferred: metered fuel/thermal or electric energy during flagged hours."
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:50ee57f7d0d3a4cb3cb325b8f992f3076524216fb33f151d28ddf17ac957d361"
   engine_version: "0.8.0"
@@ -75,7 +75,7 @@ that coil may be missing or overridden. The graph reads commands: a mechanically
 stuck valve commanded shut does not by itself satisfy either branch. Out-of-season
 coil operation is pure waste — the load it serves is either nonexistent or better
 met by outdoor air — and it usually runs for months before anyone notices, because
-nothing about it is uncomfortable. Present in roughly 15% of buildings; a member
+nothing about it is uncomfortable. a member
 fault of CLU-01 (Simultaneous Heating & Cooling), whose trigger is AHU-0016.
 
 ## Detection Logic
@@ -110,26 +110,31 @@ morning warmup tails, and short manual valve strokes.
    a sensor in an exhaust path reads warm year-round)
 
 ## Energy Impact
+CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The graph reads valve
+*commands* against outdoor-air lockouts; it measures no flow, delivered load,
+or energy. Command-scaled proxies, each valid only after the host confirms
+valve position/delivered capacity and excludes legitimate loads (reheat, DHW,
+process, heat recovery):
 
-CRITICAL_WASTE, MEDIUM confidence, DIRECT_MEASUREMENT. The following estimate
-assumes the delivered load scales with valve command. Confirm position and delivered
-capacity before attributing waste: heating branch `waste_kw = htg_vlv_cmd/100 ×
-ahu_htg_capacity_kw`, cooling branch `waste_kw = clg_vlv_cmd/100 ×
-ahu_clg_capacity_kw`. Correcting the lockout saves 5–15% of the affected subsystem's
-energy while the fault is active (PNNL-25985 EEM-38). Confidence is MEDIUM rather
-than HIGH because the lockout temperatures are site-specific: a building with a
-genuine year-round reheat load or a heat-recovery scheme may legitimately hold a
-coil open outside the default band. Sensitive to both climates — the heating branch
-bites in shoulder seasons and summer, the cooling branch in winter.
+```
+heating branch: waste_kw ≈ htg_vlv_cmd/100 × ahu_htg_capacity_kw
+cooling branch: waste_kw ≈ clg_vlv_cmd/100 × ahu_clg_capacity_kw
+```
+
+Capacities are host-supplied design thermal kW. No generic percentage is
+claimed for this finding; PNNL-25985 EEM-38's range prices simultaneous
+heating-and-cooling correction, a different (two-coil) fault this rule does
+not by itself establish.
 
 ## Emissions Impact
-
-Scope 1 + 2, DIRECT_EMISSIONS, MEDIUM confidence; typical 500–4,000 kg CO₂e/yr.
-The two branches land in different inventories: out-of-season heating is usually
-scope 1 gas at the boiler, out-of-season cooling is scope 2 electricity at the
-chiller. Avoided-emissions basis: marginal operating emissions rate (MOER).
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+Branches land in different inventories: out-of-season heating is usually
+Scope 1 gas (static combustion factor), out-of-season cooling is Scope 2
+electricity (MOER). Convert only the host-validated fuel/kWh change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The estimate scales actuator commands by design capacity (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM confidence retained, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed.
 
 - Severity 3 (warning), per the reference's chapter 9 card — its only severity
   statement for this fault, since the §5.8.1 index carries no severity column.

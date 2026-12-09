@@ -6,7 +6,7 @@
 | **Fix complexity** | Remote fix (90%) · Controller upgrade (10%) |
 | **Typical time** | 1–4 h remote (sequence programming) |
 | **Typical cost** | $0 remote / $2,000–$5,000 if controller upgrade needed |
-| **Energy impact** | EEM-05 (SAT reset): 1–4.4% site energy, 2.5% national median. EEM-12 (DSP reset): 1–3% site energy via cubed fan law. Combined, absent in 74% of buildings (PNNL 151-building study). |
+| **Energy impact** | AHU scope only: EEM-05 (SAT reset) 1–4.4% site energy, 2.5% national median; EEM-12 (DSP reset) 1–3% site energy. Combined, absent in 74% of the buildings in the PNNL 151-building study. No percentage is claimed for the HW-0006/HW-0008 plant-side additions, and no pressure-setpoint change converts to an energy saving by a cube law (see Step 4). |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156).
 
@@ -54,6 +54,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156).
 2. SAT setpoint should modulate up during low demand, down during high demand;
    DSP setpoint should decrease when zone dampers are mostly closed.
 3. The fault should clear within one evaluation window (typically 7 days).
-4. Expected savings: ~2.5% of site energy from SAT reset alone (PNNL national
-   median); DSP reset adds 1–3% via the cubed fan law (a 20% fan-speed
-   reduction yields ~49% fan-power reduction).
+4. Population estimates (AHU only): ~2.5% of site energy from SAT reset alone
+   (PNNL national median); EEM-12's 1–3% for DSP reset. The "20% reduction
+   yields ~49%" figure is a fan-*speed* affinity illustration (0.8³ = 0.512),
+   not a pressure-setpoint conversion: for AHU-0031 and HW-0006, estimate only
+   from measured fan/pump speed and power at comparable operating conditions,
+   or metered kW before/after. No percentage is claimed for HW-0006/HW-0008.

@@ -16,6 +16,47 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Correct energy, emissions and prevalence claims (catalog only)
+
+`AHU-0006`, `AHU-0014`, `AHU-0015`, `AHU-0017`, `AHU-0021`, `AHU-0025`, `AHU-0026`,
+`AHU-0030`, `AHU-0034` and `AHU-0037`: temperature-inferred mixing fractions, net
+sensible coil heat and actuator/damper commands were classified as
+`DIRECT_MEASUREMENT`/`DIRECT_EMISSIONS` (mostly at HIGH confidence) with generic
+savings percentages and borrowed annual kg ranges. Reclassified
+`PROXY_ESTIMATION`/`PROXY_EMISSIONS` at MEDIUM confidence (AHU-0006 and AHU-0025
+retain MEDIUM); each card now states its actual inputs (temperatures only, or
+commands only), the host-supplied quantities any retained estimate needs with
+units (airflow m³/s measured or design-stated, density, specific heat, capacities),
+preserves the estimate's sign, and claims no generic percentage or annual
+emissions figure. The unsourced "15% of buildings" (AHU-0021/AHU-0025/AHU-0030)
+and "about 10%" (AHU-0026) prevalence sentences are deleted; AHU-0017's Cowan
+figure is retained only scoped to the packaged-RTU economizer population surveyed.
+`AHU-0024`: the fan-speed cube estimate is retained only with measured baseline
+fan kW and measured speeds at comparable airflow/damper demand (a pressure
+setpoint alone yields no estimate); annual kg range removed, MEDIUM.
+`AHU-0031` and `HW-0006`: pressure-ratio/pressure-reduction cubed formulas
+replaced with measured-power or speed-based affinity estimates at comparable
+conditions (affinity relates power to speed, not pressure); AHU-0031 to MEDIUM,
+HW-0006 to MEDIUM. `HW-0006`, `HW-0007`, `HW-0008`: the combined 1–3% of site
+energy reset figure (source and attribution unconfirmed; the AHU EEM-12 figure
+prices fan DSP reset) is removed everywhere, with all annual ranges; HW-0008
+confidence to MEDIUM. `HW-0003` and the HW index: the >25% lockout-prevalence
+figure is retained only scoped to the PNNL 151-building study population, the
+100%-while-active statement conditioned on no legitimate
+heating/DHW/freeze/process load, the waste formula corrected to per-unit sums
+over firing boilers and running pumps, and the annual range removed.
+`RTU-0007`, `RTU-0008`, `RTU-0009`: generic compressor-energy percentages and
+annual ranges removed; NIST SP 1087 and BEE figures retained only with their
+laboratory populations and thumb-rule status stated, metered power preferred.
+The RTU index's "most common system / dominate" ranking and the "most packaged
+units lack this sensor" point note (now: not assumed present, no fleet rate
+claimed) are corrected, as are the conflicting energy headers in the
+`economizer-failure`, `missing-reset`, `rtu-compressor-refrigerant`,
+`stuck-actuator`, `simultaneous-hc` and `after-hours-operation` playbooks.
+`points/ahu.points.json`: the stale "VAV dictionary pending" notes now point to
+`zone_dmpr_pos` and `rht_vlv_cmd` in `points/vav.points.json`. No graph, vector,
+receipt, parameter, point identity or `ENGINE_PIN` change. (GitHub #165)
+
 ### Verify the final twelve air-handler drafts
 
 `AHU-0028`, `AHU-0029`, `AHU-0030`, `AHU-0031`, `AHU-0032`, `AHU-0033`,

@@ -2,10 +2,11 @@
 
 Packaged rooftop unit fault detection rules (`RTU-*`). Source grounding:
 HVAC FDD Reference v1.0 ch.11 (adapted authority — see each card's Deviations
-section). RTUs are the most common commercial HVAC system type, and the
-chapter's emphasis follows the field data: economizer problems affect 54% of
-units (Cowan 2004), and compressor short-cycling and coil fouling dominate the
-mechanical failures.
+section). For scale only: Cowan's 2004 survey of packaged RTU economizers found
+at least one economizer fault on 54% of the units surveyed — an RTU study
+population, not a rate for any other equipment population, and not a finding
+rate for any single rule below. No prevalence ranking among RTU faults is
+claimed.
 
 Point dictionary: [`points/rtu.points.json`](../../points/rtu.points.json).
 
@@ -32,7 +33,7 @@ adaptation.
 RTU-0007 shipped once the host-fitted-baseline
 convention resolved its two-variable (stage AND outdoor temperature) curve
 as the derived point `cond_split_baseline`; its remaining constraint is the
-condenser leaving-air temperature sensor most packaged units lack, declared
+condenser leaving-air temperature sensor, which is not assumed present on a packaged unit, declared
 on the card as a retrofit gate rather than a deferral.
 
 ## Relationships

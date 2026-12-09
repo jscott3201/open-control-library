@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
 confidence: MEDIUM
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
   - "G36 §5.16.14 FC#6 (text per Addendum u public review)"
@@ -57,9 +57,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU ventilation thermal energy
-  savings_range: "2-10% of the subsystem (HVAC FDD Reference §5.8.1 index row, EEM 06 and 17)"
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied supply airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "High side only: excess_oa_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × |oat − rat|, mirroring AHU-0021 — the thermal power spent conditioning outdoor air the ventilation calculation does not require. The low side has no energy term: under-ventilation costs less energy, not more, and the finding is an indoor-air-quality one. A host accumulating energy from this rule must therefore check the sign of (oaf − min_oa_fraction) before adding anything, and must not treat a low-side alarm as savings recovered by fixing it"
+  runtime_estimation: "High branch only, and only where the recomputed excess fraction is positive: excess_oa_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × |oat − rat| — a sensible-heat proxy. oaf is inferred from mat/rat/oat, not measured airflow; supply_airflow_m3s is host-supplied (measured preferred, design value is an assumption) and must be stated with its basis. The low branch under-ventilates and has no waste term."
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
@@ -148,38 +148,31 @@ sensor within its rated accuracy can account for most of a deviation this rule
 reports.
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, MEDIUM confidence, DIRECT_MEASUREMENT, savings 2–10% of the
-subsystem — the §5.8.1 index row, the only energy statement the reference makes
-here. For the high branch the host recomputes the excess fraction from the live inputs:
-`(mat − rat)/(oat − rat) − min_oa_fraction`. The graph does not expose `dev.y`:
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The outdoor-air fraction is
+inferred from three temperatures (a mixing-box proxy), not measured airflow, and
+the graph exposes no fraction or power. For the high branch only, and only where
+the host-recomputed excess fraction is positive:
 
 ```
 excess_oa_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 × 1.005 × |oat − rat|
 ```
 
-Payback lands in the upper half of the range in heating-dominant climates,
-where every extra cubic metre costs most. The index maps the fault to
-PNNL-25985 EEM-06 (OA damper faults) and EEM-17 (demand control ventilation).
-MEDIUM rather than AHU-0021's HIGH on the same quotient, because a low-side
-alarm has no energy term at all — under-ventilating saves energy while failing
-the occupants, so a host must check that the recomputed excess fraction is
-positive before counting waste — and because three of the four diagnoses are
-sensor errors, which waste nothing.
+`supply_airflow_m3s` (m³/s), density (kg/m³) and specific heat (kJ/kg·K) are
+host-supplied; state whether airflow is measured or a design value. Result is
+sensible thermal kW, not coil electric or fuel input. No generic percentage is
+claimed for this finding. The low branch under-ventilates: it saves thermal
+energy while failing occupants, so no waste term exists for it.
 
 ## Emissions Impact
-
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence. On the high branch the split
-follows the season, as for AHU-0021: excess outdoor air burns Scope 1 fuel at
-the heating coil in winter, draws Scope 2 electricity at the chiller in summer,
-and collapses to Scope 2 on an all-electric unit. The low branch has nothing to
-attribute. PROXY where the index says DIRECT because the fraction is measured
-but the mass flow it must be multiplied by is not — this rule is worth
-deploying precisely on units with three temperature sensors and no airflow
-station. Avoided-emissions basis: marginal operating emissions rate (MOER) for
-the electric half, static combustion factor for the fuel half.
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+On the high branch the split follows the heating/cooling source: fuel at the
+heating coil is Scope 1 (static combustion factor), purchased cooling is
+Scope 2 (marginal operating emissions rate, MOER). The low branch has nothing
+to attribute. Convert only the host-estimated kWh/fuel change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is temperature-inferred and airflow is host-supplied, not measured by the rule (frontmatter previously said DIRECT_MEASUREMENT while emissions said PROXY); classified PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM confidence retained, with the generic subsystem percentage removed as a site prediction.
 
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0006 only as a §5.8.1 index row — a name and an

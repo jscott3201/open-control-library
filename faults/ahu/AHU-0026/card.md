@@ -10,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0026"
   - "PNNL RetuningOpps A11"
@@ -44,12 +44,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU ventilation (outdoor-air conditioning) energy during unoccupied operation
-  savings_range: 3-10% of off-hours energy; 100% of ventilation energy while the fault is active
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied outdoor-air flow and temperatures (see runtime_estimation)"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "waste_kw = (oa_dmpr_cmd/100) × design_oa_flow × cp × |OAT − RAT|"
+  runtime_estimation: "waste_kw ≈ oa_flow_m3s × ρ·cp × |oat − rat| — a sensible-heat proxy. This rule reads only oa_dmpr_cmd (a command, not an outdoor-air fraction or flow) plus schedule/status; oa_flow_m3s (host-supplied: measured OA flow preferred, or design OA flow × actual fraction if the host has it), oat, rat, density and specific heat are all host inputs with units stated. Scaling design OA flow by damper command alone assumes linear damper authority and must be validated. Latent load is excluded; thermal kW converts to fuel/electric only through plant efficiency."
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:90cbf40e0442a486bbd849652509ae456807ee39a695e081572710fc7b3802ef"
   engine_version: "0.8.0"
@@ -65,7 +65,7 @@ warmup, a tenant override — needs no ventilation: there is nobody to ventilate
 for, so every cubic metre of outdoor air drawn in is heated or cooled to no
 purpose. A damper left at its occupied minimum (typically 15–30%) through a
 winter night puts the full outdoor-to-return enthalpy difference on the coils
-for the entire run. Prevalence is about 10%, and the fix is usually a single
+for the entire run. The fix is usually a single
 line in the unoccupied sequence. This is the ventilation half of the after-hours
 pair: AHU-0018 asks whether the fan should be running at all, this one asks
 whether it is dragging in outdoor air while it runs.
@@ -103,27 +103,33 @@ damper close resets the timer, and a damper that reopens restarts the full 15 mi
    consulting occupancy
 
 ## Energy Impact
+CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The graph reads schedule,
+fan status and an outdoor-air damper *command*; it measures no outdoor-air
+flow and reads neither outdoor nor return temperature. The conditioning load
+on unnecessary outdoor air is therefore a host-side sensible-heat proxy:
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is the conditioning
-load on unnecessary outdoor air: `waste_kw = (oa_dmpr_cmd/100) × design_oa_flow × cp
-× |OAT − RAT|`. This estimate assumes outdoor airflow scales with damper command. It
-needs host-supplied OAT, RAT and design mass flow with specific heat, or volumetric
-flow with density times specific heat. None is measured by the graph. With the
-damper open, 100% of ventilation energy during the unoccupied run is waste; measured
-against total off-hours energy the correction typically returns 3–10% (PNNL-25985
-EEM-06, OA damper faults; PNNL RetuningOpps A11). Heating-dominant: the winter night
-is when |OAT − RAT| is largest.
+```
+waste_kw ≈ oa_flow_m3s × ρ·cp × |oat − rat|
+```
+
+The host supplies every quantity on the right with units: outdoor-air flow in
+m³/s (measured preferred; design flow scaled by damper command only where
+linear damper authority has been validated — a command is not a fraction),
+density, specific heat, and OAT/RAT. Latent load is excluded and thermal kW is
+not fuel or electric input. No generic percentage is claimed for this finding;
+the conditioning of genuinely unnecessary ventilation during the flagged run
+is waste by construction, but its size is the host estimate above.
 
 ## Emissions Impact
-
-Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence; typical 1,000–8,000 kg
-CO₂e/yr for the ventilation energy alone. The split follows the heating
-source — scope 1 for the gas burned to temper unnecessary outdoor air, scope 2
-for the electric heat or cooling. Because the fault runs overnight, the
-electric share should be valued at the marginal rather than average grid rate.
-Avoided-emissions basis: MOER.
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+The split follows the heating/cooling source: tempering unnecessary outdoor
+air with gas is Scope 1 (static combustion factor), with electricity Scope 2
+(MOER; overnight hours priced at the marginal rate). Convert only the
+host-estimated fuel/kWh change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was scaled by design flow and presented as a measurement (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the generic percentages, the “about 10%” prevalence sentence and all annual kg figures removed. The estimate is sensible-only and signed by the host’s temperature inputs.
 
 - No grace period, matching the reference, where AHU-0018 grants 30 minutes.
   The difference is deliberate: legitimate unoccupied fan operation — setback,

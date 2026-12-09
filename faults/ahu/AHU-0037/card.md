@@ -10,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "PNNL-27338 §3.4 (pp. 3.15-3.18) — the 'economizing when it should not' AIRCx process: gated on econ_condition == False, then a damper-position test with no temperature ratio in it, avg_damper_signal > excess_damper_threshold. Published parameters min_damper_sp = 20%, excess_damper_threshold = min_damper_sp × 1.5 = 30%, data_window = 30 minutes"
   - "PNNL-27338 §3.1 (p. 3.2) — econ_condition itself, the differential-dry-bulb / fixed-high-limit comparison this card encodes, with temp_deadband = 1 °F"
@@ -67,12 +67,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU mechanical cooling energy, from outdoor air imported above the ventilation minimum while outdoor air is no cheaper than return air
-  savings_range: "PNNL-27338 §3.4 publishes no annual percentage for this fault — it prices each event as a sensible-load term instead. AHU-0034 carries 5-20% of cooling energy as the economizer-family band; on any one unit the runtime integral below is the honest number"
+  savings_range: "No generic savings range claimed; PNNL-27338 §3.4 publishes no annual percentage for this fault (see Energy Impact)"
   climate_sensitivity: cooling-dominant
   runtime_estimation: "excess_clg_kw = (oa_dmpr_cmd − min_damper_sp)/100 × supply_airflow × ρ·cp × (oat − rat) — the sensible load imported above the ventilation minimum, with supply_airflow a host value rather than a point of this rule. PNNL-27338 §3.4 prices the same waste as 1.08 × cfm × fan_speed% × (mat − oat) / (1000 × EER), which needs a mixed-air temperature and a fan speed this rule does not bind. These are sensible proxies; damper command does not measure outdoor-air fraction. The first expression is signed and can be negative below RAT or zero at equality while the rule is active; latent load is not measured"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:ca0f6c9e497bc79240d75ba2f56018f455c5ac7ad8bc8cd0185bf60b4a0ba859"
   engine_version: "0.8.0"
@@ -142,19 +142,34 @@ when nothing favors economizing:
 7. An override left in place after service (AHU-0027 finds the flag itself)
 
 ## Energy Impact
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. At the stamped
+defaults the rule sees a high damper *command* when outdoor air is less than
+1 K cooler than return air or warmer. If command tracks fraction, the signed
+sensible-load proxy is:
 
-The catalog classifies this estimate as EXCESS_CONSUMPTION, HIGH confidence,
-DIRECT_MEASUREMENT. At the stamped defaults the rule sees a high damper command when outdoor air is less than 1 K cooler than return air or warmer. If command tracks fraction, the signed sensible-load proxy is `(oa_dmpr_cmd − min_damper_sp)/100 ×
-supply_airflow × ρ·cp × (oat − rat)`, with volumetric airflow, air density and specific heat supplied by the host. This term is zero at equal temperatures and can be negative while the rule still alarms. The graph measures neither outdoor-air fraction nor latent load. Cooling-dominant and sharply seasonal.
+```
+excess_clg_kw = (oa_dmpr_cmd − min_damper_sp)/100 × supply_airflow × ρ·cp × (oat − rat)
+```
+
+with volumetric airflow (m³/s), density and specific heat supplied by the
+host. Preserve the sign: the term is zero at equal temperatures and can be
+negative while the rule still alarms, in which case no cooling waste is
+claimed. The graph measures neither outdoor-air fraction nor latent load, and
+the alarm can occur with no mechanical cooling running. PNNL-27338 §3.4
+publishes no annual percentage for this fault. Cooling-dominant and sharply
+seasonal.
 
 ## Emissions Impact
-
-The catalog lists Scope 2, DIRECT_EMISSIONS, HIGH confidence and the same
-1,000–6,000 kg CO₂e/yr range as AHU-0034. The alarm can occur without
-mechanical cooling. To estimate avoided emissions from purchased electricity,
-use the change in kWh and the marginal operating emissions rate for those hours.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former range was inherited from AHU-0034). Because the alarm can occur
+without mechanical cooling, avoided emissions exist only where the host
+establishes actual excess outdoor-air flow and mechanical cooling: then use
+the change in purchased kWh at the marginal operating emissions rate (MOER)
+for those hours.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was treated as measured cooling energy with an inherited annual range (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, sensible-only and signed, with the annual figure removed and no energy claimed where the signed term is non-positive or no mechanical cooling is running.
 
 - **This card is a library extension, not a transcription**: the reference's AHU entries correspond to AHU-0001–0031 in the current index. Name, severity 3, phase 2 and `method: rule` are
   assigned here — severity 3 to match every other economizer card, phase 2

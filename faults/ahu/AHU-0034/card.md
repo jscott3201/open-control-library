@@ -10,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "Bushby, Castro, Schein, House (2001), NIST/CEC PIER Project 2.3 report — §4.2 Rule 9 (Table 1, p. 9): `Toa > Tco + εt` in Mode 3; Mode 1-5 actuator signatures §4.1-4.2 (pp. 6-7); threshold defaults §4.2.3 (p. 11)"
   - "House, Vaezi-Nejad, Whitcomb (2001), ASHRAE Transactions 107(1), 'An Expert Rule Set for Fault Detection in Air-Handling Units' — the paper the PIER report names as APAR's derivation"
@@ -68,12 +68,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU mechanical cooling energy, from outdoor air imported above the ventilation minimum
-  savings_range: "5-20% of cooling energy is PNNL-27338 §3's published range for correcting economizer faults as a class; neither source breaks out the share belonging to this direction alone"
+  savings_range: "No member-specific savings range claimed; PNNL-27338 §3’s 5–20% of cooling energy covers economizer faults as a family (see Energy Impact)"
   climate_sensitivity: cooling-dominant
   runtime_estimation: "excess_clg_kw = (oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp × (oat − rat) — the sensible load the unit imports above its ventilation minimum. design_min_oa_fraction and supply_airflow are host values, not points of this rule. Signed sensible proxy only: command is not measured outdoor-air fraction; the formula does not measure latent load or cooling power"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 validation:
   - kind: simulation_tpr
     harness: simharness/v1
@@ -172,24 +172,32 @@ A damper commanded to minimum but mechanically stuck open never raises
 territory, recorded as a blind spot under Deviations.
 
 ## Energy Impact
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The sensible-load
+term for outdoor air imported above the ventilation minimum is a proxy: the
+rule reads damper *command*, not outdoor-air fraction or airflow:
 
-The catalog classifies this estimate as EXCESS_CONSUMPTION, HIGH confidence,
-DIRECT_MEASUREMENT. Its formula for sensible load above ventilation minimum is
-`(oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp ×
-(oat − rat)`, using host-supplied design fraction, volumetric airflow, air density and specific heat. It is a signed sensible-load proxy: damper command is not outdoor-air fraction, and the temperature term can change sign on the fixed-limit configuration. Estimating cooling energy also requires actual airflow, moisture conditions and equipment efficiency.
-PNNL-27338 §3's 5–20% of cooling energy covers economizer faults as a class,
-including AHU-0017's direction and AHU-0021's, so read `savings_range` as
-the size of the family rather than of this member. Cooling-dominant and sharply
-seasonal — born on a mild shoulder-season afternoon, billed in July.
+```
+excess_clg_kw = (oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp × (oat − rat)
+```
+
+Host inputs with units: design minimum OA fraction, volumetric supply airflow
+(m³/s; measured preferred), density and specific heat. Preserve the sign — a
+non-positive term claims no cooling waste — and note the result is sensible
+thermal kW, excluding latent load; electric kW additionally needs equipment
+efficiency. PNNL-27338 §3's 5–20% of cooling energy covers economizer faults
+as a class, including AHU-0017's direction, so no member-specific percentage
+is claimed. Cooling-dominant and sharply seasonal.
 
 ## Emissions Impact
-
-The catalog lists Scope 2, DIRECT_EMISSIONS, HIGH confidence and a range of
-1,000–6,000 kg CO₂e/yr scaled from AHU-0017. The range is not an observed
-result. For purchased cooling electricity, a site estimate needs the change
-in kWh and the marginal operating emissions rate for those hours.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former 1,000–6,000 kg CO₂e/yr range was scaled from AHU-0017 and is not an
+observed result). For purchased cooling electricity, a host estimate needs
+the change in kWh for the flagged hours multiplied by the marginal operating
+emissions rate (MOER) for those hours.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** Damper command stood in for outdoor-air fraction and a family band plus a scaled annual range were carried as member results (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, sensible-only and signed, with no member-specific percentage or annual figure claimed.
 
 - This rule is a library extension, not a transcription: the reference's AHU entries correspond to AHU-0001–0031 in the current index. The name, severity 3, phase 2 and `method: rule`
   are assigned here — severity 3 to match AHU-0017 and AHU-0030, phase 2

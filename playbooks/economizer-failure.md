@@ -6,7 +6,7 @@
 | **Fix complexity** | Remote fix (40%) · Remote + on-site (40%) · On-site only (20%) |
 | **Typical time** | 30 min remote / 1–3 h on-site |
 | **Typical cost** | $0 remote / $100–$400 linkage repair / $500–$1,200 actuator |
-| **Energy impact** | EEM-06: 0–7% site energy. EEM-23 (RTU advanced controls): 3–11% electricity. Cowan (2004): 54% of RTU economizers have at least one fault; disconnected linkages are the single most common failure mode. |
+| **Energy impact** | No site percentage is claimed for a single finding. EEM-06 (0–7% site) and EEM-23 (3–11% electricity) are population estimates for economizer-fault/control corrections, not predictions for one unit. Cowan (2004) found at least one fault on 54% of the packaged RTU economizers surveyed (an RTU study population); in that survey disconnected linkages were the most frequent mode found. Estimate energy on site from metered/command-validated flows and temperatures per the applicable card. |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 
@@ -56,5 +56,5 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 2. Verify the OA damper modulates between minimum and 100% as conditions
    change, and mechanical cooling drops during favorable periods.
 3. The fault should clear within 24 hours.
-4. Multi-RTU sites: survey all units — if one RTU has an economizer problem,
-   30–50% of others on the same roof likely do too.
+4. Multi-RTU sites: survey sibling units on the same roof; no proportion of
+   affected siblings is assumed.

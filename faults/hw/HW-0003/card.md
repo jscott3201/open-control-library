@@ -14,7 +14,7 @@ confidence: HIGH
 estimation_method: DIRECT_MEASUREMENT
 source:
   - "HVAC FDD Reference v1.0 §14 (ch. 'Hot Water Plants', pdf pp. 126-127), HW-0003"
-  - "PNNL RetuningOpps H01; >25% prevalence (PNNL 151-building study)"
+  - "PNNL RetuningOpps H01; missing lockout reported in >25% of the buildings in the PNNL 151-building study (a study population, not a site or fleet rate)"
 g36: null
 clusters: []
 suppresses: []
@@ -45,7 +45,7 @@ energy_impact:
   affected_subsystem: Entire HW plant above lockout temp
   savings_range: 100% of plant energy while active — boiler fuel and pump power both buy nothing
   climate_sensitivity: both (worst in the swing seasons)
-  runtime_estimation: "waste_kw = boiler_current_kw + hw_pump_kw — the reference's formula verbatim. Neither term is in this rule's point set: the host supplies the boiler's current fuel input (HW-0002's fuel_power where it is metered) and the pump's electrical draw"
+  runtime_estimation: "waste_kw = (sum of metered fuel input over boilers actually firing) + (sum of metered electrical draw over pumps actually running) — the plant-level OR in the graph detects that anything is running; energy is summed per firing/running unit, never a single boiler’s value for a multi-boiler plant. Neither term is in this rule’s point set: the host supplies metered fuel power (HW-0002’s fuel_power where metered) and pump electrical draw, per unit."
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
@@ -68,10 +68,12 @@ verified:
 
 The reference calls the outdoor air lockout one of the simplest and
 highest-return fixes in its catalogue, and the arithmetic is why: above about
-16 °C a commercial building does not need its heating plant, so every therm the
-boiler burns and every kilowatt the pump draws is waste in full — not a
-percentage of waste, the whole thing. By the PNNL 151-building study it is
-present in more than a quarter of buildings: lockouts left out of a sequence,
+16 °C, where no legitimate heating, DHW, freeze-protection or process load is
+being served, every therm the boiler burns and every kilowatt the pump draws
+is waste in full — not a percentage of waste, the whole thing. In the PNNL
+151-building study a missing lockout was reported in more than a quarter of
+the buildings studied (that study's population, not a rate for any other
+fleet): lockouts left out of a sequence,
 set to a temperature nobody revisited, overridden one cold April morning and
 never released. The pump half matters as much as the boiler half and is easier
 to miss — a circulator running all summer costs its full draw, keeps the piping
@@ -123,24 +125,31 @@ Transcribed from the reference's HW-0003 card:
    here, and free to rule out against a weather station first
 
 ## Energy Impact
+CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT — conditional on each
+summed term being metered. While the fault is active and no legitimate
+heating/DHW/freeze/process load is being served, the entire plant draw is
+waste:
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. While the fault is active
-the entire plant draw is waste — `waste_kw = boiler_current_kw + hw_pump_kw`,
-the reference's formula — because there is no heating load for any of it to
-serve. No baseline, no efficiency, no proxy. Climate sensitivity is "both": the
-cost peaks in the swing seasons, when outdoor temperatures spend weeks above the
-lockout, and in a cooling-dominant climate the shed pipe heat also loads the
-chillers. Confidence is HIGH because both halves are directly measured, subject
-to the sensor caveat that is diagnosis 5.
+```
+waste_kw = Σ fuel_power over firing boilers + Σ pump_kw over running pumps
+```
+
+The graph's plant-level OR detects *that* something is running; metered fuel
+and pump power are summed per firing/running unit (a single boiler's value
+does not price a multi-boiler plant). No baseline, no efficiency, no proxy.
+Climate sensitivity is "both": the cost peaks in the swing seasons, when
+outdoor temperatures spend weeks above the lockout, and in a cooling-dominant
+climate the shed pipe heat also loads the chillers. Confidence is HIGH only
+where both metered sums exist, subject to the sensor caveat that is
+diagnosis 5.
 
 ## Emissions Impact
-
-Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence; the reference's typical range is
-2,000–15,000 kg CO₂e/yr for a plant running above its lockout. The split is
-worth keeping: the boiler's fuel is Scope 1 on a static combustion factor, the
-pump's electricity is Scope 2 on the marginal operating emissions rate, and the
-two respond to different levers. A site that has decarbonised its electricity
-still owns the whole Scope 1 half.
+Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence where the summed terms are
+metered; no annual figure is claimed (the reference's typical range is not
+carried as a site result). The split is worth keeping: boiler fuel is Scope 1
+on a static combustion factor, pump electricity is Scope 2 on the marginal
+operating emissions rate (MOER), and the two respond to different levers. A
+site that has decarbonised its electricity still owns the whole Scope 1 half.
 
 ## Deviations
 
@@ -186,7 +195,10 @@ still owns the whole Scope 1 half.
   pump power measurement, and the hot water point dictionary carries neither as
   a plant-power point. The host supplies them — `fuel_power` from HW-0002's
   point set where metered, pump draw from the pump or drive family — and the
-  formula is otherwise transcribed unchanged.
+  formula is otherwise transcribed unchanged. On a multi-boiler plant the
+  boiler term is the sum over boilers actually firing (and the pump term the
+  sum over pumps actually running): the graph detects plant-level operation
+  with an OR, but a single boiler's fuel input does not price the plant.
 - **No test vectors are transcribed, because the reference publishes none.** All
   twelve scenarios in `vectors.json` are authored from the equation and replayed
   against the pinned engine rev.

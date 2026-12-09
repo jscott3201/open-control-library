@@ -61,9 +61,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: RTU compressor energy — capacity lost to reduced refrigerant mass flow
-  savings_range: 5-13% of compressor energy at the charge losses this rule detects (NIST SP 1087 Figs. 5.16-5.17)
+  savings_range: "No generic savings range claimed for packaged RTUs. NIST SP 1087 Figs. 5.16–17 report 6.5–13% EER loss at a 20% charge shortfall on its TXV-equipped R410A test machine (a laboratory residential heat-pump population); retained in Energy Impact for scale only, with that population stated."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw = compressor_kw × d / (1 − d), where d is the EER-degradation fraction — the extra runtime needed to deliver the same cooling. SP 1087 puts d at roughly 0.065-0.13 for a 20% charge shortfall, so d = 0.10 is the default sizing until a site figure exists; compressor_kw is not one of this rule's points and the host supplies it"
+  runtime_estimation: "waste_kw = compressor_kw × d / (1 − d), where d is the site EER-degradation fraction and compressor_kw is host-supplied metered/established power. d is NOT observable from this rule, which reports a pattern, not a severity: SP 1087’s d ≈ 0.065–0.13 at a 20% shortfall is that study’s laboratory population figure, usable only as a labelled assumption until a technician’s measurement supplies a site value. Preferred: metered compressor kW and delivered cooling before/after recharge."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -136,26 +136,25 @@ the card's main deviation.
    fabricates the pattern on a correctly charged machine
 
 ## Energy Impact
-
 EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION.
-`waste_kw = compressor_kw × d / (1 − d)`, the extra compressor runtime needed
-to deliver the same cooling at a degraded EER. NIST SP 1087 sizes `d` directly:
-every fault it tested except compressor leakage needed a fault level above 10%
-to cost 5% of EER, and a 20% charge shortfall cost 6.5-13% of EER, the largest
-hit in its Figure 5.17. Confidence is MEDIUM because the rule fires on a
-pattern, not a severity — it reports that the charge is low, not by how much, so
-`d` is a population number until the technician's gauge set supplies a real one.
+`waste_kw = compressor_kw × d / (1 − d)`, the extra compressor runtime
+needed to deliver the same cooling at a degraded EER. The rule reports that
+charge is low, not by how much, so `d` (the EER-degradation fraction) and
+`compressor_kw` are host inputs, not measurements of this rule. For scale
+only, on the population NIST SP 1087 actually tested (a TXV-equipped R410A
+machine in its laboratory): a 20% charge shortfall cost 6.5–13% of EER
+(Figs. 5.16–17). No generic percentage is claimed for packaged RTUs, and a
+site value of `d` must come from measurement. Preferred estimate: metered
+compressor energy per unit of cooling before/after recharge.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 300-2,000 kg CO₂e/yr for
-a commercial packaged unit, the same order as RTU-0002 and RTU-0007 and all of
-it compressor electricity, so the avoided-emissions basis is the marginal
-operating emissions rate (MOER) and the waste peaks on the hot afternoons when
-the grid is dirtiest. A leaking circuit also vents refrigerant, and R410A
-carries a GWP near 2,000; that release is a scope 1 emission this card does not
-estimate, because the leak rate is not observable from any point the rule reads.
-Sites with refrigerant-tracking obligations should account for it separately.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former range was carried by analogy from sibling cards and is removed). The
+electricity term converts at the marginal operating emissions rate (MOER)
+for the flagged hours. A leaking circuit also vents refrigerant; that
+release is a separate Scope 1 term this card does not estimate, because the
+leak rate is not observable from any point the rule reads. Sites with
+refrigerant-tracking obligations should account for it separately.
 
 ## Deviations
 

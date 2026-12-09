@@ -6,7 +6,7 @@
 | **Fix complexity** | Remote fix (95%) · On-site (5%) |
 | **Typical time** | 15–30 min remote |
 | **Typical cost** | $0 |
-| **Energy impact** | EEM-04: 3–9% site energy. EEM-16 (deadbands/setbacks): 3–16% site energy, top measure nationally at 7.7%. PNNL-27338 AIRCx flags fans running during more than 30% of unoccupied hours, or duct static pressure above 0.2 in. w.g. during unoccupied periods. |
+| **Energy impact** | Population estimates for after-hours/setback correction measures: EEM-04 3–9% site energy; EEM-16 (deadbands/setbacks) 3–16%, top measure nationally at 7.7%. For AHU-0026 (damper open during unoccupied run) no percentage is claimed; estimate only from host-supplied outdoor-air flow and temperatures per its card. PNNL-27338 AIRCx flags fans running during more than 30% of unoccupied hours, or duct static pressure above 0.2 in. w.g. during unoccupied periods. |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159).
 

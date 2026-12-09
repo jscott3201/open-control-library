@@ -10,8 +10,8 @@ phase: 1
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0017"
   - "PNNL-27338 §3"
@@ -66,12 +66,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU mechanical cooling energy
-  savings_range: 5-20% of cooling energy (PNNL-27338)
+  savings_range: "No generic savings range claimed for this finding; PNNL-27338 §3’s 5–20% of cooling energy is an economizer-fault family result, not a prediction for this member"
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw = clg_vlv_cmd/100 × ahu_clg_capacity_kw (the mechanical cooling free cooling would have displaced)"
+  runtime_estimation: "waste_kw ≈ clg_vlv_cmd/100 × ahu_clg_capacity_kw — a command-scaled proxy only: it assumes delivered mechanical cooling scales linearly with valve command, which a host must validate at comparable load before using it. Preferred: metered chiller/compressor kW during flagged hours against a comparable free-cooling counterfactual. ahu_clg_capacity_kw is host-supplied nameplate/design capacity (kW thermal unless stated), not a measurement; converting thermal load to electric kW needs equipment efficiency."
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 validation:
   - kind: simulation_tpr
     harness: simharness/v1
@@ -105,9 +105,9 @@ verified:
 Outdoor air is cool enough to do the cooling for free, but the outdoor-air damper
 sits at or near its minimum position while the cooling coil runs. Every kilowatt the
 compressor or chiller spends in that state buys cooling the economizer was standing
-by to provide at fan power alone. Common and cheap to fix: Cowan's 2004 field survey
-found 54% of RTU economizers carrying at least one fault, most often a disconnected
-damper linkage. Trigger rule for CLU-03 (Economizer Failure) — fix it first, then
+by to provide at fan power alone. For scale only: Cowan's 2004 survey of packaged RTU economizers found at least
+one fault on 54% of the units surveyed — an RTU population, not an AHU prevalence,
+and not a rate for this specific failure direction. Trigger rule for CLU-03 (Economizer Failure) — fix it first, then
 check AHU-0009 and AHU-0011 in their applicable operating states. Both compare
 outdoor temperature with the SAT setpoint; damper position alone does not establish
 either fault.
@@ -152,25 +152,32 @@ the full window.
 5. Economizer lockout active when it should not be (seasonal or manual)
 
 ## Energy Impact
+CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The rule reads a cooling
+valve *command*, not delivered cooling, airflow, or metered power. The
+command-scaled form
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is the mechanical
-cooling that free cooling would have displaced, estimated from the valve command and
-design capacity if delivered load scales with command: `waste_kw = clg_vlv_cmd/100 ×
-ahu_clg_capacity_kw`. Correcting economizer operation saves 5–20% of cooling energy
-(PNNL-27338 §3; PNNL EEM-06, OA damper faults and controls). Cooling-dominant, and
-worth most in mild shoulder-season weather — exactly when the damper should be
-modulating.
+```
+waste_kw ≈ clg_vlv_cmd/100 × ahu_clg_capacity_kw
+```
+
+assumes delivered mechanical cooling scales linearly with command; validate
+that at comparable load, or prefer metered chiller/compressor kW during flagged
+hours against a comparable free-cooling counterfactual. `ahu_clg_capacity_kw`
+is host-supplied design capacity, and thermal kW converts to electric kW only
+through equipment efficiency. PNNL-27338 §3's 5–20% of cooling energy covers
+economizer faults as a class; no percentage is claimed for this member.
 
 ## Emissions Impact
-
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; typical 1,500–8,000 kg CO₂e/yr. The
-displaced energy is electric compressor or chiller work, so the entire impact
-lands in purchased electricity. Free-cooling hours cluster in mild daytime and
-overnight weather, when the marginal generator differs sharply from the annual
-average — use the marginal operating emissions rate (MOER), not an average
-grid factor.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed. The
+displaced energy is electric compressor or chiller work (Scope 2). A site
+estimate needs the change in purchased kWh (from metered power, or the
+command-scaled proxy above with its stated assumptions) multiplied by the
+marginal operating emissions rate (MOER) for those hours, not an annual
+average factor.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The finding rests on an actuator command and damper command, not measured cooling energy (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the PNNL family percentage and all annual kg figures removed as member predictions.
 
 - The reference's `econ_type` enum (`DDB` | `HL_DB`, default `DDB`) is carried
   here as the boolean `econ_type_is_ddb` driving a `Logical.Switch`. Two values

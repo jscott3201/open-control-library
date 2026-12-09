@@ -10,8 +10,8 @@ phase: 1
 method: rule
 severity: 2
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
   - "G36 §5.16.14 FC#15 (text per Addendum u public review)"
@@ -44,9 +44,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU heating coil, and in OS#3-#4 the cooling coil paying to undo it
-  savings_range: "0.5-5% of site energy (HVAC FDD Reference §5.8.1 index row, mapped there to PNNL EEM-03)"
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied supply airflow with the formula in runtime_estimation"
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((sat − mat) − dTSF) — a fan-corrected estimate of net heating between the sensors. Active cooling in OS#3–#4 can mask additional heating; the two temperatures alone do not separate the coils. Design airflow stands in unless a measurement station is bound; in OS#3-#4 the cooling coil is paying the same bill a second time to take the heat back out"
+  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((sat − mat) − dTSF) — signed net sensible heating between the two temperature sensors, with the fan-heat rise dTSF subtracted. supply_airflow_m3s is host-supplied (measured preferred; a design value is an assumption and must be stated). This is not heating-coil load alone: in OS#3–#4 an active cooling coil can mask part of it, and duct heat gain is unmeasured. If the quantity is not positive, no waste is claimed."
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
@@ -134,39 +134,32 @@ valve whose seat has eroded, or an actuator that has lost its close position,
 passes water at a command of 0% and no command-based rule will ever see it.
 
 ## Energy Impact
-
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT, savings 0.5–5% of site
-energy mapped to PNNL EEM-03 (leaking coil valves) — the §5.8.1 index row, the
-only energy statement the reference makes here. DIRECT_MEASUREMENT is honest in
-a way it is not for the abbreviated comparison rules: the two temperatures the
-rule already reads *are* the measurement.
+CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The rule reads two
+temperatures, not airflow, coil load from a meter, or valve leakage directly.
+The host-side estimate is signed net sensible heating between MAT and SAT:
 
 ```
 waste_kw = supply_airflow_m3s × 1.2 × 1.005 × ((sat − mat) − dTSF)
 ```
 
-Subtracting the fan rise is not a rounding detail — at the threshold it is 1.0 of a
-4.16 °C measured rise, so crediting it to the coil would overstate the waste by
-about a third, and more on any smaller leak. Design airflow substitutes for measured
-flow when needed. In OS#3–#4 an active cooling coil can mask some of the unwanted
-heating, so the estimate is net heating. HIGH confidence because a sustained rise
-across a coil commanded shut has no benign explanation other than a sensor, and the
-sensor case shows up as a rise that does not move with load. Cooling-dominant,
-following the operating states: all three are cooling-side, and in OS#3–#4 the leak
-is paid for twice, once at the boiler and once at the chiller.
+Inputs the host must supply and state: supply airflow in m³/s (measured
+preferred; design airflow is an assumption), density and specific heat, and
+dTSF, the fan-heat rise subtracted above. In OS#3–#4 the cooling coil can mask
+some heating, so this is net heating, not the heating coil's load alone. No
+generic percentage is claimed: the reference index maps leaking-valve
+correction to PNNL EEM-03 at population level, but this finding is a
+temperature signature and does not by itself confirm a leaking valve.
 
 ## Emissions Impact
-
-PROXY_EMISSIONS, scope `1+2`, both library-assigned since the §5.8.1 index
-publishes no emissions column. The leaked heat is Scope 1 or Scope 2 depending
-on the plant (gas boiler versus electric resistance or a heat pump), and the
-cooling that removes it again in OS#3–#4 is purchased electricity, Scope 2. On
-an all-electric site the exchange collapses to Scope 2, and when the cause is a
-sensor there is nothing to attribute. Avoided-emissions basis: marginal
-operating emissions rate (MOER) for the electric half, static combustion factor
-for the fuel half.
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+The unwanted heating is Scope 1 for gas or Scope 2 for electric heat, and the
+cooling that removes it again in OS#3–#4 is Scope 2 purchased electricity
+(MOER). On an all-electric site the exchange collapses to Scope 2. When the
+cause is a sensor error there is nothing to attribute.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The temperatures are measured but airflow and coil load are not, so the estimate is a proxy (was DIRECT_MEASUREMENT/HIGH); classified PROXY_ESTIMATION/MEDIUM with no generic savings percentage or annual emissions figure claimed.
 
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0015 only as a §5.8.1 index row — no equation,
