@@ -111,31 +111,17 @@ SHACL certification, and deployable routine classes remain deferred.
 
 ## Reference replay
 
-From the repository root, with the normal engine checkout/build prerequisites:
+The full gate in `.agents/gate.sh` builds `oce` at `ENGINE_PIN`. It verifies the 8 zone-state
+and 13 airflow scenarios with their mutants and compares each receipt byte-for-byte. The
+bundle lint validates the class artifacts, matches the typed interface to the emitted graph,
+and checks every authored tick against the graph ranges and the card's admission rules.
+Both references keep exactly one assertion per output per tick.
 
-```sh
-python3 tools/authoring/g36_reference.py --check
-python3 tools/routines/reference.py
-python3 -m unittest discover -s tools/routines/tests -v
-cargo build --locked --manifest-path tools/verify/Cargo.toml
-python3 tools/routines/reference.py \
-  --verifier tools/verify/target/debug/cxf-verify \
-  --report target/g36-reference-results.json
-python3 tools/book/generate.py
-```
-
-`--check` compares CXF against the small independent graph author. It is not a
-Modelica compilation check. The reference runner validates manifests, interfaces,
-card/source consistency, scalar graph wiring and input contracts, then replays
-both authored vectors and an independently expressed boundary matrix through the
-actual engine binary. Every declared output needs exactly one expectation at
-every tick; empty suites, missing initial inputs, ambiguous windows, malformed
-values, reversed airflow limits, and unknown modes fail before replay.
-
-The default command without `--verifier` performs static checks and explicitly
-reports engine replay as **not-run**. `cxf-verify --routines` still checks the
-empty deployment inventory; it does not verify these reference cases and must
-not be reported as executable sequence coverage.
+`tools/routines/reference.py --oce target/gate/oce-tools/bin/oce` runs a separate boundary
+matrix: 16 zone-state and 324 airflow cases. Its airflow oracle retains its independent
+weighted-average formula and original absolute tolerance of `1e-9`. Without `--oce`, the
+command performs static checks and reports replay as **not-run**. The deployment inventory
+check is separate and tests no deployment scenario.
 
 ## What a routine bundle holds
 
@@ -152,13 +138,7 @@ enforces the ranges. The two things the text form cannot say are on the card:
 routine's status stays `reference` whether or not it is verified, and no file
 in a bundle is an activation authorization.
 
-**The two bundles are not converted yet** (issue #107). Until they are, each
-class folder has `card.md`, `source.md`, `class-manifest.json`,
-`interface.json`, `specialization.schema.json`, `specialization.json`,
-`reference.json`, `reference.cxf.jsonld`, `vectors.json`, `overview.svg`, and
-`diagram.svg`; `reference.json` carries the integer codes, units, accepted
-ranges and input ordering; and the commands under "Reference replay" above are
-how they are checked. The empty specialization is intentional: these two scalar
+The empty specialization is intentional: these two scalar
 classes have no structural choices, and their engineering software values remain
 runtime inputs.
 

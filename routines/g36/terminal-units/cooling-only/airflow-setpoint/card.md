@@ -1,14 +1,30 @@
 ---
+schema: ocl/card/v1
+kind: routine
+derived_from: null
+equipment: vav
 id: G36-05-05-COOLING-AIRFLOW-SETPOINT
 name: Cooling-only VAV airflow setpoint
 status: reference
 standard: ASHRAE Guideline 36-2018
-clauses:
-- Table 5.5.4
-- 5.5.5.1
-- 5.5.5.2
+g36: "Table 5.5.4, 5.5.5.1, 5.5.5.2"
 scope: algebraic subsequence
 deployment: not qualified; not in generated deployment inventory
+integer_codes:
+  group_mode:
+    occupied: 1
+    cooldown: 2
+    setup: 3
+    warmup: 4
+    setback: 5
+    unoccupied: 6
+ordered_inputs:
+  - [occupied_min_flow, cooling_max_flow]
+verified:
+  content_id: "oce:canon1:f3b8aebd0f8e8975a3c17d0d0a6b3eb5ad3e770f593676cd853937042dc26965"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:584753666b11e1fa987b6798be5ca519"
+  mutants: { caught: 1, total: 1 }
 ---
 
 ## Purpose
@@ -84,8 +100,8 @@ explicit behavior profile rather than silently changing equality boundaries.
 
 The offline reference runner rejects missing inputs, invalid types, out-of-range
 fractions, negative/nonfinite flows or temperatures, reversed airflow limits,
-and unknown group modes before replay. These checks are **not part of the raw
-CXF graph and not a production Studio host**. A future host must additionally
+and unknown group modes before replay. The graph declares numeric input ranges;
+the mode codes and cross-input ordering are checked against this card. A future host must additionally
 qualify freshness, quality, frame coherence, mapping, permissions, priorities,
 watchdogs, and site-specific fallback behavior. No deployment row is published.
 
@@ -102,5 +118,5 @@ These checks do not demonstrate ventilation compliance or safe damper operation.
 [Open the complete CXF block graph](diagram.svg)
 
 See [source notes](source.md), [typed interface](interface.json),
-[reference input contract](reference.json), [CXF](reference.cxf.jsonld), and
+[authored graph](graph.oce), [emitted CXF](graph.cxf.jsonld), [receipt](receipt.json), and
 [test vectors](vectors.json).

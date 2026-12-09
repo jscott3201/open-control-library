@@ -54,7 +54,7 @@ selection: **21 authored scenarios + 340 matrix scenarios, 403 sampled frames,
 1,612 output assertions**. Separately, all **137 existing fault bundles and
 1,760 fault scenarios** passed the existing engine verifier without graph edits.
 These counts are software evidence, not functional commissioning or certification.
-The reference unit tests also exercise input refusal, no-vacuous assertions,
+At that baseline the reference unit tests also exercised input refusal, no-vacuous assertions,
 malformed graphs, and incomplete/misleading engine traces. CI runs the reference
 checks alongside the existing schema, source, compiler, and fault gates.
 
@@ -69,12 +69,10 @@ bash .github/scripts/pinned-sources.sh fetch   # the sibling checkouts, at their
 bash .agents/gate.sh                           # every lint, test, replay and the book build
 ```
 
-The reference replay is the gate step "G36 reference subsequences replayed"
-(`tools/routines/reference.py` with `--verifier`). Without `--verifier`, that
-command reports `engine_replay: not-run`.
-Do not count static validation as replay. `g36_reference.py` is a small independent
-block-graph author, not a Modelica body compiler. The matrix oracle expresses the
-source behavior separately and calls the Rust engine for observed values.
+The converted references carry pinned `oce` receipts for the 8 and 13 authored scenarios.
+`tools/routines/reference.py --oce` runs the separate 16- and 324-case matrices against the
+emitted graphs. Without `--oce` it reports `engine_replay: not-run`. The matrix oracle still
+expresses the source behavior independently. Only the authored scenarios count in a stamp.
 
 ## The next useful pass
 

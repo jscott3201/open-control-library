@@ -6,7 +6,7 @@
   "source": {
     "kind": "independent",
     "paths": [
-      "tools/authoring/g36_reference.py",
+      "routines/g36/terminal-units/cooling-only/airflow-setpoint/graph.oce",
       "routines/g36/terminal-units/cooling-only/airflow-setpoint/source.md"
     ]
   },

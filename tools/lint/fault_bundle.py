@@ -132,6 +132,52 @@ def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
         raise ValueError("card.md: verified stamp differs from receipt.json (V-6)")
 
 
+def check_bundle_files(
+    directory: Path, vectors: dict, stamped: bool, extra_files: set[str]
+) -> set[str]:
+    names = set()
+    paths = set()
+    for entry in vectors.get("mutants", []):
+        path = entry["path"]
+        match = re.fullmatch(r"mutants/([a-z][a-z0-9_]*)\.cxf\.jsonld", path)
+        if not match or path in paths:
+            raise ValueError(f"vectors.json: invalid or repeated mutant path {path!r}")
+        if (
+            not isinstance(entry.get("description"), str)
+            or not entry["description"].strip()
+        ):
+            raise ValueError(f"{path}: missing mutant description (M-4)")
+        paths.add(path)
+        names.add(match[1])
+    if stamped and not paths:
+        raise ValueError("verified bundle requires at least one mutant (B-2)")
+    files = {"card.md", "graph.oce", "graph.cxf.jsonld", "vectors.json", "diagram.svg"}
+    files.update(extra_files)
+    if stamped:
+        files.add("receipt.json")
+    mutants = directory / "mutants"
+    check_files(directory, files, {"mutants"} if names else set())
+    if mutants.is_dir():
+        check_files(
+            mutants,
+            {name + ext for name in names for ext in (".oce", ".cxf.jsonld")},
+            set(),
+        )
+
+    return paths
+
+
+def check_provenance(directory: Path, card: dict) -> None:
+    if card["derived_from"] == "none":
+        raise ValueError("card.md: use YAML null for absent derived_from (G-4)")
+    provenance = "none" if card["derived_from"] is None else card["derived_from"]
+    if (
+        f"derived_from {provenance}"
+        not in (directory / "graph.oce").read_text().splitlines()
+    ):
+        raise ValueError("graph.oce: derived_from differs from the card (G-4)")
+
+
 def lint_fault(directory: Path, status: str) -> None:
     text = (directory / "card.md").read_text()
     opening, front, body = text.split("---\n", 2)
@@ -153,6 +199,9 @@ def lint_fault(directory: Path, status: str) -> None:
     severity = card.get("severity")
     if type(severity) is not int or severity not in range(1, 5):
         raise ValueError("card.md: severity must be an integer from 1 to 4 (C-3)")
+    for field in ("points", "outputs"):
+        if not isinstance(card.get(field), list) or not card[field]:
+            raise ValueError(f"card.md: {field} must be a nonempty list (C-4)")
     check_references(card, directory.parents[2])
     if not re.search(r"\[[^\]\n]*\]\((?:\./)?diagram\.svg\)", body):
         raise ValueError("card.md: body must link diagram.svg (D-1)")
@@ -163,47 +212,13 @@ def lint_fault(directory: Path, status: str) -> None:
         raise ValueError(f"card.md: wrong stamp presence for {status} status (V-8)")
 
     vectors = json.loads((directory / "vectors.json").read_bytes())
-    names = set()
-    paths = set()
-    for entry in vectors.get("mutants", []):
-        path = entry["path"]
-        match = re.fullmatch(r"mutants/([a-z][a-z0-9_]*)\.cxf\.jsonld", path)
-        if not match or path in paths:
-            raise ValueError(f"vectors.json: invalid or repeated mutant path {path!r}")
-        if (
-            not isinstance(entry.get("description"), str)
-            or not entry["description"].strip()
-        ):
-            raise ValueError(f"{path}: missing mutant description (M-4)")
-        paths.add(path)
-        names.add(match[1])
-    if stamped and not paths:
-        raise ValueError("verified bundle requires at least one mutant (B-2)")
-    files = {"card.md", "graph.oce", "graph.cxf.jsonld", "vectors.json", "diagram.svg"}
-    if stamped:
-        files.add("receipt.json")
-    mutants = directory / "mutants"
-    check_files(directory, files, {"mutants"} if names else set())
-    if mutants.is_dir():
-        check_files(
-            mutants,
-            {name + ext for name in names for ext in (".oce", ".cxf.jsonld")},
-            set(),
-        )
-
+    paths = check_bundle_files(directory, vectors, stamped, set())
     sequence = directory.name.lower().replace("-", "_")
     root, nodes = read_graph(directory / "graph.cxf.jsonld", sequence)
     check_parameters(card.get("params"), root["@id"], nodes)
     for path in paths:
         read_graph(directory / path, sequence)
-    if card["derived_from"] == "none":
-        raise ValueError("card.md: use YAML null for absent derived_from (G-4)")
-    provenance = "none" if card["derived_from"] is None else card["derived_from"]
-    if (
-        f"derived_from {provenance}"
-        not in (directory / "graph.oce").read_text().splitlines()
-    ):
-        raise ValueError("graph.oce: derived_from differs from the card (G-4)")
+    check_provenance(directory, card)
     outputs = {row["name"] for row in card["outputs"]}
     prefix = root["@id"] + "."
     for field, bare in (("S231:hasInput", card["points"]), ("S231:hasOutput", outputs)):

@@ -69,11 +69,7 @@ def verify(root: Path) -> None:
     ):
         raise ValueError("inherited fault replay did not finish successfully")
     inherited = [Path(line) for line in log if line.startswith("faults/")]
-    report = json.loads((root / "target/g36-reference-results.json").read_bytes())
-    for item in report["routines"]:
-        if item["engine_replay"] != "passed":
-            raise ValueError(f"{item['id']}: inherited routine replay did not pass")
-        inherited.append(routine_paths[item["id"]])
+    # Supplemental routine matrices are not registered bundles and never count here.
 
     converted = sorted(
         marker.parent.relative_to(root)

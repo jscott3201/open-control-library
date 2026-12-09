@@ -1,0 +1,345 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 2,
+      "step_s": 1
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 1,
+      "entries": [
+        {
+          "content_id": "oce:canon1:b008b032aea6877e9e20276fecb588afaf44dfcd89d3e21edfd44fe5a1bc43ef",
+          "digest": "fnv1a128:9dface36f3d7f30aadab6a1ac4e97007",
+          "failure": {
+            "actual": 0.2,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": 0.6000000000000001,
+            "output": "urn:open-control-library:bundle:g36_05_05_cooling_airflow_setpoint.airflow_setpoint",
+            "t": 0.0
+          },
+          "path": "mutants/warm_at_equality.cxf.jsonld",
+          "scenario": "temperature-equality",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 1
+    },
+    "scenarios": [
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "occupied-midpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "cooldown",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "setup",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "warmup",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "setback",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "unoccupied",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "cooling-loop-zero",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "cooling-loop-full",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "not-cooling",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "temperature-equality",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "warm-supply",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "zero-flow-design",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 12,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "mode-and-software-limit-change",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 39,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 156,
+        "failed": 0,
+        "masked": 0,
+        "passed": 156
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 13,
+        "total": 13
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:f3b8aebd0f8e8975a3c17d0d0a6b3eb5ad3e770f593676cd853937042dc26965",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:243bdf3128a7b54bb3452118fb417732",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:584753666b11e1fa987b6798be5ca519",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

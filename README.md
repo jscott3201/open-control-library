@@ -77,7 +77,8 @@ from them. The detail lives on the cards; start with any rule in the book.
 The [routine catalog](routines/README.md) now includes two independently authored
 **G36-2018 reference subsequences**: thermal-zone state classification and
 cooling-only VAV airflow setpoints. Each has a plain-language card, typed
-interface, source notes, CXF graph, diagrams, and executable vectors. The generated
+interface, source notes, authored graph, emitted CXF, diagrams, and exact replay
+vectors with a caught mutant and a reproducible receipt. The generated
 book gives them their own **Control Routines** section rather than presenting
 them as fault rules.
 

@@ -131,9 +131,8 @@ jobs:
           python3 tools/lint/routine_semantics.py
           python3 tools/lint/routines.py
 
-      - name: Check authored reference graphs and reference tests
+      - name: Test reference routines and book generation
         run: |
-          python3 tools/authoring/g36_reference.py --check
           python3 -m unittest discover -s tools/routines/tests -v
           python3 -m unittest discover -s tools/book/tests -v
 
@@ -212,10 +211,10 @@ jobs:
       - name: Verify routine library
         run: cargo run --locked --manifest-path tools/verify/Cargo.toml -- --routines
 
-      - name: Replay G36 reference subsequences (not deployment qualification)
+      - name: Replay supplemental G36 reference matrices (not deployment qualification)
         run: |
           python3 tools/routines/reference.py \
-            --verifier tools/verify/target/debug/cxf-verify \
+            --oce target/gate/oce-tools/bin/oce \
             --report target/g36-reference-results.json
 
       - name: Lint and verify fault library

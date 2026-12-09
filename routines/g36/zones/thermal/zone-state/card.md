@@ -1,12 +1,20 @@
 ---
+schema: ocl/card/v1
+kind: routine
+derived_from: null
+equipment: zone
 id: G36-05-03-ZONE-STATE
 name: Thermal-zone state classification
 status: reference
 standard: ASHRAE Guideline 36-2018
-clauses:
-- 5.3.5
+g36: "5.3.5"
 scope: algebraic subsequence
 deployment: not qualified; not in generated deployment inventory
+verified:
+  content_id: "oce:canon1:8d2077c5182bfb95f94d9cc0a30011cbe3840fe90ba959e6121b5fcbf8c8331a"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:42c89b93a44cb142ca90dc45b696b963"
+  mutants: { caught: 1, total: 1 }
 ---
 
 ## Purpose
@@ -63,8 +71,7 @@ the distinction we are trying to review.
 The `cooling` output can feed the cooling-only airflow reference. Carry both loop
 inputs from the same accepted calculation frame. This catalog entry grants no
 actuator-write permission. Missing, stale, invalid, or mismatched-unit input must
-be handled by the host before execution; loading the raw CXF bypasses the offline
-reference runner's input checks. There is no universally safe fallback state.
+be handled by the host before execution; the emitted graph declares the numeric input ranges, but cannot check freshness or quality. There is no universally safe fallback state.
 
 ## Evidence to inspect
 
@@ -79,5 +86,5 @@ commissioning results, or ASHRAE certification.
 [Open the complete CXF block graph](diagram.svg)
 
 See [source notes](source.md), [typed interface](interface.json),
-[reference input contract](reference.json), [CXF](reference.cxf.jsonld), and
+[authored graph](graph.oce), [emitted CXF](graph.cxf.jsonld), [receipt](receipt.json), and
 [test vectors](vectors.json).

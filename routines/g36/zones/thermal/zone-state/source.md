@@ -5,7 +5,7 @@ Primary sequence basis: ASHRAE Guideline 36-2018, section 5.3.5, printed page 31
 into this reference. The published standard is not redistributed here.
 
 This is an independent block-graph implementation, authored in
-`tools/authoring/g36_reference.py::zone_state`. It is not copied from or translated
+[graph.oce](graph.oce). It is not copied from or translated
 by the Modelica Buildings source pipeline. It implements the source's three
 mutually exclusive states on valid, nonnegative loop inputs. The fourth output,
 `loop_conflict`, is our explicit diagnostic extension.
