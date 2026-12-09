@@ -20,7 +20,7 @@ whose numbers overlap GitHub's.
 
 The following faults ship authored `graph.oce`, emitted CXF and exact vectors. Their
 1,713 scenarios pass; no mutant, `receipt.json` or `verified` stamp ships yet.
-Each range below includes both endpoints. (GitHub #108)
+Each range below includes both endpoints. (GitHub #132)
 
 - `AHU-0001`–`AHU-0003`, `AHU-0005`–`AHU-0015`, `AHU-0017`–`AHU-0021`, `AHU-0023`–`AHU-0039`.
 - `CHW-0001`–`CHW-0009`.
