@@ -82,8 +82,9 @@ air leaking past the mixing box straight onto the MAT sensor.
 
 This is G36 §5.16.14 FC#2, the low half of the mixed-air envelope check.
 AHU-0003 is its mirror on the high side; both sit in cluster CLU-09 (Sensor
-Integrity Failure), whose registered trigger is SYS-0005. AHU-0028 is a member that tests both sides of the envelope.
-The cluster lists roughly 15% prevalence for sensor issues generally.
+Integrity Failure), whose registered trigger is SYS-0005. AHU-0028 is a member
+that tests both sides of the envelope. The cluster lists roughly 15% prevalence
+for sensor issues generally.
 
 ## Detection Logic
 
@@ -154,12 +155,13 @@ year-round. Avoided-emissions basis: N/A.
   single positive `set_param` value instead of a negative offset in the graph.
   Same rewrite as AHU-0028.
 - **Strict inequality at the threshold.** `GreaterThreshold` is `u > t`, so a
-  sensor sitting precisely at its rated accuracy stays off the alarm list; the inclusive mutant shows the difference by negating a strict less-than test.
+  sensor sitting precisely at its rated accuracy stays off the alarm list; the
+  inclusive mutant shows the difference by negating a strict less-than test.
 - **Suppression is declared, not encoded.** AHU-0028 tests the same envelope
   with a shorter delay and suppresses this rule while active. The block graph
   cannot express that — the engine is status-blind and each rule is an
-  independent composite — so the host enforces `suppressed_by` and AHU-0028's reciprocal `suppresses` entry.
-  CLU-09 records membership.
+  independent composite — so the host enforces `suppressed_by` and AHU-0028's
+  reciprocal `suppresses` entry. CLU-09 records membership.
 - **Operating states and preconditions are frontmatter, not graph.** Freeze
   protection and the minutes after an economizer mode change are periods when
   MAT legitimately disagrees with the steady-state mixture; all of it is
@@ -178,7 +180,8 @@ lying. Direction narrows the list — a low MAT means MAT reads low or one of it
 bounds reads high — which is why the diagnoses mirror AHU-0003's rather than
 copy them. Step 1 of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook resolves the
-ambiguity one sensor at a time; the playbook prices recalibration or replacement at $50–$200 per sensor, and if all three check out, look at the mixing box for a leakage path
-onto the sensor. AHU-0028 runs a 15-minute delay against this pair's 30, so
-the operator sees the integrity alarm first and this rule confirms which side of
-the envelope the reading fell on.
+ambiguity one sensor at a time; the playbook prices recalibration or replacement
+at $50–$200 per sensor, and if all three check out, look at the mixing box for
+a leakage path onto the sensor. AHU-0028 runs a 15-minute delay against this
+pair's 30, so the operator sees the integrity alarm first and this rule confirms
+which side of the envelope the reading fell on.

@@ -209,6 +209,7 @@ holding, which makes it quietly dependent on the reset strategy. Where SAT
 reset has been disabled or never commissioned — the condition AHU-0023
 detects — the active setpoint may be a design-day value, and a coil that cannot
 reach it in August is being asked for capacity nobody budgeted. Read this rule
-together with AHU-0012: it checks whether SAT is above MAT, while this rule
-checks whether SAT exceeds its setpoint at full cooling. Simultaneous findings
-warrant a check for unwanted heat and a biased SAT sensor before blaming the coil.
+together with AHU-0012: at the shipped defaults that rule checks for SAT more
+than 5 °C above MAT. This rule checks for SAT more than 1 °C above its setpoint
+with cooling commanded above 99%. If both trip, check for unwanted heat and a
+biased SAT sensor before blaming the coil.

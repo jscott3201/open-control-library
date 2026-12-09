@@ -163,9 +163,9 @@ where every extra cubic metre costs most. The index maps the fault to
 PNNL-25985 EEM-06 (OA damper faults) and EEM-17 (demand control ventilation).
 MEDIUM rather than AHU-0021's HIGH on the same quotient, because a low-side
 alarm has no energy term at all — under-ventilating saves energy while failing
-the occupants, so a host must check that the recomputed excess fraction is positive before counting waste
-— and because three of the four diagnoses are sensor errors, which waste
-nothing.
+the occupants, so a host must check that the recomputed excess fraction is
+positive before counting waste — and because three of the four diagnoses are
+sensor errors, which waste nothing.
 
 ## Emissions Impact
 

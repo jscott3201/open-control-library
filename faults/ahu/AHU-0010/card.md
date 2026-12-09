@@ -35,7 +35,7 @@ params:
   combined_error:
     default: 3.1623
     unit: "°C"
-    description: "Largest disagreement between mixed and outdoor air that sensor accuracy alone can explain, composed as the root-sum-square of the two error bands: sqrt(eMAT² + eOAT²) = sqrt(3² + 1²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. The eOAT default is location-dependent — 1 °C for a sensor at the unit, 3 °C for a shared or global one — so a site reading campus or weather-service outdoor air recomputes sqrt(9 + 9) = 4.2426 °C."
+    description: "Largest disagreement between mixed and outdoor air that sensor accuracy alone can explain, composed as the root-sum-square of the two error bands: sqrt(eMAT² + eOAT²) = sqrt(3² + 1²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. The eOAT default is location-dependent — 1 °C for a sensor at the unit, 3 °C for a shared or global one — so a site reading campus or weather-service outdoor air recomputes sqrt(9 + 9) ≈ 4.2426 °C."
     cxf: devBig.t
   alarm_delay:
     default: 1800.0
@@ -131,9 +131,11 @@ COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY — the grades in the
 reference's §5.8.1 index row, which maps the fault to PNNL-25985 EEM-01 (sensor
 recalibration) and publishes savings as sensor-dependent. Two temperatures and
 no airflow give no power term, and the difference is ambiguous between a lying
-sensor and a leaking damper. When leaking return air is warmer than outdoor air, the coil has to remove the added heat. These two readings alone do not quantify that load. On the sensor diagnoses the cost is indirect — the same bad reading
-feeds AHU-0021, AHU-0030, and the changeover logic. Cooling-dominant, since
-OS#3 exists only when the unit is making cold air.
+sensor and a leaking damper. When leaking return air is warmer than outdoor
+air, the coil has to remove the added heat. These two readings alone do not
+quantify that load. On the sensor diagnoses the cost is indirect — the same
+bad reading feeds AHU-0021, AHU-0030, and the changeover logic.
+Cooling-dominant, since OS#3 exists only when the unit is making cold air.
 
 ## Emissions Impact
 
@@ -165,7 +167,7 @@ cannot tell which coil is leaking. Avoided-emissions basis: N/A.
   the arithmetic is not linear.
 - **The default assumes a local OAT sensor.** G36 gives eOAT as 1 °C at the
   unit and 3 °C for a global one. A site feeding this rule from a campus sensor
-  or weather service must set `combined_error` to sqrt(9 + 9) = 4.2426 °C;
+  or weather service must set `combined_error` to sqrt(9 + 9) ≈ 4.2426 °C;
   leaving it at the local value makes the rule fire on disagreement G36
   considers within tolerance. The two G36 equality tests do not retune
   together — AHU-0008's threshold does not move at all, since it contains no

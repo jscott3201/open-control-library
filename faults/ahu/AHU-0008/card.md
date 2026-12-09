@@ -40,7 +40,7 @@ params:
   combined_error:
     default: 3.1623
     unit: "°C"
-    description: "Half-width of the band the fan-heat-corrected difference may occupy, composed as the root-sum-square of the two sensor error bands: sqrt(eSAT² + eMAT²) = sqrt(1² + 3²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. A site with a different MAT accuracy recomputes the root-sum-square: eMAT = 4 °C gives sqrt(1 + 16) = sqrt(17) = 4.1231 °C."
+    description: "Half-width of the band the fan-heat-corrected difference may occupy, composed as the root-sum-square of the two sensor error bands: sqrt(eSAT² + eMAT²) = sqrt(1² + 3²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. A site with a different MAT accuracy recomputes the root-sum-square: eMAT = 4 °C gives sqrt(1 + 16) = sqrt(17) ≈ 4.1231 °C."
     cxf: devBig.t
   alarm_delay:
     default: 1800.0
@@ -170,7 +170,7 @@ emissions. Avoided-emissions basis: N/A — no quantity is estimated.
   `sqrt(eSAT² + eMAT²)`; the graph carries the rounded 3.1623 °C in
   `devBig.t`, so a host retunes one parameter and no square root runs at
   runtime. The composition is spelled out in the parameter description because
-  the arithmetic is not linear: a 4 °C mixed-air sensor gives sqrt(1 + 16) =
+  the arithmetic is not linear: a 4 °C mixed-air sensor gives sqrt(1 + 16) ≈
   4.1231 °C, not 1 + 4.
 - **The comparison stays strict.** Rounding the default limit up to four decimal
   places leaves a narrow interval above √10 that the shipped rule treats as clear.
