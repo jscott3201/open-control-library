@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 720
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_heating_command.cxf.jsonld",
+      "description": "Counts heating at exactly its active threshold as a material command."
+    },
+    {
+      "path": "mutants/short_overlap_delay.cxf.jsonld",
+      "description": "Reports simultaneous commands after four continuous minutes instead of five."
+    },
+    {
+      "path": "mutants/heating_gate_after_timer.cxf.jsonld",
+      "description": "Credits cooling-only operation toward the required simultaneous-command duration."
+    }
+  ],
   "scenarios": [
     {
       "name": "both_closed",

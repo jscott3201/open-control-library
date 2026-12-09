@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 5400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_cooling_saturation.cxf.jsonld",
+      "description": "Treats a cooling valve at exactly the full-command threshold as saturated."
+    },
+    {
+      "path": "mutants/short_cooling_delay.cxf.jsonld",
+      "description": "Reports a saturated cooling miss after 29 minutes instead of 30."
+    },
+    {
+      "path": "mutants/cooling_saturation_after_timer.cxf.jsonld",
+      "description": "Credits supply temperature excess before the cooling valve reaches full command."
+    }
+  ],
   "scenarios": [
     {
       "name": "cooling_loop_modulating_on_setpoint",
@@ -469,6 +483,56 @@
         {
           "output": "yClgFullOk",
           "from_s": 0,
+          "to_s": 5400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "part_load_time_does_not_count_toward_a_saturated_cooling_miss",
+      "description": "SAT exceeds setpoint by 4 K throughout. The cooling command first exceeds 99% at 2400 s. The full 1800 s delay must elapse after that change before the rule can alarm.",
+      "inputs": {
+        "sat": 20.0,
+        "sat_sp": 16.0,
+        "clg_vlv_cmd": [
+          {
+            "t": 0,
+            "value": 50.0
+          },
+          {
+            "t": 2400,
+            "value": 100.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yClgFullOk",
+          "from_s": 0,
+          "to_s": 2340,
+          "equals": false
+        },
+        {
+          "output": "yClgFullOk",
+          "from_s": 2460,
+          "to_s": 5400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2340,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2460,
+          "to_s": 4140,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4260,
           "to_s": 5400,
           "equals": true
         }

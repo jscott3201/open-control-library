@@ -1,0 +1,417 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 5400,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:ddac968789a6c6535ccf8643c6d6c269fefcd2c2058f27e4185a446a9b66acef",
+          "digest": "fnv1a128:75407bbb465f3230838a7debf6716cf4",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0005.yCmdOk",
+            "t": 0.0
+          },
+          "path": "mutants/inclusive_closed_command.cxf.jsonld",
+          "scenario": "cmd_exactly_at_closed_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:c84fc3a76c048f9300b86469d87ff1872ce9904e65973b77d6e88ab17aaeb70a",
+          "digest": "fnv1a128:4fd1669343a8d49e24662b7c7a53c38c",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0005.yFault",
+            "t": 1740.0
+          },
+          "path": "mutants/short_heating_leak_delay.cxf.jsonld",
+          "scenario": "rise_just_over_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:8f1da5411986a6950e57621b5f29c070fba89d8c8f3e109fc2a496b94431eb67",
+          "digest": "fnv1a128:3df0430a2e155f58be330b606dbd8749",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 3,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0005.yFault",
+            "t": 2460.0
+          },
+          "path": "mutants/closure_after_rise_timer.cxf.jsonld",
+          "scenario": "commanded_heating_time_does_not_count_toward_a_closed_valve_leak",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "healthy_unit_shows_fan_heat_only",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "rise_just_below_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "rise_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "rise_just_over_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "cmd_just_below_closed_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "cmd_exactly_at_closed_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "cmd_just_above_closed_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "valve_open_and_heating_normally",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "gravity_circulation_overnight",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "leak_starts_mid_run",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "transient_clears_before_alarm_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "fault_clears_on_recovery",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "zone_calls_for_heat_before_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "oscillating_rise_never_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 179,
+          "failed": 0,
+          "masked": 0,
+          "passed": 179
+        },
+        "name": "commanded_heating_time_does_not_count_toward_a_closed_valve_leak",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 1365,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 2727,
+        "failed": 0,
+        "masked": 0,
+        "passed": 2727
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 15,
+        "total": 15
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:44605ed099fb366b6b3add35e4ca5e6d841f0f163df16bc8de5fdb208771dd1e",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:750e3748b8497cf04262f90cf2d3f044",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:91788577df6e9c222a3d6b01e328a38c",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

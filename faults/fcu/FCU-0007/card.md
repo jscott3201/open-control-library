@@ -5,7 +5,7 @@ derived_from: null
 id: FCU-0007
 name: Simultaneous heating and cooling commands
 equipment: fcu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -57,6 +57,11 @@ energy_impact:
 emissions:
   scope: "1/2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:9b0ba47294e5f99408392e2dbafd2268c504da5c9560fffa5bdbfd531965eea3"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:cafda497d4add42024f001190bba6bf9"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

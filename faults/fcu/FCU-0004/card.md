@@ -5,7 +5,7 @@ derived_from: null
 id: FCU-0004
 name: Inactive cooling coil temperature drop (leak)
 equipment: fcu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -58,6 +58,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:53daddae9b0b7f8dfbeeab436a777035cceb46e402071e675298ff477481d886"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:635f339ab7d6a453f4fce8eec07368e6"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -93,7 +98,7 @@ Block graph (`graph.cxf.jsonld`):
 `drop` subtracts in the reference's own order (`entering_temp − leaving_temp`),
 which makes the sign of this rule the opposite of FCU-0005's. `vlvShut` feeds
 `gate` and also leaves the block as `yCmdOk`, so a host can tell the two
-silences apart: quiet with `yCmdOk` true is a coil shut and behaving, quiet with
+silences apart: quiet with `yCmdOk` true means no sustained leak signature yet, quiet with
 it false is a coil that was asked to cool, about which this rule has no opinion.
 On this side of the pair the fan works against the signal — with both valves
 shut a healthy unit reads `rat − sat` slightly *negative*, because the fan puts
@@ -102,8 +107,7 @@ the sensor allowance on top, and the shipped 3.0 °C takes roughly 4 °C of real
 coil work to trip where the same number on the heating-side twin trips at about
 2 °C. Both comparisons are strict. `persist` requires 30 continuous minutes,
 separating a leaking seat from a coil giving up the chilled water standing in it
-after a call ends; recovery is immediate, and `delayOnInit = true` holds the
-window across a restart.
+after a call ends; recovery is immediate, and `delayOnInit = true` requires the full delay again on restart.
 
 ## Possible Diagnoses
 
@@ -233,8 +237,7 @@ fan there is nothing to attribute at all.
   severity will see the same physics at two levels.
 - **`clusters` is empty.** The chapter README calls FCU-0004/FCU-0005 the
   zone-scale members of the simultaneous-conditioning family, but
-  `clusters/clusters.json` lists only AHU rules there and this card does not edit
-  the cluster set. The relationship is carried by `related` and the playbook.
+  `clusters/clusters.json` lists FCU-0001 in CLU-01, but neither FCU leak rule. The relationship is carried by `related` and the playbook.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a leak already present when the controller restarts waits out
   the full 30 minutes instead of alarming on the first tick.
@@ -255,7 +258,7 @@ sensitivity, and the emissions scope differs because the plants differ.
 Everything else is identical, because nothing in the chapter distinguishes them.
 
 The [fcu-faults](../../../playbooks/fcu-faults.md) playbook orders the service.
-Step 1.3 is the manual version of this rule — command the valve to 0% and
+Step 1.5 is the manual version of this rule — command the valve to 0% and
 measure across the coil, where *any* measurable change confirms the leak, a
 sharper test than this rule ships because a technician knows the fan is running
 and can put a calibrated probe on both sides. Step 2.3 is the remote workaround:
