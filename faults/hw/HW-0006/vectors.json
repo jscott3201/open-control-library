@@ -4,6 +4,36 @@
     "step_s": 300,
     "horizon_s": 432000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_setpoint_flatness.cxf.jsonld",
+      "description": "Treats a setpoint change equal to the flatness tolerance as flat."
+    },
+    {
+      "path": "mutants/short_setpoint_dwell.cxf.jsonld",
+      "description": "Declares setpoint flat five minutes before the full evaluation window."
+    },
+    {
+      "path": "mutants/early_setpoint_reference.cxf.jsonld",
+      "description": "Resamples the held setpoint reference one tick before the end of the evaluation window."
+    },
+    {
+      "path": "mutants/short_pump_dwell.cxf.jsonld",
+      "description": "Declares pump flat five minutes before the full evaluation window."
+    },
+    {
+      "path": "mutants/early_pump_reference.cxf.jsonld",
+      "description": "Resamples the held pump reference one tick before the end of the evaluation window."
+    },
+    {
+      "path": "mutants/short_reset_alarm.cxf.jsonld",
+      "description": "Reports failed reset five minutes before the full additional day of evidence."
+    },
+    {
+      "path": "mutants/upward_pump_variation_only.cxf.jsonld",
+      "description": "Ignores downward pump excursions when judging whether a flat setpoint is evaluable."
+    }
+  ],
   "scenarios": [
     {
       "name": "reset_working",
@@ -1229,6 +1259,126 @@
           "from_s": 0,
           "to_s": 432000,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "setpoint_reference_includes_the_boundary_sample",
+      "description": "The target changes from 128 to 144 on the reference refresh at 259200 s. It matches its own reference before and after the change. The driver rose from 32 to 64 at one day, so the flat-target dwell and subsequent one-day alarm delay both complete.",
+      "inputs": {
+        "hw_dp_sp": [
+          {
+            "t": 0,
+            "value": 128
+          },
+          {
+            "t": 259200,
+            "value": 144
+          }
+        ],
+        "hw_pump_vfd_speed": [
+          {
+            "t": 0,
+            "value": 32
+          },
+          {
+            "t": 86400,
+            "value": 64
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 259500,
+          "to_s": 345300,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 345900,
+          "to_s": 432000,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "pump_speed_reference_includes_the_boundary_sample",
+      "description": "The driver changes from 32 to 64 on the reference refresh at 259200 s. It matches its contemporaneous reference in both windows, so the full flat-driver dwell completes and the flat setpoint is not evaluable.",
+      "inputs": {
+        "hw_dp_sp": 128,
+        "hw_pump_vfd_speed": [
+          {
+            "t": 0,
+            "value": 32
+          },
+          {
+            "t": 259200,
+            "value": 64
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yPumpSpeedVaried",
+          "from_s": 300,
+          "to_s": 258900,
+          "equals": true
+        },
+        {
+          "output": "yPumpSpeedVaried",
+          "from_s": 259500,
+          "to_s": 432000,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 259500,
+          "to_s": 432000,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "falling_pump_speed_keeps_flat_setpoint_evaluable",
+      "description": "The driver falls from 64 to 32 at one day. Absolute deviation, in either direction, interrupts the driver's flatness dwell. The constant setpoint completes its dwell and the alarm matures at 345600 s.",
+      "inputs": {
+        "hw_dp_sp": 128,
+        "hw_pump_vfd_speed": [
+          {
+            "t": 0,
+            "value": 64
+          },
+          {
+            "t": 86400,
+            "value": 32
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yPumpSpeedVaried",
+          "from_s": 86700,
+          "to_s": 258900,
+          "equals": true
+        },
+        {
+          "output": "yPumpSpeedVaried",
+          "from_s": 259500,
+          "to_s": 432000,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 259500,
+          "to_s": 345300,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 345900,
+          "to_s": 432000,
+          "equals": true
         }
       ]
     }

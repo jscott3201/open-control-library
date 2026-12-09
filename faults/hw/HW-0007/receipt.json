@@ -1,0 +1,501 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 9000,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:6229179ef8d45a87e0970171666a7afe4f1d797f9a44c25e817ad60f54a1e55c",
+          "digest": "fnv1a128:db45e53ea16e23a84684547338a0e5db",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0007.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/inclusive_low_load.cxf.jsonld",
+          "scenario": "pump_speed_exactly_at_the_low_load_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:79ce0538abca98a735817c0af3f541240357c971deb8f5ca77ac2b42fd2e8938",
+          "digest": "fnv1a128:af2eb13608a4e318e371c20d75eead29",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0007.yFault",
+            "t": 3300.0
+          },
+          "path": "mutants/short_overtemperature_delay.cxf.jsonld",
+          "scenario": "low_load_with_full_temperature_water",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:86ce6a5fdb434fe07e8956a907bb26b1148573e93d2fc0b8a869a8031a4b8d04",
+          "digest": "fnv1a128:1aa53efdcfb05fca81e19e13e4507f86",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0007.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/standing_water_as_light_load.cxf.jsonld",
+          "scenario": "pump_speed_exactly_at_the_evaluability_floor",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "heating_season_high_load",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "mild_day_supply_temperature_reset_down",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "low_load_with_full_temperature_water",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "pump_speed_exactly_at_the_low_load_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "pump_speed_one_tenth_below_the_low_load_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "pump_speed_one_tenth_above_the_low_load_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "hws_temp_exactly_at_the_high_supply_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "hws_temp_one_tenth_above_the_high_supply_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "hws_temp_one_tenth_below_the_high_supply_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "pump_speed_exactly_at_the_evaluability_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "pump_speed_one_tenth_below_the_evaluability_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "pump_speed_one_tenth_above_the_evaluability_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "pump_off_with_hot_standing_water",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "supply_temperature_climbs_mid_run",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "pump_speed_rises_and_restarts_the_clock",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "condition_ends_on_the_maturity_tick",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "condition_ends_one_tick_later",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "supply_temperature_resets_down_after_the_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 61,
+          "failed": 0,
+          "masked": 0,
+          "passed": 61
+        },
+        "name": "pump_stops_after_the_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 589,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 891,
+        "failed": 0,
+        "masked": 0,
+        "passed": 891
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 19,
+        "total": 19
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:84da62fdda48acdb3e6489eb891cf5e230a752a74d90604d3896edf951ce877b",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:811d471705fc810bd02c977a8baac8d3",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:174590c5506bbd7a88939ab04a7edbfc",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

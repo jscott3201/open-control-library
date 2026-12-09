@@ -1,0 +1,37 @@
+sequence hw_0010
+derived_from none
+in hws_temp : Real
+in hws_temp_sp : Real
+in boiler_status : Boolean
+in hw_pump_status : Boolean
+out yFault : Boolean
+out yTooCold : Boolean
+out yTooHot : Boolean
+block temperatureError = CDL.Reals.Subtract
+block belowLimit = CDL.Reals.LessThreshold(t = 2.0)
+block tooHot = CDL.Logical.Not
+block negateError = CDL.Reals.MultiplyByParameter(k = -1.0)
+block tooCold = CDL.Reals.GreaterThreshold(t = 2.0)
+block plantActive = CDL.Logical.And
+block hotActive = CDL.Logical.And
+block coldActive = CDL.Logical.And
+block outOfBand = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+temperatureError.y -> belowLimit.u
+belowLimit.y -> tooHot.u
+temperatureError.y -> negateError.u
+tooHot.y -> hotActive.u2
+negateError.y -> tooCold.u
+tooCold.y -> coldActive.u2
+plantActive.y -> hotActive.u1
+plantActive.y -> coldActive.u1
+hotActive.y -> outOfBand.u1
+hotActive.y -> yTooHot
+coldActive.y -> outOfBand.u2
+coldActive.y -> yTooCold
+outOfBand.y -> persist.u
+persist.y -> yFault
+hws_temp -> temperatureError.u1
+hws_temp_sp -> temperatureError.u2
+boiler_status -> plantActive.u1
+hw_pump_status -> plantActive.u2

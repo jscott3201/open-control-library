@@ -1,0 +1,354 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 9000,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:f993fe35f04764165a927e578e8827f55cc53e684aee1cc5e6d2f78fbf7f5ebb",
+          "digest": "fnv1a128:ca4f96291c63025d26b447ac6041ee7d",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0003.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/inclusive_lockout.cxf.jsonld",
+          "scenario": "oat_exactly_at_the_lockout_temperature",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:b095be4f6786cb9ed8341f4eff1b4d523eb990b3aa2d2f386319c126891d90cf",
+          "digest": "fnv1a128:93f3dac087315cfa833f8dbece0de6c5",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0003.yFault",
+            "t": 3300.0
+          },
+          "path": "mutants/short_lockout_delay.cxf.jsonld",
+          "scenario": "boiler_firing_above_lockout",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:a1fd9c9de47eb2d74ad8117f888e2113b0eaa1f75f9906a62e7058c0d3154460",
+          "digest": "fnv1a128:c36aa17571863715b63a9d27b0a4e312",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hw_0003.yFault",
+            "t": 3900.0
+          },
+          "path": "mutants/both_devices_required.cxf.jsonld",
+          "scenario": "boiler_firing_above_lockout",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "cold_day_plant_running",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "warm_day_plant_off",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "boiler_firing_above_lockout",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "pump_circulating_above_lockout",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "oat_exactly_at_the_lockout_temperature",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "oat_one_tenth_above_the_lockout_temperature",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "lead_pump_hands_over_to_the_boiler",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "oat_rises_through_the_lockout",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "oat_dips_below_lockout_and_restarts_the_clock",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "plant_stops_on_the_maturity_tick",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 31,
+          "failed": 0,
+          "masked": 0,
+          "passed": 31
+        },
+        "name": "plant_stops_one_tick_later",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 30,
+          "failed": 0,
+          "masked": 0,
+          "passed": 30
+        },
+        "name": "alarm_clears_when_the_plant_shuts_down",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 372,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 365,
+        "failed": 0,
+        "masked": 0,
+        "passed": 365
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 12,
+        "total": 12
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:60e7d0685a040569aceaa7b41010513c5d859bcc00697ab621e3957c823c5094",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:945807cd9f9b663b07bbc6f7a16a5ed5",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:ed06125267f5ade3fa63f30fbb3b514e",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

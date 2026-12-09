@@ -5,7 +5,7 @@ derived_from: null
 id: HW-0001
 name: Boiler short-cycling
 equipment: hw
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -23,7 +23,7 @@ suppressed_by: []
 related: [HW-0002, HW-0003, HW-0011, HW-0012, RTU-0001, AHU-0004]
 playbooks: [hot-water-plant-faults]
 operating_states: "heating season / HW plant enabled"
-preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start. While the moving average's window fills, its divisor is elapsed time rather than the window, so the count reports an extrapolated pace instead of a completed-hour tally, and alarm_delay (15 min) is far too short to cover the hour on its own — `warmup_pace_asserts_on_two_starts` shows a verdict reached at 1200 s on the strength of two starts. The plant must be enabled and in heating season: a boiler idle because nothing is calling for heat produces zero starts, and reporting that as healthy cycling is the opposite of information. boiler_status must be the burner's FIRING (flame) status, not the boiler's enable status — an enable that stays true across an entire morning hides every burner cycle inside it, which is the point dictionary's warning on this point. Bind it per boiler: on a multi-boiler plant the OR of the statuses never falls while any boiler is firing, so every lag-boiler start is invisible and each boiler's own cycling is undercounted. The host tick interval must sit inside the band the count arithmetic and the edge counter jointly allow — 57.15 s ≤ dt < 360 s — with count_scale retuned to match (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start. While the moving average's window fills, its divisor is elapsed time plus 0.001 s rather than the full window, so the count reports an extrapolated pace instead of a completed-hour tally, and alarm_delay (15 min) is far too short to cover the hour on its own — `warmup_pace_asserts_on_two_starts` shows a verdict reached at 1200 s on the strength of two starts. The plant must be enabled and in heating season: a boiler idle because nothing is calling for heat produces zero starts, and reporting that as healthy cycling is the opposite of information. boiler_status must be the burner's FIRING (flame) status, not the boiler's enable status — an enable that stays true across an entire morning hides every burner cycle inside it, which is the point dictionary's warning on this point. Bind it per boiler: on a multi-boiler plant the OR of the statuses never falls while any boiler is firing, so every lag-boiler start is invisible and each boiler's own cycling is undercounted. Use a regular tick shorter than 360 s to resolve the first excessive cadence, with count_scale retuned to match (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - boiler_status
 outputs:
@@ -58,6 +58,11 @@ energy_impact:
 emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:bb50bec4fd52be0122394920077b3efaab798ff7c16fb7850308926da542db5f"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:ae674502003424f6c81ba09048ca33a7"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -76,6 +81,8 @@ service call decides why.
 
 ## Detection Logic
 
+`five_starts_in_forty_minutes_alarms_for_one_tick` asserts the exact delay-expiry tick at 6900 s.
+
 ```
 start  = rising edge of boiler_status                      one tick wide
 count  = MovingAverage(start, count_window) × count_scale   starts in the trailing hour
@@ -91,9 +98,8 @@ height 1.0 encloses exactly one tick interval of area: `n` starts inside the
 window give `rate = n · dt / count_window`, and `count_scale = count_window / dt`
 recovers `n` exactly (four starts an hour at a 300 s tick is precisely 4.0 in
 IEEE-754). **`count_scale` must be retuned to the host tick** — left at 12.0 on
-a 60 s tick the count reads a fifth of the true cadence and the rule never
-fires, and a mis-set scale gives a plausible number rather than an error. The
-legal tick band is `57.15 s ≤ dt < 360 s` (Deviations); 300 s is recommended and
+a 60 s tick the count reads a fifth of the true cadence and can hide excessive cycling, and a mis-set scale gives a plausible number rather than an error. The
+tick must be shorter than 360 s to resolve five starts per hour (Deviations); 300 s is recommended and
 is the only tick these vectors exercise.
 
 `cntHigh` is strict, so four starts an hour reads clear and five alarms;
@@ -102,7 +108,7 @@ is the only tick these vectors exercise.
 `count_window` minus the span of the starts that caused it, so the same five
 starts in one hour alarm or not depending on how tightly they are packed, and
 the alarm outlives the cycling by up to a full hour. During the first
-`count_window` the average divides by elapsed time rather than by the window and
+`count_window` the average divides by elapsed time plus 0.001 s rather than by the window and
 reports an extrapolated pace that `alarm_delay` is too short to cover — the host
 NO_EVAL precondition for that hour is load-bearing.
 
@@ -158,14 +164,14 @@ a pressure vessel replaced years early.
   failure is silent.** A host ticking every 60 s must set 60.0; too low and the
   rule never fires, too high and it alarms on a healthy boiler. It belongs on
   the deployment checklist beside the point binding.
-- **The legal tick band is `57.15 s ≤ dt < 360 s`.** The floor is
-  `Reals.MovingAverage`'s fixed 64-checkpoint ring: `dt ≥ count_window / 63`.
+- **Tick interval for the default count limit.** The pinned moving average retains
+  the full hour. Its history resolution is 0.5 s; denser ticks can coalesce.
   The ceiling is the edge counter — a rising edge needs a false sample between
   two true ones, and observing the first faulted cadence (5/h) needs
   `5 ≤ count_window / (2 · dt)`, i.e. `dt ≤ 360 s`; 360 s itself is excluded
   because at one half-period per tick detection depends on sampling phase.
-  RTU-0001's looser `dt < 450 s` only makes the threshold exceedable at all,
-  and misses the ordinary 5/h boiler.
+    A cadence sufficient to exceed four starts per hour in principle can still
+  miss a short firing or off period in the actual trace.
 - **Nyquist is necessary, not sufficient: the constraint is the shorter of the
   two intervals.** The honest binding rule is
   `dt ≤ min(shortest firing, shortest off period)`, which for a boiler with a
@@ -175,7 +181,7 @@ a pressure vessel replaced years early.
   protective rule, worth knowing when a technician insists the boiler is cycling.
 - **The first `count_window` reads as a pace, not a count, and `alarm_delay`
   does not cover it.** While `t < count_window` the average divides by elapsed
-  time, so two starts in the first ten minutes report an extrapolated rate and
+  time plus 0.001 s, so the starts at 300 s and 900 s report an extrapolated rate and
   `persist` matures on it (engine-pinned: `yFault` at 1200 s, clearing at 1800 s
   as the divisor grows). AHU-0004 is immune because its `alarm_delay` equals
   its `count_window`; this rule, like RTU-0001, is not, which is why the
@@ -196,7 +202,7 @@ a pressure vessel replaced years early.
   starts, a full hour when the boiler stops after a single burst.
 - **`TrueDelay` asserts at exactly `T + delayTime`,** so a count that falls back
   on the same tick the timer matures reports nothing. The realized test is
-  "above the ceiling for strictly more than `alarm_delay`", read at tick
+  "above the ceiling for at least `alarm_delay`, including the maturity tick", read at tick
   resolution; five starts spread over 45 minutes rather than 40 is the whole
   difference between an alarm and silence.
 - **`persist.delayOnInit = true`** (CDL default `false`), the library's standing

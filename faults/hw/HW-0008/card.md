@@ -5,7 +5,7 @@ derived_from: null
 id: HW-0008
 name: HWS temperature reset not functioning
 equipment: hw
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -17,7 +17,7 @@ source:
   - "PNNL-27338 §4.4.2 (high HW supply temperature), pp. 4.12-4.13 — the fault this reset exists to prevent"
   - "PNNL-27338 (Katipamula et al. 2018) — adapted via an internal paraphrased deep-read digest, not distributed (rule candidate 7)"
   - "Sibling-rule precedent: AHU-0023 (window, OAT-range evaluability, half-range tolerance), CHW-0002 (plant-side binding of the same detector)"
-  - "Library extension: HVAC FDD Reference v1.0 ch.14 specifies HW-0001..052 only — index framing in faults/hw/README.md"
+  - "Library extension: HVAC FDD Reference v1.0 ch.14 specifies HW-0001 through HW-0003 only — index framing in faults/hw/README.md"
 g36: null
 clusters: []
 suppresses: []
@@ -33,7 +33,7 @@ outputs:
   - name: yFault
     description: True while the hot water supply temperature setpoint has stayed flat over the evaluation window despite sufficient outdoor-air variation, for at least alarm_delay
   - name: yOatVaried
-    description: Evaluability signal — true when OAT has varied enough within the evaluation window for a flat setpoint to mean anything; false means NO_EVAL and the host must ignore yFault
+    description: Evaluability signal — true until OAT has remained within tolerance of its sampled baseline for a full window, including during startup; false means NO_EVAL and the host must ignore yFault
 params:
   evaluation_window:
     default: 604800.0
@@ -57,12 +57,17 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Boiler plant efficiency and distribution standby loss
-  savings_range: "1-3% site energy for HW supply-temperature reset and DP reset together (playbooks/hot-water-plant-faults.md, per PNNL-27338); no split between the two measures is published"
+  savings_range: "The card cites 1-3% of site energy for the two resets combined; the cited range and its attribution are unconfirmed. No rule-specific savings estimate."
   climate_sensitivity: heating-dominant
   runtime_estimation: "annual_waste = boiler_annual_fuel × reset_savings_fraction, where reset_savings_fraction is the host's estimate of what an OAT-scheduled reset would recover on this plant. Two mechanisms feed it and the host must decide which apply: distribution and standby losses fall with the water-to-space temperature difference, and a condensing boiler gains a step change once its return water drops below roughly 55 °C. Neither the fuel figure nor the fraction is in this rule's point set"
 emissions:
   scope: "1"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:32e76de24a4fbf6db63fff7006d405c4fe5caf02a200ad9ed9ba899ef19b8084"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:16b1dacfbd152723dc901651c137091d"
+  mutants: { caught: 7, total: 7 }
 ---
 
 ## Description
@@ -86,6 +91,8 @@ fault it cannot substantiate.
 
 ## Detection Logic
 
+`fixed_setpoint` asserts the exact combined dwell and alarm expiry at 691200 s.
+
 ```
 baseline(x)  = x sampled and held every evaluation_window (7 days)
 sp_flat      = |hws_temp_sp − baseline(hws_temp_sp)| < sp_flat_tolerance,
@@ -105,8 +112,8 @@ This is AHU-0023's detector with the boiler plant's points bound to it. Two
 symmetric chains compare each signal against a weekly `Discrete.Sampler`
 baseline, which emits the live input on its first tick, so there is no startup
 artifact. `spFlatHeld` asserts only after the setpoint has stayed within
-tolerance continuously for a full window, and any reset activity of 2.75 °C or
-more restarts it. `oatFlatHeld` does the same for outdoor air, and its negation
+tolerance continuously for a full window, and an absolute deviation of 2.75 °C or
+more from the current reference restarts it. `oatFlatHeld` does the same for outdoor air, and its negation
 is `yOatVaried` — "not varied" means a full window of continuous flatness, so
 the signal is optimistically true during the first window after startup, which
 is harmless because `yFault` needs that same window.
@@ -114,8 +121,9 @@ is harmless because `yFault` needs that same window.
 Both dwell timers fire on the same tick when plant and weather are flat
 together, so the fault conjunction is false by construction on that tick and
 there is no boundary race. `persist` (24 h) filters the remainder, and every
-`TrueDelay` carries `delayOnInit = true`. Worst-case time to alarm from cold
-start is `evaluation_window + alarm_delay` — 8 days. Comparisons are strict, so
+`TrueDelay` carries `delayOnInit = true`. The earliest alarm from cold start is
+`evaluation_window + alarm_delay` (8 days) if the setpoint stays flat and
+weather still qualifies. Comparisons are strict, so
 a signal sitting exactly on a tolerance falls on the *not-flat* side.
 
 ## Possible Diagnoses
@@ -136,9 +144,8 @@ are this library's, in the order a technician should work them.
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The savings figure is the
-hot water playbook's: HW supply-temperature reset and DP reset together are
-worth 1–3% of site energy, with no published split. The share belonging to this
+EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The source of the combined 1–3% estimate for supply-temperature and DP reset
+has not been established; the hot water playbook does not quantify savings. The share belonging to this
 rule depends on the boiler — on a non-condensing plant the recovery is
 distribution and standby loss, worth a few percent of plant fuel, while on a
 condensing plant a reset that drops return water under about 55 °C for the mild
@@ -158,7 +165,7 @@ host owns the classification.
 ## Deviations
 
 - **This rule extends the reference rather than transcribing it.** Ch.14 covers
-  HW-0001, 051 and 052 only, so there is no reference card behind this one —
+  HW-0001, HW-0002 and HW-0003 only, so there is no reference card behind this one —
   no published description, operating states, diagnosis list, tunables line or
   test vectors. The detection is paraphrased from PNNL-27338 §4.5.2 (Katipamula
   et al. 2018); `name`, `severity` and `method` come from `faults/hw/README.md`.
@@ -208,13 +215,9 @@ host owns the classification.
   semantics as AHU-0023, deliberately, so a host binding both reads one
   convention, and it earns its place as an output rather than an echo by being a
   stateful window test over the signal's own sampled baseline.
-- **`Reals.MovingAverage` rejected, and the tick band that follows.** The engine
-  implements it with a fixed 64-checkpoint ring, so a seven-day window would need
-  `dt ≥ 9,600 s` before it stops silently dropping its oldest samples. No BAS
-  ticks that slowly; AHU-0023 found this and every reset rule since has
-  inherited it. The sampler-and-dwell chain has no lower bound on tick period,
-  and its upper bound is the one to watch — a reset excursion shorter than one
-  tick is invisible to the flatness test, so trend at 5–15 min.
+- **Sampling limits.** A moving average would measure a mean. This detector
+  needs a held reference and continuous dwell inside a band. A reset excursion
+  entirely between ticks is invisible; the vectors exercise a 5-minute tick.
 - **Strict comparisons on both tolerances.** `Reals.LessThreshold` is `u < t`, so
   a setpoint deviating exactly 2.75 °C clears the flatness dwell and an outdoor
   temperature deviating exactly 4 °C counts as varied. Equality is measure-zero
@@ -226,11 +229,9 @@ host owns the classification.
   AHU-0016), so a rule loaded onto an already-faulted plant still waits the
   full window plus delay. PNNL has no analog to the delay, its evaluation being
   one shot per midnight.
-- **Two playbooks, matching HW-0006.** `missing-reset` owns the reset family's
-  verification step — plot the setpoint against its driver over the window — and
-  `hot-water-plant-faults` carries the remedy in its step 1 (program an OAT-based
-  reset schedule). Neither covers the fault alone and both indexes belong to
-  other writers, so this card lists both rather than stretching one.
+- Both `missing-reset` and `hot-water-plant-faults` list HW-0008. The former
+  illustrates the trend method on air systems; the latter's Step 3 checks the
+  distribution-side supply temperature, reset endpoints and operating state.
 - **Blind spots.** The rule reads the setpoint, never the water: a plant whose
   setpoint schedules beautifully while the boilers make design-temperature water
   anyway is diagnosis 4 and invisible here — pair with HW-0002 and HW-0007
@@ -238,22 +239,19 @@ host owns the classification.
   than weather (a valve-request trim-and-respond sequence, which some hot water
   plants run) is legitimately flat in stable weather and legitimately active when
   the weather is still, so on those plants the rule stays correct but reports
-  NO_EVAL more often than it needs to. And a plant simply off for the window
-  holds both signals flat; `yOatVaried` will usually catch it, but the host's
-  operating-state gate is what should.
+  NO_EVAL more often than it needs to. Weather can still vary while the plant is off. Only the host's
+  operating-state gate distinguishes that case from failed reset.
 
 ## Notes
 
-Fix path is the [missing-reset](../../../playbooks/missing-reset.md) playbook
-for the verification step and
-[hot-water-plant-faults](../../../playbooks/hot-water-plant-faults.md) for the
-remedy, whose step 1 gives the schedule shape with a worked example range. Plot
+See [Missing Reset](../../../playbooks/missing-reset.md) for the trend method and
+[Hot Water Plant Faults](../../../playbooks/hot-water-plant-faults.md) Step 3
+for the distribution-side checks. Plot
 `hws_temp_sp` against `oat` over the window first: a flat line against moving
 weather is this fault, and a line that moves but never leaves a 2 °C band is
 diagnosis 3, which looks programmed in a screenshot and behaves almost as badly.
 
 `clusters` is deliberately empty. CLU-02 ("Missing Reset Strategy") is an
 AHU-scoped cluster triggered by AHU-0023, and membership is
-`clusters/clusters.json`'s to declare — the same call the CHW pair made. A plant
-failing both HW-0006 and HW-0008 has one root cause, which is that nobody
-commissioned the hot water resets, and it should be dispatched as one visit.
+`clusters/clusters.json`'s to declare — the same call the CHW pair made. If both findings occur, investigate both resets on the same visit;
+the two flat setpoints do not prove a common cause.

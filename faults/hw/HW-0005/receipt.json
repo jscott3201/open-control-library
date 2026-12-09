@@ -1,0 +1,438 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 7200,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:a0323ea79afaa8a99755fc1e7a273d42d599f9b7064a8a5ce7c4c2b2580e69ba",
+          "digest": "fnv1a128:54096a1ed7c83f8c00e1c0430d178d16",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0005.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/inclusive_pump_limit.cxf.jsonld",
+          "scenario": "pump_speed_exactly_at_the_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f8a1e7baae68e497c8e0fa0395b61c49a43809811dea4bce2e6386b68296567b",
+          "digest": "fnv1a128:fb5a621cd5359dfc854c5324201aa8e0",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0005.yFault",
+            "t": 3540.0
+          },
+          "path": "mutants/short_high_speed_delay.cxf.jsonld",
+          "scenario": "mild_day_pumps_working_hard",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:4591a5b976c87915a7c8d4c9bb5dd7c1fc17594aff998698c6d6c1b458e6173a",
+          "digest": "fnv1a128:a1d135813967385c6c8900fe8afa9007",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0005.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/weather_after_timer.cxf.jsonld",
+          "scenario": "morning_warms_through_the_floor",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "mild_day_pumps_loafing",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "cold_day_pumps_working_hard",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "mild_day_pumps_working_hard",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "pump_speed_exactly_at_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "pump_speed_just_below_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "pump_speed_just_above_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "oat_exactly_at_the_mild_weather_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "oat_just_below_the_mild_weather_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "oat_just_above_the_mild_weather_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "plant_off_in_mild_weather",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "morning_warms_through_the_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "pumps_slow_after_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "evening_cooldown_releases_evaluability",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "pump_speed_dips_and_restarts_the_clock",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "pumps_slow_on_the_maturity_tick",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 121,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 242,
+          "failed": 0,
+          "masked": 0,
+          "passed": 242
+        },
+        "name": "pumps_slow_one_tick_later",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 1936,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 3872,
+        "failed": 0,
+        "masked": 0,
+        "passed": 3872
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 16,
+        "total": 16
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:a721391f9a03ac010a35d68e229f228916ff1374cea934be5014afa00cbebc80",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:39e1d3f096de35ee8e6c63606e22ff17",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:39fc07e5c109518ab4b4022a86758414",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

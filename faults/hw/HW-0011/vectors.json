@@ -4,6 +4,56 @@
     "step_s": 60,
     "horizon_s": 14400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_firing_count.cxf.jsonld",
+      "description": "Treats exactly six firing mean crossings as excessive."
+    },
+    {
+      "path": "mutants/inclusive_temperature_count.cxf.jsonld",
+      "description": "Treats exactly six temperature mean crossings as excessive."
+    },
+    {
+      "path": "mutants/short_hunting_delay.cxf.jsonld",
+      "description": "Reports hunting after four minutes of joint evidence instead of five."
+    },
+    {
+      "path": "mutants/either_diagnostic_suffices.cxf.jsonld",
+      "description": "Reports a control hunting fault when only one of the two diagnostics persists."
+    },
+    {
+      "path": "mutants/early_firing_mean.cxf.jsonld",
+      "description": "Averages the firing-rate reference over 29 minutes instead of 30."
+    },
+    {
+      "path": "mutants/early_temperature_mean.cxf.jsonld",
+      "description": "Averages the temperature-error reference over 29 minutes instead of 30."
+    },
+    {
+      "path": "mutants/short_firing_crossing_window.cxf.jsonld",
+      "description": "Averages the firing crossing rate over 29 minutes instead of 30."
+    },
+    {
+      "path": "mutants/short_temperature_crossing_window.cxf.jsonld",
+      "description": "Averages the temperature crossing rate over 29 minutes instead of 30."
+    },
+    {
+      "path": "mutants/short_firing_magnitude_window.cxf.jsonld",
+      "description": "Averages the mean absolute firing deviation over 29 minutes instead of 30."
+    },
+    {
+      "path": "mutants/short_temperature_magnitude_window.cxf.jsonld",
+      "description": "Averages the mean absolute temperature error over 29 minutes instead of 30."
+    },
+    {
+      "path": "mutants/undercount_firing_crossings.cxf.jsonld",
+      "description": "Uses 29 sample intervals instead of 30 to convert the firing crossing rate to a count."
+    },
+    {
+      "path": "mutants/undercount_temperature_crossings.cxf.jsonld",
+      "description": "Uses 29 sample intervals instead of 30 to convert the temperature crossing rate to a count."
+    }
+  ],
   "scenarios": [
     {
       "name": "constant_firing_rate_first_sample_artifact",
@@ -9567,6 +9617,750 @@
           "output": "yFault",
           "from_s": 7800,
           "to_s": 14400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "six_temperature_crossings_stay_above_the_rate_limit_until_the_window_fills",
+      "description": "Six crossings by 1440 s have a raw half-hour pace above six at 1740 s. At the full window the count is exactly six and the strict diagnostic clears. The absolute temperature error is 4 K throughout; the host masks the raw warm-up diagnostic.",
+      "inputs": {
+        "boiler_firing_rate": 32,
+        "hws_temp_sp": 56,
+        "hws_temp": [
+          {
+            "t": 0,
+            "value": 52
+          },
+          {
+            "t": 240,
+            "value": 60
+          },
+          {
+            "t": 480,
+            "value": 52
+          },
+          {
+            "t": 720,
+            "value": 60
+          },
+          {
+            "t": 960,
+            "value": 52
+          },
+          {
+            "t": 1200,
+            "value": 60
+          },
+          {
+            "t": 1440,
+            "value": 52
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 1500,
+          "to_s": 1740,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 1860,
+          "to_s": 2040,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "materiality_persists_while_the_last_sixteen_excursions_remain_in_the_window",
+      "description": "Firing alternates 14 points about 50% and temperature alternates 2.875 K about target, then both settle at 3600 s. At 4380 s the 30-sample windows still contain 16 excursions: firing MAD is about 7.576 points and temperature MAE is 46/30 K. Both diagnostics remain true. When only 15 excursions remain both fall below their materiality limits.",
+      "inputs": {
+        "boiler_firing_rate": [
+          {
+            "t": 0,
+            "value": 64
+          },
+          {
+            "t": 60,
+            "value": 36
+          },
+          {
+            "t": 120,
+            "value": 64
+          },
+          {
+            "t": 180,
+            "value": 36
+          },
+          {
+            "t": 240,
+            "value": 64
+          },
+          {
+            "t": 300,
+            "value": 36
+          },
+          {
+            "t": 360,
+            "value": 64
+          },
+          {
+            "t": 420,
+            "value": 36
+          },
+          {
+            "t": 480,
+            "value": 64
+          },
+          {
+            "t": 540,
+            "value": 36
+          },
+          {
+            "t": 600,
+            "value": 64
+          },
+          {
+            "t": 660,
+            "value": 36
+          },
+          {
+            "t": 720,
+            "value": 64
+          },
+          {
+            "t": 780,
+            "value": 36
+          },
+          {
+            "t": 840,
+            "value": 64
+          },
+          {
+            "t": 900,
+            "value": 36
+          },
+          {
+            "t": 960,
+            "value": 64
+          },
+          {
+            "t": 1020,
+            "value": 36
+          },
+          {
+            "t": 1080,
+            "value": 64
+          },
+          {
+            "t": 1140,
+            "value": 36
+          },
+          {
+            "t": 1200,
+            "value": 64
+          },
+          {
+            "t": 1260,
+            "value": 36
+          },
+          {
+            "t": 1320,
+            "value": 64
+          },
+          {
+            "t": 1380,
+            "value": 36
+          },
+          {
+            "t": 1440,
+            "value": 64
+          },
+          {
+            "t": 1500,
+            "value": 36
+          },
+          {
+            "t": 1560,
+            "value": 64
+          },
+          {
+            "t": 1620,
+            "value": 36
+          },
+          {
+            "t": 1680,
+            "value": 64
+          },
+          {
+            "t": 1740,
+            "value": 36
+          },
+          {
+            "t": 1800,
+            "value": 64
+          },
+          {
+            "t": 1860,
+            "value": 36
+          },
+          {
+            "t": 1920,
+            "value": 64
+          },
+          {
+            "t": 1980,
+            "value": 36
+          },
+          {
+            "t": 2040,
+            "value": 64
+          },
+          {
+            "t": 2100,
+            "value": 36
+          },
+          {
+            "t": 2160,
+            "value": 64
+          },
+          {
+            "t": 2220,
+            "value": 36
+          },
+          {
+            "t": 2280,
+            "value": 64
+          },
+          {
+            "t": 2340,
+            "value": 36
+          },
+          {
+            "t": 2400,
+            "value": 64
+          },
+          {
+            "t": 2460,
+            "value": 36
+          },
+          {
+            "t": 2520,
+            "value": 64
+          },
+          {
+            "t": 2580,
+            "value": 36
+          },
+          {
+            "t": 2640,
+            "value": 64
+          },
+          {
+            "t": 2700,
+            "value": 36
+          },
+          {
+            "t": 2760,
+            "value": 64
+          },
+          {
+            "t": 2820,
+            "value": 36
+          },
+          {
+            "t": 2880,
+            "value": 64
+          },
+          {
+            "t": 2940,
+            "value": 36
+          },
+          {
+            "t": 3000,
+            "value": 64
+          },
+          {
+            "t": 3060,
+            "value": 36
+          },
+          {
+            "t": 3120,
+            "value": 64
+          },
+          {
+            "t": 3180,
+            "value": 36
+          },
+          {
+            "t": 3240,
+            "value": 64
+          },
+          {
+            "t": 3300,
+            "value": 36
+          },
+          {
+            "t": 3360,
+            "value": 64
+          },
+          {
+            "t": 3420,
+            "value": 36
+          },
+          {
+            "t": 3480,
+            "value": 64
+          },
+          {
+            "t": 3540,
+            "value": 36
+          },
+          {
+            "t": 3600,
+            "value": 50
+          }
+        ],
+        "hws_temp": [
+          {
+            "t": 0,
+            "value": 62.875
+          },
+          {
+            "t": 60,
+            "value": 57.125
+          },
+          {
+            "t": 120,
+            "value": 62.875
+          },
+          {
+            "t": 180,
+            "value": 57.125
+          },
+          {
+            "t": 240,
+            "value": 62.875
+          },
+          {
+            "t": 300,
+            "value": 57.125
+          },
+          {
+            "t": 360,
+            "value": 62.875
+          },
+          {
+            "t": 420,
+            "value": 57.125
+          },
+          {
+            "t": 480,
+            "value": 62.875
+          },
+          {
+            "t": 540,
+            "value": 57.125
+          },
+          {
+            "t": 600,
+            "value": 62.875
+          },
+          {
+            "t": 660,
+            "value": 57.125
+          },
+          {
+            "t": 720,
+            "value": 62.875
+          },
+          {
+            "t": 780,
+            "value": 57.125
+          },
+          {
+            "t": 840,
+            "value": 62.875
+          },
+          {
+            "t": 900,
+            "value": 57.125
+          },
+          {
+            "t": 960,
+            "value": 62.875
+          },
+          {
+            "t": 1020,
+            "value": 57.125
+          },
+          {
+            "t": 1080,
+            "value": 62.875
+          },
+          {
+            "t": 1140,
+            "value": 57.125
+          },
+          {
+            "t": 1200,
+            "value": 62.875
+          },
+          {
+            "t": 1260,
+            "value": 57.125
+          },
+          {
+            "t": 1320,
+            "value": 62.875
+          },
+          {
+            "t": 1380,
+            "value": 57.125
+          },
+          {
+            "t": 1440,
+            "value": 62.875
+          },
+          {
+            "t": 1500,
+            "value": 57.125
+          },
+          {
+            "t": 1560,
+            "value": 62.875
+          },
+          {
+            "t": 1620,
+            "value": 57.125
+          },
+          {
+            "t": 1680,
+            "value": 62.875
+          },
+          {
+            "t": 1740,
+            "value": 57.125
+          },
+          {
+            "t": 1800,
+            "value": 62.875
+          },
+          {
+            "t": 1860,
+            "value": 57.125
+          },
+          {
+            "t": 1920,
+            "value": 62.875
+          },
+          {
+            "t": 1980,
+            "value": 57.125
+          },
+          {
+            "t": 2040,
+            "value": 62.875
+          },
+          {
+            "t": 2100,
+            "value": 57.125
+          },
+          {
+            "t": 2160,
+            "value": 62.875
+          },
+          {
+            "t": 2220,
+            "value": 57.125
+          },
+          {
+            "t": 2280,
+            "value": 62.875
+          },
+          {
+            "t": 2340,
+            "value": 57.125
+          },
+          {
+            "t": 2400,
+            "value": 62.875
+          },
+          {
+            "t": 2460,
+            "value": 57.125
+          },
+          {
+            "t": 2520,
+            "value": 62.875
+          },
+          {
+            "t": 2580,
+            "value": 57.125
+          },
+          {
+            "t": 2640,
+            "value": 62.875
+          },
+          {
+            "t": 2700,
+            "value": 57.125
+          },
+          {
+            "t": 2760,
+            "value": 62.875
+          },
+          {
+            "t": 2820,
+            "value": 57.125
+          },
+          {
+            "t": 2880,
+            "value": 62.875
+          },
+          {
+            "t": 2940,
+            "value": 57.125
+          },
+          {
+            "t": 3000,
+            "value": 62.875
+          },
+          {
+            "t": 3060,
+            "value": 57.125
+          },
+          {
+            "t": 3120,
+            "value": 62.875
+          },
+          {
+            "t": 3180,
+            "value": 57.125
+          },
+          {
+            "t": 3240,
+            "value": 62.875
+          },
+          {
+            "t": 3300,
+            "value": 57.125
+          },
+          {
+            "t": 3360,
+            "value": 62.875
+          },
+          {
+            "t": 3420,
+            "value": 57.125
+          },
+          {
+            "t": 3480,
+            "value": 62.875
+          },
+          {
+            "t": 3540,
+            "value": 57.125
+          },
+          {
+            "t": 3600,
+            "value": 60
+          }
+        ],
+        "hws_temp_sp": 60
+      },
+      "expect": [
+        {
+          "output": "yFiringRateHunting",
+          "from_s": 3660,
+          "to_s": 4380,
+          "equals": true
+        },
+        {
+          "output": "yFiringRateHunting",
+          "from_s": 4500,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 3660,
+          "to_s": 4380,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 4500,
+          "to_s": 14400,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "a_sample_equal_to_the_two_period_mean_splits_the_positive_run",
+      "description": "Each 15-minute period contains seven +3 K samples, one target sample inside the positive run and seven -3 K samples. The full half-hour reference is exactly the target. Each equality splits the run, giving eight crossings per half hour, with firing feedback following the same pattern. Both diagnostics and their sustained overlap remain true on the stable ticks after four complete periods.",
+      "inputs": {
+        "hws_temp_sp": 60,
+        "hws_temp": [
+          {
+            "t": 0,
+            "value": 63
+          },
+          {
+            "t": 180,
+            "value": 60
+          },
+          {
+            "t": 240,
+            "value": 63
+          },
+          {
+            "t": 480,
+            "value": 57
+          },
+          {
+            "t": 900,
+            "value": 63
+          },
+          {
+            "t": 1080,
+            "value": 60
+          },
+          {
+            "t": 1140,
+            "value": 63
+          },
+          {
+            "t": 1380,
+            "value": 57
+          },
+          {
+            "t": 1800,
+            "value": 63
+          },
+          {
+            "t": 1980,
+            "value": 60
+          },
+          {
+            "t": 2040,
+            "value": 63
+          },
+          {
+            "t": 2280,
+            "value": 57
+          },
+          {
+            "t": 2700,
+            "value": 63
+          },
+          {
+            "t": 2880,
+            "value": 60
+          },
+          {
+            "t": 2940,
+            "value": 63
+          },
+          {
+            "t": 3180,
+            "value": 57
+          },
+          {
+            "t": 3600,
+            "value": 63
+          }
+        ],
+        "boiler_firing_rate": [
+          {
+            "t": 0,
+            "value": 80
+          },
+          {
+            "t": 180,
+            "value": 50
+          },
+          {
+            "t": 240,
+            "value": 80
+          },
+          {
+            "t": 480,
+            "value": 20
+          },
+          {
+            "t": 900,
+            "value": 80
+          },
+          {
+            "t": 1080,
+            "value": 50
+          },
+          {
+            "t": 1140,
+            "value": 80
+          },
+          {
+            "t": 1380,
+            "value": 20
+          },
+          {
+            "t": 1800,
+            "value": 80
+          },
+          {
+            "t": 1980,
+            "value": 50
+          },
+          {
+            "t": 2040,
+            "value": 80
+          },
+          {
+            "t": 2280,
+            "value": 20
+          },
+          {
+            "t": 2700,
+            "value": 80
+          },
+          {
+            "t": 2880,
+            "value": 50
+          },
+          {
+            "t": 2940,
+            "value": 80
+          },
+          {
+            "t": 3180,
+            "value": 20
+          },
+          {
+            "t": 3600,
+            "value": 80
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 3660,
+          "to_s": 3720,
+          "equals": true
+        },
+        {
+          "output": "yFiringRateHunting",
+          "from_s": 3660,
+          "to_s": 3720,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 3660,
+          "to_s": 3720,
           "equals": true
         }
       ]

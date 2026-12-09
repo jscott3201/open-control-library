@@ -4,6 +4,24 @@
     "step_s": 60,
     "horizon_s": 3600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_hot_error.cxf.jsonld",
+      "description": "Reports a hot-side error exactly at the allowable tracking difference."
+    },
+    {
+      "path": "mutants/inclusive_cold_error.cxf.jsonld",
+      "description": "Reports a cold-side error exactly at the allowable tracking difference."
+    },
+    {
+      "path": "mutants/short_tracking_delay.cxf.jsonld",
+      "description": "Reports a tracking error one minute before the 15-minute persistence expires."
+    },
+    {
+      "path": "mutants/either_plant_proof.cxf.jsonld",
+      "description": "Evaluates tracking with only boiler firing or only circulation proven."
+    }
+  ],
   "scenarios": [
     {
       "name": "inactive_plant_with_error",

@@ -1,0 +1,414 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 432000,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 7,
+      "entries": [
+        {
+          "content_id": "oce:canon1:abd050e89f01fd61c94d05479ebc034a400a58ab1a4c5e692d073306704b4d6a",
+          "digest": "fnv1a128:6f617ffba9e53b9c76e7fb14ea3d8817",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0006.yFault",
+            "t": 345600.0
+          },
+          "path": "mutants/inclusive_setpoint_flatness.cxf.jsonld",
+          "scenario": "sp_at_flat_tolerance",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:13a46686b7a91300f12bac38788ea763e7aba7770941ae24cb9060dd2fb99ff2",
+          "digest": "fnv1a128:ee9db663e1749908533e35e1c3ac39dd",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0006.yFault",
+            "t": 345300.0
+          },
+          "path": "mutants/short_setpoint_dwell.cxf.jsonld",
+          "scenario": "fixed_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f0a91f327e1a14dc216636a794bd1a2b6de6d97618cd3911d0182c87a7b91e11",
+          "digest": "fnv1a128:30dc91b4799d9c91c969984d0532a4ad",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hw_0006.yFault",
+            "t": 345900.0
+          },
+          "path": "mutants/early_setpoint_reference.cxf.jsonld",
+          "scenario": "setpoint_reference_includes_the_boundary_sample",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:dea9712afde2ba93fcc930195432577fc501639f7606e977df91ba645e4203b6",
+          "digest": "fnv1a128:67d5751ff6258c7239ee6e229d2294c9",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hw_0006.yPumpSpeedVaried",
+            "t": 258900.0
+          },
+          "path": "mutants/short_pump_dwell.cxf.jsonld",
+          "scenario": "flat_pump_speed_no_eval",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:596e5dfc786d8a46965c09988360afbbfec3dbc02c8953555a4398b15284fb7c",
+          "digest": "fnv1a128:2007d1a8cb18c39136c26ed694116421",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0006.yPumpSpeedVaried",
+            "t": 259500.0
+          },
+          "path": "mutants/early_pump_reference.cxf.jsonld",
+          "scenario": "pump_speed_reference_includes_the_boundary_sample",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:fb0cd191fca537afbb5d2b6b4f45730506a6ae1692f8ee6e44f5f0fe2a0b3e11",
+          "digest": "fnv1a128:e8c4c79bfaef4d9693a61e0171d850fa",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0006.yFault",
+            "t": 345300.0
+          },
+          "path": "mutants/short_reset_alarm.cxf.jsonld",
+          "scenario": "fixed_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:7912ff4d216ceed4b441832d45ab0600b49bcac8e5f3899e4e7899cb2bcc546e",
+          "digest": "fnv1a128:f11f90949d71530c38385434c0438a93",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hw_0006.yPumpSpeedVaried",
+            "t": 259500.0
+          },
+          "path": "mutants/upward_pump_variation_only.cxf.jsonld",
+          "scenario": "falling_pump_speed_keeps_flat_setpoint_evaluable",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 7
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2882,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2882
+        },
+        "name": "reset_working",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2882,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2882
+        },
+        "name": "fixed_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2882,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2882
+        },
+        "name": "flat_pump_speed_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2882,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2882
+        },
+        "name": "sp_at_flat_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "sp_within_flat_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2882,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2882
+        },
+        "name": "pump_speed_at_variation_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2882,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2882
+        },
+        "name": "pump_speed_within_variation_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2882,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2882
+        },
+        "name": "sp_goes_flat_mid_run",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1441,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1441
+        },
+        "name": "reset_resumes",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 575,
+          "failed": 0,
+          "masked": 0,
+          "passed": 575
+        },
+        "name": "setpoint_reference_includes_the_boundary_sample",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2015,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2015
+        },
+        "name": "pump_speed_reference_includes_the_boundary_sample",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 1441,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1726,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1726
+        },
+        "name": "falling_pump_speed_keeps_flat_setpoint_evaluable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 17292,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 27372,
+        "failed": 0,
+        "masked": 0,
+        "passed": 27372
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 12,
+        "total": 12
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:1aef4945963ea5d4f76e8750042aaa07d6269e1375bcb6fa6b407cb3bae2184a",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:351199e606518aef450b64ef6ffff20b",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:c2ae4a0fb9d7303cf5e722a053ab1712",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}
