@@ -5,7 +5,7 @@ derived_from: null
 id: RTU-0008
 name: Refrigerant undercharge — superheat/subcooling divergence
 equipment: rtu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -27,7 +27,7 @@ suppressed_by: []
 related: [HP-0004, RTU-0009, RTU-0007, RTU-0001, RTU-0010, RTU-0011]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor running and settled — one instance per refrigerant circuit. Cooling-only packaged equipment, so there is no mode split and no defrost state to exclude; a unit in economizer free cooling has its compressors off and is covered by the compressor gate."
-preconditions: "The compressor must be running and must have held its current stage for min_runtime_for_eval (15 min). With the compressor off all four temperatures equalise and both differences collapse to zero; after a start or a stage change superheat overshoots for minutes while the metering device catches up, and on a multi-stage unit the whole refrigerant-side operating point moves (RTU-0007's stage-change precondition, same reason). Short-cycling units may never present a settled window at all — that silence is RTU-0001's finding, not a healthy charge. evap_sat_temp and cond_sat_temp are host-derived P-T lookups and each lookup MUST be configured for the refrigerant actually in the machine: a wrong refrigerant biases both differences at once and in opposite directions, which is this rule's exact fault pattern. The suction and liquid probes must have good pipe contact and be insulated from ambient air — on a rooftop an unshaded, uninsulated liquid-line probe reads solar gain and fabricates collapsed subcooling. Head-pressure control must be at its normal control point; a unit deliberately flooding the condenser on a cool day moves subcooling by design. Read yTxvSaturated as diagnostic context, NOT as an evaluability gate: this rule has no in-graph NO_EVAL test and false never means healthy (see Deviations)."
+preconditions: "The compressor must be running and must have held its current stage for at least 15 min (host precondition). With the compressor off all four temperatures equalise and both differences collapse to zero; after a start or a stage change superheat overshoots for minutes while the metering device catches up, and on a multi-stage unit the whole refrigerant-side operating point moves (RTU-0007's stage-change precondition, same reason). Short-cycling units may never present a settled window at all — that silence is RTU-0001's finding, not a healthy charge. evap_sat_temp and cond_sat_temp are host-derived P-T lookups and each lookup MUST be configured for the refrigerant actually in the machine: a wrong refrigerant biases both differences at once and in opposite directions, which is this rule's exact fault pattern. The suction and liquid probes must have good pipe contact and be insulated from ambient air — on a rooftop an unshaded, uninsulated liquid-line probe reads solar gain and fabricates collapsed subcooling. Head-pressure control must be at its normal control point; a unit deliberately flooding the condenser on a cool day moves subcooling by design. Read yTxvSaturated as diagnostic context, NOT as an evaluability gate: this rule has no in-graph NO_EVAL test and false never means healthy (see Deviations)."
 points:
   - suction_temp
   - evap_sat_temp
@@ -67,6 +67,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:e0a66269d39138e826f1f1f4d5d6b5c20717c92aa520c78f664b143e7600304a"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:e8e82ab7c63432ca510e95362ef2ca3c"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -112,9 +117,7 @@ Both comparisons are strict, so a unit exactly on either band reads healthy, and
 both bands are per-unit commissioning values — the shipped defaults are
 placeholders, not thresholds anyone measured on the machine in front of you.
 `persist` requires 30 continuous minutes and clocks them from the conjunction,
-not from the first symptom; `delayOnInit = true` holds that window across a
-controller restart. `yTxvSaturated` reports whether the liquid line is still
-measurably subcooled; it does not gate the alarm, and the reason it must not is
+not from the first symptom; `delayOnInit = true` requires a fresh 30 minutes if both symptoms are present at initialization. `yTxvSaturated` is true when subcooling is below the two-phase floor; it does not gate the alarm, and the reason it must not is
 the card's main deviation.
 
 ## Possible Diagnoses
@@ -220,26 +223,23 @@ Sites with refrigerant-tracking obligations should account for it separately.
   other faults are present, their residuals superposing. Two faults at once can
   cancel this rule's pattern or fake it; the diagnosis list is a ranking, not a
   verdict.
-- **Strict `>` and `<` at both bands.** CDL `Reals` has no `GreaterEqual` or
-  `LessEqual`, so a unit sitting exactly on a band reads healthy. The
+- **Strict `>` and `<` at both bands.** The rule leaves equality clear on each band. The
   disagreement is measure-zero on real-valued signals; both sides of both bands,
   and of the two-phase floor, are pinned bit-exactly by vectors.
-- **The playbook covers the work but does not yet list this rule.** Its
-  Step 2.1.2 already sends the technician to superheat and subcooling against
-  manufacturer specs, the measurement this rule automates; the Applies-To row
-  and a charge-specific Step 1 entry are the index owner's to add.
+- **The playbook lists this rule.** Step 1 item 6 checks superheat and
+  subcooling against the charging chart. Step 3 item 1.2 also covers charge
+  when investigating short-cycling.
 - `persist.delayOnInit = true` (CDL default is `false`), the library's standing
   choice. Severity 3 and `category: EFFICIENCY_LOSS` follow HP-0004 and
-  RTU-0002; the namespace `urn:cxf-library:rtu-0008#` is SCHEMA.md's normative
-  form, as on RTU-0007 and VAV-0010. No reference card exists to inherit any of
+  RTU-0002; the sequence `rtu_0008` uses the common
+  `urn:open-control-library:bundle:` namespace. No reference card exists to inherit any of
   this from and none publishes test vectors, so every scenario in `vectors.json`
   is authored from the equation and replayed against the pinned engine rev.
 
 ## Notes
 
-Do not read a cleared alarm as a repaired machine: the host gates this rule on
-the compressor running, so every stop drops `yFault` for the same reason a
-recharge does, and a short-cycling unit may never complete a settled window at
+Do not read a cleared alarm as a repaired machine: a compressor stop makes the host verdict
+NO_EVAL; the temperature-only graph does not see that stop, and a short-cycling unit may never complete a settled window at
 all. When `yTxvSaturated` is true, expect flash gas at the sight glass and weigh
 the recovered charge rather than trusting subcooling to confirm the fix. Check
 RTU-0007 before opening the gauges — a fouled condenser makes this same pair and

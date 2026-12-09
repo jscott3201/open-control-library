@@ -5,7 +5,7 @@ derived_from: null
 id: RTU-0009
 name: Refrigerant overcharge — high liquid subcooling
 equipment: rtu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -18,7 +18,7 @@ source:
   - "Li, H. & Braun, J.E. (2009), *Decoupling features and virtual sensors for diagnosis of faults in vapor compression air conditioners*, HVAC&R Research 15(1) — the virtual-refrigerant-charge sensor built from surface-mounted temperatures and validated across unitary systems; the lineage for reading charge off the temperatures this card reads, cited for the measurement rather than for a threshold"
   - "Kim, W. & Braun, J.E. (2020), Energy and Buildings 225 — integrated virtual sensors demonstrated on rooftop units, the packaged-equipment continuation of that work"
   - "Hu, Y. et al. (2021), Energy and Buildings 248 — single-feature charge inference degrades when other faults are present; the simultaneous-fault caveat, which on a rooftop is the normal case"
-  - "HVAC FDD Reference v1.0 §11 specifies no refrigerant-charge rule for this family; name, severity 3 and method: rule are argued on this card. Its Remediation Playbooks (pp. 168-169), carried in playbooks/rtu-compressor-refrigerant.md, touch charge once — Step 2.1.2, 'check subcooling and superheat against manufacturer specs', filed under short-cycling"
+  - "HVAC FDD Reference v1.0 §11 specifies no refrigerant-charge rule for this family; name, severity 3 and method: rule are argued on this card. Its Remediation Playbooks (pp. 168-169), in the original numbering, touch charge once — Step 2.1.2, 'check subcooling and superheat against manufacturer specs', filed under short-cycling"
   - "points/rtu.points.json cond_sat_temp and liquid_temp — the host-derived P-T contract and the RTU-0008/RTU-0009 charge pair the dictionary notes name"
   - "Sibling precedent: HP-0005 (the heat-pump instance of this rule, whose graph this mirrors), RTU-0007 (condenser-side degradation, in-graph runtime gate), RTU-0002 (a fixed baseline shipped as a named simplification of a fitted model)"
 g36: null
@@ -54,6 +54,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:64a6de69421c9d249d1d430ef794a5b8a4a596b50f08faf5aec7de9423b9244d"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:73fd87f256d251c4dd385080c71446c3"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -94,8 +99,7 @@ last of those is the one that bites on a rooftop: a low-ambient control holding
 liquid in the condenser reproduces this signature on a correctly charged unit.
 
 The comparison is strict, so a unit exactly on the band reads healthy. `persist`
-requires 15 continuous minutes and `delayOnInit = true` holds that window across
-a controller restart. Everything here is a difference, so head pressure alone
+requires 15 continuous minutes and `delayOnInit = true` requires a fresh 15 minutes if subcooling is high at initialization. Everything here is a difference, so head pressure alone
 never fires it: high lift with normal subcooling is RTU-0007's finding.
 
 ## Possible Diagnoses
@@ -196,7 +200,7 @@ it.
   would be true whenever `yFault` is and false only where "not overcharged" is a
   sound verdict rather than NO_EVAL. Publishing it would invite hosts to discard
   a correct answer.
-- **RTU-0007 is `related`, not `suppressed_by`, in either direction.** A
+- **This card lists RTU-0007 as `related`; neither rule suppresses the other.** A
   condenser restriction raises condensing pressure and can widen subcooling with
   it, so the two cards can fire together — but they are referenced differently:
   RTU-0007 measures an air-side split against that unit's own per-stage,
@@ -206,8 +210,7 @@ it.
   break silently wherever it is unbound; and overcharge on a fouled condenser is
   a real and common combination, exactly the case Hu et al. (2021) warn
   single-fault-fitted diagnosis misreads. The pair is the diagnosis (see Notes).
-- **Strict `>` at the band.** CDL `Reals` has no `GreaterEqual`, so a unit
-  exactly on the band reads healthy where a technician would call it high —
+- **Strict `>` at the band.** The graph leaves a unit exactly on the band clear where a technician would call it high —
   measure-zero on a real-valued signal, and both sides are pinned, one of them
   bit-exact.
 - `persist.delayOnInit = true` against the CDL default `false`, the library's
@@ -218,11 +221,9 @@ it.
   (Li & Braun 2009; Kim & Braun 2020) is calibrated the same way. One boolean on
   one feature inherits no ranking error, but read the diagnosis list as a family
   whenever a second fault is plausible.
-- **The playbook carries no charge step for this fault yet.** Its nearest
-  content is Step 2.1.2 — check subcooling and superheat against manufacturer
-  specs — filed under short-cycling, and its Applies-To row does not list this
-  rule. Both edits belong to the playbook's owner, not to this card; the Notes
-  below state the field procedure in the meantime.
+- **The playbook lists this rule.** Step 1 item 6 checks subcooling
+  and superheat against the charging chart. Step 3 item 1.2 also covers
+  charge in the short-cycling investigation.
 - Severity 3, `category: EFFICIENCY_LOSS` and `clusters: []` are authored — the
   reference chapter has no card for this fault. `method: rule` describes this
   graph, not the source, whose own diagnosis is a probabilistic classifier over

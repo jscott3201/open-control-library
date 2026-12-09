@@ -5,7 +5,7 @@ derived_from: null
 id: RTU-0004
 name: Economizer not modulating properly
 equipment: rtu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -62,6 +62,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:8d1af35c26418d491357213956ddfc7569403514349e9762f3688c6a7b92fc6a"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:a847c590f8a1a7a1f4a92625e5a6fb19"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -102,7 +107,7 @@ comparisons are strict, so a damper resting exactly on `min_oa_margin` trips
 neither branch and outdoor air resting exactly on either setpoint arms neither.
 `persist` requires 30 minutes of continuous violation, which rides out a damper
 stroke, a changeover, and the minimum-position dwell an economizer holds while
-its own loop settles; `delayOnInit = true` holds that window across a restart.
+its own loop settles; `delayOnInit = true` requires a fresh 30 minutes if the violation is present at initialization.
 
 ## Possible Diagnoses
 
@@ -148,11 +153,10 @@ swing.
   are decidable at any margin between those. AHU-0030 precedent.
 - **The reference's `lockout_deadband` is folded into a second absolute
   threshold.** Branch 2 is written `oat > econ_lockout_temp + lockout_deadband`,
-  but a card parameter binds a single CXF path and the block set cannot add two
-  parameters in-graph, so branch 2 compares against `econ_relock_temp` = 22.0 °C
+  but the shipped graph uses an independent absolute threshold for branch 2: `econ_relock_temp` = 22.0 °C
   = 21.0 + 1.0. Moving the lockout means retuning **both**; setting
-  `econ_relock_temp` below `econ_lockout_temp` overlaps the temperature tests
-  into a rule that fires at every damper position but the margin itself.
+  `econ_relock_temp` below `econ_lockout_temp` overlaps the temperature tests only between the two setpoints. In that interval,
+  with the compressor running, every damper command except the margin violates one branch.
   Combined-parameter precedent AHU-0005.
 - **`min_oa_margin` is one card parameter bound to two CXF paths**
   (`dmprLow.t`, `dmprHigh.t`), matching the reference's single margin. Hosts
@@ -160,8 +164,7 @@ swing.
   tested by neither branch or read as parked at minimum and as open at once.
   AHU-0025 precedent.
 - **All four comparisons are strict** (`<`, `>`, `<`, `>`). The reference does
-  not specify boundary behavior and CDL's Reals family has no `GreaterEqual`, so
-  the inclusive reading is not expressible. The deviation is measure-zero and it
+  not specify boundary behavior and the graph leaves equality clear. The deviation is measure-zero and it
   errs toward silence.
 - **The changeover band is a blind spot, by construction.** Between 21 and 22 °C
   neither branch can fire whatever the damper is doing, so an economizer that

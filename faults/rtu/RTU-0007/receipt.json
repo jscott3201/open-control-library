@@ -1,0 +1,396 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 3600,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:9acbba89607b12f7c74184bb168b2d29c734e372fc3c083f3a01002e8820cf70",
+          "digest": "fnv1a128:a247c4290967cf2fce752ee131d2cb70",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0007.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/inclusive_condenser_excess.cxf.jsonld",
+          "scenario": "excess_exactly_at_the_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:039d17eb8aef028dbdbb361dd25346ce55a6c3d7472bac61d45f52b66dd93729",
+          "digest": "fnv1a128:fe8f901f12887cbc2a7638de68edc2de",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0007.yRuntimeOk",
+            "t": 840.0
+          },
+          "path": "mutants/short_compressor_warmup.cxf.jsonld",
+          "scenario": "clean_condenser_running",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:ff4a87f0b5056d55e19706fac55f7c113de19de678f85ea927de3a02641bc2fb",
+          "digest": "fnv1a128:22df8b7af5d70e5fb631b7979067c8a1",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:rtu_0007.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/time_excess_after_warmup.cxf.jsonld",
+          "scenario": "fouled_condenser_alarms_at_the_runtime_edge",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 122,
+          "failed": 0,
+          "masked": 0,
+          "passed": 122
+        },
+        "name": "clean_condenser_running",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 122,
+          "failed": 0,
+          "masked": 0,
+          "passed": 122
+        },
+        "name": "fouled_condenser_alarms_at_the_runtime_edge",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 122,
+          "failed": 0,
+          "masked": 0,
+          "passed": 122
+        },
+        "name": "compressor_off_is_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 122,
+          "failed": 0,
+          "masked": 0,
+          "passed": 122
+        },
+        "name": "excess_exactly_at_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 107,
+          "failed": 0,
+          "masked": 0,
+          "passed": 107
+        },
+        "name": "excess_just_above_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 107,
+          "failed": 0,
+          "masked": 0,
+          "passed": 107
+        },
+        "name": "excess_just_below_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 122,
+          "failed": 0,
+          "masked": 0,
+          "passed": 122
+        },
+        "name": "compressor_start_arms_the_rule",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 122,
+          "failed": 0,
+          "masked": 0,
+          "passed": 122
+        },
+        "name": "short_cycling_unit_never_reaches_the_runtime_gate",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 107,
+          "failed": 0,
+          "masked": 0,
+          "passed": 107
+        },
+        "name": "condenser_cleaned_mid_run",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 107,
+          "failed": 0,
+          "masked": 0,
+          "passed": 107
+        },
+        "name": "compressor_stops_after_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 107,
+          "failed": 0,
+          "masked": 0,
+          "passed": 107
+        },
+        "name": "baseline_steps_under_a_running_rule",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 7,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 107,
+          "failed": 0,
+          "masked": 0,
+          "passed": 107
+        },
+        "name": "excess_flickering_across_the_threshold_chatters",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 107,
+          "failed": 0,
+          "masked": 0,
+          "passed": 107
+        },
+        "name": "outdoor_air_sensor_reading_high_hides_fouling",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 107,
+          "failed": 0,
+          "masked": 0,
+          "passed": 107
+        },
+        "name": "zero_baseline_violates_the_point_contract_and_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 854,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 1588,
+        "failed": 0,
+        "masked": 0,
+        "passed": 1588
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 14,
+        "total": 14
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:edafa252b433d2c80faa48072405b7677701282693fe3876f7f7da64408999b2",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:fb414fee3dc804314fde0fc41a913107",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:998f8bcf58b0390d3d3664313243c9d7",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

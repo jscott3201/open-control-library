@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_minimum_in_free_cooling.cxf.jsonld",
+      "description": "Counts a damper exactly at the margin as stuck at minimum in favorable weather."
+    },
+    {
+      "path": "mutants/inclusive_open_in_lockout.cxf.jsonld",
+      "description": "Counts a damper exactly at the margin as open during lockout."
+    },
+    {
+      "path": "mutants/short_economizer_delay.cxf.jsonld",
+      "description": "Reports either damper mismatch one five-minute step early."
+    },
+    {
+      "path": "mutants/compressor_after_economizer_timer.cxf.jsonld",
+      "description": "Times damper and outdoor temperature before confirming that mechanical cooling is running."
+    }
+  ],
   "scenarios": [
     {
       "name": "economizing_when_favorable",
@@ -41,7 +59,7 @@
     },
     {
       "name": "locked_out_damper_open",
-      "description": "Reference vector: 30 °C outdoor air, damper at 75%, compressor running — the economizer failed open, or never locked out, and the compressor is cooling 75% outdoor air on a hot day. Branch 2 (oat > econ_relock_temp AND comp_status AND oa_dmpr_cmd > min_oa_margin) is true from t=0, and yFault asserts at t=1800",
+      "description": "Reference vector: 30 °C outdoor air, damper at 75%, compressor running — the economizer failed open, or never locked out, and the compressor is running with a 75% outdoor-air damper command on a hot day. Branch 2 (oat > econ_relock_temp AND comp_status AND oa_dmpr_cmd > min_oa_margin) is true from t=0, and yFault asserts at t=1800",
       "inputs": {
         "oat": 30.0,
         "oa_dmpr_cmd": 75.0,
@@ -130,7 +148,7 @@
     },
     {
       "name": "damper_recovers_after_alarm",
-      "description": "Recovery. The stuck-at-minimum case asserts at t=1800; at t=3600 the linkage is reconnected and the damper strokes to 60%. Branch 1 goes false on that tick and yFault follows immediately — TrueDelay has no off-delay, so a fixed economizer clears the alarm at the next evaluation rather than one alarm_delay later",
+      "description": "Recovery. The stuck-at-minimum case asserts at t=1800; at t=3600 the damper command changes to 60%. Branch 1 goes false on that tick and yFault follows immediately — TrueDelay has no off-delay, so a fixed economizer clears the alarm at the next evaluation rather than one alarm_delay later",
       "inputs": {
         "oat": 15.0,
         "oa_dmpr_cmd": [
@@ -143,6 +161,44 @@
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 1980, "to_s": 3300, "equals": true },
         { "output": "yFault", "from_s": 3900, "to_s": 7200, "equals": false }
+      ]
+    },
+    {
+      "name": "compressor_off_time_does_not_age_the_economizer_alarm",
+      "description": "At 16 °C outdoors and a 16% damper command, the favorable-weather mismatch begins only when compressor proof rises at 2400 s. Its full 1800 s delay matures at 4200 s: clear one tick before, alarming one tick after.",
+      "inputs": {
+        "oat": 16.0,
+        "oa_dmpr_cmd": 16.0,
+        "comp_status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 2400,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2700,
+          "to_s": 3900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4500,
+          "to_s": 7200,
+          "equals": true
+        }
       ]
     }
   ]

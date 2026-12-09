@@ -1,6 +1,28 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_idle_deviation.cxf.jsonld",
+      "description": "Flags the idle magnitude exactly at its allowed threshold."
+    },
+    {
+      "path": "mutants/inclusive_cooling_deviation.cxf.jsonld",
+      "description": "Flags the cooling-mode rise exactly at its allowed threshold."
+    },
+    {
+      "path": "mutants/inclusive_heating_deviation.cxf.jsonld",
+      "description": "Flags the heating-mode drop exactly at its allowed threshold."
+    },
+    {
+      "path": "mutants/short_inconsistency_delay.cxf.jsonld",
+      "description": "Reports a sustained SAT/MAT inconsistency after 25 rather than 30 minutes."
+    },
+    {
+      "path": "mutants/cooling_sign_in_heating.cxf.jsonld",
+      "description": "Uses SAT minus MAT in the heating branch, treating a heating rise as a drop."
+    }
+  ],
   "scenarios": [
     {
       "name": "idle_consistent",

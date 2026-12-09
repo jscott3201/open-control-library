@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_excess_margin.cxf.jsonld",
+      "description": "Charges excess ventilation at equality with the permitted OAF margin."
+    },
+    {
+      "path": "mutants/short_excess_oa_delay.cxf.jsonld",
+      "description": "Requires only 25 minutes of excessive outdoor air."
+    },
+    {
+      "path": "mutants/winter_delta_only.cxf.jsonld",
+      "description": "Requires return air to be warmer than outdoor air to evaluate the mixing fraction."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_minimum_ventilation",

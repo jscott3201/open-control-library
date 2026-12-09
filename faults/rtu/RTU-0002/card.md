@@ -5,7 +5,7 @@ derived_from: null
 id: RTU-0002
 name: Evaporator coil fouling — reduced temperature split
 equipment: rtu
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -62,6 +62,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:8fa0b54661a0b1d5ba91e11078296c3839657530024ffe96cc8a31614f88d509"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:a48d6fc4afcf07183bd2be093489f9e1"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -106,9 +111,10 @@ with no compressor running, `rat − sat` collapses toward zero and reads as
 near-total degradation. `stagePos` carries no `t` node because CDL's default
 integer threshold is already the 0 this test wants. The comparison is strict, so
 a split exactly 25% below baseline is not a fault and 25.1% is. `persist`
-requires 60 continuous minutes, long enough to ride out swings in return air and
-to let the split settle after a stage-up; `delayOnInit = true` holds that window
-across a controller restart.
+requires 60 continuous minutes of the gated condition. A stage-up that makes
+it true starts the timer; the host's 15-minute settling check masks the verdict
+without pausing that clock. With `delayOnInit = true`, degradation present at
+initialization must persist for the full hour.
 
 ## Possible Diagnoses
 
@@ -165,8 +171,7 @@ afternoons, when the grid is dirtiest and the unit runs longest.
   baselines are population values from the fouling literature rather than a
   commissioned measurement of the unit in front of you.
 - **Strict `>` at the degradation threshold, where the reference's playbook is
-  inclusive** ("a 25% or greater reduction in split indicates fouling"). CDL
-  Reals has no `GreaterEqual`, so the strict form is the expressible one and a
+  inclusive** ("a 25% or greater reduction in split indicates fouling"). The graph uses the strict form: a
   split exactly 25% below baseline reads healthy. The disagreement is
   measure-zero on a real-valued signal; both sides are pinned by vectors.
 - **The threshold is carried as a fraction, not a percentage.** The reference

@@ -1,0 +1,348 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 7200,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 4,
+      "entries": [
+        {
+          "content_id": "oce:canon1:4a8a82a0859274572fd15432fa4a75135ba27903e0d4e29e56ab68f7cba73fc6",
+          "digest": "fnv1a128:ab58bf21d96ef59f62067dede993c4b7",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0004.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_minimum_in_free_cooling.cxf.jsonld",
+          "scenario": "damper_at_margin_is_silent",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:a93a8fcba36309cfb8e06141b5f12c0719d4fba4897a544cff9c697f2e9f05ff",
+          "digest": "fnv1a128:9e8098a3c1c220b3b053711bdbab3461",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0004.yFault",
+            "t": 5400.0
+          },
+          "path": "mutants/inclusive_open_in_lockout.cxf.jsonld",
+          "scenario": "damper_at_margin_is_silent",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:45e4e0922588b56f1e039f172ff255237e56bbb147d72026e61154dffeded318",
+          "digest": "fnv1a128:ba43866b8fb8b0717fa9f3de7cb6eaf5",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0004.yFault",
+            "t": 1500.0
+          },
+          "path": "mutants/short_economizer_delay.cxf.jsonld",
+          "scenario": "damper_at_minimum_when_favorable",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:af2e7e2fb9f44f7e35d42896c1302b719309b84e563883108e4a4ab279f0daef",
+          "digest": "fnv1a128:60e7bdc016d0730e990fec23e841bdc0",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0004.yFault",
+            "t": 2700.0
+          },
+          "path": "mutants/compressor_after_economizer_timer.cxf.jsonld",
+          "scenario": "compressor_off_time_does_not_age_the_economizer_alarm",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 4
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "economizing_when_favorable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 24,
+          "failed": 0,
+          "masked": 0,
+          "passed": 24
+        },
+        "name": "damper_at_minimum_when_favorable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "locked_out_damper_at_minimum",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 24,
+          "failed": 0,
+          "masked": 0,
+          "passed": 24
+        },
+        "name": "locked_out_damper_open",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "changeover_band_is_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "damper_at_margin_is_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "lockout_setpoints_are_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "compressor_off_no_verdict",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "transient_shorter_than_alarm_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 23,
+          "failed": 0,
+          "masked": 0,
+          "passed": 23
+        },
+        "name": "damper_recovers_after_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 23,
+          "failed": 0,
+          "masked": 0,
+          "passed": 23
+        },
+        "name": "compressor_off_time_does_not_age_the_economizer_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 275,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 269,
+        "failed": 0,
+        "masked": 0,
+        "passed": 269
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 11,
+        "total": 11
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:8d1af35c26418d491357213956ddfc7569403514349e9762f3688c6a7b92fc6a",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:429e0ea3de4cc643d9a24f600ec902f0",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:a847c590f8a1a7a1f4a92625e5a6fb19",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

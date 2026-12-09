@@ -5,7 +5,7 @@ derived_from: null
 id: RTU-0007
 name: Condenser airflow restriction (fouling)
 equipment: rtu
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -14,7 +14,7 @@ confidence: MEDIUM
 estimation_method: BASELINE_COMPARISON
 source:
   - "HVAC FDD Reference v1.0 §11 — this chapter's condenser card (listed pre-renumbering as RTU-FC-100): the condenser-split equation, the 30% relative-excess threshold, the 15-minute compressor-runtime gate, the four diagnoses, and the 5-15% compressor-energy band"
-  - "HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168-169), carried in playbooks/rtu-compressor-refrigerant.md: Step 1.3 (measure leaving-condenser-air minus OAT against the baseline for the current stage and OAT; a 30% or greater increase indicates fouling), Step 2.3 (coil, fan motor, blade, adjacent-unit recirculation, in that order) and Step 3.3 (confirm the split back within 20% of baseline)"
+  - "HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168-169), original step numbers (the library playbook is renumbered): Step 1.3 (measure leaving-condenser-air minus OAT against the baseline for the current stage and OAT; a 30% or greater increase indicates fouling), Step 2.3 (coil, fan motor, blade, adjacent-unit recirculation, in that order) and Step 3.3 (confirm the split back within 20% of baseline)"
   - "PNNL-23790 — the RTU AFDD algorithm report the rest of this chapter binds (AFDD0 in RTU-0003, AFDD1/AFDD3 in RTU-0004, AFDD4/AFDD5 in RTU-0005, AFDD6 in RTU-0006), cited here for its refrigerant-side fault studies; this condenser test is not one of its numbered algorithms"
   - "Catrini & Piacentino (2023) — the packaged-unit fouling measurements RTU-0002 is built on (13.3% capacity reduction, up to 47% additional fan power); the same study family is the evidence that a coil-side airflow restriction shows up as a temperature split before it shows up as a complaint"
   - "PNNL EEM-23 (RTU advanced controls, 3-11% electricity) — the retrofit package this finding maps to, as in RTU-0004 and RTU-0005"
@@ -58,6 +58,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:edafa252b433d2c80faa48072405b7677701282693fe3876f7f7da64408999b2"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:998f8bcf58b0390d3d3664313243c9d7"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -182,7 +187,7 @@ longest.
   `zero_baseline_violates_the_point_contract_and_alarms` pins: the survivable
   direction for a misconfiguration, but still a contract violation.
 - **Strict `>` where the reference's playbook is inclusive** ("a 30% or greater
-  increase indicates fouling"). CDL `Reals` has no `GreaterEqual`, so a split
+  increase indicates fouling"). The rule uses a strict threshold, so a split
   exactly 30% over baseline reads healthy. The disagreement is measure-zero on a
   real-valued signal and both sides are pinned, one of them bit-exact.
 - **`method: statistical` describes where the baseline comes from, not what the
@@ -201,12 +206,12 @@ longest.
   crossover is defensible as an approximation and `runtime_estimation` writes it
   as one. It is also the reason the estimator is only corroborating evidence for
   the reference's 5-15% band rather than a second derivation of it.
-- **The playbook's resolution target is tighter than this rule's alarm.** Step
-  3.3 confirms the fix at the split returning within 20% of baseline while the
+- **The playbook's resolution target is tighter than this rule's alarm.** Step 4 item 3
+  confirms the fix at the split returning within 20% of baseline while the
   rule alarms at 30%, so a coil cleaned back to 25% over clears the alarm
   without being fixed — the same trap RTU-0002 documents against its own
   playbook step. The playbook already carries this fault in its Applies-To row
-  and its Steps 1.3, 2.3 and 3.3, so no playbook edit was needed.
+  and its Step 1 item 5, Step 3 item 3 and Step 4 item 3, so no playbook edit was needed.
 - **`clusters: []` and `suppressed_by: []`, both deliberate.** CLU-10
   (condenser-side degradation) is the water-side syndrome behind a shared
   cooling tower; an air-cooled packaged condenser shares no loop with it, so
@@ -214,10 +219,8 @@ longest.
   `oat` or `cond_leaving_temp` — RTU-0003's AFDD0 consistency check covers
   `sat`/`mat` — so there is nothing honest to be suppressed by. Both are the
   index owner's to revisit.
-- **The CXF namespace is `urn:cxf-library:rtu-0007#`.** SCHEMA.md's normative
-  form, matching VAV-0010; the rest of the RTU family still carries
-  pre-renumbering `rtu-fc-0NN` namespaces because renaming them would churn
-  every recorded `content_id` for no gain.
+- **The CXF uses the common bundle namespace.** The sequence is `rtu_0007`;
+  its root identifier is `urn:open-control-library:bundle:rtu_0007`.
 - `runtimeOk.delayOnInit = true` against the CDL default of `false`, the
   library's standing choice, and load-bearing here: a compressor already running
   at load raises no edge for the timer to key on. Threshold hysteresis stays at
@@ -234,7 +237,7 @@ longest.
 
 ## Notes
 
-Read `yRuntimeOk` first: on a short-cycling unit it never turns true, and that
+Read `yRuntimeOk` first: it stays false while every compressor run is shorter than 15 minutes, and that
 silence is RTU-0001's finding rather than a clean coil. Then look at the coil,
 which is visible from outside the unit and is cause 1 in both the diagnosis list
 and the playbook. If washing it does not restore the split, take the fan next

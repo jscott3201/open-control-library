@@ -5,7 +5,7 @@ derived_from: null
 id: RTU-0001
 name: Compressor short-cycling
 equipment: rtu
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -23,7 +23,7 @@ suppressed_by: []
 related: [RTU-0002, RTU-0010, RTU-0011, HP-0007]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "all active modes (any cooling or heating call)"
-preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start: while the moving average's window fills, its divisor is elapsed time, so the output is an extrapolated rate rather than a completed-hour count. Unlike AHU-0004 this gate is load-bearing — alarm_delay (15 min) is shorter than count_window, so delayOnInit does not cover the warm-up window and two starts inside the first few minutes can reach a verdict (`warmup_rate_asserts` pins it). The unit must be enabled and calling for cooling or heating: a compressor idle because there is no load produces zero starts, and reporting that as healthy cycling is the opposite of information. comp_status must be bound per compressor — on a two-compressor unit the OR of both statuses hides every start that happens while the other circuit is already running, and undercounts the cycling of each. Host tick interval must lie in [57.2 s, 300 s) with count_scale set to match (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start: while the moving average's window fills, its divisor is elapsed time plus 0.001 s, so the output is an extrapolated rate rather than a completed-hour count. Unlike AHU-0004 this gate is load-bearing — alarm_delay (15 min) is shorter than count_window, so delayOnInit does not cover the warm-up window and two starts inside the first few minutes can reach a verdict (`warmup_rate_asserts` pins it). The unit must be enabled and calling for cooling or heating: a compressor idle because there is no load produces zero starts, and reporting that as healthy cycling is the opposite of information. comp_status must be bound per compressor — on a two-compressor unit the OR of both statuses hides every start that happens while the other circuit is already running, and undercounts the cycling of each. Use a regular tick shorter than 300 s with count_scale set to match; the vectors exercise 60 s (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - comp_status
 outputs:
@@ -63,6 +63,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:bb4c603f5e1667c905a3d8bb2924555c612a2bb80fee807150d568a4af73a9bc"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:4dd7aee4778b85b4809f8341ea8f2015"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -102,8 +107,7 @@ six starts an hour reads clear and seven alarms; on an integer-valued count that
 boundary is unambiguous. `persist` then requires the count to stay above the
 ceiling for 15 minutes — two to three more starts on a unit already cycling hard
 — which rides out a defrost sequence or a one-off pressure trip without leaving
-a compressor tearing itself apart for an hour. `delayOnInit = true` holds that
-window across a controller restart.
+a compressor tearing itself apart for an hour. `delayOnInit = true` starts a fresh persistence interval after reinitialization.
 
 ## Possible Diagnoses
 
@@ -147,18 +151,16 @@ Avoided-emissions basis: N/A.
   tick and ON on the next, so the fastest observable cycling is `1800/dt` starts
   per hour; at the library's usual 300 s tick that ceiling is exactly 6/h — the
   threshold itself — and the rule could never fire. The default `count_scale` is
-  therefore 60.0 (a 60 s tick) rather than AHU-0004's 12.0. Combined with the
-  ring floor below, a legal deployment has `57.2 s ≤ dt < 300 s`; 60 s is the
-  recommended value and the only one these vectors have exercised.
+  therefore 60.0 (a 60 s tick) rather than AHU-0004's 12.0. The default ceiling requires `dt < 300 s` to observe a sustained rate above six starts per hour;
+  60 s is the interval exercised here.
 - **`count_scale` is coupled to the host's tick interval and the failure is
   silent.** `k = count_window / dt`, so a host ticking every 120 s must set
   `count_scale` to 30.0; left at 60.0 it reports double the true count and
   alarms on four starts an hour. AHU-0004's deployment constraint verbatim.
-- **Minimum tick interval, from the moving average's ring.** Each
-  `MovingAverage` keeps a fixed 64-checkpoint ring and drops the oldest
-  in-window sample past that. The retained window holds `count_window/dt + 1`
-  checkpoints, so `dt ≥ 3600/63` ≈ **57.2 s**. (AHU-0004 quotes `delta/64` =
-  56.25 s, which omits the boundary checkpoint; neither card's tick is near it.)
+- **Moving-average history.** At `count_window = 3600 s` the pinned engine
+  allocates 7,204 checkpoint slots with a history resolution of 0.5 s.
+  Denser ticks can coalesce; the history still spans the full hour. There is
+  no 57.2 s floor from a fixed-size ring.
 - **`min_run_time` is not in the graph.** The reference lists it as a 5-minute
   tunable but its printed equation is `comp_starts_per_hour >
   max_starts_per_hour` and nothing else, and the starts-per-hour ceiling
@@ -173,11 +175,10 @@ Avoided-emissions basis: N/A.
 - **Startup artifact (a): a spurious first-tick pulse, which costs nothing.**
   `Logical.Edge` compares `u` against `pre_u_start` on the first tick, so a unit
   already running at load registers a start at t = 0. It encloses no area (`dt`
-  is zero on the first tick) and never reaches the count, so `pre_u_start` is
-  written explicitly as `false` and not exposed as a card parameter.
+  is zero on the first tick) and never reaches the count, and the card exposes `start.pre_u_start` as `initial_running_status`, default `false`.
 - **Startup artifact (b): the first hour reads as a rate, and here it can reach
   a verdict.** While `t < count_window` the moving average divides by elapsed
-  time, so two starts in the first three minutes read as 40/h — the pace,
+  time plus 0.001 s, so two starts in the first three minutes read as about 40/h — the pace,
   extrapolated. Unlike AHU-0004, `alarm_delay` (15 min) is shorter than the
   window, so that rate can assert (`warmup_rate_asserts` pins it). The host
   NO_EVAL precondition for the first `count_window` is not optional.
@@ -192,7 +193,7 @@ Avoided-emissions basis: N/A.
 - **How long a crossing survives is `count_window` minus the span of the starts
   that caused it.** Seven starts packed into ten minutes hold `cntHigh` for
   nearly an hour and always alarm; seven spread across 54 minutes hold it for
-  300 s and never do — same starts per hour, opposite verdicts, and the
+  360 s and never do — same starts per hour, opposite verdicts, and the
   difference is not visible in the printed equation. What the rule reports is
   cycling sustained above the ceiling, not every excursion through it.
 - **The reference tags this fault for both RTU and HP.** This card is the

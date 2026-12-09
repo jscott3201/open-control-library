@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_temperature_separation.cxf.jsonld",
+      "description": "Treats a six-degree outdoor/return separation as sufficient to evaluate the ventilation deficit."
+    },
+    {
+      "path": "mutants/short_deficit_delay.cxf.jsonld",
+      "description": "Reports insufficient ventilation after only 25 minutes."
+    },
+    {
+      "path": "mutants/occupancy_after_deficit_timer.cxf.jsonld",
+      "description": "Credits an unoccupied fan's ventilation deficit toward the occupied alarm."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_minimum_ventilation",
@@ -51,7 +65,7 @@
     },
     {
       "name": "deficit_exactly_at_threshold",
-      "description": "Edge case: OAF 0.10 exactly (oat 2 °C, rat 22 °C, mat 20 °C), so the deficit equals oa_deficit_margin — the strict `>` means no fault",
+      "description": "Edge case: nominal OAF 0.10 (oat 2 °C, rat 22 °C, mat 20 °C). The computed deficit is just below the binary64 threshold, so there is no fault",
       "inputs": { "oat": 2.0, "rat": 22.0, "mat": 20.0, "sf_status": true, "occ_schedule": true },
       "expect": [
         { "output": "yTempDeltaOk", "from_s": 0, "to_s": 5400, "equals": true },

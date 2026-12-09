@@ -766,7 +766,7 @@
       "family": "rtu",
       "name": "Compressor short-cycling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "RTU-FC-050"
     },
     {
@@ -774,7 +774,7 @@
       "family": "rtu",
       "name": "Evaporator coil fouling \u2014 reduced temperature split",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "RTU-FC-051"
     },
     {
@@ -782,7 +782,7 @@
       "family": "rtu",
       "name": "Discharge and mixed air temperature inconsistency (AFDD0)",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "RTU-FC-052"
     },
     {
@@ -790,7 +790,7 @@
       "family": "rtu",
       "name": "Economizer not modulating properly",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "RTU-FC-053"
     },
     {
@@ -798,7 +798,7 @@
       "family": "rtu",
       "name": "Excess outdoor air intake",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "RTU-FC-054"
     },
     {
@@ -806,7 +806,7 @@
       "family": "rtu",
       "name": "Insufficient ventilation air",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "RTU-FC-055"
     },
     {
@@ -814,7 +814,7 @@
       "family": "rtu",
       "name": "Condenser airflow restriction (fouling)",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "RTU-FC-100"
     },
     {
@@ -822,7 +822,7 @@
       "family": "rtu",
       "name": "Refrigerant undercharge \u2014 superheat/subcooling divergence",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -830,7 +830,7 @@
       "family": "rtu",
       "name": "Refrigerant overcharge \u2014 high liquid subcooling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -838,7 +838,7 @@
       "family": "rtu",
       "name": "RTU supply-fan proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -846,7 +846,7 @@
       "family": "rtu",
       "name": "RTU supply-air temperature tracking failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_subcooling.cxf.jsonld",
+      "description": "Treats subcooling exactly at the upper band edge as high."
+    },
+    {
+      "path": "mutants/short_overcharge_delay.cxf.jsonld",
+      "description": "Reports high subcooling after fourteen minutes."
+    },
+    {
+      "path": "mutants/unsigned_subcooling.cxf.jsonld",
+      "description": "Uses the magnitude of the temperature difference, even when the liquid line is warmer than saturation."
+    }
+  ],
   "scenarios": [
     {
       "name": "nominal_subcooling_healthy",
@@ -12,7 +26,7 @@
     },
     {
       "name": "design_day_lift_same_subcooling_healthy",
-      "description": "Both temperatures 13 K higher — a 40 °C roof, or a condenser the RTU-0007 test would already be reporting — and the same 8 K of subcooling. This rule reads the difference, not the level, so high head pressure on its own is not a charge verdict. Pairs with overcharged_liquid_backs_up: swap the operands and both flip.",
+      "description": "Both temperatures 13 K higher — a 40 °C roof, or a condenser the RTU-0007 test would already be reporting — and the same 8 K of subcooling. This rule reads the difference, not the level, so high head pressure on its own is not a charge verdict. Pairs with overcharged_liquid_backs_up: swapping the operands gives −8 K here, still clear, but loses the paired overcharge alarm.",
       "inputs": { "cond_sat_temp": 58.0, "liquid_temp": 50.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false }
@@ -92,7 +106,7 @@
     },
     {
       "name": "alarm_clears_after_charge_recovered_to_nameplate",
-      "description": "Recovery: 16 K of subcooling alarms at 900 s, the technician recovers the excess to the nameplate weight at t = 3600 s, and the liquid line returns to 8 K. yFault drops on that tick — TrueDelay only delays the rising edge.",
+      "description": "Recovery: 16 K of subcooling alarms at 900 s, the technician recovers the excess to the nameplate weight at t = 3600 s, and the liquid line returns to 8 K. TrueDelay has no off-delay. The fault clears when the input changes at 3600 s; the expectations leave that tick open and check for false from 3660 s.",
       "inputs": {
         "cond_sat_temp": 50.0,
         "liquid_temp": [

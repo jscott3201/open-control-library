@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_low_subcooling.cxf.jsonld",
+      "description": "Treats subcooling exactly at the lower band edge as low."
+    },
+    {
+      "path": "mutants/short_undercharge_delay.cxf.jsonld",
+      "description": "Reports the joint charge signature one minute early."
+    },
+    {
+      "path": "mutants/require_two_phase_liquid.cxf.jsonld",
+      "description": "Uses the two-phase diagnostic floor instead of the subcooling band in the undercharge conjunction."
+    }
+  ],
   "scenarios": [
     {
       "name": "correctly_charged_unit",

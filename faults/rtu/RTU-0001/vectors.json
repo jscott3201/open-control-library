@@ -1,10 +1,28 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 14400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_start_count.cxf.jsonld",
+      "description": "Counts exactly six starts per trailing hour as excessive."
+    },
+    {
+      "path": "mutants/short_cycling_delay.cxf.jsonld",
+      "description": "Allows only fourteen minutes above the start-count ceiling."
+    },
+    {
+      "path": "mutants/short_start_window.cxf.jsonld",
+      "description": "Integrates starts over 59 minutes instead of the full hour while retaining the commissioned count scale."
+    },
+    {
+      "path": "mutants/count_stops_as_starts.cxf.jsonld",
+      "description": "Counts both compressor starts and compressor stops as starts."
+    }
+  ],
   "scenarios": [
     {
       "name": "three_starts_per_hour",
-      "description": "Reference vector: normal cycling, three starts an hour. The compressor is idle for the first 20 minutes, then runs 8 minutes and rests 12 — a 20-minute cycle, twice the 10-minute minimum interval the 6/h ceiling encodes. The rolling count holds at 3.0 for the whole run, including the warm-up window, where three starts an hour also happens to be the extrapolated pace",
+      "description": "Reference vector: normal cycling, three starts an hour. The compressor is idle for the first 20 minutes, then runs 8 minutes and rests 12 — a 20-minute cycle, twice the 10-minute minimum interval the 6/h ceiling encodes. The count is zero before the first start and varies during warm-up. Once the hour is full, each trailing hour contains three starts",
       "inputs": {
         "comp_status": [
           { "t": 0, "value": false },
@@ -39,7 +57,7 @@
     },
     {
       "name": "single_long_run",
-      "description": "Reference vector: one start, one long run. The compressor starts at t=1200 and runs to the horizon. count peaks at 3.0 (the warm-up extrapolation of one start in 20 minutes) and decays from there; one start can never reach the 6/h ceiling",
+      "description": "Reference vector: one start, one long run. The compressor starts at t=1200 and runs to the horizon. count peaks just below 3.0 at this start and decays from there. An earlier single start can exceed 6/h during warm-up, as startup_spike_clears shows",
       "inputs": {
         "comp_status": [
           { "t": 0, "value": false },
@@ -284,7 +302,7 @@
     },
     {
       "name": "warmup_rate_asserts",
-      "description": "Startup artifact, and the reason the host must report NO_EVAL for the first count_window: two starts two minutes apart read as a 40/h pace, because the growing-window divisor is elapsed time rather than count_window. cntHigh is true from t=60, and unlike AHU-0004 (where alarm_delay equals count_window) this rule's 900 s delay expires long before the window fills, so yFault asserts at t=960 on the strength of two starts. The reading decays as the window grows and falls to 6.0 at t=1200, clearing the alarm",
+      "description": "Startup artifact, and the reason the host must report NO_EVAL for the first count_window: two starts two minutes apart read as nearly 40/h at 180 s, because the growing-window divisor is elapsed time plus 0.001 s. cntHigh is true from t=60, and unlike AHU-0004 (where alarm_delay equals count_window) this rule's 900 s delay expires long before the window fills, so yFault asserts at t=960 on the strength of two starts. The reading decays as the window grows and falls just below 6.0 at t=1200, clearing the alarm",
       "inputs": {
         "comp_status": [
           { "t": 0, "value": false },
@@ -301,7 +319,7 @@
     },
     {
       "name": "startup_spike_clears",
-      "description": "Transient shorter than alarm_delay. A single start one tick after load extrapolates to a 60/h pace, so cntHigh is true from t=60, but the reading decays with the growing window and drops to 6.0 at t=600. cntHigh held for 480 s, barely half the alarm_delay, so nothing asserts — the same single-start history as single_long_run, seen from inside the warm-up window",
+      "description": "Transient shorter than alarm_delay. A single start one tick after load extrapolates to nearly 60/h, so cntHigh is true from t=60, but the reading decays with the growing window and drops just below 6.0 at t=600. cntHigh held for 540 s, barely half the alarm_delay, so nothing asserts — the same single-start history as single_long_run, seen from inside the warm-up window",
       "inputs": {
         "comp_status": [
           { "t": 0, "value": false },
@@ -314,7 +332,7 @@
     },
     {
       "name": "spread_burst_clears_before_delay",
-      "description": "Transient in the steady-state regime. Seven starts spread evenly over 54 minutes, after an idle first hour: the seventh start pushes count to 7.0 at t=6840, but the first one leaves the trailing hour at t=7200 and the count falls back to 6.0. cntHigh held for 300 s against a 900 s alarm_delay, so nothing asserts. How long a crossing survives is count_window minus the span of the starts that caused it, which is why a tight burst alarms and a spread-out one does not",
+      "description": "Transient in the steady-state regime. Seven starts spread evenly over 54 minutes, after an idle first hour: the seventh start pushes count to 7.0 at t=6840, but the first one leaves the trailing hour at t=7200 and the count falls back to 6.0. cntHigh held for 360 s against a 900 s alarm_delay, so nothing asserts. How long a crossing survives is count_window minus the span of the starts that caused it, which is why a tight burst alarms and a spread-out one does not",
       "inputs": {
         "comp_status": [
           { "t": 0, "value": false },

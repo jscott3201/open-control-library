@@ -16,6 +16,14 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the packaged rooftop unit fault bundles
+
+`RTU-0001`, `RTU-0002`, `RTU-0003`, `RTU-0004`, `RTU-0005`, `RTU-0006`,
+`RTU-0007`, `RTU-0008`, `RTU-0009`, `RTU-0010` and `RTU-0011` catch all
+38 mutants at engine `v0.8.0`. A new RTU-0004 scenario pins the full
+economizer delay from the compressor start, taking the family from 155 to
+156 scenarios. Correct card, scenario and index descriptions. (GitHub #159)
+
 ### Verify the VAV terminal unit fault bundles
 
 `VAV-0001`, `VAV-0002`, `VAV-0003`, `VAV-0004`, `VAV-0005`, `VAV-0006`,
