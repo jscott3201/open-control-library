@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HX-0003
 name: Heat transfer persists with control valve commanded closed
 equipment: hx
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -55,10 +57,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:8490315f50cab6cf0f63d275169270d4e673eb3adbd88dc67127e78b2b771ad0"
-  date: 2026-12-09
 ---
 
 ## Description

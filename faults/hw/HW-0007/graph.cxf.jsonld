@@ -1,0 +1,386 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.hw_pump_vfd_speed"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.hws_temp"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.yLoopOk"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.circulating"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lowSpeed"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.hotSupply"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lightLoad"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.overTemp"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.persist"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.circulating",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.circulating.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.circulating.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.circulating.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.circulating.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "10.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.circulating.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.circulating.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lightLoad.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.yLoopOk"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.lowSpeed",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lowSpeed.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lowSpeed.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lowSpeed.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.lowSpeed.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "35.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.lowSpeed.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.lowSpeed.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lightLoad.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.hotSupply",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.hotSupply.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.hotSupply.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.hotSupply.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.hotSupply.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "54.4",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.hotSupply.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.hotSupply.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.overTemp.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.lightLoad",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lightLoad.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lightLoad.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lightLoad.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.lightLoad.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.lightLoad.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.lightLoad.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.overTemp.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.overTemp",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.overTemp.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.overTemp.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.overTemp.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.overTemp.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.overTemp.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.overTemp.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.persist.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.persist",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.persist.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.persist.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.persist.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.persist.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.persist.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "3600.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.persist.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.persist.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.persist.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.hw_pump_vfd_speed",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.circulating.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.lowSpeed.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.hws_temp",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0007.hotSupply.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0007.yLoopOk",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

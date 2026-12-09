@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: CHW-0002
 name: CHWST reset not functioning
 equipment: chw
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -59,10 +61,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:8fa48f7d5cbb88fcbfb8d8aaa96a470f0a9b87174cf8b836962a586faf25171d"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -94,7 +92,7 @@ yLoadVaried  = NOT load_flat      (false ⇒ host reports NO_EVAL)
 yFault       = sp_flat AND yLoadVaried, sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![CHW-0002 block graph](diagram.svg)
 

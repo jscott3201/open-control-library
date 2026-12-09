@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VAV-0005
 name: VAV damper hunting or oscillation
 equipment: vav
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -28,6 +30,11 @@ outputs:
   - name: yFault
     description: True while the damper has crossed its own rolling mean more than max_reversals_per_window times per eval_window, with a mean absolute deviation above min_oscillation_amplitude, for at least alarm_delay
 params:
+  initial_above_mean:
+    default: false
+    unit: "1"
+    description: Previous value of above.y used for the first sample.
+    cxf: flip.pre_u_start
   eval_window:
     default: 1800.0
     unit: s
@@ -61,10 +68,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:27eeadd069328755782cdc30141d719b2833e068aa4d1ade3f067602132ca298"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -95,7 +98,7 @@ yFault = (count > max_reversals_per_window)
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0005 block graph](diagram.svg)
 

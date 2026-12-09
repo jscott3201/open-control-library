@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VAV-0001
 name: VAV minimum airflow setpoint too high
 equipment: vav
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -57,10 +59,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:ee8883fd45c88cb1e0bb73ca68b0887c17ffbfea87b130d39b78e95681c8c158"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -88,7 +86,7 @@ rht_on  = rht_vlv_cmd > reheat_active_threshold
 yFault  = (sp_high AND rht_on) sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0001 block graph](diagram.svg)
 

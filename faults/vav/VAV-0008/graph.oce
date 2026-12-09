@@ -1,0 +1,81 @@
+sequence vav_0008
+derived_from none
+in zone_temp : Real
+in zone_temp_sp_clg : Real
+in zone_temp_sp_htg : Real
+in occ_scheduled : Boolean
+out yFault : Boolean
+out yHigh : Boolean
+out yLow : Boolean
+out yArmedOk : Boolean
+block zero = CDL.Reals.Sources.Constant(k = 0.0)
+block errClg = CDL.Reals.Subtract
+block errHtg = CDL.Reals.Subtract
+block hiPart = CDL.Reals.Max
+block loPart = CDL.Reals.Min
+block tempErr = CDL.Reals.Add
+block meanK = CDL.Reals.Sources.Constant(k = 0.0)
+block centered = CDL.Reals.Subtract
+block sigmaK = CDL.Reals.Sources.Constant(k = 0.5)
+block zNorm = CDL.Reals.Divide
+block negZ = CDL.Reals.Subtract
+block slackK = CDL.Reals.Sources.Constant(k = 0.5)
+block occArmed = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+block sInc = CDL.Reals.Subtract
+block sPrev = CDL.Discrete.UnitDelay(samplePeriod = 300.0)
+block sAcc = CDL.Reals.Add
+block sClamp = CDL.Reals.Max
+block sGate = CDL.Reals.Switch
+block sAlarm = CDL.Reals.GreaterThreshold(t = 5.0)
+block tInc = CDL.Reals.Subtract
+block tPrev = CDL.Discrete.UnitDelay(samplePeriod = 300.0)
+block tAcc = CDL.Reals.Add
+block tClamp = CDL.Reals.Max
+block tGate = CDL.Reals.Switch
+block tAlarm = CDL.Reals.GreaterThreshold(t = 5.0)
+block anyAlarm = CDL.Logical.Or
+zero.y -> hiPart.u2
+zero.y -> loPart.u2
+zero.y -> negZ.u1
+zero.y -> sClamp.u2
+zero.y -> sGate.u3
+zero.y -> tClamp.u2
+zero.y -> tGate.u3
+errClg.y -> hiPart.u1
+errHtg.y -> loPart.u1
+hiPart.y -> tempErr.u1
+loPart.y -> tempErr.u2
+tempErr.y -> centered.u1
+meanK.y -> centered.u2
+centered.y -> zNorm.u1
+sigmaK.y -> zNorm.u2
+zNorm.y -> sInc.u1
+zNorm.y -> negZ.u2
+negZ.y -> tInc.u1
+slackK.y -> sInc.u2
+slackK.y -> tInc.u2
+occArmed.y -> sGate.u2
+occArmed.y -> tGate.u2
+occArmed.y -> yArmedOk
+sInc.y -> sAcc.u1
+sPrev.y -> sAcc.u2
+sAcc.y -> sClamp.u1
+sClamp.y -> sGate.u1
+sGate.y -> sPrev.u
+sGate.y -> sAlarm.u
+sAlarm.y -> anyAlarm.u1
+sAlarm.y -> yHigh
+tInc.y -> tAcc.u1
+tPrev.y -> tAcc.u2
+tAcc.y -> tClamp.u1
+tClamp.y -> tGate.u1
+tGate.y -> tPrev.u
+tGate.y -> tAlarm.u
+tAlarm.y -> anyAlarm.u2
+tAlarm.y -> yLow
+anyAlarm.y -> yFault
+zone_temp -> errClg.u1
+zone_temp -> errHtg.u1
+zone_temp_sp_clg -> errClg.u2
+zone_temp_sp_htg -> errHtg.u2
+occ_scheduled -> occArmed.u

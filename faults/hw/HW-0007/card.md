@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0007
 name: HW supply temperature too high at low load
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -62,10 +64,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:f82c31420c2d47c6542c305cd302caf2f15b257ad2f534602cdeeaf1ac007a68"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -96,7 +94,7 @@ yFault  = yLoopOk
           sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0007 block graph](diagram.svg)
 

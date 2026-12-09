@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: PMP-0006
 name: Pump input-power degradation
 equipment: pmp
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -57,10 +59,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: MEASURED_KWH_X_GRID_FACTOR
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:421b4ad281048fe1700873c0772e011472d35be299d08c4130a6fb981722a85f"
-  date: 2026-12-09
 ---
 
 ## Description

@@ -1,0 +1,27 @@
+sequence hw_0009
+derived_from none
+in boiler_cmd : Boolean
+in boiler_status : Boolean
+out yFault : Boolean
+out yFailToStart : Boolean
+out yUnexpectedRun : Boolean
+block notStatus = CDL.Logical.Not
+block startMiss = CDL.Logical.And
+block startProof = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+block notCmd = CDL.Logical.Not
+block stopMiss = CDL.Logical.And
+block stopProof = CDL.Logical.TrueDelay(delayTime = 120.0, delayOnInit = true)
+block anyDir = CDL.Logical.Or
+notStatus.y -> startMiss.u2
+startMiss.y -> startProof.u
+startProof.y -> anyDir.u1
+startProof.y -> yFailToStart
+notCmd.y -> stopMiss.u2
+stopMiss.y -> stopProof.u
+stopProof.y -> anyDir.u2
+stopProof.y -> yUnexpectedRun
+anyDir.y -> yFault
+boiler_cmd -> startMiss.u1
+boiler_cmd -> notCmd.u
+boiler_status -> stopMiss.u1
+boiler_status -> notStatus.u

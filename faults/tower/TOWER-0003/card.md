@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: TOWER-0003
 name: Tower fan short-cycling
 equipment: tower
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -29,6 +31,11 @@ outputs:
   - name: yFault
     description: True while the number of tower fan starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay
 params:
+  initial_running_status:
+    default: false
+    unit: "1"
+    description: Previous value of tower_fan_status used for the first sample.
+    cxf: start.pre_u_start
   max_starts_per_hour:
     default: 5.0
     unit: "1/h"
@@ -57,10 +64,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:118395958c17aca39ac306ca038835380fcd5f1ccf443c8d1611cefd096440c0"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -84,7 +87,7 @@ count  = MovingAverage(start, count_window) × count_scale     starts in the tra
 yFault = count > max_starts_per_hour, sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![TOWER-0003 block graph](diagram.svg)
 

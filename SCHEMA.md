@@ -4,10 +4,11 @@ This file is the normative contract for every file format in this repository. A 
 about a file is a requirement on that file. Where a tool enforces a requirement, the tool is named
 beside it; where no tool does yet, that is said beside it.
 
-**Conversion at L2 (#107).** Three faults (AHU-0004, AHU-0016 and AHU-0022) and both G36
-reference routines meet this contract at engine `v0.8.0`. The other 134 faults still use the
-[inherited files](#what-the-inherited-tools-read-until-l4). The coverage check accounts for
-every registered directory exactly once. L3 (#108) converts the remaining faults; L4 (#109)
+**Conversion at L3 part A (#108).** Three faults (AHU-0004, AHU-0016 and AHU-0022) and both G36
+reference routines have receipts with passing scenarios and caught mutants at engine `v0.8.0`.
+Another 132 faults are converted drafts (B-7). HP-0002 and HW-0001 retain their
+[inherited files](#what-the-inherited-tools-read-until-l4) pending the horizon decision (#120).
+The coverage check accounts for every registered directory exactly once. L4 (#109)
 retires inherited tooling. Standing rule 4's conversion exception lasts until L3 merges.
 
 The library holds **bundles**. A bundle is one directory that holds one piece of control logic, the
@@ -34,8 +35,7 @@ are not part of this contract; L4 removes them.
 **Revision rule.** Every format and schema this repository defines is at revision 1 and stays at
 revision 1 until release 1.0.0. A format changes in place: the pull request that changes it edits
 this file and rewrites every file of that format in the same change. No reader of an earlier
-shape is added. The one that exists, `tools/point_resolution.py`, which reads both dictionary
-shapes the tree has today, loses the second in L3.
+shape is added. The Python and Rust point resolvers both require the single dictionary shape.
 
 **The check column.** Rules are numbered and each carries its check:
 
@@ -104,9 +104,9 @@ trace the inherited verifier prints. Issue #109 settles what remains of each.
 
 **Until L3 merges, write what the lints require, not what this table says.** The data files and
 the lints still carry the identifiers the tree had before this contract: the prefix `cxf-library/`
-in place of `ocl/`, with four of them above revision 1 (the dictionaries that have `imports`, the
-routine registry, the routine interface and the coverage manifest). L3 rewrites every file and
-every lint constant to the table above in one pull request. A file added before then uses the
+in place of `ocl/`, with the routine registry, the routine interface and the coverage manifest
+above revision 1. The point dictionaries already use `ocl/points/v1`. A file added before the
+remaining identifiers are converted uses the
 identifier its lint accepts today. Converted faults retain `cxf-library/fault-card/v1`;
 the routine cards previously had no schema field and now carry `ocl/card/v1`.
 
@@ -726,7 +726,7 @@ empty `aliases` list.
 
 | # | Rule | Check |
 |---|---|---|
-| P-1 | A dictionary has exactly the top-level keys `schema`, `equipment`, `namespaces`, `imports`, `aliases` and `points`, and optionally `notes`. `schema` is `ocl/points/v1`. | not yet checked (L3): `tools/lint/point_semantics.py` |
+| P-1 | A dictionary has exactly the top-level keys `schema`, `equipment`, `namespaces`, `imports`, `aliases` and `points`, and optionally `notes`. `schema` is `ocl/points/v1`. | `tools/lint/point_semantics.py`, through `tools/point_resolution.py` |
 | P-2 | A concrete point's canonical identity is `points/<family>.points.json#<name>`. `name` is snake case, with no suffix for a measured value, `_sp` for a setpoint, `_cmd` for a command, `_status` for a status and `_fbk` for a feedback. | `tools/lint/point_semantics.py` checks the record's shape; the suffix convention is `reader` |
 | P-3 | `imports` is a list of unique paths `points/<family>.points.json`, relative to the repository root. An absolute path, a `..` segment, a URL, a file that does not exist, a dictionary's own path and an import cycle are each refused. | `tools/lint/point_semantics.py` |
 | P-4 | `aliases` is a list of closed `{name, target}` objects. A `name` is unique and is not the name of a concrete point of the same dictionary. A `target` is a fully qualified point reference whose dictionary is in `imports` and whose fragment names a concrete point. An alias never targets an alias. | `tools/lint/point_semantics.py` |

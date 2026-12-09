@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0027
 name: Manual override detected on critical control point
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 4
@@ -46,10 +48,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:b25fc5a4c9b2c6642c3268848414a28c4b5e15849c3f76067e34fe85b02abc6f"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -74,7 +72,7 @@ yFault = override_active
      and then held a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0027 block graph](diagram.svg)
 

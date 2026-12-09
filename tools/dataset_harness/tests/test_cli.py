@@ -29,6 +29,13 @@ def tree_fingerprint(root: Path) -> str:
 
 
 class DatasetHarnessCliTests(unittest.TestCase):
+    def setUp(self):
+        identifier = mock.patch.object(
+            harness, "rule_content_id", return_value="oce:canon1:" + "a" * 64
+        )
+        identifier.start()
+        self.addCleanup(identifier.stop)
+
     def invoke(self, arguments: list[str]) -> tuple[int, str, str]:
         stdout, stderr = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
@@ -90,7 +97,9 @@ class DatasetHarnessCliTests(unittest.TestCase):
             first_document = json.loads(first.read_text())
             second_document = json.loads(second.read_text())
             self.assertEqual(first_document, second_document)
-            self.assertEqual(first_document["schema"], "cxf-library/dataset-validation/v1")
+            self.assertEqual(
+                first_document["schema"], "cxf-library/dataset-validation/v1"
+            )
             self.assertEqual(first_document["summary"]["results"], 4)
             self.assertEqual(first_document["summary"]["fault_free_alarm_samples"], 0)
             self.assertEqual(
@@ -98,7 +107,9 @@ class DatasetHarnessCliTests(unittest.TestCase):
                 ["first.json", "second.json"],
                 "temporary vectors must be removed and all writes must stay in the selected output directory",
             )
-        self.assertEqual(tree_fingerprint(FIXTURE), before, "replay must never modify source data")
+        self.assertEqual(
+            tree_fingerprint(FIXTURE), before, "replay must never modify source data"
+        )
 
     def test_missing_dataset_manifest_has_readable_exit_two(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -110,7 +121,9 @@ class DatasetHarnessCliTests(unittest.TestCase):
         self.assertIn("lbl_fpu_manifest.json", stderr)
 
     def test_verifier_command_uses_python_for_test_double(self):
-        command = harness.verifier_command(FAKE_VERIFIER, Path("rule"), Path("vectors.json"))
+        command = harness.verifier_command(
+            FAKE_VERIFIER, Path("rule"), Path("vectors.json")
+        )
         self.assertEqual(command[0], sys.executable)
         self.assertEqual(command[2], "--trace-json")
 
@@ -202,8 +215,9 @@ class DatasetHarnessCliTests(unittest.TestCase):
                     ],
                 }
 
-            with tempfile.TemporaryDirectory() as vectors_root, mock.patch.object(
-                harness, "run_trace", side_effect=pre_fault_trace
+            with (
+                tempfile.TemporaryDirectory() as vectors_root,
+                mock.patch.object(harness, "run_trace", side_effect=pre_fault_trace),
             ):
                 result = harness.replay_case_rule(
                     loaded, "FPB-0004", Path(vectors_root), FAKE_VERIFIER
@@ -222,18 +236,28 @@ class DatasetHarnessCliTests(unittest.TestCase):
             "schema": harness.TRACE_SCHEMA,
             "engine_pin": harness.ENGINE_PIN,
             "engine_source_revision": harness.ENGINE_PIN,
-            "rule_content_id": harness.recorded_rule_content_id("FPB-0001"),
+            "rule_content_id": harness.rule_content_id("FPB-0001"),
             "clock": {"step_s": 60},
             "scenarios": [],
         }
         variants = [
             ([], "root must be an object"),
+            (
+                {**valid, "rule_content_id": "oce:canon1:" + "b" * 64},
+                "does not match graph",
+            ),
             ({**valid, "clock": True}, "clock must be an object"),
             ({**valid, "clock": {"step_s": True}}, "step_s must be a finite positive"),
-            ({**valid, "clock": {"step_s": float("nan")}}, "step_s must be a finite positive"),
+            (
+                {**valid, "clock": {"step_s": float("nan")}},
+                "step_s must be a finite positive",
+            ),
         ]
         for payload, message in variants:
-            with self.subTest(message=message), tempfile.TemporaryDirectory() as temporary:
+            with (
+                self.subTest(message=message),
+                tempfile.TemporaryDirectory() as temporary,
+            ):
                 vectors = Path(temporary) / "vectors.json"
                 vectors.write_text("{}")
 
@@ -268,7 +292,7 @@ class DatasetHarnessCliTests(unittest.TestCase):
                     "schema": harness.TRACE_SCHEMA,
                     "engine_pin": harness.ENGINE_PIN,
                     "engine_source_revision": harness.ENGINE_PIN,
-                    "rule_content_id": harness.recorded_rule_content_id(rule),
+                    "rule_content_id": harness.rule_content_id(rule),
                     "clock": {"step_s": step},
                     "scenarios": scenarios,
                 }
@@ -279,14 +303,21 @@ class DatasetHarnessCliTests(unittest.TestCase):
             (lambda _samples: {}, "samples must be a list"),
             (lambda samples: samples.__setitem__(0, True), "sample must be an object"),
             (lambda samples: samples[0].update(t=True), "timestamp does not match"),
-            (lambda samples: samples[0].update(outputs=True), "outputs must be an object"),
+            (
+                lambda samples: samples[0].update(outputs=True),
+                "outputs must be an object",
+            ),
         ]
         for mutate, message in variants:
-            with self.subTest(message=message), tempfile.TemporaryDirectory() as temporary, mock.patch.object(
-                harness, "run_trace", side_effect=trace_with(mutate)
+            with (
+                self.subTest(message=message),
+                tempfile.TemporaryDirectory() as temporary,
+                mock.patch.object(harness, "run_trace", side_effect=trace_with(mutate)),
             ):
                 with self.assertRaisesRegex(harness.DatasetError, message):
-                    harness.replay_case_rule(loaded, "FPB-0001", Path(temporary), FAKE_VERIFIER)
+                    harness.replay_case_rule(
+                        loaded, "FPB-0001", Path(temporary), FAKE_VERIFIER
+                    )
 
     def test_invalid_utf8_csv_has_clean_cli_error(self):
         with tempfile.TemporaryDirectory() as temporary:

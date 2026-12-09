@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: PMP-0001
 name: Pump commanded on, no flow detected
 equipment: pmp
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -55,10 +57,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:2c6531849bc7f1096d2e8e2b226e379c8ae0e530366bdb23a91320a46353f1ce"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -85,7 +83,7 @@ yFault = (pump_flow < no_flow_threshold AND yRunOk)
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![PMP-0001 block graph](diagram.svg)
 

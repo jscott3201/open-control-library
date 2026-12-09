@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FPB-0005
 name: Primary airflow sensor disagreement
 equipment: fpb
-status: verified
+status: draft
 phase: 3
 method: meta
 severity: 3
@@ -57,7 +59,6 @@ energy_impact:
   climate_sensitivity: neutral
   runtime_estimation: "QUALITATIVE_ONLY. Disagreement hours measure diagnostic exposure, not energy waste."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
-verified: {engine_rev: 603641e, content_id: "oce:canon1:f234f5b025f20fcd3d2058fd5c0b52455d0fc297293c9a3d33a7cffd99e79b76", date: 2026-12-09}
 ---
 
 ## Description

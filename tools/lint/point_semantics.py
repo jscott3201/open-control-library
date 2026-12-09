@@ -11,9 +11,6 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from tools.point_resolution import (  # noqa: E402
-    POINT_SCHEMA_V1,
-    POINT_SCHEMA_V2,
-    POINT_SCHEMAS,
     load_point_corpus,
     read_json_object,
 )
@@ -22,7 +19,6 @@ from tools.point_resolution import (  # noqa: E402
 POINTS_ROOT = Path("points")
 PINS_PATH = Path("routines/ontology/ontology-pins.json")
 
-POINT_SCHEMA = POINT_SCHEMA_V1
 PINS_SCHEMA = "cxf-library/ontology-pins/v1"
 
 NAMESPACE_REQUIRED_KEYS = frozenset(("brick", "s223", "quantitykind", "unit"))
@@ -190,7 +186,9 @@ def _pin_field(pins: dict, path: tuple[str, ...], errors: list[str]) -> str | No
     value = pins
     for key in path:
         if not isinstance(value, dict) or key not in value:
-            errors.append(f"{PINS_PATH.as_posix()}: missing pin field $.{'.'.join(path)}")
+            errors.append(
+                f"{PINS_PATH.as_posix()}: missing pin field $.{'.'.join(path)}"
+            )
             return None
         value = value[key]
     if not isinstance(value, str) or not value.strip():
@@ -210,9 +208,7 @@ def _load_namespace_expectations(repo_root, errors):
 
     brick_namespace = _pin_field(pins, ("brick", "namespace"), errors)
     brick_release = _pin_field(pins, ("brick", "release"), errors)
-    s223_namespace = _pin_field(
-        pins, ("s223_compatibility", "core_namespace"), errors
-    )
+    s223_namespace = _pin_field(pins, ("s223_compatibility", "core_namespace"), errors)
     s223_g36_namespace = _pin_field(
         pins, ("s223_compatibility", "g36_extension_namespace"), errors
     )
@@ -227,9 +223,7 @@ def _load_namespace_expectations(repo_root, errors):
         brick_release.removeprefix("v") if brick_release is not None else None
     )
     qudt_version = (
-        f"QUDT {qudt_release.removeprefix('v')}"
-        if qudt_release is not None
-        else None
+        f"QUDT {qudt_release.removeprefix('v')}" if qudt_release is not None else None
     )
     values = {
         "brick": (brick_namespace, brick_version),
@@ -385,9 +379,7 @@ def _validate_point(point, index, path, reviewed_points, errors):
             )
 
 
-def _validate_dictionary(
-    value, path, namespace_expectations, reviewed_points, errors
-):
+def _validate_dictionary(value, path, namespace_expectations, reviewed_points, errors):
     if value is None:
         return
     label = path.as_posix()

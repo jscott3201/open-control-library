@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0001
 name: Compressor short-cycling
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -28,6 +30,11 @@ outputs:
   - name: yFault
     description: True while the number of compressor starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay
 params:
+  initial_running_status:
+    default: false
+    unit: "1"
+    description: Previous value of comp_status used for the first sample.
+    cxf: start.pre_u_start
   max_starts_per_hour:
     default: 6.0
     unit: "1/h"
@@ -56,10 +63,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:70a3149c0ea2c6840707d7c5bb3c8971f1159f1a6befc78bc1568577e78ccf0c"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -83,7 +86,7 @@ count  = MovingAverage(start, count_window) × count_scale  starts in the traili
 yFault = count > max_starts_per_hour, sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0001 block graph](diagram.svg)
 

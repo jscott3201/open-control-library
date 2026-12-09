@@ -1,0 +1,34 @@
+sequence ahu_0037
+derived_from none
+in oat : Real
+in rat : Real
+in oa_dmpr_cmd : Real
+out yFault : Boolean
+block ddbGap = CDL.Reals.Subtract
+block ddbUnfav = CDL.Reals.LessThreshold(t = 1.0)
+block hlConst = CDL.Reals.Sources.Constant(k = 21.0)
+block hlGap = CDL.Reals.Subtract
+block hlUnfav = CDL.Reals.LessThreshold(t = 1.0)
+block isDDB = CDL.Logical.Sources.Constant(k = true)
+block unfavSel = CDL.Logical.Switch
+block minDmpr = CDL.Reals.Sources.Constant(k = 20.0)
+block excessThr = CDL.Reals.MultiplyByParameter(k = 1.5)
+block dmprHigh = CDL.Reals.Greater
+block econUnjust = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+ddbGap.y -> ddbUnfav.u
+ddbUnfav.y -> unfavSel.u1
+hlConst.y -> hlGap.u1
+hlGap.y -> hlUnfav.u
+hlUnfav.y -> unfavSel.u3
+isDDB.y -> unfavSel.u2
+unfavSel.y -> econUnjust.u1
+minDmpr.y -> excessThr.u
+excessThr.y -> dmprHigh.u2
+dmprHigh.y -> econUnjust.u2
+econUnjust.y -> persist.u
+persist.y -> yFault
+oat -> ddbGap.u2
+oat -> hlGap.u2
+rat -> ddbGap.u1
+oa_dmpr_cmd -> dmprHigh.u1

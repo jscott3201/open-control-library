@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: SYS-0004
 name: Exhaust fan running during unoccupied hours
 equipment: sys
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -44,10 +46,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:5969e1307e2ebef890d4b27fc65c2ba2e5ac8134539d77af8a0a460a1bb8f716"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -74,7 +72,7 @@ yFault = ef_status
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0004 block graph](diagram.svg)
 

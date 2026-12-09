@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0012
 name: SAT too high vs MAT in cooling
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -54,10 +56,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:eff8c457777ee508fd33cc1b347088d7d244838880d54d8a976867c17c0582ba"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -87,7 +85,7 @@ yFault = gap > sat_mat_gap_threshold,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0012 block graph](diagram.svg)
 

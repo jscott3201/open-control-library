@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: TOWER-0002
 name: Tower range collapse
 equipment: tower
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -57,10 +59,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:12eef78e28657610037026cd2e8501e3da242fd0c6c8577df01ce7cd0db89f9f"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -86,7 +84,7 @@ yFault = range < range_low_band AND yFanOk,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![TOWER-0002 block graph](diagram.svg)
 

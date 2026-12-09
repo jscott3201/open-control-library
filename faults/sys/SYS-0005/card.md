@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: SYS-0005
 name: Sensor drift via cross-validation (paired sensors)
 equipment: sys
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -57,10 +59,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:a4a46859c83ba66b416d969c39c56a7db318bab59b6d3b560e0c9da8366d993d"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -99,7 +97,7 @@ yFault = |sensor_value_a − sensor_value_b| > drift_threshold
          then held a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0005 block graph](diagram.svg)
 

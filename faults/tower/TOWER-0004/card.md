@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: TOWER-0004
 name: Tower fan proof-of-operation failure
 equipment: tower
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -51,10 +53,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:98a8b511b5ff78b91487d1a7e691586e82ce974f319fb33992e1a2e659d32a6d"
-  date: 2026-12-09
 ---
 
 ## Description

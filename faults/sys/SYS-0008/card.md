@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: SYS-0008
 name: Exhaust fan schedule misalignment with AHU
 equipment: sys
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -55,10 +57,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:bbe065568fe18e0935a02dd51975ee201633e9267817aa4c0b83113d6c15bfc5"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -87,7 +85,7 @@ C2 = sf_status AND NOT ef_status AND occ_scheduled      sustained misalignment_d
 yFault = (C1 held OR C2 held) sustained a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0008 block graph](diagram.svg)
 

@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FCU-0003
 name: SAT too high in full cooling
 equipment: fcu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -56,10 +58,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:d4ba7820692f4e9f8094f02c049de83c106e85e6cb91971950335ff186382b18"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -87,7 +85,7 @@ yFault = (sp_gap > sat_error_threshold) AND yClgFullOk,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![FCU-0003 block graph](diagram.svg)
 

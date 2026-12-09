@@ -1,0 +1,23 @@
+sequence vav_0006
+derived_from none
+in rht_vlv_cmd : Real
+in oat : Real
+in zone_dmpr_pos : Real
+out yFault : Boolean
+block rhtOn = CDL.Reals.GreaterThreshold(t = 10.0)
+block warmOut = CDL.Reals.GreaterThreshold(t = 18.0)
+block dmprMin = CDL.Reals.LessThreshold(t = 35.0)
+block and1 = CDL.Logical.And
+block and2 = CDL.Logical.And
+block hold = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+rhtOn.y -> and1.u1
+warmOut.y -> and1.u2
+dmprMin.y -> and2.u2
+and1.y -> and2.u1
+and2.y -> hold.u
+hold.y -> persist.u
+persist.y -> yFault
+rht_vlv_cmd -> rhtOn.u
+oat -> warmOut.u
+zone_dmpr_pos -> dmprMin.u

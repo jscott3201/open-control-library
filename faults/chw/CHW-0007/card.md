@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: CHW-0007
 name: Chilled-water supply temperature tracking failure
 equipment: chw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -68,10 +70,6 @@ validation:
     scenarios: 2
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive per-machine electricity is the run-status proxy, PLR is per-machine load, and direct evaporator outlet temperature is compared with the shared target. Expectations begin 1800 s after the same machine runs above 20%; January had no evaluable window and is not counted"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:7e343c3010ec96340fe59c9af3c2aacf048451b60c7f235a63615f5a0e060593"
-  date: 2026-12-09
 ---
 
 ## Description

@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HP-0004
 name: Refrigerant undercharge — superheat/subcooling divergence
 equipment: hp
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -64,10 +66,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:380c0c3252f4a3f65a0e6df227e097da2839b5d379ad9c43064f0f743ddbf8a1"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -97,7 +95,7 @@ yFault        = suction_superheat > superheat_high_band
                 sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HP-0004 block graph](diagram.svg)
 

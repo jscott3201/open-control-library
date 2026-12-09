@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0036
 name: Duct static pressure too low for the zone population
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -53,10 +55,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:a1f95f9e41b45af087fa8c11dfb5911caac4a554f0142f20cf5a95707135e981"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -81,7 +79,7 @@ yFault = zone_dmpr_high_avg > zone_high_damper_threshold   top half of the popul
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0036 block graph](diagram.svg)
 

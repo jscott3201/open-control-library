@@ -21,17 +21,17 @@ placeholders rather than portable defaults.
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
 | HW-0001 | Boiler short-cycling | 2 | rule | **verified** |
-| HW-0002 | Boiler efficiency degradation | 3 | statistical | **verified** |
-| HW-0003 | Boiler/HW pump on above OAT lockout | 3 | rule | **verified** |
-| HW-0004 | HW loop low delta-T | 3 | rule | **verified** |
-| HW-0005 | HW loop DP too high (pump speed vs mild OAT) | 3 | rule | **verified** |
-| HW-0006 | HW loop DP reset not functioning | 3 | statistical | **verified** |
-| HW-0007 | HW supply temperature too high at low load | 3 | rule | **verified** |
-| HW-0008 | HWS temperature reset not functioning | 3 | statistical | **verified** |
-| HW-0009 | Boiler proof-of-operation failure | 2 | rule | **verified** |
-| HW-0010 | Hot-water supply temperature tracking failure | 3 | rule | **verified** |
-| HW-0011 | Hot-water temperature-control hunting | 3 | rule | **verified** |
-| HW-0012 | Excess boiler stages at low plant load | 3 | rule | **verified** |
+| HW-0002 | Boiler efficiency degradation | 3 | statistical | **draft** |
+| HW-0003 | Boiler/HW pump on above OAT lockout | 3 | rule | **draft** |
+| HW-0004 | HW loop low delta-T | 3 | rule | **draft** |
+| HW-0005 | HW loop DP too high (pump speed vs mild OAT) | 3 | rule | **draft** |
+| HW-0006 | HW loop DP reset not functioning | 3 | statistical | **draft** |
+| HW-0007 | HW supply temperature too high at low load | 3 | rule | **draft** |
+| HW-0008 | HWS temperature reset not functioning | 3 | statistical | **draft** |
+| HW-0009 | Boiler proof-of-operation failure | 2 | rule | **draft** |
+| HW-0010 | Hot-water supply temperature tracking failure | 3 | rule | **draft** |
+| HW-0011 | Hot-water temperature-control hunting | 3 | rule | **draft** |
+| HW-0012 | Excess boiler stages at low plant load | 3 | rule | **draft** |
 
 Severity and method for FC-050–052 per the reference's ch.14 cards.
 FC-053–057 are **library-authored** rules grounded in PNNL-27338's hot-water

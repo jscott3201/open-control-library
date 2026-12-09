@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VFD-0003
 name: At maximum speed with load unsatisfied
 equipment: vfd
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -62,10 +64,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:a4baabfc0338d8ec5f466889b3a2f1ed81cc5d1a29325d2560fc4c8c34eae836"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -93,7 +91,7 @@ yFault       = TrueDelay(at_max AND (process_high OR process_low),
                          sustained_duration)
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VFD-0003 block graph](diagram.svg)
 

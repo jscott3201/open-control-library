@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/points/v1",
+  "schema": "ocl/points/v1",
   "equipment": "hw",
   "namespaces": {
     "brick": {
@@ -24,6 +24,8 @@
     }
   },
   "notes": "Hot-water and boiler-plant point dictionary. Owning equipment is brick:Boiler (brick:Natural_Gas_Boiler for the gas-fired subclass); multi-boiler machine rules bind one coherent boiler and plant rules define their configured fleet and header explicitly. ASHRAE 223 mappings were checked against 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release. That artifact imports QUDT 3.1.8; the quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.1.4 artifacts. The legacy reference covers HW-0001..0003; later loop and regulation rules are library-authored expansions.",
+  "imports": [],
+  "aliases": [],
   "points": [
     {
       "name": "boiler_status",

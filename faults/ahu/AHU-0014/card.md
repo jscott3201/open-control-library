@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0014
 name: Inactive cooling coil temperature drop
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 2
@@ -55,10 +57,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 33
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:74bc4d41ddf19ead9bcafe0acf4e587f54197f1bd6ca4e81da84ff7528f2a837"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -87,7 +85,7 @@ yFault = drop > coil_drop_threshold,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0014 block graph](diagram.svg)
 

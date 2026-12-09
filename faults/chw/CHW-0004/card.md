@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: CHW-0004
 name: Chilled water low delta-T syndrome
 equipment: chw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -68,10 +70,6 @@ validation:
     scenarios: 1
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; gated only where chiller load exceeded 40%. The January rerun had no evaluable loaded window and is not counted; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:2521f9796e0d4bd99347d91bf2616d6ffe64a956ccde77ea8c99d756313ddd01"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -99,7 +97,7 @@ yFault  = delta_t < low_limit AND yLoadOk,
           sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![CHW-0004 block graph](diagram.svg)
 

@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0008
 name: SAT ≠ MAT in economizer mode
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -60,10 +62,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 33
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:c295339999bb17c4014ee08a80d6aa64e9edaa709f71a25c3b59d0005da53f52"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -97,7 +95,7 @@ with the Table 5.16.14.5 defaults:
 yFault = (|sat − fan_rise − mat| > combined_error), sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0008 block graph](diagram.svg)
 

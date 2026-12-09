@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0004
 name: Economizer not modulating properly
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -60,10 +62,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:639395a2dae6252778eca68b83978a7cd5f76e7ffcfae77aa8809fb208104572"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -88,7 +86,7 @@ fault_2 = oat > econ_relock_temp  AND comp_status AND oa_dmpr_cmd > min_oa_margi
 yFault  = (fault_1 OR fault_2), sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0004 block graph](diagram.svg)
 

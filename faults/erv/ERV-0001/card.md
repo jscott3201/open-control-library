@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: ERV-0001
 name: Sensible effectiveness degradation
 equipment: erv
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -62,10 +64,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:1f5babcb2ad725fd4e1bfac209156aae9375a79a8364acdf04c749933fa9b21d"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -94,7 +92,7 @@ yFault        = shortfall > effectiveness_threshold AND yTempDeltaOk AND erv_ena
                 sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![ERV-0001 block graph](diagram.svg)
 

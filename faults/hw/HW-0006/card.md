@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0006
 name: HW loop DP reset not functioning
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -61,10 +63,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:dae858ecbdda1cf91ec4501b60aee2fa241f3e98b78b2da77f38e5040953de5c"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -97,7 +95,7 @@ yPumpSpeedVaried = NOT pump_flat     (false ⇒ host reports NO_EVAL)
 yFault           = sp_flat AND yPumpSpeedVaried, sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0006 block graph](diagram.svg)
 

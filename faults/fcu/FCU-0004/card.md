@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FCU-0004
 name: Inactive cooling coil temperature drop (leak)
 equipment: fcu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -56,10 +58,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:05f20bd7c5a97891390024994ef82579403fb67d445cda64d71b80e58303ed24"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -88,7 +86,7 @@ yFault = (drop > inactive_coil_threshold) AND yCmdOk,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![FCU-0004 block graph](diagram.svg)
 

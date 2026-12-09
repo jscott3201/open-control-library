@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: PMP-0005
 name: Flow through stopped pump
 equipment: pmp
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -59,10 +61,6 @@ validation:
     scenarios: 2
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and native mass-flow magnitude is converted at 997 kg/m3. Validates healthy yFault only, not signed direction or realistic reverse leakage"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:492ea9bbb346410b9514ff83c748e4a6c27163d7fdbdb9e25a8a3f920f8352c3"
-  date: 2026-12-09
 ---
 
 ## Description

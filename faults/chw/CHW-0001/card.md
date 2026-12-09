@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: CHW-0001
 name: Chiller efficiency (kW/ton) degradation
 equipment: chw
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -84,10 +86,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:c0eecf0bbbfeb3d008d337a0e8982f79861717d8a195f00ff35e983f0f35bbae"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -122,7 +120,7 @@ yFault  = measured_kw_per_ton > allowed_kw_per_ton AND yLoadOk AND yTonsOk,
           sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![CHW-0001 block graph](diagram.svg)
 

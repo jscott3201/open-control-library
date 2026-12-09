@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FPB-0004
 name: Terminal fan airflow degradation
 equipment: fpb
-status: verified
+status: draft
 phase: 3
 method: statistical
 severity: 3
@@ -52,7 +54,6 @@ energy_impact:
   climate_sensitivity: both
   runtime_estimation: "PROXY_ESTIMATION only: integrate positive expected-minus-actual fan-path airflow over evaluable fault hours. Do not convert to kWh without pressure/power and a causal model."
 emissions: {scope: "2", method: QUALITATIVE_EMISSIONS}
-verified: {engine_rev: 603641e, content_id: "oce:canon1:d9b833de7c22ff58423441e9c679a1a9a6fd199c6c6a079f2b81704c1507f3a0", date: 2026-12-09}
 ---
 
 ## Description

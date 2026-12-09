@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VAV-0009
 name: Reheat coil leakage CUSUM
 equipment: vav
-status: verified
+status: draft
 phase: 3
 method: statistical
 severity: 3
@@ -88,10 +90,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:b4831cbcd9362dcb9c9d885bcc5ac578ca7cadcf23ebe5add2a4fe6bd492f5b8"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -123,7 +121,7 @@ yHigh    = S_i > alarm_limit_h        yLow = T_i > alarm_limit_h
 yFault   = yHigh OR yLow
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0009 block graph](diagram.svg)
 

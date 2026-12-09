@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0003
 name: Discharge and mixed air temperature inconsistency (AFDD0)
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -59,10 +61,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:4f10a07f9ec51a416e036dd873488904edbf31d1a0da03c82e10c39de1568aff"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -89,7 +87,7 @@ yFault = ( idle        AND |dev_sm|      > consistency_threshold       )
          sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0003 block graph](diagram.svg)
 

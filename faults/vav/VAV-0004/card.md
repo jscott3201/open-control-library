@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VAV-0004
 name: VAV airflow tracking error
 equipment: vav
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -60,10 +62,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:1fdf24642d9cf735f28f106e3baa5d1593b636499175cc9ba2efc30dade3b19b"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -89,7 +87,7 @@ yFault      = (ratio > tracking_error_threshold) AND ySetpointOk
               held continuously for tracking_duration, then a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0004 block graph](diagram.svg)
 

@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VAV-0002
 name: Rogue zone driving AHU reset
 equipment: vav
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -57,10 +59,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:d6c605052e7c059a4b100edfef3f60b7f3dc05b392a27ec005c095f727c782dd"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -88,7 +86,7 @@ yFault = zone_clg_request > request_max_threshold
      and then held a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0002 block graph](diagram.svg)
 

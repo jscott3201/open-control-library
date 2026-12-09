@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/points/v1",
+  "schema": "ocl/points/v1",
   "equipment": "tower",
   "namespaces": {
     "brick": {
@@ -24,6 +24,8 @@
     }
   },
   "notes": "Cooling-tower point dictionary. LOOP-SIDE SEMANTICS: water leaving the tower is the COLD stream that enters the chiller condenser, so tower_leaving_temp and its active target ground as Entering_Condenser_Water points; tower_entering_temp is the WARM chiller-leaving return. Bind per tower/cell when outlets and fans are individually sensed; common-header points are valid only where a card explicitly permits them. ASHRAE 223 local names were checked against public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release, replacing the former unverified v1.0.0-2026 label. That artifact imports QUDT 3.1.8; quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.1.4 artifacts. Connection direction and tower/basin location belong in topology/patterns, not invented aspects. Brick 1.4.4 was checked against Brick.ttl SHA-256 b65720b7b9b64c646745c689777e6138c0d59ce0088df0aeb78fbd444d04d8e7.",
+  "imports": [],
+  "aliases": [],
   "points": [
     {
       "name": "tower_leaving_temp",

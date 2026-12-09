@@ -1,0 +1,28 @@
+sequence vav_0003
+derived_from none
+in rht_vlv_cmd : Real
+in zone_temp : Real
+in zone_temp_sp_htg : Real
+in zone_temp_sp_clg : Real
+out yFault : Boolean
+block gapH = CDL.Reals.Subtract
+block aboveHtg = CDL.Reals.LessThreshold(t = 0.5)
+block gapC = CDL.Reals.Subtract
+block belowClg = CDL.Reals.LessThreshold(t = 0.5)
+block rhtOn = CDL.Reals.GreaterThreshold(t = 15.0)
+block satisfied = CDL.Logical.And
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+gapH.y -> aboveHtg.u
+aboveHtg.y -> satisfied.u1
+gapC.y -> belowClg.u
+belowClg.y -> satisfied.u2
+rhtOn.y -> both.u1
+satisfied.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+rht_vlv_cmd -> rhtOn.u
+zone_temp -> gapH.u2
+zone_temp -> gapC.u1
+zone_temp_sp_htg -> gapH.u1
+zone_temp_sp_clg -> gapC.u2

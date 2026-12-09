@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/points/v1",
+  "schema": "ocl/points/v1",
   "equipment": "chw",
   "namespaces": {
     "brick": {
@@ -24,6 +24,8 @@
     }
   },
   "notes": "Chilled-water plant point dictionary. Owning equipment: brick:Chiller / brick:Chilled_Water_Loop (both verified in Brick 1.4.4). On multi-chiller plants, machine rules require a coherent per-chiller identity; loop-common temperature/setpoint points are valid only where the card explicitly permits them. ASHRAE 223 local names were checked against 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), replacing the former unverified v1.0.0-2026 label. Water-ChilledWater identifies the chilled-water circuit, Fluid-Water intentionally leaves condenser-water composition generic, and Constituent-Refrigerant identifies the refrigerant behind host-derived saturation properties. The reference expresses chiller output in tons; 1 ton = 3.517 kW thermal and conversion belongs at binding, not in the graph.",
+  "imports": [],
+  "aliases": [],
   "points": [
     {
       "name": "chiller_kw",

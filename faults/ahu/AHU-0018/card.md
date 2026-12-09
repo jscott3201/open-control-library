@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0018
 name: Unoccupied override — equipment running during off-hours
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -48,10 +50,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:68d231c0a49fba1c2db073bee54c769001c2aa574edc1a9f005b6c9f9556d9b4"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -74,7 +72,7 @@ yFault = sf_status
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0018 block graph](diagram.svg)
 

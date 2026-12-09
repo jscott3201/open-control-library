@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0034
 name: Economizing past changeover
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -93,10 +95,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 26
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:10ce9bfb0233a7be4903c257fdcd88b44a7a33657f6c56faf144e08056b95846"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -128,7 +126,7 @@ yFault = past_changeover
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0034 block graph](diagram.svg)
 

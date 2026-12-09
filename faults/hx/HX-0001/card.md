@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HX-0001
 name: Hydronic heat-exchanger effectiveness degradation
 equipment: hx
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -49,10 +51,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:35277991b932f55940da6be38d0a79f6edb88ee06e0d2788179999f940ca6e65"
-  date: 2026-12-09
 ---
 
 ## Description

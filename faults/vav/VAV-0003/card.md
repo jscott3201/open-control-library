@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VAV-0003
 name: Reheat valve open with zone satisfied
 equipment: vav
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -54,10 +56,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:e3267ff81f586e05f4196f2c95e04e2a379061270538c5ff585075b453b471a6"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -84,7 +82,7 @@ satisfied = zone_temp > (zone_temp_sp_htg − zone_deadband)
 yFault    = (rht_on AND satisfied) sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0003 block graph](diagram.svg)
 

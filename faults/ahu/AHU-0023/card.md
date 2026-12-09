@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0023
 name: Supply air temperature reset not functioning
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -66,10 +68,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:e51f19d56d8f97d300bd9deede8bec304c45f42748635bbf35ee4e0735572c9e"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -96,7 +94,7 @@ yOatVaried   = NOT oat_flat        (false ⇒ host reports NO_EVAL)
 yFault       = sp_flat AND yOatVaried, sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0023 block graph](diagram.svg)
 

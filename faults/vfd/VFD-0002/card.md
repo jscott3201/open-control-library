@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VFD-0002
 name: At minimum speed with load unsatisfied
 equipment: vfd
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -57,10 +59,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:9531b59af5d98555a291d251b1063fff33feac8e4dbfec341e3cf3ba23c69270"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -88,7 +86,7 @@ yFault = (at_min AND pv_error > pv_error_threshold)
          sustained continuously for sustained_duration
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VFD-0002 block graph](diagram.svg)
 

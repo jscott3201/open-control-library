@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0005
 name: Excess outdoor air intake
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -61,10 +63,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:5f0c8040f25904669c465e1489ffe4b83465a4881c30292da154a5ec406aa5a9"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -91,7 +89,7 @@ yFault       = (oaf − design_min_oa_fraction > oa_excess_margin) AND yTempDelt
                sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0005 block graph](diagram.svg)
 

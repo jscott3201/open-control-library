@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0010
 name: Hot-water supply temperature tracking failure
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -61,10 +63,6 @@ validation:
     scenarios: 1
     failures: 0
     notes: "single RunPeriod and 10,080 chronology-validated samples; exact HeatSys1 boiler/pump membership was traversed from PlantLoop supply branches, positive boiler PLR was the disclosed firing proxy, positive same-loop pump mass flow was the circulation proxy, and common loop outlet temperature was compared with its own node setpoint. Ten setpoint-stable windows began after an 1800 s active/settling lead, totaling 3,897 evaluated ticks (64.95 h), with zero false positives. This ideal LeavingSetpointModulated model is healthy FPR evidence, not sensor-noise robustness or TPR."
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:50dbd2bb3f533d8b61e7f2236464f68ba8d9935c2db52d7e44979e4fcad3145f"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -88,7 +86,7 @@ yTooCold = plant_active AND too_cold
 yFault   = TrueDelay(yTooHot OR yTooCold, sustained_duration)
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0010 block graph](diagram.svg)
 

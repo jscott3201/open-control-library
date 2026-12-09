@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0028
 name: Mixing box damper fault — MAT outside the OAT/RAT envelope
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -64,10 +66,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:e20a25cf4eec26c5880f8c70320ba17412ad43812e87275f71fb12f415ddb6cf"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -92,7 +90,7 @@ T_max  = max(oat, rat) + sensor_tolerance
 yFault = (mat < T_min OR mat > T_max), sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0028 block graph](diagram.svg)
 

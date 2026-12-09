@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: CHW-0005
 name: Chiller condenser approach high
 equipment: chw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -64,10 +66,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:95ae7e942f0eeed4c1618d9dfed163873048094adcd793464da629bec656eee5"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -93,7 +91,7 @@ yFault  = approach > band_limit AND yLoadOk,
           sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![CHW-0005 block graph](diagram.svg)
 

@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0021
 name: Excess outdoor air during occupied hours
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -68,10 +70,6 @@ validation:
     scenarios: 47
     failures: 31
     notes: "same DCV excess-OA events as AHU-0006 (see its note); winter-dominant"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:8ed39adec41251f49b50a8c156d3b723654aa5064353c3ce0f74aea095b6c048"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -97,7 +95,7 @@ yFault       = (oaf − desired_oaf > oaf_threshold) AND yTempDeltaOk,
                sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0021 block graph](diagram.svg)
 

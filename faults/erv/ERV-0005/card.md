@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: ERV-0005
 name: Supply/exhaust airflow imbalance
 equipment: erv
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -63,10 +65,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:391bcfca5f579f78d16ba693fe987a5d42e3de14ef3412a9afb08b6832804491"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -91,7 +89,7 @@ yFault = (erv_enabled AND ySupplyHigh) sustained for sustained_duration
       OR (erv_enabled AND yExhaustHigh) sustained for sustained_duration
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![ERV-0005 block graph](diagram.svg)
 

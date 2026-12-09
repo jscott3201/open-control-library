@@ -4,8 +4,7 @@ use std::path::Path;
 
 use serde::de::{self, Deserialize, Deserializer, Error as _, MapAccess, SeqAccess, Visitor};
 
-const POINT_SCHEMA_V1: &str = "cxf-library/points/v1";
-const POINT_SCHEMA_V2: &str = "cxf-library/points/v2";
+const POINT_SCHEMA: &str = "ocl/points/v1";
 
 struct StrictValue(serde_json::Value);
 
@@ -190,44 +189,29 @@ impl PointResolver {
                 continue;
             };
             let schema = object.get("schema").and_then(serde_json::Value::as_str);
-            match schema {
-                Some(POINT_SCHEMA_V1) => check_keys(
-                    object,
-                    &["schema", "equipment", "namespaces", "points"],
-                    &["notes"],
-                    &path,
-                    &mut errors,
-                ),
-                Some(POINT_SCHEMA_V2) => check_keys(
-                    object,
-                    &[
-                        "schema",
-                        "equipment",
-                        "namespaces",
-                        "imports",
-                        "aliases",
-                        "points",
-                    ],
-                    &["notes"],
-                    &path,
-                    &mut errors,
-                ),
-                _ => errors.push(format!(
-                    "{path}: schema must be {POINT_SCHEMA_V1:?} or {POINT_SCHEMA_V2:?}"
-                )),
+            if schema != Some(POINT_SCHEMA) {
+                errors.push(format!("{path}: schema must be {POINT_SCHEMA:?}"));
             }
+            check_keys(
+                object,
+                &[
+                    "schema",
+                    "equipment",
+                    "namespaces",
+                    "imports",
+                    "aliases",
+                    "points",
+                ],
+                &["notes"],
+                &path,
+                &mut errors,
+            );
 
             validate_identity(object, &path, &mut errors);
             validate_namespaces(object.get("namespaces"), &path, &mut errors);
             let points = validate_points(object.get("points"), &path, &mut errors);
-            let (imports, aliases) = if schema == Some(POINT_SCHEMA_V2) {
-                (
-                    validate_imports(object.get("imports"), &path, &mut errors),
-                    validate_aliases(object.get("aliases"), &points, &path, &mut errors),
-                )
-            } else {
-                (Vec::new(), Vec::new())
-            };
+            let imports = validate_imports(object.get("imports"), &path, &mut errors);
+            let aliases = validate_aliases(object.get("aliases"), &points, &path, &mut errors);
             dictionaries.insert(
                 path,
                 PointDictionary {
@@ -782,18 +766,18 @@ mod tests {
         })
     }
 
-    fn v1(equipment: &str, points: Vec<Value>) -> Value {
-        json!({
-            "schema": "cxf-library/points/v1",
-            "equipment": equipment,
-            "namespaces": namespace(),
-            "points": points
-        })
+    fn local_dictionary(equipment: &str, points: Vec<Value>) -> Value {
+        dictionary(equipment, vec![], vec![], points)
     }
 
-    fn v2(equipment: &str, imports: Vec<&str>, aliases: Vec<Value>, points: Vec<Value>) -> Value {
+    fn dictionary(
+        equipment: &str,
+        imports: Vec<&str>,
+        aliases: Vec<Value>,
+        points: Vec<Value>,
+    ) -> Value {
         json!({
-            "schema": "cxf-library/points/v2",
+            "schema": POINT_SCHEMA,
             "equipment": equipment,
             "namespaces": namespace(),
             "imports": imports,
@@ -877,21 +861,21 @@ mod tests {
 
     #[test]
     fn versioned_shapes_and_duplicate_names_fail_closed() {
-        let mut unexpected = v1("ahu", vec![point("sat")]);
-        unexpected["aliases"] = json!([]);
+        let mut unexpected = local_dictionary("ahu", vec![point("sat")]);
+        unexpected["unknown"] = json!([]);
         assert_bad(
             vec![("points/ahu.points.json", unexpected)],
-            "unexpected key \"aliases\"",
+            "unexpected key \"unknown\"",
         );
 
-        let mut missing = v2("zone", vec![], vec![], vec![point("zone_temp")]);
+        let mut missing = dictionary("zone", vec![], vec![], vec![point("zone_temp")]);
         missing.as_object_mut().unwrap().remove("imports");
         assert_bad(
             vec![("points/zone.points.json", missing)],
             "missing required key \"imports\"",
         );
 
-        let mut wrong_type = v2("zone", vec![], vec![], vec![point("zone_temp")]);
+        let mut wrong_type = dictionary("zone", vec![], vec![], vec![point("zone_temp")]);
         wrong_type["aliases"] = json!({});
         assert_bad(
             vec![("points/zone.points.json", wrong_type)],
@@ -901,7 +885,7 @@ mod tests {
         assert_bad(
             vec![(
                 "points/zone.points.json",
-                v2(
+                dictionary(
                     "zone",
                     vec![],
                     vec![json!({"name": "zone_temp", "target": "points/ahu.points.json#sat"})],
@@ -918,11 +902,11 @@ mod tests {
             vec![
                 (
                     "points/zone.points.json",
-                    v2("zone", vec![], vec![], vec![point("zone_temp")]),
+                    dictionary("zone", vec![], vec![], vec![point("zone_temp")]),
                 ),
                 (
                     "points/vav.points.json",
-                    v2(
+                    dictionary(
                         "vav",
                         vec!["points/zone.points.json", "points/zone.points.json"],
                         vec![],
@@ -936,7 +920,7 @@ mod tests {
             assert_bad(
                 vec![(
                     "points/zone.points.json",
-                    v2("zone", vec![target], vec![], vec![]),
+                    dictionary("zone", vec![target], vec![], vec![]),
                 )],
                 "must be a root-relative",
             );
@@ -944,14 +928,14 @@ mod tests {
         assert_bad(
             vec![(
                 "points/zone.points.json",
-                v2("zone", vec!["points/zone.points.json"], vec![], vec![]),
+                dictionary("zone", vec!["points/zone.points.json"], vec![], vec![]),
             )],
             "self-import is forbidden",
         );
         assert_bad(
             vec![(
                 "points/zone.points.json",
-                v2("zone", vec!["points/missing.points.json"], vec![], vec![]),
+                dictionary("zone", vec!["points/missing.points.json"], vec![], vec![]),
             )],
             "target \"points/missing.points.json\" is missing",
         );
@@ -959,11 +943,11 @@ mod tests {
             vec![
                 (
                     "points/vav.points.json",
-                    v2("vav", vec!["points/zone.points.json"], vec![], vec![]),
+                    dictionary("vav", vec!["points/zone.points.json"], vec![], vec![]),
                 ),
                 (
                     "points/zone.points.json",
-                    v2("zone", vec!["points/vav.points.json"], vec![], vec![]),
+                    dictionary("zone", vec!["points/vav.points.json"], vec![], vec![]),
                 ),
             ],
             "points: import cycle:",
@@ -974,14 +958,14 @@ mod tests {
     fn aliases_reject_duplicates_malformed_misimported_missing_and_chained_targets() {
         let zone = (
             "points/zone.points.json",
-            v2("zone", vec![], vec![], vec![point("zone_temp")]),
+            dictionary("zone", vec![], vec![], vec![point("zone_temp")]),
         );
         assert_bad(
             vec![
                 zone.clone(),
                 (
                     "points/vav.points.json",
-                    v2(
+                    dictionary(
                         "vav",
                         vec!["points/zone.points.json"],
                         vec![
@@ -999,7 +983,7 @@ mod tests {
                 zone.clone(),
                 (
                     "points/vav.points.json",
-                    v2(
+                    dictionary(
                         "vav",
                         vec!["points/zone.points.json"],
                         vec![
@@ -1016,7 +1000,7 @@ mod tests {
                 zone.clone(),
                 (
                     "points/vav.points.json",
-                    v2(
+                    dictionary(
                         "vav",
                         vec![],
                         vec![
@@ -1033,7 +1017,7 @@ mod tests {
                 zone,
                 (
                     "points/vav.points.json",
-                    v2(
+                    dictionary(
                         "vav",
                         vec!["points/zone.points.json"],
                         vec![
@@ -1048,10 +1032,13 @@ mod tests {
 
         assert_bad(
             vec![
-                ("points/ahu.points.json", v1("ahu", vec![point("sat")])),
+                (
+                    "points/ahu.points.json",
+                    local_dictionary("ahu", vec![point("sat")]),
+                ),
                 (
                     "points/zone.points.json",
-                    v2(
+                    dictionary(
                         "zone",
                         vec!["points/ahu.points.json"],
                         vec![
@@ -1062,7 +1049,7 @@ mod tests {
                 ),
                 (
                     "points/vav.points.json",
-                    v2(
+                    dictionary(
                         "vav",
                         vec!["points/zone.points.json"],
                         vec![

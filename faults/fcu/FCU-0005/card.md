@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FCU-0005
 name: Inactive heating coil temperature rise (leak)
 equipment: fcu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -55,10 +57,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:058bf1b64c696f06d091b375b4726cd444fbbc8543ca8ad5b05621cbe6256380"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -87,7 +85,7 @@ yFault = (rise > inactive_coil_threshold) AND yCmdOk,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![FCU-0005 block graph](diagram.svg)
 

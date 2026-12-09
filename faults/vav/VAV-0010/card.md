@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VAV-0010
 name: Zone temperature sensor drift (neighbor-median)
 equipment: vav
-status: verified
+status: draft
 phase: 3
 method: statistical
 severity: 3
@@ -55,10 +57,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:eb32f6c497ee1e00d562a05603eb3bc968dd9f7babe7c35490c9aa397787de15"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -84,7 +82,7 @@ yLow    = −err > drift_threshold          below the fleet (in-graph negation)
 yFault  = (yHigh OR yLow) continuously for persist_time
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0010 block graph](diagram.svg)
 

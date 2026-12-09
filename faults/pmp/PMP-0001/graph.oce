@@ -1,0 +1,21 @@
+sequence pmp_0001
+derived_from none
+in pump_cmd : Boolean
+in pump_status : Boolean
+in pump_flow : Real
+out yFault : Boolean
+out yRunOk : Boolean
+block running = CDL.Logical.And
+block settled = CDL.Logical.TrueDelay(delayTime = 60.0, delayOnInit = true)
+block noFlow = CDL.Reals.LessThreshold(t = 1.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+running.y -> settled.u
+settled.y -> gate.u1
+settled.y -> yRunOk
+noFlow.y -> gate.u2
+gate.y -> persist.u
+persist.y -> yFault
+pump_cmd -> running.u1
+pump_status -> running.u2
+pump_flow -> noFlow.u

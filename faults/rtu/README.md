@@ -13,17 +13,17 @@ Point dictionary: [`points/rtu.points.json`](../../points/rtu.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| RTU-0001 | Compressor short-cycling | 2 | rule | **verified** |
-| RTU-0002 | Evaporator coil fouling | 3 | statistical | **verified** |
-| RTU-0003 | SAT/MAT inconsistency (AFDD0) | 3 | rule | **verified** |
-| RTU-0004 | Economizer not modulating | 3 | rule | **verified** |
-| RTU-0005 | Excess outdoor air | 3 | rule | **verified** |
-| RTU-0006 | Insufficient ventilation | 2 | rule | **verified** |
-| RTU-0007 | Condenser airflow restriction | 3 | statistical | **verified** |
-| RTU-0008 | Refrigerant undercharge — superheat/subcooling divergence | 3 | rule | **verified** |
-| RTU-0009 | Refrigerant overcharge — high liquid subcooling | 3 | rule | **verified** |
-| RTU-0010 | RTU supply-fan proof-of-operation failure | 2 | rule | **verified** |
-| RTU-0011 | RTU supply-air temperature tracking failure | 3 | rule | **verified** |
+| RTU-0001 | Compressor short-cycling | 2 | rule | **draft** |
+| RTU-0002 | Evaporator coil fouling | 3 | statistical | **draft** |
+| RTU-0003 | SAT/MAT inconsistency (AFDD0) | 3 | rule | **draft** |
+| RTU-0004 | Economizer not modulating | 3 | rule | **draft** |
+| RTU-0005 | Excess outdoor air | 3 | rule | **draft** |
+| RTU-0006 | Insufficient ventilation | 2 | rule | **draft** |
+| RTU-0007 | Condenser airflow restriction | 3 | statistical | **draft** |
+| RTU-0008 | Refrigerant undercharge — superheat/subcooling divergence | 3 | rule | **draft** |
+| RTU-0009 | Refrigerant overcharge — high liquid subcooling | 3 | rule | **draft** |
+| RTU-0010 | RTU supply-fan proof-of-operation failure | 2 | rule | **draft** |
+| RTU-0011 | RTU supply-air temperature tracking failure | 3 | rule | **draft** |
 
 Severity and method for RTU-0001..009 follow the reference's ch.11 cards (its
 §5.8.3 index carries no severity column); RTU-0010 is a severity-2 library

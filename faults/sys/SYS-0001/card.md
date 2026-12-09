@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: SYS-0001
 name: CHW flow with no cooling demand
 equipment: sys
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -52,10 +54,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:30455bc19c68becb4bcb027e72540438cb9da963b51540f2a12226589f648fb4"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -80,7 +78,7 @@ valves_shut = ahu_clg_vlv_max < valve_closed_threshold
 yFault = (flow_high AND valves_shut) sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0001 block graph](diagram.svg)
 

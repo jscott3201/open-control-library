@@ -8,7 +8,7 @@ use std::path::Path;
 use crate::point_resolution::PointResolver;
 
 const CARD_SCHEMA: &str = "cxf-library/fault-card/v1";
-const STATUSES: &[&str] = &["draft", "verified", "adopted", "deprecated"];
+const STATUSES: &[&str] = &["draft", "verified"];
 const METHODS: &[&str] = &["rule", "statistical", "ml", "meta"];
 const CATEGORIES: &[&str] = &[
     "CRITICAL_WASTE",
@@ -171,7 +171,11 @@ pub fn lint_fault_dir(dir: &Path, repo_root: &Path) -> Result<LintReport, String
         errors.push("clusters/clusters.json unreadable".into());
     }
     for pb in yaml_str_list(&fm, "playbooks") {
-        if !repo_root.join("playbooks").join(format!("{pb}.md")).is_file() {
+        if !repo_root
+            .join("playbooks")
+            .join(format!("{pb}.md"))
+            .is_file()
+        {
             errors.push(format!("playbook `{pb}` missing in playbooks/"));
         }
     }
@@ -202,9 +206,7 @@ pub fn lint_fault_dir(dir: &Path, repo_root: &Path) -> Result<LintReport, String
     let rule_path = dir.join("rule.cxf.jsonld");
     let rule: serde_json::Value = std::fs::read(&rule_path)
         .map_err(|e| format!("rule.cxf.jsonld: {e}"))
-        .and_then(|b| {
-            serde_json::from_slice(&b).map_err(|e| format!("rule.cxf.jsonld: {e}"))
-        })?;
+        .and_then(|b| serde_json::from_slice(&b).map_err(|e| format!("rule.cxf.jsonld: {e}")))?;
     let graph = rule
         .get("@graph")
         .and_then(|g| g.as_array())
@@ -301,7 +303,11 @@ pub fn lint_fault_dir(dir: &Path, repo_root: &Path) -> Result<LintReport, String
                 ));
             }
         }
-        for e in s.get("expect").and_then(|e| e.as_array()).unwrap_or(&Vec::new()) {
+        for e in s
+            .get("expect")
+            .and_then(|e| e.as_array())
+            .unwrap_or(&Vec::new())
+        {
             if let Some(out) = e.get("output").and_then(|o| o.as_str()) {
                 if !output_set.contains(out) {
                     errors.push(format!(
@@ -323,7 +329,7 @@ pub fn lint_fault_dir(dir: &Path, repo_root: &Path) -> Result<LintReport, String
     let verified = fm.get("verified").cloned().unwrap_or_default();
     let recorded_content_id = yaml_str(&verified, "content_id");
     let recorded_engine_rev = yaml_str(&verified, "engine_rev");
-    if status == "verified" || status == "adopted" {
+    if status == "verified" {
         if recorded_content_id.is_none() {
             errors.push("status verified but verified.content_id is null".into());
         }

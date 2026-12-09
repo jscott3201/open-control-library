@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FCU-0001
 name: Excessive operating state changes
 equipment: fcu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -30,6 +32,11 @@ outputs:
   - name: yWindowFull
     description: Evaluability signal — true once model time has reached count_window, which is the tick the moving average starts dividing by the window rather than by elapsed time; false means NO_EVAL and the host must ignore yFault
 params:
+  initial_operating_state:
+    default: 0
+    unit: "1"
+    description: Previous value of operating_state used for the first sample.
+    cxf: chg.pre_u_start
   os_max:
     default: 7.0
     unit: "1/h"
@@ -58,10 +65,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:5f82e95080188e415ae3ca9e0029f87409944b4ef1e2b6e32fc4bcab5b1a1677"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -88,7 +91,7 @@ yWindowFull  = model time ≥ count_window                             (false �
 yFault       = (count > os_max AND yWindowFull), sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![FCU-0001 block graph](diagram.svg)
 

@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/points/v2",
+  "schema": "ocl/points/v1",
   "equipment": "sys",
   "namespaces": {
     "brick": {

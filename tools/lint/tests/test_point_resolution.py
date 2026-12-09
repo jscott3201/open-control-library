@@ -66,25 +66,25 @@ class PointResolutionTests(unittest.TestCase):
         alias_count = sum(
             len(dictionary.aliases) for dictionary in corpus.dictionaries.values()
         )
-        v2_paths = {
-            path
-            for path, document in corpus.documents.items()
-            if document["schema"] == "cxf-library/points/v2"
+        importing_paths = {
+            path for path, document in corpus.documents.items() if document["imports"]
         }
         self.assertEqual(len(corpus.paths), 15)
         self.assertEqual(concrete_count, 183)
         self.assertEqual(alias_count, 4)
         self.assertEqual(
-            v2_paths,
+            importing_paths,
             {
                 "points/sys.points.json",
                 "points/vav.points.json",
-                "points/zone.points.json",
             },
         )
 
         expected = {
-            ("points/vav.points.json", "zone_temp"): "points/zone.points.json#zone_temp",
+            (
+                "points/vav.points.json",
+                "zone_temp",
+            ): "points/zone.points.json#zone_temp",
             (
                 "points/vav.points.json",
                 "zone_temp_sp_htg",
@@ -93,7 +93,10 @@ class PointResolutionTests(unittest.TestCase):
                 "points/vav.points.json",
                 "zone_temp_sp_clg",
             ): "points/zone.points.json#zone_temp_sp_clg",
-            ("points/sys.points.json", "occ_sensor"): "points/zone.points.json#occ_sensor",
+            (
+                "points/sys.points.json",
+                "occ_sensor",
+            ): "points/zone.points.json#occ_sensor",
             (
                 "points/zone.points.json",
                 "zone_temp",
@@ -117,12 +120,15 @@ class PointResolutionTests(unittest.TestCase):
             corpus.resolve_ref("https://example.com/points/zone.points.json#zone_temp")
 
     def test_resolution_is_repeatable_and_offline(self):
-        with mock.patch.object(
-            socket, "socket", side_effect=AssertionError("network socket opened")
-        ), mock.patch.object(
-            urllib.request,
-            "urlopen",
-            side_effect=AssertionError("network URL opened"),
+        with (
+            mock.patch.object(
+                socket, "socket", side_effect=AssertionError("network socket opened")
+            ),
+            mock.patch.object(
+                urllib.request,
+                "urlopen",
+                side_effect=AssertionError("network URL opened"),
+            ),
         ):
             first = load_point_corpus(self.root).require_valid()
             second = load_point_corpus(self.root).require_valid()
@@ -137,16 +143,9 @@ class PointResolutionTests(unittest.TestCase):
         self.assertEqual(first.errors, second.errors)
         self.assertEqual(refs_one, refs_two)
 
-    def test_v1_rejects_imports_and_aliases(self):
-        for key in ("imports", "aliases"):
-            with self.subTest(key=key):
-                self.mutate("points/ahu.points.json", lambda value, k=key: value.update({k: []}))
-                self.assert_invalid(f"points/ahu.points.json: unexpected key {key!r}")
-                self.restore("points/ahu.points.json")
-
     def test_schema_requires_a_supported_string_without_traceback(self):
-        expected = "points/ahu.points.json: schema must be one of"
-        for schema in ([], {}):
+        expected = "points/ahu.points.json: schema must be 'ocl/points/v1'"
+        for schema in ([], {}, "cxf-library/points/v1", "cxf-library/points/v2"):
             with self.subTest(schema=schema):
                 self.mutate(
                     "points/ahu.points.json",
@@ -156,15 +155,20 @@ class PointResolutionTests(unittest.TestCase):
                 self.assertFalse(any("Traceback" in error for error in errors))
                 self.restore("points/ahu.points.json")
 
-    def test_v2_requires_array_imports_and_aliases(self):
+    def test_requires_array_imports_and_aliases(self):
         for key in ("imports", "aliases"):
             with self.subTest(key=key, case="missing"):
-                self.mutate("points/zone.points.json", lambda value, k=key: value.pop(k))
-                self.assert_invalid(f"points/zone.points.json: missing required key {key!r}")
+                self.mutate(
+                    "points/zone.points.json", lambda value, k=key: value.pop(k)
+                )
+                self.assert_invalid(
+                    f"points/zone.points.json: missing required key {key!r}"
+                )
                 self.restore("points/zone.points.json")
             with self.subTest(key=key, case="wrong type"):
                 self.mutate(
-                    "points/zone.points.json", lambda value, k=key: value.update({k: {}})
+                    "points/zone.points.json",
+                    lambda value, k=key: value.update({k: {}}),
                 )
                 self.assert_invalid(f"points/zone.points.json: {key} must be an array")
                 self.restore("points/zone.points.json")
@@ -189,7 +193,9 @@ class PointResolutionTests(unittest.TestCase):
                     "points/zone.points.json",
                     lambda value, path=target: value.update(imports=[path]),
                 )
-                self.assert_invalid("must be a root-relative points/<family>.points.json path")
+                self.assert_invalid(
+                    "must be a root-relative points/<family>.points.json path"
+                )
                 self.restore("points/zone.points.json")
 
         self.mutate(
@@ -251,9 +257,7 @@ class PointResolutionTests(unittest.TestCase):
                 )
                 self.restore("points/vav.points.json")
 
-        self.mutate(
-            "points/vav.points.json", lambda value: value.update(imports=[])
-        )
+        self.mutate("points/vav.points.json", lambda value: value.update(imports=[]))
         self.assert_invalid("target path 'points/zone.points.json' is not in imports")
         self.restore("points/vav.points.json")
 
@@ -263,7 +267,9 @@ class PointResolutionTests(unittest.TestCase):
                 target="points/zone.points.json#missing_point"
             ),
         )
-        self.assert_invalid("concrete point 'points/zone.points.json#missing_point' is missing")
+        self.assert_invalid(
+            "concrete point 'points/zone.points.json#missing_point' is missing"
+        )
         self.restore("points/vav.points.json")
 
         self.mutate(

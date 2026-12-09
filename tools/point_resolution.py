@@ -9,23 +9,15 @@ from pathlib import Path
 
 
 POINTS_ROOT = Path("points")
-POINT_SCHEMA_V1 = "cxf-library/points/v1"
-POINT_SCHEMA_V2 = "cxf-library/points/v2"
-POINT_SCHEMAS = frozenset((POINT_SCHEMA_V1, POINT_SCHEMA_V2))
-
-TOP_LEVEL_REQUIRED_KEYS = {
-    POINT_SCHEMA_V1: frozenset(("schema", "equipment", "namespaces", "points")),
-    POINT_SCHEMA_V2: frozenset(
-        ("schema", "equipment", "namespaces", "imports", "aliases", "points")
-    ),
-}
+POINT_SCHEMA = "ocl/points/v1"
+TOP_LEVEL_REQUIRED_KEYS = frozenset(
+    ("schema", "equipment", "namespaces", "imports", "aliases", "points")
+)
 TOP_LEVEL_OPTIONAL_KEYS = frozenset(("notes",))
 ALIAS_KEYS = frozenset(("name", "target"))
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
-DICTIONARY_PATH_RE = re.compile(
-    r"^points/[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.points\.json$"
-)
+DICTIONARY_PATH_RE = re.compile(r"^points/[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.points\.json$")
 POINT_REF_RE = re.compile(
     r"^(points/[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.points\.json)"
     r"#([a-z][a-z0-9]*(?:_[a-z0-9]+)*)$"
@@ -33,7 +25,7 @@ POINT_REF_RE = re.compile(
 
 
 class PointResolutionError(ValueError):
-    """A point corpus or reference cannot be resolved under the v1/v2 contract."""
+    """A point corpus or reference cannot be resolved under the dictionary contract."""
 
 
 class _DuplicateKeyError(ValueError):
@@ -85,9 +77,7 @@ def read_json_object(repo_root, relative_path, errors):
         errors.append(f"{label}: {exc}")
         return None
     except json.JSONDecodeError as exc:
-        errors.append(
-            f"{label}: invalid JSON at line {exc.lineno}, column {exc.colno}"
-        )
+        errors.append(f"{label}: invalid JSON at line {exc.lineno}, column {exc.colno}")
         return None
     if not isinstance(value, dict):
         errors.append(f"{label}: must contain a JSON object")
@@ -289,7 +279,9 @@ def _aliases(value, path, local_points, errors):
             if name in local_points:
                 errors.append(f"{alias_label}.name: collides with local point {name!r}")
                 name_valid = False
-        target_valid = isinstance(target, str) and POINT_REF_RE.fullmatch(target) is not None
+        target_valid = (
+            isinstance(target, str) and POINT_REF_RE.fullmatch(target) is not None
+        )
         if not target_valid:
             errors.append(
                 f"{alias_label}.target: must be points/<family>.points.json#<name>"
@@ -326,7 +318,10 @@ def _cycle_errors(dictionaries):
     for path in sorted(dictionaries):
         if state.get(path, 0) == 0:
             visit(path)
-    return [f"points: import cycle: {' -> '.join(cycle + (cycle[0],))}" for cycle in sorted(cycles)]
+    return [
+        f"points: import cycle: {' -> '.join(cycle + (cycle[0],))}"
+        for cycle in sorted(cycles)
+    ]
 
 
 def load_point_corpus(repo_root):
@@ -336,7 +331,9 @@ def load_point_corpus(repo_root):
     try:
         absolute_paths = sorted((repo_root / POINTS_ROOT).glob("*.points.json"))
     except OSError:
-        errors.append(f"{POINTS_ROOT.as_posix()}: unable to discover point dictionaries")
+        errors.append(
+            f"{POINTS_ROOT.as_posix()}: unable to discover point dictionaries"
+        )
         absolute_paths = []
     if not absolute_paths:
         errors.append(f"{POINTS_ROOT.as_posix()}: no *.points.json dictionaries found")
@@ -350,30 +347,15 @@ def load_point_corpus(repo_root):
         if value is None:
             continue
         documents[path_string] = value
-        schema = value.get("schema")
-        if not isinstance(schema, str) or schema not in POINT_SCHEMAS:
-            if "schema" not in value:
-                errors.append(f"{path_string}: missing required key 'schema'")
-            errors.append(
-                f"{path_string}: schema must be one of "
-                f"{', '.join(repr(item) for item in sorted(POINT_SCHEMAS))}"
-            )
-        else:
-            _check_keys(
-                value,
-                TOP_LEVEL_REQUIRED_KEYS[schema],
-                TOP_LEVEL_OPTIONAL_KEYS,
-                path_string,
-                errors,
-            )
+        if value.get("schema") != POINT_SCHEMA:
+            errors.append(f"{path_string}: schema must be {POINT_SCHEMA!r}")
+        _check_keys(
+            value, TOP_LEVEL_REQUIRED_KEYS, TOP_LEVEL_OPTIONAL_KEYS, path_string, errors
+        )
         _dictionary_identity(value, path, errors)
         points = _local_points(value, path, errors)
-        if schema == POINT_SCHEMA_V2:
-            imports = _imports(value, path, errors)
-            aliases = _aliases(value, path, points, errors)
-        else:
-            imports = ()
-            aliases = ()
+        imports = _imports(value, path, errors)
+        aliases = _aliases(value, path, points, errors)
         dictionaries[path_string] = PointDictionary(
             path_string, value, imports, aliases, points
         )

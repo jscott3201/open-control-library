@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0031
 name: Supply fan operating at excessive static pressure
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -55,10 +57,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:dd3e1c3ab82e2258127e3edaa7075577dc1e891b2bc0b19888d9011905ca7566"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -82,7 +80,7 @@ yFault = dsp > dsp_sp × high_sp_fraction
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0031 block graph](diagram.svg)
 

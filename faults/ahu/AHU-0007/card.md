@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0007
 name: SAT too low at full heating
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -53,10 +55,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:fd995d14c2c6e1b7eb403c8b101660f0bd5e3f6dc4d353101ecd83b9979d30ea"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -81,7 +79,7 @@ yFault = (sp_gap       > sat_error_threshold)   SAT short of setpoint by more th
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0007 block graph](diagram.svg)
 

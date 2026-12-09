@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VAV-0006
 name: Reheat waste during cooling season
 equipment: vav
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -63,10 +65,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:c8aae05e4fc58987572c7655b8b1efb44a457cf71b1427c04901550bcd343422"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -93,7 +91,7 @@ yFault = rht_vlv_cmd > reheat_active_threshold
      and then held a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0006 block graph](diagram.svg)
 

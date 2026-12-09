@@ -197,8 +197,9 @@ revision, verifier path/mode/binary SHA-256, harness/adapter/schema SHA-256,
 point-dictionary SHA-256, per-rule graph/card SHA-256, and engine-exported
 content ID alongside the dataset fingerprint and an explicit library-worktree
 dirty flag. Explicit verifier paths outside the repository binary are labeled
-`explicit-untrusted`; all traces still must match the card's recorded content
-ID. The dataset fingerprint is checked before and after replay, and a changing
+`explicit-untrusted`; all traces must match the content ID obtained by running
+the gate-built `target/gate/oce-tools/bin/oce id` on the committed FPB graph.
+This check works for draft cards, which carry no stamp. The dataset fingerprint is checked before and after replay, and a changing
 source aborts the result. A rule that is entirely NO_EVAL has graph/card digests
 but null runtime identity because no engine trace was executed.
 

@@ -1,0 +1,19 @@
+sequence vav_0001
+derived_from none
+in zone_airflow_sp_min : Real
+in rht_vlv_cmd : Real
+out yFault : Boolean
+block ventReq = CDL.Reals.Sources.Constant(k = 70.0)
+block scaled = CDL.Reals.MultiplyByParameter(k = 1.5)
+block spHigh = CDL.Reals.Greater
+block rhtOn = CDL.Reals.GreaterThreshold(t = 10.0)
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+ventReq.y -> scaled.u
+scaled.y -> spHigh.u2
+spHigh.y -> both.u1
+rhtOn.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+zone_airflow_sp_min -> spHigh.u1
+rht_vlv_cmd -> rhtOn.u

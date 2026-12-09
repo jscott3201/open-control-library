@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: CHW-0003
 name: CHW loop DP reset not functioning
 equipment: chw
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -57,10 +59,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:3c151d9633d76549a661fb38e824728ae73e8398daf73778bedce36f811dd2b1"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -89,7 +87,7 @@ low_demand      = chw_valve_max < high_valve_threshold,
 yFault = sp_flat AND low_demand, sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![CHW-0003 block graph](diagram.svg)
 

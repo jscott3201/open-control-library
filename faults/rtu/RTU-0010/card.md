@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0010
 name: RTU supply-fan proof-of-operation failure
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -51,10 +53,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:f51158e525ed648421bd6158a49c3bd1ac0a64286a2cdf17bd42269accb8fe07"
-  date: 2026-12-09
 ---
 
 ## Description

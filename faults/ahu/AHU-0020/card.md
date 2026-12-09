@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0020
 name: Stuck or failed actuator
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 2
@@ -52,10 +54,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:4429e3344317c5c39bf928277955bac0abe9da2d5f74750dff217a11bf05d55b"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -80,7 +78,7 @@ yFault = |actuator_cmd − actuator_pos| > position_error_threshold
          then held for a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0020 block graph](diagram.svg)
 

@@ -11,11 +11,11 @@ Point dictionary: [`points/erv.points.json`](../../points/erv.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| ERV-0001 | Sensible effectiveness degradation | 3 | statistical | **verified** |
-| ERV-0002 | Frost protection not engaging | 2 | rule | **verified** |
-| ERV-0003 | Frost protection active above release conditions | 3 | rule | **verified** |
-| ERV-0004 | Recovery device proof-of-operation failure | 2 | rule | **verified** |
-| ERV-0005 | Supply/exhaust airflow imbalance | 3 | rule | **verified** |
+| ERV-0001 | Sensible effectiveness degradation | 3 | statistical | **draft** |
+| ERV-0002 | Frost protection not engaging | 2 | rule | **draft** |
+| ERV-0003 | Frost protection active above release conditions | 3 | rule | **draft** |
+| ERV-0004 | Recovery device proof-of-operation failure | 2 | rule | **draft** |
+| ERV-0005 | Supply/exhaust airflow imbalance | 3 | rule | **draft** |
 
 ERV-0001/0002 adapt the reference chapter. ERV-0003..0005 are library-authored:
 the cards classify every threshold and name their reusable graph precedents.

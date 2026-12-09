@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0032
 name: SAT too high vs RAT in cooling
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -61,10 +63,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:9f3b99f9b66b71eb5b1ab57214318a6f1672411443478ff33caf0ac988f1d777"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -94,7 +92,7 @@ yFault = excess > epsilon_t,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0032 block graph](diagram.svg)
 

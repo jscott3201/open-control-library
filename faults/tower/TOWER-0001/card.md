@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: TOWER-0001
 name: Tower approach high at fan capacity
 equipment: tower
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -57,10 +59,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:d7b66e0e0e6b773df110763dc664599bd78f75ada0f38b6ad9c0330e950f383d"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -88,7 +86,7 @@ yFault     = approach > approach_high_band
              sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![TOWER-0001 block graph](diagram.svg)
 

@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0007
 name: Condenser airflow restriction (fouling)
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -56,10 +58,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:edafa252b433d2c80faa48072405b7677701282693fe3876f7f7da64408999b2"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -86,7 +84,7 @@ yRuntimeOk = comp_status held continuously true for min_compressor_runtime
 yFault     = relative_excess > fouling_threshold AND yRuntimeOk
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0007 block graph](diagram.svg)
 

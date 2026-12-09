@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0002
 name: Evaporator coil fouling — reduced temperature split
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -60,10 +62,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:03f063a902395d26deefcde9e7fb16f8cb3800817f3abc70935a0e41fded1fbd"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -93,7 +91,7 @@ yFault   = degradation > split_degradation_threshold AND yStageOk,
            sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0002 block graph](diagram.svg)
 

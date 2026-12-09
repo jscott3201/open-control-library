@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HP-0001
 name: COP degradation vs baseline
 equipment: hp
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -65,10 +67,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:494f2055e4c576544f81735262dabeee6d2a2b9671e70cbe9c8c77faa163de56"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -96,7 +94,7 @@ yFault   = measured_cop < allowed_cop AND yPowerOk,
            sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HP-0001 block graph](diagram.svg)
 
