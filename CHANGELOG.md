@@ -20,12 +20,11 @@ whose numbers overlap GitHub's.
 
 `AHU-0006`, `AHU-0014`, `AHU-0015`, `AHU-0017`, `AHU-0021`, `AHU-0025`,
 `AHU-0030`, `AHU-0034` and `AHU-0037`: temperature-inferred mixing fractions, net
-sensible coil heat and actuator/damper commands were classified as
-`DIRECT_MEASUREMENT`/`DIRECT_EMISSIONS` (mostly at HIGH confidence) with generic
-savings percentages and borrowed annual kg ranges. Reclassified
+sensible coil heat and actuator commands were classified as `DIRECT_MEASUREMENT`.
+Emissions were already `PROXY_EMISSIONS` on AHU-0006/0014/0015 and were
+`DIRECT_EMISSIONS` on the other six. All nine now use
 `PROXY_ESTIMATION`/`PROXY_EMISSIONS` at MEDIUM confidence (AHU-0006 and AHU-0025
-retain MEDIUM); each card now states its actual inputs (temperatures only, or
-commands only), the host-supplied quantities any retained estimate needs with
+retain MEDIUM); each card states its actual inputs and the quantities a host needs with
 units (airflow m³/s measured or design-stated, density, specific heat, capacities),
 preserves the estimate's sign, and claims no generic percentage or annual
 emissions figure. `AHU-0026` is instead QUALITATIVE_ONLY/QUALITATIVE_EMISSIONS:

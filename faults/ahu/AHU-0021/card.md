@@ -58,7 +58,7 @@ energy_impact:
   affected_subsystem: AHU ventilation thermal energy
   savings_range: "No generic savings range claimed; site estimate only from host-supplied airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "excess_oa_kw = (actual_oaf − desired_oaf) × airflow_m3s × ρ·cp × |oat − rat| — a sensible-heat proxy. actual_oaf is inferred from mat/rat/oat (internal to the graph; a host recomputes it), not measured airflow. Host supplies airflow in m³/s (measured preferred; design value is an assumption, to be stated), density and specific heat with units. Result is thermal kW; fuel/electric conversion needs plant efficiency."
+  runtime_estimation: "delta_sensible_kw = (actual_oaf − desired_oaf) × airflow_m3s × ρ·cp × (oat − rat). Positive means added sensible heat; negative means heat removed. Count only a verified excess that increases the active coil load. actual_oaf is temperature-inferred; the host recomputes it and supplies airflow in m³/s (measured preferred; declare any design assumption), density in kg/m³ and specific heat in kJ/(kg·K). Fuel or electric input needs plant efficiency."
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
@@ -137,14 +137,16 @@ EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The waste estimate is
 a temperature-inferred mixing proxy, not measured airflow or metered energy:
 
 ```
-excess_oa_kw = (actual_oaf − desired_oaf) × airflow × ρ·cp × |oat − rat|
+delta_sensible_kw = (actual_oaf − desired_oaf) × airflow × ρ·cp × (oat − rat)
 ```
 
 `actual_oaf` is inferred from the three temperatures and is internal to the
 graph; a host estimating energy recomputes it and supplies airflow (m³/s;
 measured preferred, design value stated as an assumption), density and
-specific heat. The result is sensible thermal kW, not fuel or electric input.
-No generic percentage is claimed for this finding.
+specific heat. Positive thermal kW adds sensible heat; negative thermal kW
+removes it. Attribute a penalty only when the extra air is confirmed and the
+coil has to offset the load. Air that serves a cooling demand is not a
+cooling penalty. No generic percentage is claimed for this finding.
 
 ## Emissions Impact
 Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.

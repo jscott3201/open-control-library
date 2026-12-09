@@ -59,7 +59,7 @@ energy_impact:
   affected_subsystem: AHU ventilation thermal energy
   savings_range: "No generic savings range claimed; site estimate only from host-supplied supply airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "High branch only, and only where the recomputed excess fraction is positive: excess_oa_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × |oat − rat| — a sensible-heat proxy. oaf is inferred from mat/rat/oat, not measured airflow; supply_airflow_m3s is host-supplied (measured preferred, design value is an assumption) and must be stated with its basis. The low branch under-ventilates and has no waste term."
+  runtime_estimation: "High branch only: delta_sensible_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/(kg·K) × (oat − rat). Positive means added sensible heat; negative means heat removed. Neither sign alone is wasted energy. Confirm the excess fraction, required ventilation and an opposing coil load before attribution. oaf is inferred from temperatures; state the basis of the host-supplied airflow. No waste estimate for under-ventilation."
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
@@ -154,14 +154,15 @@ the graph exposes no fraction or power. For the high branch only, and only where
 the host-recomputed excess fraction is positive:
 
 ```
-excess_oa_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 × 1.005 × |oat − rat|
+delta_sensible_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 × 1.005 × (oat − rat)
 ```
 
 `supply_airflow_m3s` (m³/s), density (kg/m³) and specific heat (kJ/kg·K) are
-host-supplied; state whether airflow is measured or a design value. Result is
-sensible thermal kW, not coil electric or fuel input. No generic percentage is
-claimed for this finding. The low branch under-ventilates: it saves thermal
-energy while failing occupants, so no waste term exists for it.
+assumptions or site values; state whether airflow is measured or a design value.
+Positive thermal kW adds heat; negative thermal kW removes it. Establish that
+the excess air is real and the coil offsets this load before assigning waste.
+Sensor bias alone changes the inferred fraction without changing energy use.
+There is no savings estimate for the under-ventilation branch.
 
 ## Emissions Impact
 Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
