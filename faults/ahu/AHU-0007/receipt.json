@@ -1,0 +1,369 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 5400,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 4,
+      "entries": [
+        {
+          "content_id": "oce:canon1:ffe6d4dc83f758ef181154bab0915a723a07cd534d4050f781c81b7943f05fb5",
+          "digest": "fnv1a128:5f4ff5877bcd061aa6a28a78eddc7963",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0007.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_heating_setpoint_error.cxf.jsonld",
+          "scenario": "error_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:d4eaf7303f7d9ffc87273323ab01ac39ef309e60dbeb4fb0982c36820e24e58b",
+          "digest": "fnv1a128:ab8217bf26de1157f0d7dd47b3a82356",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0007.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_full_heating_command.cxf.jsonld",
+          "scenario": "valve_exactly_at_full_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:99f537363bb3bad3cc6f31573476c6fdb892205d049668d65268d95bc67bbdce",
+          "digest": "fnv1a128:363189491c100a5e3d696d6d58a27723",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0007.yFault",
+            "t": 1500.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "full_heating_missing_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:5f29e08b491adccc662c411124f2c698755854f5366af5a429544c50bbe771ec",
+          "digest": "fnv1a128:4823a50c3c9f94adb119e11869ff0758",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0007.yFault",
+            "t": 2700.0
+          },
+          "path": "mutants/full_heating_after_timer.cxf.jsonld",
+          "scenario": "supply_deficit_before_full_heating_does_not_age_the_alarm",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 4
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "part_load_heating_holding_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "full_heating_still_on_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "part_load_missing_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "full_heating_missing_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "error_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "error_just_over_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "valve_exactly_at_full_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "valve_just_over_full_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "morning_warmup_clears_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "valve_modulates_off_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 17,
+          "failed": 0,
+          "masked": 0,
+          "passed": 17
+        },
+        "name": "fault_clears_on_recovery",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 17,
+          "failed": 0,
+          "masked": 0,
+          "passed": 17
+        },
+        "name": "supply_deficit_before_full_heating_does_not_age_the_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 228,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 221,
+        "failed": 0,
+        "masked": 0,
+        "passed": 221
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 12,
+        "total": 12
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:178f65e034983d06dc7c6035a22ff49eb0c6bd0265ddbee0b9c91bc136547e8f",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:60b37db0eb76e5c48f6363e1eaffa026",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:31f37d358ede420dbcecbb07b0aa4501",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

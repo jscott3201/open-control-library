@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0003
 name: Mixed air temperature too high
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -65,6 +65,11 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
+verified:
+  content_id: "oce:canon1:7e70918673d686e0f39ff33683fd396fdba70acab65a55c65ae9a3852ac70313"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:927977cfcd5a47b47c6d48c23872c6e5"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -78,9 +83,8 @@ stream.
 
 This is G36 §5.16.14 FC#3, the high half of the mixed-air envelope check.
 AHU-0002 is its mirror on the low side; both sit in cluster CLU-09 (Sensor
-Integrity Failure), whose trigger AHU-0028 tests the envelope in both
-directions at once. Roughly 15% of buildings have at least one AHU with a
-temperature sensor this far out.
+Integrity Failure), whose registered trigger is SYS-0005. AHU-0028 is a member that tests both sides of the envelope.
+The cluster lists roughly 15% prevalence for sensor issues generally.
 
 ## Detection Logic
 
@@ -152,14 +156,12 @@ single scope is correct year-round. Avoided-emissions basis: N/A.
   single positive `set_param` value. Matches AHU-0002 and AHU-0028 spelling
   for spelling.
 - **Strict inequality at the threshold.** `GreaterThreshold` is `u > t`, so a
-  sensor sitting precisely at its rated accuracy stays off the alarm list; CDL
-  `Reals` offers no greater-or-equal comparison, so this is also the only
-  available spelling.
+  sensor sitting precisely at its rated accuracy stays off the alarm list; the inclusive mutant shows the difference by negating a strict less-than test.
 - **Suppression is declared, not encoded.** AHU-0028 tests the same envelope
   with a shorter delay and suppresses this rule while active. The block graph
   cannot express that — the engine is status-blind and each rule is an
-  independent composite — so it lives in `suppressed_by` and CLU-09 for the
-  host to enforce.
+  independent composite — so the host enforces `suppressed_by` and AHU-0028's reciprocal `suppresses` entry.
+  CLU-09 records membership.
 - **Operating states and preconditions are frontmatter, not graph.** Freeze
   protection and the minutes after an economizer mode change are periods when
   MAT legitimately disagrees with the steady-state mixture; all of it is
@@ -178,8 +180,7 @@ lying. Direction narrows the list — a high MAT means MAT reads high or one of 
 bounds reads low — and solar gain earns a place on this side only: a sun-struck
 sensor reads high, never low. Step 1 of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook resolves the
-ambiguity one sensor at a time; fix is on-site recalibration or replacement
-($30–$80), and relocating a MAT probe out of a sunlit spot fixes what
+ambiguity one sensor at a time; the playbook prices recalibration or replacement at $50–$200 per sensor, and relocating a MAT probe out of a sunlit spot fixes what
 recalibration cannot. AHU-0028 runs a 15-minute delay against this pair's 30,
 so the operator sees the integrity alarm first and this rule confirms which side
 of the envelope the reading fell on.

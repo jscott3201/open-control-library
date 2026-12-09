@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0007
 name: SAT too low at full heating
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -55,6 +55,11 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:178f65e034983d06dc7c6035a22ff49eb0c6bd0265ddbee0b9c91bc136547e8f"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:31f37d358ede420dbcecbb07b0aa4501"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description

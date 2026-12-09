@@ -15,19 +15,19 @@ Point dictionary: [`points/ahu.points.json`](../../points/ahu.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| AHU-0001 | Duct static pressure too low at full fan speed | 3 | rule | **draft** |
-| AHU-0002 | Mixed air temperature too low | 3 | rule | **draft** |
-| AHU-0003 | Mixed air temperature too high | 3 | rule | **draft** |
+| AHU-0001 | Duct static pressure too low at full fan speed | 3 | rule | **verified** |
+| AHU-0002 | Mixed air temperature too low | 3 | rule | **verified** |
+| AHU-0003 | Mixed air temperature too high | 3 | rule | **verified** |
 | AHU-0004 | Excessive operating state changes per hour | 3 | rule | **verified** |
-| AHU-0005 | SAT too low vs MAT in heating | 3 | rule | **draft** |
-| AHU-0006 | OA fraction deviation | 3 | rule | **draft** |
-| AHU-0007 | SAT too low at full heating | 3 | rule | **draft** |
-| AHU-0008 | SAT ≠ MAT in economizer mode | 3 | rule | **draft** |
-| AHU-0009 | OAT too high for free cooling | 3 | rule | **draft** |
-| AHU-0010 | OAT ≠ MAT in mech + econ cooling | 3 | rule | **draft** |
-| AHU-0011 | OAT too low for mechanical cooling | 3 | rule | **draft** |
-| AHU-0012 | SAT too high vs MAT in cooling | 3 | rule | **draft** |
-| AHU-0013 | SAT too high at full cooling | 3 | rule | **draft** |
+| AHU-0005 | SAT too low vs MAT in heating | 3 | rule | **verified** |
+| AHU-0006 | OA fraction deviation | 3 | rule | **verified** |
+| AHU-0007 | SAT too low at full heating | 3 | rule | **verified** |
+| AHU-0008 | SAT ≠ MAT in economizer mode | 3 | rule | **verified** |
+| AHU-0009 | OAT too high for free cooling | 3 | rule | **verified** |
+| AHU-0010 | OAT ≠ MAT in mechanical + economizer cooling | 3 | rule | **verified** |
+| AHU-0011 | OAT too low for mechanical cooling | 3 | rule | **verified** |
+| AHU-0012 | SAT too high vs MAT in cooling | 3 | rule | **verified** |
+| AHU-0013 | SAT too high at full cooling | 3 | rule | **verified** |
 | AHU-0014 | Inactive cooling coil temperature drop | 2 | rule | **draft** |
 | AHU-0015 | Inactive heating coil temperature rise | 2 | rule | **draft** |
 | AHU-0016 | Simultaneous heating and cooling | 2 | rule | **verified** |

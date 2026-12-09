@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_pressure_deficit.cxf.jsonld",
+      "description": "Accepts equality at the pressure deficit limit of 25.0."
+    },
+    {
+      "path": "mutants/inclusive_full_fan_speed.cxf.jsonld",
+      "description": "Accepts equality at the full fan speed limit of 99.0."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/full_speed_after_timer.cxf.jsonld",
+      "description": "Checks full fan speed only after timing the pressure deficit."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_part_speed_operation",
@@ -106,6 +124,44 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "pressure_deficit_before_full_fan_speed_does_not_age_the_alarm",
+      "description": "The 64 Pa deficit exceeds 25 Pa throughout. Full fan speed is first reached at 2400 s. The alarm is still clear at 3900 s and active at 4500 s, bracketing the 4200 s maturity.",
+      "inputs": {
+        "dsp": 256,
+        "dsp_sp": 320,
+        "sf_speed": [
+          {
+            "t": 0,
+            "value": 64
+          },
+          {
+            "t": 2400,
+            "value": 100
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2700,
+          "to_s": 3900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4500,
+          "to_s": 5400,
+          "equals": true
+        }
       ]
     }
   ]

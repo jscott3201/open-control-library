@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0012
 name: SAT too high vs MAT in cooling
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -56,6 +56,11 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
+verified:
+  content_id: "oce:canon1:6cb07a319d5b34d561bab8e2c453be393ce941cd5cce64bc23a081f2256902ed"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:f74c4a28cf2256617c06e555860c88d0"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

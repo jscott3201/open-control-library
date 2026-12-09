@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0005
 name: SAT too low vs MAT in heating
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -56,6 +56,11 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 19
     failures: 0
+verified:
+  content_id: "oce:canon1:74b1cdf23f5b5860fe1d09ff60ae33f9cf42d5b5de0d354946c823f8ef64a7af"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:4cb9ce19c833a2c395871196e0ff185c"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

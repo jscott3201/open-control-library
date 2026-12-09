@@ -16,6 +16,16 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the first twelve air-handler drafts
+
+`AHU-0001`, `AHU-0002`, `AHU-0003`, `AHU-0005`, `AHU-0006`, `AHU-0007`,
+`AHU-0008`, `AHU-0009`, `AHU-0010`, `AHU-0011`, `AHU-0012` and `AHU-0013`
+catch all 40 mutants at engine `v0.8.0`. Four new scenarios pin when full fan
+speed, air-temperature separation, and full heating or cooling command start
+the alarm delay. The twelve bundles grow from 119 to 123 scenarios. Correct
+sensor and playbook references, rounded thresholds, and descriptions of the
+oscillating inputs. (GitHub #161)
+
 ### Verify the hot-water plant fault bundles
 
 `HW-0001`, `HW-0002`, `HW-0003`, `HW-0004`, `HW-0005`, `HW-0006`, `HW-0007`,

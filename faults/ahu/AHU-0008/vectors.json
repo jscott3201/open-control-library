@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_fan_corrected_difference.cxf.jsonld",
+      "description": "Accepts equality at the fan corrected difference limit of 3.1623."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/no_fan_rise_compensation.cxf.jsonld",
+      "description": "Assumes zero supply-fan heat rise when comparing supply and mixed air."
+    }
+  ],
   "scenarios": [
     {
       "name": "sat_is_mat_plus_fan_rise",
@@ -38,7 +52,7 @@
     },
     {
       "name": "edge_positive_dev_equals_threshold",
-      "description": "Strict boundary, clear side: sat − mat − 1.0 = 3.1623 °C exactly, the full root-sum-square of eSAT and eMAT. GreaterThreshold is u > t, so a unit sitting precisely on its combined sensor budget reads healthy.",
+      "description": "Strict boundary, clear side: sat − mat − 1.0 = 3.1623 °C exactly, the shipped four-decimal root-sum-square limit of eSAT and eMAT. GreaterThreshold is u > t, so a unit sitting precisely on its combined sensor budget reads healthy.",
       "inputs": { "sat": 17.2623, "mat": 13.1 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false }

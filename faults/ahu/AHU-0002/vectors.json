@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_low_mixing_error.cxf.jsonld",
+      "description": "Accepts equality at the low mixing error limit of 2.0."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/upper_stream_as_lower_bound.cxf.jsonld",
+      "description": "Uses the warmer inlet as the lower bound for mixed air."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_mixing",
