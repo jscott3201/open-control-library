@@ -5,7 +5,7 @@ derived_from: null
 id: FPB-0003
 name: Reheat valve closed with unintended temperature rise
 equipment: fpb
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -54,6 +54,11 @@ energy_impact:
   climate_sensitivity: heating-water availability and simultaneous-cooling exposure
   runtime_estimation: "PROXY_ESTIMATION: fault hours times a validated coil airflow and air-side temperature rise can estimate leaked heat; do not substitute primary flow blindly for PFPU branch flow."
 emissions: {scope: "1/2", method: PROXY_EMISSIONS}
+verified:
+  content_id: "oce:canon1:cfb942e87545f72003e2477f7e84d800cb015eb781ef49d445dd3f4ed77aa9cb"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:03c3495cc278228fe242977025fb8bf1"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

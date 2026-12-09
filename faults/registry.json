@@ -486,7 +486,7 @@
       "family": "fpb",
       "name": "Terminal fan proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -494,7 +494,7 @@
       "family": "fpb",
       "name": "Primary airflow tracking failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -502,7 +502,7 @@
       "family": "fpb",
       "name": "Reheat valve closed with unintended temperature rise",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -510,7 +510,7 @@
       "family": "fpb",
       "name": "Terminal fan airflow degradation",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -518,7 +518,7 @@
       "family": "fpb",
       "name": "Primary airflow sensor disagreement",
       "method": "meta",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -526,7 +526,7 @@
       "family": "fpb",
       "name": "Reheat-coil heat-transfer degradation",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

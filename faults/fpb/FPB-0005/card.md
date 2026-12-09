@@ -5,7 +5,7 @@ derived_from: null
 id: FPB-0005
 name: Primary airflow sensor disagreement
 equipment: fpb
-status: draft
+status: verified
 phase: 3
 method: meta
 severity: 3
@@ -59,6 +59,11 @@ energy_impact:
   climate_sensitivity: neutral
   runtime_estimation: "QUALITATIVE_ONLY. Disagreement hours measure diagnostic exposure, not energy waste."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
+verified:
+  content_id: "oce:canon1:f234f5b025f20fcd3d2058fd5c0b52455d0fc297293c9a3d33a7cffd99e79b76"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:df7ebef238430ef8b1b900bcd2e1bcff"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

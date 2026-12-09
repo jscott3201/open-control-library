@@ -4,6 +4,16 @@
     "step_s": 10,
     "horizon_s": 2400
   },
+  "mutants": [
+    {
+      "path": "mutants/short_start_proof.cxf.jsonld",
+      "description": "Allows only 50 seconds for the fan to prove a commanded start instead of 60."
+    },
+    {
+      "path": "mutants/shared_mismatch_age.cxf.jsonld",
+      "description": "Times either type of fan disagreement together so a reversal inherits the other direction's elapsed time."
+    }
+  ],
   "scenarios": [
     {
       "name": "agreement_stopped",
