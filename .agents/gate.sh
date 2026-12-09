@@ -142,7 +142,6 @@ step 'routine catalog lint: unit tests' python3 -m unittest discover -s tools/li
 step 'routine catalog lint: schemas' python3 tools/lint/routine_schemas.py
 step 'routine catalog lint: semantics' python3 tools/lint/routine_semantics.py
 step 'routine catalog lint: catalog' python3 tools/lint/routines.py
-step 'authored reference graphs match the graph author' python3 tools/authoring/g36_reference.py --check
 step 'reference routine tests' python3 -m unittest discover -s tools/routines/tests -v
 step 'book generator tests' python3 -m unittest discover -s tools/book/tests -v
 step 'external dataset harness tests' python3 -m unittest discover -s tools/dataset_harness/tests -v
@@ -201,9 +200,9 @@ engine_step 'G36 release declarations' \
   --g36-declarations ../modelica-buildings-release
 engine_step 'routine library (generated deployments)' \
   cargo run --locked --manifest-path tools/verify/Cargo.toml -- --routines
-engine_step 'G36 reference subsequences replayed (not deployment qualification)' \
+engine_step 'G36 reference matrices replayed (not deployment qualification)' \
   python3 tools/routines/reference.py \
-  --verifier tools/verify/target/debug/cxf-verify \
+  --oce target/gate/oce-tools/bin/oce \
   --report target/g36-reference-results.json
 engine_step 'fault verifier unit tests' \
   cargo test --locked --manifest-path tools/verify/Cargo.toml
@@ -232,12 +231,8 @@ observed_totals() {
   if [ -s target/g36-reference-results.json ]; then
     python3 - <<'PY' || echo '  reference replay: report unreadable'
 import json
-for routine in json.load(open("target/g36-reference-results.json"))["routines"]:
-    print(
-        f"  reference replay: {routine['id']}: engine_replay {routine['engine_replay']};"
-        f" {routine['authored']['scenarios']} authored and {routine['matrix']['scenarios']}"
-        " matrix scenarios"
-    )
+for matrix in json.load(open("target/g36-reference-results.json"))["matrices"]:
+    print(f"  supplemental matrix: {matrix['id']}: {matrix['totals']['scenarios']['pass']} passed")
 PY
   else
     echo '  reference replay: not run'

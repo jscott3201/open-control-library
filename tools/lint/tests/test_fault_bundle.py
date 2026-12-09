@@ -53,6 +53,8 @@ class FaultBundleTests(unittest.TestCase):
             ("C-3", "severity", 5),
             ("C-3", "severity", True),
             ("C-3", "severity", 2.0),
+            ("C-4", "points", []),
+            ("C-4", "outputs", []),
             ("C-5", "clusters", ["CLU-01", "missing"]),
             ("C-5", "playbooks", ["missing"]),
         ):

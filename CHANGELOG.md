@@ -16,6 +16,22 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Converted G36 reference routines
+
+- `G36-05-03-ZONE-STATE`: 8 exact scenarios;
+  `oce:canon1:8d2077c5182bfb95f94d9cc0a30011cbe3840fe90ba959e6121b5fcbf8c8331a`,
+  `spec:fnv1a128:42c89b93a44cb142ca90dc45b696b963`; `tiny-heat` catches `heating_threshold_high` (1/1).
+- `G36-05-05-COOLING-AIRFLOW-SETPOINT`: 13 exact scenarios;
+  `oce:canon1:f3b8aebd0f8e8975a3c17d0d0a6b3eb5ad3e770f593676cd853937042dc26965`,
+  `spec:fnv1a128:584753666b11e1fa987b6798be5ca519`; `temperature-equality` catches `warm_at_equality` (1/1).
+
+Both cards copy their stamps from the engine `0.8.0` receipts and keep `status: reference`.
+Three `airflow_setpoint` windows change `0.6` to `0.6000000000000001`: the correctly rounded
+binary64 result of the graph's own `0.2 + 0.5 × (1.0 − 0.2)` in subtract → multiply → add order.
+The other 42 Real windows keep their literals. The 16 and 324 independent matrix cases still
+run separately. The routine lint checks graph/interface agreement and card admission at every
+tick; `SCHEMA.md` records the converted/inherited lint handoff. (GitHub #131)
+
 ### Converted fault bundles
 
 - `AHU-0016`, `AHU-0004` and `AHU-0022` now ship their authored text, emitted

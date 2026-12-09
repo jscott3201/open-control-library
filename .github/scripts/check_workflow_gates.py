@@ -153,7 +153,6 @@ PR_GATE = {
         "python3 tools/lint/routine_schemas.py",
         "python3 tools/lint/routine_semantics.py",
         "python3 tools/lint/routines.py",
-        "python3 tools/authoring/g36_reference.py --check",
         "python3 -m unittest discover -s tools/routines/tests -v",
         "python3 -m unittest discover -s tools/book/tests -v",
         "python3 -m unittest discover -s tools/dataset_harness/tests -v",
@@ -178,7 +177,7 @@ PR_GATE = {
         " --g36-declarations ../modelica-buildings-release",
         "cargo run --locked --manifest-path tools/verify/Cargo.toml -- --routines",
         "python3 tools/routines/reference.py"
-        " --verifier tools/verify/target/debug/cxf-verify"
+        " --oce target/gate/oce-tools/bin/oce"
         " --report target/g36-reference-results.json",
         "cargo test --locked --manifest-path tools/verify/Cargo.toml",
         LOG_FAULT_REPLAY,

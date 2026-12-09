@@ -4,17 +4,11 @@ This file is the normative contract for every file format in this repository. A 
 about a file is a requirement on that file. Where a tool enforces a requirement, the tool is named
 beside it; where no tool does yet, that is said beside it.
 
-**Where the tree stands (L4 removes this paragraph).** This contract was written before the corpus
-was converted to it, and it describes a bundle as converted. Today a fault folder holds `card.md`,
-`rule.cxf.jsonld`, `vectors.json` and `diagram.svg`; a routine folder holds eleven files, among
-them `reference.json` and `reference.cxf.jsonld`; no `graph.oce`, mutant or receipt exists; the
-gate replays the corpus with the inherited `tools/verify` and `tools/routines/reference.py`; and
-`ENGINE_PIN` names an engine that has no `oce` binary. A rule binds today when its check names a
-tool, and a `reader` rule binds wherever the files it speaks of exist. A rule marked `not yet
-checked (L<n>)` binds from the pull request of that step, which converts the files and adds the
-check together: L2 (#107) for five bundles, L3 (#108) for the rest, L4 (#109) for the library's own
-lints. [What the inherited tools read until L4](#what-the-inherited-tools-read-until-l4) states the
-formats the tree holds until then.
+**Conversion at L2 (#107).** Three faults (AHU-0004, AHU-0016 and AHU-0022) and both G36
+reference routines meet this contract at engine `v0.8.0`. The other 134 faults still use the
+[inherited files](#what-the-inherited-tools-read-until-l4). The coverage check accounts for
+every registered directory exactly once. L3 (#108) converts the remaining faults; L4 (#109)
+retires inherited tooling. Standing rule 4's conversion exception lasts until L3 merges.
 
 The library holds **bundles**. A bundle is one directory that holds one piece of control logic, the
 scenarios that pin its behaviour, deliberately broken copies of the logic that those scenarios must
@@ -47,16 +41,14 @@ shapes the tree has today, loses the second in L3.
 
 | Check entry | Meaning |
 |---|---|
-| a script or tool name | A step of `.agents/gate.sh` runs it on every pull request, and it enforces the rule today, on the files the tree has today. `tools/verify` lint is the card and bundle lint in `tools/verify/src/lint.rs`; it reads `rule.cxf.jsonld` and the present card fields, and covers fault bundles only. `tools/routines/reference.py` is its counterpart for routine bundles; it requires `reference.json`, `reference.cxf.jsonld`, the card's `clauses` and a graph root under `urn:cxf-library:`. `tools/lint/routines.py` and `tools/lint/routine_schemas.py` both call it. L2 and L3 move these checks onto the files of this contract, and L4 ports the first to `tools/lint/`. |
+| a script or tool name | The gate runs the check. For converted bundles, `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` check the library contract, and `tools/lint/verification_coverage.py` runs pinned `oce`. The inherited fault card lint (`tools/verify/src/lint.rs`) checks only unconverted directories. L2 and L3 must carry each applicable check over **when the bundle converts**, before the old verifier skips it. L4 removes the obsolete path and handles checks explicitly deferred to it. |
 | `not yet checked (L<n>)` | No tool enforces the rule yet. The library-track step named adds the check, and what follows the colon is the check it adds. L2 is issue #107 (five bundles), L3 is #108 (every bundle), L4 is #109 (the library's own lints), L5 is #110 (the index). Until that step merges, the rule is also not yet true of every file in the tree: the corpus is brought to this contract once, in L2 and L3. |
 | `reader` | No tool can enforce the rule. A reviewer does. |
 
-**The bundle lint** is the library's own check of one bundle directory. It does not exist yet: L2
-adds it under `tools/lint/` for the bundles L2 converts, and L3 and L4 extend it as the check
-column says. It reads front matter, JSON and file names, and it runs no engine and parses no text
-form. What it needs to know about a graph it reads from `graph.cxf.jsonld`, which rule G-3 holds
-equal to the text; for the two things the CXF does not carry, the `derived_from` statement and
-semantic tags, it matches a line of the canonical text.
+**The bundle lint** reads front matter, JSON and file names. It reads the graph boundary from
+emitted CXF, held byte-equal to a fresh emit, and matches the `derived_from` line of canonical
+text. It does not evaluate blocks. A check under this contract applies to converted bundles;
+a `reader` rule applies wherever the files it speaks of exist.
 
 A check that names an `oce` command gives the command and, where the engine refuses with a code,
 the code. The codes are the engine's and are stable; its messages are not.
@@ -115,7 +107,8 @@ the lints still carry the identifiers the tree had before this contract: the pre
 in place of `ocl/`, with four of them above revision 1 (the dictionaries that have `imports`, the
 routine registry, the routine interface and the coverage manifest). L3 rewrites every file and
 every lint constant to the table above in one pull request. A file added before then uses the
-identifier its lint accepts today.
+identifier its lint accepts today. Converted faults retain `cxf-library/fault-card/v1`;
+the routine cards previously had no schema field and now carry `ocl/card/v1`.
 
 | # | Rule | Check |
 |---|---|---|
@@ -170,7 +163,7 @@ A converted bundle directory holds these files and no others.
 |---|---|---|---|---|
 | `card.md` | Authored. Its `verified` block is generated. | A person writes it. The `verified` block is copied field for field from `receipt.json`. | The card rules (C). The stamp: V-5 and V-6. | What the logic is for, what it needs from a host, and which engine run stands behind it. Nothing in the card reaches the engine. |
 | `graph.oce` | Authored. | Written in the engine's text form. `oce fmt --write graph.oce` makes it canonical. | `oce fmt --check` and `oce validate` (G-1, G-2). | It is the logic. Every other form of the logic in the bundle is derived from it. |
-| `graph.cxf.jsonld` | Generated. | `oce emit graph.oce --namespace urn:open-control-library:bundle: -o graph.cxf.jsonld` | Byte equality with a fresh emit (G-3). `oce id` of it equals the stamp (V-6). | It is the document a host loads, and it loads with no warning on the pinned engine. Its bytes are reproducible at `ENGINE_PIN`. They change when the pin moves to another engine version, because the document names the tool version that wrote it (not built: engine #527); the content id does not change for that reason. |
+| `graph.cxf.jsonld` | Generated. | `oce emit graph.oce --namespace urn:open-control-library:bundle: -o graph.cxf.jsonld` | Byte equality with a fresh emit (G-3). `oce id` of it equals the stamp (V-6). | It is the document a host loads, and it loads with no warning on the pinned engine. Its bytes are reproducible at `ENGINE_PIN`. They change when the pin moves to another engine version, because the document names the tool version that wrote it; the content id does not change for that reason. |
 | `vectors.json` | Authored. | Written in `oce/vectors/v1`. | `oce verify` reads it strictly and refuses anything the format does not define (T rules). | The scenarios, and the outputs the logic must produce in them, compared exactly. |
 | `mutants/<name>.oce` | Authored. | Written as `graph.oce` is, with one mistake put in on purpose. | `oce fmt --check`, `oce validate` (M-2). | What mistake the vectors are known to catch. |
 | `mutants/<name>.cxf.jsonld` | Generated. | `oce emit mutants/<name>.oce --namespace urn:open-control-library:bundle: -o mutants/<name>.cxf.jsonld` | Byte equality with a fresh emit (M-3). `oce verify` validates it as a mutant (M-5). | It is the document the engine ran as the mutant; `receipt.json` holds its digest. |
@@ -179,8 +172,7 @@ A converted bundle directory holds these files and no others.
 
 A bundle of kind `routine` also holds the files under [Routine bundles](#routine-bundles).
 
-The table states what each file is made from, which is the contract. `.agents/gate.sh` holds none
-of these commands today; from L2 it is the single runnable source of how the gate invokes them.
+The table states what each file is made from. `.agents/gate.sh` is the runnable gate.
 
 ### Kinds
 
@@ -195,13 +187,13 @@ keeps only a minimal conformance corpus.
 
 | # | Rule | Check |
 |---|---|---|
-| B-1 | A bundle directory holds exactly the files of [Files](#files), plus, for kind `routine`, the files of [Routine bundles](#routine-bundles). A file this contract does not name is refused. | not yet checked (L2): the bundle lint, on the bundles L2 converts; L3 for every bundle |
-| B-2 | A bundle with no mutant does not meet [the bar](#the-bar): its status is `draft`, it has no `receipt.json`, and its card has no `verified` block. A bundle of any other status holds every file of [Files](#files) and at least one mutant. Kind `routine` has no `draft` status, so a routine bundle always holds a mutant. | not yet checked (L2): the bundle lint |
-| B-3 | The card's `kind` is the kind its location gives: `fault` under `faults/`, `routine` under `routines/`. | not yet checked (L2): the bundle lint |
-| B-4 | No bundle holds a `reference/` directory. The name is reserved for file-backed reference series, which the vector format does not have. | not yet checked (L2): B-1 refuses it |
+| B-1 | A bundle directory holds exactly the files of [Files](#files), plus, for kind `routine`, the files of [Routine bundles](#routine-bundles). A file this contract does not name is refused. | the bundle lint, on the bundles L2 converts; L3 for every bundle |
+| B-2 | A bundle with no mutant does not meet [the bar](#the-bar): its status is `draft`, it has no `receipt.json`, and its card has no `verified` block. A bundle of any other status holds every file of [Files](#files) and at least one mutant. Kind `routine` has no `draft` status, so a routine bundle always holds a mutant. | the bundle lint |
+| B-3 | The card's `kind` is the kind its location gives: `fault` under `faults/`, `routine` under `routines/`. | the bundle lint |
+| B-4 | No bundle holds a `reference/` directory. The name is reserved for file-backed reference series, which the vector format does not have. | B-1 refuses it |
 | B-5 | Every fault bundle has exactly one row in `faults/registry.json`, and every routine bundle exactly one row in `routines/registry.json`; neither registry has a row without a bundle. | `tools/lint/registry.py` (faults); `tools/routines/reference.py` and `tools/lint/routine_schemas.py` (routines) |
-| B-6 | No bundle of kind `sequence` exists. | not yet checked (L2): B-3 admits two kinds |
-| B-7 | A `draft` bundle holds `card.md`, `graph.oce`, `graph.cxf.jsonld`, `vectors.json` and `diagram.svg`. It may hold mutants, listed as T-5 requires, that are not all caught yet. It holds no `receipt.json`. V-1, V-2 and the T rules apply to it, and `oce verify vectors.json --subject graph.cxf.jsonld`, without `--require-mutants-caught`, exits 0 on it: a draft's scenarios pass on its own graph. | not yet checked (L2): the bundle lint for the files; X-1 for the commands |
+| B-6 | No bundle of kind `sequence` exists. | the two registry kinds and B-3; absence of any other kind outside registered locations is `reader` |
+| B-7 | A `draft` bundle holds `card.md`, `graph.oce`, `graph.cxf.jsonld`, `vectors.json` and `diagram.svg`. It may hold mutants, listed as T-5 requires, that are not all caught yet. It holds no `receipt.json`. V-1, V-2 and the T rules apply to it, and `oce verify vectors.json --subject graph.cxf.jsonld`, without `--require-mutants-caught`, exits 0 on it: a draft's scenarios pass on its own graph. | the bundle lint for the files; X-1 for the commands |
 
 ## Identity
 
@@ -242,7 +234,8 @@ The content id is the engine's `oce:canon1:` id: the tag and 64 lower-case hexad
 
 - **It covers** the loaded graph: every block's name, class, class signature and bound parameter
   values, bit for bit; every connection; every boundary input and output with its name, type,
-  `quantity`, `unit` and `displayUnit`; and each input's accepted range.
+  `quantity`, `unit` and `displayUnit`; and each input's effective acceptance domain. An explicit binding to a
+  class default hashes differently from omitting it; output ranges do not affect the id.
 - **The sequence name is inside every name it hashes.** Renaming a bundle therefore changes its
   content id.
 - **It does not cover** the namespace, the order in which the text form lists things, comments,
@@ -265,17 +258,17 @@ from `receipt.json`, and the names of the receipt fields are those of `docs/desi
 ```yaml
 verified:
   content_id: "oce:canon1:<64 hex digits>"
-  engine_version: "0.5.0"
+  engine_version: "0.8.0"
   spec_id: "spec:fnv1a128:<32 hex digits>"
   mutants: { caught: 2, total: 2 }
 ```
 
-| Stamp field | Receipt field it copies | Built in the engine? |
-|---|---|---|
-| `content_id` | header `content_id`: the graph's id as loaded | Not yet. `Engine::content_id` exists; the receipt that carries it is engine #520, and `oce id` is engine #513. |
-| `engine_version` | header `engine_version`: the engine facade's version | Not yet: engine #520. |
-| `spec_id` | header `spec_id`: the id of the vector set | Not yet: engine #519 mints it and engine #520 writes it into a receipt. |
-| `mutants.caught`, `mutants.total` | body `mutants.caught` and `mutants.total` | Not yet: engine #521. |
+| Stamp field | Field in the pinned engine's receipt |
+|---|---|
+| `content_id` | header `content_id`; also printed by `oce id graph.cxf.jsonld` |
+| `engine_version` | header `engine_version` |
+| `spec_id` | header `spec_id` |
+| `mutants.caught`, `mutants.total` | `body.mutants.caught`, `body.mutants.total` |
 
 The stamp carries no date and no engine commit. The date of a run is not part of what was
 verified, and a stamp that held one could not be reproduced. `engine_version` is the engine's
@@ -288,9 +281,9 @@ the tool built from it (V-4).
 | I-1 | A fault id matches `{FAMILY}-{NNNN}`, equals its folder name and its card's `id`, its family is the directory the folder is in, and the numbers of a family are contiguous from `0001`. | `tools/lint/registry.py` checks the format, the folder name, the card's `id`, the contiguous numbers, and that the registry row's `family` is the id's prefix in lower case. That the folder sits in that family's directory is not yet checked (L3): `tools/lint/registry.py` |
 | I-2 | A routine id matches the routine grammar of [Kinds](#kinds), is unique, and equals its card's `id`. | `tools/routines/reference.py` |
 | I-3 | A bundle id is never reused, and a bundle is not renamed without an issue that says so. | reader |
-| I-4 | The `sequence` statement of `graph.oce` names the bundle id in lower case with hyphens as underscores. | not yet checked (L2): the bundle lint reads the root `@id` of `graph.cxf.jsonld`, which is the namespace followed by that name |
-| I-5 | `graph.cxf.jsonld` and every mutant's CXF are emitted under `urn:open-control-library:bundle:`. | not yet checked (L2): G-3 and M-3 emit with that namespace and compare bytes |
-| I-6 | A sequence name is at most 64 bytes, which the text form requires of any name. | not yet checked (L2): `oce validate`, `invalid-name` |
+| I-4 | The `sequence` statement of `graph.oce` names the bundle id in lower case with hyphens as underscores. | the bundle lint reads the root `@id` of `graph.cxf.jsonld`, which is the namespace followed by that name |
+| I-5 | `graph.cxf.jsonld` and every mutant's CXF are emitted under `urn:open-control-library:bundle:`. | G-3 and M-3 emit with that namespace and compare bytes |
+| I-6 | A sequence name is at most 64 bytes, which the text form requires of any name. | `oce validate`, `invalid-name` |
 
 ## The verified bar
 
@@ -332,20 +325,20 @@ bundle's own files. The claim is exactly this:
 
 | # | Rule | Check |
 |---|---|---|
-| V-1 | `oce fmt --check graph.oce` exits 0, and so does `oce validate graph.oce`. | not yet checked (L2): the two commands (G-1, G-2) |
-| V-2 | The bytes `oce emit graph.oce --namespace urn:open-control-library:bundle:` writes equal `graph.cxf.jsonld`. | not yet checked (L2): the emit and a byte comparison (G-3) |
-| V-3 | For a status of `verified` or `reference`: `oce verify vectors.json --subject graph.cxf.jsonld --require-mutants-caught` exits 0. Exit 1 means a scenario failed, the set compared nothing, or a mutant survived. Exit 2 means there is no verdict: the engine refused a file, a name or a mutant, and wrote no receipt. | not yet checked (L2): the command |
-| V-4 | The receipt that run writes equals `receipt.json`, byte for byte. | not yet checked (L2): `--out` into a scratch directory and a byte comparison |
-| V-5 | In `receipt.json`: `schema` is `oce/receipt/v1`, `kind` is `vectors`, `comparison.mode` is `exact`, `passed` is true, `body.status` is `pass`, `body.load_warnings_total` is 0, `body.mutants.status` is `scored`, `body.mutants.total` is at least 1 and `body.mutants.survived` is 0. | not yet checked (L2): the bundle lint reads the receipt |
-| V-6 | The stamp equals the receipt fields it copies, and `oce id graph.cxf.jsonld` prints the stamp's `content_id`. | not yet checked (L2): the bundle lint and `oce id` |
-| V-7 | The `oce` binary is built from the engine checkout at the commit in `ENGINE_PIN`, with no tracked file of that checkout modified, and with the Rust toolchain that checkout names. | `bash .github/scripts/pinned-sources.sh check` proves the checkout today; not yet checked (L2): the step that builds `oce` from it |
-| V-8 | A status of `verified` or `reference` requires a stamp, and a status of `draft` forbids one. A bundle is never stamped on the strength of scenarios alone: a set that lists no mutant produces no mutant score to copy. | `tools/verify` lint requires, for `verified`, the fields the cards carry today; not yet checked (L2): the bundle lint, for this stamp and both directions |
+| V-1 | `oce fmt --check graph.oce` exits 0, and so does `oce validate graph.oce`. | the two commands (G-1, G-2) |
+| V-2 | The bytes `oce emit graph.oce --namespace urn:open-control-library:bundle:` writes equal `graph.cxf.jsonld`. | the emit and a byte comparison (G-3) |
+| V-3 | For a status of `verified` or `reference`: `oce verify vectors.json --subject graph.cxf.jsonld --require-mutants-caught` exits 0. Exit 1 means a scenario failed, the set compared nothing, or a mutant survived. Exit 2 means there is no verdict: the engine refused a file, a name or a mutant, and wrote no receipt. | the command |
+| V-4 | The receipt that run writes equals `receipt.json`, byte for byte. | `--out` into a scratch directory and a byte comparison |
+| V-5 | In `receipt.json`: `schema` is `oce/receipt/v1`, `kind` is `vectors`, `comparison.mode` is `exact`, `passed` is true, `body.status` is `pass`, `body.load_warnings_total` is 0, `body.mutants.status` is `scored`, `body.mutants.total` is at least 1 and `body.mutants.survived` is 0. | the bundle lint reads the receipt |
+| V-6 | The stamp equals the receipt fields it copies, and `oce id graph.cxf.jsonld` prints the stamp's `content_id`. | the bundle lint and `oce id` |
+| V-7 | The `oce` binary is built from the engine checkout at the commit in `ENGINE_PIN`, with no tracked file of that checkout modified, and with the Rust toolchain that checkout names. | `bash .github/scripts/pinned-sources.sh check` and the pinned-source `oce` build in the gate |
+| V-8 | A status of `verified` or `reference` requires a stamp, and a status of `draft` forbids one. A bundle is never stamped on the strength of scenarios alone: a set that lists no mutant produces no mutant score to copy. | the bundle lint (inherited fault cards use the earlier stamp shape) |
 | V-9 | No expectation, vector or mutant is edited to make a failing run pass. A failing scenario is a finding and is reported. A new scenario may be added and is named in the pull request. | reader |
 
-A run-time warning does not fail the bar. The receipt counts warnings per scenario and for the set
-(`body.totals.warnings`), where a reader can see them. A load warning cannot occur under V-1,
-because `oce validate` reports every engine warning as an error; V-5 checks it again in the
-receipt.
+A warning-only `oce validate` can exit 0. In particular, `stage-zero-hold` is advisory at the
+pin; `oce emit` can still write the graph. V-5 enforces zero **load** warnings in the receipt.
+Run-time warnings are reported in `body.totals.warnings` and do not fail the library bar.
+`oce verify --deny-warnings` would fail on either kind; it is stricter than V-5.
 
 ### Why a vacuous PASS cannot meet the bar
 
@@ -353,17 +346,17 @@ A vacuous PASS is a green result that compared nothing, or nothing that could ha
 
 | What would make a PASS vacuous | The rule that refuses it | Check |
 |---|---|---|
-| A set with no scenario, or a scenario with no expectation. | The set's verdict is `no_data` and `oce verify` exits 1. | not yet checked (L2): V-3 |
-| A window that contains no tick, runs backwards, or lies outside the clock. | The engine refuses the file. | not yet checked (L2): V-3, codes `window-uncovered`, `invalid-window`, `window-outside-clock` |
-| An input step placed after the horizon, where it could never take effect, or a horizon the clock never reaches. | T-9; the engine refuses the file. | not yet checked (L2): V-3, codes `step-after-horizon`, `horizon-off-cadence` |
-| Two scenarios with one name, so that one hides the other in a report. | The engine refuses the file. | not yet checked (L2): V-3, code `duplicate-scenario` |
-| A field the format does not define, such as `tolerance`, silently ignored. | The format is closed at every level. | not yet checked (L2): V-3, code `unknown-key` |
-| A scenario that leaves an input without a value, so the graph runs on a default. | The engine refuses the set. | not yet checked (L2): V-3, code `input-not-supplied` |
-| A boundary output that no scenario asserts. | T-4. | not yet checked (L2): the bundle lint |
-| Vectors that cannot reject a graph with one of the listed mistakes. | V-3, V-5 and M-6: every listed mutant fails an expectation. The bar rejects the mutants that are listed; whether the list is a good one is M-7 and M-8. | not yet checked (L2) for the listed mutants; `reader` for the list |
-| A mutant counted as caught because the engine refused one of its frames, with no expectation failing. | M-6: the recorded failure is `value-mismatch` or `diagnostic-missing`. | not yet checked (L2): the bundle lint |
-| No mutant at all. | V-5: `body.mutants.total` is at least 1. | not yet checked (L2) |
-| A mutant that is the graph under another name, or that could never have run. | The engine refuses a mutant that does not load, whose inputs or outputs differ from the graph's, or whose content id equals the graph's. A mutant that only renames a block runs, passes every scenario and survives. | not yet checked (L2): V-3, codes `mutant-load-failed`, `mutant-boundary-differs`, `mutant-identical` |
+| A set with no scenario, or a scenario with no expectation. | The set's verdict is `no_data` and `oce verify` exits 1. | V-3 |
+| A window that contains no tick, runs backwards, or lies outside the clock. | The engine refuses the file. | V-3, codes `window-uncovered`, `invalid-window`, `window-outside-clock` |
+| An input step placed after the horizon, where it could never take effect, or a horizon the clock never reaches. | T-9; the engine refuses the file. | V-3, codes `step-after-horizon`, `horizon-off-cadence` |
+| Two scenarios with one name, so that one hides the other in a report. | The engine refuses the file. | V-3, code `duplicate-scenario` |
+| A field the format does not define, such as `tolerance`, silently ignored. | The format is closed at every level. | V-3, code `unknown-key` |
+| A scenario that leaves an input without a value, so the graph runs on a default. | The engine refuses the set. | V-3, code `input-not-supplied` |
+| A boundary output that no scenario asserts. | T-4. | the bundle lint |
+| Vectors that cannot reject a graph with one of the listed mistakes. | V-3, V-5 and M-6: every listed mutant fails an expectation. The bar rejects the mutants that are listed; whether the list is a good one is M-7 and M-8. | V-3 and V-5 for the listed mutants; `reader` for the list |
+| A mutant counted as caught because the engine refused one of its frames, with no expectation failing. | M-6: the recorded failure is `value-mismatch` or `diagnostic-missing`. | the bundle lint |
+| No mutant at all. | V-5: `body.mutants.total` is at least 1. | `tools/lint/verification_coverage.py` and the bundle lint |
+| A mutant that is the graph under another name, or that could never have run. | The engine refuses a mutant that does not load, whose inputs or outputs differ from the graph's, or whose content id equals the graph's. A mutant that only renames a block runs, passes every scenario and survives. | V-3, codes `mutant-load-failed`, `mutant-boundary-differs`, `mutant-identical` |
 
 ### Why a wrong PASS cannot meet the bar
 
@@ -371,13 +364,13 @@ A wrong PASS is a green result that belongs to something other than the bundle's
 
 | What would make a PASS wrong | The rule that refuses it | Check |
 |---|---|---|
-| The CXF was edited by hand and no longer matches the text form. | V-2. | not yet checked (L2) |
-| The receipt is for another graph. | V-6: the receipt's `content_id` equals `oce id` of the committed CXF. | not yet checked (L2) |
-| The receipt is for other vectors, or for a list of mutants that changed since. | V-4: the regenerated receipt carries the `spec_id` of the committed `vectors.json`, which covers the mutant paths, and the digest of each mutant's bytes. | not yet checked (L2) |
-| The receipt is stale: the files changed after it was written. | V-4 regenerates it on every pull request. | not yet checked (L2) |
-| The run used another engine. | V-7, and the receipt's `engine_version` is inside the bytes V-4 compares. | not yet checked (L2) |
-| A scenario passed under edited parameters, on a graph that is not the stamped one. | T-3: a bundle's vectors carry no `params`. | not yet checked (L2): the bundle lint |
-| A Real output passed inside a band nobody wrote down. | The format has no tolerance field; a Real `equals` is exact. | not yet checked (L2): V-3 |
+| The CXF was edited by hand and no longer matches the text form. | V-2. | `tools/lint/verification_coverage.py` and the bundle lint |
+| The receipt is for another graph. | V-6: the receipt's `content_id` equals `oce id` of the committed CXF. | `tools/lint/verification_coverage.py` and the bundle lint |
+| The receipt is for other vectors, or for a list of mutants that changed since. | V-4: the regenerated receipt carries the `spec_id` of the committed `vectors.json`, which covers the mutant paths, and the digest of each mutant's bytes. | `tools/lint/verification_coverage.py` and the bundle lint |
+| The receipt is stale: the files changed after it was written. | V-4 regenerates it on every pull request. | `tools/lint/verification_coverage.py` and the bundle lint |
+| The run used another engine. | V-7, and the receipt's `engine_version` is inside the bytes V-4 compares. | `tools/lint/verification_coverage.py` and the bundle lint |
+| A scenario passed under edited parameters, on a graph that is not the stamped one. | T-3: a bundle's vectors carry no `params`. | the bundle lint |
+| A Real output passed inside a band nobody wrote down. | A Real `equals` is exact; a named band is explicit and V-5 rejects a banded receipt. | V-5 |
 | An expectation was loosened until the run went green. | V-9. | reader |
 
 ### `ENGINE_PIN`
@@ -390,9 +383,9 @@ moved. The pin advances only under an issue that says so.
 
 | # | Rule | Check |
 |---|---|---|
-| E-1 | `ENGINE_PIN` holds exactly one lower-case 40-digit hexadecimal commit and a line feed. | `bash .github/scripts/pinned-sources.sh check` checks the 40 digits after it has stripped all white space. The line feed, and that nothing else is in the file, are not yet checked (L2): the same script |
-| E-2 | Every stamp's `engine_version` is the version of the engine at `ENGINE_PIN`. | not yet checked (L2): V-4 implies it |
-| E-3 | A pull request that changes `ENGINE_PIN` leaves no generated file stale. | not yet checked (L2): V-2 and V-4 on every bundle the gate covers |
+| E-1 | `ENGINE_PIN` holds exactly one lower-case 40-digit hexadecimal commit and a line feed. | `bash .github/scripts/pinned-sources.sh check` checks the hexadecimal commit after removing whitespace; the exact trailing line feed is `reader` |
+| E-2 | Every stamp's `engine_version` is the version of the engine at `ENGINE_PIN`. | V-4 implies it |
+| E-3 | A pull request that changes `ENGINE_PIN` leaves no generated file stale. | V-2 and V-4 on every bundle the gate covers |
 
 ## The graph: `graph.oce` and `graph.cxf.jsonld`
 
@@ -412,18 +405,22 @@ moved. The pin advances only under an issue that says so.
 
 | # | Rule | Check |
 |---|---|---|
-| G-1 | `graph.oce` is canonical text: `oce fmt --check graph.oce` exits 0. | not yet checked (L2): the command |
-| G-2 | `graph.oce` is valid on both validator stages: `oce validate graph.oce` exits 0. This covers every name, class, parameter, port and connection, single assignment, algebraic loops, and every engine warning, each of which is an error finding. | not yet checked (L2): the command |
-| G-3 | `graph.cxf.jsonld` equals, byte for byte, what `oce emit graph.oce --namespace urn:open-control-library:bundle:` writes. It is never edited. | not yet checked (L2): the emit and a byte comparison |
-| G-4 | The `derived_from` statement of `graph.oce` equals the card's `derived_from`: `derived_from none` where the card has `null`, otherwise the same id. | not yet checked (L2): the bundle lint |
-| G-5 | A block port is named as `oce catalog <class>` prints it at `ENGINE_PIN`. This contract fixes no port spelling. | not yet checked (L2): G-2, `unknown-port` |
-| G-6 | Every block class is one the engine's catalog lists as authorable. | not yet checked (L2): G-2, `class-not-found`, `class-not-authorable` |
-| G-7 | Kind `fault`: the boundary inputs of the graph are exactly the card's `points`, with the same bare names, and the boundary outputs are exactly the names in the card's `outputs`. | `tools/verify` lint |
+| G-1 | `graph.oce` is canonical text: `oce fmt --check graph.oce` exits 0. | the command |
+| G-2 | `graph.oce` is valid on both validator stages: `oce validate graph.oce` exits 0. This covers every name, class, parameter, port and connection, single assignment and algebraic loops; warning-only validation can exit 0 (see V-5). | the command |
+| G-3 | `graph.cxf.jsonld` equals, byte for byte, what `oce emit graph.oce --namespace urn:open-control-library:bundle:` writes. It is never edited. | the emit and a byte comparison |
+| G-4 | The `derived_from` statement of `graph.oce` equals the card's `derived_from`: `derived_from none` where the card has `null`, otherwise the same id. | the bundle lint |
+| G-5 | A block port is named as `oce catalog <class>` prints it at `ENGINE_PIN`. This contract fixes no port spelling. | G-2, `unknown-port` |
+| G-6 | Every block class is one the engine's catalog lists as authorable. | G-2, `class-not-found`, `class-not-authorable` |
+| G-7 | Kind `fault`: the boundary inputs of the graph are exactly the card's `points`, with the same bare names, and the boundary outputs are exactly the names in the card's `outputs`. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
 | G-8 | Kind `fault`: every boundary output is Boolean, and one of them is named `yFault`. | not yet checked (L3): the bundle lint |
 | G-9 | Kind `fault`: a boundary declaration carries no tag. Units are those of the point dictionary, the host feeds them, and the graph converts none. | not yet checked (L3): the bundle lint |
-| G-10 | Kind `fault`: a block assigns a parameter only when the value differs from the class default, or when a card `params` entry names that parameter. | not yet checked (L4): the bundle lint, against the defaults `oce catalog --json` prints |
+| G-10 | Kind `fault`: a block assigns a parameter only when its value differs from the class default or a card `params` entry names it. When converting an inherited explicit assignment equal to the default, preserve the binding and name it in `params`; the binding contributes to the content id. | not yet checked (L4): the bundle lint, against the defaults `oce catalog --json` prints |
 | G-11 | No boundary declaration of any kind carries `@brick`, `@s223`, `@qudt` or `@haystack`. | not yet checked (L3): the bundle lint |
-| G-12 | No graph has a conditional component, a nested composite or an array connector. The text form cannot write one. | not yet checked (L2): G-2 refuses what the grammar does not have |
+| G-12 | No graph has a conditional component, a nested composite or an array connector. The text form cannot write one. | G-2 refuses what the grammar does not have |
+
+For example, `AHU-0004` retains `params.initial_state` at `chg.pre_u_start = 0`. It is an
+explicit binding to the class default. A different value can affect the first change pulse,
+but that pulse does not reach the count or change the verdict. It is not a sensitivity knob.
 
 `yFault` is true while the fault condition persists. A fault graph may have further Boolean
 outputs, each listed in the card's `outputs`, and they are of two kinds that the card's
@@ -453,15 +450,15 @@ This section holds only the rules this library adds for its own bundles.
 
 | # | Rule | Check |
 |---|---|---|
-| T-1 | `vectors.json` loads as `oce/vectors/v1` and binds to `graph.cxf.jsonld`. | not yet checked (L2): `oce verify` exits 0 or 1, never 2 |
+| T-1 | `vectors.json` loads as `oce/vectors/v1` and binds to `graph.cxf.jsonld`. | `oce verify` exits 0 or 1, never 2 |
 | T-2 | An input and an output are named bare, as `graph.oce` declares them, and never by a full path. | not yet checked (L3): the bundle lint |
-| T-3 | `vectors.json` has no `params` map, at the set level or in a scenario. Every scenario runs the stamped graph with the parameter values `graph.oce` writes. | not yet checked (L2): the bundle lint |
-| T-4 | Every boundary output of the graph is asserted by at least one window of at least one scenario. | not yet checked (L2): the bundle lint |
-| T-5 | The `mutants` list names exactly the files `mutants/<name>.cxf.jsonld` that the bundle holds: no listed path is missing and no file is unlisted. | not yet checked (L2): the bundle lint; a missing file is `oce verify` exit 2 |
-| T-6 | A Real expectation is an exact literal. A bundle that needs a band waits for the format's `within`, which uses the named tolerances of `docs/design/commissioning.md`; until the engine has it, the key is refused. | not yet checked (L2): `oce verify`, `unknown-key` |
+| T-3 | `vectors.json` has no `params` map, at the set level or in a scenario. Every scenario runs the stamped graph with the parameter values `graph.oce` writes. | the bundle lint |
+| T-4 | Every boundary output of the graph is asserted by at least one window of at least one scenario. | the bundle lint |
+| T-5 | The `mutants` list names exactly the files `mutants/<name>.cxf.jsonld` that the bundle holds: no listed path is missing and no file is unlisted. | the bundle lint; a missing file is `oce verify` exit 2 |
+| T-6 | A stamped bundle uses exact `equals` for Real expectations. The pinned vector format also supports `within`/`of` and `when` (engine #741); the library bar still requires `comparison.mode: exact`. | V-5; `tools/lint/routine_bundle.py` also checks the authored routine windows |
 | T-7 | The scenarios of a fault bundle include the published test vectors of the reference its card cites, at least one case at a threshold edge, and, where the graph has timing state, at least one transient that exercises the delay and its reset. | reader; M-7 with M-6 is the mechanical half |
 | T-8 | By default a window leaves at least one step of margin on each side of the tick at which a delay expires. A window may assert the expiry tick itself, which is what catches a delay that is a step too long or too short, and the card then says so in one sentence. | reader. Not yet true of every card: L3 adds the sentence to the cards whose vectors assert an expiry tick and that lack it |
-| T-9 | No step of an input's step list lies after the horizon. Such a step never takes effect, so a file that has one says less than it appears to, and it is refused. | not yet checked (L2): `oce verify`, `step-after-horizon`. The inherited verifier does not refuse it; issue #120 adds that refusal and L3 corrects the files that have one |
+| T-9 | No step of an input's step list lies after the horizon. Such a step never takes effect, so a file that has one says less than it appears to, and it is refused. | `oce verify`, `step-after-horizon`. The inherited verifier does not refuse it; issue #120 adds that refusal and L3 corrects the files that have one |
 
 ## Mutants
 
@@ -482,12 +479,12 @@ as a mutant that survives.
 
 | # | Rule | Check |
 |---|---|---|
-| M-1 | A mutant's name matches `[a-z][a-z0-9_]*`. Its two files are `mutants/<name>.oce` and `mutants/<name>.cxf.jsonld`. | not yet checked (L2): the bundle lint |
-| M-2 | `mutants/<name>.oce` is canonical and valid, as G-1 and G-2 require of the graph, and has the graph's sequence name. | not yet checked (L2): `oce fmt --check`, `oce validate`, the bundle lint |
-| M-3 | `mutants/<name>.cxf.jsonld` equals, byte for byte, what `oce emit mutants/<name>.oce --namespace urn:open-control-library:bundle:` writes. | not yet checked (L2): the emit and a byte comparison |
-| M-4 | Each entry of the `mutants` list in `vectors.json` has a `description` that states the mistake in one sentence. | not yet checked (L2): the bundle lint requires a non-empty string; what it says is `reader` |
-| M-5 | Every mutant is valid: it loads, its inputs and outputs equal the graph's in path and type, and its content id differs from the graph's. | not yet checked (L2): V-3, exit 2 with `mutant-load-failed`, `mutant-boundary-differs` or `mutant-identical` |
-| M-6 | Every mutant is caught, and by an expectation: at least one scenario fails on it, and the failure the receipt records for it (`body.mutants.entries[].failure.code`) is `value-mismatch` or `diagnostic-missing`. A mutant whose only failure is a refused frame (`frame-refused`), such as one that narrows an input's accepted range, does not count: no expectation rejected it. | not yet checked (L2): V-3 for caught; the bundle lint reads the failure codes in `receipt.json` |
+| M-1 | A mutant's name matches `[a-z][a-z0-9_]*`. Its two files are `mutants/<name>.oce` and `mutants/<name>.cxf.jsonld`. | the bundle lint |
+| M-2 | `mutants/<name>.oce` is canonical and valid, as G-1 and G-2 require of the graph, and has the graph's sequence name. | `oce fmt --check`, `oce validate`, the bundle lint |
+| M-3 | `mutants/<name>.cxf.jsonld` equals, byte for byte, what `oce emit mutants/<name>.oce --namespace urn:open-control-library:bundle:` writes. | the emit and a byte comparison |
+| M-4 | Each entry of the `mutants` list in `vectors.json` has a `description` that states the mistake in one sentence. | the bundle lint requires a non-empty string; what it says is `reader` |
+| M-5 | Every mutant is valid: it loads, its inputs and outputs equal the graph's in path and type, and its content id differs from the graph's. | V-3, exit 2 with `mutant-load-failed`, `mutant-boundary-differs` or `mutant-identical` |
+| M-6 | Every mutant is caught, and by an expectation: at least one scenario fails on it, and the failure the receipt records for it (`body.mutants.entries[].failure.code`) is `value-mismatch` or `diagnostic-missing`. A mutant whose only failure is a refused frame (`frame-refused`), such as one that narrows an input's accepted range, does not count: no expectation rejected it. | V-3 for caught; the bundle lint reads the failure codes in `receipt.json` |
 | M-7 | A bundle whose graph compares a signal with a threshold ships a mutant that changes the strictness of one such comparison or moves its threshold. A bundle whose graph has a delay ships a mutant that removes or shortens one. | reader |
 | M-8 | A mutant is one mistake. It is not a rewrite of the graph. | reader |
 
@@ -584,17 +581,17 @@ symbols to them explicitly.
 
 | # | Rule | Check |
 |---|---|---|
-| C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | `tools/verify` lint checks the identifier the cards carry today; not yet checked (L3): the bundle lint, for this identifier and the closed key set |
-| C-2 | `id` equals the bundle id, and for a fault the folder name. `equipment` is a dictionary key, and for a fault the family folder. | `tools/verify` lint (faults); not yet checked (L2): the bundle lint (routines) |
-| C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | `tools/verify` lint, which also accepts two status values this contract does not have (`adopted`, `deprecated`; no card uses either); not yet checked (L3): the bundle lint refuses them |
-| C-4 | `points` and `outputs` are not empty. Every entry of `points` resolves in the family dictionary. | `tools/verify` lint |
-| C-5 | Every entry of `clusters` is an id in `clusters/clusters.json`, and every entry of `playbooks` names a file `playbooks/<slug>.md`. | `tools/verify` lint |
-| C-6 | `adjudicates.verdict` is one of its two values, `adjudicates.points` is not empty, and each of its points is among the card's own `points`. | `tools/verify` lint |
-| C-7 | Every path in `params.<name>.cxf` names a parameter that `graph.oce` assigns on that block. | `tools/verify` lint |
+| C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | the bundle lint checks the current identifier for each kind; inherited faults use `tools/verify` lint. The uniform identifier and closed key sets are not yet checked (L3). |
+| C-2 | `id` equals the bundle id, and for a fault the folder name. `equipment` is a dictionary key, and for a fault the family folder. | the bundle lint; `tools/verify` lint on inherited faults |
+| C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | the fault bundle lint; the inherited fault lint also accepts `adopted` and `deprecated` (unused) |
+| C-4 | `points` and `outputs` are not empty. Every entry of `points` resolves in the family dictionary. | `tools/verify` lint on inherited faults; `tools/lint/fault_bundle.py` requires nonempty lists on converted faults and the book resolves their point names. |
+| C-5 | Every entry of `clusters` is an id in `clusters/clusters.json`, and every entry of `playbooks` names a file `playbooks/<slug>.md`. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
+| C-6 | `adjudicates.verdict` is one of its two values, `adjudicates.points` is not empty, and each of its points is among the card's own `points`. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
+| C-7 | Every path in `params.<name>.cxf` names a parameter that `graph.oce` assigns on that block. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
 | C-8 | `params.<name>.default` equals the value `graph.oce` assigns at each path of that parameter. | not yet checked (L4): the bundle lint |
-| C-9 | `derived_from` is null or an id in the engine's provenance-id grammar. | not yet checked (L2): `oce validate`, `invalid-provenance-id`, through G-4 |
-| C-10 | Kind `routine`: `deployment` is the exact string above, `g36` is not null, and `standard` is not empty. | not yet checked (L2): the bundle lint |
-| C-11 | Kind `routine`: each key of `integer_codes` names an Integer input of the graph, and its codes are consecutive from 1. Each pair of `ordered_inputs` names two Real inputs of the graph that declare one unit. | not yet checked (L2): the bundle lint |
+| C-9 | `derived_from` is null or an id in the engine's provenance-id grammar. | `oce validate`, `invalid-provenance-id`, through G-4 |
+| C-10 | Kind `routine`: `deployment` is the exact string above, `g36` names the included clauses, and `standard` names their edition. | the bundle lint checks nonempty clause text and the two references' 2018 baseline; the citation against `source.md` is `reader` |
+| C-11 | Kind `routine`: each key of `integer_codes` names an Integer input of the graph, and its codes are consecutive from 1. Each pair of `ordered_inputs` names two Real inputs of the graph that declare one unit. | the bundle lint |
 | C-12 | The name, the method and the status in the bundle's registry row equal the card's. | `tools/lint/registry.py` (faults); `tools/routines/reference.py` (routines: id, name and status) |
 
 ### Prose
@@ -626,7 +623,7 @@ one.
 
 | # | Rule | Check |
 |---|---|---|
-| D-1 | `diagram.svg` exists, and the body of the card links it. | `tools/verify` lint, for faults. For routines `tools/routines/reference.py` checks that the file exists; that the card links it is not yet checked (L2): the bundle lint |
+| D-1 | `diagram.svg` exists, and the body of the card links it. | the bundle lint; `tools/verify` lint on inherited faults |
 | D-2 | Every label of `diagram.svg` fits inside the rectangle that encloses it. | `tools/lint/svg_fitment.py`, for fault and routine diagrams |
 | D-3 | The diagram shows the blocks and connections of `graph.oce`. | reader |
 
@@ -648,14 +645,27 @@ The formats of the four class files are under [Routine class contracts](#routine
 
 | # | Rule | Check |
 |---|---|---|
-| RB-1 | A Real boundary input or output of a routine graph declares its unit with `@unit`. An input declares its accepted range with `@min` and `@max` where the routine has one, and the engine then refuses a frame that carries a value outside it. | not yet checked (L2): the bundle lint requires a unit on every Real boundary; the range is `reader` |
-| RB-2 | The connectors of `interface.json` are the boundary of the graph: the same names, the same directions, the same primitive types, and for a Real the same unit. An input with `integer_codes` is typed in the interface by an enum whose member ids are the symbols of its codes, in the same order. | `tools/routines/reference.py` checks all of this today between `interface.json` and `reference.json`; not yet checked (L2): the bundle lint, between `interface.json`, the graph and the card |
-| RB-3 | A Real boundary uses the unit `1`, `m3/s` or `K`. A fraction is 0 to 1, never 0 to 100. | `tools/routines/reference.py` checks the unit today in `reference.json`; not yet checked (L2): the bundle lint, in the graph. The fraction convention is `reader` |
-| RB-4 | A comparison block of a routine graph writes its hysteresis `h` and writes it as zero. A routine adds no hysteresis the guideline does not state. | `tools/routines/reference.py` |
+| RB-1 | A Real boundary input or output of a routine graph declares its unit with `@unit`. An input declares its accepted range with `@min` and `@max` where the routine has one, and the engine then refuses a frame that carries a value outside it. | the bundle lint requires a unit on every Real boundary; the range is `reader` |
+| RB-2 | The connectors of `interface.json` are the boundary of the graph: the same names, the same directions, the same primitive types, and for a Real the same unit. An input with `integer_codes` is typed in the interface by an enum whose member ids are the symbols of its codes, in the same order. | `tools/lint/routine_bundle.py`, against emitted CXF and the card |
+| RB-3 | A Real boundary uses the unit `1`, `m3/s` or `K`. A fraction is 0 to 1, never 0 to 100. | `tools/lint/routine_bundle.py` for graph units; the named `fraction` type must have unit `1` and range `[0, 1]` |
+| RB-4 | A Real comparison block with a hysteresis parameter `h` writes it as zero. A routine adds no hysteresis the guideline does not state. | `tools/lint/routine_bundle.py` on the Real comparisons of the two references |
 | RB-5 | `status` is `reference`. No routine bundle is promoted, and no graph is renamed to suggest deployment. | `tools/routines/reference.py` checks the status; the rest is `reader` |
 | RB-6 | No file named `routine.cxf.jsonld` exists under `routines/g36/`. | `tools/lint/routines.py` |
 | RB-7 | The class manifest's identity and revision agree with `interface.json` and `specialization.json`, and its artifact paths resolve to the bundle's own directory. | `tools/lint/routine_schemas.py`; `tools/routines/reference.py` |
-| RB-8 | In `vectors.json`, every value given to an input that has `integer_codes` is one of its codes, and every scenario keeps each pair of `ordered_inputs` in order at every tick. | `tools/routines/reference.py` checks both today against `reference.json`; nothing checks vectors against the card's two fields: not yet checked (L2), the bundle lint |
+| RB-8 | In `vectors.json`, every value given to an input that has `integer_codes` is one of its codes, and every scenario keeps each declared pair of `ordered_inputs` in order at every tick. | `tools/lint/routine_bundle.py` validates the initial values and all updates, including held values at every tick |
+
+Both G36 graphs were transcribed from the block lists in `tools/authoring/g36_reference.py`
+at `bc2798b5`; `graph.oce` is now their authoring source. Input range tags now
+participate in engine frame admission. Mode codes and ordered flow limits remain host contracts;
+the library checks them against the input schedule rather than expecting the engine to read YAML.
+Of the 45 airflow Real windows, 42 literals remain bit-exact; the three midpoint windows use the
+binary64 result of the graph's subtract, multiply and add, `0.6000000000000001` (GitHub #107).
+
+The two converted vector sets keep exactly one assertion per output per tick: 8 zone-state and
+13 airflow scenarios. Separately the gate runs 16 and 324 one-tick matrix cases. The airflow
+matrix retains its independent interpolation with an explicit aligned-grid `atoly: 1e-9`;
+these cases do not enter the stamp. Whether full per-tick coverage becomes a rule for **all**
+routine bundles is an owner decision before admitting another profile. T-4 is the general minimum.
 
 ## Point dictionaries: `points/<family>.points.json`
 
@@ -1120,10 +1130,10 @@ What a consumer may rely on, at one commit of this repository:
 - `bundles()` lists every bundle of kind `fault` that `faults/registry.json` lists, in ascending
   byte order of id, and `bundle(id)` finds one by its exact id.
 - For each bundle, `graph()`, `vectors()` and `card()` return the tracked file byte for byte: the
-  CXF document, the vector file and the card. The functions name roles, not files. Until L3
-  converts a bundle these are `rule.cxf.jsonld`, `vectors.json` in the inherited form (see
+  CXF document, the vector file and the card. The functions name roles, not files. For inherited faults
+  these are `rule.cxf.jsonld`, `vectors.json` in the inherited form (see
   [What the inherited tools read until L4](#what-the-inherited-tools-read-until-l4)) and `card.md`;
-  afterwards they are `graph.cxf.jsonld`, `vectors.json` in `oce/vectors/v1` and `card.md`.
+  for converted faults they are `graph.cxf.jsonld`, `vectors.json` in `oce/vectors/v1` and `card.md`.
 - `ENGINE_PIN` is the content of the `ENGINE_PIN` file. `LIBRARY_COMMIT` is the commit the package
   was built from when the sources came with a packaging record (`.cargo_vcs_info.json`) or a
   `.git`, and is absent otherwise: when the packaging record says the sources were modified, and
@@ -1145,7 +1155,7 @@ The pull request that first needs one of them adds it here.
 | K-4 | The `include` list covers every embedded file and every file of the package, and matches no `.svg` anywhere in the tree. Cargo reads the patterns as gitignore patterns, so a pattern that matches a directory takes every file under it. Each pattern is anchored and has no `**` and no negation, and holds only the characters `A-Z a-z 0-9 . _ / * -`, so that no bracket, brace, escape, `?` or whitespace is read differently by the check than by cargo. `cargo package --list` names exactly the files of the package, the embedded files and the files cargo writes itself (`Cargo.lock`, `Cargo.toml.orig` and, in a git checkout, `.cargo_vcs_info.json`). | `tools/lint/package.py`; `python3 tools/lint/package.py --cargo`, a gate step, for the listing |
 | K-5 | The package builds and its tests pass with `--locked` and with no sibling checkout: the listed ids equal the registry's, each bundle is found by its id, and `ENGINE_PIN` equals the file. | `cargo test --locked`, a gate step |
 | K-6 | The package's sources read bundle files only through `include_bytes!` and `include_str!`, and no source parses a graph or a vector file. | reader |
-| K-7 | A change of bundle layout changes the file names in `tools/lint/package.py` and in the `include` list of `Cargo.toml`, and writes the table again, in the pull request that moves the files. The public functions keep their names. The generator writes one file name per role for every bundle, so it holds only while every bundle has one layout: L2 (#107) converts AHU-0004, AHU-0016 and AHU-0022 to `graph.cxf.jsonld` and vectors in `oce/vectors/v1` while the other 134 keep `rule.cxf.jsonld` and the inherited vector form, so L2 makes the generator choose the names per bundle; L3 (#108) brings every bundle to one layout again. A host tells the two vector forms apart by the vector file's own `schema` value. | reader; K-1 fails until the table is written again, and K-2 and K-4 fail while a name or a pattern is missing |
+| K-7 | A change of bundle layout changes the file names in `tools/lint/package.py` and in the `include` list of `Cargo.toml`, and writes the table again, in the pull request that moves the files. The public functions keep their names. The generator selects `graph.cxf.jsonld` for a converted fault and `rule.cxf.jsonld` for an inherited fault. L3 brings the faults back to one layout. A host tells the two vector forms apart by the vector file's own `schema` value. | reader; K-1 fails until the table is written again, and K-2 and K-4 fail while a name or a pattern is missing |
 
 ## Verification
 
@@ -1155,9 +1165,8 @@ when. The gate builds `oce` from the engine checkout that
 `bash .github/scripts/pinned-sources.sh fetch` places beside this repository at the commit in
 `ENGINE_PIN`, with the Rust toolchain that checkout names, so the pin selects the compiler too.
 
-Until L2 adds those steps, the gate replays the corpus with the inherited `tools/verify`, which
-this contract does not describe. A stamp is a claim under this contract only once the checks of
-[the bar](#the-bar) run on its bundle.
+Unconverted faults still run with `tools/verify` at the same pin. A stamp is a claim under this contract only once
+the checks of [the bar](#the-bar) run on its bundle.
 
 There is no batch mode: `oce verify` takes one vector file and one graph, and the gate loops over
 the bundles the registries list. A bundle that the loop does not reach is not verified, whatever
@@ -1165,15 +1174,14 @@ its card says.
 
 | # | Rule | Check |
 |---|---|---|
-| X-1 | The gate replays every bundle a registry lists, whatever its status. On every one it runs V-1, V-2 and `oce verify`, which must exit 0. On every bundle whose status is `verified` or `reference` it runs `oce verify` with `--require-mutants-caught` and applies V-4 to V-6. | not yet checked (L2): the gate loop, and a lint that fails unless every registry row is covered; L3 removes every other path |
-| X-2 | A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate. | not yet checked (L2): V-3 |
+| X-1 | The gate replays every bundle a registry lists, whatever its status. On every one it runs V-1, V-2 and `oce verify`, which must exit 0. On every bundle whose status is `verified` or `reference` it runs `oce verify` with `--require-mutants-caught` and applies V-4 to V-6. | the gate loop, and a lint that fails unless every registry row is covered; L3 removes every other path |
+| X-2 | A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate. | V-3 |
 | X-3 | No tool in this repository loads, replays or compares a graph. | not yet checked (L4): no `Cargo.toml` and no `.rs` file is tracked, except the files of [the data package](#the-data-package): the root `Cargo.toml` and `Cargo.lock`, `build.rs`, `src/lib.rs` and `src/bundles.rs` |
 
 ## What the inherited tools read until L4
 
-This section states what `tools/verify` and `tools/routines/reference.py` accept today, because
-every `vectors.json` in the tree is in this form until L2 and L3 convert it. It is not part of the
-bundle contract. L4 removes it with the tools, and no file is written to it after L3.
+Only the unconverted fault bundles use this form. `tools/verify` reads them until L3 converts
+them. L4 removes this section with the inherited verifier.
 
 **`vectors.json`, as the tree holds it.** One JSON object with exactly `schema`, `clock` and
 `scenarios`. `schema` is `cxf-library/vectors/v1`. `clock` has exactly `step_s` and `horizon_s`,
@@ -1190,40 +1198,21 @@ window that holds no tick are each refused. Every scenario runs on a freshly loa
 tick is one complete input frame, and a scenario that leaves a boundary input without a value
 fails.
 
-**For a routine,** `tools/routines/reference.py` also requires that the horizon is a whole number
-of steps, at most 10,000; that the file has 1 to 512 scenarios; that every output has exactly one
-expectation at every tick; and that every input value is admitted by `reference.json`: a known
-integer code, a Real inside its range, each ordered pair in order.
-
-**Beside the vectors,** the same tools read a fault card's `verified` block as
-`{engine_rev, content_id, date}`, with `content_id` a `cxf:fnv1a128:` tag and `engine_rev` a
-prefix of `ENGINE_PIN`, and a routine's `reference.json` with exactly `schema`, `canonical_id`,
-`revision`, `standard`, `clauses`, `root_id`, `inputs`, `outputs` and `ordered_inputs`.
-
-Two source comments, in `tools/verify/src/main.rs` and `tools/routines/reference.py`, cite a
-section of this file by a title it no longer has. They mean this section, and are repointed or
-removed with the tools.
+Inherited fault cards carry `{engine_rev, content_id, date}`: `engine_rev` is a prefix of
+`ENGINE_PIN`, and `content_id` already has the `oce:canon1:` tag computed at `v0.8.0`. This
+older stamp is not a mutant score. Neither routine uses the inherited vector reader.
 
 ## Open dependencies
 
-This contract is written ahead of engine work it depends on. Each row names the engine item, what
-the contract assumes until it lands, and what changes when it does. Issue numbers are in the
-engine repository unless a row says otherwise.
+At `ENGINE_PIN` (`v0.8.0`) the authoring and vector formats, canonical content id, mutant
+scoring, receipts, `oce verify`, `oce id`, `oce import`, the `S231#` vocabulary and the
+`derived_from` spelling are implemented. The gate consumes those features from the pin;
+no contract here relies on an unpinned engine branch. The routines were written by hand,
+without importing `hasInstance`. Port spelling follows the pinned catalog (G-5).
 
-| Engine item | State when this was written | What this contract assumes until it lands | What changes when it lands |
-|---|---|---|---|
-| `ENGINE_PIN` | It names engine release `v0.4.0`, which has no `oce` binary and holds neither `docs/design/vectors.md` nor `docs/design/content-id.md`. | Every check that names `oce` is `not yet checked`, and the cited documents are read from the engine's `development` branch. | L2 advances the pin to a commit that has `oce verify` with mutant mode, `oce id` and the namespace change. From then on the cited documents are read at the pin. |
-| The vector format, `oce/vectors/v1` (#519) | Specified in `docs/design/vectors.md` and ruled on. Not built. | The format is exactly what the note specifies. | Nothing here, unless the implementation amends the note. The note marks its canonical spelling of Real numbers as unconfirmed; that spelling affects the bytes `spec_id` hashes and no rule here. |
-| Bind, replay, compare and the receipt (#520) | Not built. Waits on #519. | The receipt has the header and body fields that `docs/design/vectors.md` tabulates, and the stamp copies `content_id`, `engine_version` and `spec_id` from its header. | If a field is renamed, the stamp field of the same name and rules V-5 and V-6 follow it. |
-| Mutant mode (#521) | Not built. Waits on #520. | `vectors.json` lists mutants under `mutants`, each a path inside the bundle; the receipt reports `total`, `caught` and `survived`. Until this lands the format refuses the `mutants` key, so no set that lists mutants can be replayed with them ignored. | Nothing, if built as specified. |
-| The `oce verify` command (#522) | Not built. Waits on #520 and #521. | `oce verify <vectors> --subject <graph> [--out <directory>] [--require-mutants-caught]`, the receipt on standard output or in `<directory>/receipt.json`, exit 0, 1 or 2. | If a flag is renamed, the commands in [Files](#files) and [The bar](#the-bar) follow it. |
-| `oce id` (#513) | Not built. | `oce id <file>` prints the content id and a line feed. | Nothing, if built as described. |
-| `oce import` (#514) | Not built. | Nothing in this contract. L3 uses it once to write each fault's text form from its present CXF; no bundle depends on it afterwards. | Nothing here. |
-| The CXF namespace `http://data.ashrae.org/S231#` and the translation-software label (#527) | In progress. The emitter at the engine's `development` branch still binds `http://data.ashrae.org/S231P#`. | An emitted document binds `S231` to `http://data.ashrae.org/S231#` and names, on its root, the tool and version that wrote it; an importer refuses a document that binds `S231P#`. No file here is written by hand in either namespace: G-3 compares bytes with what the pinned tool emits. | L2 pins an engine commit that has it. No content id depends on the vocabulary namespace or on the label; #527 has to show that. |
-| `derived_from` (#529) | Queued. The text form's statement is spelled `extends` today. | The statement and the card field are both `derived_from`. The word `extends` is not used for a bundle's base anywhere in this repository. | L2 pins an engine commit that has it. Nothing here changes. |
-| The spelling of vector and matrix port names (#528) | A design note that is not yet written. The engine spells a vector connector `u1` today; the OBC specification's §8.6 spells it `u_1`. | This contract names no block port (G-5): a text form uses whatever `oce catalog` prints at the pin. | If the spelling changes, every text form that connects such a port is rewritten in the pull request that advances the pin, and the emitted bytes move with it. Whether a content id moves is for the note to say. L3 does not start until the note is ruled on. |
-| Conditional components (#487) | Design note first; not built in the authoring model. | No bundle has one (G-12). | When the engine admits them, the OBC rule applies: the connections of a removed instance are dropped, and an active input left with no source is refused. This contract then says which bundles may use one. |
-| Enum boundary ports (#465) | Open. Until it lands, binding a vector set refuses an Enum input or output with `enum-port-unsupported`. | A routine input that carries a mode is an Integer, and the card's `integer_codes` give its codes. | Nothing here until a bundle wants an Enum port; that is then a change to this contract. |
-| `within`, `when` and file-backed series (engine tracking issue #456, items 6 and 7) | Not built. The format refuses the keys. | Every expectation is exact (T-6). No bundle holds reference series (B-4). | T-6 is rewritten to admit a band with named tolerances, and B-4 to define `reference/`. |
-| The registry index and `oce fetch` (#515) | A design note that is not yet written. | `derived_from` is opaque (C-9). The three registry files are as [Registries](#registries) states. | L5 (#110 in this repository) restates the registries from that note. |
-| The replay of this corpus in the engine's release gate (#516), and the re-vendoring of two bundles into the engine (#517) | Both wait on L2 and L3. | Nothing: they consume this library's output. | Nothing here. |
+| Dependency | Library boundary |
+|---|---|
+| Authoring features and enum ports (engine #487, #465) | The library uses scalar, unconditional routine boundaries. Modes use Integer codes as declared on the card. A broader profile needs a contract change. |
+| Banded and conditional comparisons (engine #741), file-backed series (#685) | `within`/`of` and `when` are available at the pin. Stamped bundles still require exact comparison; the separate generated matrix can name a band. No bundle ships file-backed series or a `reference/` directory. |
+| Registry index and `oce fetch` (engine #515) | `derived_from` remains opaque in this library until the index work (library #110). |
+| Engine release-gate replay and vendored conformance cases (engine #516, #517) | These consume library evidence, not the other way around. |

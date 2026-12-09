@@ -41,7 +41,6 @@ class CoverageTests(unittest.TestCase):
         (self.root / "target/gate/verify-all.log").write_text(
             f"{self.fault}\nall scenarios passed\n"
         )
-        (self.root / "target/g36-reference-results.json").write_text('{"routines":[]}')
         self.marker = self.root / self.routine / "graph.oce"
         self.marker.touch()
 

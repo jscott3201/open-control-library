@@ -1,0 +1,549 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heating_loop"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cooling_loop"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heating"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cooling"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.deadband"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.loop_conflict"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_zero"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_zero"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.neither_state"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive.t"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive.h"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "0.1",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive.h",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "0.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_zero.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive.t"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive.h"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "0.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive.h",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "0.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_zero.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_zero",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_zero.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_zero.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_zero.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_zero.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_zero",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_zero.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_zero.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_zero.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_zero.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.neither_state",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.neither_state.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.neither_state.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.neither_state.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.neither_state.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.deadband"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_only.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heating"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_only.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cooling"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.both_positive.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.loop_conflict"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Or",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.either_state.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.neither_state.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heating_loop",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:unit": "1",
+      "S231:min": {
+        "@value": "0.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      },
+      "S231:max": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heat_positive.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cooling_loop",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:unit": "1",
+      "S231:min": {
+        "@value": "0.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      },
+      "S231:max": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cool_positive.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.heating",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.cooling",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.deadband",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:g36_05_03_zone_state.loop_conflict",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

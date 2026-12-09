@@ -1,0 +1,68 @@
+sequence g36_05_05_cooling_airflow_setpoint
+derived_from none
+
+in group_mode : Integer
+in cooling : Boolean
+in cooling_loop : Real @unit 1 @min 0 @max 1
+in occupied_min_flow : Real @unit m3/s @min 0
+in cooling_max_flow : Real @unit m3/s @min 0
+in supply_temperature : Real @unit K @min 0
+in zone_temperature : Real @unit K @min 0
+out active_min_flow : Real @unit m3/s @min 0
+out active_max_flow : Real @unit m3/s @min 0
+out airflow_setpoint : Real @unit m3/s @min 0
+out warm_supply_air : Boolean
+
+block occupied_code = CDL.Integers.Sources.Constant(k = 1)
+block cooldown_code = CDL.Integers.Sources.Constant(k = 2)
+block setup_code = CDL.Integers.Sources.Constant(k = 3)
+block occupied = CDL.Integers.Equal
+block cooldown = CDL.Integers.Equal
+block setup = CDL.Integers.Equal
+block preconditioning = CDL.Logical.Or
+block cooling_mode = CDL.Logical.Or
+block zero = CDL.Reals.Sources.Constant(k = 0)
+block minimum = CDL.Reals.Switch
+block maximum = CDL.Reals.Switch
+block select_flow = CDL.Reals.Switch
+block span = CDL.Reals.Subtract
+block modulation = CDL.Reals.Multiply
+block mapped_flow = CDL.Reals.Add
+block cooler = CDL.Reals.Less(h = 0)
+block warm_air = CDL.Logical.Not
+block can_cool = CDL.Logical.And
+
+occupied_code.y -> occupied.u2
+cooldown_code.y -> cooldown.u2
+setup_code.y -> setup.u2
+group_mode -> occupied.u1
+group_mode -> cooldown.u1
+group_mode -> setup.u1
+cooling -> can_cool.u1
+cooling_loop -> modulation.u1
+occupied_min_flow -> minimum.u1
+cooling_max_flow -> maximum.u1
+supply_temperature -> cooler.u1
+zone_temperature -> cooler.u2
+occupied.y -> minimum.u2
+occupied.y -> cooling_mode.u1
+cooldown.y -> preconditioning.u1
+setup.y -> preconditioning.u2
+preconditioning.y -> cooling_mode.u2
+cooling_mode.y -> maximum.u2
+zero.y -> minimum.u3
+zero.y -> maximum.u3
+minimum.y -> active_min_flow
+minimum.y -> span.u2
+minimum.y -> mapped_flow.u1
+minimum.y -> select_flow.u3
+maximum.y -> active_max_flow
+maximum.y -> span.u1
+span.y -> modulation.u2
+modulation.y -> mapped_flow.u2
+mapped_flow.y -> select_flow.u1
+warm_air.y -> warm_supply_air
+cooler.y -> warm_air.u
+cooler.y -> can_cool.u2
+can_cool.y -> select_flow.u2
+select_flow.y -> airflow_setpoint

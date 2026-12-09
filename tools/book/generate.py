@@ -309,6 +309,7 @@ def build_playbooks():
 
 def build_routines(destination=None):
     """Use the existing card/book idiom without treating references as deployments."""
+    from tools.lint.routine_bundle import boundary
     from tools.routines.reference import ARTIFACTS, catalog_rows, read_json, safe_path
     destination = destination or SRC / "routines"
     destination.mkdir(parents=True, exist_ok=True)
@@ -330,14 +331,14 @@ def build_routines(destination=None):
         fm, body = read_card(directory / "card.md")
         if any(fm.get(key) != row[key] for key in ("id", "name", "status")):
             raise ValueError(f"{row['id']}: catalog/card mismatch")
-        ref = read_json(directory / "reference.json")
+        ref = boundary(directory, fm, read_json(directory / "interface.json"))
         out = [f"# {row['id']} — {row['name']}\n",
                "> **Reference only. No deployment qualification.** Engine replay is "
                "software evidence, not commissioning or safe actuation evidence.\n",
                "| | |", "|---|---|",
                f"| **Status** | {row['status']} |",
-               f"| **Source baseline** | {ref['standard']} |",
-               f"| **Included clauses** | {', '.join(ref['clauses'])} |",
+               f"| **Source baseline** | {fm['standard']} |",
+               f"| **Included clauses** | {fm['g36']} |",
                "| **Execution profile** | Algebraic, scalar, Open Control Engine reference replay |",
                "| **Deployment inventory** | Not listed |", "",
                "## Typed boundary\n", "| Port | Direction | Type / unit |",
@@ -351,7 +352,7 @@ def build_routines(destination=None):
         out.append("")
         out.append(re.sub(r"!\[([^\]]*)\]\(overview\.svg\)", r"[![\1](overview.svg)](overview.svg)", body))
         # Keep canonical relative links valid by preserving each bundle as a directory.
-        # Download names remain reference.cxf.jsonld, never deployment-like names.
+        shutil.copytree(directory / "mutants", target / "mutants")
         for artifact in ARTIFACTS:
             if artifact == "card.md":
                 continue
@@ -361,8 +362,8 @@ def build_routines(destination=None):
             else:
                 shutil.copyfile(source, target / artifact)
         (target / "index.md").write_text("\n".join(out) + "\n", encoding="utf-8")
-        index.append(f"| [{row['name']}]({row['id']}/index.md) | {ref['standard']} | "
-                     f"{', '.join(ref['clauses'])} | reference |")
+        index.append(f"| [{row['name']}]({row['id']}/index.md) | {fm['standard']} | "
+                     f"{fm['g36']} | reference |")
         pages.append((row["id"], row["name"]))
     guide = (REPO / "routines/README.md").read_text(encoding="utf-8")
     index.append("## Reference replay\n" + guide.split("## Reference replay\n", 1)[1].replace("../Handoff.md", "../handoff.md"))

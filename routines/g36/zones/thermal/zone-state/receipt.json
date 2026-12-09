@@ -1,0 +1,240 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 2,
+      "step_s": 1
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 1,
+      "entries": [
+        {
+          "content_id": "oce:canon1:87f55857dd2a335f879f401a741243d722a9888e7ff5be722dc4b8228650d5ef",
+          "digest": "fnv1a128:8a008b3e86e001393b52f17abe66a013",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:g36_05_03_zone_state.heating",
+            "t": 0.0
+          },
+          "path": "mutants/heating_threshold_high.cxf.jsonld",
+          "scenario": "tiny-heat",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 1
+    },
+    "scenarios": [
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "idle",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "heating",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "cooling",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "both-active",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "tiny-heat",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "tiny-cool",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "signed-zero",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 12,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 3,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "conflict-transition",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 24,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 96,
+        "failed": 0,
+        "masked": 0,
+        "passed": 96
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 8,
+        "total": 8
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:8d2077c5182bfb95f94d9cc0a30011cbe3840fe90ba959e6121b5fcbf8c8331a",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:c7d44af754122b6744c8e443c3cf2a5f",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:42c89b93a44cb142ca90dc45b696b963",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}
