@@ -4,6 +4,16 @@
     "step_s": 5,
     "horizon_s": 1800
   },
+  "mutants": [
+    {
+      "path": "mutants/short_start_proof.cxf.jsonld",
+      "description": "Allows only 10 seconds for the pump to prove a commanded start."
+    },
+    {
+      "path": "mutants/credit_start_mismatch_to_stop.cxf.jsonld",
+      "description": "Times either mismatch for stop proof, letting an unproven start pay down the subsequent unexpected-run delay."
+    }
+  ],
   "scenarios": [
     {
       "name": "agreement_running_stays_silent",
@@ -551,6 +561,76 @@
           "from_s": 0,
           "to_s": 1800,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "unexpected_run_must_serve_its_own_window_after_a_failed_start",
+      "description": "A failed start changes directly to an unexpected run. The fail-to-start flag clears and the new direction must serve the full stop-proof interval.",
+      "inputs": {
+        "pump_cmd": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 120,
+            "value": false
+          }
+        ],
+        "pump_status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 120,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFailToStart",
+          "from_s": 20,
+          "to_s": 115,
+          "equals": true
+        },
+        {
+          "output": "yUnexpectedRun",
+          "from_s": 20,
+          "to_s": 115,
+          "equals": false
+        },
+        {
+          "output": "yFailToStart",
+          "from_s": 125,
+          "to_s": 175,
+          "equals": false
+        },
+        {
+          "output": "yUnexpectedRun",
+          "from_s": 125,
+          "to_s": 175,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 125,
+          "to_s": 175,
+          "equals": false
+        },
+        {
+          "output": "yUnexpectedRun",
+          "from_s": 185,
+          "to_s": 1800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 185,
+          "to_s": 1800,
+          "equals": true
         }
       ]
     }

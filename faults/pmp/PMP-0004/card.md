@@ -5,7 +5,7 @@ derived_from: null
 id: PMP-0004
 name: Pump short-cycling
 equipment: pmp
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -28,7 +28,7 @@ points:
   - pump_status
 outputs:
   - name: yFault
-    description: True while the observed rising-edge count is strictly above max_starts in the trailing evaluation_window
+    description: True when the rolling start count exceeds max_starts; during the first evaluation_window the raw output uses an extrapolated count and the host reports NO_EVAL
 params:
   initial_running_status:
     default: false
@@ -66,6 +66,11 @@ validation:
     scenarios: 2
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and the graph copy uses count_scale=60. Cycles completed inside 120 s remain unobservable"
+verified:
+  content_id: "oce:canon1:21774c91a4e51a0a8b4f6ddcd5ecfad56d4986b754c9be7bad3a19be832bed38"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:819bd54aef129fee12ac4a64384917e2"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

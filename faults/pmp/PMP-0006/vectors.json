@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_excess.cxf.jsonld",
+      "description": "Reports high power when the positive residual only equals the allowance."
+    },
+    {
+      "path": "mutants/short_power_delay.cxf.jsonld",
+      "description": "Reports excess pump power one minute before the specified half hour."
+    },
+    {
+      "path": "mutants/allowance_from_actual_power.cxf.jsonld",
+      "description": "Scales the residual allowance by measured power instead of expected power."
+    }
+  ],
   "scenarios": [
     {
       "name": "baseline_zero_not_evaluable",

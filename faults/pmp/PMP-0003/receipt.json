@@ -1,0 +1,318 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 1800,
+      "step_s": 5
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 2,
+      "entries": [
+        {
+          "content_id": "oce:canon1:7eb3111b421159924cb0499cc317e6f9c3dc0c408acc328d09672f424c017788",
+          "digest": "fnv1a128:82027ba7198690fb524c3370d45f48fc",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:pmp_0003.yFailToStart",
+            "t": 10.0
+          },
+          "path": "mutants/short_start_proof.cxf.jsonld",
+          "scenario": "fail_to_start_asserts_at_start_proof_time",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:fe2a07409fc030b14b5c9dcca47c3e1ba9286221962169d74743df17a2367d6d",
+          "digest": "fnv1a128:57ae93cae4609bcfdbc5123a99029019",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 3,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:pmp_0003.yUnexpectedRun",
+            "t": 125.0
+          },
+          "path": "mutants/credit_start_mismatch_to_stop.cxf.jsonld",
+          "scenario": "unexpected_run_must_serve_its_own_window_after_a_failed_start",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 2
+    },
+    "scenarios": [
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1083,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1083
+        },
+        "name": "agreement_running_stays_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1083,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1083
+        },
+        "name": "agreement_stopped_stays_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1083,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1083
+        },
+        "name": "fail_to_start_asserts_at_start_proof_time",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1083,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1083
+        },
+        "name": "unexpected_run_asserts_at_stop_proof_time",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 722,
+          "failed": 0,
+          "masked": 0,
+          "passed": 722
+        },
+        "name": "run_proof_lost_mid_cycle",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1083,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1083
+        },
+        "name": "normal_start_and_stop_lag_stay_silent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 722,
+          "failed": 0,
+          "masked": 0,
+          "passed": 722
+        },
+        "name": "vfd_ramp_alarms_at_the_shipped_default",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 722,
+          "failed": 0,
+          "masked": 0,
+          "passed": 722
+        },
+        "name": "command_flip_during_start_window_resets_timer",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 8,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1071,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1071
+        },
+        "name": "direction_flip_reserves_the_new_window",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1083,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1083
+        },
+        "name": "chattering_status_never_matures",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 7,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 361,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 721,
+          "failed": 0,
+          "masked": 0,
+          "passed": 721
+        },
+        "name": "unexpected_run_must_serve_its_own_window_after_a_failed_start",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 3971,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 10456,
+        "failed": 0,
+        "masked": 0,
+        "passed": 10456
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 11,
+        "total": 11
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:624c31d9209f111354fb02ba8664c0543452e482188334d3532d5c5b56577d7e",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:b5b5c811affeffb92c360c3cef4b7012",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:b264f1d32b4a64524c971a6fa32cb768",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

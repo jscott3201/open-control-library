@@ -5,7 +5,7 @@ derived_from: null
 id: PMP-0006
 name: Pump input-power degradation
 equipment: pmp
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -59,6 +59,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: MEASURED_KWH_X_GRID_FACTOR
+verified:
+  content_id: "oce:canon1:421b4ad281048fe1700873c0772e011472d35be299d08c4130a6fb981722a85f"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:2e6358f605f6c5952f6fddb804809323"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
