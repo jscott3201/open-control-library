@@ -1,0 +1,629 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.vfd_speed"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.vfd_process_value"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.vfd_process_sp"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.yProcessHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.yProcessLow"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.maxSpd"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.tol"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.atMax"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errLow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processLow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.anyError"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.candidate"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.persist"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.maxSpd",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.maxSpd.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.maxSpd.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.maxSpd.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "100.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.maxSpd.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.tol",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.tol.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.tol.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.tol.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "3.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.tol.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.speedCeiling.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.atMax.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.atMax",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Greater",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.atMax.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.atMax.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.atMax.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.atMax.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.atMax.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.atMax.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.candidate.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.errHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errHigh.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errHigh.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.errHigh.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.errHigh.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.errHigh.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processHigh.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.processHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processHigh.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processHigh.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.processHigh.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "10.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.processHigh.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.processHigh.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.anyError.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.yProcessHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.anyError.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.errLow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errLow.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errLow.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errLow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.errLow.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.errLow.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.errLow.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processLow.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.processLow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processLow.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processLow.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.processLow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.processLow.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "10.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.processLow.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.processLow.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.yProcessLow"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.anyError",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Or",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.anyError.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.anyError.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.anyError.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.anyError.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.anyError.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.anyError.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.candidate.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.candidate",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.candidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.candidate.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.candidate.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.candidate.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.candidate.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.candidate.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.persist.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.persist",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.persist.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.persist.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.persist.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.persist.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.persist.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "900.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.persist.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.persist.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.persist.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.vfd_speed",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.atMax.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.vfd_process_value",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errHigh.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errLow.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.vfd_process_sp",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errHigh.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0003.errLow.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.yProcessHigh",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0003.yProcessLow",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

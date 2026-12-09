@@ -4,6 +4,24 @@
     "step_s": 60,
     "horizon_s": 7200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_speed_count.cxf.jsonld",
+      "description": "Treats exactly six speed crossings as exceeding the allowed count."
+    },
+    {
+      "path": "mutants/inclusive_process_count.cxf.jsonld",
+      "description": "Treats exactly six process crossings as exceeding the allowed count."
+    },
+    {
+      "path": "mutants/short_hunting_delay.cxf.jsonld",
+      "description": "Alarms after four minutes of overlapping speed and process instability instead of five."
+    },
+    {
+      "path": "mutants/signed_process_average.cxf.jsonld",
+      "description": "Averages signed process error so positive and negative excursions can cancel inside the allowance band."
+    }
+  ],
   "scenarios": [
     {
       "name": "constant_speed_first_sample_artifact",
@@ -5288,7 +5306,7 @@
     },
     {
       "name": "window_aging_clears",
-      "description": "The loop hunts through t=3600 s and then speed settles while PV remains 11 units off setpoint. The process diagnostic stays active; speed crossings and MAD must age out before the fault clears.",
+      "description": "From 3,600 s onward, speed settles at 50 while PV keeps oscillating ±12 (112/88) around setpoint 100. The process diagnostic stays active; speed crossings and MAD age out until the fault clears.",
       "inputs": {
         "vfd_speed": [
           {
@@ -6457,6 +6475,181 @@
           "output": "yProcessUnstable",
           "from_s": 0,
           "to_s": 7200,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "six_process_crossings_leave_the_process_diagnostic_clear",
+      "description": "Each 900-second window contains three complete process cycles. Speed hunts and absolute process error exceeds the allowance, but exactly six process crossings do not exceed the limit.",
+      "inputs": {
+        "vfd_speed": [
+          {
+            "t": 0,
+            "value": 66
+          },
+          {
+            "t": 120,
+            "value": 34
+          },
+          {
+            "t": 240,
+            "value": 66
+          },
+          {
+            "t": 360,
+            "value": 34
+          },
+          {
+            "t": 480,
+            "value": 66
+          },
+          {
+            "t": 600,
+            "value": 34
+          },
+          {
+            "t": 720,
+            "value": 66
+          },
+          {
+            "t": 840,
+            "value": 34
+          },
+          {
+            "t": 960,
+            "value": 66
+          },
+          {
+            "t": 1080,
+            "value": 34
+          },
+          {
+            "t": 1200,
+            "value": 66
+          },
+          {
+            "t": 1320,
+            "value": 34
+          },
+          {
+            "t": 1440,
+            "value": 66
+          },
+          {
+            "t": 1560,
+            "value": 34
+          },
+          {
+            "t": 1680,
+            "value": 66
+          },
+          {
+            "t": 1800,
+            "value": 34
+          },
+          {
+            "t": 1920,
+            "value": 66
+          },
+          {
+            "t": 2040,
+            "value": 34
+          },
+          {
+            "t": 2160,
+            "value": 66
+          },
+          {
+            "t": 2280,
+            "value": 34
+          }
+        ],
+        "vfd_process_value": [
+          {
+            "t": 0,
+            "value": 116
+          },
+          {
+            "t": 120,
+            "value": 84
+          },
+          {
+            "t": 300,
+            "value": 116
+          },
+          {
+            "t": 420,
+            "value": 84
+          },
+          {
+            "t": 600,
+            "value": 116
+          },
+          {
+            "t": 720,
+            "value": 84
+          },
+          {
+            "t": 900,
+            "value": 116
+          },
+          {
+            "t": 1020,
+            "value": 84
+          },
+          {
+            "t": 1200,
+            "value": 116
+          },
+          {
+            "t": 1320,
+            "value": 84
+          },
+          {
+            "t": 1500,
+            "value": 116
+          },
+          {
+            "t": 1620,
+            "value": 84
+          },
+          {
+            "t": 1800,
+            "value": 116
+          },
+          {
+            "t": 1920,
+            "value": 84
+          },
+          {
+            "t": 2100,
+            "value": 116
+          },
+          {
+            "t": 2220,
+            "value": 84
+          }
+        ],
+        "vfd_process_sp": 100
+      },
+      "expect": [
+        {
+          "output": "ySpeedHunting",
+          "from_s": 2340,
+          "to_s": 2340,
+          "equals": true
+        },
+        {
+          "output": "yProcessUnstable",
+          "from_s": 2340,
+          "to_s": 2340,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2340,
+          "to_s": 2340,
           "equals": false
         }
       ]

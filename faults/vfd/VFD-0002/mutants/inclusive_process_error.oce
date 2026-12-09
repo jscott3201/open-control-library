@@ -1,0 +1,29 @@
+sequence vfd_0002
+derived_from none
+in vfd_speed : Real
+in vfd_process_value : Real
+in vfd_process_sp : Real
+out yFault : Boolean
+block minSpd = CDL.Reals.Sources.Constant(k = 20.0)
+block tol = CDL.Reals.Sources.Constant(k = 3.0)
+block speedFloor = CDL.Reals.Add
+block atMin = CDL.Reals.Less
+block err = CDL.Reals.Subtract
+block absErr = CDL.Reals.Abs
+block belowAllowance = CDL.Reals.LessThreshold(t = 10.0)
+block pvOff = CDL.Logical.Not
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+minSpd.y -> speedFloor.u1
+tol.y -> speedFloor.u2
+speedFloor.y -> atMin.u2
+atMin.y -> both.u1
+err.y -> absErr.u
+absErr.y -> belowAllowance.u
+belowAllowance.y -> pvOff.u
+pvOff.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+vfd_speed -> atMin.u1
+vfd_process_value -> err.u1
+vfd_process_sp -> err.u2

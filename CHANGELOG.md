@@ -16,13 +16,22 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the variable frequency drive fault bundles
+
+`VFD-0001`, `VFD-0002`, `VFD-0003`, `VFD-0004` and `VFD-0005` catch all 15 mutants
+at engine `v0.8.0`. A new `VFD-0004` scenario shows that six process crossings per
+window do not trigger the process diagnostic even while speed hunts. VFD grows from
+79 to 80 scenarios. Correct the descriptions of the serial delays (`VFD-0001`),
+the strict minimum-speed boundary (`VFD-0002`) and the settling trace (`VFD-0004`).
+(GitHub #150)
+
 ### Verify the energy recovery ventilator fault bundles
 
 `ERV-0001`, `ERV-0002`, `ERV-0003`, `ERV-0004` and `ERV-0005` catch all 15
 mutants at engine `v0.8.0`. Two scenarios distinguish protected cold time from
 unprotected operation (`ERV-0002`) and exercise the exhaust side of the exact
 airflow imbalance limit (`ERV-0005`). ERV grows from 67 to 69 scenarios.
-(GitHub #136)
+(GitHub #149)
 
 ### Verify the hydronic heat-exchanger fault bundles
 

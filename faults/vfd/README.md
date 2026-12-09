@@ -13,11 +13,11 @@ Point dictionary: [`points/vfd.points.json`](../../points/vfd.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| VFD-0001 | Command vs feedback deviation | 2 | rule | **draft** |
-| VFD-0002 | At minimum speed with load unsatisfied | 3 | rule | **draft** |
-| VFD-0003 | At maximum speed with load unsatisfied | 3 | rule | **draft** |
-| VFD-0004 | VFD process-loop hunting | 3 | rule | **draft** |
-| VFD-0005 | VFD not in remote automatic control | 2 | rule | **draft** |
+| VFD-0001 | Command vs feedback deviation | 2 | rule | **verified** |
+| VFD-0002 | At minimum speed with load unsatisfied | 3 | rule | **verified** |
+| VFD-0003 | At maximum speed with load unsatisfied | 3 | rule | **verified** |
+| VFD-0004 | VFD process-loop hunting | 3 | rule | **verified** |
+| VFD-0005 | VFD not in remote automatic control | 2 | rule | **verified** |
 
 VFD-0001/0002 severity and method follow the reference's ch.15 cards. The three
 library-authored expansion rules classify their adopted thresholds and source

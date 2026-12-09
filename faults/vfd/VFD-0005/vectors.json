@@ -4,6 +4,16 @@
     "step_s": 60,
     "horizon_s": 1800
   },
+  "mutants": [
+    {
+      "path": "mutants/short_mode_settle_time.cxf.jsonld",
+      "description": "Alarms after four minutes of lost automatic authority instead of five."
+    },
+    {
+      "path": "mutants/require_both_modes.cxf.jsonld",
+      "description": "Requires simultaneous local mode and active bypass when either one defeats remote control."
+    }
+  ],
   "scenarios": [
     {
       "name": "boolean_matrix_enable_false_auto_false_bypass_false",

@@ -5,7 +5,7 @@ derived_from: null
 id: VFD-0001
 name: Command vs feedback deviation
 equipment: vfd
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -61,6 +61,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:fe634dbb7294888908f36753b0a86c55394a608dad97e4f531ba696570cb293b"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:778692ccb3f215c11e1244f24417b369"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

@@ -5,7 +5,7 @@ derived_from: null
 id: VFD-0004
 name: VFD process-loop hunting
 equipment: vfd
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -85,6 +85,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:342a26ee0f8cf893d33af6af938559e77b1618b2a82a90a8ea434bb42e84bf62"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:d2afff777c6445e039189f939734afb0"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description

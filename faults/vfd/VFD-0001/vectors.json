@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 2400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_deviation.cxf.jsonld",
+      "description": "Counts a five-point tracking deviation as outside the tolerance."
+    },
+    {
+      "path": "mutants/short_tracking_delay.cxf.jsonld",
+      "description": "Qualifies tracking deviation one minute early while retaining the separate five-minute alarm delay."
+    },
+    {
+      "path": "mutants/signed_tracking_error.cxf.jsonld",
+      "description": "Uses signed command minus feedback, missing a drive that overruns its command."
+    }
+  ],
   "scenarios": [
     {
       "name": "drive_tracking_command",
@@ -29,7 +43,7 @@
     },
     {
       "name": "feedback_below_command",
-      "description": "Commanded to 60%, running at 40%: the drive is 20 points short of what it was asked for. Both delays run from t=0 under delayOnInit, so the alarm lands 600 s in (deviation_duration + alarm_delay).",
+      "description": "Commanded to 60%, running at 40%: the drive is 20 points short of what it was asked for. The tracking delay starts at t=0 and the alarm delay starts at t=300 s, so the alarm lands 600 s in (deviation_duration + alarm_delay).",
       "inputs": {
         "vfd_speed_cmd": 60.0,
         "vfd_speed": 40.0

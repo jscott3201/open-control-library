@@ -1,0 +1,37 @@
+sequence vfd_0003
+derived_from none
+in vfd_speed : Real
+in vfd_process_value : Real
+in vfd_process_sp : Real
+out yFault : Boolean
+out yProcessHigh : Boolean
+out yProcessLow : Boolean
+block maxSpd = CDL.Reals.Sources.Constant(k = 100.0)
+block tol = CDL.Reals.Sources.Constant(k = 3.0)
+block speedCeiling = CDL.Reals.Subtract
+block atMax = CDL.Reals.Greater
+block errHigh = CDL.Reals.Subtract
+block processHigh = CDL.Reals.GreaterThreshold(t = 10.0)
+block errLow = CDL.Reals.Subtract
+block processLow = CDL.Reals.GreaterThreshold(t = 10.0)
+block anyError = CDL.Logical.Or
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 840.0, delayOnInit = true)
+maxSpd.y -> speedCeiling.u1
+tol.y -> speedCeiling.u2
+speedCeiling.y -> atMax.u2
+atMax.y -> candidate.u1
+errHigh.y -> processHigh.u
+processHigh.y -> anyError.u1
+processHigh.y -> yProcessHigh
+errLow.y -> processLow.u
+processLow.y -> anyError.u2
+processLow.y -> yProcessLow
+anyError.y -> candidate.u2
+candidate.y -> persist.u
+persist.y -> yFault
+vfd_speed -> atMax.u1
+vfd_process_value -> errHigh.u1
+vfd_process_value -> errLow.u2
+vfd_process_sp -> errHigh.u2
+vfd_process_sp -> errLow.u1
