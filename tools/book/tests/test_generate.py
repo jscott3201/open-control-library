@@ -35,6 +35,12 @@ class PointBookGenerationTests(unittest.TestCase):
         )
         self.assertIn("[`occ_scheduled`](../../points/sys.md#occ_scheduled)", system)
 
+    def test_converted_fault_page_shows_the_receipt_stamp(self):
+        page = self.render("AHU-0016")
+        self.assertIn("**verified** — engine `0.8.0`", page)
+        self.assertIn("3/3 mutants caught", page)
+        self.assertIn("vectors `spec:fnv1a128:", page)
+
     def test_point_pages_render_alias_links_without_duplicate_anchors(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             destination = Path(temporary_directory) / "points"

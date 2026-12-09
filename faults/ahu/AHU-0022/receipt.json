@@ -1,0 +1,249 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 21600,
+      "step_s": 150
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:722a223993643203f6054cfa2a059484301700933d768067ce1d99ce6d2713ea",
+          "digest": "fnv1a128:ecc340063857c69974ba696f9d9e1c34",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0022.yFault",
+            "t": 11850.0
+          },
+          "path": "mutants/absolute_threshold_high.cxf.jsonld",
+          "scenario": "marginal_oscillation",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:24a7d1cebcf5baf3095a29d5c38b71fa5f1d735c447dd44ccf962c9057ac2425",
+          "digest": "fnv1a128:9d87f29fec7d3e0adae85c5c099a18f5",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0022.yFault",
+            "t": 11550.0
+          },
+          "path": "mutants/ratio_threshold_high.cxf.jsonld",
+          "scenario": "hunting_onset",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:ddd18b9ab2fc95fb959343e2f61a2d07034f3118686915bed55e06e26c7048f8",
+          "digest": "fnv1a128:27cf3106e36e011a00d498ac3a1a4220",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0022.yFault",
+            "t": 9450.0
+          },
+          "path": "mutants/no_persistence.cxf.jsonld",
+          "scenario": "hunting_onset",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 145,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 145,
+          "failed": 0,
+          "masked": 0,
+          "passed": 145
+        },
+        "name": "stable_operation",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 145,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 138,
+          "failed": 0,
+          "masked": 0,
+          "passed": 138
+        },
+        "name": "hunting_onset",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 145,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 145,
+          "failed": 0,
+          "masked": 0,
+          "passed": 145
+        },
+        "name": "noisy_but_consistent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 145,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 145,
+          "failed": 0,
+          "masked": 0,
+          "passed": 145
+        },
+        "name": "small_oscillation",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 145,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 138,
+          "failed": 0,
+          "masked": 0,
+          "passed": 138
+        },
+        "name": "marginal_oscillation",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 145,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 145,
+          "failed": 0,
+          "masked": 0,
+          "passed": 145
+        },
+        "name": "onset_stops_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 145,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 145,
+          "failed": 0,
+          "masked": 0,
+          "passed": 145
+        },
+        "name": "mode_change_step",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 1015,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 1001,
+        "failed": 0,
+        "masked": 0,
+        "passed": 1001
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 7,
+        "total": 7
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:41929ad6002ca4fd71b8fd8363a1a5fdb9339e5706a1f5e3afe17b51f4951e53",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:63aef37ab82a0a90c1abd4312ecb8bb8",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:13e60abb94aac9703e2a5100ece2e53d",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

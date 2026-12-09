@@ -1,5 +1,7 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0016
 name: Simultaneous heating and cooling
 equipment: ahu
@@ -52,9 +54,10 @@ emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
 verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:faddaaad1ed2bc2adfaece89cbc5a5bb9fa68eccc958c800678ddaf37edf2d7b"
-  date: 2026-12-09
+  content_id: "oce:canon1:bfe1a653a424236fc8b67497677359c845e1237564b0c1fe0c293d9c012260a9"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:e297c2233b179506b8fd12d3c4dd00b8"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -74,7 +77,7 @@ yFault = (htg_vlv_cmd > htg_vlv_threshold)
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0016 block graph](diagram.svg)
 
@@ -112,6 +115,8 @@ basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
+- The `both_open` windows leave the 900 s expiry tick unasserted. A delay of
+  930 s instead of 900 s therefore passes these vectors.
 - The reference card's precondition ("equipment in occupied mode or fan
   running") is declared in frontmatter for host enforcement rather than encoded
   in the block graph. The CXF computes the pure fault condition; gating its

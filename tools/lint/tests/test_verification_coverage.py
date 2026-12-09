@@ -1,4 +1,4 @@
-"""Exercise the transition while the library itself has no converted bundles."""
+"""Exercise the verifier partition independently of the current conversion count."""
 
 import json
 import sys
@@ -46,19 +46,10 @@ class CoverageTests(unittest.TestCase):
         self.marker.touch()
 
     def test_only_converted_bundle_runs_with_oce(self):
-        with patch.object(coverage.subprocess, "run") as run:
+        with patch.object(coverage, "verify_converted") as replay:
             coverage.verify(self.root)
-        run.assert_called_once_with(
-            [
-                str(self.root / coverage.OCE),
-                "verify",
-                "vectors.json",
-                "--subject",
-                "graph.cxf.jsonld",
-                "--require-mutants-caught",
-            ],
-            cwd=self.root / self.routine,
-            check=True,
+        replay.assert_called_once_with(
+            self.root / coverage.OCE, self.root / self.routine, "reference"
         )
 
     def test_hidden_from_both_tools(self):

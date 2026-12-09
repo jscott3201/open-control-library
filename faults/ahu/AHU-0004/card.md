@@ -1,5 +1,7 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0004
 name: Excessive operating state changes per hour
 equipment: ahu
@@ -27,6 +29,11 @@ outputs:
   - name: yFault
     description: True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay
 params:
+  initial_state:
+    default: 0
+    unit: "1"
+    description: Operating state against which the first sample is compared for a transition
+    cxf: chg.pre_u_start
   os_max:
     default: 7.0
     unit: "1/h"
@@ -56,9 +63,10 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:7e7724896832e40cdfdb908ab2703a0dcf352526017ce05f959c1cfe7f1b8305"
-  date: 2026-12-09
+  content_id: "oce:canon1:2c57b4fd222a41d0d1e7ba2dbe1b2cef850af7655acfbda98a00e62c391a006a"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:b6f9f49809abb0d556cdc3f8c04e1b26"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description
@@ -82,7 +90,7 @@ count  = MovingAverage(pulse, count_window) × count_scale       transitions in 
 yFault = count > os_max, sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0004 block graph](diagram.svg)
 

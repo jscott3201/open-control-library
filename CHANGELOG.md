@@ -16,6 +16,22 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Converted fault bundles
+
+- `AHU-0016`, `AHU-0004` and `AHU-0022` now ship their authored text, emitted
+  CXF, mutants and exact replay receipts. Their content ids change with the
+  new sequence names. No clock, scenario, expectation or rule logic changed.
+  The `verified` stamp now copies `content_id`, `engine_version` (`0.8.0`),
+  `spec_id` and `mutants: {caught, total}` from each receipt:
+  - `AHU-0016`: `oce:canon1:bfe1a653a424236fc8b67497677359c845e1237564b0c1fe0c293d9c012260a9`,
+    `spec:fnv1a128:e297c2233b179506b8fd12d3c4dd00b8`, 3/3 caught. `both_open` catches `heating_threshold_high`, `cooling_threshold_high` and `no_persistence`.
+  - `AHU-0004`: `oce:canon1:2c57b4fd222a41d0d1e7ba2dbe1b2cef850af7655acfbda98a00e62c391a006a`,
+    `spec:fnv1a128:b6f9f49809abb0d556cdc3f8c04e1b26`, 2/2 caught. `seven_per_hour_stays_clear` catches `count_threshold_low`; `sustained_thrash` catches `no_persistence`.
+  - `AHU-0022`: `oce:canon1:41929ad6002ca4fd71b8fd8363a1a5fdb9339e5706a1f5e3afe17b51f4951e53`,
+    `spec:fnv1a128:13e60abb94aac9703e2a5100ece2e53d`, 3/3 caught. `marginal_oscillation` catches `absolute_threshold_high`; `hunting_onset` catches `ratio_threshold_high` and `no_persistence`.
+  The gate compares regenerated graph and mutant CXF, receipts, and card stamps;
+  the other 136 registry rows retain their inherited replay (issue #107).
+
 ### Engine pin
 
 - Advance `ENGINE_PIN` to engine `v0.8.0` (`603641e`). The inherited verifier

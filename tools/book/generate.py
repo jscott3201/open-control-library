@@ -86,7 +86,13 @@ def render_fault_page(
 
     status = fm.get("status", "")
     verified = fm.get("verified") or {}
-    if status == "verified" and verified:
+    if status == "verified" and "mutants" in verified:
+        score = verified["mutants"]
+        status = (
+            f"**verified** — engine `{verified['engine_version']}`, `{verified['content_id']}`, "
+            f"vectors `{verified['spec_id']}`, {score['caught']}/{score['total']} mutants caught"
+        )
+    elif status == "verified" and verified:
         status = (
             f"**verified** — engine `{verified.get('engine_rev')}`, "
             f"`{verified.get('content_id')}`, {verified.get('date')}"

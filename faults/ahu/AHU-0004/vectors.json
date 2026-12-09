@@ -1,6 +1,16 @@
 {
-  "schema": "cxf-library/vectors/v1",
+  "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 14400 },
+  "mutants": [
+    {
+      "path": "mutants/count_threshold_low.cxf.jsonld",
+      "description": "Lowers the count threshold so that seven operating-state changes per hour can alarm."
+    },
+    {
+      "path": "mutants/no_persistence.cxf.jsonld",
+      "description": "Drops the one-hour persistence delay on excessive state changes."
+    }
+  ],
   "scenarios": [
     {
       "name": "stable_state",
