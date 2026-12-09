@@ -22,7 +22,7 @@ whose numbers overlap GitHub's.
 Two new scenarios check that above-expected effectiveness is healthy (`HX-0001`)
 and that time spent disabled does not count toward the secondary missing-flow
 alarm (`HX-0002`). HX grows from 47 to 49 scenarios. The gate now labels the
-empty inherited fault sweep explicitly. (GitHub #141)
+empty inherited fault sweep explicitly. (GitHub #148)
 
 ### Convert the final two inherited faults
 
