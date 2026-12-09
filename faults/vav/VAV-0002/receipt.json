@@ -1,0 +1,327 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 21600,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 4,
+      "entries": [
+        {
+          "content_id": "oce:canon1:f416db9fce17918492810525d0dafad394a1856c5377f02710b3083ec47aba66",
+          "digest": "fnv1a128:603ba9d86199e9e0e93a56d476676165",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0002.yFault",
+            "t": 5400.0
+          },
+          "path": "mutants/inclusive_maximum_request.cxf.jsonld",
+          "scenario": "request_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:3f063c14cb67988f387f5798abfe42b26894604bcb275ff6db6ddeebe2557b4f",
+          "digest": "fnv1a128:45923e48b01307d1352a5fdcf68af5fa",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0002.yFault",
+            "t": 5100.0
+          },
+          "path": "mutants/short_rogue_dwell.cxf.jsonld",
+          "scenario": "rogue_zone_others_satisfied",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f8e52968589404c5d82873c052c7511d338ce4adc9d250582bb9d19ea04ef434",
+          "digest": "fnv1a128:c12a5f16d895d6c94e6c2ac47e2400f6",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0002.yFault",
+            "t": 5100.0
+          },
+          "path": "mutants/short_rogue_alarm_delay.cxf.jsonld",
+          "scenario": "rogue_zone_others_satisfied",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:91a98c004f70c9c6220a37769ee2687223dbc60d846591cea24028eb9282bf78",
+          "digest": "fnv1a128:e52b6701e605c52c1f2eb6c8e8646275",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0002.yFault",
+            "t": 6600.0
+          },
+          "path": "mutants/satisfaction_after_rogue_dwell.cxf.jsonld",
+          "scenario": "satisfaction_drops_mid_hold",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 4
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "normal_diversity",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 72,
+          "failed": 0,
+          "masked": 0,
+          "passed": 72
+        },
+        "name": "rogue_zone_others_satisfied",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "many_zones_unsatisfied",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "request_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 72,
+          "failed": 0,
+          "masked": 0,
+          "passed": 72
+        },
+        "name": "quantized_request_just_above_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "satisfaction_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 72,
+          "failed": 0,
+          "masked": 0,
+          "passed": 72
+        },
+        "name": "satisfaction_just_above_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 73,
+          "failed": 0,
+          "masked": 0,
+          "passed": 73
+        },
+        "name": "request_released_before_rogue_duration",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 72,
+          "failed": 0,
+          "masked": 0,
+          "passed": 72
+        },
+        "name": "satisfaction_drops_mid_hold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 73,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 71,
+          "failed": 0,
+          "masked": 0,
+          "passed": 71
+        },
+        "name": "rogue_zone_alarms_then_clears",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 730,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 724,
+        "failed": 0,
+        "masked": 0,
+        "passed": 724
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 10,
+        "total": 10
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:6e2578f541c9cc0e59b073bd6b09b06c9cc915849cec628943e261e8a1a19a5b",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:ff595131fca96c08a9f3b9d675a5184b",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:15139aaef55ef8fef6dec204ae05a3eb",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

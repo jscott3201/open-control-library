@@ -5,7 +5,7 @@ derived_from: null
 id: VAV-0009
 name: Reheat coil leakage CUSUM
 equipment: vav
-status: draft
+status: verified
 phase: 3
 method: statistical
 severity: 3
@@ -90,6 +90,11 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:16a14ab972b57ce9bf4d7b672c3800b632f31f5ce5e01a7192e68930ec53cc08"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:c00893cd3e82a18661a8635a1b4bb819"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -232,7 +237,7 @@ error, VAV-0008 zone temperature error, this card the reheat-off discharge
 rise. This is the only channel that needs `vav_dat`; a box without it runs the
 other two as the source's reduced VPACC and loses only this coil's coverage.
 
-VAV-0003 and this card meet at the same valve from opposite sides: 052
+VAV-0003 and this card meet at the same valve from opposite sides: VAV-0003
 convicts a valve *commanded* open while the zone is satisfied, this card a
 valve *passing* while commanded shut. Neither suppresses the other — a failed
 actuator can produce both in one afternoon, and seeing both is the diagnosis.

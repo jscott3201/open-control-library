@@ -982,7 +982,7 @@
       "family": "vav",
       "name": "VAV minimum airflow setpoint too high",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VAV-FC-050"
     },
     {
@@ -990,7 +990,7 @@
       "family": "vav",
       "name": "Rogue zone driving AHU reset",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VAV-FC-051"
     },
     {
@@ -998,7 +998,7 @@
       "family": "vav",
       "name": "Reheat valve open with zone satisfied",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VAV-FC-052"
     },
     {
@@ -1006,7 +1006,7 @@
       "family": "vav",
       "name": "VAV airflow tracking error",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VAV-FC-053"
     },
     {
@@ -1014,7 +1014,7 @@
       "family": "vav",
       "name": "VAV damper hunting or oscillation",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VAV-FC-054"
     },
     {
@@ -1022,7 +1022,7 @@
       "family": "vav",
       "name": "Reheat waste during cooling season",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VAV-FC-055"
     },
     {
@@ -1030,7 +1030,7 @@
       "family": "vav",
       "name": "VAV airflow tracking CUSUM",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VAV-FC-101"
     },
     {
@@ -1038,7 +1038,7 @@
       "family": "vav",
       "name": "Zone temperature CUSUM",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VAV-FC-102"
     },
     {
@@ -1046,7 +1046,7 @@
       "family": "vav",
       "name": "Reheat coil leakage CUSUM",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VAV-FC-103"
     },
     {
@@ -1054,7 +1054,7 @@
       "family": "vav",
       "name": "Zone temperature sensor drift (neighbor-median)",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

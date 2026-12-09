@@ -16,6 +16,16 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the VAV terminal unit fault bundles
+
+`VAV-0001`, `VAV-0002`, `VAV-0003`, `VAV-0004`, `VAV-0005`, `VAV-0006`,
+`VAV-0007`, `VAV-0008`, `VAV-0009` and `VAV-0010` catch all 43 mutants at
+engine `v0.8.0`. Nine new scenarios pin when reheat starts the delay, the
+damper hunting window and dwell, the strict minimum-damper margin, and
+equality in both directions of the airflow and discharge-temperature CUSUMs.
+VAV grows from 100 to 109 scenarios. Correct timing, statistical and
+cross-reference descriptions in the cards, vectors and family index. (GitHub #158)
+
 ### Verify the system-level fault bundles
 
 `SYS-0001`, `SYS-0002`, `SYS-0003`, `SYS-0004`, `SYS-0005`, `SYS-0006`,

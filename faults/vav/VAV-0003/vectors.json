@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_heating_band.cxf.jsonld",
+      "description": "Counts equality at the heating edge of the satisfied band as inside."
+    },
+    {
+      "path": "mutants/inclusive_cooling_band.cxf.jsonld",
+      "description": "Counts equality at the cooling edge of the satisfied band as inside."
+    },
+    {
+      "path": "mutants/short_satisfied_reheat_delay.cxf.jsonld",
+      "description": "Raises the reheat alarm after 25 rather than 30 minutes."
+    },
+    {
+      "path": "mutants/reheat_after_satisfied_dwell.cxf.jsonld",
+      "description": "Credits time spent inside the satisfied band even with the reheat valve closed."
+    }
+  ],
   "scenarios": [
     {
       "name": "zone_satisfied_no_reheat",
@@ -29,7 +47,7 @@
     },
     {
       "name": "zone_hot_reheat_on",
-      "description": "The other side of the band: zone at 24 °C, a full degree above the cooling setpoint, with reheat at 30%. This is a worse fault than the one being tested — reheat during a call for cooling — but it is VAV-0006's, not this rule's: `satisfied` fails on the upper bound and yFault stays clear.",
+      "description": "The other side of the band: zone at 24 °C, a full degree above the cooling setpoint, with reheat at 30%. This is a worse fault than the one being tested — reheat during a call for cooling — but VAV-0006 needs its own outdoor-air and damper evidence; here `satisfied` fails on the upper bound and yFault stays clear.",
       "inputs": { "rht_vlv_cmd": 30.0, "zone_temp": 24.0, "zone_temp_sp_htg": 21.0, "zone_temp_sp_clg": 23.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
@@ -118,6 +136,39 @@
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 2700, "equals": true },
         { "output": "yFault", "from_s": 3300, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "satisfied_time_without_reheat_does_not_age_the_alarm",
+      "description": "The zone stays at 22 degrees between 21 and 23 degree setpoints. Reheat starts at 2400 s, so the joint 1800 s interval is not mature at 3900 s and the alarm is active by 4500 s.",
+      "inputs": {
+        "zone_temp": 22,
+        "zone_temp_sp_htg": 21,
+        "zone_temp_sp_clg": 23,
+        "rht_vlv_cmd": [
+          {
+            "t": 0,
+            "value": 0
+          },
+          {
+            "t": 2400,
+            "value": 32
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 3900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4500,
+          "to_s": 5400,
+          "equals": true
+        }
       ]
     }
   ]

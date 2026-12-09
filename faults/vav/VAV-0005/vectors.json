@@ -4,10 +4,36 @@
     "step_s": 60,
     "horizon_s": 10800
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_crossing_count.cxf.jsonld",
+      "description": "Treats exactly ten crossings as excessive when amplitude also qualifies."
+    },
+    {
+      "path": "mutants/short_position_window.cxf.jsonld",
+      "description": "Computes reference position over 29 minutes rather than the shared 30-minute window."
+    },
+    {
+      "path": "mutants/short_crossing_window.cxf.jsonld",
+      "description": "Computes crossing rate over 29 minutes rather than the shared 30-minute window."
+    },
+    {
+      "path": "mutants/short_amplitude_window.cxf.jsonld",
+      "description": "Computes mean absolute deviation over 29 minutes rather than the shared 30-minute window."
+    },
+    {
+      "path": "mutants/short_hunting_delay.cxf.jsonld",
+      "description": "Reports sustained hunting after fourteen minutes instead of fifteen."
+    },
+    {
+      "path": "mutants/signed_hunting_amplitude.cxf.jsonld",
+      "description": "Averages signed deviations so opposing damper swings cancel rather than contributing to amplitude."
+    }
+  ],
   "scenarios": [
     {
       "name": "stable_position",
-      "description": "A damper parked at 50% for the whole run \u2014 a zone whose load has not moved. The only crossing in the entire trace is an artifact of the statistic: while the window fills, muS runs a hair under the constant input, so `above` is true; at t=1800 s the window is full, muS reads exactly 50.0, the strict comparison goes false and Logical.Change emits one pulse. The count reads 1.0 against a threshold of 10 for one window and ages back to zero at t=3600 s; mad stays at zero throughout. This is the baseline every other scenario departs from.",
+      "description": "A damper parked at 50% for the whole run \u2014 a zone whose load has not moved. The only crossing in the entire trace is an artifact of the statistic: while the window fills, muS runs a hair under the constant input, so `above` is true; at t=1800 s the window is full, muS reads exactly 50.0, the strict comparison goes false and Logical.Change emits one pulse. The count reads 1.0 against a threshold of 10 for one window and ages back to zero at t=3600 s; the small warm-up deviations never qualify the amplitude test. This is the baseline every other scenario departs from.",
       "inputs": {
         "zone_dmpr_pos": 50.0
       },
@@ -3907,6 +3933,1376 @@
           "from_s": 1500,
           "to_s": 10800,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "the_amplitude_window_includes_all_thirty_minutes",
+      "description": "Each thirty-minute cycle has eighteen alternating deviations of magnitude 2 and twelve of 9.5. The mean position is 50 and settled MAD is (18 x 2 + 12 x 9.5) / 30 = 5, exactly the strict limit. Even with a crossing every minute the settled alarm stays clear. Assertions start after both rolling windows have filled.",
+      "inputs": {
+        "zone_dmpr_pos": [
+          {
+            "t": 0,
+            "value": 52
+          },
+          {
+            "t": 60,
+            "value": 48
+          },
+          {
+            "t": 120,
+            "value": 52
+          },
+          {
+            "t": 180,
+            "value": 48
+          },
+          {
+            "t": 240,
+            "value": 52
+          },
+          {
+            "t": 300,
+            "value": 48
+          },
+          {
+            "t": 360,
+            "value": 52
+          },
+          {
+            "t": 420,
+            "value": 48
+          },
+          {
+            "t": 480,
+            "value": 52
+          },
+          {
+            "t": 540,
+            "value": 48
+          },
+          {
+            "t": 600,
+            "value": 52
+          },
+          {
+            "t": 660,
+            "value": 48
+          },
+          {
+            "t": 720,
+            "value": 52
+          },
+          {
+            "t": 780,
+            "value": 48
+          },
+          {
+            "t": 840,
+            "value": 52
+          },
+          {
+            "t": 900,
+            "value": 48
+          },
+          {
+            "t": 960,
+            "value": 52
+          },
+          {
+            "t": 1020,
+            "value": 48
+          },
+          {
+            "t": 1080,
+            "value": 59.5
+          },
+          {
+            "t": 1140,
+            "value": 40.5
+          },
+          {
+            "t": 1200,
+            "value": 59.5
+          },
+          {
+            "t": 1260,
+            "value": 40.5
+          },
+          {
+            "t": 1320,
+            "value": 59.5
+          },
+          {
+            "t": 1380,
+            "value": 40.5
+          },
+          {
+            "t": 1440,
+            "value": 59.5
+          },
+          {
+            "t": 1500,
+            "value": 40.5
+          },
+          {
+            "t": 1560,
+            "value": 59.5
+          },
+          {
+            "t": 1620,
+            "value": 40.5
+          },
+          {
+            "t": 1680,
+            "value": 59.5
+          },
+          {
+            "t": 1740,
+            "value": 40.5
+          },
+          {
+            "t": 1800,
+            "value": 52
+          },
+          {
+            "t": 1860,
+            "value": 48
+          },
+          {
+            "t": 1920,
+            "value": 52
+          },
+          {
+            "t": 1980,
+            "value": 48
+          },
+          {
+            "t": 2040,
+            "value": 52
+          },
+          {
+            "t": 2100,
+            "value": 48
+          },
+          {
+            "t": 2160,
+            "value": 52
+          },
+          {
+            "t": 2220,
+            "value": 48
+          },
+          {
+            "t": 2280,
+            "value": 52
+          },
+          {
+            "t": 2340,
+            "value": 48
+          },
+          {
+            "t": 2400,
+            "value": 52
+          },
+          {
+            "t": 2460,
+            "value": 48
+          },
+          {
+            "t": 2520,
+            "value": 52
+          },
+          {
+            "t": 2580,
+            "value": 48
+          },
+          {
+            "t": 2640,
+            "value": 52
+          },
+          {
+            "t": 2700,
+            "value": 48
+          },
+          {
+            "t": 2760,
+            "value": 52
+          },
+          {
+            "t": 2820,
+            "value": 48
+          },
+          {
+            "t": 2880,
+            "value": 59.5
+          },
+          {
+            "t": 2940,
+            "value": 40.5
+          },
+          {
+            "t": 3000,
+            "value": 59.5
+          },
+          {
+            "t": 3060,
+            "value": 40.5
+          },
+          {
+            "t": 3120,
+            "value": 59.5
+          },
+          {
+            "t": 3180,
+            "value": 40.5
+          },
+          {
+            "t": 3240,
+            "value": 59.5
+          },
+          {
+            "t": 3300,
+            "value": 40.5
+          },
+          {
+            "t": 3360,
+            "value": 59.5
+          },
+          {
+            "t": 3420,
+            "value": 40.5
+          },
+          {
+            "t": 3480,
+            "value": 59.5
+          },
+          {
+            "t": 3540,
+            "value": 40.5
+          },
+          {
+            "t": 3600,
+            "value": 52
+          },
+          {
+            "t": 3660,
+            "value": 48
+          },
+          {
+            "t": 3720,
+            "value": 52
+          },
+          {
+            "t": 3780,
+            "value": 48
+          },
+          {
+            "t": 3840,
+            "value": 52
+          },
+          {
+            "t": 3900,
+            "value": 48
+          },
+          {
+            "t": 3960,
+            "value": 52
+          },
+          {
+            "t": 4020,
+            "value": 48
+          },
+          {
+            "t": 4080,
+            "value": 52
+          },
+          {
+            "t": 4140,
+            "value": 48
+          },
+          {
+            "t": 4200,
+            "value": 52
+          },
+          {
+            "t": 4260,
+            "value": 48
+          },
+          {
+            "t": 4320,
+            "value": 52
+          },
+          {
+            "t": 4380,
+            "value": 48
+          },
+          {
+            "t": 4440,
+            "value": 52
+          },
+          {
+            "t": 4500,
+            "value": 48
+          },
+          {
+            "t": 4560,
+            "value": 52
+          },
+          {
+            "t": 4620,
+            "value": 48
+          },
+          {
+            "t": 4680,
+            "value": 59.5
+          },
+          {
+            "t": 4740,
+            "value": 40.5
+          },
+          {
+            "t": 4800,
+            "value": 59.5
+          },
+          {
+            "t": 4860,
+            "value": 40.5
+          },
+          {
+            "t": 4920,
+            "value": 59.5
+          },
+          {
+            "t": 4980,
+            "value": 40.5
+          },
+          {
+            "t": 5040,
+            "value": 59.5
+          },
+          {
+            "t": 5100,
+            "value": 40.5
+          },
+          {
+            "t": 5160,
+            "value": 59.5
+          },
+          {
+            "t": 5220,
+            "value": 40.5
+          },
+          {
+            "t": 5280,
+            "value": 59.5
+          },
+          {
+            "t": 5340,
+            "value": 40.5
+          },
+          {
+            "t": 5400,
+            "value": 52
+          },
+          {
+            "t": 5460,
+            "value": 48
+          },
+          {
+            "t": 5520,
+            "value": 52
+          },
+          {
+            "t": 5580,
+            "value": 48
+          },
+          {
+            "t": 5640,
+            "value": 52
+          },
+          {
+            "t": 5700,
+            "value": 48
+          },
+          {
+            "t": 5760,
+            "value": 52
+          },
+          {
+            "t": 5820,
+            "value": 48
+          },
+          {
+            "t": 5880,
+            "value": 52
+          },
+          {
+            "t": 5940,
+            "value": 48
+          },
+          {
+            "t": 6000,
+            "value": 52
+          },
+          {
+            "t": 6060,
+            "value": 48
+          },
+          {
+            "t": 6120,
+            "value": 52
+          },
+          {
+            "t": 6180,
+            "value": 48
+          },
+          {
+            "t": 6240,
+            "value": 52
+          },
+          {
+            "t": 6300,
+            "value": 48
+          },
+          {
+            "t": 6360,
+            "value": 52
+          },
+          {
+            "t": 6420,
+            "value": 48
+          },
+          {
+            "t": 6480,
+            "value": 59.5
+          },
+          {
+            "t": 6540,
+            "value": 40.5
+          },
+          {
+            "t": 6600,
+            "value": 59.5
+          },
+          {
+            "t": 6660,
+            "value": 40.5
+          },
+          {
+            "t": 6720,
+            "value": 59.5
+          },
+          {
+            "t": 6780,
+            "value": 40.5
+          },
+          {
+            "t": 6840,
+            "value": 59.5
+          },
+          {
+            "t": 6900,
+            "value": 40.5
+          },
+          {
+            "t": 6960,
+            "value": 59.5
+          },
+          {
+            "t": 7020,
+            "value": 40.5
+          },
+          {
+            "t": 7080,
+            "value": 59.5
+          },
+          {
+            "t": 7140,
+            "value": 40.5
+          },
+          {
+            "t": 7200,
+            "value": 52
+          },
+          {
+            "t": 7260,
+            "value": 48
+          },
+          {
+            "t": 7320,
+            "value": 52
+          },
+          {
+            "t": 7380,
+            "value": 48
+          },
+          {
+            "t": 7440,
+            "value": 52
+          },
+          {
+            "t": 7500,
+            "value": 48
+          },
+          {
+            "t": 7560,
+            "value": 52
+          },
+          {
+            "t": 7620,
+            "value": 48
+          },
+          {
+            "t": 7680,
+            "value": 52
+          },
+          {
+            "t": 7740,
+            "value": 48
+          },
+          {
+            "t": 7800,
+            "value": 52
+          },
+          {
+            "t": 7860,
+            "value": 48
+          },
+          {
+            "t": 7920,
+            "value": 52
+          },
+          {
+            "t": 7980,
+            "value": 48
+          },
+          {
+            "t": 8040,
+            "value": 52
+          },
+          {
+            "t": 8100,
+            "value": 48
+          },
+          {
+            "t": 8160,
+            "value": 52
+          },
+          {
+            "t": 8220,
+            "value": 48
+          },
+          {
+            "t": 8280,
+            "value": 59.5
+          },
+          {
+            "t": 8340,
+            "value": 40.5
+          },
+          {
+            "t": 8400,
+            "value": 59.5
+          },
+          {
+            "t": 8460,
+            "value": 40.5
+          },
+          {
+            "t": 8520,
+            "value": 59.5
+          },
+          {
+            "t": 8580,
+            "value": 40.5
+          },
+          {
+            "t": 8640,
+            "value": 59.5
+          },
+          {
+            "t": 8700,
+            "value": 40.5
+          },
+          {
+            "t": 8760,
+            "value": 59.5
+          },
+          {
+            "t": 8820,
+            "value": 40.5
+          },
+          {
+            "t": 8880,
+            "value": 59.5
+          },
+          {
+            "t": 8940,
+            "value": 40.5
+          },
+          {
+            "t": 9000,
+            "value": 52
+          },
+          {
+            "t": 9060,
+            "value": 48
+          },
+          {
+            "t": 9120,
+            "value": 52
+          },
+          {
+            "t": 9180,
+            "value": 48
+          },
+          {
+            "t": 9240,
+            "value": 52
+          },
+          {
+            "t": 9300,
+            "value": 48
+          },
+          {
+            "t": 9360,
+            "value": 52
+          },
+          {
+            "t": 9420,
+            "value": 48
+          },
+          {
+            "t": 9480,
+            "value": 52
+          },
+          {
+            "t": 9540,
+            "value": 48
+          },
+          {
+            "t": 9600,
+            "value": 52
+          },
+          {
+            "t": 9660,
+            "value": 48
+          },
+          {
+            "t": 9720,
+            "value": 52
+          },
+          {
+            "t": 9780,
+            "value": 48
+          },
+          {
+            "t": 9840,
+            "value": 52
+          },
+          {
+            "t": 9900,
+            "value": 48
+          },
+          {
+            "t": 9960,
+            "value": 52
+          },
+          {
+            "t": 10020,
+            "value": 48
+          },
+          {
+            "t": 10080,
+            "value": 59.5
+          },
+          {
+            "t": 10140,
+            "value": 40.5
+          },
+          {
+            "t": 10200,
+            "value": 59.5
+          },
+          {
+            "t": 10260,
+            "value": 40.5
+          },
+          {
+            "t": 10320,
+            "value": 59.5
+          },
+          {
+            "t": 10380,
+            "value": 40.5
+          },
+          {
+            "t": 10440,
+            "value": 59.5
+          },
+          {
+            "t": 10500,
+            "value": 40.5
+          },
+          {
+            "t": 10560,
+            "value": 59.5
+          },
+          {
+            "t": 10620,
+            "value": 40.5
+          },
+          {
+            "t": 10680,
+            "value": 59.5
+          },
+          {
+            "t": 10740,
+            "value": 40.5
+          },
+          {
+            "t": 10800,
+            "value": 52
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 5400,
+          "to_s": 10800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "the_eleventh_crossing_starts_the_full_hunting_delay",
+      "description": "The damper stays at zero for thirty minutes, then alternates between 96 and 0 each minute. The first crossing is at 1800 s; the eleventh at 2400 s exceeds ten. By then six large high excursions have put MAD above 5. Sustained hunting needs another 900 s: clear at 3240 s, alarming by 3360 s.",
+      "inputs": {
+        "zone_dmpr_pos": [
+          {
+            "t": 0,
+            "value": 0
+          },
+          {
+            "t": 1800,
+            "value": 96
+          },
+          {
+            "t": 1860,
+            "value": 0
+          },
+          {
+            "t": 1920,
+            "value": 96
+          },
+          {
+            "t": 1980,
+            "value": 0
+          },
+          {
+            "t": 2040,
+            "value": 96
+          },
+          {
+            "t": 2100,
+            "value": 0
+          },
+          {
+            "t": 2160,
+            "value": 96
+          },
+          {
+            "t": 2220,
+            "value": 0
+          },
+          {
+            "t": 2280,
+            "value": 96
+          },
+          {
+            "t": 2340,
+            "value": 0
+          },
+          {
+            "t": 2400,
+            "value": 96
+          },
+          {
+            "t": 2460,
+            "value": 0
+          },
+          {
+            "t": 2520,
+            "value": 96
+          },
+          {
+            "t": 2580,
+            "value": 0
+          },
+          {
+            "t": 2640,
+            "value": 96
+          },
+          {
+            "t": 2700,
+            "value": 0
+          },
+          {
+            "t": 2760,
+            "value": 96
+          },
+          {
+            "t": 2820,
+            "value": 0
+          },
+          {
+            "t": 2880,
+            "value": 96
+          },
+          {
+            "t": 2940,
+            "value": 0
+          },
+          {
+            "t": 3000,
+            "value": 96
+          },
+          {
+            "t": 3060,
+            "value": 0
+          },
+          {
+            "t": 3120,
+            "value": 96
+          },
+          {
+            "t": 3180,
+            "value": 0
+          },
+          {
+            "t": 3240,
+            "value": 96
+          },
+          {
+            "t": 3300,
+            "value": 0
+          },
+          {
+            "t": 3360,
+            "value": 96
+          },
+          {
+            "t": 3420,
+            "value": 0
+          },
+          {
+            "t": 3480,
+            "value": 96
+          },
+          {
+            "t": 3540,
+            "value": 0
+          },
+          {
+            "t": 3600,
+            "value": 96
+          },
+          {
+            "t": 3660,
+            "value": 0
+          },
+          {
+            "t": 3720,
+            "value": 96
+          },
+          {
+            "t": 3780,
+            "value": 0
+          },
+          {
+            "t": 3840,
+            "value": 96
+          },
+          {
+            "t": 3900,
+            "value": 0
+          },
+          {
+            "t": 3960,
+            "value": 96
+          },
+          {
+            "t": 4020,
+            "value": 0
+          },
+          {
+            "t": 4080,
+            "value": 96
+          },
+          {
+            "t": 4140,
+            "value": 0
+          },
+          {
+            "t": 4200,
+            "value": 96
+          },
+          {
+            "t": 4260,
+            "value": 0
+          },
+          {
+            "t": 4320,
+            "value": 96
+          },
+          {
+            "t": 4380,
+            "value": 0
+          },
+          {
+            "t": 4440,
+            "value": 96
+          },
+          {
+            "t": 4500,
+            "value": 0
+          },
+          {
+            "t": 4560,
+            "value": 96
+          },
+          {
+            "t": 4620,
+            "value": 0
+          },
+          {
+            "t": 4680,
+            "value": 96
+          },
+          {
+            "t": 4740,
+            "value": 0
+          },
+          {
+            "t": 4800,
+            "value": 96
+          },
+          {
+            "t": 4860,
+            "value": 0
+          },
+          {
+            "t": 4920,
+            "value": 96
+          },
+          {
+            "t": 4980,
+            "value": 0
+          },
+          {
+            "t": 5040,
+            "value": 96
+          },
+          {
+            "t": 5100,
+            "value": 0
+          },
+          {
+            "t": 5160,
+            "value": 96
+          },
+          {
+            "t": 5220,
+            "value": 0
+          },
+          {
+            "t": 5280,
+            "value": 96
+          },
+          {
+            "t": 5340,
+            "value": 0
+          },
+          {
+            "t": 5400,
+            "value": 96
+          },
+          {
+            "t": 5460,
+            "value": 0
+          },
+          {
+            "t": 5520,
+            "value": 96
+          },
+          {
+            "t": 5580,
+            "value": 0
+          },
+          {
+            "t": 5640,
+            "value": 96
+          },
+          {
+            "t": 5700,
+            "value": 0
+          },
+          {
+            "t": 5760,
+            "value": 96
+          },
+          {
+            "t": 5820,
+            "value": 0
+          },
+          {
+            "t": 5880,
+            "value": 96
+          },
+          {
+            "t": 5940,
+            "value": 0
+          },
+          {
+            "t": 6000,
+            "value": 96
+          },
+          {
+            "t": 6060,
+            "value": 0
+          },
+          {
+            "t": 6120,
+            "value": 96
+          },
+          {
+            "t": 6180,
+            "value": 0
+          },
+          {
+            "t": 6240,
+            "value": 96
+          },
+          {
+            "t": 6300,
+            "value": 0
+          },
+          {
+            "t": 6360,
+            "value": 96
+          },
+          {
+            "t": 6420,
+            "value": 0
+          },
+          {
+            "t": 6480,
+            "value": 96
+          },
+          {
+            "t": 6540,
+            "value": 0
+          },
+          {
+            "t": 6600,
+            "value": 96
+          },
+          {
+            "t": 6660,
+            "value": 0
+          },
+          {
+            "t": 6720,
+            "value": 96
+          },
+          {
+            "t": 6780,
+            "value": 0
+          },
+          {
+            "t": 6840,
+            "value": 96
+          },
+          {
+            "t": 6900,
+            "value": 0
+          },
+          {
+            "t": 6960,
+            "value": 96
+          },
+          {
+            "t": 7020,
+            "value": 0
+          },
+          {
+            "t": 7080,
+            "value": 96
+          },
+          {
+            "t": 7140,
+            "value": 0
+          },
+          {
+            "t": 7200,
+            "value": 96
+          },
+          {
+            "t": 7260,
+            "value": 0
+          },
+          {
+            "t": 7320,
+            "value": 96
+          },
+          {
+            "t": 7380,
+            "value": 0
+          },
+          {
+            "t": 7440,
+            "value": 96
+          },
+          {
+            "t": 7500,
+            "value": 0
+          },
+          {
+            "t": 7560,
+            "value": 96
+          },
+          {
+            "t": 7620,
+            "value": 0
+          },
+          {
+            "t": 7680,
+            "value": 96
+          },
+          {
+            "t": 7740,
+            "value": 0
+          },
+          {
+            "t": 7800,
+            "value": 96
+          },
+          {
+            "t": 7860,
+            "value": 0
+          },
+          {
+            "t": 7920,
+            "value": 96
+          },
+          {
+            "t": 7980,
+            "value": 0
+          },
+          {
+            "t": 8040,
+            "value": 96
+          },
+          {
+            "t": 8100,
+            "value": 0
+          },
+          {
+            "t": 8160,
+            "value": 96
+          },
+          {
+            "t": 8220,
+            "value": 0
+          },
+          {
+            "t": 8280,
+            "value": 96
+          },
+          {
+            "t": 8340,
+            "value": 0
+          },
+          {
+            "t": 8400,
+            "value": 96
+          },
+          {
+            "t": 8460,
+            "value": 0
+          },
+          {
+            "t": 8520,
+            "value": 96
+          },
+          {
+            "t": 8580,
+            "value": 0
+          },
+          {
+            "t": 8640,
+            "value": 96
+          },
+          {
+            "t": 8700,
+            "value": 0
+          },
+          {
+            "t": 8760,
+            "value": 96
+          },
+          {
+            "t": 8820,
+            "value": 0
+          },
+          {
+            "t": 8880,
+            "value": 96
+          },
+          {
+            "t": 8940,
+            "value": 0
+          },
+          {
+            "t": 9000,
+            "value": 96
+          },
+          {
+            "t": 9060,
+            "value": 0
+          },
+          {
+            "t": 9120,
+            "value": 96
+          },
+          {
+            "t": 9180,
+            "value": 0
+          },
+          {
+            "t": 9240,
+            "value": 96
+          },
+          {
+            "t": 9300,
+            "value": 0
+          },
+          {
+            "t": 9360,
+            "value": 96
+          },
+          {
+            "t": 9420,
+            "value": 0
+          },
+          {
+            "t": 9480,
+            "value": 96
+          },
+          {
+            "t": 9540,
+            "value": 0
+          },
+          {
+            "t": 9600,
+            "value": 96
+          },
+          {
+            "t": 9660,
+            "value": 0
+          },
+          {
+            "t": 9720,
+            "value": 96
+          },
+          {
+            "t": 9780,
+            "value": 0
+          },
+          {
+            "t": 9840,
+            "value": 96
+          },
+          {
+            "t": 9900,
+            "value": 0
+          },
+          {
+            "t": 9960,
+            "value": 96
+          },
+          {
+            "t": 10020,
+            "value": 0
+          },
+          {
+            "t": 10080,
+            "value": 96
+          },
+          {
+            "t": 10140,
+            "value": 0
+          },
+          {
+            "t": 10200,
+            "value": 96
+          },
+          {
+            "t": 10260,
+            "value": 0
+          },
+          {
+            "t": 10320,
+            "value": 96
+          },
+          {
+            "t": 10380,
+            "value": 0
+          },
+          {
+            "t": 10440,
+            "value": 96
+          },
+          {
+            "t": 10500,
+            "value": 0
+          },
+          {
+            "t": 10560,
+            "value": 96
+          },
+          {
+            "t": 10620,
+            "value": 0
+          },
+          {
+            "t": 10680,
+            "value": 96
+          },
+          {
+            "t": 10740,
+            "value": 0
+          },
+          {
+            "t": 10800,
+            "value": 96
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 3240,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 3360,
+          "to_s": 10800,
+          "equals": true
         }
       ]
     }

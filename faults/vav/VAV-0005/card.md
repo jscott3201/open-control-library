@@ -5,7 +5,7 @@ derived_from: null
 id: VAV-0005
 name: VAV damper hunting or oscillation
 equipment: vav
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0022, VAV-0004]
 playbooks: []
 operating_states: "all (fan running)"
-preconditions: "Supply fan running — a damper in a dead air stream does not oscillate, and a box parked at a fixed position during unoccupied hours produces no crossings either way. Damper position feedback (or, failing that, the position command) available as a live analog signal; a point that only updates on change-of-value with a wide deadband will hide the oscillation entirely. The host must report NO_EVAL for the first eval_window (30 min) after engine start: while the three moving averages fill, each divides by elapsed time rather than by the window, so the crossing count reads as an extrapolated pace and the amplitude as a partial average. This gate is load-bearing, not a formality — alarm_delay (15 min) is half of eval_window, so delayOnInit cannot cover the warm-up and a short burst at startup can reach a verdict (`warmup_burst_asserts` pins it). Host tick interval must lie in [28.6 s, 180 s) with count_scale set to match; 60 s is recommended (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running — a damper in a dead air stream does not oscillate, and a box parked at a fixed position during unoccupied hours produces no crossings either way. Damper position feedback (or, failing that, the position command) available as a live analog signal; a point that only updates on change-of-value with a wide deadband will hide the oscillation entirely. The host must report NO_EVAL for the first eval_window (30 min) after engine start: while the three moving averages fill, each divides by elapsed time rather than by the window, so the crossing count reads as an extrapolated pace and the amplitude as a partial average. This gate is load-bearing, not a formality — alarm_delay (15 min) is half of eval_window, so delayOnInit cannot cover the warm-up and a short burst at startup can reach a verdict (`warmup_burst_asserts` pins it). Host tick interval must be short enough to observe more than ten crossings in 1800 s (dt < 180 s) with count_scale set to match; 60 s is recommended (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - zone_dmpr_pos
 outputs:
@@ -68,6 +68,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:b11c08de0c6fc0ddf323b216817dc878c6c365f6f07cc4699fab4f75e4fd8e9e"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:50338810432b5720464fdd237298a363"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -114,9 +119,9 @@ converts the pulse average back into a crossing count. That couples this rule to
 the host's tick harder than any other in the library: read the Nyquist band and
 `count_scale` deviations before deploying, and honour the warm-up NO_EVAL
 precondition. Both comparisons are strict — exactly ten crossings reads clear,
-eleven alarms — and `persist` requires 15 continuous minutes of both conditions,
+eleven qualifies the count — and `persist` requires 15 continuous minutes of both conditions,
 three or four more cycles at the reference's severe rate. `delayOnInit = true`
-holds that window across a restart.
+requires a fresh dwell when starting from initial state.
 
 ## Possible Diagnoses
 
@@ -160,12 +165,9 @@ N/A.
   on.** The reference counts direction changes, which need the previous sample
   (`CDL.Discrete.UnitDelay`, whose `samplePeriod` is one more silent coupling to
   the host tick) and have no noise floor — a position quantized to 1% reverses on
-  essentially every tick it is not moving. The two counts agree on anything
-  periodic (a cycle contains exactly two reversals and two mean crossings, and
-  all three reference vectors reproduce) and diverge only on drift with small
-  ripple, where the crossing count under-reads. That error is one-directional and
-  the cases it misses are small-amplitude ripple `min_oscillation_amplitude`
-  would have rejected anyway.
+  essentially every tick it is not moving. A simple oscillation about its mean has two mean crossings per cycle.
+  A ripple that reverses without crossing the mean can add reversals the
+  crossing test does not count.
 - **`min_oscillation_amplitude` is restated in MAD units.** The reference's
   default 10% swing reads as peak-to-peak; the engine has no peak detector and no
   rolling standard deviation, so the available statistic is AHU-0022's rolling
@@ -177,9 +179,8 @@ N/A.
 - **Nyquist: this rule cannot run at the library's usual 300 s tick.** `above`
   changes at most once per tick, so the observable ceiling on the count is
   `eval_window/dt` — 6 at a 300 s tick, below the threshold of 10, and the rule
-  could never fire (RTU-0001's failure mode). A legal deployment needs
-  `dt ≥ eval_window/63` ≈ **28.6 s** (the moving average's 64-checkpoint ring
-  holds `eval_window/dt + 1` entries) and `dt < eval_window/max_reversals` =
+  could never fire (RTU-0001's failure mode). With `count_scale` matched to the tick, the rule needs
+  `dt < eval_window/max_reversals_per_window` =
   **180 s** for the threshold to be reachable. Detection before the ceiling wants
   headroom, so 60 s is recommended and is the only tick these vectors exercise.
 - **`count_scale` is coupled to the host's tick interval, and the failure is
@@ -199,8 +200,10 @@ N/A.
   half-open window: a crossing exactly `eval_window` old has just left the count.
 - **`Reals.MovingAverage` is a continuous-time integral mean, not a sample
   mean.** The engine accumulates `u·dt` forward-Euler and divides by the window,
-  so hand-computed sample statistics do not match it and every assertion edge in
-  `vectors.json` was derived by replaying the graph at the pinned engine rev.
+  so unequal time intervals contribute unequal weights. On the uniform
+  60 s grid a mature 1800 s window weights thirty samples equally. The
+  expected settled MAD in `the_amplitude_window_includes_all_thirty_minutes`
+  follows directly from those weights.
 - **Warm-up NO_EVAL is load-bearing, and a warm-up transient can assert.** While
   `t < eval_window` all three averages divide by elapsed time, so eight crossings
   in the first ten minutes read as a count of 24. `alarm_delay` (900 s) is half
@@ -211,12 +214,12 @@ N/A.
   first tick `muS` outputs 0.0, so any positive damper position makes `above`
   true and `Logical.Change` emits a pulse at t = 0. It encloses no area (`dt` is
   zero on the first tick) and never reaches the count. `flip.pre_u_start` is
-  written explicitly as `false` and not exposed as a card parameter.
-- **A perfectly steady damper produces exactly one crossing.** While the window
+  written explicitly as `false` and exposed as `initial_above_mean`.
+- **A steady positive damper position contributes one counted crossing as the window fills.** While the window
   fills, `muS` runs a hair below a constant input (its divisor is elapsed time
   plus a 1 ms guard) so `above` is true; when the window fills the mean equals the
   input exactly and `flip` emits one pulse. Harmless, but it is why a quiet box
-  reads a count of 1 rather than 0 for its first half hour.
+  reads a count of 1 from 1800 s until the pulse ages out at 3600 s.
 - **Neither statistic drops when the hunting stops; both decay across the
   trailing window.** The count falls only as old crossings age out and `mad` only
   as the flat stretch dilutes the average, so the alarm outlives the fix by
@@ -233,7 +236,7 @@ N/A.
   faults when it is written.
 - **`related` adds VAV-0004.** The reference lists AHU-0022 only, which this
   card keeps as the same instability one level up. VAV-0004 is the box-mechanics
-  pair: FC-053 asks whether the flow loop reaches its setpoint, this one whether
+  pair: VAV-0004 asks whether the flow loop reaches its setpoint, this one whether
   it can stay there.
 - **Method stays `rule` per the reference**, even though sibling AHU-0022 is
   `statistical` and this rule computes two rolling statistics: the crossing count

@@ -1,6 +1,32 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 10800 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_alarm_limit.cxf.jsonld",
+      "description": "Reports the high-direction CUSUM when it equals the alarm limit."
+    },
+    {
+      "path": "mutants/inclusive_low_alarm_limit.cxf.jsonld",
+      "description": "Reports the low-direction CUSUM when it equals the alarm limit."
+    },
+    {
+      "path": "mutants/short_occupancy_exclusion.cxf.jsonld",
+      "description": "Starts accumulating after 59 occupied minutes rather than a full hour."
+    },
+    {
+      "path": "mutants/slow_high_feedback.cxf.jsonld",
+      "description": "Samples the high-direction accumulator every two vector ticks instead of every tick."
+    },
+    {
+      "path": "mutants/slow_low_feedback.cxf.jsonld",
+      "description": "Samples the low-direction accumulator every two vector ticks instead of every tick."
+    },
+    {
+      "path": "mutants/open_reheat_keeps_high_history.cxf.jsonld",
+      "description": "Lets the high-direction CUSUM keep charging while reheat is commanded open."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_variation_below_slack",
@@ -75,7 +101,7 @@
     },
     {
       "name": "unoccupied_resets_mid_accumulation",
-      "description": "S reaches 86.9 and the schedule drops at t = 4140 s. The accumulator goes to zero rather than freezing, so the return to occupancy at 4380 s costs a fresh warmup hour and a fresh climb: the alarm lands at 8640 s instead of 4260 s.",
+      "description": "At the last armed tick (4080 s), nine increments put S near 78.2; the schedule drops at 4140 s. The accumulator goes to zero rather than freezing, so the return to occupancy at 4380 s costs a fresh warmup hour and a fresh climb: the alarm lands at 8640 s instead of 4260 s.",
       "inputs": {
         "vav_dat": 18.0,
         "sat": 13.0,
@@ -97,7 +123,7 @@
     },
     {
       "name": "warmup_hour_runs_from_the_occupied_transition",
-      "description": "Occupancy starts at t = 1800 s, so the excluded hour ends at 5400 s and not at 3600 s: the source's first-hour rule is measured from the transition, not from controller start. The alarm follows twelve samples later.",
+      "description": "Occupancy starts at t = 1800 s, so the excluded hour ends at 5400 s and not at 3600 s: the source's first-hour rule is measured from the transition, not from controller start. The twelfth accumulating sample is at 6060 s; the window asserts the alarm from 6120 s.",
       "inputs": {
         "vav_dat": 18.0,
         "sat": 13.0,
@@ -116,7 +142,7 @@
     },
     {
       "name": "reheat_command_resets_accumulator",
-      "description": "S reaches 78.2, the coil is commanded open from 4140 s to 4440 s, and the accumulator is back at zero when the valve shuts again — the source's own reading of its Figure 13 (the dT CUSUM is reset to zero when the valve is not full close). The climb restarts from nothing and the alarm lands at 5160 s, not the 4620 s a held accumulator would give.",
+      "description": "S reaches 78.2, the coil is commanded open at 4140 s and shut at 4500 s, and the accumulator is back at zero when the valve shuts again — the source's own reading of its Figure 13 (the dT CUSUM is reset to zero when the valve is not full close). The climb restarts from nothing and the alarm lands at 5160 s, not the 4620 s a held accumulator would give.",
       "inputs": {
         "vav_dat": 18.0,
         "sat": 13.0,
@@ -167,6 +193,100 @@
         { "output": "yHigh", "from_s": 0, "to_s": 10800, "equals": false },
         { "output": "yLow", "from_s": 0, "to_s": 10800, "equals": false },
         { "output": "yReheatOk", "from_s": 0, "to_s": 10800, "equals": false }
+      ]
+    },
+    {
+      "name": "a_high_discharge_sum_equal_to_one_hundred_stays_clear",
+      "description": "The coil is commanded shut and occupancy has qualified before the discharge changes at 4200 s. With supply at 16 degrees, the 0.44 degree fitted mean, 0.39 degree scale and slack 3 give a high-direction sum of 12 x 7.25 + 13 x 1 = 100 at 5640 s. Equality is clear; the return to supply temperature at 5700 s drains the sum.",
+      "inputs": {
+        "sat": 16,
+        "vav_dat": [
+          {
+            "t": 0,
+            "value": 16
+          },
+          {
+            "t": 4200,
+            "value": 20.4375
+          },
+          {
+            "t": 4920,
+            "value": 18
+          },
+          {
+            "t": 5700,
+            "value": 16
+          }
+        ],
+        "rht_vlv_cmd": 0,
+        "occ_scheduled": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        },
+        {
+          "output": "yHigh",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        },
+        {
+          "output": "yLow",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "a_low_discharge_sum_equal_to_one_hundred_stays_clear",
+      "description": "The coil is commanded shut and occupancy has qualified before the discharge changes at 4200 s. With supply at 16 degrees, the 0.44 degree fitted mean, 0.39 degree scale and slack 3 give a low-direction sum of 13 x 5.5 + 12 x 2.375 = 100 at 5640 s. Equality is clear; the return to supply temperature at 5700 s drains the sum.",
+      "inputs": {
+        "sat": 16,
+        "vav_dat": [
+          {
+            "t": 0,
+            "value": 16
+          },
+          {
+            "t": 4200,
+            "value": 13.125
+          },
+          {
+            "t": 4980,
+            "value": 14.34375
+          },
+          {
+            "t": 5700,
+            "value": 16
+          }
+        ],
+        "rht_vlv_cmd": 0,
+        "occ_scheduled": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        },
+        {
+          "output": "yHigh",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        },
+        {
+          "output": "yLow",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
+        }
       ]
     }
   ]

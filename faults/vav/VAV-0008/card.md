@@ -5,7 +5,7 @@ derived_from: null
 id: VAV-0008
 name: Zone temperature CUSUM
 equipment: vav
-status: draft
+status: verified
 phase: 3
 method: statistical
 severity: 3
@@ -29,7 +29,7 @@ suppressed_by: []
 related: [VAV-0003, VAV-0007, VAV-0009]
 playbooks: [vav-min-flow-reheat]
 operating_states: "occupied, gated in-graph rather than host-side. While occ_scheduled is false — and for exclusion_time after it goes true — both accumulators are forced to zero, which is what CUSUM semantics require and what the source specifies. yArmedOk publishes that state."
-preconditions: "Four host obligations, then the commissioning one. (1) Bind the ACTIVE occupied-mode setpoints the zone loop is tracking, not schedule defaults, and guarantee zone_temp_sp_htg <= zone_temp_sp_clg — crossed setpoints turn the piecewise into nonsense rather than into a wider band (see Deviations). (2) The AHU serving this box must be delivering air at its setpoint; a failed air handler puts every zone on the trunk out of band at once and this rule will blame each box in turn. Suppress while the AHU is down or off schedule. (3) The zone temperature sensor must be trustworthy — a sensor drifting 1 °C produces exactly this signature with the box in perfect health, which is what VAV-0010 (reserved, neighbor-comparison drift) is for. (4) Tick on the sample_period grid: both unit delays advance on that clock, and a host ticking faster publishes an un-advanced preview of the accumulator between sample instants. Finally, slack_k, alarm_limit_h and error_sigma are commissioning values, not portable constants — §5.1.5 says so in as many words, and until a site has set them from its own data the verdict means only what the shipped illustrative pair means. yArmedOk is the in-rule evaluability output: false means NO_EVAL, not healthy."
+preconditions: "Four host obligations, then the commissioning one. (1) Bind the ACTIVE occupied-mode setpoints the zone loop is tracking, not schedule defaults, and guarantee zone_temp_sp_htg <= zone_temp_sp_clg — crossed setpoints turn the piecewise into nonsense rather than into a wider band (see Deviations). (2) The AHU serving this box must be delivering air at its setpoint; a failed air handler puts every zone on the trunk out of band at once and this rule will blame each box in turn. Suppress while the AHU is down or off schedule. (3) The zone temperature sensor must be trustworthy — a sensor drifting 1 °C produces exactly this signature with the box in perfect health, which is what VAV-0010 (neighbor-comparison drift) is for. (4) Tick on the sample_period grid: both unit delays advance on that clock, and a host ticking faster publishes an un-advanced preview of the accumulator between sample instants. Finally, slack_k, alarm_limit_h and error_sigma are commissioning values, not portable constants — §5.1.5 says so in as many words, and until a site has set them from its own data the verdict means only what the shipped illustrative pair means. yArmedOk is the in-rule evaluability output: false means NO_EVAL, not healthy."
 points:
   - zone_temp
   - zone_temp_sp_htg
@@ -83,6 +83,11 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:535c05c94d8d25ee0324a16be9a7485df3db78b7c8bc9e069bd525383db6387d"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:c082c6e48974ba0852fb61d48f87f9ec"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -135,10 +140,10 @@ instants a delay holds its last value, so the accumulator recomputes from the
 same history instead of advancing, and the published sum is a preview.
 
 There is no persistence timer, because the accumulation is the persistence — a
-disturbance large enough to add several increments still has to survive
-`alarm_limit_h / slack_k` quiet samples before the sum drains back to zero.
-That drain is the flip side of the sensitivity: after a repair the alarm clears
-about ten samples later at the defaults, not immediately. Both comparisons are
+quiet in-band sample at the default mean subtracts `slack_k` from each
+sum, down to zero. The alarm clears as soon as both sums are at or below
+`alarm_limit_h`. The number of quiet samples depends on the accumulated
+excess, not on a fixed ten-sample delay. Both comparisons are
 strict, so a sum landing exactly on the limit reads healthy.
 
 The occupancy reset is applied to the published sum and to the delay input
@@ -161,8 +166,7 @@ temperature sensor faults (§5.1.3); the direction flags split them.
 3. **Zone temperature sensor drift or bad placement** — the sensor is wrong and
    the box is fine. A sensor in a supply-air stream, above a copier, or on a
    sunlit wall produces a permanent one-sided error that no repair to the box
-   will clear. VAV-0010 is the rule that names this; until it ships, a
-   sibling-zone comparison does the same job by hand.
+   will clear. VAV-0010 tests for this divergence against the sibling-zone median.
 4. **Primary air wrong or absent** — supply air temperature off its setpoint,
    duct static starved, fan down. Every box on the trunk trips in the same
    direction within a few samples of each other, which is the tell.
@@ -205,7 +209,7 @@ that decides it is one of the two things the rule actually knows.
   leaves the magnitude identical to the source's and puts the source's own
   two-sided recursion back to work. The cost is that a zone alternating between
   hot and cold excursions accumulates in neither chart as fast as a magnitude
-  signal would; that oscillation is VAV-0005's fault, not this one's.
+  signal would; VAV-0005 tests for damper oscillation separately and requires position evidence.
 - **The piecewise is built as `max(0, e_clg) + min(0, e_htg)`** rather than as a
   three-way selection. For `zone_temp_sp_htg <= zone_temp_sp_clg` the two terms
   are never both non-zero and the sum reproduces all three branches exactly, in
@@ -245,7 +249,8 @@ that decides it is one of the two things the rule actually knows.
   continuously for `exclusion_time`, and falls immediately when it drops.
   `delayOnInit = true` (CDL default `false`) is the library's standing choice
   and does real work here — a controller restarting mid-afternoon serves a fresh
-  exclusion hour rather than arming empty accumulators into a running zone.
+  exclusion hour rather than arming empty accumulators into a running zone. The occupancy
+  vectors assert `yArmedOk` on the 3600 s expiry tick.
 - **`sample_period` binds two CXF paths and couples the rule to the host's
   tick.** `Discrete.UnitDelay` advances on a grid derived from the first tick
   time; between instants it holds, so a host ticking faster than the period sees
@@ -258,8 +263,7 @@ that decides it is one of the two things the rule actually knows.
   next true instant). At `y_start = 0` — the default, left unset — that is
   indistinguishable from the reset state, so the quirk costs nothing here; it
   would matter to any future card seeding a delay non-zero.
-- **No alarm delay on `yFault`.** Every other timing-bearing card in this
-  library ends in a `Logical.TrueDelay`; this one does not, because the
+- **No alarm delay on `yFault`.** As on the other two VPACC channels, the
   accumulation already is the persistence test and stacking a timer on top would
   make the effective detection time two unrelated parameters deep. The source
   alarms when the sum exceeds the limit, full stop.
@@ -289,8 +293,8 @@ that decides it is one of the two things the rule actually knows.
   the neighbouring zone-comfort card; the category follows the fault's character
   (a zone out of band costs comfort first and energy second).
 - **`g36: null` and no G36 clause in `source`.** G36 sequences terminal units,
-  but this logic is 2001 statistical-process-control work that predates it, and
-  SCHEMA.md reserves the `g36` field for the 001-049 range regardless.
+  but this detector implements a 2001 statistical-process-control method,
+  not a Guideline 36 fault condition.
 
 ## Notes
 
@@ -300,8 +304,7 @@ is worth recording because it was the open question for the whole family:
 DAG never sees a cycle and the block-level emit-before sort skips the cut input
 entirely. Nothing about the loop needed working around.
 
-`VAV-0010` is reserved for zone temperature sensor drift by neighbour
-comparison. It is deliberately not in `related`, because it does not co-occur
+`VAV-0010` tests for zone temperature sensor drift by neighbour comparison. It is deliberately not in `related`, because it does not co-occur
 with this rule — it is the rule that decides whether this one's input can be
 believed, and diagnosis 3 is the whole of the overlap.
 

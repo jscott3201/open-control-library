@@ -5,7 +5,7 @@ derived_from: null
 id: VAV-0002
 name: Rogue zone driving AHU reset
 equipment: vav
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -59,6 +59,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:6e2578f541c9cc0e59b073bd6b09b06c9cc915849cec628943e261e8a1a19a5b"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:15139aaef55ef8fef6dec204ae05a3eb"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description

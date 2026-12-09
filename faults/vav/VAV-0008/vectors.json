@@ -4,6 +4,24 @@
     "step_s": 300,
     "horizon_s": 36000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_alarm_limit.cxf.jsonld",
+      "description": "Reports the high-direction CUSUM when it equals the alarm limit."
+    },
+    {
+      "path": "mutants/inclusive_low_alarm_limit.cxf.jsonld",
+      "description": "Reports the low-direction CUSUM when it equals the alarm limit."
+    },
+    {
+      "path": "mutants/short_occupancy_exclusion.cxf.jsonld",
+      "description": "Starts accumulating after 55 occupied minutes rather than a full hour."
+    },
+    {
+      "path": "mutants/reversed_cooling_error.cxf.jsonld",
+      "description": "Subtracts zone temperature from the cooling setpoint, treating a zone below that setpoint as too warm."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_inside_deadband_silent",
@@ -176,7 +194,7 @@
     },
     {
       "name": "setpoint_edges_are_zero_error",
-      "description": "Zone parked exactly on the heating setpoint, then exactly on the cooling setpoint, then mid-band. All three branches of the piecewise evaluate to zero at and inside the edges, so ten occupied hours produce nothing.",
+      "description": "Zone parked exactly on the heating setpoint, then exactly on the cooling setpoint, then mid-band. At both setpoints and inside the band, the piecewise yields zero, so ten occupied hours produce nothing.",
       "inputs": {
         "zone_temp": [
           { "t": 0, "value": 20.0 },

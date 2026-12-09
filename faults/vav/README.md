@@ -13,34 +13,34 @@ Point dictionary: [`points/vav.points.json`](../../points/vav.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| VAV-0001 | Minimum airflow setpoint too high | 3 | rule | **draft** |
-| VAV-0002 | Rogue zone driving AHU reset | 3 | rule | **draft** |
-| VAV-0003 | Reheat valve open with zone satisfied | 3 | rule | **draft** |
-| VAV-0004 | Airflow tracking error | 3 | rule | **draft** |
-| VAV-0005 | Damper hunting / oscillation | 3 | rule | **draft** |
-| VAV-0006 | Reheat waste during cooling season | 3 | rule | **draft** |
-| VAV-0010 | Zone temperature sensor drift (neighbor-median) | 3 | statistical | **draft** |
-| VAV-0007 | VAV airflow tracking CUSUM | 3 | statistical | **draft** |
-| VAV-0008 | Zone temperature CUSUM | 3 | statistical | **draft** |
-| VAV-0009 | Reheat coil leakage CUSUM | 3 | statistical | **draft** |
+| VAV-0001 | Minimum airflow setpoint too high | 3 | rule | **verified** |
+| VAV-0002 | Rogue zone driving AHU reset | 3 | rule | **verified** |
+| VAV-0003 | Reheat valve open with zone satisfied | 3 | rule | **verified** |
+| VAV-0004 | Airflow tracking error | 3 | rule | **verified** |
+| VAV-0005 | Damper hunting / oscillation | 3 | rule | **verified** |
+| VAV-0006 | Reheat waste during cooling season | 3 | rule | **verified** |
+| VAV-0010 | Zone temperature sensor drift (neighbor-median) | 3 | statistical | **verified** |
+| VAV-0007 | VAV airflow tracking CUSUM | 3 | statistical | **verified** |
+| VAV-0008 | Zone temperature CUSUM | 3 | statistical | **verified** |
+| VAV-0009 | Reheat coil leakage CUSUM | 3 | statistical | **verified** |
 
 Severity and method per the reference's ch.10 cards (its §5.8.2 index carries
 no severity column). VAV-0010 is the neighbor-median drift rule the CUSUM
 batch reserved: it adjudicates `zone_temp` (verdict: invalid_while_active),
-deciding whether the VPACC cards' input can be believed.
+informing VAV-0003 and the VPACC temperature channel, VAV-0008, which use that point.
 
 VAV-0007/VAV-0008/VAV-0009 are the VPACC trio (NIST/CEC PIER Project 2.3 §5.1):
 two-sided CUSUM charts over the three per-box error signals, the library's
 first feedback-loop topology (`Discrete.UnitDelay` accumulators with in-graph
-occupancy reset). A box without a discharge-air sensor runs 101/102 as the
-source's reduced two-channel VPACC; 103 is the one channel that needs
+occupancy reset). A box without a discharge-air sensor runs VAV-0007 and VAV-0008 as the
+source's reduced two-channel VPACC; VAV-0009 is the one channel that needs
 `vav_dat`. Parameter defaults are calibrated by the committed harness method
 (tools/simharness `vavcal`) plus the source's Iowa Energy Center campaign, and
 remain per-box commissioning values on every card.
 
 ## Relationships
 
-- **VAV-0001 / 052 / 055** are the zone-level reheat-waste family — the
+- **VAV-0001 / VAV-0003 / VAV-0006** are the zone-level reheat-waste family — the
   terminal-unit end of CLU-02's "74% problem" (AHU-0019/AHU-0023 see the same
   defect from the air handler's side via `zone_reheat_fraction`).
 - **VAV-0002** is the zone-side cause of the reset failures AHU-0023/AHU-0024
