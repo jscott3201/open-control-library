@@ -20,6 +20,7 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from tools.lint.catalog import ROW, applies_to  # noqa: E402
 from tools.point_resolution import load_point_corpus  # noqa: E402
 
 
@@ -106,7 +107,7 @@ def render_fault_page(
         ("Confidence", fm.get("confidence", "")),
         ("Estimation", fm.get("estimation_method", "")),
         ("G36", fm.get("g36") or "—"),
-        ("Clusters", ", ".join(yaml_list(fm.get("clusters"))) or "—"),
+        ("Clusters", ", ".join(f"[{c}](../../clusters.md#{c.lower()})" for c in yaml_list(fm.get("clusters"))) or "—"),
         ("Suppresses", ", ".join(fault_link(x, 2, known) for x in yaml_list(fm.get("suppresses"))) or "—"),
         ("Suppressed by", ", ".join(fault_link(x, 2, known) for x in yaml_list(fm.get("suppressed_by"))) or "—"),
         ("Related", ", ".join(fault_link(x, 2, known) for x in yaml_list(fm.get("related"))) or "—"),
@@ -272,7 +273,8 @@ def build_clusters(known: set):
         "fault that usually fires first; members refine the diagnosis.\n"
     )
     for c in clusters:
-        out.append(f"\n## {c.get('id')} — {c.get('name')}\n")
+        cid = c["id"]
+        out.append(f"\n## {cid} — {c['name']} {{#{cid.lower()}}}\n")
         out.append("| | |\n|---|---|")
         out.append(f"| **Trigger** | {fault_link(c.get('trigger', ''), 0, known)} |")
         members = ", ".join(fault_link(m, 0, known) for m in c.get("members", []))
@@ -292,13 +294,23 @@ def build_clusters(known: set):
     (SRC / "clusters.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
-def build_playbooks():
+def build_playbooks(known: set):
     dest = SRC / "playbooks"
     dest.mkdir(parents=True, exist_ok=True)
     names = []
     for pfile in sorted((REPO / "playbooks").glob("*.md")):
-        shutil.copy(pfile, dest / pfile.name)
-        title = pfile.read_text(encoding="utf-8").splitlines()[0].lstrip("# ")
+        lines = pfile.read_text(encoding="utf-8").splitlines()
+        number, entries = applies_to(pfile, lines)
+        links = []
+        for identifier, label in entries.items():
+            if identifier.startswith("CLU-"):
+                link = f"[{identifier}](../clusters.md#{identifier.lower()})"
+            else:
+                link = fault_link(identifier, 1, known)
+            links.append(link + label)
+        lines[number - 1] = ROW + " " + ", ".join(links) + " |"
+        (dest / pfile.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        title = lines[0].lstrip("# ")
         names.append((pfile.stem, title))
     index = ["# Remediation Playbooks\n"]
     for stem, title in names:
@@ -472,7 +484,7 @@ def main():
     (SRC / "registry.md").write_text("\n".join(reg) + "\n", encoding="utf-8")
 
     build_clusters(known)
-    playbooks = build_playbooks()
+    playbooks = build_playbooks(known)
     point_pages = build_points(point_corpus)
 
     routine_pages = build_routines()

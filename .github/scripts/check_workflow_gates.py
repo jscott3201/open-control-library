@@ -147,6 +147,7 @@ PR_GATE = {
         INSTALL_REQUIREMENTS,
         "python3 tools/lint/svg_fitment.py",
         "python3 tools/lint/registry.py",
+        "python3 tools/lint/catalog.py",
         "python3 tools/lint/package.py",
         "python3 tools/lint/point_semantics.py",
         "python3 -m unittest discover -s tools/lint/tests -v",

@@ -61,6 +61,11 @@ left in place because renaming a bound point churns verified content IDs.
   `yExhaustWithoutSupply`/`ySupplyWithoutExhaust`), NOT the library's usual
   `y...Ok` evaluability flags — false on these never means NO_EVAL
   (SCHEMA.md, outputs contract).
+- **SYS-0007** binds `playbooks/zone-heating-warm-weather.md` directly and
+  also binds `playbooks/vav-min-flow-reheat.md`. It is a CLU-05 member
+  (trigger VAV-0006); CLU-05 names the VAV guide as its primary playbook, so
+  the CLU-05 token appears in that guide's header row, not in the
+  zone-heating guide's.
 - **AHU-0028 / RTU-0003** are the precedent physical-plausibility rules
   the design doc §2 leans on: envelope checks that already ship without
   violating the fault-given-valid-data stance.

@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Applies to** | CHW-0004, related to CHW-0001; HW-0004 — library-authored HW-side addition, the reference's row names only the CHW rule; AHU-0038 (coil-side hydraulic creep, same discriminators) |
+| **Applies to** | CHW-0004 (chilled water low delta-T), HW-0004 (hot-water loop low delta-T), AHU-0038 (coil-side hydraulic creep) |
 | **Fix complexity** | Remote + on-site |
 | **Typical time** | 2–8 h (investigation across multiple air handler coils) |
 | **Typical cost** | $0–$2,000 (depends on root cause) |
 | **Energy impact** | Low delta-T is one of the most common and costly chilled water plant problems. It forces additional pumps and chillers to run to meet load, increasing pump energy by 30–100% and reducing plant COP. PNNL-27338 detects low delta-T for both CHW and HW systems when the supply-return differential falls below threshold at moderate loads. |
 
-Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 163–164).
+Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 163–164). HW-0004 is a library-authored hot-water-side addition; the reference's row names only the chilled-water rule. AHU-0038 is bound here for its coil-side hydraulic-creep discriminators and is worked at the coil by [coil-valve-baseline-maintenance](coil-valve-baseline-maintenance.md).
 
 ## Step 1 — Verify the fault
 
@@ -55,3 +55,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 163–164).
    load.
 3. The fault should clear and pump energy should decrease as fewer pumps are
    needed to move the same cooling capacity.
+
+## Related guides
+
+- [coil-valve-baseline-maintenance](coil-valve-baseline-maintenance.md) — names the individual creeping coils (AHU-0038) behind a plant delta-T finding.
+- [chiller-efficiency](chiller-efficiency.md) — CHW-0004 is a CLU-06 member there; the plant reset findings CHW-0002/CHW-0003 are not.
+- [hydronic-dp-hws-reset](hydronic-dp-hws-reset.md) — the HW-0004 loop's reset sequence (HW-0006/HW-0008).

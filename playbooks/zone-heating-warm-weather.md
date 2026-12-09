@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Applies to** | SYS-0007, CLU-05 |
+| **Applies to** | SYS-0007 |
 | **Fix complexity** | Remote fix (85%) · On-site (15%) |
 | **Typical time** | 15–30 min remote |
 | **Typical cost** | $0 remote / $200–$600 on-site (stuck valve) |
 | **Energy impact** | Found in ~20% of buildings per PNNL 151-building study. 100% of reheat energy consumed during warm weather is pure waste — the building is paying to heat air that was just mechanically cooled. In perimeter zones with solar gain, this is especially wasteful. A single reheat coil running at 50% during summer can waste $500–$2,000/yr. |
 
-Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 172–173).
+Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 172–173). SYS-0007 binds this guide directly and also binds [vav-min-flow-reheat](vav-min-flow-reheat.md), whose cluster CLU-05 (trigger VAV-0006) lists SYS-0007 as a member; CLU-05 names that guide as its primary playbook, so the cluster token appears there, not in this guide's header row.
 
 ## Step 1 — Verify the fault
 
@@ -57,3 +57,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 172–173).
 2. Reheat valves should remain at 0% when OAT is above the lockout threshold
    and zones are satisfied.
 3. The fault should clear within 24 hours.
+
+## Related guides
+
+- [vav-min-flow-reheat](vav-min-flow-reheat.md) — SYS-0007's other direct guide and CLU-05's primary playbook.
+- [missing-reset](missing-reset.md) — an overcooled SAT driving reheat across many zones.
+- [sensor-drift](sensor-drift.md) — a zone sensor reading low (SYS-0007 diagnosis 3).

@@ -21,7 +21,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [AHU-0012, AHU-0007, AHU-0023, AHU-0032, AHU-0033]
-playbooks: []
+playbooks: [coil-capacity]
 operating_states: "OS#3-#4 (mechanical cooling) — host-gated"
 preconditions: "Supply fan running, and the unit in one of the two mechanical-cooling operating states G36 defines by actuator signature: OS#3 (HC = 0, CC > 0, OA damper = 100%) or OS#4 (HC = 0, CC > 0, OA damper at minimum). Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, while actuators are still stroking and the coil has not caught up. `clg_vlv_cmd` must be the command the AHU controller is issuing, not a position feedback: this rule asks whether the loop has run out of capacity to ask for, and a feedback that disagrees with its command is a stuck-actuator finding (AHU-0020), not this one. `sat_sp` must be the active setpoint, including any reset — comparing against a design value the sequence is no longer holding produces a fault every mild afternoon. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
@@ -111,7 +111,8 @@ after a large block of zones opens at once.
 
 Transcribed from G36 §5.16.14 FC#13:
 
-1. SAT sensor error
+1. SAT sensor error — verify against an independent reference first
+   ([sensor-drift](../../../playbooks/sensor-drift.md); not a direct binding)
 2. Cooling coil valve stuck closed or actuator failure
 3. Fouled or undersized cooling coil
 4. CHW temperature too high or CHW unavailable
@@ -212,4 +213,7 @@ reach it in August is being asked for capacity nobody budgeted. Read this rule
 together with AHU-0012: at the shipped defaults that rule checks for SAT more
 than 5 °C above MAT. This rule checks for SAT more than 1 °C above its setpoint
 with cooling commanded above 99%. If both trip, check for unwanted heat and a
-biased SAT sensor before blaming the coil.
+biased SAT sensor before blaming the coil: verify SAT against an independent
+reference per [sensor-drift](../../../playbooks/sensor-drift.md) (this card does
+not bind that guide directly; the check is also Step 1 of
+[coil-capacity](../../../playbooks/coil-capacity.md), which this card binds).

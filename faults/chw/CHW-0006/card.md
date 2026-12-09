@@ -239,9 +239,11 @@ is when the dirtiest generator on the grid is dispatched.
   evaporator drives kW/ton up exactly as that cluster describes. CLU-10 is named
   Condenser-Side Degradation and its trigger is TOWER-0001 — an evaporator finding
   shares neither its causes nor its investigation path, so claiming membership
-  would be a false lead. Membership is the cluster owner's edit either way.
-- **`playbooks: [chiller-efficiency]`.** The Applies-To row includes CHW-0006
-  in CHW-0001 through CHW-0009. Step 5, item 4 compares the two approaches;
+  would be a false lead. `clusters/clusters.json` lists this rule as a
+  CLU-06 member, for the common evaporator condition that drives kW/ton up
+  as the cluster describes.
+- **`playbooks: [chiller-efficiency]`.** The Applies-To row names CHW-0006
+  individually. Step 5, item 4 compares the two approaches;
   Step 6, item 2 gives the evaporator-side remediation.
 - **No published test vectors exist.** No source specifies cases for this test, so
   every scenario in `vectors.json` is authored from the equation and replayed

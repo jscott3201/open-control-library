@@ -63,3 +63,10 @@ are the reference's and may be adjusted per card (recorded under Deviations).
 3. AHU-0017 — economizer (CLU-03).
 4. AHU-0001…015 — the G36 001-range.
 5. Remaining 05x/06x research rules.
+
+Catalog notes: AHU-0007/AHU-0013 bind `playbooks/coil-capacity.md`,
+AHU-0033 binds `playbooks/sat-tracking-tuning.md`, and AHU-0038 binds
+`playbooks/coil-valve-baseline-maintenance.md` alongside
+`playbooks/low-delta-t.md`. AHU-0039 has no cluster; it is indexed through
+`playbooks/proof-of-operation.md` (and the VFD/pump guide), which bind it
+directly.
