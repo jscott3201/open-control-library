@@ -30,7 +30,8 @@ whose numbers overlap GitHub's.
   - `AHU-0022`: `oce:canon1:41929ad6002ca4fd71b8fd8363a1a5fdb9339e5706a1f5e3afe17b51f4951e53`,
     `spec:fnv1a128:13e60abb94aac9703e2a5100ece2e53d`, 3/3 caught. `marginal_oscillation` catches `absolute_threshold_high`; `hunting_onset` catches `ratio_threshold_high` and `no_persistence`.
   The gate compares regenerated graph and mutant CXF, receipts, and card stamps;
-  the other 136 registry rows retain their inherited replay (issue #107).
+  the other 134 faults and two reference routines retain their inherited replay
+  (GitHub #130).
 
 ### Engine pin
 
