@@ -1,6 +1,16 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/short_lighting_delay.cxf.jsonld",
+      "description": "Reports unoccupied lighting one minute before the half-hour delay expires."
+    },
+    {
+      "path": "mutants/either_occupancy_signal_absent.cxf.jsonld",
+      "description": "Treats a space as empty if either the schedule or sensor is unoccupied, even when the other justifies lighting."
+    }
+  ],
   "scenarios": [
     {
       "name": "lights_on_during_occupied_hours",
@@ -60,7 +70,7 @@
     },
     {
       "name": "lights_switch_off_one_tick_later",
-      "description": "The same edge from above: one tick of alarm at 1800 s, then clear. The realized test is 'on and unoccupied for strictly more than alarm_delay' at tick resolution.",
+      "description": "The same edge from above: one tick of alarm at 1800 s, then clear. The realized test is 'on and unoccupied for at least alarm_delay, including the maturity tick'.",
       "inputs": {
         "lighting_status": [
           { "t": 0, "value": true },

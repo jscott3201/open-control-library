@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_no_demand_flow.cxf.jsonld",
+      "description": "Counts chilled-water flow exactly at the minimum as excess flow."
+    },
+    {
+      "path": "mutants/short_flow_waste_delay.cxf.jsonld",
+      "description": "Reports unnecessary flow after fourteen minutes rather than fifteen."
+    },
+    {
+      "path": "mutants/flow_proof_after_timer.cxf.jsonld",
+      "description": "Lets time with closed cooling valves count before chilled water starts flowing."
+    }
+  ],
   "scenarios": [
     {
       "name": "plant_shut_down_with_no_demand",
@@ -244,7 +258,7 @@
     },
     {
       "name": "demand_returns_one_tick_after_maturity",
-      "description": "The same edge from above: the valve reopens one tick later and leaves exactly one tick of alarm at 900 s. The realized test is therefore 'no demand with flow for strictly more than alarm_delay' at tick resolution.",
+      "description": "The same edge from above: the valve reopens one tick later and leaves exactly one tick of alarm at 900 s. The realized test is therefore 'no demand with flow for at least alarm_delay, including the maturity tick'.",
       "inputs": {
         "chw_flow": 12.0,
         "ahu_clg_vlv_max": [
@@ -313,6 +327,37 @@
           "from_s": 1800,
           "to_s": 3600,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "closed_valves_do_not_age_the_delay_without_flow",
+      "description": "All served valves stay shut, but flow is initially zero. Only the step to 8 L/s at 1200 s exceeds the 5 L/s flow threshold. The joint condition then needs its full 900 s: still clear at 2040 s and alarming by 2160 s.",
+      "inputs": {
+        "chw_flow": [
+          {
+            "t": 0,
+            "value": 0
+          },
+          {
+            "t": 1200,
+            "value": 8
+          }
+        ],
+        "ahu_clg_vlv_max": 0
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2040,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2160,
+          "to_s": 3600,
+          "equals": true
         }
       ]
     }

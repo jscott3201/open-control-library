@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/short_exhaust_only_dwell.cxf.jsonld",
+      "description": "Qualifies exhaust without supply one minute before its half-hour dwell."
+    },
+    {
+      "path": "mutants/short_supply_only_dwell.cxf.jsonld",
+      "description": "Qualifies occupied supply without exhaust one minute before its half-hour dwell."
+    },
+    {
+      "path": "mutants/short_pressure_alarm_delay.cxf.jsonld",
+      "description": "Reports a qualified fan mismatch after fourteen rather than fifteen more minutes."
+    },
+    {
+      "path": "mutants/unoccupied_supply_counts.cxf.jsonld",
+      "description": "Includes supply without exhaust in the alarm outside scheduled occupancy."
+    }
+  ],
   "scenarios": [
     {
       "name": "both_on_occupied",

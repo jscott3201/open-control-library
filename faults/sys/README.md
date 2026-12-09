@@ -3,10 +3,10 @@
 System-level and cross-equipment rules (`SYS-*`). Two populations share
 this chapter:
 
-- **Reference ch.16 rules** (SYS-0001–057): cross-equipment waste and
+- **Reference ch.16 rules** (SYS-0001–SYS-0008): cross-equipment waste and
   schedule faults, fully specified in HVAC FDD Reference v1.0 ch.16
   (pdf pages 138–147). All eight have executable graphs and scenarios.
-- **Sensor-health rules** (SYS-0005 + SYS-0009/SYS-0010): the library's
+- **Sensor-health rules** (SYS-0005, SYS-0006, SYS-0009 and SYS-0010): the library's
   cross-equipment sensor-integrity family per the accepted design
   (internal sensor-health design note, local-only). SYS-0005 is BOTH — the
   reference's own paired-sensor cross-validation card is exactly the
@@ -24,16 +24,16 @@ Point dictionary: [`points/sys.points.json`](../../points/sys.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| SYS-0001 | CHW flow with no cooling demand | 3 | rule | **draft** |
-| SYS-0002 | HW flow with no heating demand | 3 | rule | **draft** |
-| SYS-0003 | Lighting on with no occupancy | 4 | rule | **draft** |
-| SYS-0004 | Exhaust fan running during unoccupied hours | 3 | rule | **draft** |
-| SYS-0005 | Sensor drift via cross-validation (paired sensors) | 3 | rule | **draft** |
-| SYS-0006 | Virtual sensor drift detection | 3 | statistical | **draft** |
-| SYS-0007 | Zone heating active during summer / warm weather | 3 | rule | **draft** |
-| SYS-0008 | Exhaust fan schedule misalignment with AHU | 3 | rule | **draft** |
-| SYS-0009 | Sensor flatline while equipment active | 3 | rule | **draft** |
-| SYS-0010 | Sensor spike / rate-of-change violation | 3 | rule | **draft** |
+| SYS-0001 | CHW flow with no cooling demand | 3 | rule | **verified** |
+| SYS-0002 | HW flow with no heating demand | 3 | rule | **verified** |
+| SYS-0003 | Lighting on with no occupancy | 4 | rule | **verified** |
+| SYS-0004 | Exhaust fan running during unoccupied hours | 3 | rule | **verified** |
+| SYS-0005 | Sensor drift via cross-validation (paired sensors) | 3 | rule | **verified** |
+| SYS-0006 | Virtual sensor drift detection | 3 | statistical | **verified** |
+| SYS-0007 | Zone heating active during summer / warm weather | 3 | rule | **verified** |
+| SYS-0008 | Exhaust fan schedule misalignment with AHU | 3 | rule | **verified** |
+| SYS-0009 | Sensor flatline while equipment active | 3 | rule | **verified** |
+| SYS-0010 | Sensor spike / rate-of-change violation | 3 | rule | **verified** |
 
 All severities/methods are re-verified against the chapter text (SYS-0003
 is severity 4/info per the chapter, correcting the provisional row).

@@ -854,7 +854,7 @@
       "family": "sys",
       "name": "CHW flow with no cooling demand",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-050"
     },
     {
@@ -862,7 +862,7 @@
       "family": "sys",
       "name": "HW flow with no heating demand",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-051"
     },
     {
@@ -870,7 +870,7 @@
       "family": "sys",
       "name": "Lighting on with no occupancy",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-052"
     },
     {
@@ -878,7 +878,7 @@
       "family": "sys",
       "name": "Exhaust fan running during unoccupied hours",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-053"
     },
     {
@@ -886,7 +886,7 @@
       "family": "sys",
       "name": "Sensor drift via cross-validation (paired sensors)",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-054"
     },
     {
@@ -894,7 +894,7 @@
       "family": "sys",
       "name": "Virtual sensor drift detection",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-055"
     },
     {
@@ -902,7 +902,7 @@
       "family": "sys",
       "name": "Zone heating active during summer / warm weather",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-056"
     },
     {
@@ -910,7 +910,7 @@
       "family": "sys",
       "name": "Exhaust fan schedule misalignment with AHU",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-057"
     },
     {
@@ -918,7 +918,7 @@
       "family": "sys",
       "name": "Sensor flatline while equipment active",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-058"
     },
     {
@@ -926,7 +926,7 @@
       "family": "sys",
       "name": "Sensor spike / rate-of-change violation",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "SYS-FC-059"
     },
     {

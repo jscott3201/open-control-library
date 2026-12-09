@@ -5,7 +5,7 @@ derived_from: null
 id: SYS-0008
 name: Exhaust fan schedule misalignment with AHU
 equipment: sys
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -53,10 +53,15 @@ energy_impact:
   affected_subsystem: Exhaust fan + building pressurization
   savings_range: "100% of the misaligned fan energy; pressurization adds 1-3% site energy (EEM-07, RetuningOpps S08); ~35% prevalence"
   climate_sensitivity: both
-  runtime_estimation: "waste_kw = ef_rated_kw × (ef_speed/100)³"
+  runtime_estimation: "exhaust-only fan waste_kw = ef_rated_kw × (ef_speed/100)³; supply without exhaust has no exhaust fan power term"
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:50b6fc2491bf4d03b085748b46b4bba1d883684b80f927c287bb553e10531466"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:f0107c95b46d7edde12d7aac6eafd503"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -96,8 +101,8 @@ Nine blocks in two branches and a join, each branch carrying its own
 one steady signal add exactly: a misalignment that starts at T asserts its
 direction flag at T + 1800 s and `yFault` at T + 2700 s — 45 minutes at the
 shipped defaults, which is what the reference's two published tunables come to
-when both are kept. Each stage asserts at exactly `T + delayTime`, so every
-realized test is "strictly more than" its delay at tick resolution, and
+when both are kept. Each stage asserts at exactly `T + delayTime`, so each
+stage requires its input through the tick when its delay is reached, and
 `delayOnInit = true` on all three (CDL default `false`) makes a restart into an
 already-misaligned pair wait out the full 45 minutes.
 
@@ -128,8 +133,9 @@ The reference's five, in its order:
 5. Exhaust fan VFD fault keeping the fan running — the drive lost its command
    and runs on a local reference or fault-state default
 
-Read the direction flags against that list: `yExhaustWithoutSupply` points at 2,
-3 and 5, `ySupplyWithoutExhaust` at 1 and 4.
+Use the direction flags with both schedules and fan proofs. A single exhaust
+schedule shifted later than supply can produce supply-only in the morning and
+exhaust-only in the evening; the flags do not by themselves identify the cause.
 
 ## Energy Impact
 
