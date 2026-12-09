@@ -1,0 +1,19 @@
+sequence erv_0003
+derived_from none
+in oat : Real
+in erv_frost_prot : Boolean
+in erv_enabled : Boolean
+out yFault : Boolean
+block belowRelease = CDL.Reals.LessThreshold(t = 5.0)
+block aboveRelease = CDL.Logical.Not
+block warmFrost = CDL.Logical.And
+block armed = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+aboveRelease.y -> warmFrost.u1
+warmFrost.y -> armed.u1
+armed.y -> persist.u
+persist.y -> yFault
+oat -> belowRelease.u
+belowRelease.y -> aboveRelease.u
+erv_frost_prot -> warmFrost.u2
+erv_enabled -> armed.u2

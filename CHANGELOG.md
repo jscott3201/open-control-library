@@ -16,6 +16,14 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the energy recovery ventilator fault bundles
+
+`ERV-0001`, `ERV-0002`, `ERV-0003`, `ERV-0004` and `ERV-0005` catch all 15
+mutants at engine `v0.8.0`. Two scenarios distinguish protected cold time from
+unprotected operation (`ERV-0002`) and exercise the exhaust side of the exact
+airflow imbalance limit (`ERV-0005`). ERV grows from 67 to 69 scenarios.
+(GitHub #136)
+
 ### Verify the hydronic heat-exchanger fault bundles
 
 `HX-0001`, `HX-0002` and `HX-0003` each catch three mutants at engine `v0.8.0`.

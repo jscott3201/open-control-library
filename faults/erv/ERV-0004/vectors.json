@@ -4,6 +4,16 @@
     "step_s": 30,
     "horizon_s": 1800
   },
+  "mutants": [
+    {
+      "path": "mutants/short_start_proof.cxf.jsonld",
+      "description": "Allows only 90 seconds for the drive to prove a start instead of 120."
+    },
+    {
+      "path": "mutants/raw_stop_mismatch.cxf.jsonld",
+      "description": "Raises the aggregate alarm on a raw stop mismatch instead of allowing the device to coast down."
+    }
+  ],
   "scenarios": [
     {
       "name": "agreement_in_both_states_is_silent",

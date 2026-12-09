@@ -5,7 +5,7 @@ derived_from: null
 id: ERV-0001
 name: Sensible effectiveness degradation
 equipment: erv
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -64,6 +64,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:20b0934ead8b4a79cf104bcae9ec40557bbc973ac34e723b2409a4a2d99bc7e4"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:8de7a117eea3370563db3ffe9c8dd743"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
