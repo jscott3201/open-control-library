@@ -381,6 +381,11 @@ def gated_windows(sf: list[bool], os_: list, allowed: set) -> list[tuple[int, in
     return wins
 
 
+def source_graph(rule_dir: Path) -> Path:
+    name = "graph.cxf.jsonld" if (rule_dir / "graph.oce").is_file() else "rule.cxf.jsonld"
+    return rule_dir / name
+
+
 def emit_and_replay(building: str, loops_pts: dict, rules: dict, out: Path):
     replay = out / "replay"
     if replay.exists():
@@ -397,7 +402,7 @@ def emit_and_replay(building: str, loops_pts: dict, rules: dict, out: Path):
                 continue
             d = replay / f"{rid}__{lp.replace(' ', '_')}"
             d.mkdir(parents=True)
-            shutil.copy(r["dir"] / "rule.cxf.jsonld", d / "rule.cxf.jsonld")
+            shutil.copy(source_graph(r["dir"]), d / "rule.cxf.jsonld")
             scen = {
                 "name": f"{building}__{lp}".replace("-", "_").replace(" ", "_").lower(),
                 "description": f"Healthy-baseline EnergyPlus week, {building} {lp}. "
@@ -666,7 +671,7 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
 
 def write_plant_rule_copy(rule_dir: Path, target: Path, rid: str) -> None:
     """Copy a rule graph and apply replay-cadence parameter coupling."""
-    graph = json.loads((rule_dir / "rule.cxf.jsonld").read_text())
+    graph = json.loads(source_graph(rule_dir).read_text())
     if rid in {"PMP-0004", "CHW-0009"}:
         expected = 3600.0 / STEP_S
         matches = [n for n in graph["@graph"]
@@ -976,7 +981,7 @@ def main():
                       f"{evaluated_ticks} evaluated tick(s)")
             d = replay / rid
             d.mkdir(parents=True)
-            shutil.copy(r["dir"] / "rule.cxf.jsonld", d / "rule.cxf.jsonld")
+            shutil.copy(source_graph(r["dir"]), d / "rule.cxf.jsonld")
             if rid == "HW-0010":
                 description = (
                     f"Healthy-baseline EnergyPlus week ({bdir.name}); target-loop boiler "
@@ -1104,7 +1109,7 @@ def main():
                     continue
                 d = replay / f"{rid}__{safe_name}"
                 d.mkdir(parents=True)
-                shutil.copy(r["dir"] / "rule.cxf.jsonld", d / "rule.cxf.jsonld")
+                shutil.copy(source_graph(r["dir"]), d / "rule.cxf.jsonld")
                 scen = {
                     "name": f"{bdir.name}_{safe_name}".replace("-", "_").replace(".", "_").lower(),
                     "description": (

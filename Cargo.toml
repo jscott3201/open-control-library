@@ -27,6 +27,7 @@ include = [
     "/LICENSE-MIT",
     "/faults/registry.json",
     "/faults/*/*/rule.cxf.jsonld",
+    "/faults/*/*/graph.cxf.jsonld",
     "/faults/*/*/vectors.json",
     "/faults/*/*/card.md",
 ]

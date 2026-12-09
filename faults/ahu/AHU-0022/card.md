@@ -1,5 +1,7 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0022
 name: Supply air temperature hunting / oscillation
 equipment: ahu
@@ -68,9 +70,10 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:6e77a0f4787108468720afd6e9fa94dfdb7691ed98f321ba5df33994f9627dd0"
-  date: 2026-12-09
+  content_id: "oce:canon1:41929ad6002ca4fd71b8fd8363a1a5fdb9339e5706a1f5e3afe17b51f4951e53"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:13e60abb94aac9703e2a5100ece2e53d"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -97,7 +100,7 @@ yFault   = (madShort > oscillation_threshold)     absolute scatter test
            sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0022 block graph](diagram.svg)
 

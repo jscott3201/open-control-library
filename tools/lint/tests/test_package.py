@@ -32,7 +32,10 @@ class DataPackageCheckTests(unittest.TestCase):
         for card in (PRODUCT_ROOT / "faults").glob("*/*/card.md"):
             bundle = self.root / card.parent.relative_to(PRODUCT_ROOT)
             bundle.mkdir(parents=True)
-            for name in (*package.EMBEDDED, "diagram.svg"):
+            for name in ("graph.oce", "rule.cxf.jsonld", "graph.cxf.jsonld", "vectors.json",
+                         "card.md", "diagram.svg"):
+                if not (card.parent / name).is_file():
+                    continue
                 (bundle / name).touch()
 
     def tearDown(self):

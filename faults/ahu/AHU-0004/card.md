@@ -1,5 +1,7 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0004
 name: Excessive operating state changes per hour
 equipment: ahu
@@ -27,6 +29,11 @@ outputs:
   - name: yFault
     description: True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay
 params:
+  initial_state:
+    default: 0
+    unit: "1"
+    description: Operating state against which the first sample is compared for a transition
+    cxf: chg.pre_u_start
   os_max:
     default: 7.0
     unit: "1/h"
@@ -56,9 +63,10 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:7e7724896832e40cdfdb908ab2703a0dcf352526017ce05f959c1cfe7f1b8305"
-  date: 2026-12-09
+  content_id: "oce:canon1:2c57b4fd222a41d0d1e7ba2dbe1b2cef850af7655acfbda98a00e62c391a006a"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:b6f9f49809abb0d556cdc3f8c04e1b26"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description
@@ -82,7 +90,7 @@ count  = MovingAverage(pulse, count_window) × count_scale       transitions in 
 yFault = count > os_max, sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0004 block graph](diagram.svg)
 
@@ -158,9 +166,9 @@ number is an order of magnitude, not an estimate. Avoided-emissions basis: N/A.
 - **Startup artifact (a): the first-tick pulse is inert.** `Integers.Change`
   compares against `pre_u_start` on the first tick, so a unit loading in OS#3
   registers a change at t = 0. It encloses no area because `dt` is zero there,
-  so it never reaches the count. `chg.pre_u_start` is written explicitly as 0
-  rather than left to the engine default (also 0) and is not exposed as a card
-  parameter, since nothing it can do survives tick 0.
+  so it never reaches the count. The card parameter `initial_state` names the
+  inherited graph's explicit `chg.pre_u_start = 0` (also the class default).
+  Changing it can affect the first pulse, but not the count or the verdict.
 - **Startup artifact (b): the first hour reads as a rate, not a count.** While
   `t < count_window` the moving average divides by elapsed time, so two changes
   in the first ten minutes read as 12/hr — the pace, extrapolated. Defensible,

@@ -34,19 +34,16 @@ A rule ships as a **bundle**: one folder whose files travel together.
 | `receipt.json` | the engine's own record of the run: which graph, which vectors, which engine version, every result |
 | `diagram.svg` | the block graph, drawn |
 
-**The corpus is not converted to this layout yet** (issues #107 and #108).
-Today a rule's folder holds `card.md`, `rule.cxf.jsonld` (hand-written CXF),
-`vectors.json` and `diagram.svg`, no folder has a mutant or a receipt, and
-"verified" on a card means the earlier bar: the engine at `ENGINE_PIN`
-replayed every vector green.
+`AHU-0016`, `AHU-0004` and `AHU-0022` use this layout. The other 134 fault
+bundles still ship `rule.cxf.jsonld`, `vectors.json`, `card.md` and `diagram.svg`;
+the inherited verifier replays every scenario at `ENGINE_PIN` (issues #107 and #108).
 
-Once a bundle is converted, it is **verified** when the `oce` tool built from
-the engine commit in `ENGINE_PIN` has replayed every scenario green and every
-mutant has failed at least one. Its card then carries a stamp copied from the
-receipt (the graph's content id, the engine version, the vector set's id and
-the mutants caught), and CI regenerates the receipt on every pull request.
-Verified is not deployment qualification and not a conformance claim to any
-standard; `SCHEMA.md` says exactly what it does and does not claim.
+A converted bundle is **verified** when the pinned `oce` tool has replayed
+every scenario green and every mutant has failed at least one expectation.
+Its card carries a stamp copied from the receipt (the graph's content id, the
+engine version, the vector set's id and the mutants caught), and CI regenerates
+the receipt on every pull request. Verified is not deployment qualification
+and not a conformance claim to any standard; `SCHEMA.md` says exactly what it does and does not claim.
 
 Here's a real one — AHU-0016, simultaneous heating and cooling:
 
@@ -67,7 +64,7 @@ Here's a real one — AHU-0016, simultaneous heating and cooling:
   service → confirm, with typical costs and times.
 - **Fault clusters** (`clusters/`) — faults that share a root cause, with a
   trigger rule and a fix order.
-- **CI verification** (`tools/verify`) — every pull request replays every rule
+- **CI verification** (`oce` and `tools/verify`) — every pull request replays every rule
   against the engine commit in `ENGINE_PIN`, and the same gate runs again after
   each merge and once a day. One required status, `CI OK`, summarizes it.
 
@@ -111,8 +108,9 @@ bash .github/scripts/pinned-sources.sh fetch
 # run the whole gate: lints, tests, every rule replayed on the pinned engine, the book
 bash .agents/gate.sh
 
-# run one rule's vectors against the engine
-cargo run --locked --manifest-path tools/verify/Cargo.toml -- faults/ahu/AHU-0016
+# replay a converted bundle with the oce binary built by the gate
+target/gate/oce-tools/bin/oce verify faults/ahu/AHU-0016/vectors.json \
+  --subject faults/ahu/AHU-0016/graph.cxf.jsonld --require-mutants-caught
 ```
 
 `.agents/gate.sh` is the single source of the gate commands; CI mirrors it.

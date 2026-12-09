@@ -5,7 +5,7 @@ The root `Cargo.toml` makes this repository a Cargo package that carries the fau
 data (SCHEMA.md, "The data package"). `src/bundles.rs` is generated: one row per fault bundle
 that `faults/registry.json` lists, embedding the bundle's graph, vectors and card with
 `include_bytes!`, and the engine pin as a constant. The bundle's file names are written here,
-one name per role for every bundle, and in the `include` list of `Cargo.toml`; a change of
+one name per role for each layout, and in the `include` list of `Cargo.toml`; a change of
 layout changes both and writes the table again.
 
     python3 tools/lint/package.py           # check; exits 1 with one line per finding
@@ -45,10 +45,11 @@ GENERATED = "src/bundles.rs"
 
 # The files of a fault bundle the package embeds, by role. The roles are the package's public
 # names; the file names are the tree's, and change here when the layout changes.
-GRAPH_FILE = "rule.cxf.jsonld"
+INHERITED_GRAPH = "rule.cxf.jsonld"
+CONVERTED_GRAPH = "graph.cxf.jsonld"
 VECTORS_FILE = "vectors.json"
 CARD_FILE = "card.md"
-EMBEDDED = (GRAPH_FILE, VECTORS_FILE, CARD_FILE)
+
 
 # Files the package must ship beside the embedded ones.
 SHIPPED = (
@@ -91,10 +92,13 @@ pub(crate) const FAULT_REGISTRY: &[u8] = include_bytes!("../faults/registry.json
 
 macro_rules! fault {{
     ($family:literal, $id:literal) => {{
+        fault!($family, $id, "{inherited}")
+    }};
+    ($family:literal, $id:literal, $graph:literal) => {{
         Bundle {{
             id: $id,
             family: $family,
-            graph: include_bytes!(concat!("../faults/", $family, "/", $id, "/{graph}")),
+            graph: include_bytes!(concat!("../faults/", $family, "/", $id, "/", $graph)),
             vectors: include_bytes!(concat!("../faults/", $family, "/", $id, "/{vectors}")),
             card: include_str!(concat!("../faults/", $family, "/", $id, "/{card}")),
         }}
@@ -106,28 +110,31 @@ pub(crate) static BUNDLES: [Bundle; {count}] = [
 """
 
 
-def registry_rows(root: Path, findings: list[str]) -> list[tuple[str, str]]:
-    """The (family, id) of every registry row, in ascending order of id."""
+def registry_rows(root: Path, findings: list[str]) -> list[tuple[str, str, str]]:
+    """The (family, id, graph file) of every registry row, in ascending order of id."""
     registry = json.loads((root / "faults/registry.json").read_text(encoding="utf-8"))
-    rows: list[tuple[str, str]] = []
+    rows: list[tuple[str, str, str]] = []
     for row in registry["rules"]:
         bundle_id, family = row["id"], row["family"]
         if not ID_PATTERN.match(bundle_id) or not FAMILY_PATTERN.match(family):
             findings.append(f"faults/registry.json: row {bundle_id!r} in family {family!r} is"
                             " not an id and a family this generator can write")
             continue
-        rows.append((family, bundle_id))
-    ids = [bundle_id for _, bundle_id in rows]
+        marker = root / "faults" / family / bundle_id / "graph.oce"
+        rows.append((family, bundle_id, CONVERTED_GRAPH if marker.is_file() else INHERITED_GRAPH))
+    ids = [bundle_id for _, bundle_id, _ in rows]
     if len(set(ids)) != len(ids):
         findings.append("faults/registry.json: an id is listed twice")
     return sorted(set(rows), key=lambda row: row[1].encode("ascii"))
 
 
-def render(rows: list[tuple[str, str]], pin: str) -> str:
+def render(rows: list[tuple[str, str, str]], pin: str) -> str:
     """The text of the generated file."""
-    lines = [HEADER.format(pin=pin, count=len(rows), graph=GRAPH_FILE, vectors=VECTORS_FILE,
+    lines = [HEADER.format(pin=pin, count=len(rows), inherited=INHERITED_GRAPH, vectors=VECTORS_FILE,
                            card=CARD_FILE)]
-    lines += [f'    fault!("{family}", "{bundle_id}"),\n' for family, bundle_id in rows]
+    for family, bundle_id, graph in rows:
+        override = f', "{graph}"' if graph != INHERITED_GRAPH else ""
+        lines.append(f'    fault!("{family}", "{bundle_id}"{override}),\n')
     lines.append("];\n")
     return "".join(lines)
 
@@ -182,10 +189,10 @@ def tree_files(root: Path) -> list[str]:
     )
 
 
-def embedded_paths(rows: list[tuple[str, str]]) -> list[str]:
+def embedded_paths(rows: list[tuple[str, str, str]]) -> list[str]:
     """The path of every file the generated table embeds."""
-    return [f"faults/{family}/{bundle_id}/{name}" for family, bundle_id in rows
-            for name in EMBEDDED]
+    return [f"faults/{family}/{bundle_id}/{name}" for family, bundle_id, graph in rows
+            for name in (graph, VECTORS_FILE, CARD_FILE)]
 
 
 def check(root: Path) -> list[str]:
@@ -203,7 +210,7 @@ def check(root: Path) -> list[str]:
         findings.append(f"{GENERATED}: differs from what the generator writes from the tree;"
                         " run python3 tools/lint/package.py --write")
 
-    listed = set(rows)
+    listed = {(family, bundle_id) for family, bundle_id, _ in rows}
     for family, bundle_id in sorted(tree_bundles(root) - listed):
         findings.append(f"faults/{family}/{bundle_id}: a bundle directory the registry does"
                         " not list")
@@ -239,7 +246,7 @@ def check(root: Path) -> list[str]:
     return findings
 
 
-def compare_listing(listing: list[str], rows: list[tuple[str, str]]) -> list[str]:
+def compare_listing(listing: list[str], rows: list[tuple[str, str, str]]) -> list[str]:
     """Findings for a `cargo package --list` output that is not exactly the expected files:
     those the package ships, the files cargo writes, and the packaging record if listed."""
     expected = {*SHIPPED, *embedded_paths(rows), *CARGO_WRITES}
@@ -290,7 +297,7 @@ def main() -> int:
         print(f"FAIL: {finding}")
     if findings:
         return 1
-    print(f"OK: data package: {len(rows)} fault bundles, {len(rows) * len(EMBEDDED)} embedded"
+    print(f"OK: data package: {len(rows)} fault bundles, {len(embedded_paths(rows))} embedded"
           f" files, no diagram shipped, engine pin {(root / 'ENGINE_PIN').read_text().strip()}")
     if arguments.cargo:
         print(f"OK: cargo package --list names exactly the {len(listing)} expected files")

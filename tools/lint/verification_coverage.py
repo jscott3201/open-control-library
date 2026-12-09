@@ -5,9 +5,50 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from fault_bundle import NAMESPACE, lint_fault
 
 ROOT = Path(__file__).resolve().parents[2]
 OCE = Path("target/gate/oce-tools/bin/oce")
+
+
+def verify_converted(oce: Path, directory: Path, status: str) -> None:
+    """Rebuild into scratch; never refresh the evidence being checked."""
+    with TemporaryDirectory() as temporary:
+        scratch = Path(temporary)
+        sources = [Path("graph.oce")]
+        sources.extend(
+            path.relative_to(directory)
+            for path in sorted(directory.glob("mutants/*.oce"))
+        )
+        for source in sources:
+            subprocess.run([oce, "fmt", "--check", source], cwd=directory, check=True)
+            subprocess.run([oce, "validate", source], cwd=directory, check=True)
+            emitted = scratch / "emitted.cxf.jsonld"
+            subprocess.run(
+                [oce, "emit", source, "--namespace", NAMESPACE, "-o", emitted],
+                cwd=directory,
+                check=True,
+            )
+            committed = directory / source.with_suffix(".cxf.jsonld")
+            if emitted.read_bytes() != committed.read_bytes():
+                raise ValueError(f"{committed}: differs from oce emit")
+
+        command = ["verify", "vectors.json", "--subject", "graph.cxf.jsonld"]
+        if status != "draft":
+            command.append("--require-mutants-caught")
+        print(f"{directory.name}: oce {' '.join(command)}", flush=True)
+        subprocess.run([oce, *command, "--out", scratch], cwd=directory, check=True)
+        if status != "draft":
+            committed = directory / "receipt.json"
+            if (scratch / "receipt.json").read_bytes() != committed.read_bytes():
+                raise ValueError(f"{committed}: differs from oce verify")
+            content_id = subprocess.check_output(
+                [oce, "id", "graph.cxf.jsonld"], cwd=directory, text=True
+            ).strip()
+            if content_id != json.loads(committed.read_bytes())["content_id"]:
+                raise ValueError(f"{committed}: content_id differs from oce id")
 
 
 def verify(root: Path) -> None:
@@ -53,17 +94,19 @@ def verify(root: Path) -> None:
         raise ValueError("\n".join(findings))
 
     for path in converted:
-        command = [
-            str(root / OCE),
-            "verify",
-            "vectors.json",
-            "--subject",
-            "graph.cxf.jsonld",
-        ]
-        if statuses[path] != "draft":
-            command.append("--require-mutants-caught")
-        print(f"{path}: oce {' '.join(command[1:])}", flush=True)
-        subprocess.run(command, cwd=root / path, check=True)
+        directory = root / path
+        try:
+            if path.parts[0] == "faults":
+                lint_fault(directory, statuses[path])
+            verify_converted(root / OCE, directory, statuses[path])
+        except (
+            OSError,
+            KeyError,
+            ValueError,
+            TypeError,
+            subprocess.CalledProcessError,
+        ) as error:
+            raise ValueError(f"{path}: {error}") from error
     result = (
         f"verifier coverage: {len(rows)} registry rows; {len(inherited)} inherited; "
         f"oce verify: {len(converted)} converted bundles"

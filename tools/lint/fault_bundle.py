@@ -1,0 +1,226 @@
+"""The file, identity, vector, receipt and stamp rules for converted fault bundles."""
+
+import json
+import re
+from pathlib import Path
+
+import yaml
+
+NAMESPACE = "urn:open-control-library:bundle:"
+CARD_SCHEMA = (
+    "cxf-library/fault-card/v1"  # SCHEMA.md, "Identifiers": retained until L3.
+)
+CATEGORIES = (
+    "CRITICAL_WASTE",
+    "EFFICIENCY_LOSS",
+    "EXCESS_CONSUMPTION",
+    "COMFORT_ENERGY",
+    "PROTECTIVE",
+)
+
+
+def check_files(directory: Path, files: set[str], directories: set[str]) -> None:
+    actual = {entry.name for entry in directory.iterdir()}
+    expected = files | directories
+    if actual != expected:
+        raise ValueError(
+            f"{directory.name}: unexpected {sorted(actual - expected)}; "
+            f"missing {sorted(expected - actual)}"
+        )
+    for name in expected:
+        path = directory / name
+        regular = path.is_dir() if name in directories else path.is_file()
+        if path.is_symlink() or not regular:
+            raise ValueError(
+                f"{path}: not a bundle {'directory' if name in directories else 'file'}"
+            )
+
+
+def read_graph(path: Path, sequence: str) -> tuple[dict, list[dict]]:
+    nodes = json.loads(path.read_bytes())["@graph"]
+    roots = [node for node in nodes if node.get("@type") == "S231:Block"]
+    if len(roots) != 1 or roots[0]["@id"] != NAMESPACE + sequence:
+        raise ValueError(f"{path}: expected root {NAMESPACE}{sequence}")
+    return roots[0], nodes
+
+
+def check_references(card: dict, repo: Path) -> None:
+    clusters = json.loads((repo / "clusters/clusters.json").read_bytes())
+    cluster_ids = {cluster["id"] for cluster in clusters["clusters"]}
+    playbooks = {
+        path.stem for path in (repo / "playbooks").glob("*.md") if path.is_file()
+    }
+    for field, entries, valid in (
+        ("clusters", card.get("clusters", []), cluster_ids),
+        ("playbooks", card.get("playbooks"), playbooks),
+    ):
+        if not isinstance(entries, list):
+            raise TypeError(f"card.md: {field} must be a list (C-5)")
+        for entry in entries:
+            if not isinstance(entry, str) or entry not in valid:
+                raise ValueError(f"card.md: unknown {field} entry {entry!r} (C-5)")
+
+    if "adjudicates" in card:
+        adj = card["adjudicates"]
+        if not isinstance(adj, dict) or adj.get("verdict") not in (
+            "invalid_while_active",
+            "ambiguous",
+        ):
+            raise ValueError("card.md: invalid adjudicates.verdict (C-6)")
+        points = adj.get("points")
+        if (
+            not isinstance(points, list)
+            or not points
+            or any(p not in card["points"] for p in points)
+        ):
+            raise ValueError(
+                "card.md: adjudicates.points must be a nonempty subset of points (C-6)"
+            )
+
+
+def check_parameters(params: object, root_id: str, nodes: list[dict]) -> None:
+    if not isinstance(params, dict):
+        raise TypeError("card.md: params must be a map (C-7)")
+    assigned = {node["@id"] for node in nodes if "S231:value" in node}
+    for name, spec in params.items():
+        paths = spec.get("cxf") if isinstance(spec, dict) else None
+        if isinstance(paths, str):
+            paths = [paths]
+        if not isinstance(paths, list) or not paths:
+            raise ValueError(
+                f"card.md: params.{name}.cxf requires at least one path (C-7)"
+            )
+        for path in paths:
+            if not isinstance(path, str) or f"{root_id}.{path}" not in assigned:
+                raise ValueError(
+                    f"card.md: params.{name}.cxf path {path!r} has no S231:value node (C-7)"
+                )
+
+
+def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
+    receipt = json.loads((directory / "receipt.json").read_bytes())
+    body = receipt["body"]
+    score = body["mutants"]
+    if not (
+        receipt["schema"] == "oce/receipt/v1"
+        and receipt["kind"] == "vectors"
+        and receipt["comparison"]["mode"] == "exact"
+        and receipt["passed"] is True
+        and body["status"] == "pass"
+        and body["load_warnings_total"] == 0
+        and score["status"] == "scored"
+        and score["total"] == score["caught"] == len(paths) > 0
+        and score["survived"] == 0
+    ):
+        raise ValueError("receipt.json: does not meet the verified bar (V-5)")
+    if {entry["path"] for entry in score["entries"]} != paths:
+        raise ValueError("receipt.json: score does not cover the listed mutants")
+    for entry in score["entries"]:
+        if entry["status"] != "caught" or entry["failure"]["code"] not in (
+            "value-mismatch",
+            "diagnostic-missing",
+        ):
+            raise ValueError(
+                f"{entry['path']}: mutant not caught by an expectation (M-6)"
+            )
+    expected = {
+        key: receipt[key] for key in ("content_id", "engine_version", "spec_id")
+    }
+    expected["mutants"] = {key: score[key] for key in ("caught", "total")}
+    # JSON equality here distinguishes true from 1 and refuses extra fields.
+    if json.dumps(stamp, sort_keys=True) != json.dumps(expected, sort_keys=True):
+        raise ValueError("card.md: verified stamp differs from receipt.json (V-6)")
+
+
+def lint_fault(directory: Path, status: str) -> None:
+    text = (directory / "card.md").read_text()
+    opening, front, body = text.split("---\n", 2)
+    if opening:
+        raise ValueError("card.md: missing front matter")
+    card = yaml.safe_load(front)
+    if card.get("schema") != CARD_SCHEMA:
+        raise ValueError(f"card.md: expected schema {CARD_SCHEMA} (C-1)")
+    if card["kind"] != "fault" or card["id"] != directory.name:
+        raise ValueError("card.md: kind or id differs from the bundle location")
+    if card.get("equipment") != directory.parent.name:
+        raise ValueError(
+            f"card.md: equipment differs from family folder {directory.parent.name} (C-2)"
+        )
+    if card.get("method") not in ("rule", "statistical", "ml", "meta"):
+        raise ValueError("card.md: invalid method (C-3)")
+    if card.get("category") not in CATEGORIES:
+        raise ValueError("card.md: invalid category (C-3)")
+    severity = card.get("severity")
+    if type(severity) is not int or severity not in range(1, 5):
+        raise ValueError("card.md: severity must be an integer from 1 to 4 (C-3)")
+    check_references(card, directory.parents[2])
+    if not re.search(r"\[[^\]\n]*\]\((?:\./)?diagram\.svg\)", body):
+        raise ValueError("card.md: body must link diagram.svg (D-1)")
+    if status not in ("draft", "verified") or card["status"] != status:
+        raise ValueError("card.md: invalid fault status or disagreement with registry")
+    stamped = status == "verified"
+    if ("verified" in card) != stamped:
+        raise ValueError(f"card.md: wrong stamp presence for {status} status (V-8)")
+
+    vectors = json.loads((directory / "vectors.json").read_bytes())
+    names = set()
+    paths = set()
+    for entry in vectors.get("mutants", []):
+        path = entry["path"]
+        match = re.fullmatch(r"mutants/([a-z][a-z0-9_]*)\.cxf\.jsonld", path)
+        if not match or path in paths:
+            raise ValueError(f"vectors.json: invalid or repeated mutant path {path!r}")
+        if (
+            not isinstance(entry.get("description"), str)
+            or not entry["description"].strip()
+        ):
+            raise ValueError(f"{path}: missing mutant description (M-4)")
+        paths.add(path)
+        names.add(match[1])
+    if stamped and not paths:
+        raise ValueError("verified bundle requires at least one mutant (B-2)")
+    files = {"card.md", "graph.oce", "graph.cxf.jsonld", "vectors.json", "diagram.svg"}
+    if stamped:
+        files.add("receipt.json")
+    mutants = directory / "mutants"
+    check_files(directory, files, {"mutants"} if names else set())
+    if mutants.is_dir():
+        check_files(
+            mutants,
+            {name + ext for name in names for ext in (".oce", ".cxf.jsonld")},
+            set(),
+        )
+
+    sequence = directory.name.lower().replace("-", "_")
+    root, nodes = read_graph(directory / "graph.cxf.jsonld", sequence)
+    check_parameters(card.get("params"), root["@id"], nodes)
+    for path in paths:
+        read_graph(directory / path, sequence)
+    if card["derived_from"] == "none":
+        raise ValueError("card.md: use YAML null for absent derived_from (G-4)")
+    provenance = "none" if card["derived_from"] is None else card["derived_from"]
+    if (
+        f"derived_from {provenance}"
+        not in (directory / "graph.oce").read_text().splitlines()
+    ):
+        raise ValueError("graph.oce: derived_from differs from the card (G-4)")
+    outputs = {row["name"] for row in card["outputs"]}
+    prefix = root["@id"] + "."
+    for field, bare in (("S231:hasInput", card["points"]), ("S231:hasOutput", outputs)):
+        if {port["@id"] for port in root[field]} != {prefix + name for name in bare}:
+            raise ValueError(f"graph.cxf.jsonld: {field} differs from card.md (G-7)")
+    scenarios = vectors["scenarios"]
+    if "params" in vectors or any("params" in scenario for scenario in scenarios):
+        raise ValueError("vectors.json: parameters must come from the graph (T-3)")
+    asserted = {
+        window["output"]
+        for scenario in scenarios
+        for window in scenario["expect"]
+        if "output" in window
+    }
+    if asserted != outputs:
+        raise ValueError(
+            "vectors.json: expectation outputs differ from boundary outputs (T-4)"
+        )
+    if stamped:
+        check_stamp(directory, card["verified"], paths)

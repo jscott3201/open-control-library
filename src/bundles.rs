@@ -12,10 +12,13 @@ pub(crate) const FAULT_REGISTRY: &[u8] = include_bytes!("../faults/registry.json
 
 macro_rules! fault {
     ($family:literal, $id:literal) => {
+        fault!($family, $id, "rule.cxf.jsonld")
+    };
+    ($family:literal, $id:literal, $graph:literal) => {
         Bundle {
             id: $id,
             family: $family,
-            graph: include_bytes!(concat!("../faults/", $family, "/", $id, "/rule.cxf.jsonld")),
+            graph: include_bytes!(concat!("../faults/", $family, "/", $id, "/", $graph)),
             vectors: include_bytes!(concat!("../faults/", $family, "/", $id, "/vectors.json")),
             card: include_str!(concat!("../faults/", $family, "/", $id, "/card.md")),
         }
@@ -27,7 +30,7 @@ pub(crate) static BUNDLES: [Bundle; 137] = [
     fault!("ahu", "AHU-0001"),
     fault!("ahu", "AHU-0002"),
     fault!("ahu", "AHU-0003"),
-    fault!("ahu", "AHU-0004"),
+    fault!("ahu", "AHU-0004", "graph.cxf.jsonld"),
     fault!("ahu", "AHU-0005"),
     fault!("ahu", "AHU-0006"),
     fault!("ahu", "AHU-0007"),
@@ -39,13 +42,13 @@ pub(crate) static BUNDLES: [Bundle; 137] = [
     fault!("ahu", "AHU-0013"),
     fault!("ahu", "AHU-0014"),
     fault!("ahu", "AHU-0015"),
-    fault!("ahu", "AHU-0016"),
+    fault!("ahu", "AHU-0016", "graph.cxf.jsonld"),
     fault!("ahu", "AHU-0017"),
     fault!("ahu", "AHU-0018"),
     fault!("ahu", "AHU-0019"),
     fault!("ahu", "AHU-0020"),
     fault!("ahu", "AHU-0021"),
-    fault!("ahu", "AHU-0022"),
+    fault!("ahu", "AHU-0022", "graph.cxf.jsonld"),
     fault!("ahu", "AHU-0023"),
     fault!("ahu", "AHU-0024"),
     fault!("ahu", "AHU-0025"),
