@@ -1,0 +1,312 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 5400,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:99366e4bd61ead74b6df37a8d7bfa5dbb85456d82f23b6017cfc905c084c70a7",
+          "digest": "fnv1a128:acbe0991c5261cccca22fd44fb563513",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0005.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_heating_temperature_drop.cxf.jsonld",
+          "scenario": "gap_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:1d157019863a8365c4ea4f08a1879316e37de1c4370570c6b22cbc6d965fdeac",
+          "digest": "fnv1a128:d0f61b8be6857bac371f8331315dcb98",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0005.yFault",
+            "t": 1500.0
+          },
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "scenario": "cooling_coil_leaking_through_heating",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:9dee6acb8abd4481d47288cf779e7d8d6fdc85d305312cb3a515fddf1ac88f7a",
+          "digest": "fnv1a128:5c46d09a7d7f9ea109c183014299d1e5",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0005.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/unsigned_heating_gap.cxf.jsonld",
+          "scenario": "heating_air_leaves_warmer_than_it_arrived",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "heating_air_leaves_warmer_than_it_arrived",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "sensor_spread_absorbed_by_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "cooling_coil_leaking_through_heating",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "dx_stuck_on_deep_gap",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "gap_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "gap_just_over_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "no_temperature_rise_is_not_this_fault",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "transient_gap_clears_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "oscillating_gap_never_persists",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 17,
+          "failed": 0,
+          "masked": 0,
+          "passed": 17
+        },
+        "name": "fault_clears_on_recovery",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 190,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 185,
+        "failed": 0,
+        "masked": 0,
+        "passed": 185
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 10,
+        "total": 10
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:74b1cdf23f5b5860fe1d09ff60ae33f9cf42d5b5de0d354946c823f8ef64a7af",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:1ed201ce0ae9d1b6eb064e121991e895",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:4cb9ce19c833a2c395871196e0ff185c",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

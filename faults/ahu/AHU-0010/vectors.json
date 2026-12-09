@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_mixed_outdoor_difference.cxf.jsonld",
+      "description": "Accepts equality at the mixed outdoor difference limit of 3.1623."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/warm_mixed_air_only.cxf.jsonld",
+      "description": "Checks only for mixed air warmer than outdoor air, losing the opposite error direction."
+    }
+  ],
   "scenarios": [
     {
       "name": "mat_tracks_oat",
@@ -12,7 +26,7 @@
     },
     {
       "name": "return_air_leaking_past_shut_damper",
-      "description": "15.0 °C outdoor air, 20.0 °C mixed air: 5 °C of warm return air is finding its way into a plenum that is supposed to be on 100% outdoor air. The return damper reads closed, so only the temperature pair can see it. Alarms after the 30 min delay.",
+      "description": "15.0 °C outdoor air, 20.0 °C mixed air: the mixture is 5 °C warmer than outdoor air, consistent with return air leaking into a plenum that is supposed to be on 100% outdoor air. The return damper reads closed, so only the temperature pair can see it. Alarms after the 30 min delay.",
       "inputs": { "mat": 20.0, "oat": 15.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -21,7 +35,7 @@
     },
     {
       "name": "oat_sensor_reads_high",
-      "description": "Mixed air 4 °C below outdoor air. Return air cannot cool a mixture below the outdoor stream, so this direction is a sensor story: an OAT sensor in afternoon sun, or a MAT sensor drifted low. Negative disagreement pins the Abs — without it the rule would be blind to half its diagnoses.",
+      "description": "Mixed air 4 °C below outdoor air. If return air is warmer than outdoors, a low MAT is consistent with OAT biased high or MAT biased low. Colder return air leaking in can also produce a negative difference. Negative disagreement pins the Abs — without it the rule would be blind to half its diagnoses.",
       "inputs": { "mat": 15.0, "oat": 19.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -30,7 +44,7 @@
     },
     {
       "name": "edge_positive_dev_equals_threshold",
-      "description": "Strict boundary, clear side: mat − oat = 3.1623 °C exactly, the full root-sum-square of eMAT and eOAT. GreaterThreshold is u > t, so a unit sitting precisely on its combined sensor budget reads healthy.",
+      "description": "Strict boundary, clear side: mat − oat = 3.1623 °C exactly, the shipped four-decimal root-sum-square limit of eMAT and eOAT. GreaterThreshold is u > t, so a unit sitting precisely on its combined sensor budget reads healthy.",
       "inputs": { "mat": 18.5623, "oat": 15.4 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false }

@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0006
 name: OA fraction deviation
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -71,6 +71,11 @@ validation:
     scenarios: 47
     failures: 31
     notes: "all failures are DCV-driven: Controller:MechanicalVentilation holds ventilation flow at VAV turndown, so OA fraction legitimately exceeds the fixed minimum (~86% at -7.8 degC OAT); rule needs a DCV-aware host precondition"
+verified:
+  content_id: "oce:canon1:cc929c05e6cfb63d53a15efda384c13b4ad6983163625c173aa5753ddd3f3375"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:ec110b20ac0ec41c605832f4082c878d"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -146,8 +151,8 @@ reports.
 
 EXCESS_CONSUMPTION, MEDIUM confidence, DIRECT_MEASUREMENT, savings 2–10% of the
 subsystem — the §5.8.1 index row, the only energy statement the reference makes
-here. The high branch is directly computable from live data, with the excess
-fraction already on the wire as `dev.y`:
+here. For the high branch the host recomputes the excess fraction from the live inputs:
+`(mat − rat)/(oat − rat) − min_oa_fraction`. The graph does not expose `dev.y`:
 
 ```
 excess_oa_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 × 1.005 × |oat − rat|
@@ -158,9 +163,9 @@ where every extra cubic metre costs most. The index maps the fault to
 PNNL-25985 EEM-06 (OA damper faults) and EEM-17 (demand control ventilation).
 MEDIUM rather than AHU-0021's HIGH on the same quotient, because a low-side
 alarm has no energy term at all — under-ventilating saves energy while failing
-the occupants, so a host must check the sign of `dev.y` before banking anything
-— and because three of the four diagnoses are sensor errors, which waste
-nothing.
+the occupants, so a host must check that the recomputed excess fraction is
+positive before counting waste — and because three of the four diagnoses are
+sensor errors, which waste nothing.
 
 ## Emissions Impact
 

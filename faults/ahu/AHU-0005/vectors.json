@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_heating_temperature_drop.cxf.jsonld",
+      "description": "Accepts equality at the heating temperature drop limit of 3.0."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/unsigned_heating_gap.cxf.jsonld",
+      "description": "Treats normal heating of the air as evidence of a temperature drop."
+    }
+  ],
   "scenarios": [
     {
       "name": "heating_air_leaves_warmer_than_it_arrived",
@@ -77,7 +91,7 @@
     },
     {
       "name": "oscillating_gap_never_persists",
-      "description": "Honesty case for the instantaneous-sampling deviation: SAT alternates every 600 s between 6 °C below MAT and 2 °C above it. The mean sits outside the band, so G36's 5-minute rolling average would fault; persistence resets on every compliant tick and this rule never does",
+      "description": "The gap alternates between 6 and −2 K every 600 s, a 1200 s cycle. Its complete-cycle mean is 2 K, below the 3 K limit. Each compliant plateau resets the timer before 1800 s. This scenario checks instantaneous samples; it does not replay a rolling-average sequence.",
       "inputs": {
         "mat": 20.0,
         "sat": [

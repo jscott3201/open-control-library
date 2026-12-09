@@ -1,0 +1,21 @@
+sequence ahu_0007
+derived_from none
+in sat : Real
+in sat_sp : Real
+in htg_vlv_cmd : Real
+out yFault : Boolean
+block spGap = CDL.Reals.Subtract
+block spMiss = CDL.Reals.GreaterThreshold(t = 1.0)
+block htgFullBelowLimit = CDL.Reals.LessThreshold(t = 99.0)
+block htgFull = CDL.Logical.Not
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+spGap.y -> spMiss.u
+spMiss.y -> both.u1
+htgFull.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+sat -> spGap.u2
+sat_sp -> spGap.u1
+htg_vlv_cmd -> htgFullBelowLimit.u
+htgFullBelowLimit.y -> htgFull.u

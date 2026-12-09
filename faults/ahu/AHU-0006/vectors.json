@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_fraction_error.cxf.jsonld",
+      "description": "Accepts equality at the fraction error limit of 0.3."
+    },
+    {
+      "path": "mutants/inclusive_temperature_separation.cxf.jsonld",
+      "description": "Accepts equality at the temperature separation limit of 6.0."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/temperature_separation_after_timer.cxf.jsonld",
+      "description": "Allows unevaluable air fractions to age the alarm before checking sensor separation."
+    }
+  ],
   "scenarios": [
     {
       "name": "at_minimum_ventilation_setpoint",
@@ -156,7 +174,7 @@
     },
     {
       "name": "oscillating_deviation_never_alarms",
-      "description": "A hunting damper swings the mixture between 12.0 °C and 13.2 °C on a 10-minute period, so the deviation alternates 0.35 (outside the tolerance) and 0.29 (inside). Its mean, 0.32, is outside — an averaged form of the test would report the fault. Persistence restarts on every compliant tick and this rule stays silent, which is the cost of substituting TrueDelay for G36's rolling averages (see Deviations)",
+      "description": "MAT alternates every 600 s between 12.0 and 13.2 °C, a 1200 s cycle. The nominal fraction deviations are 0.35 and 0.29. Their cycle mean is 0.32, but each 0.29 plateau resets the timer before 1800 s. This scenario does not replay a rolling-average sequence.",
       "inputs": {
         "mat": [
           { "t": 0, "value": 12.0 },
@@ -174,6 +192,65 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "an_unevaluable_fraction_does_not_age_the_alarm",
+      "description": "The mixing fraction is 0.5 throughout. Sensor separation is only 4 K until 2400 s, then 16 K. Only time in the evaluable state counts toward the 1800 s alarm delay.",
+      "inputs": {
+        "rat": 24,
+        "oat": [
+          {
+            "t": 0,
+            "value": 20
+          },
+          {
+            "t": 2400,
+            "value": 8
+          }
+        ],
+        "mat": [
+          {
+            "t": 0,
+            "value": 22
+          },
+          {
+            "t": 2400,
+            "value": 16
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2700,
+          "to_s": 3900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4500,
+          "to_s": 5400,
+          "equals": true
+        },
+        {
+          "output": "yTempDeltaOk",
+          "from_s": 0,
+          "to_s": 2100,
+          "equals": false
+        },
+        {
+          "output": "yTempDeltaOk",
+          "from_s": 2700,
+          "to_s": 5400,
+          "equals": true
+        }
       ]
     }
   ]

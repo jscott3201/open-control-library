@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_cold_weather_gap.cxf.jsonld",
+      "description": "Accepts equality at the cold weather gap limit of 3.0."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/fan_heat_subtracted_from_allowance.cxf.jsonld",
+      "description": "Subtracts rather than adds the fan rise when computing the outdoor temperature deficit allowance."
+    }
+  ],
   "scenarios": [
     {
       "name": "mech_cooling_with_mild_oa",

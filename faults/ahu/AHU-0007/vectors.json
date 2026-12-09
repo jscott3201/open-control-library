@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_heating_setpoint_error.cxf.jsonld",
+      "description": "Accepts equality at the heating setpoint error limit of 1.0."
+    },
+    {
+      "path": "mutants/inclusive_full_heating_command.cxf.jsonld",
+      "description": "Accepts equality at the full heating command limit of 99.0."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/full_heating_after_timer.cxf.jsonld",
+      "description": "Checks full heating command only after timing the supply temperature deficit."
+    }
+  ],
   "scenarios": [
     {
       "name": "part_load_heating_holding_setpoint",
@@ -114,6 +132,44 @@
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 2700, "equals": true },
         { "output": "yFault", "from_s": 3300, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "supply_deficit_before_full_heating_does_not_age_the_alarm",
+      "description": "Supply air stays 8 K below target. The heating command goes from 64% to 100% at 2400 s. The full-command deficit has lasted 1500 s at 3900 and 2100 s at 4500.",
+      "inputs": {
+        "sat": 16,
+        "sat_sp": 24,
+        "htg_vlv_cmd": [
+          {
+            "t": 0,
+            "value": 64
+          },
+          {
+            "t": 2400,
+            "value": 100
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2700,
+          "to_s": 3900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4500,
+          "to_s": 5400,
+          "equals": true
+        }
       ]
     }
   ]

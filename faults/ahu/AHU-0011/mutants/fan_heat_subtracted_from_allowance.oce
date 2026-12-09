@@ -1,0 +1,13 @@
+sequence ahu_0011
+derived_from none
+in sat_sp : Real
+in oat : Real
+out yFault : Boolean
+block gap = CDL.Reals.Subtract
+block gapBig = CDL.Reals.GreaterThreshold(t = 1.0)
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+gap.y -> gapBig.u
+gapBig.y -> persist.u
+persist.y -> yFault
+sat_sp -> gap.u1
+oat -> gap.u2

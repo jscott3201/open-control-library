@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0013
 name: SAT too high at full cooling
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -62,6 +62,11 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 33
     failures: 0
+verified:
+  content_id: "oce:canon1:ef744bf3a50f529273eb71c05fe1cc3cc1afaf3132c9ffe852858c2f40bbafdd"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:dee943fbc91d3dc921b6d719580dcf40"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -115,8 +120,8 @@ Transcribed from G36 §5.16.14 FC#13:
 7. Heating coil valve leaking or stuck open
 
 The list is FC#12's minus the MAT sensor, which this rule does not read.
-Entries 6 and 7 are heat sources fighting the coil, so a unit that trips this
-rule and AHU-0012 together is pointing at those two rather than at the coil.
+If both rules trip, investigate entries 6 and 7 and check SAT against an independent
+measurement. A high SAT reading can satisfy both comparisons by itself.
 
 ## Energy Impact
 
@@ -204,8 +209,7 @@ holding, which makes it quietly dependent on the reset strategy. Where SAT
 reset has been disabled or never commissioned — the condition AHU-0023
 detects — the active setpoint may be a design-day value, and a coil that cannot
 reach it in August is being asked for capacity nobody budgeted. Read this rule
-together with AHU-0012: every diagnosis here appears there, and what differs
-is that FC#12 finds heat entering the stream while FC#13 finds heat failing to
-leave it. A coil that has lost capacity trips this rule alone; a heat source
-fighting the coil trips both, which is the cheapest discriminator available
-before anyone opens an access panel.
+together with AHU-0012: at the shipped defaults that rule checks for SAT more
+than 5 °C above MAT. This rule checks for SAT more than 1 °C above its setpoint
+with cooling commanded above 99%. If both trip, check for unwanted heat and a
+biased SAT sensor before blaming the coil.

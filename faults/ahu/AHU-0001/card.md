@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0001
 name: Duct static pressure too low at full fan speed
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -54,6 +54,11 @@ energy_impact:
 emissions:
   scope: "N/A"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:b8041cc9c900e7c6156d3f3a4107a3ef001c71e9d1a4e1d4931f5a9bddf311ba"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:8dc90f0b8d4cc056a6a80f34620d0de8"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description

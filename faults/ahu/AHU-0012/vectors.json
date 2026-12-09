@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_cooling_temperature_rise.cxf.jsonld",
+      "description": "Accepts equality at the cooling temperature rise limit of 5.0."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/unsigned_cooling_gap.cxf.jsonld",
+      "description": "Treats normal cooling of the air as evidence of a temperature rise."
+    }
+  ],
   "scenarios": [
     {
       "name": "cooling_coil_doing_its_job",
@@ -85,7 +99,7 @@
     },
     {
       "name": "oscillating_gap_never_alarms",
-      "description": "A staging heater cycling on a 10-minute period drives the gap between 9 °C and 0 °C. Its mean is well outside the threshold and G36's 5-minute rolling average would report the fault, but persistence restarts on every compliant tick, so this rule stays silent — the limit of substituting TrueDelay for averaging (see Deviations)",
+      "description": "The gap alternates between 9 and 0 K every 600 s, a 1200 s cycle. Its complete-cycle mean is 4.5 K, below the 5 K limit. Each compliant plateau resets the timer before 1800 s. This scenario checks instantaneous samples; it does not replay a rolling-average sequence.",
       "inputs": {
         "sat": [
           { "t": 0, "value": 31.0 },

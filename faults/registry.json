@@ -6,7 +6,7 @@
       "family": "ahu",
       "name": "Duct static pressure too low at full fan speed",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-001"
     },
     {
@@ -14,7 +14,7 @@
       "family": "ahu",
       "name": "Mixed air temperature too low",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-002"
     },
     {
@@ -22,7 +22,7 @@
       "family": "ahu",
       "name": "Mixed air temperature too high",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-003"
     },
     {
@@ -38,7 +38,7 @@
       "family": "ahu",
       "name": "SAT too low vs MAT in heating",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-005"
     },
     {
@@ -46,7 +46,7 @@
       "family": "ahu",
       "name": "OA fraction deviation",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-006"
     },
     {
@@ -54,7 +54,7 @@
       "family": "ahu",
       "name": "SAT too low at full heating",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-007"
     },
     {
@@ -62,7 +62,7 @@
       "family": "ahu",
       "name": "SAT \u2260 MAT in economizer mode",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-008"
     },
     {
@@ -70,7 +70,7 @@
       "family": "ahu",
       "name": "OAT too high for free cooling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-009"
     },
     {
@@ -78,7 +78,7 @@
       "family": "ahu",
       "name": "OAT \u2260 MAT in mechanical + economizer cooling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-010"
     },
     {
@@ -86,7 +86,7 @@
       "family": "ahu",
       "name": "OAT too low for mechanical cooling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-011"
     },
     {
@@ -94,7 +94,7 @@
       "family": "ahu",
       "name": "SAT too high vs MAT in cooling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-012"
     },
     {
@@ -102,7 +102,7 @@
       "family": "ahu",
       "name": "SAT too high at full cooling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "AHU-FC-013"
     },
     {

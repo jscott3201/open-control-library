@@ -1,0 +1,17 @@
+sequence ahu_0010
+derived_from none
+in mat : Real
+in oat : Real
+out yFault : Boolean
+block dev = CDL.Reals.Subtract
+block absDev = CDL.Reals.Abs
+block devBigBelowLimit = CDL.Reals.LessThreshold(t = 3.1623)
+block devBig = CDL.Logical.Not
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+dev.y -> absDev.u
+absDev.y -> devBigBelowLimit.u
+devBigBelowLimit.y -> devBig.u
+devBig.y -> persist.u
+persist.y -> yFault
+mat -> dev.u1
+oat -> dev.u2

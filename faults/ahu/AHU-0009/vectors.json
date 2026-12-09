@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_warm_weather_gap.cxf.jsonld",
+      "description": "Accepts equality at the warm weather gap limit of 1.0."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/fan_heat_added_to_allowance.cxf.jsonld",
+      "description": "Adds rather than subtracts the fan rise when computing the outdoor temperature allowance."
+    }
+  ],
   "scenarios": [
     {
       "name": "favorable_free_cooling",
@@ -38,7 +52,7 @@
     },
     {
       "name": "fan_heat_narrows_the_band",
-      "description": "Teaching case for the sign of dTSF: a 1.5 °C gap faults because fan heat is subtracted from the epsilon budget (1 + 1 − 1 = 1.0). Had the threshold been sensor error alone (2.0 °C), this unit would read healthy while outdoor air 0.5 °C above setpoint gains another 1 °C crossing the fan.",
+      "description": "Teaching case for the sign of dTSF: a 1.5 °C gap faults because fan heat is subtracted from the epsilon budget (1 + 1 − 1 = 1.0). Had the threshold been sensor error alone (2.0 °C), this unit would read healthy while outdoor air already 1.5 °C above setpoint gains another 1 °C crossing the fan.",
       "inputs": { "oat": 14.5, "sat_sp": 13.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },

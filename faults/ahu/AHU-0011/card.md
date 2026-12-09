@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0011
 name: OAT too low for mechanical cooling
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -56,6 +56,11 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 26
     failures: 0
+verified:
+  content_id: "oce:canon1:248f82282e36b96b284defcb28b5c60c879791a6c30fca6e605bcab8fc66dca1"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:0957941ca910a189c187cf95b99d1c9e"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

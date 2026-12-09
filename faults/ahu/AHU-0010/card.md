@@ -5,7 +5,7 @@ derived_from: null
 id: AHU-0010
 name: OAT ≠ MAT in mechanical + economizer cooling
 equipment: ahu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -35,7 +35,7 @@ params:
   combined_error:
     default: 3.1623
     unit: "°C"
-    description: "Largest disagreement between mixed and outdoor air that sensor accuracy alone can explain, composed as the root-sum-square of the two error bands: sqrt(eMAT² + eOAT²) = sqrt(3² + 1²) = sqrt(10) = 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. The eOAT default is location-dependent — 1 °C for a sensor at the unit, 3 °C for a shared or global one — so a site reading campus or weather-service outdoor air recomputes sqrt(9 + 9) = 4.2426 °C."
+    description: "Largest disagreement between mixed and outdoor air that sensor accuracy alone can explain, composed as the root-sum-square of the two error bands: sqrt(eMAT² + eOAT²) = sqrt(3² + 1²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. The eOAT default is location-dependent — 1 °C for a sensor at the unit, 3 °C for a shared or global one — so a site reading campus or weather-service outdoor air recomputes sqrt(9 + 9) ≈ 4.2426 °C."
     cxf: devBig.t
   alarm_delay:
     default: 1800.0
@@ -57,6 +57,11 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 26
     failures: 0
+verified:
+  content_id: "oce:canon1:e33d215050472cad8bc4ca0ebe54d5ede4eef42e15d3532f0f9b9b6ee2563d68"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:839585a853119a1d402e3e0fd0ccbca1"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -86,7 +91,7 @@ G36 §5.16.14 FC#10, applies to OS#3 (omitted if the unit has no MAT sensor):
 
 with the Table 5.16.14.5 defaults and a local OAT sensor:
 
-    | mat − oat | > sqrt(3² + 1²) = 3.1623 °C
+    | mat − oat | > sqrt(3² + 1²) ≈ 3.1623 °C
 
 yFault = (|mat − oat| > combined_error), sustained for alarm_delay
 ```
@@ -100,15 +105,13 @@ both sensors sit upstream of the supply fan, so whatever the fan adds is added
 after the comparison and cancels out of it. AHU-0008 straddles the fan and
 must correct for it.
 
-The sign of `dev` carries the diagnosis even though the rule discards it.
-Positive — mixed air warmer than outdoor — is the leaking return damper in
-cooling weather. Negative is a sensor story: no amount of recirculated building
-air pulls a mixture below the outdoor stream when the building is warmer than
-outdoors. A host that wants the direction keeps the two temperatures alongside
-the verdict.
+The sign of `mat − oat` can guide diagnosis when the return temperature is known.
+Return leakage warms the mixture if return air is warmer than outdoors and cools
+it if return air is colder. Sensor bias can produce either sign. The rule itself
+reads no return temperature and reports only the magnitude test.
 
-G36's comparison is already strict, so `GreaterThreshold` reproduces it exactly
-and a deviation of exactly 3.1623 °C reads healthy in both. `persist` requires
+The comparison is strict. A deviation equal to the shipped 3.1623 °C threshold
+reads clear; the unrounded root-sum-square limit is slightly lower. `persist` requires
 30 minutes of continuous violation and any interruption restarts the timer.
 
 ## Possible Diagnoses
@@ -128,12 +131,11 @@ COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY — the grades in the
 reference's §5.8.1 index row, which maps the fault to PNNL-25985 EEM-01 (sensor
 recalibration) and publishes savings as sensor-dependent. Two temperatures and
 no airflow give no power term, and the difference is ambiguous between a lying
-sensor and a leaking damper. On the damper diagnosis the waste is direct and
-continuous: recirculated return air arrives at the coil warmer than the outdoor
-air the economizer selected, and the chiller pays for as long as the leak
-lasts. On the sensor diagnoses the cost is indirect — the same bad reading
-feeds AHU-0021, AHU-0030, and the changeover logic. Cooling-dominant, since
-OS#3 exists only when the unit is making cold air.
+sensor and a leaking damper. When leaking return air is warmer than outdoor
+air, the coil has to remove the added heat. These two readings alone do not
+quantify that load. On the sensor diagnoses the cost is indirect — the same
+bad reading feeds AHU-0021, AHU-0030, and the changeover logic.
+Cooling-dominant, since OS#3 exists only when the unit is making cold air.
 
 ## Emissions Impact
 
@@ -159,21 +161,19 @@ cannot tell which coil is leaking. Avoided-emissions basis: N/A.
   QUAL, EEM-01, savings "sensor-dependent"); the emissions block is
   library-assigned.
 - **Root-sum-square threshold shipped as one number.** G36 writes the bound as
-  `sqrt(eMAT² + eOAT²)`; the graph carries the evaluated 3.1623 °C in
+  `sqrt(eMAT² + eOAT²)`; the graph carries the rounded 3.1623 °C in
   `devBig.t`, so a host retunes one parameter and no square root runs at
   runtime. The composition is spelled out in the parameter description because
   the arithmetic is not linear.
 - **The default assumes a local OAT sensor.** G36 gives eOAT as 1 °C at the
   unit and 3 °C for a global one. A site feeding this rule from a campus sensor
-  or weather service must set `combined_error` to sqrt(9 + 9) = 4.2426 °C;
+  or weather service must set `combined_error` to sqrt(9 + 9) ≈ 4.2426 °C;
   leaving it at the local value makes the rule fire on disagreement G36
   considers within tolerance. The two G36 equality tests do not retune
   together — AHU-0008's threshold does not move at all, since it contains no
   OAT term.
-- **No boundary deviation for this fault.** FC#10's comparison is already
-  strict (`>`), unlike the `≥`/`≤` forms elsewhere in Table 5.16.14.8 (FC#5,
-  FC#12, FC#14, FC#15), so no measure-zero rewrite is involved. Same finding as
-  AHU-0009 and AHU-0011.
+- **The comparison stays strict.** Rounding the default limit up to four decimal
+  places leaves a narrow interval above √10 that the shipped rule treats as clear.
 - **Instantaneous samples instead of averaged signals.** G36 compares 5-minute
   rolling averages sampled at 1-minute intervals; this rule compares raw
   samples and leans on the 30-minute `persist` delay. Not equivalent —

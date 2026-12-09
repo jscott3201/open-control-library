@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 5400 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_cooling_setpoint_error.cxf.jsonld",
+      "description": "Accepts equality at the cooling setpoint error limit of 1.0."
+    },
+    {
+      "path": "mutants/inclusive_full_cooling_command.cxf.jsonld",
+      "description": "Accepts equality at the full cooling command limit of 99.0."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Reports the fault after 25 continuous minutes instead of 30."
+    },
+    {
+      "path": "mutants/full_cooling_after_timer.cxf.jsonld",
+      "description": "Checks full cooling command only after timing the supply temperature excess."
+    }
+  ],
   "scenarios": [
     {
       "name": "coil_modulating_on_setpoint",
@@ -106,6 +124,44 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "supply_excess_before_full_cooling_does_not_age_the_alarm",
+      "description": "Supply air stays 8 K above target. The cooling command goes from 64% to 100% at 2400 s. The full-command excess has lasted 1500 s at 3900 and 2100 s at 4500.",
+      "inputs": {
+        "sat": 24,
+        "sat_sp": 16,
+        "clg_vlv_cmd": [
+          {
+            "t": 0,
+            "value": 64
+          },
+          {
+            "t": 2400,
+            "value": 100
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2700,
+          "to_s": 3900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4500,
+          "to_s": 5400,
+          "equals": true
+        }
       ]
     }
   ]
