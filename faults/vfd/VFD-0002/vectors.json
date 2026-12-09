@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_process_error.cxf.jsonld",
+      "description": "Treats a process error equal to the allowance as unsatisfied load."
+    },
+    {
+      "path": "mutants/short_minimum_delay.cxf.jsonld",
+      "description": "Alarms after fourteen minutes at minimum speed with unsatisfied load instead of fifteen."
+    },
+    {
+      "path": "mutants/subtract_speed_tolerance.cxf.jsonld",
+      "description": "Subtracts the tolerance from minimum speed instead of allowing that much headroom above it."
+    }
+  ],
   "scenarios": [
     {
       "name": "at_minimum_with_load_satisfied",

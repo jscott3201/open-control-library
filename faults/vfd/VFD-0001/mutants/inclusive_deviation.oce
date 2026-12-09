@@ -1,0 +1,26 @@
+sequence vfd_0001
+derived_from none
+in vfd_speed_cmd : Real
+in vfd_speed : Real
+out yFault : Boolean
+out yCmdOk : Boolean
+block err = CDL.Reals.Subtract
+block absErr = CDL.Reals.Abs
+block belowTolerance = CDL.Reals.LessThreshold(t = 5.0)
+block devHigh = CDL.Logical.Not
+block cmdOk = CDL.Reals.GreaterThreshold(t = 20.0)
+block gate = CDL.Logical.And
+block track = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+err.y -> absErr.u
+absErr.y -> belowTolerance.u
+belowTolerance.y -> devHigh.u
+devHigh.y -> gate.u1
+cmdOk.y -> gate.u2
+cmdOk.y -> yCmdOk
+gate.y -> track.u
+track.y -> persist.u
+persist.y -> yFault
+vfd_speed_cmd -> err.u1
+vfd_speed_cmd -> cmdOk.u
+vfd_speed -> err.u2

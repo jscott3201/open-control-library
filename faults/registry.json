@@ -1062,7 +1062,7 @@
       "family": "vfd",
       "name": "Command vs feedback deviation",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VFD-FC-050"
     },
     {
@@ -1070,7 +1070,7 @@
       "family": "vfd",
       "name": "At minimum speed with load unsatisfied",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "VFD-FC-051"
     },
     {
@@ -1078,7 +1078,7 @@
       "family": "vfd",
       "name": "At maximum speed with load unsatisfied",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -1086,7 +1086,7 @@
       "family": "vfd",
       "name": "VFD process-loop hunting",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -1094,7 +1094,7 @@
       "family": "vfd",
       "name": "VFD not in remote automatic control",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     }
   ]

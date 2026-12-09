@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_error.cxf.jsonld",
+      "description": "Asserts the high diagnostic when the positive process error equals its limit."
+    },
+    {
+      "path": "mutants/short_saturation_delay.cxf.jsonld",
+      "description": "Alarms on maximum-speed saturation one minute before the full fifteen-minute episode."
+    },
+    {
+      "path": "mutants/high_error_on_both_inputs.cxf.jsonld",
+      "description": "Wires the high diagnostic to both alarm inputs so a low-only process error cannot raise the fault."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_mid_speed_satisfied",
