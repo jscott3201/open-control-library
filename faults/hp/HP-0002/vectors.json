@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/vectors/v1",
+  "schema": "oce/vectors/v1",
   "clock": {
     "step_s": 300,
     "horizon_s": 12000
@@ -183,10 +183,6 @@
           {
             "t": 12000,
             "value": true
-          },
-          {
-            "t": 12300,
-            "value": false
           }
         ]
       },

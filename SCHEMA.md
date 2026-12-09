@@ -6,8 +6,7 @@ beside it; where no tool does yet, that is said beside it.
 
 **Conversion at L3 part A (#108).** Three faults (AHU-0004, AHU-0016 and AHU-0022) and both G36
 reference routines have receipts with passing scenarios and caught mutants at engine `v0.8.0`.
-Another 132 faults are converted drafts (B-7). HP-0002 and HW-0001 retain their
-[inherited files](#what-the-inherited-tools-read-until-l4) pending the horizon decision (#120).
+The other 134 faults are converted drafts (B-7). No registered bundle uses the inherited format.
 The coverage check accounts for every registered directory exactly once. L4 (#109)
 retires inherited tooling. Standing rule 4's conversion exception lasts until L3 merges.
 
@@ -187,7 +186,7 @@ keeps only a minimal conformance corpus.
 
 | # | Rule | Check |
 |---|---|---|
-| B-1 | A bundle directory holds exactly the files of [Files](#files), plus, for kind `routine`, the files of [Routine bundles](#routine-bundles). A file this contract does not name is refused. | the bundle lint, on the bundles L2 converts; L3 for every bundle |
+| B-1 | A bundle directory holds exactly the files of [Files](#files), plus, for kind `routine`, the files of [Routine bundles](#routine-bundles). A file this contract does not name is refused. | the bundle lint, on converted bundles |
 | B-2 | A bundle with no mutant does not meet [the bar](#the-bar): its status is `draft`, it has no `receipt.json`, and its card has no `verified` block. A bundle of any other status holds every file of [Files](#files) and at least one mutant. Kind `routine` has no `draft` status, so a routine bundle always holds a mutant. | the bundle lint |
 | B-3 | The card's `kind` is the kind its location gives: `fault` under `faults/`, `routine` under `routines/`. | the bundle lint |
 | B-4 | No bundle holds a `reference/` directory. The name is reserved for file-backed reference series, which the vector format does not have. | B-1 refuses it |
@@ -446,7 +445,8 @@ the engine's vocabulary records it as a convention note on the class.
 `vectors.json` is one document in the engine's vector format, `oce/vectors/v1`. The format, its
 clock, its inputs, its windows, how names resolve, how values are typed and compared, its bounds
 and every refusal code are defined in `docs/design/vectors.md` and nowhere in this repository.
-This section holds only the rules this library adds for its own bundles.
+Scenario names compare byte for byte after JSON string decoding. The table below lists the
+rules this library adds for its own bundles.
 
 | # | Rule | Check |
 |---|---|---|
@@ -458,7 +458,7 @@ This section holds only the rules this library adds for its own bundles.
 | T-6 | A stamped bundle uses exact `equals` for Real expectations. The pinned vector format also supports `within`/`of` and `when` (engine #741); the library bar still requires `comparison.mode: exact`. | V-5; `tools/lint/routine_bundle.py` also checks the authored routine windows |
 | T-7 | The scenarios of a fault bundle include the published test vectors of the reference its card cites, at least one case at a threshold edge, and, where the graph has timing state, at least one transient that exercises the delay and its reset. | reader; M-7 with M-6 is the mechanical half |
 | T-8 | By default a window leaves at least one step of margin on each side of the tick at which a delay expires. A window may assert the expiry tick itself, which is what catches a delay that is a step too long or too short, and the card then says so in one sentence. | reader. Not yet true of every card: L3 adds the sentence to the cards whose vectors assert an expiry tick and that lack it |
-| T-9 | No step of an input's step list lies after the horizon. Such a step never takes effect, so a file that has one says less than it appears to, and it is refused. | `oce verify`, `step-after-horizon`. The inherited verifier does not refuse it; issue #120 adds that refusal and L3 corrects the files that have one |
+| T-9 | No step of an input's step list lies after the horizon. Such a step never takes effect, so a file that has one says less than it appears to, and it is refused. | `oce verify`, `step-after-horizon` |
 
 ## Mutants
 
@@ -1129,11 +1129,8 @@ What a consumer may rely on, at one commit of this repository:
 
 - `bundles()` lists every bundle of kind `fault` that `faults/registry.json` lists, in ascending
   byte order of id, and `bundle(id)` finds one by its exact id.
-- For each bundle, `graph()`, `vectors()` and `card()` return the tracked file byte for byte: the
-  CXF document, the vector file and the card. The functions name roles, not files. For inherited faults
-  these are `rule.cxf.jsonld`, `vectors.json` in the inherited form (see
-  [What the inherited tools read until L4](#what-the-inherited-tools-read-until-l4)) and `card.md`;
-  for converted faults they are `graph.cxf.jsonld`, `vectors.json` in `oce/vectors/v1` and `card.md`.
+- For each bundle, `graph()`, `vectors()` and `card()` return the tracked file byte for byte:
+  `graph.cxf.jsonld`, `vectors.json` in `oce/vectors/v1` and `card.md`, respectively.
 - `ENGINE_PIN` is the content of the `ENGINE_PIN` file. `LIBRARY_COMMIT` is the commit the package
   was built from when the sources came with a packaging record (`.cargo_vcs_info.json`) or a
   `.git`, and is absent otherwise: when the packaging record says the sources were modified, and
@@ -1165,8 +1162,9 @@ when. The gate builds `oce` from the engine checkout that
 `bash .github/scripts/pinned-sources.sh fetch` places beside this repository at the commit in
 `ENGINE_PIN`, with the Rust toolchain that checkout names, so the pin selects the compiler too.
 
-Unconverted faults still run with `tools/verify` at the same pin. A stamp is a claim under this contract only once
-the checks of [the bar](#the-bar) run on its bundle.
+All 139 registered bundles run with pinned `oce`. The inherited verifier's `--all` discovers
+zero fault directories and executes no scenarios. The coverage check still requires exactly one
+replay path per registered directory.
 
 There is no batch mode: `oce verify` takes one vector file and one graph, and the gate loops over
 the bundles the registries list. A bundle that the loop does not reach is not verified, whatever
@@ -1180,10 +1178,15 @@ its card says.
 
 ## What the inherited tools read until L4
 
-Only the unconverted fault bundles use this form. `tools/verify` reads them until L3 converts
-them. L4 removes this section with the inherited verifier.
+No registered bundle uses this form. The FPU dataset harness still generates temporary vectors
+for `tools/verify --trace-json`; the simulation harness generates inherited replay inputs too.
+In the gate, the FPU fixture traces FPB-0001 through FPB-0006. `tools/verify` also checks the
+G36 `TrimAndRespond` and `HeatingCoil` release declarations and validates the empty generated
+deployment registry (zero deployment scenarios). Separately, `tools/routines/reference.py`
+checks the reference catalog and invokes pinned `oce` for the 16 zone-state and 324 airflow-setpoint
+matrix cases. These supplement the two routines' 21 authored scenarios.
 
-**`vectors.json`, as the tree holds it.** One JSON object with exactly `schema`, `clock` and
+**The inherited vector format.** One JSON object with exactly `schema`, `clock` and
 `scenarios`. `schema` is `cxf-library/vectors/v1`. `clock` has exactly `step_s` and `horizon_s`,
 both finite numbers greater than zero; ticks run at `k × step_s` for `k` from 0 to
 `floor(horizon_s / step_s)`, which is below 1,000,000. A scenario has exactly `name`, `inputs`,
@@ -1197,10 +1200,6 @@ field not named here is refused. A file with no scenario, a scenario with no exp
 window that holds no tick are each refused. Every scenario runs on a freshly loaded engine, each
 tick is one complete input frame, and a scenario that leaves a boundary input without a value
 fails.
-
-Inherited fault cards carry `{engine_rev, content_id, date}`: `engine_rev` is a prefix of
-`ENGINE_PIN`, and `content_id` already has the `oce:canon1:` tag computed at `v0.8.0`. This
-older stamp is not a mutant score. Neither routine uses the inherited vector reader.
 
 ## Open dependencies
 

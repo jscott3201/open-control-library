@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HP-0002
 name: Defrost cycle anomaly
 equipment: hp
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -67,10 +69,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:220fc7452d8eb097599a35b08d7e1b0181ee9242e6edf47d6c626080961eb721"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -99,7 +97,7 @@ needless  = defrost_status AND oat > defrost_unnecessary_temp
 yFault    = (too_often OR too_long OR needless) sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HP-0002 block graph](diagram.svg)
 

@@ -26,9 +26,9 @@ const MAX_TICKS: f64 = 1_000_000.0;
 /// absolute difference. It is the one comparison rule for Reals: a vector cannot widen it.
 const REAL_TOLERANCE: f64 = 1e-9;
 
-/// A `vectors.json` document (SCHEMA.md, "`vectors.json` contract"). The file, its clock, each
-/// scenario and each expectation are closed: a field the contract does not name is refused when
-/// the file is read, so a misspelt or retired field cannot be silently ignored.
+/// An inherited vector document (SCHEMA.md, "What the inherited tools read until L4").
+/// The file, its clock, each scenario and each expectation are closed: a field the contract
+/// does not name is refused rather than silently ignored.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Vectors {
