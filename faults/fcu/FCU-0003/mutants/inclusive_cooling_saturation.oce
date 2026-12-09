@@ -1,0 +1,23 @@
+sequence fcu_0003
+derived_from none
+in sat : Real
+in sat_sp : Real
+in clg_vlv_cmd : Real
+out yFault : Boolean
+out yClgFullOk : Boolean
+block spGap = CDL.Reals.Subtract
+block spMiss = CDL.Reals.GreaterThreshold(t = 1.0)
+block belowFull = CDL.Reals.LessThreshold(t = 99.0)
+block clgFull = CDL.Logical.Not
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+spGap.y -> spMiss.u
+spMiss.y -> both.u1
+clgFull.y -> both.u2
+clgFull.y -> yClgFullOk
+both.y -> persist.u
+persist.y -> yFault
+sat -> spGap.u1
+sat_sp -> spGap.u2
+clg_vlv_cmd -> belowFull.u
+belowFull.y -> clgFull.u

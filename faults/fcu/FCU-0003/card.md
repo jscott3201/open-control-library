@@ -5,7 +5,7 @@ derived_from: null
 id: FCU-0003
 name: SAT too high in full cooling
 equipment: fcu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -58,6 +58,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:18ea474c542373b3375050da3b519bb4cd95774496451fcaccfdf82a397e03c9"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:73175b85ae71e56f45943f9e57d3dac4"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -95,10 +100,10 @@ half that gives the miss its meaning — a discharge above setpoint at a part-op
 valve is a control loop doing its job, and only a loop that has run out of coil
 is evidence of a defect. It feeds `both` and also leaves the block as
 `yClgFullOk`, so a host can tell the two silences apart: silence with
-`yClgFullOk` true is a coil keeping up, silence with it false is a loop that
-still has valve left to give, about which this rule has nothing to say. Both
-comparisons are strict, so a miss sitting exactly on 1.0 °C and a command parked
-exactly on 99.0% both read healthy — the second matters on quantized commands
+`yClgFullOk` true means no sustained miss has been detected; with it false,
+the valve is not at full command and the host reports NO_EVAL. Both
+comparisons are strict, so a miss of exactly 1.0 °C at full command reads clear;
+a command of exactly 99.0% means NO_EVAL, which matters on quantized commands
 (see Deviations). `persist` requires 30 continuous minutes, which separates a
 failed coil from a morning pulldown or a room coming out of setback;
 `delayOnInit = true` puts the alarm at exactly 1800 s from a miss already
@@ -216,10 +221,10 @@ same unit.
   library's standing choice: a violation already present at load waits out the
   full 30 minutes instead of alarming on the first tick after a restart.
 - **Frontmatter `clusters`, `suppresses` and `suppressed_by` are empty.** The
-  cluster set defines no FCU cluster and this card does not edit it. The
-  relationships to FCU-0002 (the mirror), FCU-0004 (a cooling leak, which
-  makes the discharge colder and so cannot explain this fault) and FCU-0005 (a
-  heating leak, which can) are carried by `related` and the shared playbook.
+  cluster set defines no FCU cluster and this card does not edit it. This card's
+  `related` list includes FCU-0002 (the mirror) and FCU-0004 (a cooling leak,
+  which makes the discharge colder and cannot explain this fault). A heating
+  leak can: FCU-0005 links back to this card and shares its playbook.
 
 ## Notes
 
@@ -236,7 +241,7 @@ afternoon. Omit the rule on such a unit rather than bind it; that is the common
 case on older fan coils.
 
 The [fcu-faults](../../../playbooks/fcu-faults.md) playbook orders the service,
-and its step 1.2 has the right instruction: rule out the plant first, because a
+and its step 1.4 has the right instruction: rule out the plant first, because a
 CHW riser running warm produces this fault simultaneously on every fan coil it
 serves, and the fleet-wide pattern is the cheapest discriminator available. A
 single unit alarming alone points at the coil, the valve, or the fan on that

@@ -1,0 +1,19 @@
+sequence fcu_0007
+derived_from none
+in htg_vlv_cmd : Real
+in clg_vlv_cmd : Real
+out yFault : Boolean
+out yHeatingActive : Boolean
+out yCoolingActive : Boolean
+block heatingActive = CDL.Reals.GreaterThreshold(t = 10.0)
+block coolingActive = CDL.Reals.GreaterThreshold(t = 10.0)
+block bothActive = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 240.0, delayOnInit = true)
+heatingActive.y -> bothActive.u1
+heatingActive.y -> yHeatingActive
+coolingActive.y -> bothActive.u2
+coolingActive.y -> yCoolingActive
+bothActive.y -> persist.u
+persist.y -> yFault
+htg_vlv_cmd -> heatingActive.u
+clg_vlv_cmd -> coolingActive.u

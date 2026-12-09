@@ -1,0 +1,438 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 5400,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:0ca4570100b9942666713a7cb9af9b988dedc71e71c0aa4cd30fe8501e6e53b7",
+          "digest": "fnv1a128:af87a57fb6e13025c7a6014e02ebd75f",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0004.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_cooling_drop.cxf.jsonld",
+          "scenario": "drop_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:c3cd754cce53d563b42f6e8bac6178caa511570a4f42f6f1b3830eed909841f5",
+          "digest": "fnv1a128:9a08a7e7b1216580cb1b5cf7ea4a9eb2",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0004.yFault",
+            "t": 1740.0
+          },
+          "path": "mutants/short_cooling_leak_delay.cxf.jsonld",
+          "scenario": "drop_just_over_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:5e7d3737e2c25da400fa5c6ceabf7aa5ac05e798987a92226c735396c8e83611",
+          "digest": "fnv1a128:87d86e2a1b601ffe3cc9a47c7196a1bc",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0004.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/unsigned_cooling_drop.cxf.jsonld",
+          "scenario": "air_warming_across_a_closed_cooling_coil_is_not_a_cooling_drop",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "healthy_unit_shows_fan_heat_only",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "drop_just_below_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "drop_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "drop_just_over_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "cmd_just_below_closed_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "cmd_exactly_at_closed_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "cmd_just_above_closed_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "valve_open_and_cooling_normally",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "chilled_water_valve_leaking_through",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "leak_starts_mid_run",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "transient_clears_before_alarm_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "fault_clears_on_recovery",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "zone_calls_for_cooling_before_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "fan_off_standing_water_reads_as_a_leak",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "oscillating_drop_never_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 91,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 182,
+          "failed": 0,
+          "masked": 0,
+          "passed": 182
+        },
+        "name": "air_warming_across_a_closed_cooling_coil_is_not_a_cooling_drop",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 1456,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 2912,
+        "failed": 0,
+        "masked": 0,
+        "passed": 2912
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 16,
+        "total": 16
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:53daddae9b0b7f8dfbeeab436a777035cceb46e402071e675298ff477481d886",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:cf6661c313dbea7069b344bcf5d8982b",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:635f339ab7d6a453f4fce8eec07368e6",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

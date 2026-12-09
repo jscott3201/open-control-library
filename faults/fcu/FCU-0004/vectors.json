@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 5400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_cooling_drop.cxf.jsonld",
+      "description": "Treats a temperature drop exactly at the inactive-coil allowance as a leak."
+    },
+    {
+      "path": "mutants/short_cooling_leak_delay.cxf.jsonld",
+      "description": "Reports an inactive cooling-coil drop after 29 minutes instead of 30."
+    },
+    {
+      "path": "mutants/unsigned_cooling_drop.cxf.jsonld",
+      "description": "Treats a rise in supply temperature as cooling across the closed cooling coil."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_unit_shows_fan_heat_only",
@@ -413,7 +427,7 @@
     },
     {
       "name": "oscillating_drop_never_alarms",
-      "description": "A leak modulated by riser pressure swings the drop between 6 \u00b0C and \u22120.5 \u00b0C on a 20-minute period. Its mean is well outside the allowance and a 5-minute rolling average would report the fault, but persistence restarts on every compliant tick, so this rule stays silent \u2014 the limit of substituting TrueDelay for averaging (see Deviations)",
+      "description": "A leak modulated by riser pressure swings the drop between 6 \u00b0C and \u22120.5 \u00b0C on a 20-minute period. Its full-cycle mean is 2.75 °C, below the 3 °C allowance. A 5-minute window wholly within the high plateau averages 6 °C, but each high episode lasts only 10 minutes and persistence requires 30 continuous minutes, so this rule stays silent \u2014 the limit of substituting TrueDelay for averaging (see Deviations)",
       "inputs": {
         "clg_vlv_cmd": 0.0,
         "sat": [
@@ -468,6 +482,29 @@
           "from_s": 0,
           "to_s": 5400,
           "equals": true
+        }
+      ]
+    },
+    {
+      "name": "air_warming_across_a_closed_cooling_coil_is_not_a_cooling_drop",
+      "description": "With zero cooling command, supply air is 28 °C and return air is 24 °C. The signed return-to-supply drop is −4 K; its magnitude alone is not evidence of a cooling leak.",
+      "inputs": {
+        "clg_vlv_cmd": 0.0,
+        "sat": 28.0,
+        "rat": 24.0
+      },
+      "expect": [
+        {
+          "output": "yCmdOk",
+          "from_s": 0,
+          "to_s": 5400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 5400,
+          "equals": false
         }
       ]
     }

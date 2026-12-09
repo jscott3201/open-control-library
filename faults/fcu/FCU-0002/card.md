@@ -5,7 +5,7 @@ derived_from: null
 id: FCU-0002
 name: SAT too low in full heating
 equipment: fcu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -57,6 +57,11 @@ energy_impact:
 emissions:
   scope: "1"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:c7513810e22c6fd2191f7bbe81f298a4222df6562cf9341e2235788a6972bc88"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:f907ab74753633f75789a0ee821d531d"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -98,7 +103,7 @@ shortfall of exactly 1.0 °C is not a fault and a valve reporting exactly 99.0% 
 not full, which matters on quantized valve commands (see Deviations). `persist`
 requires 30 continuous minutes, riding out a morning recovery from night
 setback; recovery is immediate because `TrueDelay` has no off-delay, and
-`delayOnInit = true` holds the window across a restart.
+`delayOnInit = true` requires the full delay again on restart.
 
 ## Possible Diagnoses
 
@@ -210,8 +215,8 @@ Order the service by scope. Step 2.2 of the
 the hot water supply temperature adequate? — and it belongs first because it is
 free, remote, and explains the correlated case: if every FCU on a riser reports
 at once, no coil is fouled, a reset schedule is. If one unit reports and its
-neighbours do not, step 3.1 is the visit — bleed the coil, then clean it, then
-verify the valve actually strokes. Diagnosis 4 sits outside that order, and the
+neighbours do not, step 3.1 covers bleeding and cleaning the coil.
+For Diagnosis 3, also verify that the valve actually strokes. Diagnosis 4 sits outside that order, and the
 cheapest way to rule it in is to compare the discharge reading against return
 air with the valve closed.
 

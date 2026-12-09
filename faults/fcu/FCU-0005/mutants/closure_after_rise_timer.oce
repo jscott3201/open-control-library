@@ -1,0 +1,21 @@
+sequence fcu_0005
+derived_from none
+in htg_vlv_cmd : Real
+in sat : Real
+in rat : Real
+out yFault : Boolean
+out yCmdOk : Boolean
+block vlvShut = CDL.Reals.LessThreshold(t = 1.0)
+block rise = CDL.Reals.Subtract
+block riseBig = CDL.Reals.GreaterThreshold(t = 3.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+vlvShut.y -> gate.u1
+vlvShut.y -> yCmdOk
+rise.y -> riseBig.u
+riseBig.y -> persist.u
+gate.y -> yFault
+persist.y -> gate.u2
+htg_vlv_cmd -> vlvShut.u
+sat -> rise.u1
+rat -> rise.u2

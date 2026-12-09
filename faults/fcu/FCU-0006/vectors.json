@@ -4,6 +4,16 @@
     "step_s": 10,
     "horizon_s": 2400
   },
+  "mutants": [
+    {
+      "path": "mutants/short_start_proof.cxf.jsonld",
+      "description": "Allows only 50 seconds instead of 60 for independent fan proof to arrive."
+    },
+    {
+      "path": "mutants/raw_unexpected_run_alarm.cxf.jsonld",
+      "description": "Raises the aggregate alarm on an uncommanded run before the stop proof time expires."
+    }
+  ],
   "scenarios": [
     {
       "name": "agreement_stopped",

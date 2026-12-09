@@ -5,7 +5,7 @@ derived_from: null
 id: FCU-0001
 name: Excessive operating state changes
 equipment: fcu
-status: draft
+status: verified
 phase: 1
 method: rule
 severity: 3
@@ -65,6 +65,11 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:772d4c48b6388a8caefec7486accc8d67bd3c5f3ab56accd7ef5a3bcfeeefcf2"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:fe4aa134f3a9505afeda83e4f3804724"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -184,8 +189,8 @@ basis: N/A.
 - **Startup artifact (a): a spurious first-tick pulse, which costs nothing.**
   `Integers.Change` compares against `pre_u_start` on the first tick, so a unit
   that loads in OS#3 registers a change at t = 0. It encloses no area (`dt` is
-  zero on the first tick) and never reaches the count. `chg.pre_u_start` is
-  written explicitly as 0 and is not a card parameter.
+  zero on the first tick) and never reaches the count. The card exposes `chg.pre_u_start` as
+  `initial_operating_state`, with a default of 0.
 - **Startup artifact (b): the first hour reads as a rate, and here the graph
   handles it rather than the host.** While `t < count_window` the moving average
   divides by elapsed time, so two changes in the first six minutes read as 20/h.
@@ -227,8 +232,8 @@ basis: N/A.
   empty.
 - **`related` is the library's, not the reference's.** The chapter 12 card
   carries no Related row; AHU-0004 is named as the same rule one level up the
-  air path, one-way because that card's frontmatter is not edited here. No
-  intra-FCU link is claimed.
+  air path, one-way because that card's frontmatter is not edited here. FCU-0006
+  is the related fan-proof rule on the same unit.
 - Severity 3 (warning) and method `rule` per the reference's chapter 12 card and
   the FCU index; its §5.8.5 index carries no severity column. Operating states
   OS 1–4 are declared, not gated — the chapter marks the fault applicable in
@@ -238,10 +243,10 @@ basis: N/A.
 
 The fix is a deadband, and it is remote and free. Step 2.1 of the
 [fcu-faults](../../../playbooks/fcu-faults.md) playbook puts the minimum at 2 °F
-(1 °C) between heating and cooling setpoints and says to check for sensor noise
-first, which is the right order: widening a deadband around a jittery input
-hides the noise without fixing it. Step 4.2 confirms at transitions back under
-7/h, which is this rule reading clear.
+(1 °C) between heating and cooling setpoints and also calls for a sensor-noise check.
+Check noise before widening: widening a deadband around a jittery input
+hides the noise without fixing it. Step 4.2 asks for fewer than 7 transitions/h after repair.
+The rule itself also reads clear at exactly 7/h.
 
 The reason to run this rule is fleet triage — the list of which forty units out
 of three hundred are oscillating is worth an afternoon, because they will almost

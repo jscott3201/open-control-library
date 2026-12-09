@@ -1,0 +1,375 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 5400,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:b2b55838359226bde887b05b720b00a6ca46fe915aafafe178d4d37ac4d2e9f2",
+          "digest": "fnv1a128:7145deb1ced36a7022915b2e77a3af77",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0002.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_heating_shortfall.cxf.jsonld",
+          "scenario": "error_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:436b4ae0db908ba39fef204e4238572cb767167145f0f83f1d1a5f431b1989d2",
+          "digest": "fnv1a128:c3bb7e4f6c99ca4f8fd5e4fd053b132a",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0002.yFault",
+            "t": 1500.0
+          },
+          "path": "mutants/short_heating_delay.cxf.jsonld",
+          "scenario": "full_heating_missing_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:5e2578c4cb6c92eb936f63193b18b9a30d0a2f60026ca0f8a170219519a3f292",
+          "digest": "fnv1a128:f28ff4e05610b75fd665aa3ec2fcf28c",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0002.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/unsigned_heating_shortfall.cxf.jsonld",
+          "scenario": "air_above_setpoint_is_not_a_heating_shortfall",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "part_load_heating_holding_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "full_heating_still_on_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "part_load_missing_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 37,
+          "failed": 0,
+          "masked": 0,
+          "passed": 37
+        },
+        "name": "full_heating_missing_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "error_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 37,
+          "failed": 0,
+          "masked": 0,
+          "passed": 37
+        },
+        "name": "error_just_over_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "valve_exactly_at_full_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 37,
+          "failed": 0,
+          "masked": 0,
+          "passed": 37
+        },
+        "name": "valve_just_over_full_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "morning_warmup_clears_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "valve_modulates_off_before_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 36,
+          "failed": 0,
+          "masked": 0,
+          "passed": 36
+        },
+        "name": "fault_clears_on_recovery",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "valve_closed_unit_off",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "air_above_setpoint_is_not_a_heating_shortfall",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 247,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 489,
+        "failed": 0,
+        "masked": 0,
+        "passed": 489
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 13,
+        "total": 13
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:c7513810e22c6fd2191f7bbe81f298a4222df6562cf9341e2235788a6972bc88",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:a5ceaf3490bcc0606d59df7804d84d9c",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:f907ab74753633f75789a0ee821d531d",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

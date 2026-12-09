@@ -4,6 +4,20 @@
     "step_s": 300,
     "horizon_s": 5400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_heating_shortfall.cxf.jsonld",
+      "description": "Trips on a supply temperature deficit exactly equal to the allowance."
+    },
+    {
+      "path": "mutants/short_heating_delay.cxf.jsonld",
+      "description": "Reports a saturated heating shortfall after 25 minutes instead of 30."
+    },
+    {
+      "path": "mutants/unsigned_heating_shortfall.cxf.jsonld",
+      "description": "Treats supply air above the heating setpoint as a shortfall if the error magnitude is large."
+    }
+  ],
   "scenarios": [
     {
       "name": "part_load_heating_holding_setpoint",
@@ -241,7 +255,7 @@
     },
     {
       "name": "valve_modulates_off_before_delay",
-      "description": "Transient on the other input: the 6 C error holds but the valve backs off to 70% at t = 1200 s, which means the loop was never out of capacity. Both halves must be true at once, so persistence restarts and no alarm follows. yHtgFullOk drops with the valve, telling the host the rule stopped evaluating rather than cleared",
+      "description": "Transient on the other input: the 6 C error holds but the valve backs off to 70% at t = 1200 s, so the loop no longer meets the full-command condition. Both halves must be true at once, so persistence restarts and no alarm follows. yHtgFullOk drops with the valve, telling the host the rule stopped evaluating rather than cleared",
       "inputs": {
         "sat": 29.0,
         "sat_sp": 35.0,
@@ -338,6 +352,29 @@
         },
         {
           "output": "yHtgFullOk",
+          "from_s": 0,
+          "to_s": 5400,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "air_above_setpoint_is_not_a_heating_shortfall",
+      "description": "With the heating valve at 100%, a 28 °C supply exceeds the 24 °C target. The signed heating shortfall is −4 K, so the evaluable unit never meets the low-SAT condition.",
+      "inputs": {
+        "sat": 28.0,
+        "sat_sp": 24.0,
+        "htg_vlv_cmd": 100.0
+      },
+      "expect": [
+        {
+          "output": "yHtgFullOk",
+          "from_s": 0,
+          "to_s": 5400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
           "from_s": 0,
           "to_s": 5400,
           "equals": false

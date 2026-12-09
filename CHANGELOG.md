@@ -16,6 +16,17 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the fan coil unit fault bundles
+
+`FCU-0001`, `FCU-0002`, `FCU-0003`, `FCU-0004`, `FCU-0005`, `FCU-0006`
+and `FCU-0007` catch all 22 mutants at engine `v0.8.0`. Four new scenarios
+distinguish heating shortfall from overshoot, cooling drop from warming, and
+time spent at part load or with a valve open from time eligible for an alarm.
+FCU grows from 100 to 104 scenarios. Correct the cycling arithmetic, valve
+and timer descriptions, oscillating-coil examples, and relationship and
+playbook references in `FCU-0001` through `FCU-0005` and the family index.
+(GitHub #154)
+
 ### Verify the cooling tower fault bundles
 
 `TOWER-0001`, `TOWER-0002`, `TOWER-0003`, `TOWER-0004`, `TOWER-0005` and

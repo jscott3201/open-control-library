@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 5400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_closed_command.cxf.jsonld",
+      "description": "Counts a heating valve at exactly the closure threshold as shut."
+    },
+    {
+      "path": "mutants/short_heating_leak_delay.cxf.jsonld",
+      "description": "Reports an inactive heating-coil rise after 29 minutes instead of 30."
+    },
+    {
+      "path": "mutants/closure_after_rise_timer.cxf.jsonld",
+      "description": "Credits commanded heating toward the inactive-coil leak timer before the valve closes."
+    }
+  ],
   "scenarios": [
     {
       "name": "healthy_unit_shows_fan_heat_only",
@@ -384,7 +398,7 @@
     },
     {
       "name": "oscillating_rise_never_alarms",
-      "description": "The known miss, pinned so it cannot change silently: the rise swings between 6 \u00b0C and 1 \u00b0C on a 20-minute period, so its mean is well outside the allowance while no single episode reaches alarm_delay. A rolling average would report this; persistence restarts on every compliant tick and stays silent (see Deviations).",
+      "description": "The known miss, pinned so it cannot change silently: the rise swings between 6 \u00b0C and 1 \u00b0C on a 20-minute period, so its full-cycle mean is 3.5 °C, above the 3 °C allowance, while no high episode lasts longer than 10 minutes. A 5-minute window within the high plateau averages 6 °C; persistence restarts on every compliant tick and stays silent (see Deviations).",
       "inputs": {
         "htg_vlv_cmd": 0.0,
         "rat": 22.0,
@@ -441,6 +455,56 @@
         {
           "output": "yCmdOk",
           "from_s": 0,
+          "to_s": 5400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "commanded_heating_time_does_not_count_toward_a_closed_valve_leak",
+      "description": "Supply air stays 4 K above return. At 2400 s the heating valve command falls from 50% to zero. Only the rise while the command is below 1% counts toward the 1800 s leak delay.",
+      "inputs": {
+        "htg_vlv_cmd": [
+          {
+            "t": 0,
+            "value": 50.0
+          },
+          {
+            "t": 2400,
+            "value": 0.0
+          }
+        ],
+        "sat": 28.0,
+        "rat": 24.0
+      },
+      "expect": [
+        {
+          "output": "yCmdOk",
+          "from_s": 0,
+          "to_s": 2340,
+          "equals": false
+        },
+        {
+          "output": "yCmdOk",
+          "from_s": 2460,
+          "to_s": 5400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 2340,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2460,
+          "to_s": 4140,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 4260,
           "to_s": 5400,
           "equals": true
         }

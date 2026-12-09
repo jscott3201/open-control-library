@@ -1,0 +1,354 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 720,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:9bfae4d44932b1b1bf21c66cc0729e0260c6d87087a543ea2ef9343e8044bf67",
+          "digest": "fnv1a128:f1dfa5ba7a49f2788a8e28f1f2bee90e",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0007.yHeatingActive",
+            "t": 0.0
+          },
+          "path": "mutants/inclusive_heating_command.cxf.jsonld",
+          "scenario": "both_exactly_at_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:9a308ca329df6767fcf31f654ef33c2e56f8a1e5aacf200b2b7051446d989e8a",
+          "digest": "fnv1a128:c91fc493108b16a4cce12c115089ab50",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0007.yFault",
+            "t": 240.0
+          },
+          "path": "mutants/short_overlap_delay.cxf.jsonld",
+          "scenario": "both_just_above_sustained",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f86c210ce58167027c285c9114b41441a97b93766453a4595e57f6f83c202e88",
+          "digest": "fnv1a128:1eb6a76ba3f2fbab3bd95e3bfe6e85ab",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:fcu_0007.yFault",
+            "t": 360.0
+          },
+          "path": "mutants/heating_gate_after_timer.cxf.jsonld",
+          "scenario": "heating_reset_then_cooling_overlap",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 39,
+          "failed": 0,
+          "masked": 0,
+          "passed": 39
+        },
+        "name": "both_closed",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 39,
+          "failed": 0,
+          "masked": 0,
+          "passed": 39
+        },
+        "name": "heating_only",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 39,
+          "failed": 0,
+          "masked": 0,
+          "passed": 39
+        },
+        "name": "cooling_only",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 39,
+          "failed": 0,
+          "masked": 0,
+          "passed": 39
+        },
+        "name": "both_exactly_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 39,
+          "failed": 0,
+          "masked": 0,
+          "passed": 39
+        },
+        "name": "one_just_above_one_at_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "both_just_above_sustained",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 39,
+          "failed": 0,
+          "masked": 0,
+          "passed": 39
+        },
+        "name": "overlap_ends_one_step_before_persistence",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "mature_overlap_recovers_when_cooling_clears",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 13,
+          "failed": 0,
+          "masked": 0,
+          "passed": 13
+        },
+        "name": "two_short_overlaps_reset",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "initialization_overlap_serves_full_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 12,
+          "failed": 0,
+          "masked": 0,
+          "passed": 12
+        },
+        "name": "heating_reset_then_cooling_overlap",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 13,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "intentional_dehumidification_raw_case",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 156,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 411,
+        "failed": 0,
+        "masked": 0,
+        "passed": 411
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 12,
+        "total": 12
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:9b0ba47294e5f99408392e2dbafd2268c504da5c9560fffa5bdbfd531965eea3",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:fbe117506e19743b3c27817caf52f4a2",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:cafda497d4add42024f001190bba6bf9",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

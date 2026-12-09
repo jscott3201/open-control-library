@@ -4,6 +4,28 @@
     "step_s": 180,
     "horizon_s": 21600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_transition_limit.cxf.jsonld",
+      "description": "Counts exactly seven state changes in a trailing hour as excessive."
+    },
+    {
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
+      "description": "Raises the cycling alarm one evaluation tick before an hour of sustained excess."
+    },
+    {
+      "path": "mutants/early_window_ready.cxf.jsonld",
+      "description": "Declares the history ready after 19 sample intervals instead of the full 20."
+    },
+    {
+      "path": "mutants/oldest_interval_omitted.cxf.jsonld",
+      "description": "Sums only the most recent 19 sample intervals while the readiness output still denotes a full 20-interval window."
+    },
+    {
+      "path": "mutants/window_gate_after_timer.cxf.jsonld",
+      "description": "Credits excess extrapolated pace toward alarm persistence before a full hour of history is available."
+    }
+  ],
   "scenarios": [
     {
       "name": "stable_state",
@@ -165,7 +187,7 @@
     },
     {
       "name": "seven_per_hour_stays_clear",
-      "description": "Boundary, low side. Seven transitions on consecutive ticks at the top of every hour, so every completed trailing hour holds exactly seven. count lands on exactly 7.0 and os_max is a strict '>', so seven an hour reads clear forever. The first hour reads 20.0 - the extrapolated pace of a seven-tick burst - and yWindowFull is false there, which is precisely the case the window gate exists to swallow",
+      "description": "Boundary, low side. Seven transitions on consecutive ticks at the top of every hour, so every completed trailing hour holds exactly seven. count lands on exactly 7.0 and os_max is a strict '>', so seven an hour reads clear forever. During warm-up the extrapolated pace reaches 20/h in the initial run of changes, then falls while the state holds. yWindowFull stays false until the first full hour",
       "inputs": {
         "operating_state": [
           {
@@ -1157,7 +1179,7 @@
     },
     {
       "name": "thrash_stops_before_delay",
-      "description": "Transient: fourteen transitions from 3600 s to 5940 s, then the unit settles. count crosses os_max at 4860 s and decays back through 7.0 at 8280 s as the pulses leave the trailing hour, so gate held from 4860 s to 8100 s - 3240 s, ninety percent of alarm_delay - and yFault never rises. This is the vector that fails first if persist is given an off-delay or if the count is made to decay any slower",
+      "description": "Transient: fourteen transitions from 3600 s to 5940 s, then the unit settles. count crosses os_max at 4860 s and decays back through 7.0 at 8280 s as the pulses leave the trailing hour, so the gate was true on [4860, 8280) s: 3420 s, one 180 s tick short of alarm_delay. The last true sample is at 8100 s and yFault never rises",
       "inputs": {
         "operating_state": [
           {

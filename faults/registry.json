@@ -430,7 +430,7 @@
       "family": "fcu",
       "name": "Excessive operating state changes",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "FCU-FC-001"
     },
     {
@@ -438,7 +438,7 @@
       "family": "fcu",
       "name": "SAT too low in full heating",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "FCU-FC-002"
     },
     {
@@ -446,7 +446,7 @@
       "family": "fcu",
       "name": "SAT too high in full cooling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "FCU-FC-003"
     },
     {
@@ -454,7 +454,7 @@
       "family": "fcu",
       "name": "Inactive cooling coil temperature drop (leak)",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "FCU-FC-004"
     },
     {
@@ -462,7 +462,7 @@
       "family": "fcu",
       "name": "Inactive heating coil temperature rise (leak)",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "FCU-FC-005"
     },
     {
@@ -470,7 +470,7 @@
       "family": "fcu",
       "name": "FCU fan proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -478,7 +478,7 @@
       "family": "fcu",
       "name": "Simultaneous heating and cooling commands",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
