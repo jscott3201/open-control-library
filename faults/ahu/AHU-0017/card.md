@@ -143,7 +143,8 @@ the full window.
 ## Possible Diagnoses
 
 1. Economizer control sequence disabled or misconfigured in the BAS
-2. OA damper stuck at minimum position (linkage disconnected, blades bound)
+2. OA damper stuck at minimum — a disconnected linkage or bound blades require
+   position or inspection evidence. A low command alone cannot diagnose either.
 3. Damper actuator failure — check actual position against command. This rule tests
    a low command; a damper mechanically stuck at minimum despite an open command is
    invisible here.

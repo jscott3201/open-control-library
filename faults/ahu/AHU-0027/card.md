@@ -86,7 +86,7 @@ true only after `override_active` has been continuously true for
 `max_override_duration` (24 h), and `persist` requires a further `alarm_delay` (1 h)
 before `yFault` asserts — 25 h total for an override that is never released. A
 release observed at a tick drops both timers to false and discards the accumulated
-duration, so the alarm only ever describes one continuous override. If a release is
+duration. The alarm measures continuity of the sampled flag. If a release is
 sampled before re-application, the next override starts a fresh 25 h.
 
 ## Possible Diagnoses
