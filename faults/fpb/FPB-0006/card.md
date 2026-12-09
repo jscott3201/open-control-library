@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FPB-0006
 name: Reheat-coil heat-transfer degradation
 equipment: fpb
-status: verified
+status: draft
 phase: 3
 method: statistical
 severity: 3
@@ -59,7 +61,6 @@ energy_impact:
   climate_sensitivity: heating season and hot-water availability
   runtime_estimation: "PROXY_ESTIMATION only: combine validated coil airflow with positive expected-minus-actual rise over evaluable fault hours. Do not call the gap avoidable energy until cause is isolated."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
-verified: {engine_rev: 603641e, content_id: "oce:canon1:e8c5de84732553cb07711122313f988f32f89a5a4d8bd72945fa04974e8f0724", date: 2026-12-09}
 ---
 
 ## Description

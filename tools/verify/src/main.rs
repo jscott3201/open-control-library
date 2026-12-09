@@ -1,4 +1,4 @@
-//! OCL graph conformance runner (SCHEMA.md "Verification").
+//! Inherited graph conformance runner (SCHEMA.md, "What the inherited tools read until L4").
 //!
 //! Fault modes retain their existing behavior. `--routines` validates the generated deployment
 //! registry; the current contract accepts only the exact empty registry. `--g36-declarations`
@@ -682,7 +682,11 @@ fn validate_trace_clock(clock: &Clock) -> Result<(), String> {
 }
 
 fn trace_vectors(fault_dir: &Path, vectors_path: &Path) -> Result<TraceDocument, String> {
-    let rule_path = fault_dir.join("rule.cxf.jsonld");
+    let rule_path = fault_dir.join(if fault_dir.join("graph.oce").is_file() {
+        "graph.cxf.jsonld"
+    } else {
+        "rule.cxf.jsonld"
+    });
     let rule_bytes =
         std::fs::read(&rule_path).map_err(|e| format!("{}: {e}", rule_path.display()))?;
     let vectors: Vectors = serde_json::from_slice(
@@ -822,7 +826,7 @@ fn verify_fault_dir(dir: &Path, replay_only: bool) -> Result<bool, String> {
         match lint::lint_fault_dir(dir, &repo_root) {
             Ok(report) => {
                 let mut errors = report.errors;
-                if matches!(report.status.as_str(), "verified" | "adopted")
+                if report.status == "verified"
                     && let (Some(recorded), Some(actual)) =
                         (&report.recorded_content_id, &content_id)
                     && recorded != actual
@@ -1927,7 +1931,7 @@ fn main() -> ExitCode {
     }
     if args.is_empty() {
         eprintln!(
-            "usage: cxf-verify [--replay-only] (--all | <fault-dir>…) (each containing rule.cxf.jsonld + vectors.json)\n       cxf-verify --trace-json <fault-dir> <vectors.json>\n       cxf-verify --routines\n       cxf-verify --g36-declarations <release-root>"
+            "usage: cxf-verify [--replay-only] (--all | <inherited-fault-dir>…) (each containing rule.cxf.jsonld + inherited vectors.json)\n       cxf-verify --trace-json <fault-dir> <inherited-vectors.json>\n       cxf-verify --routines\n       cxf-verify --g36-declarations <release-root>"
         );
         return ExitCode::from(2);
     }

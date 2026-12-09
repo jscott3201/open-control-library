@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0038
 name: Cooling coil valve-position creep (fouling / authority loss)
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -59,10 +61,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:3006b5827a3578be9cf3f8d9b01f42fa748ba8649bb041ffafde3d2c4da429e3"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -89,7 +87,7 @@ yFault       = excess > creep_threshold AND yInControlOk,
                sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0038 block graph](diagram.svg)
 

@@ -151,7 +151,7 @@ class PointSemanticLintTests(unittest.TestCase):
                     lambda value, bad_schema=schema: value.update(schema=bad_schema),
                 )
                 errors = self.assert_error(
-                    f"{relative_path}: schema must be one of"
+                    f"{relative_path}: schema must be 'ocl/points/v1'"
                 )
                 self.assertFalse(any("Traceback" in error for error in errors))
                 output = io.StringIO()
@@ -176,10 +176,7 @@ class PointSemanticLintTests(unittest.TestCase):
         relative_path = "points/ahu.points.json"
 
         self.mutate(relative_path, lambda value: value.update(schema="wrong"))
-        self.assert_error(
-            f"{relative_path}: schema must be one of "
-            f"{', '.join(repr(item) for item in sorted(point_semantics.POINT_SCHEMAS))}"
-        )
+        self.assert_error(f"{relative_path}: schema must be 'ocl/points/v1'")
         self.restore(relative_path)
 
         self.mutate(relative_path, lambda value: value.update(equipment="rtu"))

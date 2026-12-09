@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0011
 name: RTU supply-air temperature tracking failure
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -56,10 +58,6 @@ energy_impact:
 emissions:
   scope: "1/2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:efb187ccc9189f135f6adaaae9ff550d0eda1254dddb886ff1cd4876d50e3826"
-  date: 2026-12-09
 ---
 
 ## Description

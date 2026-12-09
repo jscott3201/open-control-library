@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0024
 name: Duct static pressure reset not functioning
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -57,10 +59,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:425b1ba705b7288cd354cc61f1f71486139a0ea9145a20fdfb67d3810d2d73b6"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -85,7 +83,7 @@ low_demand       = zone_dmpr_pos_max < high_damper_threshold,
 yFault = sp_flat AND low_demand, sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0024 block graph](diagram.svg)
 

@@ -1,0 +1,37 @@
+sequence ahu_0023
+derived_from none
+in sat_sp : Real
+in oat : Real
+out yFault : Boolean
+out yOatVaried : Boolean
+block spRef = CDL.Discrete.Sampler(samplePeriod = 604800.0)
+block spDev = CDL.Reals.Subtract
+block spAbs = CDL.Reals.Abs
+block spFlat = CDL.Reals.LessThreshold(t = 1.0)
+block spFlatHeld = CDL.Logical.TrueDelay(delayTime = 604800.0, delayOnInit = true)
+block oatRef = CDL.Discrete.Sampler(samplePeriod = 604800.0)
+block oatDev = CDL.Reals.Subtract
+block oatAbs = CDL.Reals.Abs
+block oatFlat = CDL.Reals.LessThreshold(t = 4.0)
+block oatFlatHeld = CDL.Logical.TrueDelay(delayTime = 604800.0, delayOnInit = true)
+block oatVaried = CDL.Logical.Not
+block flatAndEval = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 86400.0, delayOnInit = true)
+spRef.y -> spDev.u2
+spDev.y -> spAbs.u
+spAbs.y -> spFlat.u
+spFlat.y -> spFlatHeld.u
+oatRef.y -> oatDev.u2
+oatDev.y -> oatAbs.u
+oatAbs.y -> oatFlat.u
+oatFlat.y -> oatFlatHeld.u
+spFlatHeld.y -> flatAndEval.u1
+oatFlatHeld.y -> oatVaried.u
+oatVaried.y -> flatAndEval.u2
+oatVaried.y -> yOatVaried
+flatAndEval.y -> persist.u
+persist.y -> yFault
+sat_sp -> spRef.u
+sat_sp -> spDev.u1
+oat -> oatRef.u
+oat -> oatDev.u1

@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0017
 name: Economizer not operational when favorable
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -91,10 +93,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 32
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:9b5cb169bb1c4aae5fa244d7b972aa0a278f2286b8ca79ac07efc8058be59e8d"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -120,7 +118,7 @@ yFault = econ_favorable
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0017 block graph](diagram.svg)
 

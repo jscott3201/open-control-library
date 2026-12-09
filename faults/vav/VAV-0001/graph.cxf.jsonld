@@ -1,0 +1,358 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.zone_airflow_sp_min"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.rht_vlv_cmd"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.yFault"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.ventReq"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.scaled"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.spHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.rhtOn"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.both"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.persist"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.ventReq",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.ventReq.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.ventReq.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.ventReq.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "70.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.ventReq.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.scaled.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.scaled",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.scaled.k"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.scaled.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.scaled.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.scaled.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.5",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.scaled.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.scaled.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.spHigh.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.spHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Greater",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.spHigh.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.spHigh.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.spHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.spHigh.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.spHigh.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.spHigh.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.both.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.rhtOn",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.rhtOn.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.rhtOn.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.rhtOn.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.rhtOn.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "10.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.rhtOn.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.rhtOn.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.both.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.both",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.both.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.both.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.both.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.both.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.both.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.both.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.persist.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.persist",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.persist.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.persist.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.persist.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.persist.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.persist.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "3600.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.persist.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.persist.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.persist.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.zone_airflow_sp_min",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.spHigh.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.rht_vlv_cmd",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vav_0001.rhtOn.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vav_0001.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

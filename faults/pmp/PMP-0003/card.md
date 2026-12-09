@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: PMP-0003
 name: Pump proof-of-operation failure
 equipment: pmp
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -55,10 +57,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:624c31d9209f111354fb02ba8664c0543452e482188334d3532d5c5b56577d7e"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -84,7 +82,7 @@ yUnexpectedRun = (pump_status AND NOT pump_cmd)   continuously for stop_proof_ti
 yFault         = yFailToStart OR yUnexpectedRun
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![PMP-0003 block graph](diagram.svg)
 

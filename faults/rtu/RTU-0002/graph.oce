@@ -1,0 +1,42 @@
+sequence rtu_0002
+derived_from none
+in rat : Real
+in sat : Real
+in comp_stage : Integer
+out yFault : Boolean
+out yStageOk : Boolean
+block split = CDL.Reals.Subtract
+block kTwo = CDL.Integers.Sources.Constant(k = 2)
+block isStage2 = CDL.Integers.Equal
+block base1 = CDL.Reals.Sources.Constant(k = 8.0)
+block base2 = CDL.Reals.Sources.Constant(k = 12.0)
+block expected = CDL.Reals.Switch
+block degr = CDL.Reals.Subtract
+block ratio = CDL.Reals.Divide
+block ratioHigh = CDL.Reals.GreaterThreshold(t = 0.25)
+block stagePos = CDL.Integers.GreaterThreshold
+block stageKnown = CDL.Integers.LessEqualThreshold(t = 2)
+block stageOk = CDL.Logical.And
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+split.y -> degr.u2
+kTwo.y -> isStage2.u2
+isStage2.y -> expected.u2
+base1.y -> expected.u3
+base2.y -> expected.u1
+expected.y -> degr.u1
+expected.y -> ratio.u2
+degr.y -> ratio.u1
+ratio.y -> ratioHigh.u
+ratioHigh.y -> gate.u1
+stagePos.y -> stageOk.u1
+stageKnown.y -> stageOk.u2
+stageOk.y -> gate.u2
+stageOk.y -> yStageOk
+gate.y -> persist.u
+persist.y -> yFault
+rat -> split.u1
+sat -> split.u2
+comp_stage -> isStage2.u1
+comp_stage -> stagePos.u
+comp_stage -> stageKnown.u

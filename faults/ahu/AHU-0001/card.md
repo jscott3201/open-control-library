@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0001
 name: Duct static pressure too low at full fan speed
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -52,10 +54,6 @@ energy_impact:
 emissions:
   scope: "N/A"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:cd4ee7d2b2d452c8893535533876e73fe1e0d413410e82a868b85f0a8699084a"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -81,7 +79,7 @@ yFault    = (press_gap > dsp_error_threshold)      pressure short of setpoint by
             sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0001 block graph](diagram.svg)
 

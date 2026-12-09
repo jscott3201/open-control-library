@@ -40,7 +40,7 @@ MAX_TRACE_SAMPLES = 1_000_000
 MAX_TRACE_STDOUT_BYTES = 256 * 1024 * 1024
 MAX_TRACE_STDERR_BYTES = 2 * 1024 * 1024
 TRACE_TIMEOUT_S = 300
-CONTENT_ID_PATTERN = re.compile(r'content_id:\s*"(oce:canon1:[0-9a-f]{64})"')
+CONTENT_ID_PATTERN = re.compile(r"oce:canon1:[0-9a-f]{64}")
 
 
 def parse_datetime_bound(value: str | None, *, end: bool = False) -> datetime | None:
@@ -72,8 +72,12 @@ def parse_rules(value: str | None) -> list[str]:
     return rules
 
 
+def rule_graph(rule: str) -> Path:
+    return REPO / "faults" / "fpb" / rule / "graph.cxf.jsonld"
+
+
 def rule_inputs(rule: str) -> list[str]:
-    path = REPO / "faults" / "fpb" / rule / "rule.cxf.jsonld"
+    path = rule_graph(rule)
     if not path.is_file():
         raise DatasetError(f"missing committed rule graph {path}")
     document = json.loads(path.read_text())
@@ -92,12 +96,52 @@ def rule_inputs(rule: str) -> list[str]:
     return inputs
 
 
-def recorded_rule_content_id(rule: str) -> str:
-    card = REPO / "faults" / "fpb" / rule / "card.md"
-    match = CONTENT_ID_PATTERN.search(card.read_text())
-    if not match:
-        raise DatasetError(f"{rule}: card lacks a recorded verified content id")
-    return match.group(1)
+def rule_content_id(rule: str) -> str:
+    oce = REPO / "target/gate/oce-tools/bin/oce"
+    engine = REPO.parent / "open-control"
+    try:
+        if oce.is_file():
+            command = [str(oce)]
+            cwd = REPO
+        else:
+            cwd = engine
+            revision = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=engine, text=True
+            )
+            if revision.strip() != ENGINE_PIN:
+                raise DatasetError(
+                    f"{rule}: sibling engine checkout differs from ENGINE_PIN"
+                )
+            subprocess.run(
+                ["git", "diff", "--quiet", "HEAD", "--"], cwd=engine, check=True
+            )
+            command = [
+                "cargo",
+                "run",
+                "--offline",
+                "--locked",
+                "--quiet",
+                "-p",
+                "oce-cli",
+                "--",
+            ]
+        result = subprocess.run(
+            [*command, "id", rule_graph(rule)],
+            cwd=cwd,
+            text=True,
+            capture_output=True,
+            check=True,
+            timeout=TRACE_TIMEOUT_S,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise DatasetError(
+            f"{rule}: cannot identify committed graph with pinned oce: {exc}. "
+            "Run the repository gate to build oce, or use a clean sibling engine at ENGINE_PIN."
+        ) from exc
+    content_id = result.stdout.strip()
+    if not CONTENT_ID_PATTERN.fullmatch(content_id):
+        raise DatasetError(f"{rule}: pinned oce returned an invalid content id")
+    return content_id
 
 
 def compress_series(values: list[Any], step_s: int) -> Any:
@@ -169,7 +213,9 @@ def verifier_command(verifier: Path | None, rule_dir: Path, vectors_path: Path) 
     ]
 
 
-def run_trace(verifier: Path | None, rule: str, vectors_path: Path) -> dict[str, Any]:
+def run_trace(
+    verifier: Path | None, rule: str, vectors_path: Path, expected_content_id: str
+) -> dict[str, Any]:
     command = verifier_command(verifier, REPO / "faults" / "fpb" / rule, vectors_path)
     with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
         try:
@@ -217,10 +263,9 @@ def run_trace(verifier: Path | None, rule: str, vectors_path: Path) -> dict[str,
         )
     if not isinstance(trace.get("rule_content_id"), str) or not trace["rule_content_id"].startswith("oce:canon1:"):
         raise DatasetError(f"{rule}: verifier trace lacks a valid rule content id")
-    expected_content_id = recorded_rule_content_id(rule)
     if trace["rule_content_id"] != expected_content_id:
         raise DatasetError(
-            f"{rule}: verifier content id {trace['rule_content_id']!r} does not match card {expected_content_id!r}"
+            f"{rule}: verifier content id {trace['rule_content_id']!r} does not match graph {expected_content_id!r}"
         )
     clock = trace.get("clock")
     if not isinstance(clock, dict):
@@ -282,6 +327,7 @@ def replay_case_rule(
     segment_traces: dict[int, list[tuple[datetime, bool]]] = {}
     trace_identity: tuple[str, str] | None = None
     by_length: dict[int, list[tuple[int, list[int]]]] = defaultdict(list)
+    expected_content_id = rule_content_id(rule) if segments else None
     for segment_number, indices in enumerate(segments, start=1):
         by_length[len(indices)].append((segment_number, indices))
     for length, group in sorted(by_length.items()):
@@ -291,7 +337,8 @@ def replay_case_rule(
             vectors = vectors_for_segments(loaded, inputs, batch)
             vectors_path = temp_root / f"{loaded.spec.case_id}__{rule}__{length}__{batch_number:04d}.json"
             vectors_path.write_text(json.dumps(vectors, indent=2, sort_keys=True) + "\n")
-            trace = run_trace(verifier, rule, vectors_path)
+            assert expected_content_id is not None
+            trace = run_trace(verifier, rule, vectors_path, expected_content_id)
             identity = (trace["engine_source_revision"], trace["rule_content_id"])
             if trace_identity is not None and identity != trace_identity:
                 raise DatasetError(f"{rule}: verifier execution identity changed between replay windows")
@@ -414,9 +461,11 @@ def replay_case_rule(
             "engine_source_revision": trace_identity[0] if trace_identity else None,
             "rule_content_id": trace_identity[1] if trace_identity else None,
             "graph_sha256": "sha256:"
-            + hashlib.sha256((REPO / "faults" / "fpb" / rule / "rule.cxf.jsonld").read_bytes()).hexdigest(),
+            + hashlib.sha256(rule_graph(rule).read_bytes()).hexdigest(),
             "card_sha256": "sha256:"
-            + hashlib.sha256((REPO / "faults" / "fpb" / rule / "card.md").read_bytes()).hexdigest(),
+            + hashlib.sha256(
+                (REPO / "faults" / "fpb" / rule / "card.md").read_bytes()
+            ).hexdigest(),
         },
     }
 

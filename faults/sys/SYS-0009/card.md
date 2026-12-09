@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: SYS-0009
 name: Sensor flatline while equipment active
 equipment: sys
-status: verified
+status: draft
 phase: 3
 method: rule
 severity: 3
@@ -60,10 +62,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:256cfced377d7ab030248f6822f8065518afc882d8eabd74eb0e657405ef4b60"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -101,7 +99,7 @@ yFault     = (still AND equip_active) held continuously for flatline_window,
              then sustained a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0009 block graph](diagram.svg)
 

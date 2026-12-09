@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0037
 name: Economizing when it should not (damper position)
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -71,10 +73,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:ca0f6c9e497bc79240d75ba2f56018f455c5ac7ad8bc8cd0185bf60b4a0ba859"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -101,7 +99,7 @@ yFault = econ_unfavorable
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0037 block graph](diagram.svg)
 

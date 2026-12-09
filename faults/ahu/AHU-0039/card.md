@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0039
 name: Supply fan proof-of-operation failure
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -53,10 +55,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:264e733259f56d4e186bb4d33d2f3f78e6a00658081e40ca4a9b548f0ea0beb1"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -81,7 +79,7 @@ yUnexpectedRun = ( sf_status AND NOT sf_cmd ) sustained for stop_proof_time
 yFault         = yFailToStart OR yUnexpectedRun
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0039 block graph](diagram.svg)
 

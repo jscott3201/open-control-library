@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: SYS-0003
 name: Lighting on with no occupancy
 equipment: sys
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 4
@@ -44,10 +46,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:49badaea2bebe89a5038972871c6faaad931a4042d33de9a1d88eb294e232263"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -74,7 +72,7 @@ yFault = lighting_status
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0003 block graph](diagram.svg)
 

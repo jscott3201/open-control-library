@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VFD-0001
 name: Command vs feedback deviation
 equipment: vfd
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -59,10 +61,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:b32d09949b8322d5ad78fefc3dc7ec8f3dfbc747419823bd72e53afb912741ac"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -88,7 +86,7 @@ yFault = (deviation > speed_error_threshold AND yCmdOk)
          sustained for deviation_duration, then held a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VFD-0001 block graph](diagram.svg)
 

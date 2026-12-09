@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FPB-0003
 name: Reheat valve closed with unintended temperature rise
 equipment: fpb
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -52,7 +54,6 @@ energy_impact:
   climate_sensitivity: heating-water availability and simultaneous-cooling exposure
   runtime_estimation: "PROXY_ESTIMATION: fault hours times a validated coil airflow and air-side temperature rise can estimate leaked heat; do not substitute primary flow blindly for PFPU branch flow."
 emissions: {scope: "1/2", method: PROXY_EMISSIONS}
-verified: {engine_rev: 603641e, content_id: "oce:canon1:cfb942e87545f72003e2477f7e84d800cb015eb781ef49d445dd3f4ed77aa9cb", date: 2026-12-09}
 ---
 
 ## Description

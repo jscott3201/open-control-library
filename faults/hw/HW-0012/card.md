@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0012
 name: Excess boiler stages at low plant load
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -35,6 +37,11 @@ outputs:
   - name: yExcessStages
     description: Raw diagnostic; true when firing stage count is strictly above max_stages_at_low_load
 params:
+  minimum_valid_load_fraction:
+    default: 0.0
+    unit: "1"
+    description: Lower validity bound for the reported plant load fraction.
+    cxf: negativeLoad.t
   low_load_fraction:
     default: 0.35
     unit: "1"
@@ -58,10 +65,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:841b8e73e9e301254ad45bf296ee3ad54a8416336da40086d9dd7dc691e10ebf"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -87,7 +90,7 @@ yFault = TrueDelay(yLoadOk AND yLowLoad AND yExcessStages,
                    sustained_duration)
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0012 block graph](diagram.svg)
 

@@ -1,0 +1,28 @@
+sequence hp_0001
+derived_from none
+in thermal_power : Real
+in elec_power : Real
+in oat : Real
+out yFault : Boolean
+out yPowerOk : Boolean
+block cop = CDL.Reals.Divide
+block oatSlope = CDL.Reals.MultiplyByParameter(k = 0.08)
+block expected = CDL.Reals.AddParameter(p = 2.7)
+block allowed = CDL.Reals.MultiplyByParameter(k = 0.85)
+block copLow = CDL.Reals.Less
+block pwrOk = CDL.Reals.GreaterThreshold(t = 0.5)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+cop.y -> copLow.u1
+oatSlope.y -> expected.u
+expected.y -> allowed.u
+allowed.y -> copLow.u2
+copLow.y -> gate.u1
+pwrOk.y -> gate.u2
+pwrOk.y -> yPowerOk
+gate.y -> persist.u
+persist.y -> yFault
+thermal_power -> cop.u1
+elec_power -> cop.u2
+elec_power -> pwrOk.u
+oat -> oatSlope.u

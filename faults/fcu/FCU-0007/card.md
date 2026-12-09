@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FCU-0007
 name: Simultaneous heating and cooling commands
 equipment: fcu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -55,10 +57,6 @@ energy_impact:
 emissions:
   scope: "1/2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:9b0ba47294e5f99408392e2dbafd2268c504da5c9560fffa5bdbfd531965eea3"
-  date: 2026-12-09
 ---
 
 ## Description

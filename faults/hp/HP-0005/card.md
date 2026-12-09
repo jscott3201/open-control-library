@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HP-0005
 name: Refrigerant overcharge — high liquid subcooling
 equipment: hp
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -49,10 +51,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:abdd27fd95422993e9b82726491d2a09595b08010f26d1ea0c16cbefd78ed3ee"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -77,7 +75,7 @@ yFault = liquid_subcooling > subcooling_high_band,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HP-0005 block graph](diagram.svg)
 

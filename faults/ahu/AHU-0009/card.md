@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0009
 name: OAT too high for free cooling
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -54,10 +56,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 33
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:63efe0a8cb9b8b98ada6752ad94882277505bccc2d4345308f22306e6909414f"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -90,7 +88,7 @@ rearranged to gap form:
 yFault = (oat − sat_sp > oat_excess_threshold), sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0009 block graph](diagram.svg)
 

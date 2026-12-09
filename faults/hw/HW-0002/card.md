@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0002
 name: Boiler efficiency degradation
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -66,10 +68,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:db8ea2b7e1f76de1afe083c6a04d2baabc0eba3abb2c2ffc508355e1695953e8"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -98,7 +96,7 @@ yFault  = (expected_eff − measured_eff) > efficiency_threshold AND yFuelOk,
           sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0002 block graph](diagram.svg)
 

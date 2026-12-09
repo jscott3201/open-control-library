@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0009
 name: Boiler proof-of-operation failure
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -55,10 +57,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:f1da3c75776d467a5ae7472ac1e6df2ac25e1104b070c95604e600d7d853b693"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -83,7 +81,7 @@ yUnexpectedRun = (boiler_status AND NOT boiler_cmd)   sustained for stop_proof_t
 yFault         = yFailToStart OR yUnexpectedRun
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0009 block graph](diagram.svg)
 

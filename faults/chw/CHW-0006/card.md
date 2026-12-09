@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: CHW-0006
 name: Chiller evaporator approach high
 equipment: chw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -63,10 +65,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:6bae0b4a9753d3864b2a31eb1714fe660120f39cb5e6977d25faa93fd1474cee"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -93,7 +91,7 @@ yFault  = approach > band_limit AND yLoadOk,
           sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![CHW-0006 block graph](diagram.svg)
 

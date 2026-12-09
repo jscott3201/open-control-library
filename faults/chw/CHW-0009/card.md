@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: CHW-0009
 name: Chiller short-cycling
 equipment: chw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -28,6 +30,11 @@ outputs:
   - name: yFault
     description: True while the observed per-machine rising-edge count is strictly above max_starts in the trailing evaluation_window
 params:
+  initial_running_status:
+    default: false
+    unit: "1"
+    description: Previous value of chiller_status used for the first sample.
+    cxf: start.pre_u_start
   evaluation_window:
     default: 3600.0
     unit: s
@@ -59,10 +66,6 @@ validation:
     scenarios: 4
     failures: 1
     notes: "single RunPeriod with timeline/cadence validation; graph copies use count_scale=60. Both January machines and one July machine are clear; the other July power-based status series contains repeated sampled starts and correctly raises the raw cycling finding. Cycles completed inside 120 s remain unobservable and no OEM damage claim is inferred"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:4430f8fcf3691cfe7ac40a95581fbc0ca7937eee889c29bc07df471898e51ca2"
-  date: 2026-12-09
 ---
 
 ## Description

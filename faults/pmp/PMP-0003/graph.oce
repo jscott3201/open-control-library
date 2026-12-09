@@ -1,0 +1,27 @@
+sequence pmp_0003
+derived_from none
+in pump_cmd : Boolean
+in pump_status : Boolean
+out yFault : Boolean
+out yFailToStart : Boolean
+out yUnexpectedRun : Boolean
+block notSts = CDL.Logical.Not
+block failCond = CDL.Logical.And
+block startProof = CDL.Logical.TrueDelay(delayTime = 15.0, delayOnInit = true)
+block notCmd = CDL.Logical.Not
+block runCond = CDL.Logical.And
+block stopProof = CDL.Logical.TrueDelay(delayTime = 60.0, delayOnInit = true)
+block anyDir = CDL.Logical.Or
+notSts.y -> failCond.u2
+failCond.y -> startProof.u
+startProof.y -> anyDir.u2
+startProof.y -> yFailToStart
+notCmd.y -> runCond.u1
+runCond.y -> stopProof.u
+stopProof.y -> anyDir.u1
+stopProof.y -> yUnexpectedRun
+anyDir.y -> yFault
+pump_cmd -> failCond.u1
+pump_cmd -> notCmd.u
+pump_status -> runCond.u2
+pump_status -> notSts.u

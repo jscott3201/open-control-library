@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0026
 name: Outdoor air damper not closed during unoccupied periods
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -48,10 +50,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:443b972570bce4cf081b68c4d6fe359b403270fc168af0b5c148c3b439f64a87"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -76,7 +74,7 @@ yFault = sf_status
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0026 block graph](diagram.svg)
 

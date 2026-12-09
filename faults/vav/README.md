@@ -13,16 +13,16 @@ Point dictionary: [`points/vav.points.json`](../../points/vav.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| VAV-0001 | Minimum airflow setpoint too high | 3 | rule | **verified** |
-| VAV-0002 | Rogue zone driving AHU reset | 3 | rule | **verified** |
-| VAV-0003 | Reheat valve open with zone satisfied | 3 | rule | **verified** |
-| VAV-0004 | Airflow tracking error | 3 | rule | **verified** |
-| VAV-0005 | Damper hunting / oscillation | 3 | rule | **verified** |
-| VAV-0006 | Reheat waste during cooling season | 3 | rule | **verified** |
-| VAV-0010 | Zone temperature sensor drift (neighbor-median) | 3 | statistical | **verified** |
-| VAV-0007 | VAV airflow tracking CUSUM | 3 | statistical | **verified** |
-| VAV-0008 | Zone temperature CUSUM | 3 | statistical | **verified** |
-| VAV-0009 | Reheat coil leakage CUSUM | 3 | statistical | **verified** |
+| VAV-0001 | Minimum airflow setpoint too high | 3 | rule | **draft** |
+| VAV-0002 | Rogue zone driving AHU reset | 3 | rule | **draft** |
+| VAV-0003 | Reheat valve open with zone satisfied | 3 | rule | **draft** |
+| VAV-0004 | Airflow tracking error | 3 | rule | **draft** |
+| VAV-0005 | Damper hunting / oscillation | 3 | rule | **draft** |
+| VAV-0006 | Reheat waste during cooling season | 3 | rule | **draft** |
+| VAV-0010 | Zone temperature sensor drift (neighbor-median) | 3 | statistical | **draft** |
+| VAV-0007 | VAV airflow tracking CUSUM | 3 | statistical | **draft** |
+| VAV-0008 | Zone temperature CUSUM | 3 | statistical | **draft** |
+| VAV-0009 | Reheat coil leakage CUSUM | 3 | statistical | **draft** |
 
 Severity and method per the reference's ch.10 cards (its §5.8.2 index carries
 no severity column). VAV-0010 is the neighbor-median drift rule the CUSUM

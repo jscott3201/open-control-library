@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0005
 name: HW loop DP too high (pump speed vs mild OAT)
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -63,10 +65,6 @@ validation:
     scenarios: 2
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; hw_pump_vfd_speed is a flow-fraction proxy (affinity-law approximation)"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:e869b390fdbea74865f584a9e413c673efa2624521717899fbd591b4745fa454"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -92,7 +90,7 @@ yFault = hw_pump_vfd_speed > high_pump_speed AND yMildWeather,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0005 block graph](diagram.svg)
 

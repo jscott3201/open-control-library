@@ -66,20 +66,17 @@ class PointResolutionTests(unittest.TestCase):
         alias_count = sum(
             len(dictionary.aliases) for dictionary in corpus.dictionaries.values()
         )
-        v2_paths = {
-            path
-            for path, document in corpus.documents.items()
-            if document["schema"] == "cxf-library/points/v2"
+        importing_paths = {
+            path for path, document in corpus.documents.items() if document["imports"]
         }
         self.assertEqual(len(corpus.paths), 15)
         self.assertEqual(concrete_count, 183)
         self.assertEqual(alias_count, 4)
         self.assertEqual(
-            v2_paths,
+            importing_paths,
             {
                 "points/sys.points.json",
                 "points/vav.points.json",
-                "points/zone.points.json",
             },
         )
 
@@ -137,16 +134,9 @@ class PointResolutionTests(unittest.TestCase):
         self.assertEqual(first.errors, second.errors)
         self.assertEqual(refs_one, refs_two)
 
-    def test_v1_rejects_imports_and_aliases(self):
-        for key in ("imports", "aliases"):
-            with self.subTest(key=key):
-                self.mutate("points/ahu.points.json", lambda value, k=key: value.update({k: []}))
-                self.assert_invalid(f"points/ahu.points.json: unexpected key {key!r}")
-                self.restore("points/ahu.points.json")
-
     def test_schema_requires_a_supported_string_without_traceback(self):
-        expected = "points/ahu.points.json: schema must be one of"
-        for schema in ([], {}):
+        expected = "points/ahu.points.json: schema must be 'ocl/points/v1'"
+        for schema in ([], {}, "cxf-library/points/v1", "cxf-library/points/v2"):
             with self.subTest(schema=schema):
                 self.mutate(
                     "points/ahu.points.json",
@@ -156,7 +146,7 @@ class PointResolutionTests(unittest.TestCase):
                 self.assertFalse(any("Traceback" in error for error in errors))
                 self.restore("points/ahu.points.json")
 
-    def test_v2_requires_array_imports_and_aliases(self):
+    def test_requires_array_imports_and_aliases(self):
         for key in ("imports", "aliases"):
             with self.subTest(key=key, case="missing"):
                 self.mutate("points/zone.points.json", lambda value, k=key: value.pop(k))

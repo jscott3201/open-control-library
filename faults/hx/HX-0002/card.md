@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HX-0002
 name: Heat exchanger active with one-side flow missing
 equipment: hx
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -56,10 +58,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: QUALITATIVE_ONLY
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:9ae507cfd84b8478e15171ebf068a87b98a02093f236a9677952cda82d3c4916"
-  date: 2026-12-09
 ---
 
 ## Description

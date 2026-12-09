@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0010
 name: OAT ≠ MAT in mechanical + economizer cooling
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -55,10 +57,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 26
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:03e9fd59c7da20401d641051896df25be651ba0d9c863f5e62a05b36dfa8473f"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -93,7 +91,7 @@ with the Table 5.16.14.5 defaults and a local OAT sensor:
 yFault = (|mat − oat| > combined_error), sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0010 block graph](diagram.svg)
 

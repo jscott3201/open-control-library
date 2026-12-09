@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FCU-0006
 name: FCU fan proof-of-operation failure
 equipment: fcu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -51,10 +53,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:4658d41748178343f66925b16a2c4f9018e43c9a1cce4ac31a18c24220bd3984"
-  date: 2026-12-09
 ---
 
 ## Description

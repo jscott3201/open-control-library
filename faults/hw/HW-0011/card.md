@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0011
 name: Hot-water temperature-control hunting
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -34,6 +36,16 @@ outputs:
   - name: yTemperatureUnstable
     description: Immediate diagnostic; true when temperature-error mean crossings and rolling MAE from setpoint both exceed their strict limits
 params:
+  initial_firing_above_mean:
+    default: false
+    unit: "1"
+    description: Previous value of firingAboveMean.y used for the first sample.
+    cxf: firingMeanCross.pre_u_start
+  initial_temperature_above_mean:
+    default: false
+    unit: "1"
+    description: Previous value of temperatureAboveMean.y used for the first sample.
+    cxf: temperatureMeanCross.pre_u_start
   evaluation_window:
     default: 1800.0
     unit: s
@@ -72,10 +84,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:548840345ad15cb265a38d406644b38344883d47e13e15aa6acabd8da25a5404"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -108,7 +116,7 @@ yFault = TrueDelay(yFiringRateHunting AND yTemperatureUnstable,
                    alarm_persistence)
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0011 block graph](diagram.svg)
 

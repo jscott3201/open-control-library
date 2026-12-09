@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: SYS-0007
 name: Zone heating active during summer / warm weather
 equipment: sys
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -52,10 +54,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:26f07cdc4cc51c0039fc00d6ede62143993db8bd2d1fade56df1f10f5ca52b9f"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -80,7 +78,7 @@ yFault = rht_vlv_cmd > reheat_active_threshold
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0007 block graph](diagram.svg)
 

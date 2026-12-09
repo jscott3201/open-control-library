@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0004
 name: HW loop low delta-T
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -70,10 +72,6 @@ validation:
     scenarios: 1
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; gated only where the boiler is active and hw_pump_vfd_speed remains a flow-fraction proxy. July had no evaluable boiler-active window and is not counted"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:5eab075ac4c6bd47b031440ad5def2bcd16a6a206db7ba7228c74d10deae94f6"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -103,7 +101,7 @@ yFault  = delta_t < low_limit AND yLoadOk,
           sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0004 block graph](diagram.svg)
 

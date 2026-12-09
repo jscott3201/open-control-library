@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0006
 name: OA fraction deviation
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -69,10 +71,6 @@ validation:
     scenarios: 47
     failures: 31
     notes: "all failures are DCV-driven: Controller:MechanicalVentilation holds ventilation flow at VAV turndown, so OA fraction legitimately exceeds the fixed minimum (~86% at -7.8 degC OAT); rule needs a DCV-aware host precondition"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:98e6d3216dc94c6e6f618441c315fba1b2be783ebc970dded6d1639007ab6513"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -102,7 +100,7 @@ yFault       = (|oaf − min_oa_fraction| > oa_fraction_tolerance) AND yTempDelt
                sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0006 block graph](diagram.svg)
 

@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HP-0006
 name: Reversing-valve internal bypass leakage
 equipment: hp
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -91,10 +93,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:14e92f98c84bfe7e7d58fe35793f2910b2048259a190a1efc56d8bc13941feab"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -124,7 +122,7 @@ yFault = evap_rise AND disch_rise AND cond_fall AND subc_fall AND yTxvOk,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HP-0006 block graph](diagram.svg)
 

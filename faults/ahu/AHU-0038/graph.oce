@@ -1,0 +1,27 @@
+sequence ahu_0038
+derived_from none
+in clg_vlv_cmd : Real
+in clg_vlv_baseline : Real
+in sat : Real
+in sat_sp : Real
+out yFault : Boolean
+out yInControlOk : Boolean
+block excess = CDL.Reals.Subtract
+block creep = CDL.Reals.GreaterThreshold(t = 10.0)
+block satErr = CDL.Reals.Subtract
+block absErr = CDL.Reals.Abs
+block inCtrl = CDL.Reals.LessThreshold(t = 1.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+excess.y -> creep.u
+creep.y -> gate.u1
+satErr.y -> absErr.u
+absErr.y -> inCtrl.u
+inCtrl.y -> gate.u2
+inCtrl.y -> yInControlOk
+gate.y -> persist.u
+persist.y -> yFault
+clg_vlv_cmd -> excess.u1
+clg_vlv_baseline -> excess.u2
+sat -> satErr.u1
+sat_sp -> satErr.u2

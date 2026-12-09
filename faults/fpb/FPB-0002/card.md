@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: FPB-0002
 name: Primary airflow tracking failure
 equipment: fpb
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -54,7 +56,6 @@ energy_impact:
   climate_sensitivity: both
   runtime_estimation: "QUALITATIVE_ONLY. Flow error-hours do not establish avoidable energy without pressure, load, thermal state, and a causal diagnosis."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
-verified: {engine_rev: 603641e, content_id: "oce:canon1:b6efbd30d576095757cd0a25309a42e8dc15180f938223e516b874ae49b27493", date: 2026-12-09}
 ---
 
 ## Description

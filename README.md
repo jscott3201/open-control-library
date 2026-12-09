@@ -1,6 +1,6 @@
 # open-control-library
 
-**Executable, engine-verified HVAC fault detection rules.** Every rule is a
+**Executable HVAC fault detection rules.** Every rule is a
 CDL block graph, shipped as CXF JSON-LD that the
 [open-control engine](https://github.com/jscott3201/open-control-engine)
 loads directly — no code generation, no black box.
@@ -34,9 +34,12 @@ A rule ships as a **bundle**: one folder whose files travel together.
 | `receipt.json` | the engine's own record of the run: which graph, which vectors, which engine version, every result |
 | `diagram.svg` | the block graph, drawn |
 
-`AHU-0016`, `AHU-0004` and `AHU-0022` use this layout. The other 134 fault
-bundles still ship `rule.cxf.jsonld`, `vectors.json`, `card.md` and `diagram.svg`;
-the inherited verifier replays every scenario at `ENGINE_PIN` (issues #107 and #108).
+`AHU-0016`, `AHU-0004` and `AHU-0022` ship all seven entries above. Another
+132 faults are **draft**: their scenarios pass exact replay, but they have no
+mutants, receipt or verification stamp. `HP-0002` and `HW-0001` still ship
+`rule.cxf.jsonld`, inherited vectors and their older verification stamps.
+The inherited verifier runs their 24 scenarios while [#120](https://github.com/jscott3201/open-control-library/issues/120)
+tracks five input steps beyond the replay horizon.
 
 A converted bundle is **verified** when the pinned `oce` tool has replayed
 every scenario green and every mutant has failed at least one expectation.
@@ -51,7 +54,7 @@ Here's a real one — AHU-0016, simultaneous heating and cooling:
 
 ## What's inside
 
-- **137 verified fault rules** across fourteen equipment families — air handlers,
+- **137 fault rules** across fourteen equipment families — air handlers,
   VAV boxes, fan-powered terminals, rooftop units, heat pumps, chillers, cooling
   towers, hot-water plants, hydronic heat exchangers, fan coils, energy recovery
   ventilators, pumps, VFDs, and cross-equipment sensor-health rules. The
@@ -109,7 +112,11 @@ bash .github/scripts/pinned-sources.sh fetch
 # run the whole gate: lints, tests, every rule replayed on the pinned engine, the book
 bash .agents/gate.sh
 
-# replay a converted bundle with the oce binary built by the gate
+# replay a draft fault (scenarios only)
+target/gate/oce-tools/bin/oce verify faults/fpb/FPB-0001/vectors.json \
+  --subject faults/fpb/FPB-0001/graph.cxf.jsonld
+
+# replay a verified fault, including its mutants
 target/gate/oce-tools/bin/oce verify faults/ahu/AHU-0016/vectors.json \
   --subject faults/ahu/AHU-0016/graph.cxf.jsonld --require-mutants-caught
 ```

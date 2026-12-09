@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: SYS-0010
 name: Sensor spike / rate-of-change violation
 equipment: sys
-status: verified
+status: draft
 phase: 3
 method: rule
 severity: 3
@@ -59,10 +61,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:3dccad693cbfa5612870e0ea3918bda7e3939ce8d804a21650d25da88c653e14"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -100,7 +98,7 @@ yHistoryOk  = true from history_warmup after load    (false ⇒ host reports NO_
 yFault      = step > max_step_per_sample  AND  yHistoryOk
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0010 block graph](diagram.svg)
 

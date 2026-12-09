@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: SYS-0006
 name: Virtual sensor drift detection
 equipment: sys
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -65,10 +67,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:aea742b0dff9e139a0e7304e534ecf3a830902cf5c7531a2e6e44e5c23f50e13"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -104,7 +102,7 @@ yNoise = MovingAverage(residual², window) − MovingAverage(residual, window)²
 yFault = (yBias OR yNoise) held continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0006 block graph](diagram.svg)
 

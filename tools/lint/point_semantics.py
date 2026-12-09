@@ -11,9 +11,6 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from tools.point_resolution import (  # noqa: E402
-    POINT_SCHEMA_V1,
-    POINT_SCHEMA_V2,
-    POINT_SCHEMAS,
     load_point_corpus,
     read_json_object,
 )
@@ -22,7 +19,6 @@ from tools.point_resolution import (  # noqa: E402
 POINTS_ROOT = Path("points")
 PINS_PATH = Path("routines/ontology/ontology-pins.json")
 
-POINT_SCHEMA = POINT_SCHEMA_V1
 PINS_SCHEMA = "cxf-library/ontology-pins/v1"
 
 NAMESPACE_REQUIRED_KEYS = frozenset(("brick", "s223", "quantitykind", "unit"))

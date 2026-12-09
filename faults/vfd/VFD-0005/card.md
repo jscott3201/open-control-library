@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VFD-0005
 name: VFD not in remote automatic control
 equipment: vfd
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -47,10 +49,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:d539355ea0bc102f5f3693e61e5f200339b8fa85b30019060c4a3b872e2015fc"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -75,7 +73,7 @@ yFault   = TrueDelay(yNotAuto OR yBypass, mode_settle_time)
 The CXF uses an equivalent factored candidate, `vfd_enable_cmd AND (not_auto OR
 vfd_bypass_status)`, so the final enable has one meaning throughout.
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VFD-0005 block graph](diagram.svg)
 

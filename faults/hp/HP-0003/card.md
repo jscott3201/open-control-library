@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HP-0003
 name: Reversing valve fault
 equipment: hp
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -66,10 +68,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:c7830d1fc65d6f1d0c6eb9f94cd11715902c26767a626c9050d294f93d6426e9"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -97,7 +95,7 @@ cool_bad   = in_cooling AND sat > sat_cooling_max
 yFault     = (heat_bad OR cool_bad) sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HP-0003 block graph](diagram.svg)
 

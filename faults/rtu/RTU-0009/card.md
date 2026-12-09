@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0009
 name: Refrigerant overcharge — high liquid subcooling
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -52,10 +54,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:64a6de69421c9d249d1d430ef794a5b8a4a596b50f08faf5aec7de9423b9244d"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -81,7 +79,7 @@ yFault = liquid_subcooling > subcooling_high_band,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0009 block graph](diagram.svg)
 

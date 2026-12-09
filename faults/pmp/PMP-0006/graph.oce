@@ -1,0 +1,29 @@
+sequence pmp_0006
+derived_from none
+in pump_status : Boolean
+in pump_kw : Real
+in pump_kw_expected : Real
+out yFault : Boolean
+out yBaselineOk : Boolean
+out yPowerHigh : Boolean
+block baselineOk = CDL.Reals.GreaterThreshold(t = 0.5)
+block residual = CDL.Reals.Subtract
+block allowance = CDL.Reals.MultiplyByParameter(k = 0.15)
+block excess = CDL.Reals.Greater
+block powerHigh = CDL.Logical.And
+block runningHigh = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+baselineOk.y -> powerHigh.u1
+baselineOk.y -> yBaselineOk
+residual.y -> excess.u1
+allowance.y -> excess.u2
+excess.y -> powerHigh.u2
+powerHigh.y -> runningHigh.u2
+powerHigh.y -> yPowerHigh
+runningHigh.y -> persist.u
+persist.y -> yFault
+pump_status -> runningHigh.u1
+pump_kw -> residual.u1
+pump_kw_expected -> baselineOk.u
+pump_kw_expected -> residual.u2
+pump_kw_expected -> allowance.u

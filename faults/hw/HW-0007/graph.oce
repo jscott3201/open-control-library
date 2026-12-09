@@ -1,0 +1,22 @@
+sequence hw_0007
+derived_from none
+in hw_pump_vfd_speed : Real
+in hws_temp : Real
+out yFault : Boolean
+out yLoopOk : Boolean
+block circulating = CDL.Reals.GreaterThreshold(t = 10.0)
+block lowSpeed = CDL.Reals.LessThreshold(t = 35.0)
+block hotSupply = CDL.Reals.GreaterThreshold(t = 54.4)
+block lightLoad = CDL.Logical.And
+block overTemp = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+circulating.y -> lightLoad.u1
+circulating.y -> yLoopOk
+lowSpeed.y -> lightLoad.u2
+hotSupply.y -> overTemp.u2
+lightLoad.y -> overTemp.u1
+overTemp.y -> persist.u
+persist.y -> yFault
+hw_pump_vfd_speed -> circulating.u
+hw_pump_vfd_speed -> lowSpeed.u
+hws_temp -> hotSupply.u

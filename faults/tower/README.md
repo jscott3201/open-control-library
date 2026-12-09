@@ -24,12 +24,12 @@ topology for basin points.
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| TOWER-0001 | Tower approach high at fan capacity | 3 | rule | **verified** |
-| TOWER-0002 | Tower range collapse | 3 | rule | **verified** |
-| TOWER-0003 | Tower fan short-cycling | 3 | rule | **verified** |
-| TOWER-0004 | Tower fan proof-of-operation failure | 2 | rule | **verified** |
-| TOWER-0005 | Condenser water overcooling with fan energy | 3 | rule | **verified** |
-| TOWER-0006 | Cooling-tower basin freeze-protection failure | 2 | rule | **verified** |
+| TOWER-0001 | Tower approach high at fan capacity | 3 | rule | **draft** |
+| TOWER-0002 | Tower range collapse | 3 | rule | **draft** |
+| TOWER-0003 | Tower fan short-cycling | 3 | rule | **draft** |
+| TOWER-0004 | Tower fan proof-of-operation failure | 2 | rule | **draft** |
+| TOWER-0005 | Condenser water overcooling with fan energy | 3 | rule | **draft** |
+| TOWER-0006 | Cooling-tower basin freeze-protection failure | 2 | rule | **draft** |
 
 ## Relationships
 

@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: ERV-0002
 name: Frost protection not engaging
 equipment: erv
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -47,10 +49,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:83becc9e6ce4151bee04cb33b68a977efb05a8b41307836df30e75d2841e79ab"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -75,7 +73,7 @@ noFrost = NOT erv_frost_prot
 yFault  = (cold AND noFrost AND erv_enabled) sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![ERV-0002 block graph](diagram.svg)
 

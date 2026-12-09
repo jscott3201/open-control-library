@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0025
 name: Heating or cooling coil lockout not active by OAT
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -58,10 +60,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:6c27e299c68f3c8afa39e56d51bd051b72a7c392c67ca6c42bf214431dfe5008"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -84,7 +82,7 @@ yFault = (htg_vlv_cmd > valve_open_threshold AND oat > heating_lockout_temp)
       sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0025 block graph](diagram.svg)
 

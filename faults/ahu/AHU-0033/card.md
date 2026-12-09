@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0033
 name: Supply air temperature tracking error
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -58,10 +60,6 @@ validation:
     scenarios: 48
     failures: 8
     notes: "winter-only: fleet publishes one constant cooling-oriented SAT setpoint, so heating-season tracking error is real per the rule but the setpoint no longer means the active mode's target; per-mode setpoint binding required at deployment"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:1399dbb7a34dc9fe2164981f3a3861b95aa4cfbb180507dc128a1e858ee5eecd"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -93,7 +91,7 @@ as implemented:
     yFault = (|sp_gap| > sat_error_threshold), sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0033 block graph](diagram.svg)
 

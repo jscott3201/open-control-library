@@ -1,0 +1,46 @@
+sequence rtu_0003
+derived_from none
+in sat : Real
+in mat : Real
+in comp_status : Boolean
+in htg_status : Boolean
+out yFault : Boolean
+block devSM = CDL.Reals.Subtract
+block devMS = CDL.Reals.Subtract
+block absDev = CDL.Reals.Abs
+block idleDev = CDL.Reals.GreaterThreshold(t = 3.0)
+block notComp = CDL.Logical.Not
+block notHtg = CDL.Logical.Not
+block idle = CDL.Logical.And
+block idleViol = CDL.Logical.And
+block coolDir = CDL.Reals.GreaterThreshold(t = 1.0)
+block coolViol = CDL.Logical.And
+block htgDir = CDL.Reals.GreaterThreshold(t = 1.0)
+block htgViol = CDL.Logical.And
+block idleOrCool = CDL.Logical.Or
+block anyViol = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+devSM.y -> absDev.u
+devSM.y -> coolDir.u
+devMS.y -> htgDir.u
+absDev.y -> idleDev.u
+idleDev.y -> idleViol.u2
+notComp.y -> idle.u1
+notHtg.y -> idle.u2
+idle.y -> idleViol.u1
+idleViol.y -> idleOrCool.u1
+coolDir.y -> coolViol.u2
+coolViol.y -> idleOrCool.u2
+htgDir.y -> htgViol.u2
+htgViol.y -> anyViol.u2
+idleOrCool.y -> anyViol.u1
+anyViol.y -> persist.u
+persist.y -> yFault
+sat -> devSM.u1
+sat -> devMS.u2
+mat -> devSM.u2
+mat -> devMS.u1
+comp_status -> notComp.u
+comp_status -> coolViol.u1
+htg_status -> notHtg.u
+htg_status -> htgViol.u1

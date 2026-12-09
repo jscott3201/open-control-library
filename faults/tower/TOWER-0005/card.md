@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: TOWER-0005
 name: Condenser water overcooling with fan energy
 equipment: tower
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -66,10 +68,6 @@ validation:
     scenarios: 2
     failures: 0
     notes: "7,610 loaded/settled evaluated ticks across 16 windows after an 1800 s lead; per-object outlet temperature is compared with the shared condenser-loop target, positive fan electricity is run proof, and Air Flow Rate Ratio x100 is an effective-airflow proxy rather than mechanical VFD feedback. January had zero evaluable loaded windows and is not counted"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:bf73a4dfbb0825e56caeab668666a231b918745d1d4c8578d8aaeec89708230f"
-  date: 2026-12-09
 ---
 
 ## Description

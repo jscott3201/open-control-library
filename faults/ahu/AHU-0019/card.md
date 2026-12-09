@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0019
 name: Supply air temperature setpoint too low (over-cooling)
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 3
@@ -52,10 +54,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:e83c6b8cf91dedeb2ca95a0b7f4dc3afa199e8708198290c447e7f96153d85ed"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -77,7 +75,7 @@ yFault = sat_sp < sat_sp_low_limit
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0019 block graph](diagram.svg)
 

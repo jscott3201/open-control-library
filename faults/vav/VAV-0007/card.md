@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: VAV-0007
 name: VAV airflow tracking CUSUM
 equipment: vav
-status: verified
+status: draft
 phase: 3
 method: statistical
 severity: 3
@@ -76,10 +78,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:e3e6f3946d620afbe6d1e0ac03741541d29ec95bbd1040e7eecdc02cf35d846d"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -110,7 +108,7 @@ otherwise:           S = 0                          T = 0
 yHigh = S > alarm_limit_h     yLow = T > alarm_limit_h     yFault = yHigh OR yLow
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0007 block graph](diagram.svg)
 

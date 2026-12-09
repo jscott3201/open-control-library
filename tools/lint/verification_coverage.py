@@ -103,6 +103,12 @@ def verify(root: Path) -> None:
             subprocess.CalledProcessError,
         ) as error:
             raise ValueError(f"{path}: {error}") from error
+    for family in sorted({row["family"] for row in faults}):
+        prefix = Path("faults", family)
+        print(
+            f"{family}: {sum(path.parent == prefix for path in converted)} converted, "
+            f"{sum(path.parent == prefix for path in inherited)} inherited"
+        )
     result = (
         f"verifier coverage: {len(rows)} registry rows; {len(inherited)} inherited; "
         f"oce verify: {len(converted)} converted bundles"

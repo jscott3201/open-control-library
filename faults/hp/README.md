@@ -12,14 +12,14 @@ Point dictionary: [`points/hp.points.json`](../../points/hp.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| HP-0001 | COP degradation vs baseline | 3 | statistical | **verified** |
+| HP-0001 | COP degradation vs baseline | 3 | statistical | **draft** |
 | HP-0002 | Defrost cycle anomaly | 3 | rule | **verified** |
-| HP-0003 | Reversing valve fault | 2 | rule | **verified** |
-| HP-0004 | Refrigerant undercharge (superheat/subcooling divergence) | 3 | rule | **verified** |
-| HP-0005 | Refrigerant overcharge (subcooling high) | 3 | rule | **verified** |
-| HP-0006 | Reversing-valve internal bypass leakage | 3 | rule | **verified** |
-| HP-0007 | Heat-pump compressor proof-of-operation failure | 2 | rule | **verified** |
-| HP-0008 | Auxiliary heat active above lockout with compressor running | 2 | rule | **verified** |
+| HP-0003 | Reversing valve fault | 2 | rule | **draft** |
+| HP-0004 | Refrigerant undercharge (superheat/subcooling divergence) | 3 | rule | **draft** |
+| HP-0005 | Refrigerant overcharge (subcooling high) | 3 | rule | **draft** |
+| HP-0006 | Reversing-valve internal bypass leakage | 3 | rule | **draft** |
+| HP-0007 | Heat-pump compressor proof-of-operation failure | 2 | rule | **draft** |
+| HP-0008 | Auxiliary heat active above lockout with compressor running | 2 | rule | **draft** |
 
 Severity and method for HP-0001..006 follow the reference's ch.11 cards (its
 §5.8.4 index carries no severity column); HP-0007 is a severity-2 library

@@ -9,16 +9,10 @@ from pathlib import Path
 
 
 POINTS_ROOT = Path("points")
-POINT_SCHEMA_V1 = "cxf-library/points/v1"
-POINT_SCHEMA_V2 = "cxf-library/points/v2"
-POINT_SCHEMAS = frozenset((POINT_SCHEMA_V1, POINT_SCHEMA_V2))
-
-TOP_LEVEL_REQUIRED_KEYS = {
-    POINT_SCHEMA_V1: frozenset(("schema", "equipment", "namespaces", "points")),
-    POINT_SCHEMA_V2: frozenset(
-        ("schema", "equipment", "namespaces", "imports", "aliases", "points")
-    ),
-}
+POINT_SCHEMA = "ocl/points/v1"
+TOP_LEVEL_REQUIRED_KEYS = frozenset(
+    ("schema", "equipment", "namespaces", "imports", "aliases", "points")
+)
 TOP_LEVEL_OPTIONAL_KEYS = frozenset(("notes",))
 ALIAS_KEYS = frozenset(("name", "target"))
 
@@ -33,7 +27,7 @@ POINT_REF_RE = re.compile(
 
 
 class PointResolutionError(ValueError):
-    """A point corpus or reference cannot be resolved under the v1/v2 contract."""
+    """A point corpus or reference cannot be resolved under the dictionary contract."""
 
 
 class _DuplicateKeyError(ValueError):
@@ -350,30 +344,15 @@ def load_point_corpus(repo_root):
         if value is None:
             continue
         documents[path_string] = value
-        schema = value.get("schema")
-        if not isinstance(schema, str) or schema not in POINT_SCHEMAS:
-            if "schema" not in value:
-                errors.append(f"{path_string}: missing required key 'schema'")
-            errors.append(
-                f"{path_string}: schema must be one of "
-                f"{', '.join(repr(item) for item in sorted(POINT_SCHEMAS))}"
-            )
-        else:
-            _check_keys(
-                value,
-                TOP_LEVEL_REQUIRED_KEYS[schema],
-                TOP_LEVEL_OPTIONAL_KEYS,
-                path_string,
-                errors,
-            )
+        if value.get("schema") != POINT_SCHEMA:
+            errors.append(f"{path_string}: schema must be {POINT_SCHEMA!r}")
+        _check_keys(
+            value, TOP_LEVEL_REQUIRED_KEYS, TOP_LEVEL_OPTIONAL_KEYS, path_string, errors
+        )
         _dictionary_identity(value, path, errors)
         points = _local_points(value, path, errors)
-        if schema == POINT_SCHEMA_V2:
-            imports = _imports(value, path, errors)
-            aliases = _aliases(value, path, points, errors)
-        else:
-            imports = ()
-            aliases = ()
+        imports = _imports(value, path, errors)
+        aliases = _aliases(value, path, points, errors)
         dictionaries[path_string] = PointDictionary(
             path_string, value, imports, aliases, points
         )

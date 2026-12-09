@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0008
 name: HWS temperature reset not functioning
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: statistical
 severity: 3
@@ -61,10 +63,6 @@ energy_impact:
 emissions:
   scope: "1"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:6aa0eed2b9f15f60f9a9f17a31aae0583fd5b8ff9f92405fabfd24001381f719"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -99,7 +97,7 @@ yOatVaried   = NOT oat_flat        (false ⇒ host reports NO_EVAL)
 yFault       = sp_flat AND yOatVaried, sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0008 block graph](diagram.svg)
 

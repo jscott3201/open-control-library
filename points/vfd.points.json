@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/points/v1",
+  "schema": "ocl/points/v1",
   "equipment": "vfd",
   "namespaces": {
     "brick": {
@@ -24,6 +24,8 @@
     }
   },
   "notes": "Variable frequency drive point dictionary. The VFD family's rules are application-agnostic (fan, pump); the process-variable pair is deliberately untyped beyond 'the controlled variable in its own units' and marked provisional. Owning equipment: brick:Variable_Frequency_Drive (verified in Brick 1.4.4). ASHRAE 223 mappings were checked against local artifact 223p-1.0.0-ppr2.1.ttl, SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573; this is a public-review artifact pin, not a claim of a later published release.",
+  "imports": [],
+  "aliases": [],
   "points": [
     {
       "name": "vfd_speed_cmd",

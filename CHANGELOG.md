@@ -16,6 +16,32 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Convert 132 fault bundles to draft at engine 0.8.0
+
+The following faults ship authored `graph.oce`, emitted CXF and exact vectors. Their
+1,713 scenarios pass; no mutant, `receipt.json` or `verified` stamp ships yet.
+Each range below includes both endpoints. (GitHub #132)
+
+- `AHU-0001`–`AHU-0003`, `AHU-0005`–`AHU-0015`, `AHU-0017`–`AHU-0021`, `AHU-0023`–`AHU-0039`.
+- `CHW-0001`–`CHW-0009`.
+- `ERV-0001`–`ERV-0005`.
+- `FCU-0001`–`FCU-0007`.
+- `FPB-0001`–`FPB-0006`.
+- `HP-0001`, `HP-0003`–`HP-0008`.
+- `HW-0002`–`HW-0012`.
+- `HX-0001`–`HX-0003`.
+- `PMP-0001`–`PMP-0006`.
+- `RTU-0001`–`RTU-0011`.
+- `SYS-0001`–`SYS-0010`.
+- `TOWER-0001`–`TOWER-0006`.
+- `VAV-0001`–`VAV-0010`.
+- `VFD-0001`–`VFD-0005`.
+
+HP-0002 and HW-0001 retain their inherited graphs, vectors and stamps pending #120:
+five falling edges lie one tick beyond the horizon. Their 24 scenarios still run in
+`tools/verify`. Every point dictionary now uses `ocl/points/v1`, with explicit imports
+and aliases. The FPU dataset trace checks its identity against the emitted FPB graph.
+
 ### Converted G36 reference routines
 
 - `G36-05-03-ZONE-STATE`: 8 exact scenarios;

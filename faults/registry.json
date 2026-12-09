@@ -6,7 +6,7 @@
       "family": "ahu",
       "name": "Duct static pressure too low at full fan speed",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-001"
     },
     {
@@ -14,7 +14,7 @@
       "family": "ahu",
       "name": "Mixed air temperature too low",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-002"
     },
     {
@@ -22,7 +22,7 @@
       "family": "ahu",
       "name": "Mixed air temperature too high",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-003"
     },
     {
@@ -38,7 +38,7 @@
       "family": "ahu",
       "name": "SAT too low vs MAT in heating",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-005"
     },
     {
@@ -46,7 +46,7 @@
       "family": "ahu",
       "name": "OA fraction deviation",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-006"
     },
     {
@@ -54,7 +54,7 @@
       "family": "ahu",
       "name": "SAT too low at full heating",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-007"
     },
     {
@@ -62,7 +62,7 @@
       "family": "ahu",
       "name": "SAT \u2260 MAT in economizer mode",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-008"
     },
     {
@@ -70,7 +70,7 @@
       "family": "ahu",
       "name": "OAT too high for free cooling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-009"
     },
     {
@@ -78,7 +78,7 @@
       "family": "ahu",
       "name": "OAT \u2260 MAT in mechanical + economizer cooling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-010"
     },
     {
@@ -86,7 +86,7 @@
       "family": "ahu",
       "name": "OAT too low for mechanical cooling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-011"
     },
     {
@@ -94,7 +94,7 @@
       "family": "ahu",
       "name": "SAT too high vs MAT in cooling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-012"
     },
     {
@@ -102,7 +102,7 @@
       "family": "ahu",
       "name": "SAT too high at full cooling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-013"
     },
     {
@@ -110,7 +110,7 @@
       "family": "ahu",
       "name": "Inactive cooling coil temperature drop",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-014"
     },
     {
@@ -118,7 +118,7 @@
       "family": "ahu",
       "name": "Inactive heating coil temperature rise",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-015"
     },
     {
@@ -134,7 +134,7 @@
       "family": "ahu",
       "name": "Economizer not operational when favorable",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-051"
     },
     {
@@ -142,7 +142,7 @@
       "family": "ahu",
       "name": "Unoccupied override \u2014 equipment running during off-hours",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-052"
     },
     {
@@ -150,7 +150,7 @@
       "family": "ahu",
       "name": "Supply air temperature setpoint too low (over-cooling)",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-053"
     },
     {
@@ -158,7 +158,7 @@
       "family": "ahu",
       "name": "Stuck or failed actuator",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-054"
     },
     {
@@ -166,7 +166,7 @@
       "family": "ahu",
       "name": "Excess outdoor air during occupied hours",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-055"
     },
     {
@@ -182,7 +182,7 @@
       "family": "ahu",
       "name": "Supply air temperature reset not functioning",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-057"
     },
     {
@@ -190,7 +190,7 @@
       "family": "ahu",
       "name": "Duct static pressure reset not functioning",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-058"
     },
     {
@@ -198,7 +198,7 @@
       "family": "ahu",
       "name": "Heating or cooling coil lockout not active by OAT",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-059"
     },
     {
@@ -206,7 +206,7 @@
       "family": "ahu",
       "name": "Outdoor air damper not closed during unoccupied periods",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-060"
     },
     {
@@ -214,7 +214,7 @@
       "family": "ahu",
       "name": "Manual override detected on critical control point",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-061"
     },
     {
@@ -222,7 +222,7 @@
       "family": "ahu",
       "name": "Mixing box damper fault \u2014 MAT outside the OAT/RAT envelope",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-062"
     },
     {
@@ -230,7 +230,7 @@
       "family": "ahu",
       "name": "AHU operating mode mismatch",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-063"
     },
     {
@@ -238,7 +238,7 @@
       "family": "ahu",
       "name": "Excess outdoor air during heating mode",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-064"
     },
     {
@@ -246,7 +246,7 @@
       "family": "ahu",
       "name": "Supply fan operating at excessive static pressure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-065"
     },
     {
@@ -254,7 +254,7 @@
       "family": "ahu",
       "name": "SAT too high vs RAT in cooling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-066"
     },
     {
@@ -262,7 +262,7 @@
       "family": "ahu",
       "name": "Supply air temperature tracking error",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-067"
     },
     {
@@ -270,7 +270,7 @@
       "family": "ahu",
       "name": "Economizing past changeover",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "AHU-FC-068"
     },
     {
@@ -278,7 +278,7 @@
       "family": "ahu",
       "name": "Supply air temperature too high for the zone population",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -286,7 +286,7 @@
       "family": "ahu",
       "name": "Duct static pressure too low for the zone population",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -294,7 +294,7 @@
       "family": "ahu",
       "name": "Economizing when it should not (damper position)",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -302,7 +302,7 @@
       "family": "ahu",
       "name": "Cooling coil valve-position creep (fouling / authority loss)",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -310,7 +310,7 @@
       "family": "ahu",
       "name": "Supply fan proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -318,7 +318,7 @@
       "family": "chw",
       "name": "Chiller efficiency (kW/ton) degradation",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "CHW-FC-050"
     },
     {
@@ -326,7 +326,7 @@
       "family": "chw",
       "name": "CHWST reset not functioning",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "CHW-FC-051"
     },
     {
@@ -334,7 +334,7 @@
       "family": "chw",
       "name": "CHW loop DP reset not functioning",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "CHW-FC-052"
     },
     {
@@ -342,7 +342,7 @@
       "family": "chw",
       "name": "Chilled water low delta-T syndrome",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "CHW-FC-053"
     },
     {
@@ -350,7 +350,7 @@
       "family": "chw",
       "name": "Chiller condenser approach high",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "CHW-FC-054"
     },
     {
@@ -358,7 +358,7 @@
       "family": "chw",
       "name": "Chiller evaporator approach high",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -366,7 +366,7 @@
       "family": "chw",
       "name": "Chilled-water supply temperature tracking failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -374,7 +374,7 @@
       "family": "chw",
       "name": "Chiller proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -382,7 +382,7 @@
       "family": "chw",
       "name": "Chiller short-cycling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -390,7 +390,7 @@
       "family": "erv",
       "name": "Sensible effectiveness degradation",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "ERV-FC-050"
     },
     {
@@ -398,7 +398,7 @@
       "family": "erv",
       "name": "Frost protection not engaging",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "ERV-FC-051"
     },
     {
@@ -406,7 +406,7 @@
       "family": "erv",
       "name": "Frost protection active above release conditions",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -414,7 +414,7 @@
       "family": "erv",
       "name": "Recovery device proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -422,7 +422,7 @@
       "family": "erv",
       "name": "Supply/exhaust airflow imbalance",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -430,7 +430,7 @@
       "family": "fcu",
       "name": "Excessive operating state changes",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "FCU-FC-001"
     },
     {
@@ -438,7 +438,7 @@
       "family": "fcu",
       "name": "SAT too low in full heating",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "FCU-FC-002"
     },
     {
@@ -446,7 +446,7 @@
       "family": "fcu",
       "name": "SAT too high in full cooling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "FCU-FC-003"
     },
     {
@@ -454,7 +454,7 @@
       "family": "fcu",
       "name": "Inactive cooling coil temperature drop (leak)",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "FCU-FC-004"
     },
     {
@@ -462,7 +462,7 @@
       "family": "fcu",
       "name": "Inactive heating coil temperature rise (leak)",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "FCU-FC-005"
     },
     {
@@ -470,7 +470,7 @@
       "family": "fcu",
       "name": "FCU fan proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -478,7 +478,7 @@
       "family": "fcu",
       "name": "Simultaneous heating and cooling commands",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -486,7 +486,7 @@
       "family": "fpb",
       "name": "Terminal fan proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -494,7 +494,7 @@
       "family": "fpb",
       "name": "Primary airflow tracking failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -502,7 +502,7 @@
       "family": "fpb",
       "name": "Reheat valve closed with unintended temperature rise",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -510,7 +510,7 @@
       "family": "fpb",
       "name": "Terminal fan airflow degradation",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -518,7 +518,7 @@
       "family": "fpb",
       "name": "Primary airflow sensor disagreement",
       "method": "meta",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -526,7 +526,7 @@
       "family": "fpb",
       "name": "Reheat-coil heat-transfer degradation",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -534,7 +534,7 @@
       "family": "hp",
       "name": "COP degradation vs baseline",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HP-FC-050"
     },
     {
@@ -550,7 +550,7 @@
       "family": "hp",
       "name": "Reversing valve fault",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HP-FC-052"
     },
     {
@@ -558,7 +558,7 @@
       "family": "hp",
       "name": "Refrigerant undercharge \u2014 superheat/subcooling divergence",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HP-FC-053"
     },
     {
@@ -566,7 +566,7 @@
       "family": "hp",
       "name": "Refrigerant overcharge \u2014 high liquid subcooling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HP-FC-054"
     },
     {
@@ -574,7 +574,7 @@
       "family": "hp",
       "name": "Reversing-valve internal bypass leakage",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HP-FC-055"
     },
     {
@@ -582,7 +582,7 @@
       "family": "hp",
       "name": "Heat-pump compressor proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -590,7 +590,7 @@
       "family": "hp",
       "name": "Auxiliary heat active above lockout with compressor running",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -606,7 +606,7 @@
       "family": "hw",
       "name": "Boiler efficiency degradation",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HW-FC-051"
     },
     {
@@ -614,7 +614,7 @@
       "family": "hw",
       "name": "Boiler or HW pump operating above OAT lockout temperature",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HW-FC-052"
     },
     {
@@ -622,7 +622,7 @@
       "family": "hw",
       "name": "HW loop low delta-T",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HW-FC-053"
     },
     {
@@ -630,7 +630,7 @@
       "family": "hw",
       "name": "HW loop DP too high (pump speed vs mild OAT)",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HW-FC-054"
     },
     {
@@ -638,7 +638,7 @@
       "family": "hw",
       "name": "HW loop DP reset not functioning",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HW-FC-055"
     },
     {
@@ -646,7 +646,7 @@
       "family": "hw",
       "name": "HW supply temperature too high at low load",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HW-FC-056"
     },
     {
@@ -654,7 +654,7 @@
       "family": "hw",
       "name": "HWS temperature reset not functioning",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "HW-FC-057"
     },
     {
@@ -662,7 +662,7 @@
       "family": "hw",
       "name": "Boiler proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -670,7 +670,7 @@
       "family": "hw",
       "name": "Hot-water supply temperature tracking failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -678,7 +678,7 @@
       "family": "hw",
       "name": "Hot-water temperature-control hunting",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -686,7 +686,7 @@
       "family": "hw",
       "name": "Excess boiler stages at low plant load",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -694,7 +694,7 @@
       "family": "hx",
       "name": "Hydronic heat-exchanger effectiveness degradation",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -702,7 +702,7 @@
       "family": "hx",
       "name": "Heat exchanger active with one-side flow missing",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -710,7 +710,7 @@
       "family": "hx",
       "name": "Heat transfer persists with control valve commanded closed",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -718,7 +718,7 @@
       "family": "pmp",
       "name": "Pump commanded on, no flow detected",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "PMP-FC-050"
     },
     {
@@ -726,7 +726,7 @@
       "family": "pmp",
       "name": "Pump deadheading (high DP, low/no flow)",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "PMP-FC-051"
     },
     {
@@ -734,7 +734,7 @@
       "family": "pmp",
       "name": "Pump proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -742,7 +742,7 @@
       "family": "pmp",
       "name": "Pump short-cycling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -750,7 +750,7 @@
       "family": "pmp",
       "name": "Flow through stopped pump",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -758,7 +758,7 @@
       "family": "pmp",
       "name": "Pump input-power degradation",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -766,7 +766,7 @@
       "family": "rtu",
       "name": "Compressor short-cycling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "RTU-FC-050"
     },
     {
@@ -774,7 +774,7 @@
       "family": "rtu",
       "name": "Evaporator coil fouling \u2014 reduced temperature split",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "RTU-FC-051"
     },
     {
@@ -782,7 +782,7 @@
       "family": "rtu",
       "name": "Discharge and mixed air temperature inconsistency (AFDD0)",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "RTU-FC-052"
     },
     {
@@ -790,7 +790,7 @@
       "family": "rtu",
       "name": "Economizer not modulating properly",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "RTU-FC-053"
     },
     {
@@ -798,7 +798,7 @@
       "family": "rtu",
       "name": "Excess outdoor air intake",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "RTU-FC-054"
     },
     {
@@ -806,7 +806,7 @@
       "family": "rtu",
       "name": "Insufficient ventilation air",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "RTU-FC-055"
     },
     {
@@ -814,7 +814,7 @@
       "family": "rtu",
       "name": "Condenser airflow restriction (fouling)",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "RTU-FC-100"
     },
     {
@@ -822,7 +822,7 @@
       "family": "rtu",
       "name": "Refrigerant undercharge \u2014 superheat/subcooling divergence",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -830,7 +830,7 @@
       "family": "rtu",
       "name": "Refrigerant overcharge \u2014 high liquid subcooling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -838,7 +838,7 @@
       "family": "rtu",
       "name": "RTU supply-fan proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -846,7 +846,7 @@
       "family": "rtu",
       "name": "RTU supply-air temperature tracking failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -854,7 +854,7 @@
       "family": "sys",
       "name": "CHW flow with no cooling demand",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-050"
     },
     {
@@ -862,7 +862,7 @@
       "family": "sys",
       "name": "HW flow with no heating demand",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-051"
     },
     {
@@ -870,7 +870,7 @@
       "family": "sys",
       "name": "Lighting on with no occupancy",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-052"
     },
     {
@@ -878,7 +878,7 @@
       "family": "sys",
       "name": "Exhaust fan running during unoccupied hours",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-053"
     },
     {
@@ -886,7 +886,7 @@
       "family": "sys",
       "name": "Sensor drift via cross-validation (paired sensors)",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-054"
     },
     {
@@ -894,7 +894,7 @@
       "family": "sys",
       "name": "Virtual sensor drift detection",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-055"
     },
     {
@@ -902,7 +902,7 @@
       "family": "sys",
       "name": "Zone heating active during summer / warm weather",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-056"
     },
     {
@@ -910,7 +910,7 @@
       "family": "sys",
       "name": "Exhaust fan schedule misalignment with AHU",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-057"
     },
     {
@@ -918,7 +918,7 @@
       "family": "sys",
       "name": "Sensor flatline while equipment active",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-058"
     },
     {
@@ -926,7 +926,7 @@
       "family": "sys",
       "name": "Sensor spike / rate-of-change violation",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "SYS-FC-059"
     },
     {
@@ -934,7 +934,7 @@
       "family": "tower",
       "name": "Tower approach high at fan capacity",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "TOWER-FC-050"
     },
     {
@@ -942,7 +942,7 @@
       "family": "tower",
       "name": "Tower range collapse",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "TOWER-FC-051"
     },
     {
@@ -950,7 +950,7 @@
       "family": "tower",
       "name": "Tower fan short-cycling",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "TOWER-FC-052"
     },
     {
@@ -958,7 +958,7 @@
       "family": "tower",
       "name": "Tower fan proof-of-operation failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -966,7 +966,7 @@
       "family": "tower",
       "name": "Condenser water overcooling with fan energy",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -974,7 +974,7 @@
       "family": "tower",
       "name": "Cooling-tower basin freeze-protection failure",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -982,7 +982,7 @@
       "family": "vav",
       "name": "VAV minimum airflow setpoint too high",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VAV-FC-050"
     },
     {
@@ -990,7 +990,7 @@
       "family": "vav",
       "name": "Rogue zone driving AHU reset",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VAV-FC-051"
     },
     {
@@ -998,7 +998,7 @@
       "family": "vav",
       "name": "Reheat valve open with zone satisfied",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VAV-FC-052"
     },
     {
@@ -1006,7 +1006,7 @@
       "family": "vav",
       "name": "VAV airflow tracking error",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VAV-FC-053"
     },
     {
@@ -1014,7 +1014,7 @@
       "family": "vav",
       "name": "VAV damper hunting or oscillation",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VAV-FC-054"
     },
     {
@@ -1022,7 +1022,7 @@
       "family": "vav",
       "name": "Reheat waste during cooling season",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VAV-FC-055"
     },
     {
@@ -1030,7 +1030,7 @@
       "family": "vav",
       "name": "VAV airflow tracking CUSUM",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VAV-FC-101"
     },
     {
@@ -1038,7 +1038,7 @@
       "family": "vav",
       "name": "Zone temperature CUSUM",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VAV-FC-102"
     },
     {
@@ -1046,7 +1046,7 @@
       "family": "vav",
       "name": "Reheat coil leakage CUSUM",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VAV-FC-103"
     },
     {
@@ -1054,7 +1054,7 @@
       "family": "vav",
       "name": "Zone temperature sensor drift (neighbor-median)",
       "method": "statistical",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -1062,7 +1062,7 @@
       "family": "vfd",
       "name": "Command vs feedback deviation",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VFD-FC-050"
     },
     {
@@ -1070,7 +1070,7 @@
       "family": "vfd",
       "name": "At minimum speed with load unsatisfied",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": "VFD-FC-051"
     },
     {
@@ -1078,7 +1078,7 @@
       "family": "vfd",
       "name": "At maximum speed with load unsatisfied",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -1086,7 +1086,7 @@
       "family": "vfd",
       "name": "VFD process-loop hunting",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     },
     {
@@ -1094,7 +1094,7 @@
       "family": "vfd",
       "name": "VFD not in remote automatic control",
       "method": "rule",
-      "status": "verified",
+      "status": "draft",
       "legacy_id": null
     }
   ]

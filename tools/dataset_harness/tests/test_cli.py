@@ -28,7 +28,44 @@ def tree_fingerprint(root: Path) -> str:
     return digest.hexdigest()
 
 
+class RuleIdentityTests(unittest.TestCase):
+    def test_invalid_pinned_tool_output_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            binary = repo / "target/gate/oce-tools/bin/oce"
+            binary.parent.mkdir(parents=True)
+            binary.touch()
+            with (
+                mock.patch.object(harness, "REPO", repo),
+                mock.patch.object(
+                    harness.subprocess,
+                    "run",
+                    return_value=types.SimpleNamespace(stdout="invalid\n"),
+                ),
+                self.assertRaisesRegex(harness.DatasetError, "invalid content id"),
+            ):
+                harness.rule_content_id("FPB-0001")
+
+    def test_fallback_rejects_an_off_pin_checkout(self):
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            mock.patch.object(harness, "REPO", Path(temporary)),
+            mock.patch.object(
+                harness.subprocess, "check_output", return_value="wrong\n"
+            ),
+            self.assertRaisesRegex(harness.DatasetError, "differs from ENGINE_PIN"),
+        ):
+            harness.rule_content_id("FPB-0001")
+
+
 class DatasetHarnessCliTests(unittest.TestCase):
+    def setUp(self):
+        identifier = mock.patch.object(
+            harness, "rule_content_id", return_value="oce:canon1:" + "a" * 64
+        )
+        identifier.start()
+        self.addCleanup(identifier.stop)
+
     def invoke(self, arguments: list[str]) -> tuple[int, str, str]:
         stdout, stderr = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
@@ -180,7 +217,7 @@ class DatasetHarnessCliTests(unittest.TestCase):
             adapter = harness.ADAPTERS["lbl-fpu"](root)
             loaded = adapter.load_case(adapter.cases[1])
 
-            def pre_fault_trace(_verifier, _rule, vectors_path):
+            def pre_fault_trace(_verifier, _rule, vectors_path, _expected_id):
                 vectors = json.loads(vectors_path.read_text())
                 step = vectors["clock"]["step_s"]
                 count = int(vectors["clock"]["horizon_s"] // step) + 1
@@ -222,18 +259,28 @@ class DatasetHarnessCliTests(unittest.TestCase):
             "schema": harness.TRACE_SCHEMA,
             "engine_pin": harness.ENGINE_PIN,
             "engine_source_revision": harness.ENGINE_PIN,
-            "rule_content_id": harness.recorded_rule_content_id("FPB-0001"),
+            "rule_content_id": harness.rule_content_id("FPB-0001"),
             "clock": {"step_s": 60},
             "scenarios": [],
         }
         variants = [
             ([], "root must be an object"),
+            (
+                {**valid, "rule_content_id": "oce:canon1:" + "b" * 64},
+                "does not match graph",
+            ),
             ({**valid, "clock": True}, "clock must be an object"),
             ({**valid, "clock": {"step_s": True}}, "step_s must be a finite positive"),
-            ({**valid, "clock": {"step_s": float("nan")}}, "step_s must be a finite positive"),
+            (
+                {**valid, "clock": {"step_s": float("nan")}},
+                "step_s must be a finite positive",
+            ),
         ]
         for payload, message in variants:
-            with self.subTest(message=message), tempfile.TemporaryDirectory() as temporary:
+            with (
+                self.subTest(message=message),
+                tempfile.TemporaryDirectory() as temporary,
+            ):
                 vectors = Path(temporary) / "vectors.json"
                 vectors.write_text("{}")
 
@@ -243,14 +290,16 @@ class DatasetHarnessCliTests(unittest.TestCase):
 
                 with mock.patch.object(harness.subprocess, "run", side_effect=fake_run):
                     with self.assertRaisesRegex(harness.DatasetError, message):
-                        harness.run_trace(FAKE_VERIFIER, "FPB-0001", vectors)
+                        harness.run_trace(
+                            FAKE_VERIFIER, "FPB-0001", vectors, valid["rule_content_id"]
+                        )
 
     def test_malformed_sample_shapes_fail_as_dataset_errors(self):
         adapter = harness.ADAPTERS["lbl-fpu"](FIXTURE)
         loaded = adapter.load_case(adapter.cases[0])
 
         def trace_with(sample_mutation):
-            def make_trace(_verifier, rule, vectors_path):
+            def make_trace(_verifier, rule, vectors_path, _expected_id):
                 vectors = json.loads(vectors_path.read_text())
                 step = vectors["clock"]["step_s"]
                 count = int(vectors["clock"]["horizon_s"] // step) + 1
@@ -268,7 +317,7 @@ class DatasetHarnessCliTests(unittest.TestCase):
                     "schema": harness.TRACE_SCHEMA,
                     "engine_pin": harness.ENGINE_PIN,
                     "engine_source_revision": harness.ENGINE_PIN,
-                    "rule_content_id": harness.recorded_rule_content_id(rule),
+                    "rule_content_id": harness.rule_content_id(rule),
                     "clock": {"step_s": step},
                     "scenarios": scenarios,
                 }

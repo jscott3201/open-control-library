@@ -8,7 +8,7 @@ use std::path::Path;
 use crate::point_resolution::PointResolver;
 
 const CARD_SCHEMA: &str = "cxf-library/fault-card/v1";
-const STATUSES: &[&str] = &["draft", "verified", "adopted", "deprecated"];
+const STATUSES: &[&str] = &["draft", "verified"];
 const METHODS: &[&str] = &["rule", "statistical", "ml", "meta"];
 const CATEGORIES: &[&str] = &[
     "CRITICAL_WASTE",
@@ -323,7 +323,7 @@ pub fn lint_fault_dir(dir: &Path, repo_root: &Path) -> Result<LintReport, String
     let verified = fm.get("verified").cloned().unwrap_or_default();
     let recorded_content_id = yaml_str(&verified, "content_id");
     let recorded_engine_rev = yaml_str(&verified, "engine_rev");
-    if status == "verified" || status == "adopted" {
+    if status == "verified" {
         if recorded_content_id.is_none() {
             errors.push("status verified but verified.content_id is null".into());
         }

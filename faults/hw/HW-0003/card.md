@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: HW-0003
 name: Boiler or HW pump operating above OAT lockout temperature
 equipment: hw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -55,10 +57,6 @@ validation:
     scenarios: 2
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:9089c5a13e72846b39b6e82c62ea8eae5cafcf865100c64fded2061538c3ae72"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -83,7 +81,7 @@ yFault = (boiler_status OR hw_pump_status)
      sustained continuously for lockout_check_duration
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0003 block graph](diagram.svg)
 

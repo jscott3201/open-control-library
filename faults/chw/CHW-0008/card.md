@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: CHW-0008
 name: Chiller proof-of-operation failure
 equipment: chw
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -51,10 +53,6 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:8e00197300ba681b9f1567dc40578cbd2a8ae3623df010d6cb8764b313b7b9e8"
-  date: 2026-12-09
 ---
 
 ## Description

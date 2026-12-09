@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0015
 name: Inactive heating coil temperature rise
 equipment: ahu
-status: verified
+status: draft
 phase: 1
 method: rule
 severity: 2
@@ -55,10 +57,6 @@ validation:
     fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
     scenarios: 48
     failures: 0
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:6df1cc8c01d7dce2d981b1a52a974af2e7b709fc52dda3f31c6114315da5cbc4"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -87,7 +85,7 @@ yFault = rise > coil_rise_threshold,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0015 block graph](diagram.svg)
 

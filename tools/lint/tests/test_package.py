@@ -64,7 +64,9 @@ class DataPackageCheckTests(unittest.TestCase):
         self.assertEqual(self.findings(), [])
 
     def test_a_table_edited_by_hand_is_refused(self):
-        self.edit(package.GENERATED, 'fault!("ahu", "AHU-0002"),\n', "")
+        self.edit(
+            package.GENERATED, 'fault!("ahu", "AHU-0002", "graph.cxf.jsonld"),\n', ""
+        )
         self.assert_refused("differs from what the generator writes")
 
     def test_a_registry_row_the_table_lacks_is_refused(self):

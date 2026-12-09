@@ -12,13 +12,13 @@ Point dictionary: [`points/fcu.points.json`](../../points/fcu.points.json).
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| FCU-0001 | Excessive operating state changes | 3 | rule | **verified** |
-| FCU-0002 | SAT too low in full heating | 3 | rule | **verified** |
-| FCU-0003 | SAT too high in full cooling | 3 | rule | **verified** |
-| FCU-0004 | Inactive cooling coil temperature drop (leak) | 3 | rule | **verified** |
-| FCU-0005 | Inactive heating coil temperature rise (leak) | 3 | rule | **verified** |
-| FCU-0006 | FCU fan proof-of-operation failure | 2 | rule | **verified** |
-| FCU-0007 | Simultaneous heating and cooling commands | 2 | rule | **verified** |
+| FCU-0001 | Excessive operating state changes | 3 | rule | **draft** |
+| FCU-0002 | SAT too low in full heating | 3 | rule | **draft** |
+| FCU-0003 | SAT too high in full cooling | 3 | rule | **draft** |
+| FCU-0004 | Inactive cooling coil temperature drop (leak) | 3 | rule | **draft** |
+| FCU-0005 | Inactive heating coil temperature rise (leak) | 3 | rule | **draft** |
+| FCU-0006 | FCU fan proof-of-operation failure | 2 | rule | **draft** |
+| FCU-0007 | Simultaneous heating and cooling commands | 2 | rule | **draft** |
 
 Severity and method for FCU-0001..005 follow the reference's ch.12 cards (its
 §5.8.5 index carries no severity column); FCU-0006 is a severity-2 library

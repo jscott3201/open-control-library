@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0029
 name: AHU operating mode mismatch
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -71,10 +73,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:61834d1200c754ac7a9a3bfa3309e09b9790c2b8a34d5c440dfb5d94a7b30ee7"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -104,7 +102,7 @@ mismatch = (expected_mode = heating_mode_code      AND (clg_open OR dmpr_econ))
 yFault = mismatch sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0029 block graph](diagram.svg)
 

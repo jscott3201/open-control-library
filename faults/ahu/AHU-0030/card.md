@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: AHU-0030
 name: Excess outdoor air during heating mode
 equipment: ahu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 3
@@ -67,10 +69,6 @@ energy_impact:
 emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:c7af5ba10d94d7cfa26ec351aeb8f238e60a77f7b127c27f75969d8dd171b5a0"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -98,7 +96,7 @@ yFault       = (oaf − design_min_oa_fraction > oa_excess_margin)
                sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0030 block graph](diagram.svg)
 

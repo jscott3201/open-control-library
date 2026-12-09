@@ -1,9 +1,11 @@
 ---
 schema: cxf-library/fault-card/v1
+kind: fault
+derived_from: null
 id: RTU-0006
 name: Insufficient ventilation air
 equipment: rtu
-status: verified
+status: draft
 phase: 2
 method: rule
 severity: 2
@@ -63,10 +65,6 @@ energy_impact:
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
-verified:
-  engine_rev: 603641e
-  content_id: "oce:canon1:659bdbe2311b313eab19b6dd46d7fe529a955e4c2c1ccd6fba3a35e3fe1ae9b4"
-  date: 2026-12-09
 ---
 
 ## Description
@@ -94,7 +92,7 @@ yFault       = (design_min_oa_fraction − oaf > oa_deficit_margin)
                sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0006 block graph](diagram.svg)
 
