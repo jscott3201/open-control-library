@@ -1,0 +1,427 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.fan_cmd"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.fan_status"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.yFailToStart"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.yUnexpectedRun"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.notStatus"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.startProof"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.notCommand"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.stopProof"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.anyFault"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.notStatus",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.notStatus.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.notStatus.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.notStatus.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.notStatus.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.startProof.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.startProof",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.startProof.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.startProof.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.startProof.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.startProof.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.startProof.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "50.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.startProof.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.startProof.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.startProof.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.anyFault.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.yFailToStart"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.notCommand",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.notCommand.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.notCommand.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.notCommand.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.notCommand.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.stopProof.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.stopProof",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.stopProof.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.stopProof.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.stopProof.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.stopProof.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.stopProof.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "60.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.stopProof.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.stopProof.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.stopProof.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.anyFault.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.yUnexpectedRun"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.anyFault",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Or",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.anyFault.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.anyFault.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.anyFault.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.anyFault.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.anyFault.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.anyFault.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.fan_cmd",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.failCandidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.notCommand.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.fan_status",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.notStatus.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0001.unexpectedCandidate.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.yFailToStart",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0001.yUnexpectedRun",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

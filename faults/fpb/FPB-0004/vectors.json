@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 2100
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_expected_floor.cxf.jsonld",
+      "description": "Evaluates fan delivery at the minimum expected airflow instead of requiring it to exceed the floor."
+    },
+    {
+      "path": "mutants/short_delivery_delay.cxf.jsonld",
+      "description": "Reports low fan delivery after fourteen minutes instead of fifteen."
+    },
+    {
+      "path": "mutants/unsigned_airflow_drop.cxf.jsonld",
+      "description": "Uses the magnitude of the airflow residual so excessive delivery can trigger a low-airflow alarm."
+    }
+  ],
   "scenarios": [
     {
       "name": "expected_airflow_delivered",
@@ -461,6 +475,35 @@
         {
           "output": "yFault",
           "from_s": 0,
+          "to_s": 2100,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "excess_fan_delivery_is_not_an_airflow_drop",
+      "description": "Delivery exceeds a valid baseline by more than the allowed drop. The signed deficit is negative, so neither the low-flow diagnostic nor the alarm asserts.",
+      "inputs": {
+        "fan_status": true,
+        "fan_airflow": 132,
+        "fan_airflow_expected": 100
+      },
+      "expect": [
+        {
+          "output": "yAirflowLow",
+          "from_s": 60,
+          "to_s": 2100,
+          "equals": false
+        },
+        {
+          "output": "yBaselineOk",
+          "from_s": 60,
+          "to_s": 2100,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 60,
           "to_s": 2100,
           "equals": false
         }

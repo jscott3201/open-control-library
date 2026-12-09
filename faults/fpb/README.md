@@ -25,12 +25,12 @@ and electric-reheat-only units for the hydronic valve rule.
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| FPB-0001 | Terminal fan proof-of-operation failure | 2 | rule | **draft** |
-| FPB-0002 | Primary airflow tracking failure | 3 | rule | **draft** |
-| FPB-0003 | Reheat valve closed with unintended temperature rise | 3 | rule | **draft** |
-| FPB-0004 | Terminal fan airflow degradation | 3 | statistical | **draft** |
-| FPB-0005 | Primary airflow sensor disagreement | 3 | meta | **draft** |
-| FPB-0006 | Reheat-coil heat-transfer degradation | 3 | statistical | **draft** |
+| FPB-0001 | Terminal fan proof-of-operation failure | 2 | rule | **verified** |
+| FPB-0002 | Primary airflow tracking failure | 3 | rule | **verified** |
+| FPB-0003 | Reheat valve closed with unintended temperature rise | 3 | rule | **verified** |
+| FPB-0004 | Terminal fan airflow degradation | 3 | statistical | **verified** |
+| FPB-0005 | Primary airflow sensor disagreement | 3 | meta | **verified** |
+| FPB-0006 | Reheat-coil heat-transfer degradation | 3 | statistical | **verified** |
 
 
 ## Minimum telemetry tiers

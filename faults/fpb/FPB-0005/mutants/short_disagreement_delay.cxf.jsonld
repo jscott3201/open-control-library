@@ -1,0 +1,654 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.primary_airflow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.primary_airflow_reference"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.yReferenceOk"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.yPositiveBias"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.yNegativeBias"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.referenceOk"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.allowance"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.biasAny"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.candidate"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.persist"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.referenceOk",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.referenceOk.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.referenceOk.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.referenceOk.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.referenceOk.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "50.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.referenceOk.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.referenceOk.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.candidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.yReferenceOk"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.allowance",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.allowance.k"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.allowance.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.allowance.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.allowance.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "0.15",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.allowance.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.allowance.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Greater",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveRaw.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.biasAny.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Greater",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeRaw.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.biasAny.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.biasAny",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Or",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.biasAny.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.biasAny.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.biasAny.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.biasAny.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.biasAny.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.biasAny.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.candidate.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.positiveBias.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.yPositiveBias"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.negativeBias.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.yNegativeBias"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.candidate",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.candidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.candidate.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.candidate.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.candidate.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.candidate.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.candidate.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.persist.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.persist",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.persist.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.persist.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.persist.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.persist.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.persist.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "840.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.persist.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.persist.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.persist.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.primary_airflow",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.primary_airflow_reference",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.referenceOk.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.positiveResidual.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.negativeResidual.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0005.allowance.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.yReferenceOk",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.yPositiveBias",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0005.yNegativeBias",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

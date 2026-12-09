@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 1800
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_flow.cxf.jsonld",
+      "description": "Treats excess primary airflow equal to the permitted tracking error as high."
+    },
+    {
+      "path": "mutants/short_tracking_delay.cxf.jsonld",
+      "description": "Alarms on primary airflow tracking one minute before the required ten minutes."
+    },
+    {
+      "path": "mutants/normalize_by_actual_flow.cxf.jsonld",
+      "description": "Scales the tracking allowance by measured primary airflow instead of its active setpoint."
+    }
+  ],
   "scenarios": [
     {
       "name": "tracking_normally",
@@ -257,7 +271,7 @@
     },
     {
       "name": "setpoint_just_above_minimum",
-      "description": "One representable increment above the floor is numerically evaluable when flow tracks it.",
+      "description": "A 50.1 L/s setpoint is above the 50 L/s floor and is evaluable when measured flow tracks it.",
       "inputs": {
         "primary_airflow": 50.1,
         "primary_airflow_sp": 50.1

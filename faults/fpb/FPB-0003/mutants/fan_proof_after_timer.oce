@@ -1,0 +1,27 @@
+sequence fpb_0003
+derived_from none
+in rht_vlv_cmd : Real
+in rht_coil_entering_temp : Real
+in rht_coil_leaving_temp : Real
+in fan_status : Boolean
+out yFault : Boolean
+out yValveClosed : Boolean
+out yTemperatureRise : Boolean
+block valveClosed = CDL.Reals.LessThreshold(t = 5.0)
+block temperatureRise = CDL.Reals.Subtract
+block riseHigh = CDL.Reals.GreaterThreshold(t = 3.0)
+block fanValve = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 600.0, delayOnInit = true)
+valveClosed.y -> candidate.u1
+valveClosed.y -> yValveClosed
+temperatureRise.y -> riseHigh.u
+riseHigh.y -> candidate.u2
+riseHigh.y -> yTemperatureRise
+fanValve.y -> yFault
+candidate.y -> persist.u
+persist.y -> fanValve.u2
+rht_vlv_cmd -> valveClosed.u
+rht_coil_entering_temp -> temperatureRise.u2
+rht_coil_leaving_temp -> temperatureRise.u1
+fan_status -> fanValve.u1

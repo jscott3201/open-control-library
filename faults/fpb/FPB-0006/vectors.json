@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 2100
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_full_heat.cxf.jsonld",
+      "description": "Classifies a valve command exactly at the full-heat threshold as full heat."
+    },
+    {
+      "path": "mutants/short_transfer_delay.cxf.jsonld",
+      "description": "Reports low heat transfer after fourteen minutes of full heat instead of fifteen."
+    },
+    {
+      "path": "mutants/unsigned_coil_rise.cxf.jsonld",
+      "description": "Credits a temperature drop across the coil as a positive rise when judging heat delivery."
+    }
+  ],
   "scenarios": [
     {
       "name": "full_heat_meets_expected_rise",
@@ -631,6 +645,49 @@
           "from_s": 600,
           "to_s": 2100,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "a_temperature_drop_cannot_satisfy_the_expected_heat_rise",
+      "description": "With full heat requested and the fan proven, a coil leaving temperature 12 K below entering is a signed heat-transfer deficit even though the magnitude exceeds the 10 K expected rise.",
+      "inputs": {
+        "rht_vlv_cmd": 100,
+        "rht_coil_entering_temp": 20,
+        "rht_coil_leaving_temp": 8,
+        "rht_delta_t_expected": 10,
+        "fan_status": true
+      },
+      "expect": [
+        {
+          "output": "yTemperatureRiseLow",
+          "from_s": 60,
+          "to_s": 840,
+          "equals": true
+        },
+        {
+          "output": "yBaselineOk",
+          "from_s": 60,
+          "to_s": 840,
+          "equals": true
+        },
+        {
+          "output": "yFullHeatCommand",
+          "from_s": 60,
+          "to_s": 840,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 60,
+          "to_s": 840,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 960,
+          "to_s": 2100,
+          "equals": true
         }
       ]
     }

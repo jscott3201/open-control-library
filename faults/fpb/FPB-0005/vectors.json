@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 2100
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_negative_bias.cxf.jsonld",
+      "description": "Flags negative sensor bias when the shortfall merely equals the permitted disagreement."
+    },
+    {
+      "path": "mutants/short_disagreement_delay.cxf.jsonld",
+      "description": "Reports sensor disagreement one minute before the required fifteen minutes."
+    },
+    {
+      "path": "mutants/reference_gate_after_timer.cxf.jsonld",
+      "description": "Times raw disagreement during an invalid reference interval and gates only the resulting alarm."
+    }
+  ],
   "scenarios": [
     {
       "name": "exact_agreement",
@@ -628,6 +642,73 @@
         {
           "output": "yFault",
           "from_s": 960,
+          "to_s": 2100,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "disagreement_before_the_reference_is_valid_does_not_count",
+      "description": "A high measurement already disagrees with the reference while it is below the evaluability floor. Only disagreement after the reference becomes valid counts toward the alarm.",
+      "inputs": {
+        "primary_airflow": 144,
+        "primary_airflow_reference": [
+          {
+            "t": 0,
+            "value": 40
+          },
+          {
+            "t": 960,
+            "value": 100
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yReferenceOk",
+          "from_s": 60,
+          "to_s": 900,
+          "equals": false
+        },
+        {
+          "output": "yPositiveBias",
+          "from_s": 60,
+          "to_s": 900,
+          "equals": false
+        },
+        {
+          "output": "yReferenceOk",
+          "from_s": 1020,
+          "to_s": 1800,
+          "equals": true
+        },
+        {
+          "output": "yPositiveBias",
+          "from_s": 1020,
+          "to_s": 1800,
+          "equals": true
+        },
+        {
+          "output": "yNegativeBias",
+          "from_s": 1020,
+          "to_s": 1800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 60,
+          "to_s": 900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 1020,
+          "to_s": 1800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 1920,
           "to_s": 2100,
           "equals": true
         }

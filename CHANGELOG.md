@@ -16,6 +16,16 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the fan-powered terminal fault bundles
+
+`FPB-0001`, `FPB-0002`, `FPB-0003`, `FPB-0004`, `FPB-0005` and `FPB-0006`
+catch all 17 mutants at engine `v0.8.0`. Four scenarios distinguish fan-off time
+from proven operation (`FPB-0003`), excess delivery from low airflow (`FPB-0004`),
+invalid-reference time from sustained disagreement (`FPB-0005`), and a coil
+temperature drop from a useful rise (`FPB-0006`). FPB grows from 106 to 110
+scenarios. Clarify the setpoint in `FPB-0002`'s just-above-minimum scenario.
+(GitHub #151)
+
 ### Verify the variable frequency drive fault bundles
 
 `VFD-0001`, `VFD-0002`, `VFD-0003`, `VFD-0004` and `VFD-0005` catch all 15 mutants

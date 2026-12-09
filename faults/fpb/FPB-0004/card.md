@@ -5,7 +5,7 @@ derived_from: null
 id: FPB-0004
 name: Terminal fan airflow degradation
 equipment: fpb
-status: draft
+status: verified
 phase: 3
 method: statistical
 severity: 3
@@ -54,6 +54,11 @@ energy_impact:
   climate_sensitivity: both
   runtime_estimation: "PROXY_ESTIMATION only: integrate positive expected-minus-actual fan-path airflow over evaluable fault hours. Do not convert to kWh without pressure/power and a causal model."
 emissions: {scope: "2", method: QUALITATIVE_EMISSIONS}
+verified:
+  content_id: "oce:canon1:d9b833de7c22ff58423441e9c679a1a9a6fd199c6c6a079f2b81704c1507f3a0"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:8d43d4cbd766f0a0948567a36fd8a1a5"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
