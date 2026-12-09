@@ -1931,7 +1931,7 @@ fn main() -> ExitCode {
     }
     if args.is_empty() {
         eprintln!(
-            "usage: cxf-verify [--replay-only] (--all | <fault-dir>…) (each containing rule.cxf.jsonld + vectors.json)\n       cxf-verify --trace-json <fault-dir> <vectors.json>\n       cxf-verify --routines\n       cxf-verify --g36-declarations <release-root>"
+            "usage: cxf-verify [--replay-only] (--all | <inherited-fault-dir>…) (each containing rule.cxf.jsonld + inherited vectors.json)\n       cxf-verify --trace-json <fault-dir> <inherited-vectors.json>\n       cxf-verify --routines\n       cxf-verify --g36-declarations <release-root>"
         );
         return ExitCode::from(2);
     }

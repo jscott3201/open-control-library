@@ -32,14 +32,8 @@ class DataPackageCheckTests(unittest.TestCase):
         for card in (PRODUCT_ROOT / "faults").glob("*/*/card.md"):
             bundle = self.root / card.parent.relative_to(PRODUCT_ROOT)
             bundle.mkdir(parents=True)
-            for name in (
-                "graph.oce",
-                "rule.cxf.jsonld",
-                "graph.cxf.jsonld",
-                "vectors.json",
-                "card.md",
-                "diagram.svg",
-            ):
+            for name in ("graph.oce", "rule.cxf.jsonld", "graph.cxf.jsonld", "vectors.json",
+                         "card.md", "diagram.svg"):
                 if not (card.parent / name).is_file():
                     continue
                 (bundle / name).touch()
@@ -87,9 +81,7 @@ class DataPackageCheckTests(unittest.TestCase):
         stray = self.root / "faults/ahu/AHU-9998"
         stray.mkdir()
         (stray / "card.md").touch()
-        self.assert_refused(
-            "faults/ahu/AHU-9998: a bundle directory the registry does not list"
-        )
+        self.assert_refused("faults/ahu/AHU-9998: a bundle directory the registry does not list")
 
     def test_a_missing_embedded_file_is_refused(self):
         (self.root / "faults/ahu/AHU-0001/vectors.json").unlink()
@@ -104,19 +96,13 @@ class DataPackageCheckTests(unittest.TestCase):
         self.assert_refused("ENGINE_PIN: not one 40-hex commit")
 
     def test_an_include_list_that_ships_diagrams_is_refused(self):
-        self.edit(
-            "Cargo.toml",
-            '    "/faults/*/*/card.md",\n',
-            '    "/faults/*/*/card.md",\n    "/faults/*/*/*.svg",\n',
-        )
+        self.edit("Cargo.toml", '    "/faults/*/*/card.md",\n',
+                  '    "/faults/*/*/card.md",\n    "/faults/*/*/*.svg",\n')
         self.assert_refused("`include` ships faults/ahu/AHU-0001/diagram.svg")
 
     def add_include(self, pattern):
-        self.edit(
-            "Cargo.toml",
-            '    "/faults/*/*/card.md",\n',
-            f'    "/faults/*/*/card.md",\n    "{pattern}",\n',
-        )
+        self.edit("Cargo.toml", '    "/faults/*/*/card.md",\n',
+                  f'    "/faults/*/*/card.md",\n    "{pattern}",\n')
 
     def test_a_pattern_that_takes_each_bundle_directory_whole_is_refused(self):
         # gitignore semantics: a pattern that matches a directory ships everything under it.
@@ -150,10 +136,8 @@ class DataPackageCheckTests(unittest.TestCase):
         self.add_include(pattern if toml_text is None else toml_text)
         findings = self.findings()
         self.assertTrue(
-            any(
-                repr(pattern) in finding and "holds a character outside" in finding
-                for finding in findings
-            ),
+            any(repr(pattern) in finding and "holds a character outside" in finding
+                for finding in findings),
             f"no finding names {pattern!r}: {findings}",
         )
 
@@ -171,9 +155,7 @@ class DataPackageCheckTests(unittest.TestCase):
         self.assert_pattern_refused("/ass\\ets", toml_text="/ass\\\\ets")
 
     def test_every_pattern_of_the_real_manifest_is_plain(self):
-        manifest = tomllib.loads(
-            (PRODUCT_ROOT / "Cargo.toml").read_text(encoding="utf-8")
-        )
+        manifest = tomllib.loads((PRODUCT_ROOT / "Cargo.toml").read_text(encoding="utf-8"))
         for pattern in manifest["package"]["include"]:
             self.assertTrue(package.PLAIN_PATTERN.fullmatch(pattern), pattern)
 
@@ -186,9 +168,7 @@ class DataPackageCheckTests(unittest.TestCase):
         self.assertFalse(package.included("ENGINE_PIN", ["/ENGINE_PIN/"]))
         # `*` stays inside one segment, and a longer pattern matches no shorter path.
         self.assertFalse(package.included("src/sub/a.rs", ["/src/*.rs"]))
-        self.assertFalse(
-            package.included("faults/registry.json", ["/faults/*/*/card.md"])
-        )
+        self.assertFalse(package.included("faults/registry.json", ["/faults/*/*/card.md"]))
 
     def expected_listing(self):
         rows = package.registry_rows(self.root, [])
@@ -199,33 +179,22 @@ class DataPackageCheckTests(unittest.TestCase):
         listing = self.expected_listing()
         self.assertEqual(package.compare_listing(listing, rows), [])
         self.assertEqual(
-            package.compare_listing([*listing, package.CARGO_VCS_RECORD], rows), []
-        )
+            package.compare_listing([*listing, package.CARGO_VCS_RECORD], rows), [])
 
     def test_a_cargo_listing_that_ships_a_diagram_is_refused(self):
         rows = package.registry_rows(self.root, [])
         findings = package.compare_listing(
-            [*self.expected_listing(), "assets/architecture.svg"], rows
-        )
-        self.assertEqual(
-            findings,
-            [
-                "cargo package --list: ships assets/architecture.svg,"
-                " which the package must not"
-            ],
-        )
+            [*self.expected_listing(), "assets/architecture.svg"], rows)
+        self.assertEqual(findings, ["cargo package --list: ships assets/architecture.svg,"
+                                    " which the package must not"])
 
     def test_a_cargo_listing_that_lacks_an_embedded_file_is_refused(self):
         rows = package.registry_rows(self.root, [])
-        listing = [
-            path
-            for path in self.expected_listing()
-            if path != "faults/ahu/AHU-0001/vectors.json"
-        ]
-        self.assertEqual(
-            package.compare_listing(listing, rows),
-            ["cargo package --list: does not ship faults/ahu/AHU-0001/vectors.json"],
-        )
+        listing = [path for path in self.expected_listing()
+                   if path != "faults/ahu/AHU-0001/vectors.json"]
+        self.assertEqual(package.compare_listing(listing, rows),
+                         ["cargo package --list: does not ship"
+                          " faults/ahu/AHU-0001/vectors.json"])
 
     def fake_cargo(self, script):
         """A PATH holding only a `cargo` that runs the given shell script body."""
@@ -240,10 +209,7 @@ class DataPackageCheckTests(unittest.TestCase):
     def run_main_with_cargo(self):
         output = io.StringIO()
         arguments = ["package.py", "--cargo", "--root", str(self.root)]
-        with (
-            mock.patch.object(sys, "argv", arguments),
-            contextlib.redirect_stdout(output),
-        ):
+        with mock.patch.object(sys, "argv", arguments), contextlib.redirect_stdout(output):
             result = package.main()
         return result, output.getvalue()
 
@@ -272,19 +238,13 @@ class DataPackageCheckTests(unittest.TestCase):
         self.assert_refused("`include` does not cover faults/ahu/AHU-0001/vectors.json")
 
     def test_an_include_pattern_the_check_cannot_read_is_refused(self):
-        self.edit(
-            "Cargo.toml",
-            '    "/faults/*/*/card.md",\n',
-            '    "/faults/*/*/card.md",\n    "faults/**",\n',
-        )
+        self.edit("Cargo.toml", '    "/faults/*/*/card.md",\n',
+                  '    "/faults/*/*/card.md",\n    "faults/**",\n')
         self.assert_refused("is not anchored and plain")
 
     def test_a_package_marked_unpublished_is_refused(self):
-        self.edit(
-            "Cargo.toml",
-            'license = "MIT OR Apache-2.0"\n',
-            'license = "MIT OR Apache-2.0"\npublish = false\n',
-        )
+        self.edit("Cargo.toml", 'license = "MIT OR Apache-2.0"\n',
+                  'license = "MIT OR Apache-2.0"\npublish = false\n')
         self.assert_refused("marked unpublished")
 
     def test_a_package_without_a_licence_is_refused(self):

@@ -17,7 +17,9 @@ TOP_LEVEL_OPTIONAL_KEYS = frozenset(("notes",))
 ALIAS_KEYS = frozenset(("name", "target"))
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
-DICTIONARY_PATH_RE = re.compile(r"^points/[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.points\.json$")
+DICTIONARY_PATH_RE = re.compile(
+    r"^points/[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.points\.json$"
+)
 POINT_REF_RE = re.compile(
     r"^(points/[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.points\.json)"
     r"#([a-z][a-z0-9]*(?:_[a-z0-9]+)*)$"
@@ -77,7 +79,9 @@ def read_json_object(repo_root, relative_path, errors):
         errors.append(f"{label}: {exc}")
         return None
     except json.JSONDecodeError as exc:
-        errors.append(f"{label}: invalid JSON at line {exc.lineno}, column {exc.colno}")
+        errors.append(
+            f"{label}: invalid JSON at line {exc.lineno}, column {exc.colno}"
+        )
         return None
     if not isinstance(value, dict):
         errors.append(f"{label}: must contain a JSON object")
@@ -279,9 +283,7 @@ def _aliases(value, path, local_points, errors):
             if name in local_points:
                 errors.append(f"{alias_label}.name: collides with local point {name!r}")
                 name_valid = False
-        target_valid = (
-            isinstance(target, str) and POINT_REF_RE.fullmatch(target) is not None
-        )
+        target_valid = isinstance(target, str) and POINT_REF_RE.fullmatch(target) is not None
         if not target_valid:
             errors.append(
                 f"{alias_label}.target: must be points/<family>.points.json#<name>"
@@ -318,10 +320,7 @@ def _cycle_errors(dictionaries):
     for path in sorted(dictionaries):
         if state.get(path, 0) == 0:
             visit(path)
-    return [
-        f"points: import cycle: {' -> '.join(cycle + (cycle[0],))}"
-        for cycle in sorted(cycles)
-    ]
+    return [f"points: import cycle: {' -> '.join(cycle + (cycle[0],))}" for cycle in sorted(cycles)]
 
 
 def load_point_corpus(repo_root):
@@ -331,9 +330,7 @@ def load_point_corpus(repo_root):
     try:
         absolute_paths = sorted((repo_root / POINTS_ROOT).glob("*.points.json"))
     except OSError:
-        errors.append(
-            f"{POINTS_ROOT.as_posix()}: unable to discover point dictionaries"
-        )
+        errors.append(f"{POINTS_ROOT.as_posix()}: unable to discover point dictionaries")
         absolute_paths = []
     if not absolute_paths:
         errors.append(f"{POINTS_ROOT.as_posix()}: no *.points.json dictionaries found")

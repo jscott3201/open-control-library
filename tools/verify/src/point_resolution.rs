@@ -742,7 +742,7 @@ fn import_cycle_errors(dictionaries: &BTreeMap<String, PointDictionary>) -> Vec<
 #[cfg(test)]
 mod tests {
     use super::{PointResolver, ResolvedPoint};
-    use serde_json::{Value, json};
+    use serde_json::{json, Value};
     use std::path::Path;
 
     fn namespace() -> Value {
@@ -777,7 +777,7 @@ mod tests {
         points: Vec<Value>,
     ) -> Value {
         json!({
-            "schema": POINT_SCHEMA,
+            "schema": "ocl/points/v1",
             "equipment": equipment,
             "namespaces": namespace(),
             "imports": imports,
@@ -852,11 +852,9 @@ mod tests {
                 name: "zone_temp".to_string(),
             }
         );
-        assert!(
-            resolver
-                .resolve_bare("points/sys.points.json", "zone_temp")
-                .is_err()
-        );
+        assert!(resolver
+            .resolve_bare("points/sys.points.json", "zone_temp")
+            .is_err());
     }
 
     #[test]

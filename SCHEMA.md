@@ -583,7 +583,7 @@ symbols to them explicitly.
 |---|---|---|
 | C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | the bundle lint checks the current identifier for each kind; inherited faults use `tools/verify` lint. The uniform identifier and closed key sets are not yet checked (L3). |
 | C-2 | `id` equals the bundle id, and for a fault the folder name. `equipment` is a dictionary key, and for a fault the family folder. | the bundle lint; `tools/verify` lint on inherited faults |
-| C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | the fault bundle lint; the inherited fault lint also accepts `adopted` and `deprecated` (unused) |
+| C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
 | C-4 | `points` and `outputs` are not empty. Every entry of `points` resolves in the family dictionary. | `tools/verify` lint on inherited faults; `tools/lint/fault_bundle.py` requires nonempty lists on converted faults and the book resolves their point names. |
 | C-5 | Every entry of `clusters` is an id in `clusters/clusters.json`, and every entry of `playbooks` names a file `playbooks/<slug>.md`. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
 | C-6 | `adjudicates.verdict` is one of its two values, `adjudicates.points` is not empty, and each of its points is among the card's own `points`. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |

@@ -210,9 +210,7 @@ class PointSemanticLintTests(unittest.TestCase):
                 self.assert_error("points[0].kind: must be 'real', 'int', or 'bool'")
                 self.restore(relative_path)
 
-        self.mutate_point(
-            relative_path, "sat", lambda point: point.update(derived="yes")
-        )
+        self.mutate_point(relative_path, "sat", lambda point: point.update(derived="yes"))
         self.assert_error("points[0].derived: must be a boolean")
         self.restore(relative_path)
 
@@ -245,7 +243,6 @@ class PointSemanticLintTests(unittest.TestCase):
         )
         for namespace, field, replacement, expected in cases:
             with self.subTest(namespace=namespace, field=field):
-
                 def alter(document, ns=namespace, key=field, value=replacement):
                     document["namespaces"][ns][key] = value
 
@@ -264,9 +261,7 @@ class PointSemanticLintTests(unittest.TestCase):
         )
         self.assertEqual(point_semantics.validate(self.root), [])
 
-    def test_property_classes_accept_corpus_variants_but_reject_enumerated_property(
-        self,
-    ):
+    def test_property_classes_accept_corpus_variants_but_reject_enumerated_property(self):
         relative_path = "points/sys.points.json"
         self.mutate_point(
             relative_path,
@@ -315,9 +310,7 @@ class PointSemanticLintTests(unittest.TestCase):
 
         self.assertEqual(point_semantics.validate(self.root), [])
         self.assertEqual(
-            self.point(self.read_json(relative_path), "sf_speed")["s223"][
-                "property_class"
-            ],
+            self.point(self.read_json(relative_path), "sf_speed")["s223"]["property_class"],
             "QuantifiableObservableProperty",
         )
 
@@ -388,7 +381,9 @@ class PointSemanticLintTests(unittest.TestCase):
                             "quantitykind": "WrongQuantityKind",
                             "unit": "WRONG-UNIT",
                             "medium": (
-                                "Fluid-Water" if expected["medium"] is None else None
+                                "Fluid-Water"
+                                if expected["medium"] is None
+                                else None
                             ),
                             "aspects": (
                                 ["Aspect-Delta"]
@@ -434,15 +429,12 @@ class PointSemanticLintTests(unittest.TestCase):
         self.assertEqual(output.getvalue(), "usage: point_semantics.py\n")
 
     def test_validation_does_not_open_network_sockets_or_urls(self):
-        with (
-            mock.patch.object(
-                socket, "socket", side_effect=AssertionError("network socket opened")
-            ),
-            mock.patch.object(
-                urllib.request,
-                "urlopen",
-                side_effect=AssertionError("network URL opened"),
-            ),
+        with mock.patch.object(
+            socket, "socket", side_effect=AssertionError("network socket opened")
+        ), mock.patch.object(
+            urllib.request,
+            "urlopen",
+            side_effect=AssertionError("network URL opened"),
         ):
             self.assertEqual(point_semantics.validate(PRODUCT_ROOT), [])
 
