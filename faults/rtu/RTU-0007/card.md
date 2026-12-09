@@ -54,7 +54,7 @@ energy_impact:
   affected_subsystem: RTU compressor — condensing pressure lift
   savings_range: "No generic savings range claimed for this finding. The former 5–15% of compressor energy band is a reference-chapter figure for this fault and the PNNL EEM-23 3–11% figure prices an advanced-RTU-controls retrofit package, not this fault; neither is carried as a site prediction here."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw ≈ compressor_kw × lift_sensitivity × relative_excess × cond_split_baseline, with lift_sensitivity ≈ 0.025 /K (BEE 2006 §2.5.2’s 2–4% per °C, midpoint, stated for water-cooled machines). This is an unvalidated proxy: air-side split stands in for refrigerant-side lift, and compressor_kw is host-supplied (metered preferred). Preferred estimate: metered compressor kW during flagged hours against a comparable clean-coil counterfactual."
+  runtime_estimation: "waste_kw ≈ compressor_kw × lift_sensitivity × relative_excess × cond_split_baseline, with lift_sensitivity ≈ 0.025 /K (BEE 2006 §2.5.2’s 2–4% per °C, midpoint, stated for water-cooled machines) and compressor_kw’s basis stated by the host (current faulted power vs baseline corrected power give different waste forms, as in RTU-0008/RTU-0009). This is an unvalidated proxy: air-side split stands in for refrigerant-side lift. Preferred estimate: matched metering of compressor power during flagged hours against a comparable clean-coil counterfactual at matched load/stage/OAT."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS

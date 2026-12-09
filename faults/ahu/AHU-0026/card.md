@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: MEDIUM
-estimation_method: PROXY_ESTIMATION
+estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0026"
   - "PNNL RetuningOpps A11"
@@ -44,12 +44,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU ventilation (outdoor-air conditioning) energy during unoccupied operation
-  savings_range: "No generic savings range claimed; site estimate only from host-supplied outdoor-air flow and temperatures (see runtime_estimation)"
+  savings_range: "No savings range claimed; qualitative finding only (see runtime_estimation)"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "waste_kw ≈ oa_flow_m3s × ρ·cp × |oat − rat| — a sensible-heat proxy. This rule reads only oa_dmpr_cmd (a command, not an outdoor-air fraction or flow) plus schedule/status; oa_flow_m3s (host-supplied: measured OA flow preferred, or design OA flow × actual fraction if the host has it), oat, rat, density and specific heat are all host inputs with units stated. Scaling design OA flow by damper command alone assumes linear damper authority and must be validated. Latent load is excluded; thermal kW converts to fuel/electric only through plant efficiency."
+  runtime_estimation: "None in-rule: the rule reads oa_dmpr_cmd (a command), sf_status and occ_schedule only — no temperatures, flows or power. No signed waste term is computable from these inputs: an absolute |oat − rat| term would falsely present the estimate as signed and would count outdoor air that is in fact providing free cooling as waste. Attribution, where the host chooses to attempt it, must use separate metered site loads (metered OA flow with oat/rat and plant fuel/electric metering, or metered fan+coil energy during the flagged run) under stated operating conditions."
 emissions:
   scope: "1+2"
-  method: PROXY_EMISSIONS
+  method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:90cbf40e0442a486bbd849652509ae456807ee39a695e081572710fc7b3802ef"
   engine_version: "0.8.0"
@@ -103,29 +103,27 @@ damper close resets the timer, and a damper that reopens restarts the full 15 mi
    consulting occupancy
 
 ## Energy Impact
-CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The graph reads schedule,
-fan status and an outdoor-air damper *command*; it measures no outdoor-air
-flow and reads neither outdoor nor return temperature. The conditioning load
-on unnecessary outdoor air is therefore a host-side sensible-heat proxy:
-
-```
-waste_kw ≈ oa_flow_m3s × ρ·cp × |oat − rat|
-```
-
-The host supplies every quantity on the right with units: outdoor-air flow in
-m³/s (measured preferred; design flow scaled by damper command only where
-linear damper authority has been validated — a command is not a fraction),
-density, specific heat, and OAT/RAT. Latent load is excluded and thermal kW is
-not fuel or electric input. No generic percentage is claimed for this finding;
-the conditioning of genuinely unnecessary ventilation during the flagged run
-is waste by construction, but its size is the host estimate above.
+CRITICAL_WASTE, MEDIUM confidence, QUALITATIVE_ONLY. The graph reads the
+occupancy schedule, fan status and an outdoor-air damper *command*; it
+measures no outdoor-air flow, reads neither outdoor nor return temperature,
+and meters no energy. No signed waste term is computable from those inputs,
+and none is offered: an absolute temperature-difference term would falsely
+claim a sign and would count outdoor air providing genuine free cooling as
+waste. Where a host wants attribution, it must use separate metered site
+loads under stated conditions — e.g. metered outdoor-air flow with OAT/RAT
+and plant fuel/electric metering, or metered fan and coil energy during the
+flagged unoccupied run — and establish that the air brought in served no
+ventilation or free-cooling purpose in that period. Absent that metering,
+the finding is qualitative: the unit ran unoccupied with its damper
+commanded open.
 
 ## Emissions Impact
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
-The split follows the heating/cooling source: tempering unnecessary outdoor
-air with gas is Scope 1 (static combustion factor), with electricity Scope 2
-(MOER; overnight hours priced at the marginal rate). Convert only the
-host-estimated fuel/kWh change above.
+Scope 1 + 2, QUALITATIVE_EMISSIONS, MEDIUM confidence; no emissions quantity
+is claimed. The fuel/electric split and even the sign of any term depend on
+separately metered site loads and temperatures (see Energy Impact): where
+host metering establishes waste, fuel converts at a static combustion
+factor and electricity at the marginal operating emissions rate (MOER) for
+the overnight hours. This rule alone attributes nothing.
 
 ## Deviations
 

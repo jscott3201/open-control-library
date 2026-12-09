@@ -230,11 +230,14 @@ to attribute. Convert only the host-estimated kWh/fuel change above.
   §5.8.1 index carries no severity column. G36 §5.16.14 makes every reported
   fault condition a Level 3 alarm, but that is an alarm-priority scheme rather
   than this library's 1–4 severity scale, so it corroborates without supplying.
-- **The energy profile is the index row's; the emissions block and runtime
-  formula are the library's.** `category`, `confidence`, `estimation_method`,
-  `savings_range`, and the EEM mapping are copied from §5.8.1; scope `1+2` and
-  `PROXY_EMISSIONS` follow AHU-0021's reading of the same physics, and the
-  formula is mirrored from AHU-0021 with the sign check added.
+- **The energy profile is no longer the index row's copied values.** The
+  §5.8.1 row's confidence/estimation/savings/EEM fields were copied here
+  originally; under GitHub #165 they are replaced by this library's own
+  classification (PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM, no generic
+  percentage — see the catalog-correction bullet above), because the fraction
+  is temperature-inferred and airflow is host-supplied, not measured. Scope
+  `1+2` follows AHU-0021's reading of the same physics; the formula is
+  mirrored from AHU-0021 with the sign check added.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a deviation already present at load waits out the full 30
   minutes instead of alarming on the first tick after a controller restart.

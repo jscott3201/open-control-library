@@ -59,7 +59,7 @@ energy_impact:
   affected_subsystem: "HW distribution pump energy"
   savings_range: "No generic savings range claimed. The former combined 1–3% of site energy figure for supply-temperature and DP reset together is removed: its source and attribution were unconfirmed, and the AHU EEM-12 figure sometimes cited for it prices fan DSP reset, not HW pumps."
   climate_sensitivity: heating-dominant
-  runtime_estimation: "No estimate from a pressure setpoint alone. Optional speed-based estimate only where the host has measured data at comparable flow/operating conditions: pump_waste_kw ≈ measured_hw_pump_kw × [1 − (target_speed/actual_speed)³], with measured_hw_pump_kw the metered pump input power at actual_speed and both speeds measured. Cubing a DP-setpoint reduction is not valid — affinity relates power to speed, not pressure. Otherwise use metered pump kW before/after commissioning a reset at comparable load."
+  runtime_estimation: "Preferred: matched measured pump kW for a commissioned reset — metered pump input power before/after at comparable flow, served load and staging; the saving is the measured difference. No estimate from a pressure setpoint alone. A speed-cube form, pump_waste_kw ≈ measured_hw_pump_kw × [1 − (target_speed/actual_speed)³], is an affinity illustration only along a FIXED system curve at homologous operating points (same served valves/resistance and pump staging, flow proportional to speed, site-calibrated pump model); commissioning a reset changes valve positions and hence system resistance, so cubing across the reset — or across changed staging — is not valid, and not at simultaneously-fixed flow conditions that the reset itself changes. Cubing a DP-setpoint reduction is never valid."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -148,20 +148,17 @@ percentage is claimed: the former combined 1–3% of site energy figure for
 supply-temperature and DP reset together is removed (source and attribution
 unconfirmed; the AHU EEM-12 figure sometimes cited for it prices fan DSP
 reset, not hot-water pumps). The graph reads a DP setpoint trend and pump
-speed; it measures no power. Where the host has measured pump data at
-comparable flow conditions, a speed-based affinity estimate is dimensionally
-valid:
-
-```
-pump_waste_kw ≈ measured_hw_pump_kw × [1 − (target_speed/actual_speed)³]
-```
-
-Cubing a pressure-setpoint reduction is not valid — affinity relates power
-to speed — so a DP reduction with no measured speed/power change yields no
-estimate; metered pump kW before/after commissioning is preferred. Confidence
-is MEDIUM because the saving depends on surplus pressure and achieved speed
-these points cannot measure. Heating-dominant because that is where the loop
-runs for months.
+speed; it measures no power. Preferred estimate for a commissioned reset is
+matched measured pump kW — metered power before/after at comparable flow,
+served load and staging. The affinity cube
+(`measured_hw_pump_kw × [1 − (target_speed/actual_speed)³]`) holds only
+along a fixed system curve at homologous operating points with a
+site-calibrated pump model; a reset changes valve positions and system
+resistance, so no cube is applied across changed resistance/staging, and
+cubing a pressure-setpoint reduction is never valid. Confidence is MEDIUM
+because the saving depends on surplus pressure and achieved speed these
+points cannot measure. Heating-dominant because that is where the loop runs
+for months.
 
 ## Emissions Impact
 Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the

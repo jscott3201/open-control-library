@@ -53,7 +53,7 @@ energy_impact:
   affected_subsystem: AHU fan energy
   savings_range: "No generic savings range claimed; the cited 5–30% of fan energy is a population estimate for excessive-static-pressure correction, not a prediction for this site (see runtime_estimation)"
   climate_sensitivity: neutral
-  runtime_estimation: "No estimate from pressure alone. Optional speed-based estimate only where the host has measured fan data at comparable airflow/system conditions: excess_fan_kw ≈ measured_fan_kw × [1 − (needed_speed/actual_speed)³], with measured_fan_kw the metered power at actual_speed and both speeds measured or derived from a stated fan/system model. The affinity cube relates power to SPEED, not to a pressure ratio — (needed_dsp/actual_dsp)³ is not a valid substitute. Otherwise use metered fan kW before/after a setpoint change at comparable demand."
+  runtime_estimation: "Preferred: matched measured fan kW for a setpoint change — metered fan power before/after at comparable airflow, zone-damper demand and staging; the excess is the measured difference. No estimate from pressure alone, and no pressure-ratio cube: affinity relates power to speed along a FIXED system curve at homologous operating points (same damper positions/system resistance, flow proportional to speed, site-calibrated fan model). Lowering the setpoint changes damper positions and hence resistance, so a speed cube across that change — or across changed staging — is not valid; the optional bounded form excess_fan_kw ≈ measured_fan_kw × [1 − (needed_speed/actual_speed)³] applies only within one fixed system curve with measured speeds and metered power, never at simultaneously-fixed flow across a resistance change."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -114,22 +114,19 @@ out morning start-up and the settling period after a setpoint change;
 
 ## Energy Impact
 EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
-reads duct static pressure and damper commands; it measures no fan speed and
-no power. Cubing a pressure ratio is dimensionally the wrong law — the fan
-affinity cube relates power to speed — so no pressure-ratio formula is
-offered. Where the host has measured fan data at comparable airflow and
-system conditions:
-
-```
-excess_fan_kw ≈ measured_fan_kw × [1 − (needed_speed/actual_speed)³]
-```
-
-`measured_fan_kw` is metered power at the actual speed; both speeds are
-measured or derived from a stated fan/system model. The affinity form is
-approximate (drive losses excluded). Otherwise, estimate from metered fan kW
-before and after a setpoint change at comparable demand. The reference's
-5–30% of fan energy is a population estimate for this correction class, not a
-site prediction. Climate-neutral.
+reads duct static pressure and damper commands; it measures no fan speed
+and no power. Preferred estimate for reducing an excessive setpoint is
+matched measured fan kW — metered power before/after at comparable airflow,
+damper demand and staging. Cubing a pressure ratio is dimensionally the
+wrong law (affinity relates power to speed), and cubing speeds across the
+setpoint change itself is also invalid: the change moves zone dampers,
+hence system resistance, away from the fixed system curve (homologous
+operating points, flow proportional to speed, site-calibrated fan model)
+where the affinity cube holds. Within one unchanged system curve, with
+measured speeds at that curve's operating points and metered power,
+`measured_fan_kw × [1 − (needed_speed/actual_speed)³]` bounds the excess;
+otherwise meter. The reference's 5–30% of fan energy is a population
+estimate for this correction class, not a site prediction. Climate-neutral.
 
 ## Emissions Impact
 Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.

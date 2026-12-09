@@ -3,11 +3,10 @@
 Hot water / boiler plant fault detection rules (`HW-*`). Core source grounding:
 HVAC FDD Reference v1.0 ch.14 (pdf pages 124–127) — the three boiler plant
 problems it specifies: short-cycling, combustion efficiency degradation, and
-the missing OAT lockout. Only for that lockout (HW-0003): in the PNNL
-151-building study a missing lockout was reported in more than a quarter of
-the buildings studied (a study population, not a fleet rate), and while the
-fault is active with no legitimate heating/DHW/freeze/process load being
-served, the metered plant draw being summed is waste in full (see the card).
+the missing OAT lockout. Only for that lockout (HW-0003): while the fault is
+active with no legitimate heating/DHW/freeze/process load being served, the
+metered plant draw being summed is waste in full (see the card). No
+prevalence figure is claimed for HW-0003.
 
 Point dictionary: [`points/hw.points.json`](../../points/hw.points.json).
 Supplementary deep-read sources per the project’s internal research triage (licensed sources; not distributed)

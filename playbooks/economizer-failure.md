@@ -41,9 +41,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 
 1. Manually command the OA damper to 100% and watch it physically move.
 2. If it doesn't move: check actuator power/air supply; check the linkage —
-   disconnected rod ends are the most common RTU economizer failure (rod-end
-   pop-off, bent crank arm, stripped set screw, broken plastic clip). Replace
-   linkage components ($50–$150).
+   in Cowan's (2004) survey of RTU economizers, disconnected rod ends were the
+   most frequent failure mode found (rod-end pop-off, bent crank arm, stripped
+   set screw, broken plastic clip); that ranking is that survey's RTU
+   population, not a general fleet law. Replace linkage components ($50–$150).
 3. If the actuator has failed, replace it ($300–$800).
 4. RTUs: verify barometric relief / power exhaust works — inadequate relief
    creates positive pressure that prevents the damper opening fully.

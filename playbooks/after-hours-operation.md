@@ -21,9 +21,12 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159).
    or duct static pressure > 0.2 in. w.g. during unoccupied hours.
 4. Check the BAS time zone setting — daylight saving mismatches are a common
    culprit.
-5. Quantify the waste: unoccupied runtime hours × fan kW × (1 + thermal
-   conditioning penalty). The thermal penalty is typically 1.5–3× the fan
-   energy because the AHU is also conditioning outdoor air unnecessarily.
+5. Quantify only from site metering: metered fan kW × unoccupied runtime
+   hours for the fan term, plus separately metered conditioning energy where
+   the host actually meters coil/fuel/electric use during the flagged run.
+   No generic thermal-penalty multiplier (such as 1.5–3× fan energy) is
+   assumed; for AHU-0026 the damper-command finding alone prices nothing
+   (see its card).
 
 ## Step 2 — Remote fix
 
@@ -41,8 +44,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159).
 6. Building-wide issues: fix the master schedule and verify all air handlers,
    exhaust fans, and lighting reference the same schedule.
 7. Enable night setback temperatures: widen the unoccupied deadband to ~13 °C
-   heating / ~29 °C cooling (55/85 °F, or site-appropriate values) — EEM-16
-   alone saves 3–16% of site energy depending on building type.
+   heating / ~29 °C cooling (55/85 °F, or site-appropriate values). EEM-16’s
+   3–16% is a population estimate for deadband/setback correction across
+   building types, not a prediction for this site; quantify from metered
+   pre/post energy at comparable conditions.
 
 ## Step 3 — On-site service (rare)
 

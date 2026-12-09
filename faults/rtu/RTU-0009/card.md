@@ -50,7 +50,7 @@ energy_impact:
   affected_subsystem: RTU compressor energy; condensing pressure and discharge temperature
   savings_range: "No generic savings range claimed for packaged RTUs. NIST SP 1087 Figs. 5.16–17 report 1.1–3.4% EER loss at 20% overcharge (reaching 5% only at 32–42% overcharge) on its TXV-equipped test machine (a laboratory population); retained in Energy Impact for scale only, with that population stated."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw ≈ eer_penalty × compressor_kw, where eer_penalty is a host-stated assumption and compressor_kw is host-supplied power. SP 1087’s 1.1–3.4% at 20% overcharge is that laboratory study’s figure for its TXV machine, not a measurement of this unit; the rule reads temperatures only and cannot observe overcharge severity. Preferred: metered compressor energy per unit cooling before/after recovering to nameplate charge."
+  runtime_estimation: "waste_kw ≈ eer_penalty × compressor_kw ONLY where eer_penalty is a host-stated EER-loss fraction for THIS unit and compressor_kw’s basis is stated: against current faulted power P the extra draw is P × d (d = EER-loss fraction); against baseline (corrected) power it is P_base × d/(1 − d). SP 1087’s 1.1–3.4% at 20% overcharge is that laboratory study’s figure for its TXV machine, not a penalty this fault assigns to a site unit, and the rule reads temperatures only. Preferred: matched metering of compressor energy per unit cooling before/after recovering to nameplate charge at comparable conditions."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -133,11 +133,13 @@ EER tolerated best on the machine NIST SP 1087 tested: 20% too much
 refrigerant cost 1.1–3.4% of EER across four operating conditions in that
 laboratory population, and a 5% hit took 32–42% overcharge. Those figures are
 retained for scale only, with their population stated; no generic percentage
-is claimed for packaged RTUs. `waste_kw ≈ eer_penalty × compressor_kw`
-requires a host-stated penalty assumption and host-supplied power, since the
-rule measures a temperature difference and borrows the penalty. Preferred:
-metered compressor energy per unit cooling before/after recovering to
-nameplate charge. The reliability cost (head pressure, discharge temperature)
+is claimed for packaged RTUs, and the fault pattern does not establish a
+penalty fraction for a site unit. Any `eer_penalty × compressor_kw` form must
+state its power basis (against current faulted power the extra draw is
+`P × d`; against baseline power, `P_base × d/(1 − d)` — the same discipline
+as RTU-0008). Preferred: matched metering of compressor energy per unit
+cooling before/after recovering to nameplate charge at comparable
+conditions. The reliability cost (head pressure, discharge temperature)
 this rule cannot size is the larger reason to correct the charge.
 
 ## Emissions Impact

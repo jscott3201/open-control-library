@@ -41,10 +41,14 @@ HW-0006 to MEDIUM. `HW-0006`, `HW-0007`, `HW-0008`: the combined 1–3% of site
 energy reset figure (source and attribution unconfirmed; the AHU EEM-12 figure
 prices fan DSP reset) is removed everywhere, with all annual ranges; HW-0008
 confidence to MEDIUM. `HW-0003` and the HW index: the >25% lockout-prevalence
-figure is retained only scoped to the PNNL 151-building study population, the
-100%-while-active statement conditioned on no legitimate
+figure is deleted (unsupported: no primary page or denominator supplied for
+the attribution, so labelling it a study result would still be unsupported);
+the 100%-while-active statement is conditioned on no legitimate
 heating/DHW/freeze/process load, the waste formula corrected to per-unit sums
-over firing boilers and running pumps, and the annual range removed.
+over firing boilers and running pumps, the annual range removed, and the
+metadata made contingent — the rule has no meter input, so classification is
+PROXY_ESTIMATION/PROXY_EMISSIONS at MEDIUM confidence, quantified only where
+the host independently meters both sums.
 `RTU-0007`, `RTU-0008`, `RTU-0009`: generic compressor-energy percentages and
 annual ranges removed; NIST SP 1087 and BEE figures retained only with their
 laboratory populations and thumb-rule status stated, metered power preferred.
@@ -54,8 +58,28 @@ claimed) are corrected, as are the conflicting energy headers in the
 `economizer-failure`, `missing-reset`, `rtu-compressor-refrigerant`,
 `stuck-actuator`, `simultaneous-hc` and `after-hours-operation` playbooks.
 `points/ahu.points.json`: the stale "VAV dictionary pending" notes now point to
-`zone_dmpr_pos` and `rht_vlv_cmd` in `points/vav.points.json`. No graph, vector,
-receipt, parameter, point identity or `ENGINE_PIN` change. (GitHub #165)
+`zone_dmpr_pos` and `rht_vlv_cmd` in `points/vav.points.json`. Independent-review
+corrections in the same entry: `AHU-0026` is QUALITATIVE_ONLY/QUALITATIVE_EMISSIONS
+(its absolute-temperature term falsely claimed a sign and counted beneficial
+economizing as waste; attribution needs separate metered site loads);
+`RTU-0008`'s `d/(1 − d)` basis is corrected (valid only on baseline power;
+against current faulted power the extra draw is `P × d`, and the fault pattern
+does not establish `d` — matched metering preferred, assessment only otherwise,
+with RTU-0007/RTU-0009 put on the same stated-basis footing); `AHU-0024`,
+`AHU-0031` and `HW-0006` prefer matched measured kW for a reset, with any
+affinity cube bounded to a fixed system curve at homologous operating points
+under a site-calibrated fan/pump model and never applied across the
+resistance/damper/staging changes a reset makes; `AHU-0037`'s quoted PNNL term
+sign is corrected (its `(mat − oat)` term is differently signed from
+`(oat − rat)` and is no longer equated with it); the legacy index-copy energy
+notes on `AHU-0006`, `AHU-0014` and `AHU-0015` are reconciled with their
+frontmatter; `after-hours-operation` (generic thermal multiplier and unscoped
+EEM-16 saving) and `economizer-failure` (unscoped failure-mode ranking) playbook
+lines are fixed; and `AHU-0023` receives energy/prevalence-only corrections
+(its invented climate-factor annual formula and annual kg range removed, HIGH
+to MEDIUM, EEM-05 and the combined-problem 74% retained only scoped to their
+study populations; no behavior change). No graph, vector, receipt, parameter,
+point identity or `ENGINE_PIN` change. (GitHub #165)
 
 ### Verify the final twelve air-handler drafts
 

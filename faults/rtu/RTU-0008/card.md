@@ -63,7 +63,7 @@ energy_impact:
   affected_subsystem: RTU compressor energy — capacity lost to reduced refrigerant mass flow
   savings_range: "No generic savings range claimed for packaged RTUs. NIST SP 1087 Figs. 5.16–17 report 6.5–13% EER loss at a 20% charge shortfall on its TXV-equipped R410A test machine (a laboratory residential heat-pump population); retained in Energy Impact for scale only, with that population stated."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw = compressor_kw × d / (1 − d), where d is the site EER-degradation fraction and compressor_kw is host-supplied metered/established power. d is NOT observable from this rule, which reports a pattern, not a severity: SP 1087’s d ≈ 0.065–0.13 at a 20% shortfall is that study’s laboratory population figure, usable only as a labelled assumption until a technician’s measurement supplies a site value. Preferred: metered compressor kW and delivered cooling before/after recharge."
+  runtime_estimation: "Assessment only unless the host meters: the fault pattern establishes the SIGN of an efficiency loss, not its size — it does not establish a degradation fraction d for this unit. Preferred estimate: matched metering of compressor power at delivered cooling before/after recharge at comparable conditions (waste = metered faulted power − metered corrected power for the same delivered cooling). The former form compressor_kw × d/(1 − d) is valid only with compressor_kw as BASELINE (corrected) power; applied to current faulted power it overstates. With current faulted power P and a site-measured EER-loss fraction d, the extra draw is P × d. SP 1087’s d ≈ 0.065–0.13 at a 20% shortfall is that laboratory study’s population figure, not a value this fault assigns to a site unit."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -136,16 +136,20 @@ the card's main deviation.
    fabricates the pattern on a correctly charged machine
 
 ## Energy Impact
-EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION.
-`waste_kw = compressor_kw × d / (1 − d)`, the extra compressor runtime
-needed to deliver the same cooling at a degraded EER. The rule reports that
-charge is low, not by how much, so `d` (the EER-degradation fraction) and
-`compressor_kw` are host inputs, not measurements of this rule. For scale
-only, on the population NIST SP 1087 actually tested (a TXV-equipped R410A
-machine in its laboratory): a 20% charge shortfall cost 6.5–13% of EER
-(Figs. 5.16–17). No generic percentage is claimed for packaged RTUs, and a
-site value of `d` must come from measurement. Preferred estimate: metered
-compressor energy per unit of cooling before/after recharge.
+EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION — assessment only unless
+metered. The rule reports that charge is low, not by how much: a temperature
+pattern establishes the sign of an efficiency loss, not a degradation
+fraction `d` for the unit in front of a technician. Preferred estimate is
+matched metering — compressor power at delivered cooling before and after
+recharge at comparable conditions; the waste is the metered difference.
+For scale only, on the population NIST SP 1087 actually tested (a
+TXV-equipped R410A machine in its laboratory), a 20% charge shortfall cost
+6.5–13% of EER (Figs. 5.16–17); no generic percentage is claimed for packaged
+RTUs. Arithmetic note: `d/(1 − d)` applies only to *baseline* (corrected)
+power; against current faulted power `P` with a site-measured EER-loss
+fraction `d`, the extra draw is `P × d`. Same basis discipline as
+RTU-0007/RTU-0009: state which power (current or baseline) any penalty
+fraction multiplies, or meter.
 
 ## Emissions Impact
 Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
@@ -157,6 +161,8 @@ leak rate is not observable from any point the rule reads. Sites with
 refrigerant-tracking obligations should account for it separately.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The former `compressor_kw × d/(1 − d)` runtime form multiplied an unstated power basis and treated the fault pattern as establishing `d`; corrected to matched metering preferred, assessment only otherwise, with the baseline-vs-current power basis stated (consistent with RTU-0007/RTU-0009). Generic percentages and annual kg ranges removed.
 
 - **The 0.5 °C subcooling floor is a sub-condition flag, not an evaluability
   gate.** SP 1087 uses it (§5.4.4) to select *which* fault-direction chart

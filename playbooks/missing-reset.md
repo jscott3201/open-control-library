@@ -55,8 +55,11 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156).
    DSP setpoint should decrease when zone dampers are mostly closed.
 3. The fault should clear within one evaluation window (typically 7 days).
 4. Population estimates (AHU only): ~2.5% of site energy from SAT reset alone
-   (PNNL national median); EEM-12's 1–3% for DSP reset. The "20% reduction
-   yields ~49%" figure is a fan-*speed* affinity illustration (0.8³ = 0.512),
-   not a pressure-setpoint conversion: for AHU-0031 and HW-0006, estimate only
-   from measured fan/pump speed and power at comparable operating conditions,
-   or metered kW before/after. No percentage is claimed for HW-0006/HW-0008.
+   (PNNL national median, EEM-05); EEM-12's 1–3% for DSP reset. The "20%
+   reduction yields ~49%" figure is a fan-*speed* affinity illustration
+   (0.8³ = 0.512) along a fixed system curve at homologous operating points
+   with a site-calibrated fan model — not a pressure-setpoint conversion, and
+   not valid across the damper/resistance/staging changes a reset itself
+   makes. Preferred for AHU-0024/AHU-0031 and HW-0006: matched measured kW
+   before/after at comparable conditions. No percentage is claimed for
+   HW-0006/HW-0008.

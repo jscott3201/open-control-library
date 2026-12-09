@@ -211,12 +211,16 @@ cause is a sensor error there is nothing to attribute.
   applies to the shipped rule and lives in `preconditions`.
 - **Severity 2 is the library's.** The §5.8.1 index carries no severity column.
   Severity 2 puts this fault with AHU-0016 and AHU-0020 rather than the
-  001-range comparison rules at 3, which is where CRITICAL_WASTE and HIGH
-  confidence point. G36's Level 3 alarm grading is a priority scheme, not this
+  001-range comparison rules at 3, which is where CRITICAL_WASTE points. G36's Level 3 alarm grading is a priority scheme, not this
   library's 1–4 scale.
-- **The energy profile is the index row's; the runtime formula, climate
-  sensitivity, and emissions block are the library's,** reasoned from the
-  operating states the fault is evaluated in.
+- **The energy profile is no longer the index row's copied values.** The
+  §5.8.1 row supplied the original energy profile (including its confidence,
+  direct-measurement classification and EEM-03 percentage); under GitHub #165
+  those are replaced by this library's own classification (PROXY_ESTIMATION/
+  PROXY_EMISSIONS, MEDIUM, no generic percentage — see the catalog-correction
+  bullet above), because airflow and coil load are not measured. The runtime
+  formula, climate sensitivity and emissions block are the library's, reasoned
+  from the operating states the fault is evaluated in.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load waits out the full 30
   minutes instead of alarming on the first tick after a controller restart.

@@ -55,7 +55,7 @@ energy_impact:
   affected_subsystem: AHU fan energy (cubic fan-speed estimate)
   savings_range: "1–3% of site energy is PNNL-25985 EEM-12’s population estimate for correcting missing DSP reset in AHUs; it is not a prediction for this site"
   climate_sensitivity: neutral
-  runtime_estimation: "Optional speed-based estimate only: saved_kw ≈ baseline_fan_kw × [1 − (new_speed/baseline_speed)³], where baseline_fan_kw and both speeds are MEASURED fan/VFD values at comparable airflow and zone-damper demand, and baseline_fan_kw is the measured power at baseline_speed under those same conditions. A pressure setpoint reduction alone determines neither the speed change nor the saving, and this rule reads no speed or power. The affinity form is approximate (fixed system curve, drive losses excluded); otherwise estimate from metered fan kW before/after at comparable conditions."
+  runtime_estimation: "Preferred: matched measured fan kW for a commissioned reset — metered fan power before/after at comparable airflow, zone-damper demand and operating conditions; the saving is the measured difference. A speed-cube form, saved_kw ≈ baseline_fan_kw × [1 − (new_speed/baseline_speed)³], is an affinity illustration only along a FIXED system curve at homologous operating points (same damper positions/system resistance and staging, flow proportional to speed, with a site-calibrated fan model); a reset changes damper positions and hence system resistance, so cubing across the reset — or across changed staging — is not valid, and no estimate follows from speeds at simultaneously-fixed flow conditions that the reset itself changes. This rule reads no speed or power."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -107,20 +107,19 @@ and low demand: `evaluation_window + alarm_delay` (4 days).
 
 ## Energy Impact
 EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
-reads a duct-static-pressure setpoint and the maximum zone damper command; it
-measures no fan speed and no power, so no saving follows from the pressure
-signal alone. Where a host has measured fan data at comparable airflow and
-damper demand:
-
-```
-saved_kw ≈ baseline_fan_kw × [1 − (new_speed/baseline_speed)³]
-```
-
-`baseline_fan_kw` and both speeds must be measured values under comparable
-operating conditions (a 20% *speed* reduction giving ~49% less power is the
-affinity illustration, 0.8³ = 0.512 — not a pressure-setpoint conversion).
-PNNL-25985 EEM-12's 1–3% of site energy is a population estimate for DSP-reset
-correction in AHUs, retained here only with that scope. Climate-neutral.
+reads a duct-static-pressure setpoint and the maximum zone damper command;
+it measures no fan speed and no power. Preferred estimate for a commissioned
+reset is matched measured fan kW — metered power before/after at comparable
+airflow, damper demand and operating conditions. The affinity cube
+(`baseline_fan_kw × [1 − (new_speed/baseline_speed)³]`, e.g. a 20% *speed*
+reduction giving ~49% less power, 0.8³ = 0.512) describes operation along a
+fixed system curve at homologous points with a site-calibrated fan model;
+it does not survive the reset itself, which changes damper positions and
+system resistance (and possibly staging). No cube is applied across changed
+resistance/damper/staging, and a pressure-setpoint change alone yields no
+estimate. PNNL-25985 EEM-12's 1–3% of site energy is a population estimate
+for DSP-reset correction in AHUs, retained here only with that scope.
+Climate-neutral.
 
 ## Emissions Impact
 Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
