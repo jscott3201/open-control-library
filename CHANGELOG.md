@@ -16,6 +16,16 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the heat pump fault bundles
+
+`HP-0001`, `HP-0002`, `HP-0003`, `HP-0004`, `HP-0005`, `HP-0006`, `HP-0007`
+and `HP-0008` catch all 25 mutants at engine `v0.8.0`. Five new scenarios
+distinguish evaluable COP time, defrost starts versus completions, signed
+subcooling, time inside the TXV control range, and auxiliary heat overlap
+above lockout. HP grows from 120 to 125 scenarios. Correct card and scenario
+prose, including the reversing-valve discharge limits and the two defrost
+timers, and repair heat-pump playbook citations. (GitHub #155)
+
 ### Verify the fan coil unit fault bundles
 
 `FCU-0001`, `FCU-0002`, `FCU-0003`, `FCU-0004`, `FCU-0005`, `FCU-0006`

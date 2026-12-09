@@ -1,6 +1,24 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 60, "horizon_s": 3600 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_heating_minimum.cxf.jsonld",
+      "description": "Calls heating discharge at the configured minimum too cold."
+    },
+    {
+      "path": "mutants/short_heating_settle.cxf.jsonld",
+      "description": "Judges discharge temperature one minute early after entering heating mode."
+    },
+    {
+      "path": "mutants/short_mode_alarm_delay.cxf.jsonld",
+      "description": "Reports a settled mode contradiction one minute early."
+    },
+    {
+      "path": "mutants/noncooling_means_heating.cxf.jsonld",
+      "description": "Treats every command other than cooling, including an unmapped mode, as heating."
+    }
+  ],
   "scenarios": [
     {
       "name": "cooling_mode_supply_air_cold",

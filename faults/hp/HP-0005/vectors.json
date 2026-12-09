@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 9000 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_subcooling.cxf.jsonld",
+      "description": "Calls liquid subcooling at the configured band overcharge."
+    },
+    {
+      "path": "mutants/short_overcharge_delay.cxf.jsonld",
+      "description": "Reports high subcooling after 25 minutes instead of 30."
+    },
+    {
+      "path": "mutants/unsigned_liquid_temperature_gap.cxf.jsonld",
+      "description": "Uses the magnitude of the liquid-temperature difference even when the liquid line is hotter than condensing saturation."
+    }
+  ],
   "scenarios": [
     {
       "name": "nominal_subcooling_healthy",
@@ -92,7 +106,7 @@
     },
     {
       "name": "alarm_clears_after_charge_recovered",
-      "description": "Recovery: 15 K of subcooling alarms at 1800 s, the technician recovers the excess charge at t = 5400 s (playbook step 2), and the liquid line returns to 6 K of subcooling. yFault drops on that tick — TrueDelay only delays the rising edge.",
+      "description": "Recovery: 15 K of subcooling alarms at 1800 s, the technician recovers the excess charge at t = 5400 s (playbook Step 3, COP item 2), and the liquid line returns to 6 K of subcooling. yFault drops on that tick — TrueDelay only delays the rising edge.",
       "inputs": {
         "cond_sat_temp": 50.0,
         "liquid_temp": [
@@ -104,6 +118,22 @@
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5100, "equals": true },
         { "output": "yFault", "from_s": 5700, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "large_negative_subcooling_is_not_overcharge",
+      "description": "A liquid-line probe reading 60 °C against 45 °C condensing saturation gives −15 K of subcooling. Its magnitude exceeds 12 K, but the signed difference cannot satisfy the high band, even after the full delay.",
+      "inputs": {
+        "cond_sat_temp": 45.0,
+        "liquid_temp": 60.0
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 300,
+          "to_s": 9000,
+          "equals": false
+        }
       ]
     }
   ]

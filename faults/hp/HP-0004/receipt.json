@@ -1,0 +1,396 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 7200,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 3,
+      "entries": [
+        {
+          "content_id": "oce:canon1:47e53fe5cecf42279ecbc62e7378f757185bf1dab3854376e1c53ec2cb7f9a9e",
+          "digest": "fnv1a128:e610f21d9f25d223a9866de29aa53ebe",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hp_0004.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/inclusive_high_superheat.cxf.jsonld",
+          "scenario": "superheat_exactly_at_the_band",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:6d2bae6afc78649f762f4b423c3b0f5e7ff550c6fe48c555db52ac9ce2a5fc95",
+          "digest": "fnv1a128:8352d15edf03b2480dc881ee624a95b2",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hp_0004.yFault",
+            "t": 1500.0
+          },
+          "path": "mutants/short_undercharge_delay.cxf.jsonld",
+          "scenario": "undercharge_with_liquid_still_subcooled",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:c5b378ad19c8a8774003b2fe205d8f234ff2fb5a6935209c733abf33c90fb2f7",
+          "digest": "fnv1a128:730d102dd617ea855fafd959e93c6143",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hp_0004.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/superheat_after_subcool_timer.cxf.jsonld",
+          "scenario": "timer_starts_when_the_second_conjunct_arrives",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 3
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 50,
+          "failed": 0,
+          "masked": 0,
+          "passed": 50
+        },
+        "name": "correctly_charged_unit",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "undercharge_with_liquid_still_subcooled",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 50,
+          "failed": 0,
+          "masked": 0,
+          "passed": 50
+        },
+        "name": "high_superheat_with_high_subcooling_is_not_undercharge",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 50,
+          "failed": 0,
+          "masked": 0,
+          "passed": 50
+        },
+        "name": "low_subcooling_alone_while_the_valve_compensates",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "superheat_exactly_at_the_band",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 24,
+          "failed": 0,
+          "masked": 0,
+          "passed": 24
+        },
+        "name": "superheat_just_above_the_band",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "subcooling_exactly_at_the_band",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 24,
+          "failed": 0,
+          "masked": 0,
+          "passed": 24
+        },
+        "name": "subcooling_just_below_the_band",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "subcooling_exactly_at_the_two_phase_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "subcooling_below_the_two_phase_floor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 24,
+          "failed": 0,
+          "masked": 0,
+          "passed": 24
+        },
+        "name": "timer_starts_when_the_second_conjunct_arrives",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 25,
+          "failed": 0,
+          "masked": 0,
+          "passed": 25
+        },
+        "name": "transient_superheat_excursion_never_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 23,
+          "failed": 0,
+          "masked": 0,
+          "passed": 23
+        },
+        "name": "alarm_clears_after_the_charge_is_restored",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 25,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 50,
+          "failed": 0,
+          "masked": 0,
+          "passed": 50
+        },
+        "name": "idle_unit_reads_healthy_and_the_flag_reads_saturated",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 350,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 517,
+        "failed": 0,
+        "masked": 0,
+        "passed": 517
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 14,
+        "total": 14
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:e1834fd537e774bc722a7c8cc3d654b136560e03ddff3b8fe1d53b16fcfef711",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:73d7235cb8efd08667b810b7c1364c84",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:92130c5e6ed1606840358640c99c01cf",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

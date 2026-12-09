@@ -5,7 +5,7 @@ derived_from: null
 id: HP-0005
 name: Refrigerant overcharge — high liquid subcooling
 equipment: hp
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -51,6 +51,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:1af6429f69d62d58a908a066bf76859e990fb12ef86cde9c33c3a93e04bd61eb"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:5556439572b0afb58d51955dcb1583d6"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -92,8 +97,8 @@ defrost are host preconditions, and the source's own 0.5 °C TXV test is
 implied by any subcooling large enough to fire this rule (see Deviations).
 
 The comparison is strict, so a unit sitting exactly on the band reads healthy.
-`persist` requires 30 continuous minutes and `delayOnInit = true` holds that
-window across a controller restart.
+`persist` requires 30 continuous minutes and `delayOnInit = true` requires a fresh
+window after restart.
 
 ## Possible Diagnoses
 

@@ -1,0 +1,33 @@
+sequence hp_0003
+derived_from none
+in mode_command : Integer
+in sat : Real
+out yFault : Boolean
+block kHeat = CDL.Integers.Sources.Constant(k = 1)
+block kCool = CDL.Integers.Sources.Constant(k = 2)
+block isHeat = CDL.Integers.Equal
+block isCool = CDL.Integers.Equal
+block heatSettled = CDL.Logical.TrueDelay(delayTime = 540.0, delayOnInit = true)
+block coolSettled = CDL.Logical.TrueDelay(delayTime = 600.0, delayOnInit = true)
+block satLow = CDL.Reals.LessThreshold(t = 28.0)
+block satHigh = CDL.Reals.GreaterThreshold(t = 18.0)
+block heatBad = CDL.Logical.And
+block coolBad = CDL.Logical.And
+block anyBad = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+kHeat.y -> isHeat.u2
+kCool.y -> isCool.u2
+isHeat.y -> heatSettled.u
+isCool.y -> coolSettled.u
+heatSettled.y -> heatBad.u1
+coolSettled.y -> coolBad.u1
+satLow.y -> heatBad.u2
+satHigh.y -> coolBad.u2
+heatBad.y -> anyBad.u1
+coolBad.y -> anyBad.u2
+anyBad.y -> persist.u
+persist.y -> yFault
+mode_command -> isHeat.u1
+mode_command -> isCool.u1
+sat -> satLow.u
+sat -> satHigh.u

@@ -1,6 +1,20 @@
 {
   "schema": "oce/vectors/v1",
   "clock": { "step_s": 300, "horizon_s": 7200 },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_high_superheat.cxf.jsonld",
+      "description": "Treats superheat exactly at the high band as part of the undercharge signature."
+    },
+    {
+      "path": "mutants/short_undercharge_delay.cxf.jsonld",
+      "description": "Reports undercharge after 25 minutes of divergence instead of 30."
+    },
+    {
+      "path": "mutants/superheat_after_subcool_timer.cxf.jsonld",
+      "description": "Credits low subcooling before superheat rises enough to complete the undercharge signature."
+    }
+  ],
   "scenarios": [
     {
       "name": "correctly_charged_unit",
@@ -75,7 +89,7 @@
     },
     {
       "name": "subcooling_exactly_at_the_two_phase_floor",
-      "description": "Evaluability-flag edge: subcooling is exactly subcooling_two_phase_floor (30.5 − 30.0 = 0.5, binary-exact). The floor test is a strict `<`, so yTxvSaturated is false — and the fault asserts anyway, because the flag is a sub-condition, not a gate.",
+      "description": "TXV saturation diagnostic edge: subcooling is exactly subcooling_two_phase_floor (30.5 − 30.0 = 0.5, binary-exact). The floor test is a strict `<`, so yTxvSaturated is false — and the fault asserts anyway, because the flag is a sub-condition, not a gate.",
       "inputs": { "suction_temp": 25.0, "evap_sat_temp": 5.0, "cond_sat_temp": 30.5, "liquid_temp": 30.0 },
       "expect": [
         { "output": "yTxvSaturated", "from_s": 0, "to_s": 7200, "equals": false },

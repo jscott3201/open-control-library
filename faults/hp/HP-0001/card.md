@@ -5,7 +5,7 @@ derived_from: null
 id: HP-0001
 name: COP degradation vs baseline
 equipment: hp
-status: draft
+status: verified
 phase: 2
 method: statistical
 severity: 3
@@ -47,12 +47,12 @@ params:
   cop_ratio_threshold:
     default: 0.85
     unit: "1"
-    description: "Fraction of the baseline COP the unit must stay above. 0.85 is the reference's 15% degradation threshold written as a ratio: fault when measured < 0.85 × expected."
+    description: "Minimum acceptable fraction of the baseline COP; equality is clear. 0.85 is the reference's 15% degradation threshold written as a ratio: fault when measured < 0.85 × expected."
     cxf: allowed.k
   elec_power_min:
     default: 0.5
     unit: kW
-    description: Compressor draw below which the COP quotient is not evaluated. Guards the division — at zero draw the quotient is NaN, and at a standby trickle it reads as total degradation. Retune to the smallest real compressor draw the unit produces at minimum capacity.
+    description: Minimum compressor draw for evaluation. At or below the floor the graph suppresses the verdict; both meters at zero give NaN, while zero heat at a positive standby draw gives COP zero. Retune to the smallest real compressor draw the unit produces at minimum capacity.
     cxf: pwrOk.t
   alarm_delay:
     default: 3600.0
@@ -67,6 +67,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:c9f82ec06d7e6f1e991baec1e82997e740648cbbdf4075a0e06c4dd31aa27d59"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:b4b6903df488f17b4fcab614368638e6"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -99,11 +104,10 @@ Block graph (`graph.cxf.jsonld`):
 ![HP-0001 block graph](diagram.svg)
 
 `oatSlope` and `expected` are the fitted line; `allowed` scales it by the
-tolerance, so the test is against a second line parallel to the first rather
-than against a number.
+tolerance, so both the slope and intercept of the alarm threshold scale with the fitted line.
 
 `cop` is the rule's only division and its denominator goes to zero every time
-the compressor stops; `pwrOk` guards it. With both meters at zero the quotient
+the compressor stops; `pwrOk` gates the verdict on compressor draw. With both meters at zero the quotient
 is NaN; with a standby trickle and no heat output it is a clean, believable
 0.0 — the more dangerous case, since nothing downstream would flag it. `pwrOk`
 drives both the boundary output `yPowerOk` and `gate`, so a unit below the floor
@@ -112,7 +116,7 @@ holds `yFault` down and the host reads the silence as NO_EVAL, not healthy.
 The comparison is strict, so a unit exactly on the allowed line reads healthy.
 `persist` requires 60 continuous minutes of shortfall — long enough to ride out
 a defrost cycle, a capacity step, or a load transient — and `delayOnInit = true`
-holds that window across a controller restart.
+requires a fresh full window after a controller restart.
 
 ## Possible Diagnoses
 
@@ -185,10 +189,10 @@ more than the annual average kWh figure suggests.
   cooling separately and this rule has no mode input: one line, one alarm. A
   reversible unit runs two instances with two fitted pairs, and the host enables
   whichever matches the mode currently commanded.
-- **Strict `<` at the allowance, where the playbook reads inclusively.** The heat
-  pump playbook's step 1.a calls a 15% or greater drop below the baseline curve
-  degradation, but CDL Reals has no `LessEqual`, so the strict form is the
-  expressible one and a unit sitting exactly on the allowed line reads healthy.
+- **Strict `<` at the allowance, where the playbook reads inclusively.** Step 1 (item 3) of the heat
+  pump playbook calls a 15% or greater drop below the baseline curve
+  degradation. This rule uses `Less`, so a unit sitting exactly on the
+  allowed line reads healthy.
   Both sides of the boundary are pinned; the disagreement is measure-zero.
 - **`method: statistical` describes the baseline's provenance, not the runtime.**
   The graph performs one division, one multiply-add, one scale and one
