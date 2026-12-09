@@ -5,7 +5,7 @@ derived_from: null
 id: PMP-0001
 name: Pump commanded on, no flow detected
 equipment: pmp
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -30,7 +30,7 @@ points:
   - pump_flow
 outputs:
   - name: yFault
-    description: True while the pump has been commanded on and proven running for at least flow_check_delay with its flow below no_flow_threshold, continuously for a further alarm_delay
+    description: True when pump_cmd and pump_status have both been true for flow_check_delay and remain true with flow below no_flow_threshold for a further alarm_delay
   - name: yRunOk
     description: Evaluability signal — true when pump_cmd and pump_status have both been true for flow_check_delay, which is when the flow reading means something. False means NO_EVAL and the host must ignore yFault
 params:
@@ -57,6 +57,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
+verified:
+  content_id: "oce:canon1:14e62bd6c2152c709778b21f1b26359ecb2a8b654b42400d13a2681052f38045"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:9a9a0e9efd3ee5f6f28307796034f422"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -102,7 +107,7 @@ that has been running for hours and loses its flow alarms at 300 s, because the
 run condition settled long ago and only `persist` is left to run.
 
 `yRunOk` is also the rule's whole answer to the reference's NO_EVAL row. Four
-states hold it down and none of them is a healthy pump: the pump is off, it is
+states hold it down and none establishes whether the pump is delivering flow: the pump is off, it is
 commanded on and not running, it is running while commanded off, or it started
 less than a minute ago. `noFlow` is a strict `Reals.LessThreshold`, so flow
 sitting exactly on the threshold is not no-flow.
@@ -170,12 +175,9 @@ it as protective value rather than as CO₂e, and so does this card.
   would give the same 360 s alarm on a dry start and a 60 s slower alarm on every
   mid-run flow loss, for no stated reason. This chain is therefore not a
   repackaged single delay, and collapsing the two tunables would change behaviour.
-- **The command/status mismatch is NO_EVAL here and is nobody's fault rule
-  today.** A pump commanded on that never proves running, and a pump running
-  against a command of off, are both real and both silent in this library:
-  `yRunOk` goes false and this rule stands down. The check that would cover them
-  is a status-versus-command comparison the library has for fans only in the
-  after-hours sense (AHU-0018, RTU-0006). The reference's vector table has
+- **A command/status mismatch is NO_EVAL here.** `yRunOk` is false in either
+  direction. PMP-0003 evaluates the mismatch itself, with separate proof times
+  for a failed start and an unexpected run. The reference's vector table has
   the same hole — it publishes OFF/OFF as NO_EVAL and states no verdict for the
   mismatch rows — so this decision is the card's, not a transcription.
 - **The flow meter is uncorroborated and the rule reports its failure as a pump
@@ -238,7 +240,7 @@ it as protective value rather than as CO₂e, and so does this card.
   untrustworthy for the first minute exactly as after a real start.
 - Three of the reference's test vectors are published and reproduced under their
   own names — normal operation, no flow while running, and pump off; the
-  remaining eleven scenarios in `vectors.json` are library-authored.
+  remaining scenarios in `vectors.json` are library-authored.
 - `clusters` is empty: `clusters/clusters.json` defines no cluster containing a
   pump rule, and this card does not edit the cluster set.
 

@@ -16,6 +16,16 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the hydronic pump fault bundles
+
+`PMP-0001`, `PMP-0002`, `PMP-0003`, `PMP-0004`, `PMP-0005` and `PMP-0006`
+catch all 17 mutants at engine `v0.8.0`. Three new scenarios show that a command
+without proof does not settle the flow check, time stopped does not count toward
+deadheading, and a failed start does not shorten the unexpected-run proof time.
+PMP grows from 96 to 99 scenarios. Clarify the command/proof and no-flow
+descriptions, the raw start count during warm-up and the stopped-flow delay;
+correct the delivery-rule identifiers in the family index. (GitHub #152)
+
 ### Verify the fan-powered terminal fault bundles
 
 `FPB-0001`, `FPB-0002`, `FPB-0003`, `FPB-0004`, `FPB-0005` and `FPB-0006`

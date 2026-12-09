@@ -718,7 +718,7 @@
       "family": "pmp",
       "name": "Pump commanded on, no flow detected",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "PMP-FC-050"
     },
     {
@@ -726,7 +726,7 @@
       "family": "pmp",
       "name": "Pump deadheading (high DP, low/no flow)",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "PMP-FC-051"
     },
     {
@@ -734,7 +734,7 @@
       "family": "pmp",
       "name": "Pump proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -742,7 +742,7 @@
       "family": "pmp",
       "name": "Pump short-cycling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -750,7 +750,7 @@
       "family": "pmp",
       "name": "Flow through stopped pump",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -758,7 +758,7 @@
       "family": "pmp",
       "name": "Pump input-power degradation",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

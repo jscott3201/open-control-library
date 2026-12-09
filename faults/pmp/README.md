@@ -14,12 +14,12 @@ Loop-agnostic: the same rules bind to CHW, HW, or condenser-water pumps.
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| PMP-0001 | Pump commanded on, no flow detected | 2 | rule | **draft** |
-| PMP-0002 | Pump deadheading (high DP, low/no flow) | 2 | rule | **draft** |
-| PMP-0003 | Pump proof-of-operation failure | 2 | rule | **draft** |
-| PMP-0004 | Pump short-cycling | 3 | rule | **draft** |
-| PMP-0005 | Flow through stopped pump | 2 | rule | **draft** |
-| PMP-0006 | Pump input-power degradation | 3 | statistical | **draft** |
+| PMP-0001 | Pump commanded on, no flow detected | 2 | rule | **verified** |
+| PMP-0002 | Pump deadheading (high DP, low/no flow) | 2 | rule | **verified** |
+| PMP-0003 | Pump proof-of-operation failure | 2 | rule | **verified** |
+| PMP-0004 | Pump short-cycling | 3 | rule | **verified** |
+| PMP-0005 | Flow through stopped pump | 2 | rule | **verified** |
+| PMP-0006 | Pump input-power degradation | 3 | statistical | **verified** |
 
 All six are Phase 2. Thresholds that depend on pump size, branch design flow,
 sensor uncertainty, or a fitted model are explicitly site-configured on their
@@ -27,9 +27,9 @@ cards.
 
 ## Relationships
 
-- **PMP-0001 vs -051** differ in what they can see: -050 needs only
+- **PMP-0001 and PMP-0002** differ in what they can see: PMP-0001 needs only
   cmd/status/flow and catches the broad "no useful work" condition;
-  -051 adds the DP signature that distinguishes true deadheading (valves
+  PMP-0002 adds the DP signature that distinguishes true deadheading (valves
   closed against a running pump) from impeller/coupling failure (DP low).
   Diagnosis order in the shared [vfd-pump-faults](../../playbooks/vfd-pump-faults.md)
   playbook follows that split.

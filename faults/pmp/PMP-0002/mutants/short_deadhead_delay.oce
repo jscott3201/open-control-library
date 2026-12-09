@@ -1,0 +1,19 @@
+sequence pmp_0002
+derived_from none
+in pump_status : Boolean
+in pump_dp : Real
+in pump_flow : Real
+out yFault : Boolean
+block dpHigh = CDL.Reals.GreaterThreshold(t = 300.0)
+block lowFlow = CDL.Reals.LessThreshold(t = 2.0)
+block hydraulic = CDL.Logical.And
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 240.0, delayOnInit = true)
+dpHigh.y -> hydraulic.u1
+lowFlow.y -> hydraulic.u2
+hydraulic.y -> gate.u2
+gate.y -> persist.u
+persist.y -> yFault
+pump_status -> gate.u1
+pump_dp -> dpHigh.u
+pump_flow -> lowFlow.u

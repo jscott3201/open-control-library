@@ -5,7 +5,7 @@ derived_from: null
 id: PMP-0003
 name: Pump proof-of-operation failure
 equipment: pmp
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 2
@@ -16,7 +16,7 @@ source:
   - "ASHRAE Guideline 36-2021 §5.20.17.6 (chilled water plant pumps and tower fans) and §5.21.10.5 (hot water plant pumps) — the pump command/status alarm this card instantiates: commanded on with status off is Level 2 after 15 s, commanded off with status on is Level 4 after a separate 60 s window. Two directions, two windows, two severities; both proof-time defaults are the standard's own numbers"
   - "ASHRAE Guideline 36-2021 §5.1.6 — the definition of *proven*: the equipment's DI status point matches the state its DO command point was set to. This rule is that comparison, held in both directions"
   - "Clause numbers verified against the G36-2021 text by the HW-0009 agent, batch 23, and recorded in _research/local/engine-block-inventory-fdd-candidates.md — which also corrects the §5.1.5 attribution this batch's brief carried (that clause is outdoor-air sensor selection)"
-  - "The gap is reserved twice inside this library: PMP-0001's Deviations — 'the command/status mismatch is NO_EVAL here and is nobody's fault rule today' — and VFD-0001's Deviations — 'a run-status-versus-command comparison at equipment level, which this library has no drive rule for'"
+  - "Before this proof rule was added, two cards described the gap: PMP-0001's Deviations — 'the command/status mismatch is NO_EVAL here and is nobody's fault rule today' — and VFD-0001's Deviations — 'a run-status-versus-command comparison at equipment level, which this library has no drive rule for'"
   - "Buildings.Controls.OBC.CDL.Logical.Proof (Hu & Wetter, March 2023), read at engine pin e2ff2f8 from third_party/modelica-buildings-cdl/Buildings/Controls/OBC/CDL/Logical/Proof.mo — the standardized command-vs-status idiom, and the vocabulary this card's two directions inherit (yLocFal / yLocTru). The block is exported at the pin and is deliberately NOT used; see Deviations"
   - "HVAC FDD Reference v1.0 ch.15 'Pumps' carries no command-versus-status card — its two are PMP-0001 and PMP-0002 — so name, severity and category are argued here against G36's alarm levels rather than transcribed"
   - "points/pmp.points.json pump_cmd and pump_status — the status point's provenance note (current switch or VFD run feedback) is what the retune guidance on both windows is argued from"
@@ -57,6 +57,11 @@ energy_impact:
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
+verified:
+  content_id: "oce:canon1:624c31d9209f111354fb02ba8664c0543452e482188334d3532d5c5b56577d7e"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:b264f1d32b4a64524c971a6fa32cb768"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description

@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 2400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_forward_flow.cxf.jsonld",
+      "description": "Reports forward flow at the exact stopped-flow allowance."
+    },
+    {
+      "path": "mutants/short_stopped_flow_delay.cxf.jsonld",
+      "description": "Reports stopped-branch flow after 240 seconds instead of 300."
+    },
+    {
+      "path": "mutants/magnitude_for_forward_flow.cxf.jsonld",
+      "description": "Uses unsigned flow for the forward diagnostic, so reverse flow also reports as forward."
+    }
+  ],
   "scenarios": [
     {
       "name": "stopped_zero_flow",

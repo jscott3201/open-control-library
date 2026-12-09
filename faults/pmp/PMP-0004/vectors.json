@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 14400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_start_count.cxf.jsonld",
+      "description": "Counts exactly four starts as exceeding the four-start allowance."
+    },
+    {
+      "path": "mutants/short_start_window.cxf.jsonld",
+      "description": "Drops the oldest minute from the trailing hour used to count starts."
+    },
+    {
+      "path": "mutants/count_running_samples.cxf.jsonld",
+      "description": "Counts ticks with positive run proof instead of transitions from stopped to running."
+    }
+  ],
   "scenarios": [
     {
       "name": "no_starts",

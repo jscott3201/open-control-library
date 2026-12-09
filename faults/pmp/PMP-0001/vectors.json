@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 1800
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_no_flow.cxf.jsonld",
+      "description": "Counts flow exactly at the no-flow threshold as missing flow."
+    },
+    {
+      "path": "mutants/short_no_flow_delay.cxf.jsonld",
+      "description": "Alarms after four minutes of proven no-flow instead of five."
+    },
+    {
+      "path": "mutants/settle_command_before_proof.cxf.jsonld",
+      "description": "Ages the command alone through the startup delay, crediting time before run proof arrives."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_operation",
@@ -89,7 +103,7 @@
     },
     {
       "name": "commanded_on_but_not_running",
-      "description": "Commanded on with status false and zero flow. This is a real failure — a pump that will not start — and it is not this one: yRunOk is false, so the verdict is NO_EVAL rather than 'no flow detected'. No library rule covers it today (see Deviations).",
+      "description": "Commanded on with status false and zero flow. This is a real failure — a pump that will not start — and it is not this one: yRunOk is false, so the verdict is NO_EVAL rather than 'no flow detected'. PMP-0003 evaluates the failed start (see Deviations).",
       "inputs": {
         "pump_cmd": true,
         "pump_status": false,
@@ -221,6 +235,50 @@
         { "output": "yFault", "from_s": 960, "to_s": 1800, "equals": true },
         { "output": "yRunOk", "from_s": 0, "to_s": 600, "equals": false },
         { "output": "yRunOk", "from_s": 660, "to_s": 1800, "equals": true }
+      ]
+    },
+    {
+      "name": "time_without_run_proof_does_not_settle_the_flow_check",
+      "description": "Run proof arrives 600 s after the command. Zero flow earns alarm time only after the 60 s proven-run settling interval.",
+      "inputs": {
+        "pump_cmd": true,
+        "pump_status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 600,
+            "value": true
+          }
+        ],
+        "pump_flow": 0.0
+      },
+      "expect": [
+        {
+          "output": "yRunOk",
+          "from_s": 60,
+          "to_s": 540,
+          "equals": false
+        },
+        {
+          "output": "yRunOk",
+          "from_s": 720,
+          "to_s": 900,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 720,
+          "to_s": 900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 1020,
+          "to_s": 1800,
+          "equals": true
+        }
       ]
     }
   ]

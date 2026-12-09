@@ -1,0 +1,31 @@
+sequence pmp_0005
+derived_from none
+in pump_status : Boolean
+in pump_flow : Real
+out yFault : Boolean
+out yForwardFlow : Boolean
+out yReverseFlow : Boolean
+block off = CDL.Logical.Not
+block magnitude = CDL.Reals.Abs
+block forward = CDL.Reals.GreaterThreshold(t = 1.0)
+block negate = CDL.Reals.MultiplyByParameter(k = -1.0)
+block reverse = CDL.Reals.GreaterThreshold(t = 1.0)
+block forwardStopped = CDL.Logical.And
+block reverseStopped = CDL.Logical.And
+block anyFlow = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+off.y -> forwardStopped.u1
+off.y -> reverseStopped.u1
+forward.y -> forwardStopped.u2
+negate.y -> reverse.u
+reverse.y -> reverseStopped.u2
+forwardStopped.y -> anyFlow.u1
+forwardStopped.y -> yForwardFlow
+reverseStopped.y -> anyFlow.u2
+reverseStopped.y -> yReverseFlow
+anyFlow.y -> persist.u
+persist.y -> yFault
+pump_status -> off.u
+pump_flow -> magnitude.u
+magnitude.y -> forward.u
+pump_flow -> negate.u
