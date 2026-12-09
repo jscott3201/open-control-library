@@ -4,6 +4,36 @@
     "step_s": 300,
     "horizon_s": 777600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_setpoint_flatness.cxf.jsonld",
+      "description": "Treats a setpoint change equal to the flatness tolerance as flat."
+    },
+    {
+      "path": "mutants/short_setpoint_dwell.cxf.jsonld",
+      "description": "Declares setpoint flat five minutes before the full evaluation window."
+    },
+    {
+      "path": "mutants/early_setpoint_reference.cxf.jsonld",
+      "description": "Resamples the held setpoint reference one tick before the end of the evaluation window."
+    },
+    {
+      "path": "mutants/short_oat_dwell.cxf.jsonld",
+      "description": "Declares oat flat five minutes before the full evaluation window."
+    },
+    {
+      "path": "mutants/early_oat_reference.cxf.jsonld",
+      "description": "Resamples the held oat reference one tick before the end of the evaluation window."
+    },
+    {
+      "path": "mutants/short_reset_alarm.cxf.jsonld",
+      "description": "Reports failed reset five minutes before the full additional day of evidence."
+    },
+    {
+      "path": "mutants/upward_oat_variation_only.cxf.jsonld",
+      "description": "Ignores downward oat excursions when judging whether a flat setpoint is evaluable."
+    }
+  ],
   "scenarios": [
     {
       "name": "reset_working",
@@ -1133,6 +1163,126 @@
           "from_s": 0,
           "to_s": 777600,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "setpoint_reference_includes_the_boundary_sample",
+      "description": "The target changes from 56 to 64 on the reference refresh at 604800 s. It matches its own reference before and after the change. The driver rose from 8 to 16 at one day, so the flat-target dwell and subsequent one-day alarm delay both complete.",
+      "inputs": {
+        "hws_temp_sp": [
+          {
+            "t": 0,
+            "value": 56
+          },
+          {
+            "t": 604800,
+            "value": 64
+          }
+        ],
+        "oat": [
+          {
+            "t": 0,
+            "value": 8
+          },
+          {
+            "t": 86400,
+            "value": 16
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 605100,
+          "to_s": 690900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 691500,
+          "to_s": 777600,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "outdoor_temperature_reference_includes_the_boundary_sample",
+      "description": "The driver changes from 8 to 16 on the reference refresh at 604800 s. It matches its contemporaneous reference in both windows, so the full flat-driver dwell completes and the flat setpoint is not evaluable.",
+      "inputs": {
+        "hws_temp_sp": 56,
+        "oat": [
+          {
+            "t": 0,
+            "value": 8
+          },
+          {
+            "t": 604800,
+            "value": 16
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yOatVaried",
+          "from_s": 300,
+          "to_s": 604500,
+          "equals": true
+        },
+        {
+          "output": "yOatVaried",
+          "from_s": 605100,
+          "to_s": 777600,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 605100,
+          "to_s": 777600,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "falling_outdoor_temperature_keeps_flat_setpoint_evaluable",
+      "description": "The driver falls from 16 to 8 at one day. Absolute deviation, in either direction, interrupts the driver's flatness dwell. The constant setpoint completes its dwell and the alarm matures at 691200 s.",
+      "inputs": {
+        "hws_temp_sp": 56,
+        "oat": [
+          {
+            "t": 0,
+            "value": 16
+          },
+          {
+            "t": 86400,
+            "value": 8
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yOatVaried",
+          "from_s": 86700,
+          "to_s": 604500,
+          "equals": true
+        },
+        {
+          "output": "yOatVaried",
+          "from_s": 605100,
+          "to_s": 777600,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 605100,
+          "to_s": 690900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 691500,
+          "to_s": 777600,
+          "equals": true
         }
       ]
     }

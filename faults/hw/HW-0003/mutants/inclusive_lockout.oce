@@ -1,0 +1,19 @@
+sequence hw_0003
+derived_from none
+in boiler_status : Boolean
+in hw_pump_status : Boolean
+in oat : Real
+out yFault : Boolean
+block plantOn = CDL.Logical.Or
+block belowLockout = CDL.Reals.LessThreshold(t = 16.0)
+block mildOat = CDL.Logical.Not
+block aboveLockout = CDL.Logical.And
+block sustained = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+plantOn.y -> aboveLockout.u1
+mildOat.y -> aboveLockout.u2
+aboveLockout.y -> sustained.u
+sustained.y -> yFault
+boiler_status -> plantOn.u1
+hw_pump_status -> plantOn.u2
+oat -> belowLockout.u
+belowLockout.y -> mildOat.u

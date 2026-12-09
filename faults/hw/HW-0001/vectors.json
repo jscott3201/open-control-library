@@ -4,6 +4,24 @@
     "step_s": 300,
     "horizon_s": 14400
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_start_limit.cxf.jsonld",
+      "description": "Treats exactly four starts in the trailing hour as excessive."
+    },
+    {
+      "path": "mutants/short_cycling_delay.cxf.jsonld",
+      "description": "Allows ten minutes of excessive cycling instead of fifteen."
+    },
+    {
+      "path": "mutants/short_count_window.cxf.jsonld",
+      "description": "Drops the oldest five minutes of the one-hour integration window while retaining the commissioned scale."
+    },
+    {
+      "path": "mutants/count_stops_as_starts.cxf.jsonld",
+      "description": "Counts transitions to off as additional burner starts."
+    }
+  ],
   "scenarios": [
     {
       "name": "boiler_off_all_day",
@@ -253,7 +271,7 @@
     },
     {
       "name": "five_starts_per_hour_is_the_first_faulted_cadence",
-      "description": "Threshold edge from above, and the finest cadence a 300 s tick can resolve above four: a repeating 600/600/600/900/900 s spacing puts exactly five rising edges in every trailing hour. The count clears 4 at t = 6300 s (the fifth start) and the alarm follows one alarm_delay later at 7200 s.",
+      "description": "Threshold edge from above, and the first excessive hourly count that a 300 s tick can resolve: a repeating 600/600/600/900/900 s spacing puts exactly five rising edges in every trailing hour. The count clears 4 at t = 6300 s (the fifth start) and the alarm follows one alarm_delay later at 7200 s.",
       "inputs": {
         "boiler_status": [
           {
@@ -897,7 +915,7 @@
     },
     {
       "name": "warmup_pace_asserts_on_two_starts",
-      "description": "The warm-up artifact, and why the host NO_EVAL precondition is not optional. Two starts inside the first fifteen minutes (t = 300 s and 900 s) are read against elapsed time rather than against the window, so the count reports the extrapolated pace — well above four — and `persist` matures at 1200 s on the strength of two starts. The verdict decays with the growing divisor and clears at 1800 s. A single start from cold does not do this, and neither does a healthy 2/h or 3/h cadence; two starts inside ten minutes does.",
+      "description": "The warm-up artifact, and why the host NO_EVAL precondition is not optional. Two starts inside the first fifteen minutes (t = 300 s and 900 s) are read against elapsed time plus 0.001 s rather than against the full window, so the count reports the extrapolated pace — well above four — and `persist` matures at 1200 s on the strength of two starts. The verdict decays with the growing divisor and clears at 1800 s. A single start from cold does not do this, and neither does a healthy 2/h or 3/h cadence; the two starts here are ten minutes apart.",
       "inputs": {
         "boiler_status": [
           {

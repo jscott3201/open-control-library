@@ -4,6 +4,20 @@
     "step_s": 300,
     "horizon_s": 10800
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_fuel_floor.cxf.jsonld",
+      "description": "Evaluates efficiency at exactly the minimum metered fuel power."
+    },
+    {
+      "path": "mutants/short_efficiency_delay.cxf.jsonld",
+      "description": "Reports degradation one five-minute sample before the hour is complete."
+    },
+    {
+      "path": "mutants/efficiency_ratio_reversed.cxf.jsonld",
+      "description": "Computes fuel input per unit of useful heat instead of useful heat per unit of fuel."
+    }
+  ],
   "scenarios": [
     {
       "name": "on_the_baseline_line",

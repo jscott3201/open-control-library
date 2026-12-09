@@ -1,0 +1,348 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 14400,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 4,
+      "entries": [
+        {
+          "content_id": "oce:canon1:92f3ebea709cfab0fd82e8848cbf7ecfe9fddb510642d25f1ed5c7ecf4404952",
+          "digest": "fnv1a128:587f7acf045e9a74afa9513836b76ac0",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0001.yFault",
+            "t": 7200.0
+          },
+          "path": "mutants/inclusive_start_limit.cxf.jsonld",
+          "scenario": "four_starts_per_hour_is_exactly_the_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:61092143bfdbff619cd5c3cc9c6fb77a834fe9f25cd3f27d8c4d7869f0e3a664",
+          "digest": "fnv1a128:bbe2b95bf7734e2f99c60244a7dcb7e0",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0001.yFault",
+            "t": 6900.0
+          },
+          "path": "mutants/short_cycling_delay.cxf.jsonld",
+          "scenario": "five_starts_per_hour_is_the_first_faulted_cadence",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:abbe1909e65da9b74b39b3330774273b726b940dc39080d902a7a858621dee6d",
+          "digest": "fnv1a128:4f95d06458cdc1f5b2cbeb44b025ab12",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0001.yFault",
+            "t": 6300.0
+          },
+          "path": "mutants/short_count_window.cxf.jsonld",
+          "scenario": "five_starts_per_hour_is_the_first_faulted_cadence",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:aa8f68be907998a61fa118506f1708318e5af5b8ab05f6586a50db76d38e13de",
+          "digest": "fnv1a128:6163191ab386569aa00d363ef025076a",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0001.yFault",
+            "t": 6900.0
+          },
+          "path": "mutants/count_stops_as_starts.cxf.jsonld",
+          "scenario": "three_starts_per_hour",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 4
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "boiler_off_all_day",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "steady_firing_never_counts",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "three_starts_per_hour",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "four_starts_per_hour_is_exactly_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 48,
+          "failed": 0,
+          "masked": 0,
+          "passed": 48
+        },
+        "name": "five_starts_per_hour_is_the_first_faulted_cadence",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 48,
+          "failed": 0,
+          "masked": 0,
+          "passed": 48
+        },
+        "name": "six_starts_per_hour_is_the_fastest_resolvable_cadence",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "five_starts_in_forty_minutes_alarms_for_one_tick",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "five_starts_in_forty_five_minutes_release_on_the_maturity_tick",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "five_starts_in_fifty_five_minutes_never_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 47,
+          "failed": 0,
+          "masked": 0,
+          "passed": 47
+        },
+        "name": "cycling_stops_alarm_clears",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "warmup_pace_asserts_on_two_starts",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 539,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 535,
+        "failed": 0,
+        "masked": 0,
+        "passed": 535
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 11,
+        "total": 11
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:bb50bec4fd52be0122394920077b3efaab798ff7c16fb7850308926da542db5f",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:6aec6f4db9c79f77229106fb4fd44268",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:ae674502003424f6c81ba09048ca33a7",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

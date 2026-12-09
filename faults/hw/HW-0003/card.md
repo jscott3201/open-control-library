@@ -5,7 +5,7 @@ derived_from: null
 id: HW-0003
 name: Boiler or HW pump operating above OAT lockout temperature
 equipment: hw
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -57,6 +57,11 @@ validation:
     scenarios: 2
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
+verified:
+  content_id: "oce:canon1:60e7d0685a040569aceaa7b41010513c5d859bcc00697ab621e3957c823c5094"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:ed06125267f5ade3fa63f30fbb3b514e"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -74,6 +79,8 @@ warm and pushes heat into ceilings the cooling plant then removes, which is why
 the equation is a disjunction rather than a boiler test with a pump footnote.
 
 ## Detection Logic
+
+`plant_stops_one_tick_later` asserts the exact 3600 s expiry tick.
 
 ```
 yFault = (boiler_status OR hw_pump_status)
@@ -162,7 +169,7 @@ still owns the whole Scope 1 half.
   counts transitions of a specific burner and is destroyed by the same
   aggregation. Both cards state the constraint.
 - **`TrueDelay` asserts at exactly `T + delayTime`,** so the realized test is
-  "above the lockout for strictly more than `lockout_check_duration`" at tick
+  "above the lockout for at least `lockout_check_duration`, including the maturity tick" at tick
   resolution: a plant that stops on the maturity tick is never reported, and one
   that runs a single tick longer asserts for that tick and clears.
 - **`operating_states: all`, deliberately.** Every other rule in the hot water

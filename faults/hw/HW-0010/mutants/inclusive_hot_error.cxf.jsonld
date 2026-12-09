@@ -1,0 +1,606 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.hws_temp"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.hws_temp_sp"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.boiler_status"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.hw_pump_status"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.yTooCold"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.yTooHot"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.temperatureError"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.belowLimit"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.tooHot"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.negateError"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.tooCold"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.plantActive"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.hotActive"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.coldActive"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.outOfBand"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.persist"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.temperatureError",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.temperatureError.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.temperatureError.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.temperatureError.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.temperatureError.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.temperatureError.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.temperatureError.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.belowLimit.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.negateError.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.belowLimit",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.belowLimit.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.belowLimit.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.belowLimit.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.belowLimit.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "2.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.belowLimit.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.belowLimit.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.tooHot.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.tooHot",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.tooHot.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.tooHot.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.tooHot.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.tooHot.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.hotActive.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.negateError",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.negateError.k"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.negateError.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.negateError.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.negateError.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "-1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.negateError.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.negateError.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.tooCold.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.tooCold",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.tooCold.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.tooCold.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.tooCold.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.tooCold.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "2.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.tooCold.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.tooCold.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.coldActive.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.plantActive",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.plantActive.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.plantActive.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.plantActive.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.plantActive.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.plantActive.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.plantActive.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.hotActive.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.coldActive.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.hotActive",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.hotActive.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.hotActive.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.hotActive.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.hotActive.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.hotActive.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.hotActive.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.outOfBand.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.yTooHot"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.coldActive",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.coldActive.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.coldActive.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.coldActive.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.coldActive.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.coldActive.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.coldActive.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.outOfBand.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.yTooCold"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.outOfBand",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Or",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.outOfBand.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.outOfBand.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.outOfBand.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.outOfBand.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.outOfBand.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.outOfBand.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.persist.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.persist",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.persist.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.persist.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.persist.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.persist.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.persist.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "900.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.persist.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.persist.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.persist.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.hws_temp",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.temperatureError.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.hws_temp_sp",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.temperatureError.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.boiler_status",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.plantActive.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.hw_pump_status",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0010.plantActive.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.yTooCold",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0010.yTooHot",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

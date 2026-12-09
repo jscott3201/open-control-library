@@ -4,6 +4,20 @@
     "step_s": 300,
     "horizon_s": 9000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_lockout.cxf.jsonld",
+      "description": "Counts operation at the outdoor lockout temperature as a violation."
+    },
+    {
+      "path": "mutants/short_lockout_delay.cxf.jsonld",
+      "description": "Allows only 55 minutes of operation above lockout."
+    },
+    {
+      "path": "mutants/both_devices_required.cxf.jsonld",
+      "description": "Requires simultaneous boiler and pump operation to report a lockout violation."
+    }
+  ],
   "scenarios": [
     {
       "name": "cold_day_plant_running",

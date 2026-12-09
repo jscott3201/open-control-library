@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 3600
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_stage_count.cxf.jsonld",
+      "description": "Treats the allowed number of firing boilers as excess stages."
+    },
+    {
+      "path": "mutants/short_staging_delay.cxf.jsonld",
+      "description": "Reports excess staging one minute before the allowed overlap expires."
+    },
+    {
+      "path": "mutants/invalid_low_load_accepted.cxf.jsonld",
+      "description": "Uses the low-load indication as its own quality gate and accepts negative load fractions."
+    }
+  ],
   "scenarios": [
     {
       "name": "zero_stages_at_low_load",

@@ -4,6 +4,20 @@
     "step_s": 300,
     "horizon_s": 9000
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_low_load.cxf.jsonld",
+      "description": "Treats pump speed exactly at the low-load ceiling as light load."
+    },
+    {
+      "path": "mutants/short_overtemperature_delay.cxf.jsonld",
+      "description": "Raises the hot-supply finding five minutes before the full hour."
+    },
+    {
+      "path": "mutants/standing_water_as_light_load.cxf.jsonld",
+      "description": "Uses low pump speed alone to identify light load, admitting hot standing water when the pump is off."
+    }
+  ],
   "scenarios": [
     {
       "name": "heating_season_high_load",

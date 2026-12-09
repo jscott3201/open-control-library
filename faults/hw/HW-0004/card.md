@@ -5,7 +5,7 @@ derived_from: null
 id: HW-0004
 name: HW loop low delta-T
 equipment: hw
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -17,7 +17,7 @@ source:
   - "PNNL-27338 §4.4 (pp. 4.12-4.13) — the 35% pump-speed line this report uses to mean a lightly loaded HW loop, adopted here as the evaluability floor"
   - "PNNL-27338 (Katipamula et al. 2018) — adapted via an internal paraphrased deep-read digest, not distributed (paraphrased algorithm digest; candidate 8)"
   - "Sibling precedent: CHW-0004 (graph shape, two-parameter trip line, yLoadOk evaluability output), VFD-0002 (assembled limit)"
-  - "Library extension: the HVAC FDD Reference v1.0 ch.14 specifies only HW-0001..052 — see faults/hw/README.md"
+  - "Library extension: the HVAC FDD Reference v1.0 ch.14 specifies only HW-0001 through HW-0003 — see faults/hw/README.md"
 g36: null
 clusters: []
 suppresses: []
@@ -72,6 +72,11 @@ validation:
     scenarios: 1
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; gated only where the boiler is active and hw_pump_vfd_speed remains a flow-fraction proxy. July had no evaluable boiler-active window and is not counted"
+verified:
+  content_id: "oce:canon1:01b53e2544c16eafbb60845dc48013bab3af03696111e6dbaed411af63266639"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:f2811dafafc82327be1a57a627bf748a"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -91,6 +96,8 @@ library extension — the reference's ch.14 stops at HW-0003 — built from
 PNNL-27338 §4.6 and CHW-0004's parameter shapes.
 
 ## Detection Logic
+
+`low_delta_t` asserts the exact 3600 s expiry tick.
 
 ```
 delta_t   = hws_temp − hwr_temp                     (supply minus return: the heating sign)
@@ -173,8 +180,8 @@ estimate is left to the host's own fuel and electricity factors.
 ## Deviations
 
 - **This rule is a library extension, not a transcription.** The reference's
-  ch.14 specifies HW-0001, 051 and 052 and stops; `faults/hw/README.md` frames
-  FC-053 through 057 as library-authored rules grounded in PNNL-27338 §4. The
+  ch.14 specifies HW-0001, HW-0002 and HW-0003 and stops; `faults/hw/README.md` frames
+  HW-0004 through HW-0008 as library-authored rules grounded in PNNL-27338 §4. The
   name, severity 3 and `method: rule` are that index's; the graph, parameters,
   diagnoses and energy claim are authored here, with every number the report
   does not fix marked ADOPTED in `params`.
@@ -262,15 +269,11 @@ estimate is left to the host's own fuel and electricity factors.
 - `persist.delayOnInit = true` (CDL default `false`), the library's standing
   choice: a loop already below the line at controller restart waits out the full
   hour rather than alarming on the first tick.
-- **`playbooks` cites two, and neither Applies-To row names this card yet.**
-  `low-delta-t` is written around the chilled-water plant but already claims
-  PNNL-27338 covers both CHW and HW, and its Step 1 arithmetic transfers once
-  the subtraction is read in the heating direction; `hot-water-plant-faults`
-  names low loop delta-T in its energy row. Both Applies-To rows are the index
-  owner's edit, the same sequencing CHW-0004 recorded.
+- Both `low-delta-t` and `hot-water-plant-faults` list HW-0004. The latter's
+  Step 3 checks supply/return direction and common-loop binding before investigating bypass flow.
 - **`clusters: []`.** `clusters/clusters.json` has no hot water cluster; CLU-06
   is chilled water by name and membership. A hot-water plant syndrome (this
-  rule, HW-0005, 055 and 056 all describe one plant giving away pump and fuel
+  rule, HW-0005, HW-0006 and HW-0007 all describe one plant giving away pump and fuel
   energy) is a reasonable future cluster and the cluster owner's edit.
 - **`suppresses` and `suppressed_by` are both empty.** HW-0005 is the closest
   candidate — distribution pressure above what the loop needs is diagnosis 6 —

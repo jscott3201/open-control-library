@@ -20,21 +20,21 @@ placeholders rather than portable defaults.
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| HW-0001 | Boiler short-cycling | 2 | rule | **draft** |
-| HW-0002 | Boiler efficiency degradation | 3 | statistical | **draft** |
-| HW-0003 | Boiler/HW pump on above OAT lockout | 3 | rule | **draft** |
-| HW-0004 | HW loop low delta-T | 3 | rule | **draft** |
-| HW-0005 | HW loop DP too high (pump speed vs mild OAT) | 3 | rule | **draft** |
-| HW-0006 | HW loop DP reset not functioning | 3 | statistical | **draft** |
-| HW-0007 | HW supply temperature too high at low load | 3 | rule | **draft** |
-| HW-0008 | HWS temperature reset not functioning | 3 | statistical | **draft** |
-| HW-0009 | Boiler proof-of-operation failure | 2 | rule | **draft** |
-| HW-0010 | Hot-water supply temperature tracking failure | 3 | rule | **draft** |
-| HW-0011 | Hot-water temperature-control hunting | 3 | rule | **draft** |
-| HW-0012 | Excess boiler stages at low plant load | 3 | rule | **draft** |
+| HW-0001 | Boiler short-cycling | 2 | rule | **verified** |
+| HW-0002 | Boiler efficiency degradation | 3 | statistical | **verified** |
+| HW-0003 | Boiler/HW pump on above OAT lockout | 3 | rule | **verified** |
+| HW-0004 | HW loop low delta-T | 3 | rule | **verified** |
+| HW-0005 | HW loop DP too high (pump speed vs mild OAT) | 3 | rule | **verified** |
+| HW-0006 | HW loop DP reset not functioning | 3 | statistical | **verified** |
+| HW-0007 | HW supply temperature too high at low load | 3 | rule | **verified** |
+| HW-0008 | HWS temperature reset not functioning | 3 | statistical | **verified** |
+| HW-0009 | Boiler proof-of-operation failure | 2 | rule | **verified** |
+| HW-0010 | Hot-water supply temperature tracking failure | 3 | rule | **verified** |
+| HW-0011 | Hot-water temperature-control hunting | 3 | rule | **verified** |
+| HW-0012 | Excess boiler stages at low plant load | 3 | rule | **verified** |
 
-Severity and method for FC-050–052 per the reference's ch.14 cards.
-FC-053–057 are **library-authored** rules grounded in PNNL-27338's hot-water
+Severity and method for HW-0001 through HW-0003 per the reference's ch.14 cards.
+HW-0004 through HW-0008 are **library-authored** rules grounded in PNNL-27338's hot-water
 distribution measure-identification algorithms (§4; adapted via an internal
 paraphrased deep-read digest, not distributed) — the reference's
 ch.14 specifies only three rules, so these five extend the family under the
@@ -55,8 +55,8 @@ library-assigned by analogy to the AHU/CHW siblings.
   gates on firing plus established circulation and compares a coherent plant
   header with its final active target.
 - **HW-0011** adapts VFD-0004's dual mean-crossing/MAD regulation topology to
-  capacity-normalized boiler firing and HWS error. Its counts require a fixed
-  60 s exercised tick and a complete 1800 s warm-up.
+  capacity-normalized boiler firing and HWS error. The vectors exercise a fixed 60 s tick and the host masks the first 1800 s.
+  Both count scales must match the window divided by the tick.
 - **HW-0012** uses a native integer firing-unit count and a host-derived 0..1
   useful-load fraction. `yLoadOk` is an evaluability output; fleet membership,
   capacity basis, and the allowed staging map are commissioning obligations.

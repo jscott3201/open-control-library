@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 7200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_delta_limit.cxf.jsonld",
+      "description": "Treats a supply-return difference exactly half the design difference as low."
+    },
+    {
+      "path": "mutants/short_low_delta_delay.cxf.jsonld",
+      "description": "Reports low loop delta-T one minute before its full dwell."
+    },
+    {
+      "path": "mutants/unsigned_water_delta.cxf.jsonld",
+      "description": "Uses absolute water temperature difference and hides a reversed supply/return pair."
+    }
+  ],
   "scenarios": [
     {
       "name": "normal_delta_t",
@@ -113,7 +127,7 @@
     },
     {
       "name": "pump_speed_just_above_the_evaluability_floor",
-      "description": "35.1% speed with the same collapsed delta-T: evaluable, and the alarm lands at exactly alarm_delay. Two tenths of a percent of drive speed is the whole difference between this scenario and the one before last.",
+      "description": "35.1% speed with the same collapsed delta-T: evaluable, and the alarm lands at exactly alarm_delay. Pump speed is 35.1% here and 34.9% in the preceding scenario.",
       "inputs": {
         "hws_temp": 70.0,
         "hwr_temp": 66.0,

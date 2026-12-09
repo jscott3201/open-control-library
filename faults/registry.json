@@ -598,7 +598,7 @@
       "family": "hw",
       "name": "Boiler short-cycling",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HW-FC-050"
     },
     {
@@ -606,7 +606,7 @@
       "family": "hw",
       "name": "Boiler efficiency degradation",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HW-FC-051"
     },
     {
@@ -614,7 +614,7 @@
       "family": "hw",
       "name": "Boiler or HW pump operating above OAT lockout temperature",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HW-FC-052"
     },
     {
@@ -622,7 +622,7 @@
       "family": "hw",
       "name": "HW loop low delta-T",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HW-FC-053"
     },
     {
@@ -630,7 +630,7 @@
       "family": "hw",
       "name": "HW loop DP too high (pump speed vs mild OAT)",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HW-FC-054"
     },
     {
@@ -638,7 +638,7 @@
       "family": "hw",
       "name": "HW loop DP reset not functioning",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HW-FC-055"
     },
     {
@@ -646,7 +646,7 @@
       "family": "hw",
       "name": "HW supply temperature too high at low load",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HW-FC-056"
     },
     {
@@ -654,7 +654,7 @@
       "family": "hw",
       "name": "HWS temperature reset not functioning",
       "method": "statistical",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": "HW-FC-057"
     },
     {
@@ -662,7 +662,7 @@
       "family": "hw",
       "name": "Boiler proof-of-operation failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -670,7 +670,7 @@
       "family": "hw",
       "name": "Hot-water supply temperature tracking failure",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -678,7 +678,7 @@
       "family": "hw",
       "name": "Hot-water temperature-control hunting",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {
@@ -686,7 +686,7 @@
       "family": "hw",
       "name": "Excess boiler stages at low plant load",
       "method": "rule",
-      "status": "draft",
+      "status": "verified",
       "legacy_id": null
     },
     {

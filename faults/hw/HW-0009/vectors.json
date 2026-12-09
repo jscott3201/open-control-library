@@ -4,6 +4,20 @@
     "step_s": 30,
     "horizon_s": 1800
   },
+  "mutants": [
+    {
+      "path": "mutants/short_start_proof.cxf.jsonld",
+      "description": "Allows 270 seconds instead of 300 for commanded light-off."
+    },
+    {
+      "path": "mutants/short_stop_proof.cxf.jsonld",
+      "description": "Allows 90 seconds instead of 120 for firing proof to drop."
+    },
+    {
+      "path": "mutants/undelayed_unexpected_run.cxf.jsonld",
+      "description": "Feeds the raw stop mismatch into the aggregate fault before stop proof has matured."
+    }
+  ],
   "scenarios": [
     {
       "name": "fires_as_commanded_stays_silent",

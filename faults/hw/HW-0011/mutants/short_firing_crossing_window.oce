@@ -1,0 +1,74 @@
+sequence hw_0011
+derived_from none
+in boiler_firing_rate : Real
+in hws_temp : Real
+in hws_temp_sp : Real
+out yFault : Boolean
+out yFiringRateHunting : Boolean
+out yTemperatureUnstable : Boolean
+block muFiring = CDL.Reals.MovingAverage(delta = 1800.0)
+block firingAboveMean = CDL.Reals.Greater
+block firingMeanCross = CDL.Logical.Change(pre_u_start = false)
+block firingPulseInt = CDL.Conversions.BooleanToInteger
+block firingPulseReal = CDL.Conversions.IntegerToReal
+block firingCrossRate = CDL.Reals.MovingAverage(delta = 1740.0)
+block firingCrossCount = CDL.Reals.MultiplyByParameter(k = 30.0)
+block firingCrossHigh = CDL.Reals.GreaterThreshold(t = 6.0)
+block firingDev = CDL.Reals.Subtract
+block absFiringDev = CDL.Reals.Abs
+block firingMad = CDL.Reals.MovingAverage(delta = 1800.0)
+block firingAmplitudeHigh = CDL.Reals.GreaterThreshold(t = 7.5)
+block firingBoth = CDL.Logical.And
+block temperatureError = CDL.Reals.Subtract
+block absTemperatureError = CDL.Reals.Abs
+block temperatureMae = CDL.Reals.MovingAverage(delta = 1800.0)
+block temperatureBandHigh = CDL.Reals.GreaterThreshold(t = 1.5)
+block muTemperatureError = CDL.Reals.MovingAverage(delta = 1800.0)
+block temperatureAboveMean = CDL.Reals.Greater
+block temperatureMeanCross = CDL.Logical.Change(pre_u_start = false)
+block temperaturePulseInt = CDL.Conversions.BooleanToInteger
+block temperaturePulseReal = CDL.Conversions.IntegerToReal
+block temperatureCrossRate = CDL.Reals.MovingAverage(delta = 1800.0)
+block temperatureCrossCount = CDL.Reals.MultiplyByParameter(k = 30.0)
+block temperatureCrossHigh = CDL.Reals.GreaterThreshold(t = 6.0)
+block temperatureBoth = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+muFiring.y -> firingAboveMean.u2
+muFiring.y -> firingDev.u2
+firingAboveMean.y -> firingMeanCross.u
+firingMeanCross.y -> firingPulseInt.u
+firingPulseInt.y -> firingPulseReal.u
+firingPulseReal.y -> firingCrossRate.u
+firingCrossRate.y -> firingCrossCount.u
+firingCrossCount.y -> firingCrossHigh.u
+firingCrossHigh.y -> firingBoth.u1
+firingDev.y -> absFiringDev.u
+absFiringDev.y -> firingMad.u
+firingMad.y -> firingAmplitudeHigh.u
+firingAmplitudeHigh.y -> firingBoth.u2
+firingBoth.y -> candidate.u1
+firingBoth.y -> yFiringRateHunting
+temperatureError.y -> absTemperatureError.u
+temperatureError.y -> muTemperatureError.u
+temperatureError.y -> temperatureAboveMean.u1
+absTemperatureError.y -> temperatureMae.u
+temperatureMae.y -> temperatureBandHigh.u
+temperatureBandHigh.y -> temperatureBoth.u2
+muTemperatureError.y -> temperatureAboveMean.u2
+temperatureAboveMean.y -> temperatureMeanCross.u
+temperatureMeanCross.y -> temperaturePulseInt.u
+temperaturePulseInt.y -> temperaturePulseReal.u
+temperaturePulseReal.y -> temperatureCrossRate.u
+temperatureCrossRate.y -> temperatureCrossCount.u
+temperatureCrossCount.y -> temperatureCrossHigh.u
+temperatureCrossHigh.y -> temperatureBoth.u1
+temperatureBoth.y -> candidate.u2
+temperatureBoth.y -> yTemperatureUnstable
+candidate.y -> persist.u
+persist.y -> yFault
+boiler_firing_rate -> muFiring.u
+boiler_firing_rate -> firingAboveMean.u1
+boiler_firing_rate -> firingDev.u1
+hws_temp -> temperatureError.u1
+hws_temp_sp -> temperatureError.u2

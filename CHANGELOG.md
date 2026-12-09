@@ -16,6 +16,16 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify the hot-water plant fault bundles
+
+`HW-0001`, `HW-0002`, `HW-0003`, `HW-0004`, `HW-0005`, `HW-0006`, `HW-0007`,
+`HW-0008`, `HW-0009`, `HW-0010`, `HW-0011` and `HW-0012` catch all 55 mutants
+at engine `v0.8.0`. Nine new scenarios cover the reset rules' reference samples
+and downward driver changes, and the hunting rule's crossing counts, rolling
+means and materiality windows. HW grows from 177 to 186 scenarios. Correct
+the cards, scenario descriptions and family index on cadence, timing,
+evaluability and source references. (GitHub #160)
+
 ### Verify the packaged rooftop unit fault bundles
 
 `RTU-0001`, `RTU-0002`, `RTU-0003`, `RTU-0004`, `RTU-0005`, `RTU-0006`,

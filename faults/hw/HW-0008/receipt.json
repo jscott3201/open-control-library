@@ -1,0 +1,414 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 777600,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 7,
+      "entries": [
+        {
+          "content_id": "oce:canon1:39d89b92b13f12cbac39a200a67b34291994234065b12e7bf436f5bd7cf6fccc",
+          "digest": "fnv1a128:f209388fd5272467dfda33b22d190d1a",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0008.yFault",
+            "t": 691200.0
+          },
+          "path": "mutants/inclusive_setpoint_flatness.cxf.jsonld",
+          "scenario": "sp_at_flat_tolerance",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:be72855088aef3b420ceac90f4d3be72298fd48ce862e6dcba180cd16b15e5e0",
+          "digest": "fnv1a128:3324d8b8adc3176bda657d32e4e94c99",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0008.yFault",
+            "t": 690900.0
+          },
+          "path": "mutants/short_setpoint_dwell.cxf.jsonld",
+          "scenario": "fixed_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:9cbcb0db01c16bfcfb9f067e3aac37f85fc3e250735dda2368d84bb8a63f9f18",
+          "digest": "fnv1a128:a87a6b2682f9821b49077ec14a479117",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hw_0008.yFault",
+            "t": 691500.0
+          },
+          "path": "mutants/early_setpoint_reference.cxf.jsonld",
+          "scenario": "setpoint_reference_includes_the_boundary_sample",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:e8b846eaca34409249febe369d159c957e3ceafeed3ee4796e2a6a61160b5d9d",
+          "digest": "fnv1a128:62b84ebcf4231433b59881067b89d21b",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hw_0008.yOatVaried",
+            "t": 604500.0
+          },
+          "path": "mutants/short_oat_dwell.cxf.jsonld",
+          "scenario": "flat_oat_no_eval",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f8f5cc75a966e5e3b660ee31c0b08e8604a8279b7eea9fa2b8eb97d19e477357",
+          "digest": "fnv1a128:63113ecd1ec9befbf435dcf7857226cd",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0008.yOatVaried",
+            "t": 605100.0
+          },
+          "path": "mutants/early_oat_reference.cxf.jsonld",
+          "scenario": "outdoor_temperature_reference_includes_the_boundary_sample",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:2eebf4efc4febb7d6228267e1fc4c57f7bc0f14a72e3852c8bae6ffcbb9e6da6",
+          "digest": "fnv1a128:d7cf076d269355e39fabf6b1ad75d781",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hw_0008.yFault",
+            "t": 690900.0
+          },
+          "path": "mutants/short_reset_alarm.cxf.jsonld",
+          "scenario": "fixed_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:93752c3143f3190b2c96d652c484ba96397bf6f45c0bf18650766761625b0aab",
+          "digest": "fnv1a128:1badd8b294f88f24d68633d3bf1da368",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hw_0008.yOatVaried",
+            "t": 605100.0
+          },
+          "path": "mutants/upward_oat_variation_only.cxf.jsonld",
+          "scenario": "falling_outdoor_temperature_keeps_flat_setpoint_evaluable",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 7
+    },
+    "scenarios": [
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "reset_working",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "fixed_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "flat_oat_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "sp_at_flat_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2593,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2593
+        },
+        "name": "sp_within_flat_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "oat_at_variation_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "oat_within_variation_tolerance",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 5186,
+          "failed": 0,
+          "masked": 0,
+          "passed": 5186
+        },
+        "name": "sp_goes_flat_mid_run",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2593,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2593
+        },
+        "name": "reset_resumes",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 575,
+          "failed": 0,
+          "masked": 0,
+          "passed": 575
+        },
+        "name": "setpoint_reference_includes_the_boundary_sample",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 3167,
+          "failed": 0,
+          "masked": 0,
+          "passed": 3167
+        },
+        "name": "outdoor_temperature_reference_includes_the_boundary_sample",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 2593,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 2878,
+          "failed": 0,
+          "masked": 0,
+          "passed": 2878
+        },
+        "name": "falling_outdoor_temperature_keeps_flat_setpoint_evaluable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 31116,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 48108,
+        "failed": 0,
+        "masked": 0,
+        "passed": 48108
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 12,
+        "total": 12
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:32e76de24a4fbf6db63fff7006d405c4fe5caf02a200ad9ed9ba899ef19b8084",
+  "engine_version": "0.8.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:4a20e8339119ed5715c3691a5c89d681",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:16b1dacfbd152723dc901651c137091d",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

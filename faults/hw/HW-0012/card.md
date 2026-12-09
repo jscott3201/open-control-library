@@ -5,7 +5,7 @@ derived_from: null
 id: HW-0012
 name: Excess boiler stages at low plant load
 equipment: hw
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -15,7 +15,7 @@ estimation_method: QUALITATIVE_ONLY
 source:
   - "LBNL Simulated Boiler Plant dataset inventory, PDF pp.4-8 — two identical parallel boilers, staged heat-load control, status channels, and useful secondary-loop power; it does not publish the shipped generic thresholds or an over-staging fault"
   - "PNNL Heating Plant Equipment Modeling Inputs — boiler type, sizing, efficiency, and stage-up part-load ratios are plant-specific inputs, supporting an adoption-blocking staging map rather than a portable threshold"
-  - "Library precedent RTU-0001/TOWER-0003 — verified native integer stage/count comparison and initialization-safe continuous persistence"
+  - "RTU-0001 and TOWER-0003 illustrate initialization-safe persistence; their rolling start counts are compared as Real values. HW-0012 compares the input stage count directly as an Integer."
 g36: null
 clusters: []
 suppresses: []
@@ -65,6 +65,11 @@ energy_impact:
 emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
+verified:
+  content_id: "oce:canon1:841b8e73e9e301254ad45bf296ee3ad54a8416336da40086d9dd7dc691e10ebf"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:37b57356414e808e5f0e44983bd73957"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -77,6 +82,8 @@ two units correct. Those facts define the adoption contract and are why both
 shipped decision thresholds deliberately block portable deployment.
 
 ## Detection Logic
+
+`two_stages_at_low_load_initialization` asserts the exact 900 s expiry tick.
 
 ```text
 negative_load = hw_plant_load_fraction < 0

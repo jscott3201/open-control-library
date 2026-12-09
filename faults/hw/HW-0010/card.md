@@ -5,7 +5,7 @@ derived_from: null
 id: HW-0010
 name: Hot-water supply temperature tracking failure
 equipment: hw
-status: draft
+status: verified
 phase: 2
 method: rule
 severity: 3
@@ -63,6 +63,11 @@ validation:
     scenarios: 1
     failures: 0
     notes: "single RunPeriod and 10,080 chronology-validated samples; exact HeatSys1 boiler/pump membership was traversed from PlantLoop supply branches, positive boiler PLR was the disclosed firing proxy, positive same-loop pump mass flow was the circulation proxy, and common loop outlet temperature was compared with its own node setpoint. Ten setpoint-stable windows began after an 1800 s active/settling lead, totaling 3,897 evaluated ticks (64.95 h), with zero false positives. This ideal LeavingSetpointModulated model is healthy FPR evidence, not sensor-noise robustness or TPR."
+verified:
+  content_id: "oce:canon1:50dbd2bb3f533d8b61e7f2236464f68ba8d9935c2db52d7e44979e4fcad3145f"
+  engine_version: "0.8.0"
+  spec_id: "spec:fnv1a128:57d42ccd784fcfd23cb8c7b47b6f9cc8"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -74,6 +79,9 @@ or an intentional limit the host failed to exclude; hot water may reflect
 overshoot, aggressive staging, a bad target, sensor bias, or the wrong header.
 
 ## Detection Logic
+
+`too_cold_at_initialization` asserts `yFault` at the exact 900 s expiry.
+`too_hot_at_initialization` checks that the alarm is clear at 840 s and active at 960 s.
 
 ```text
 error       = hws_temp - hws_temp_sp

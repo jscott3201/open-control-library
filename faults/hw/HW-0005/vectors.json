@@ -4,6 +4,20 @@
     "step_s": 60,
     "horizon_s": 7200
   },
+  "mutants": [
+    {
+      "path": "mutants/inclusive_pump_limit.cxf.jsonld",
+      "description": "Counts speed exactly at the high-speed limit as excessive."
+    },
+    {
+      "path": "mutants/short_high_speed_delay.cxf.jsonld",
+      "description": "Reports high pump speed one minute before the full hour."
+    },
+    {
+      "path": "mutants/weather_after_timer.cxf.jsonld",
+      "description": "Ages the pump-speed timer during cold weather and masks only the final verdict."
+    }
+  ],
   "scenarios": [
     {
       "name": "mild_day_pumps_loafing",
