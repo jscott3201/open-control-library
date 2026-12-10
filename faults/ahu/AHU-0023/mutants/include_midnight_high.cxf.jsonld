@@ -1,0 +1,1514 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.local_day"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.sample_ok"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.sat_sp"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yDayOk"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yFault"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.zero"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayNumber"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorDay"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayStep"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.magnitude"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.changedDay"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.newDay"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.adjacent"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yesterday"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorCount"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.oneMore"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextCount"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.haveSamples"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorLow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withLow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedLow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextLow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.range"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.rangeThreshold"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.flat"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.evaluable"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.fault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.sufficient"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.8.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.zero",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.zero.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.zero.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.zero.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "0.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.zero.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.dayNumber",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayNumber.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayNumber.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.dayNumber.u",
+      "@type": "S231:IntegerInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Integer"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.dayNumber.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorDay.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayStep.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorDay",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorDay.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorDay.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorDay.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorDay.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "300.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorDay.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorDay.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayStep.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.dayStep",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayStep.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayStep.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayStep.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.dayStep.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.dayStep.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.dayStep.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.newDay.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.adjacent.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.magnitude.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.magnitude",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Abs",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.magnitude.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.magnitude.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.magnitude.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.magnitude.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.changedDay.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.changedDay",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.changedDay.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.changedDay.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.changedDay.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.changedDay.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.newDay",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.newDay.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.newDay.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.newDay.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.newDay.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yesterday.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.adjacent",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.adjacent.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.adjacent.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.adjacent.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.adjacent.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.5",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.adjacent.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.adjacent.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yesterday.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.yesterday",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yesterday.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yesterday.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yesterday.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.yesterday.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.yesterday.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.yesterday.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.evaluable.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorCount",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorCount.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorCount.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorCount.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorCount.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "300.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorCount.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorCount.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.u3"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.sufficient.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.u3"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.carriedCount.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.oneMore.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.u3"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.haveSamples.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.oneMore",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.AddParameter",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.oneMore.p"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.oneMore.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.oneMore.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.oneMore.p",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.oneMore.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.oneMore.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextCount",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.u3"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorCount.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.haveSamples",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.haveSamples.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.haveSamples.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.haveSamples.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.haveSamples.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorLow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorLow.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorLow.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorLow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorLow.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "300.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorLow.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorLow.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withLow.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.u3"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.range.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.withLow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Min",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withLow.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withLow.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withLow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.withLow.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.withLow.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.withLow.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedLow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.u3"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextLow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.u3"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorLow.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorHigh.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorHigh.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorHigh.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "300.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorHigh.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.priorHigh.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withHigh.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.u3"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.withHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Max",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withHigh.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withHigh.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.withHigh.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.withHigh.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.withHigh.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.u3"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.u3"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.priorHigh.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Max",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.range.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.range",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.range.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.range.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.range.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.range.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.range.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.range.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.rangeThreshold.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.rangeThreshold",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.rangeThreshold.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.rangeThreshold.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.rangeThreshold.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.rangeThreshold.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.1111111111111112",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.rangeThreshold.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.rangeThreshold.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.flat.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.flat",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.flat.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.flat.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.flat.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.flat.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.fault.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.evaluable",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.evaluable.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.evaluable.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.evaluable.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.evaluable.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.evaluable.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.evaluable.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yDayOk"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.fault.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.fault",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.fault.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.fault.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.fault.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.fault.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.fault.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.fault.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.sufficient",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.sufficient.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.sufficient.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.sufficient.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.sufficient.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "9.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.sufficient.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.sufficient.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.evaluable.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.local_day",
+      "@type": "S231:IntegerInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Integer"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.dayNumber.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.sample_ok",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextCount.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextLow.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.nextHigh.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.sat_sp",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withLow.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedLow.u3"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.withHigh.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.seedHigh.u3"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0023.midnightHigh.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.yDayOk",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0023.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

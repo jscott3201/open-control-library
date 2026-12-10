@@ -1,25 +1,44 @@
 {
   "schema": "oce/vectors/v1",
-  "clock": { "step_s": 300, "horizon_s": 9000 },
+  "clock": {
+    "step_s": 300,
+    "horizon_s": 9000
+  },
   "mutants": [
     {
       "path": "mutants/inclusive_split_degradation.cxf.jsonld",
-      "description": "Reports degradation exactly at the permitted fraction of the stage baseline."
-    },
-    {
-      "path": "mutants/short_fouling_delay.cxf.jsonld",
-      "description": "Reports a low split five minutes before the full hour."
+      "description": "Faults when shortfall equals exactly 25%."
     },
     {
       "path": "mutants/normalize_by_measured_split.cxf.jsonld",
-      "description": "Divides the split shortfall by the measured split rather than by the commissioned stage baseline."
+      "description": "Normalizes by measured rather than commissioned split (bounded below by 1 K)."
+    },
+    {
+      "path": "mutants/short_fouling_delay.cxf.jsonld",
+      "description": "Shortens the hour to 55 minutes (one sample early)."
+    },
+    {
+      "path": "mutants/unmapped_is_stage_one.cxf.jsonld",
+      "description": "Falls back to the first commissioned baseline outside codes 1–4."
+    },
+    {
+      "path": "mutants/stage_two_uses_first_row.cxf.jsonld",
+      "description": "Swaps the first two stage selections."
+    },
+    {
+      "path": "mutants/code_only_eligibility.cxf.jsonld",
+      "description": "Treats all four stage codes as commissioned without checking their baselines."
     }
   ],
   "scenarios": [
     {
       "name": "stage1_healthy",
       "description": "Stage 1 at its 8 °C baseline split (rat 24 → sat 16): zero degradation, evaluable",
-      "inputs": { "rat": 24.0, "sat": 16.0, "comp_stage": 1 },
+      "inputs": {
+        "rat": 24.0,
+        "sat": 16.0,
+        "comp_stage": 1
+      },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false },
         { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true }
@@ -28,7 +47,11 @@
     {
       "name": "stage1_fouled",
       "description": "Stage 1 split collapsed to 5.5 °C (rat 24 → sat 18.5) = 31% below baseline; alarms after alarm_delay",
-      "inputs": { "rat": 24.0, "sat": 18.5, "comp_stage": 1 },
+      "inputs": {
+        "rat": 24.0,
+        "sat": 18.5,
+        "comp_stage": 1
+      },
       "expect": [
         { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
@@ -38,7 +61,11 @@
     {
       "name": "stage2_healthy",
       "description": "Stage 2 at its 12 °C baseline split (rat 26 → sat 14): zero degradation",
-      "inputs": { "rat": 26.0, "sat": 14.0, "comp_stage": 2 },
+      "inputs": {
+        "rat": 26.0,
+        "sat": 14.0,
+        "comp_stage": 2
+      },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false },
         { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true }
@@ -46,8 +73,12 @@
     },
     {
       "name": "stage1_split_7_is_healthy",
-      "description": "Baseline selection, low side: a 7 °C split at stage 1 is 12.5% below the 8 °C baseline and clears. Against the stage-2 baseline the same split would read 42% degraded, so this pins that the Switch took the stage-1 leg",
-      "inputs": { "rat": 24.0, "sat": 17.0, "comp_stage": 1 },
+      "description": "Baseline selection, low side: a 7 °C split at stage 1 is 12.5% below the 8 °C baseline and clears. Against the stage-2 baseline the same split would read 42% degraded, so this pins that stage 1 selects only its own baseline",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 17.0,
+        "comp_stage": 1
+      },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
       ]
@@ -55,7 +86,11 @@
     {
       "name": "stage2_split_7_is_fouled",
       "description": "Baseline selection, high side: the identical 7 °C split at stage 2 is 42% below the 12 °C baseline and alarms — two compressors' worth of capacity producing one stage's worth of cooling",
-      "inputs": { "rat": 24.0, "sat": 17.0, "comp_stage": 2 },
+      "inputs": {
+        "rat": 24.0,
+        "sat": 17.0,
+        "comp_stage": 2
+      },
       "expect": [
         { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
@@ -64,8 +99,12 @@
     },
     {
       "name": "stage0_not_evaluable",
-      "description": "Compressor off: rat and sat are equal because no coil is running, which reads as 100% degradation against the stage-1 baseline. yStageOk is false, so yFault stays down and the host reports NO_EVAL rather than healthy",
-      "inputs": { "rat": 24.0, "sat": 24.0, "comp_stage": 0 },
+      "description": "Compressor off: rat and sat are equal because no coil is running and no stage is selected (the graph divides by a safe 1 K placeholder). yStageOk is false, so yFault stays down and the host reports NO_EVAL rather than healthy",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 24.0,
+        "comp_stage": 0
+      },
       "expect": [
         { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
         { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
@@ -73,8 +112,12 @@
     },
     {
       "name": "stage3_not_evaluable",
-      "description": "A third stage on a unit this rule has no baseline for: the split (4 °C) looks badly degraded against the stage-1 constant, but comp_stage > 2 is outside the rule's calibration, so yStageOk is false and no verdict is issued",
-      "inputs": { "rat": 24.0, "sat": 20.0, "comp_stage": 3 },
+      "description": "Stage 3 ships unmapped (base3.k = 0). A 4 K split would be degraded against the stage-1 baseline, but no positive row is selected: both outputs stay false.",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 20.0,
+        "comp_stage": 3
+      },
       "expect": [
         { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
         { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
@@ -83,7 +126,11 @@
     {
       "name": "edge_degradation_equals_threshold",
       "description": "Threshold edge: a 6 °C split at stage 1 is exactly 25% below baseline; the comparison is strict, so no fault",
-      "inputs": { "rat": 24.0, "sat": 18.0, "comp_stage": 1 },
+      "inputs": {
+        "rat": 24.0,
+        "sat": 18.0,
+        "comp_stage": 1
+      },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
       ]
@@ -91,7 +138,11 @@
     {
       "name": "edge_degradation_just_over_threshold",
       "description": "Threshold edge: a 5.9 °C split at stage 1 is 26.25% below baseline and clears the strict comparison, alarming after alarm_delay",
-      "inputs": { "rat": 24.0, "sat": 18.1, "comp_stage": 1 },
+      "inputs": {
+        "rat": 24.0,
+        "sat": 18.1,
+        "comp_stage": 1
+      },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
         { "output": "yFault", "from_s": 3900, "to_s": 9000, "equals": true }
@@ -126,7 +177,7 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5100, "equals": false },
-        { "output": "yFault", "from_s": 5700, "to_s": 9000, "equals": true }
+        { "output": "yFault", "from_s": 5400, "to_s": 9000, "equals": true }
       ]
     },
     {
@@ -142,8 +193,8 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
-        { "output": "yFault", "from_s": 3900, "to_s": 5100, "equals": true },
-        { "output": "yFault", "from_s": 5700, "to_s": 9000, "equals": false }
+        { "output": "yFault", "from_s": 3600, "to_s": 5100, "equals": true },
+        { "output": "yFault", "from_s": 5400, "to_s": 9000, "equals": false }
       ]
     },
     {
@@ -159,10 +210,184 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
-        { "output": "yFault", "from_s": 3900, "to_s": 5100, "equals": true },
+        { "output": "yFault", "from_s": 3600, "to_s": 5100, "equals": true },
         { "output": "yStageOk", "from_s": 0, "to_s": 5100, "equals": true },
         { "output": "yStageOk", "from_s": 5400, "to_s": 9000, "equals": false },
-        { "output": "yFault", "from_s": 5700, "to_s": 9000, "equals": false }
+        { "output": "yFault", "from_s": 5400, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "default_stage4_not_evaluable",
+      "description": "Stage 4 ships unmapped (base4.k = 0): a 4 °C split at stage 4 with no commissioned baseline is NO_EVAL (yStageOk false, yFault false), never evaluated against stage 1",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 20.0,
+        "comp_stage": 4
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "stage_negative_not_evaluable",
+      "description": "comp_stage = -1 is outside the commissioned 1–4 table: NO_EVAL even at zero split",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 24.0,
+        "comp_stage": -1
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "stage5_out_of_range_not_evaluable",
+      "description": "comp_stage = 5 is above the supported 1–4 table: NO_EVAL, no extrapolated baseline",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 20.0,
+        "comp_stage": 5
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "stage99_out_of_range_not_evaluable",
+      "description": "comp_stage = 99 is far outside the commissioned 1–4 table: NO_EVAL",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 20.0,
+        "comp_stage": 99
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "mapped_stage_change_keeps_continuous_degradation",
+      "description": "A constant 5 K split is degraded against both 8 K and 12 K. Staging up halfway through the hour preserves elapsed time; the fault matures at 3600 s from the first degraded sample.",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 19.0,
+        "comp_stage": [
+          { "t": 0, "value": 1 },
+          { "t": 1800, "value": 2 }
+        ]
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 9000, "equals": true }
+      ]
+    },
+    {
+      "name": "mapped_stage_change_clears_and_restarts_delay",
+      "description": "At a 7 K split the stage-2 fault matures at 3600 s. Stage 1 is still evaluable but no longer degraded, so switching at 4200 s clears it on that tick. Returning to stage 2 at 4500 s requires a new full hour, until 8100 s.",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 17.0,
+        "comp_stage": [
+          { "t": 0, "value": 2 },
+          { "t": 4200, "value": 1 },
+          { "t": 4500, "value": 2 }
+        ]
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 3900, "equals": true },
+        { "output": "yFault", "from_s": 4200, "to_s": 7800, "equals": false },
+        { "output": "yFault", "from_s": 8100, "to_s": 9000, "equals": true }
+      ]
+    },
+    {
+      "name": "unmapped_stage_interrupts_degradation",
+      "description": "A 5 K split stays low throughout. Stage 1 matures at 3600 s; selecting the uncommissioned stage 3 at 4200 s makes both outputs false. Stage 2 at 4500 s is evaluable immediately, but the fault must mature again at 8100 s.",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 19.0,
+        "comp_stage": [
+          { "t": 0, "value": 1 },
+          { "t": 4200, "value": 3 },
+          { "t": 4500, "value": 2 }
+        ]
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 3900, "equals": true },
+        { "output": "yStageOk", "from_s": 4200, "to_s": 4200, "equals": false },
+        { "output": "yStageOk", "from_s": 4500, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 3900, "equals": true },
+        { "output": "yFault", "from_s": 4200, "to_s": 7800, "equals": false },
+        { "output": "yFault", "from_s": 8100, "to_s": 9000, "equals": true }
+      ]
+    },
+    {
+      "name": "stage1_split_one_sat_ulp_below_boundary",
+      "description": "At stage 1, move SAT one binary64 step from its equality value of 18 °C: the measured split is just below the 75% baseline boundary.",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 18.000000000000004,
+        "comp_stage": 1
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 9000, "equals": true }
+      ]
+    },
+    {
+      "name": "stage1_split_one_sat_ulp_above_boundary",
+      "description": "At stage 1, move SAT one binary64 step from its equality value of 18 °C: the measured split is just above the 75% baseline boundary.",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 17.999999999999996,
+        "comp_stage": 1
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "stage2_exact_degradation_threshold",
+      "description": "A 9 K split at stage 2 is exactly 25% below 12 K. The row is evaluable and the strict shortfall predicate remains false.",
+      "inputs": { "rat": 26.0, "sat": 17.0, "comp_stage": 2 },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "stage2_split_one_sat_ulp_below_boundary",
+      "description": "At stage 2, move SAT one binary64 step from its equality value of 17 °C: the measured split is just below the 75% baseline boundary.",
+      "inputs": {
+        "rat": 26.0,
+        "sat": 17.000000000000004,
+        "comp_stage": 2
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 9000, "equals": true }
+      ]
+    },
+    {
+      "name": "stage2_split_one_sat_ulp_above_boundary",
+      "description": "At stage 2, move SAT one binary64 step from its equality value of 17 °C: the measured split is just above the 75% baseline boundary.",
+      "inputs": {
+        "rat": 26.0,
+        "sat": 16.999999999999996,
+        "comp_stage": 2
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
       ]
     }
   ]

@@ -212,7 +212,7 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Chilled_Water_Differential_Pressure_Setpoint is exact in Brick 1.4.4. ASHRAE 223 uses Water-ChilledWater with exact Aspect-Delta and Aspect-Setpoint terms. CHW-0003 watches this point's range (AHU-0024 dsp_sp precedent)."
+      "notes": "brick:Chilled_Water_Differential_Pressure_Setpoint is exact in Brick 1.4.4. ASHRAE 223 uses Water-ChilledWater with exact Aspect-Delta and Aspect-Setpoint terms. CHW-0003 compares this setpoint with its sampled reference."
     },
     {
       "name": "chw_valve_max",

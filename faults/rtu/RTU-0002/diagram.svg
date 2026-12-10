@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2030 700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 980" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" role="img" aria-labelledby="title desc">
+  <title id="title">RTU-0002 block graph</title>
+  <desc id="desc">Evaporator fouling detector. split = rat minus sat. expected_split is selected by an exact-integer switch ladder over comp_stage 1 to 4: stage 1 selects base1 8 kelvin, stage 2 selects base2 12 kelvin, stage 3 selects base3 shipped 0 (unmapped), stage 4 selects base4 shipped 0 (unmapped); stage 0 or any code outside 1 to 4 falls through the ladder to unmapped 0. There is no fall-through to another stage baseline. mapped is selected greater than 0 and is published as yStageOk (false means NO_EVAL). denominator is selected when mapped, otherwise a safe 1 kelvin from one. shortfall = expected minus split; ratio = shortfall divided by denominator; ratioHigh = ratio greater than 0.25 (strict). gate = mapped and ratioHigh feeds persist, a TrueDelay of 3600 seconds with delayOnInit true, whose output is yFault.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8590"/>
@@ -6,123 +8,242 @@
   </defs>
 
   <!-- boundary inputs -->
-  <rect x="12" y="60" width="120" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
-  <text x="72" y="79" text-anchor="middle" fill="#1e3a8a">rat</text>
-  <rect x="12" y="130" width="120" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
-  <text x="72" y="149" text-anchor="middle" fill="#1e3a8a">sat</text>
-  <rect x="12" y="330" width="120" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
-  <text x="72" y="349" text-anchor="middle" fill="#1e3a8a">comp_stage</text>
+  <g>
+    <rect x="12" y="60" width="120" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="72" y="79" text-anchor="middle" fill="#1e3a8a">rat</text>
+    <rect x="12" y="120" width="120" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="72" y="139" text-anchor="middle" fill="#1e3a8a">sat</text>
+    <rect x="12" y="640" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="82" y="659" text-anchor="middle" fill="#1e3a8a">comp_stage</text>
+  </g>
 
   <!-- measured split -->
-  <rect x="190" y="65" width="150" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="265" y="85" text-anchor="middle" fill="#24292f" font-weight="bold">split</text>
-  <text x="265" y="103" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract</text>
+  <rect x="210" y="60" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="310" y="80" text-anchor="middle" fill="#24292f" font-weight="bold">split</text>
+  <text x="310" y="98" text-anchor="middle" fill="#57606a" font-size="10">Reals.Subtract · u1−u2</text>
 
-  <!-- per-stage baseline selection -->
-  <rect x="190" y="170" width="250" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="315" y="190" text-anchor="middle" fill="#24292f" font-weight="bold">base2</text>
-  <text x="315" y="208" text-anchor="middle" fill="#57606a" font-size="11">Reals.Sources.Constant · k = 12 °C</text>
+  <rect x="210" y="125" width="240" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="330" y="145" text-anchor="middle" fill="#24292f" font-weight="bold">unmapped</text>
+  <text x="330" y="163" text-anchor="middle" fill="#57606a" font-size="10">Reals.Sources.Constant · k = 0.0</text>
 
-  <rect x="190" y="250" width="250" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="315" y="270" text-anchor="middle" fill="#24292f" font-weight="bold">base1</text>
-  <text x="315" y="288" text-anchor="middle" fill="#57606a" font-size="11">Reals.Sources.Constant · k = 8 °C</text>
+  <!-- stage baseline ladder: rung 1 -->
+  <g>
+    <rect x="210" y="185" width="240" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="330" y="205" text-anchor="middle" fill="#24292f" font-weight="bold">base1</text>
+    <text x="330" y="223" text-anchor="middle" fill="#57606a" font-size="10">Reals.Sources.Constant · k = 8.0</text>
 
-  <rect x="190" y="400" width="250" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="315" y="420" text-anchor="middle" fill="#24292f" font-weight="bold">kTwo</text>
-  <text x="315" y="438" text-anchor="middle" fill="#57606a" font-size="11">Integers.Sources.Constant · k = 2</text>
+    <rect x="210" y="240" width="180" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="300" y="260" text-anchor="middle" fill="#24292f" font-weight="bold">code1</text>
+    <text x="300" y="278" text-anchor="middle" fill="#57606a" font-size="10">Integers.Constant · k = 1</text>
 
-  <rect x="500" y="400" width="170" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="585" y="420" text-anchor="middle" fill="#24292f" font-weight="bold">isStage2</text>
-  <text x="585" y="438" text-anchor="middle" fill="#57606a" font-size="11">Integers.Equal</text>
+    <rect x="470" y="240" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="570" y="260" text-anchor="middle" fill="#24292f" font-weight="bold">stage1</text>
+    <text x="570" y="278" text-anchor="middle" fill="#57606a" font-size="10">Integers.Equal</text>
 
-  <rect x="730" y="190" width="150" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="805" y="210" text-anchor="middle" fill="#24292f" font-weight="bold">expected</text>
-  <text x="805" y="228" text-anchor="middle" fill="#57606a" font-size="11">Reals.Switch</text>
+    <rect x="700" y="185" width="240" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="820" y="205" text-anchor="middle" fill="#24292f" font-weight="bold">select1</text>
+    <text x="820" y="223" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+  </g>
 
-  <!-- degradation ratio -->
-  <rect x="920" y="65" width="140" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="990" y="85" text-anchor="middle" fill="#24292f" font-weight="bold">degr</text>
-  <text x="990" y="103" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract</text>
+  <!-- stage baseline ladder: rung 2 -->
+  <g>
+    <rect x="210" y="295" width="240" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="330" y="315" text-anchor="middle" fill="#24292f" font-weight="bold">base2</text>
+    <text x="330" y="333" text-anchor="middle" fill="#57606a" font-size="10">Reals.Sources.Constant · k = 12.0</text>
 
-  <rect x="1100" y="65" width="130" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1165" y="85" text-anchor="middle" fill="#24292f" font-weight="bold">ratio</text>
-  <text x="1165" y="103" text-anchor="middle" fill="#57606a" font-size="11">Reals.Divide</text>
+    <rect x="210" y="350" width="180" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="300" y="370" text-anchor="middle" fill="#24292f" font-weight="bold">code2</text>
+    <text x="300" y="388" text-anchor="middle" fill="#57606a" font-size="10">Integers.Constant · k = 2</text>
 
-  <rect x="1270" y="65" width="230" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1385" y="85" text-anchor="middle" fill="#24292f" font-weight="bold">ratioHigh</text>
-  <text x="1385" y="103" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 0.25</text>
+    <rect x="470" y="350" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="570" y="370" text-anchor="middle" fill="#24292f" font-weight="bold">stage2</text>
+    <text x="570" y="388" text-anchor="middle" fill="#57606a" font-size="10">Integers.Equal</text>
 
-  <!-- stage evaluability -->
-  <rect x="500" y="490" width="290" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="645" y="510" text-anchor="middle" fill="#24292f" font-weight="bold">stagePos</text>
-  <text x="645" y="528" text-anchor="middle" fill="#57606a" font-size="11">Integers.GreaterThreshold · t = 0</text>
+    <rect x="700" y="295" width="240" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="820" y="315" text-anchor="middle" fill="#24292f" font-weight="bold">select2</text>
+    <text x="820" y="333" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+  </g>
 
-  <rect x="500" y="570" width="290" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="645" y="590" text-anchor="middle" fill="#24292f" font-weight="bold">stageKnown</text>
-  <text x="645" y="608" text-anchor="middle" fill="#57606a" font-size="11">Integers.LessEqualThreshold · t = 2</text>
+  <!-- stage baseline ladder: rung 3 -->
+  <g>
+    <rect x="210" y="405" width="240" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="330" y="425" text-anchor="middle" fill="#24292f" font-weight="bold">base3</text>
+    <text x="330" y="443" text-anchor="middle" fill="#57606a" font-size="10">Reals.Sources.Constant · k = 0.0</text>
 
-  <rect x="880" y="530" width="150" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="955" y="550" text-anchor="middle" fill="#24292f" font-weight="bold">stageOk</text>
-  <text x="955" y="568" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+    <rect x="210" y="460" width="180" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="300" y="480" text-anchor="middle" fill="#24292f" font-weight="bold">code3</text>
+    <text x="300" y="498" text-anchor="middle" fill="#57606a" font-size="10">Integers.Constant · k = 3</text>
 
-  <!-- gate + persistence -->
-  <rect x="1550" y="530" width="110" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1605" y="550" text-anchor="middle" fill="#24292f" font-weight="bold">gate</text>
-  <text x="1605" y="568" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+    <rect x="470" y="460" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="570" y="480" text-anchor="middle" fill="#24292f" font-weight="bold">stage3</text>
+    <text x="570" y="498" text-anchor="middle" fill="#57606a" font-size="10">Integers.Equal</text>
 
-  <rect x="1710" y="530" width="160" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1790" y="550" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
-  <text x="1790" y="568" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 3600 s</text>
+    <rect x="700" y="405" width="240" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="820" y="425" text-anchor="middle" fill="#24292f" font-weight="bold">select3</text>
+    <text x="820" y="443" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+  </g>
+
+  <!-- stage baseline ladder: rung 4 -->
+  <g>
+    <rect x="210" y="515" width="240" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="330" y="535" text-anchor="middle" fill="#24292f" font-weight="bold">base4</text>
+    <text x="330" y="553" text-anchor="middle" fill="#57606a" font-size="10">Reals.Sources.Constant · k = 0.0</text>
+
+    <rect x="210" y="570" width="180" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="300" y="590" text-anchor="middle" fill="#24292f" font-weight="bold">code4</text>
+    <text x="300" y="608" text-anchor="middle" fill="#57606a" font-size="10">Integers.Constant · k = 4</text>
+
+    <rect x="470" y="570" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="570" y="590" text-anchor="middle" fill="#24292f" font-weight="bold">stage4</text>
+    <text x="570" y="608" text-anchor="middle" fill="#57606a" font-size="10">Integers.Equal</text>
+
+    <rect x="700" y="515" width="240" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="820" y="535" text-anchor="middle" fill="#24292f" font-weight="bold">select4</text>
+    <text x="820" y="553" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+  </g>
+
+  <!-- evaluability, safe denominator, degradation ratio -->
+  <g>
+    <rect x="1030" y="503" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1145" y="523" text-anchor="middle" fill="#24292f" font-weight="bold">mapped</text>
+    <text x="1145" y="541" text-anchor="middle" fill="#57606a" font-size="10">GreaterThreshold · t = 0</text>
+
+    <rect x="735" y="625" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="850" y="645" text-anchor="middle" fill="#24292f" font-weight="bold">one</text>
+    <text x="850" y="663" text-anchor="middle" fill="#57606a" font-size="10">Reals.Sources.Constant · k = 1.0</text>
+
+    <rect x="1030" y="560" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1145" y="580" text-anchor="middle" fill="#24292f" font-weight="bold">denominator</text>
+    <text x="1145" y="598" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+
+    <rect x="1030" y="180" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1145" y="200" text-anchor="middle" fill="#24292f" font-weight="bold">shortfall</text>
+    <text x="1145" y="218" text-anchor="middle" fill="#57606a" font-size="10">Reals.Subtract · u1−u2</text>
+
+    <rect x="1330" y="180" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1430" y="200" text-anchor="middle" fill="#24292f" font-weight="bold">ratio</text>
+    <text x="1430" y="218" text-anchor="middle" fill="#57606a" font-size="10">Reals.Divide · u1/u2</text>
+
+    <rect x="1590" y="180" width="260" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1720" y="200" text-anchor="middle" fill="#24292f" font-weight="bold">ratioHigh</text>
+    <text x="1720" y="218" text-anchor="middle" fill="#57606a" font-size="10">GreaterThreshold · t = 0.25</text>
+  </g>
+
+  <!-- gate and persistence -->
+  <g>
+    <rect x="1590" y="420" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1690" y="440" text-anchor="middle" fill="#24292f" font-weight="bold">gate</text>
+    <text x="1690" y="458" text-anchor="middle" fill="#57606a" font-size="10">Logical.And</text>
+
+    <rect x="1590" y="540" width="300" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1740" y="560" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
+    <text x="1740" y="578" text-anchor="middle" fill="#57606a" font-size="10">Logical.TrueDelay · 3600 s · delayOnInit = true</text>
+  </g>
 
   <!-- boundary outputs -->
-  <rect x="1910" y="540" width="80" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
-  <text x="1950" y="559" text-anchor="middle" fill="#7f1d1d">yFault</text>
-  <rect x="1080" y="630" width="140" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
-  <text x="1150" y="649" text-anchor="middle" fill="#78350f">yStageOk</text>
+  <rect x="1960" y="549" width="110" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="2015" y="568" text-anchor="middle" fill="#7f1d1d">yFault</text>
+  <rect x="1380" y="625" width="150" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
+  <text x="1455" y="644" text-anchor="middle" fill="#78350f">yStageOk</text>
 
-  <!-- fan-out trunks -->
-  <g stroke="#7d8590" stroke-width="1.5" fill="none">
-    <path d="M 132 345 H 165"/>
-    <path d="M 880 215 H 900"/>
-    <path d="M 1030 555 H 1070"/>
-  </g>
-  <circle cx="165" cy="345" r="3" fill="#7d8590"/>
-  <circle cx="900" cy="215" r="3" fill="#7d8590"/>
-  <circle cx="1070" cy="555" r="3" fill="#7d8590"/>
-
-  <!-- wires -->
+  <!-- feedforward wires -->
   <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
-    <path d="M 132 75 H 160 V 78 H 188"/>
-    <path d="M 132 145 H 160 V 102 H 188"/>
+    <path d="M 132 75 H 170 V 72 H 206"/>
+    <path d="M 132 135 H 170 V 96 H 206"/>
+    <path d="M 410 84 H 460 V 115 H 980 V 216 H 1026"/>
 
-    <path d="M 165 345 V 413 H 498"/>
-    <path d="M 165 345 V 515 H 498"/>
-    <path d="M 165 345 V 595 H 498"/>
+    <path d="M 450 209 H 675 V 197 H 696"/>
+    <path d="M 670 264 H 686 V 209 H 696"/>
+    <path d="M 450 149 H 500 V 221 H 696"/>
 
-    <path d="M 440 425 H 470 V 437 H 498"/>
-    <path d="M 670 425 H 715 V 215 H 728"/>
-    <path d="M 440 195 H 695 V 203 H 728"/>
-    <path d="M 440 275 H 705 V 227 H 728"/>
+    <path d="M 450 319 H 675 V 307 H 696"/>
+    <path d="M 670 374 H 686 V 319 H 696"/>
+    <path d="M 940 209 H 957 V 260 H 910 V 291"/>
 
-    <path d="M 340 90 H 890 V 102 H 918"/>
-    <path d="M 900 215 V 78 H 918"/>
-    <path d="M 900 215 H 1085 V 102 H 1098"/>
-    <path d="M 1060 90 H 1075 V 78 H 1098"/>
-    <path d="M 1230 90 H 1268"/>
+    <path d="M 450 429 H 675 V 417 H 696"/>
+    <path d="M 670 484 H 686 V 429 H 696"/>
+    <path d="M 940 319 H 957 V 370 H 910 V 401"/>
 
-    <path d="M 790 515 H 830 V 543 H 878"/>
-    <path d="M 790 595 H 850 V 567 H 878"/>
+    <path d="M 450 539 H 675 V 527 H 696"/>
+    <path d="M 670 594 H 686 V 539 H 696"/>
+    <path d="M 940 429 H 957 V 480 H 910 V 511"/>
 
-    <path d="M 1500 90 H 1520 V 543 H 1548"/>
-    <path d="M 1070 555 H 1530 V 567 H 1548"/>
-    <path d="M 1070 555 V 645 H 1078"/>
+    <path d="M 390 264 H 425 V 276 H 466"/>
+    <path d="M 390 374 H 425 V 386 H 466"/>
+    <path d="M 390 484 H 425 V 496 H 466"/>
+    <path d="M 390 594 H 425 V 606 H 466"/>
 
-    <path d="M 1660 555 H 1708"/>
-    <path d="M 1870 555 H 1908"/>
+    <path d="M 940 539 H 990 V 192 H 1026"/>
+    <path d="M 990 527 H 1026"/>
+    <path d="M 990 539 V 572 H 1026"/>
+
+    <path d="M 1280 527 V 555 H 1015 V 584 H 1026"/>
+    <path d="M 965 649 H 1000 V 598 H 1026"/>
+    <path d="M 1295 527 V 640 H 1376"/>
+
+    <path d="M 1260 204 H 1300 V 192 H 1326"/>
+    <path d="M 1260 584 H 1315 V 216 H 1326"/>
+    <path d="M 1530 204 H 1586"/>
+    <path d="M 1260 527 H 1538 V 456 H 1586"/>
+    <path d="M 1850 204 H 1870 V 270 H 1560 V 432 H 1586"/>
+    <path d="M 1790 444 H 1820 V 501 H 1560 V 564 H 1586"/>
+    <path d="M 1890 564 H 1956"/>
   </g>
 
-  <!-- annotations -->
-  <text x="348" y="60" fill="#7d8590" font-size="11">rat − sat</text>
-  <text x="895" y="185" fill="#7d8590" font-size="11">expected split</text>
-  <text x="1240" y="649" fill="#7d8590" font-size="11">false ⇒ NO_EVAL</text>
+  <!-- comp_stage fan-out trunk (gutter between base/code and stage columns) -->
+  <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M 152 655 H 460 V 252 H 466"/>
+    <path d="M 460 655 V 362 H 466"/>
+    <path d="M 460 655 V 472 H 466"/>
+    <path d="M 460 655 V 582 H 466"/>
+  </g>
+  <circle cx="460" cy="252" r="3" fill="#7d8590"/>
+  <circle cx="460" cy="362" r="3" fill="#7d8590"/>
+  <circle cx="460" cy="472" r="3" fill="#7d8590"/>
+  <circle cx="460" cy="582" r="3" fill="#7d8590"/>
+  <circle cx="990" cy="539" r="3" fill="#7d8590"/>
+  <circle cx="990" cy="527" r="3" fill="#7d8590"/>
+  <circle cx="1280" cy="527" r="3" fill="#7d8590"/>
+  <circle cx="1295" cy="527" r="3" fill="#7d8590"/>
+
+  <!-- port labels -->
+  <g fill="#7d8590" font-size="10">
+    <text x="206" y="75" text-anchor="end">u1</text>
+    <text x="206" y="99" text-anchor="end">u2</text>
+    <text x="696" y="200" text-anchor="end">u1</text>
+    <text x="696" y="212" text-anchor="end">u2</text>
+    <text x="696" y="224" text-anchor="end">u3</text>
+    <text x="696" y="310" text-anchor="end">u1</text>
+    <text x="696" y="322" text-anchor="end">u2</text>
+    <text x="916" y="289">u3</text>
+    <text x="696" y="420" text-anchor="end">u1</text>
+    <text x="696" y="432" text-anchor="end">u2</text>
+    <text x="916" y="399">u3</text>
+    <text x="696" y="530" text-anchor="end">u1</text>
+    <text x="696" y="542" text-anchor="end">u2</text>
+    <text x="916" y="509">u3</text>
+    <text x="1026" y="195" text-anchor="end">u1</text>
+    <text x="1026" y="219" text-anchor="end">u2</text>
+    <text x="1326" y="195" text-anchor="end">u1</text>
+    <text x="1326" y="219" text-anchor="end">u2</text>
+    <text x="1026" y="575" text-anchor="end">u1</text>
+    <text x="1026" y="582" text-anchor="end">u2</text>
+    <text x="1026" y="596" text-anchor="end">u3</text>
+    <text x="1584" y="452" text-anchor="end">u1</text>
+    <text x="1584" y="428" text-anchor="end">u2</text>
+  </g>
+
+  <!-- stage table -->
+  <rect x="210" y="730" width="1050" height="180" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="230" y="758" fill="#24292f" font-weight="bold" font-size="12">Stage table — exact-integer ladder, no fall-through to another stage baseline</text>
+  <text x="230" y="782" fill="#24292f" font-size="11">comp_stage = 1 → base1.k = 8 K · 2 → base2.k = 12 K · 3 → base3.k = 0 K (shipped: unmapped) · 4 → base4.k = 0 K (shipped: unmapped)</text>
+  <text x="230" y="804" fill="#24292f" font-size="11">comp_stage = 0 or outside 1–4 → unmapped = 0 K · mapped = selected &gt; 0 (t = 0) ⇒ yStageOk · false ⇒ NO_EVAL, yFault stays false</text>
+  <text x="230" y="826" fill="#24292f" font-size="11">denominator = mapped ? selected : 1.0 K (safe) · ratio = (selected − (rat − sat)) / denominator · ratioHigh: ratio &gt; 0.25 strict</text>
+  <text x="230" y="848" fill="#24292f" font-size="11">gate = mapped ∧ ratioHigh → persist 3600 s, delayOnInit = true → yFault · exactly 25% below baseline is not a fault</text>
+  <text x="230" y="870" fill="#24292f" font-size="11">each selectK: u2 ? baseK = u1 : previous rung (u3), select1 u3 = unmapped · stage 3 never reads the stage-1/2 baseline</text>
+  <text x="230" y="895" fill="#57606a" font-size="11">selected = select4.y · split = rat − sat (u1−u2) · shortfall = selected − split · host also requires ≥15 min at stage before trusting split</text>
+
+  <text x="1290" y="760" fill="#57606a" font-size="11">yStageOk false ⇒ host reports NO_EVAL</text>
+  <text x="1290" y="782" fill="#57606a" font-size="11">yFault false while unmapped carries no meaning</text>
+  <text x="1290" y="804" fill="#57606a" font-size="11">Dots mark joins; crossing wires without a dot are separate.</text>
 </svg>

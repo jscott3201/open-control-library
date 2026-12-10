@@ -349,6 +349,30 @@
       "notes": "Aggregate point like zone_dmpr_pos_max: the host computes the fraction over per-zone reheat valve commands (reference point rht_vlv_cmd_all, AHU-0019). Value range 0-1. Semantic tags belong on the underlying per-zone points: the VAV dictionary defines rht_vlv_cmd in points/vav.points.json. The reheat-active counting threshold (typically >5%) is host configuration, not part of this dictionary."
     },
     {
+      "name": "local_day",
+      "description": "Local civil date as an integer ordinal, increasing by one per calendar day",
+      "kind": "int",
+      "unit": "1",
+      "qudt_unit": "UNITLESS",
+      "derived": true,
+      "brick": null,
+      "s223": null,
+      "provisional": true,
+      "notes": "Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse."
+    },
+    {
+      "name": "sample_ok",
+      "description": "Whether the current daily reset detector may accept its setpoint observation for this sample slot",
+      "kind": "bool",
+      "unit": "bool",
+      "qudt_unit": null,
+      "derived": true,
+      "brick": null,
+      "s223": null,
+      "provisional": true,
+      "notes": "Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point."
+    },
+    {
       "name": "expected_mode",
       "description": "Expected AHU operating mode for current conditions (host-derived: determine_g36_mode over oat, zone demands, and the occupancy schedule, per G36 Section 5.16). Integer encoding defined by this library: 1 = HEATING, 2 = ECONOMIZER, 3 = MECHANICAL_COOLING_MIN_OA",
       "kind": "int",

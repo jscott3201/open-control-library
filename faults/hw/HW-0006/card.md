@@ -16,7 +16,7 @@ source:
   - "PNNL-27338 §4.3.2 (no DP reset; daily MAX−MIN of the loop DP setpoint against a 2.5 psi range), pp. 4.10-4.11"
   - "PNNL-27338 §4.2.2 (high loop DP), pp. 4.7-4.8 — establishes pump VFD speed as the HW loop's load proxy"
   - "PNNL-27338 (Katipamula et al. 2018) — adapted via an internal paraphrased deep-read digest, not distributed (rule candidate 5)"
-  - "Sibling-rule precedent: CHW-0003 (window, alarm delay, half-range tolerance), CHW-0002 (sampler+dwell activity conjunct and its NO_EVAL output), AHU-0024"
+  - "Sibling-rule precedent: CHW-0003 (window, alarm delay, half-range tolerance), CHW-0002 (sampler+dwell activity conjunct and its NO_EVAL output)"
   - "Library extension: HVAC FDD Reference v1.0 ch.14 specifies HW-0001 through HW-0003 only — index framing in faults/hw/README.md"
 g36: null
 clusters: []
@@ -175,9 +175,8 @@ fuel-side counterpart. Convert only the host-estimated kWh change above.
   test vectors. The detection is paraphrased from PNNL-27338 §4.3.2 (Katipamula
   et al. 2018); `name`, `severity` and `method` come from `faults/hw/README.md`.
 - **Daily MAX−MIN → rolling sampled baseline plus dwell.** PNNL's reset checks
-  run once a day at midnight over the prior day's array; this engine has no
-  windowed min/max block and no batch clock, a question the library settled at
-  AHU-0023/AHU-0024 and again at CHW-0002/CHW-0003. Detection is equivalent for a
+  run once a day at midnight over the prior day's array; this rule retains
+  the sampled-reference design used by CHW-0002/CHW-0003. Detection is equivalent for a
   setpoint that moves and returns, and slightly conservative for monotonic drift
   inside one window, where a range test would still call the day flat.
 - **2.5 psi becomes an 8.625 kPa half-range.** The point dictionary carries

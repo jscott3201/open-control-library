@@ -2,325 +2,1298 @@
   "schema": "oce/vectors/v1",
   "clock": {
     "step_s": 300,
-    "horizon_s": 432000
+    "horizon_s": 259800
   },
   "mutants": [
     {
-      "path": "mutants/inclusive_pressure_flatness.cxf.jsonld",
-      "description": "Treats equality at the pressure flatness limit (25.0) as satisfying the comparison."
+      "path": "mutants/include_equal_range.cxf.jsonld",
+      "description": "Treats equality as a missing reset."
     },
     {
-      "path": "mutants/inclusive_damper_demand.cxf.jsonld",
-      "description": "Treats equality at the damper demand limit (70.0) as satisfying the comparison."
+      "path": "mutants/nine_samples_suffice.cxf.jsonld",
+      "description": "Evaluates a day with only nine accepted samples."
     },
     {
-      "path": "mutants/short_alarm_delay.cxf.jsonld",
-      "description": "Shortens the final alarm delay by one vector clock step."
+      "path": "mutants/count_rejected_slots.cxf.jsonld",
+      "description": "Counts rejected slots as accepted observations."
     },
     {
-      "path": "mutants/short_setpoint_flat_dwell.cxf.jsonld",
-      "description": "Shortens the setpoint flat dwell by one vector step."
+      "path": "mutants/include_rejected_high.cxf.jsonld",
+      "description": "Admits a rejected high reading to the daily maximum."
     },
     {
-      "path": "mutants/short_low_demand_dwell.cxf.jsonld",
-      "description": "Shortens the low demand dwell by one vector step."
+      "path": "mutants/last_instead_of_min.cxf.jsonld",
+      "description": "Drops an earlier daily minimum when a later sample arrives."
     },
     {
-      "path": "mutants/early_pressure_reference.cxf.jsonld",
-      "description": "Resamples the pressure baseline one step before its specified period."
+      "path": "mutants/include_midnight_high.cxf.jsonld",
+      "description": "Includes the first sample of today when deciding yesterday."
     },
     {
-      "path": "mutants/rising_setpoint_only.cxf.jsonld",
-      "description": "Treats a pressure reset below baseline as flat, no matter how far it falls."
+      "path": "mutants/carry_count_across_days.cxf.jsonld",
+      "description": "Keeps the previous count at a date change."
+    },
+    {
+      "path": "mutants/close_skipped_date.cxf.jsonld",
+      "description": "Publishes an older observed date as yesterday after a gap."
+    },
+    {
+      "path": "mutants/late_date_snapshot.cxf.jsonld",
+      "description": "Delays the date itself by one 300 s slot, misassigning midnight and publishing late."
     }
   ],
   "scenarios": [
     {
-      "name": "reset_working",
-      "description": "Reference vector: DSP_SP modulates 100 Pa with demand; no fault",
+      "name": "flat_day_faults_at_close_only",
+      "description": "Constant dsp_sp=350.0 with every sample valid for one full local day: NO_EVAL on every tick except the 00:00 close tick, where the completed day (288 accepted, range 0) is a fault. The close tick's own dsp_sp=450.0 with sample_ok=false starts no range",
       "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 86400,
+            "value": false
+          }
+        ],
         "dsp_sp": [
           {
             "t": 0,
             "value": 350.0
           },
           {
-            "t": 21600,
+            "t": 86400,
+            "value": 450.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "resetting_day_healthy_at_close",
+      "description": "Reset working: dsp_sp steps 450.0→350.0 mid-day (range 100.0), all samples valid — the completed day is healthy at the close tick and NO_EVAL everywhere else",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 86400,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
             "value": 450.0
           },
           {
             "t": 43200,
             "value": 350.0
-          },
-          {
-            "t": 64800,
-            "value": 450.0
-          },
-          {
-            "t": 86400,
-            "value": 350.0
-          },
-          {
-            "t": 108000,
-            "value": 450.0
-          },
-          {
-            "t": 129600,
-            "value": 350.0
-          },
-          {
-            "t": 151200,
-            "value": 450.0
-          },
-          {
-            "t": 172800,
-            "value": 350.0
-          },
-          {
-            "t": 194400,
-            "value": 450.0
-          },
-          {
-            "t": 216000,
-            "value": 350.0
-          },
-          {
-            "t": 237600,
-            "value": 450.0
-          },
-          {
-            "t": 259200,
-            "value": 350.0
-          },
-          {
-            "t": 280800,
-            "value": 450.0
-          },
-          {
-            "t": 302400,
-            "value": 350.0
-          },
-          {
-            "t": 324000,
-            "value": 450.0
-          },
-          {
-            "t": 345600,
-            "value": 350.0
-          },
-          {
-            "t": 367200,
-            "value": 450.0
-          },
-          {
-            "t": 388800,
-            "value": 350.0
-          },
-          {
-            "t": 410400,
-            "value": 450.0
-          },
-          {
-            "t": 432000,
-            "value": 350.0
-          }
-        ],
-        "zone_dmpr_pos_max": 85.0
-      },
-      "expect": [
-        {
-          "output": "yFault",
-          "from_s": 0,
-          "to_s": 432000,
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "fixed_sp_low_demand",
-      "description": "Reference vector: DSP_SP pinned while dampers well below 70%; nominal maturity at 345600 s (clear through 343200 s, true from 348000 s)",
-      "inputs": {
-        "dsp_sp": 400.0,
-        "zone_dmpr_pos_max": 45.0
-      },
-      "expect": [
-        {
-          "output": "yFault",
-          "from_s": 0,
-          "to_s": 343200,
-          "equals": false
-        },
-        {
-          "output": "yFault",
-          "from_s": 348000,
-          "to_s": 432000,
-          "equals": true
-        }
-      ]
-    },
-    {
-      "name": "fixed_sp_high_demand",
-      "description": "Reference vector: DSP_SP pinned but dampers near max \u2014 setpoint cannot drop, no fault",
-      "inputs": {
-        "dsp_sp": 400.0,
-        "zone_dmpr_pos_max": 95.0
-      },
-      "expect": [
-        {
-          "output": "yFault",
-          "from_s": 0,
-          "to_s": 432000,
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "demand_rises_resets",
-      "description": "Low demand lasts about 2.3 days. The input change is timestamped 200000 s, between 300 s samples; demand is high by the next grid tick, before the three-day dwell can finish.",
-      "inputs": {
-        "dsp_sp": 400.0,
-        "zone_dmpr_pos_max": [
-          {
-            "t": 0,
-            "value": 45.0
-          },
-          {
-            "t": 200000,
-            "value": 95.0
           }
         ]
       },
       "expect": [
         {
-          "output": "yFault",
+          "output": "yDayOk",
           "from_s": 0,
-          "to_s": 432000,
+          "to_s": 86100,
           "equals": false
-        }
-      ]
-    },
-    {
-      "name": "damper_at_threshold",
-      "description": "Max damper exactly at high_damper_threshold is not low demand (strict < comparison)",
-      "inputs": {
-        "dsp_sp": 400.0,
-        "zone_dmpr_pos_max": 70.0
-      },
-      "expect": [
+        },
         {
-          "output": "yFault",
-          "from_s": 0,
-          "to_s": 432000,
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "an_exact_downward_reset_restarts_the_pressure_window",
-      "description": "A fall from 400 to 375 Pa reaches the 25 Pa tolerance and is not flat. The reset ends at 600 s; low damper demand is continuous. The alarm matures at 600 + 259200 + 86400 = 346200 s.",
-      "inputs": {
-        "dsp_sp": [
-          {
-            "t": 0,
-            "value": 400
-          },
-          {
-            "t": 300,
-            "value": 375
-          },
-          {
-            "t": 600,
-            "value": 400
-          }
-        ],
-        "zone_dmpr_pos_max": 32
-      },
-      "expect": [
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
         {
-          "output": "yFault",
-          "from_s": 900,
-          "to_s": 345900,
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 259800,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 346500,
-          "to_s": 432000,
-          "equals": true
+          "from_s": 0,
+          "to_s": 259800,
+          "equals": false
         }
       ]
     },
     {
-      "name": "the_three_day_boundary_pressure_becomes_the_new_reference",
-      "description": "Pressure rises by 64 Pa exactly at the three-day sample. The new pressure is its own baseline, so three days of flatness plus one alarm day mature at 345600 s under sustained low demand.",
+      "name": "first_sample_extreme_then_range_and_count_reset_three_days",
+      "description": "Only the first sample of day 0 is low: the day is not flat. Day 1 stays high and faults, showing day 0's low did not carry over. Day 2 opens high then drops, so it is not flat either.",
       "inputs": {
-        "dsp_sp": [
+        "local_day": [
           {
             "t": 0,
-            "value": 384
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
           },
           {
             "t": 259200,
-            "value": 448
+            "value": 739634
           }
         ],
-        "zone_dmpr_pos_max": 32
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 259200,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
+          },
+          {
+            "t": 300,
+            "value": 450.0
+          },
+          {
+            "t": 173100,
+            "value": 350.0
+          }
+        ]
       },
       "expect": [
         {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259500,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
           "output": "yFault",
           "from_s": 0,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "low_and_high_excursions_each_matter",
+      "description": "Day 0 is constant lo except a high excursion on the last tick (23:55); day 1 is constant hi except a low excursion on its last tick. Each excursion alone widens that day's range past the threshold — healthy both days — so neither extremum may be dropped",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 172800,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
+          },
+          {
+            "t": 86100,
+            "value": 450.0
+          },
+          {
+            "t": 172500,
+            "value": 350.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "count_resets_between_days",
+      "description": "Day 0 has exactly 10 accepted samples (fault). Day 1 has exactly 9 accepted samples at a different level — NO_EVAL at its close, proving the count reset (a carried count would reach 19 and wrongly evaluate). Day 2 has 10 accepted samples spanning lo→hi — healthy",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          },
+          {
+            "t": 259200,
+            "value": 739634
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 3000,
+            "value": false
+          },
+          {
+            "t": 86400,
+            "value": true
+          },
+          {
+            "t": 89100,
+            "value": false
+          },
+          {
+            "t": 172800,
+            "value": true
+          },
+          {
+            "t": 175800,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
+          },
+          {
+            "t": 86400,
+            "value": 450.0
+          },
+          {
+            "t": 173100,
+            "value": 350.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259500,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "nine_valid_samples_no_eval_fan_off_extremes_excluded",
+      "description": "Only the first 9 ticks are valid (at lo); the remaining 279 ticks are fan-off/invalid with dsp_sp=9999.0. Nine accepted samples cannot close a day: NO_EVAL at 00:00, and the invalid extremes must not widen anything",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 2700,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
+          },
+          {
+            "t": 2700,
+            "value": 9999.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ten_valid_samples_fan_off_extremes_excluded",
+      "description": "Exactly the first 10 ticks are valid at lo; all later ticks are fan-off/invalid at dsp_sp=9999.0. Ten accepted samples close the day: range 0 over accepted samples only — fault, proving invalid extremes neither widen nor flatten",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 3000,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
+          },
+          {
+            "t": 3000,
+            "value": 9999.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "empty_prior_day_no_eval_then_recovers",
+      "description": "Day 0 full and flat (fault). Day 1 is wholly empty — sample_ok=false on every tick at dsp_sp=9999.0 — so its close is NO_EVAL, never healthy. Day 2 is full and flat again: fault, proving recovery after an empty day resets cleanly",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          },
+          {
+            "t": 259200,
+            "value": 739634
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 86400,
+            "value": false
+          },
+          {
+            "t": 172800,
+            "value": true
+          },
+          {
+            "t": 259200,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
+          },
+          {
+            "t": 86400,
+            "value": 9999.0
+          },
+          {
+            "t": 172800,
+            "value": 350.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259500,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
           "to_s": 258900,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 259500,
-          "to_s": 345300,
-          "equals": false
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
         },
         {
           "output": "yFault",
-          "from_s": 345900,
-          "to_s": 432000,
-          "equals": true
+          "from_s": 259500,
+          "to_s": 259800,
+          "equals": false
         }
       ]
     },
     {
-      "name": "low_damper_demand_must_complete_its_own_three_days",
-      "description": "The pressure setpoint is steady from the start. The most-open damper first falls below 70% at 600 s. Low demand therefore completes three days at 259800 s; the extra alarm day ends at 346200 s.",
+      "name": "rollback_discards_sufficient_day_then_recovers",
+      "description": "A backward date change discards a full day at 350 Pa without publishing it. The rolled-back date has nine accepted samples at 450 Pa, so even its adjacent close is insufficient. The next date has ten at 450 Pa: range 0 Pa, fault at its close only.",
       "inputs": {
-        "dsp_sp": 400,
-        "zone_dmpr_pos_max": [
+        "local_day": [
+          { "t": 0, "value": 739631 },
+          { "t": 86400, "value": 739630 },
+          { "t": 172800, "value": 739631 },
+          { "t": 259200, "value": 739632 }
+        ],
+        "sample_ok": [
+          { "t": 0, "value": true },
+          { "t": 89100, "value": false },
+          { "t": 172800, "value": true },
+          { "t": 175800, "value": false }
+        ],
+        "dsp_sp": [
+          { "t": 0, "value": 350.0 },
+          { "t": 86400, "value": 450.0 }
+        ]
+      },
+      "expect": [
+        { "output": "yDayOk", "from_s": 0, "to_s": 258900, "equals": false },
+        { "output": "yDayOk", "from_s": 259200, "to_s": 259200, "equals": true },
+        { "output": "yDayOk", "from_s": 259500, "to_s": 259800, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 258900, "equals": false },
+        { "output": "yFault", "from_s": 259200, "to_s": 259200, "equals": true },
+        { "output": "yFault", "from_s": 259500, "to_s": 259800, "equals": false }
+      ]
+    },
+    {
+      "name": "skipped_date_no_eval_then_recovers",
+      "description": "Day D is full and flat, but the next tick supplied is ordinal D+2 — a skipped date, d=2, not the adjacent D+1: NO_EVAL and the stale day is discarded rather than evaluated late. The D+2 day itself is full and flat and faults at its own adjacent close",
+      "inputs": {
+        "local_day": [
           {
             "t": 0,
-            "value": 80
+            "value": 739631
           },
           {
-            "t": 600,
-            "value": 64
+            "t": 86400,
+            "value": 739633
+          },
+          {
+            "t": 172800,
+            "value": 739634
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 172800,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
           }
         ]
       },
       "expect": [
         {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 300,
+          "to_s": 172500,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 900,
-          "to_s": 345900,
-          "equals": false
-        },
-        {
-          "output": "yFault",
-          "from_s": 346500,
-          "to_s": 432000,
+          "from_s": 172800,
+          "to_s": 172800,
           "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "threshold_edges_three_consecutive_days_zero_anchor",
+      "description": "Three zero-anchored days, each with the extreme on the last tick (23:55) only. Day 0 range is exactly the threshold (62.2722275): healthy (strict <). Day 1 range is one float below (62.27222749999999): fault. Day 2 range is one float above (62.27222750000001): healthy. Consecutive closes also prove extrema reset between days",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          },
+          {
+            "t": 259200,
+            "value": 739634
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 259200,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 0.0
+          },
+          {
+            "t": 86100,
+            "value": 62.2722275
+          },
+          {
+            "t": 86400,
+            "value": 0.0
+          },
+          {
+            "t": 172500,
+            "value": 62.27222749999999
+          },
+          {
+            "t": 172800,
+            "value": 0.0
+          },
+          {
+            "t": 258900,
+            "value": 62.27222750000001
+          },
+          {
+            "t": 259200,
+            "value": 0.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259500,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "midnight_attribution_2355_0000_0005",
+      "description": "Day 0 is flat lo through 23:55 (its last tick, t=86100). The 00:00 close tick carries dsp_sp=9999.0 with sample_ok=true: it must NOT enter day 0's range (day 0 faults) and MUST be day 1's first accepted sample — day 1 then has exactly 10 accepted samples (00:00, 00:05, and eight more), all at 9999.0, and faults at its close. Counting the close tick into the wrong day breaks one of the two verdicts",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 89400,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
+          },
+          {
+            "t": 86400,
+            "value": 9999.0
+          },
+          {
+            "t": 89400,
+            "value": 350.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "nonmonotone_signed_range",
+      "description": "Day 0 drives the signal 500.0→-500.0→500.0 (non-monotone, signed): healthy. Day 1 is a signed zero-anchored band −half→+half whose true range is exactly the threshold: healthy (strict <) — a deviation-from-first-sample test would misjudge this day",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 172800,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 500.0
+          },
+          {
+            "t": 43200,
+            "value": -500.0
+          },
+          {
+            "t": 64800,
+            "value": 500.0
+          },
+          {
+            "t": 86400,
+            "value": 0.0
+          },
+          {
+            "t": 120000,
+            "value": -31.13611375
+          },
+          {
+            "t": 151200,
+            "value": 31.13611375
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "dst_spring_forward_23h_day",
+      "description": "Host-supplied civil dates: 2026-03-08 in America/New_York is a 23-hour local day (276 five-minute ticks), closing at t=82800 when local_day advances to 2026-03-09. Flat and fully valid: fault at that close tick only",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739683
+          },
+          {
+            "t": 82800,
+            "value": 739684
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 82800,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 82500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 82800,
+          "to_s": 82800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 83100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 82500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 82800,
+          "to_s": 82800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 83100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "dst_fall_back_25h_day",
+      "description": "Host-supplied civil dates: 2026-11-01 in America/New_York is a 25-hour local day (300 five-minute ticks, the repeated hour sharing one ordinal), closing at t=90000 when local_day advances to 2026-11-02. Flat and fully valid: fault at that close tick only",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739921
+          },
+          {
+            "t": 90000,
+            "value": 739922
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 90000,
+            "value": false
+          }
+        ],
+        "dsp_sp": [
+          {
+            "t": 0,
+            "value": 350.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 89700,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 90000,
+          "to_s": 90000,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 90300,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 89700,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 90000,
+          "to_s": 90000,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 90300,
+          "to_s": 259800,
+          "equals": false
         }
       ]
     }

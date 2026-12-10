@@ -1,0 +1,84 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 300,
+    "horizon_s": 9000
+  },
+  "scenarios": [
+    {
+      "name": "commissioned_stage3_split13_clears",
+      "description": "Commissioned baselines base3.k=16, base4.k=20: a 13 °C split at stage 3 is 18.75% below its own 16 °C baseline and clears. Against a swapped stage-4 baseline of 20 °C it would read 35% degraded, so this pins stage 3 to row 3",
+      "inputs": {
+        "rat": 27.0,
+        "sat": 14.0,
+        "comp_stage": 3
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "commissioned_stage4_split13_fouled",
+      "description": "Commissioned baselines base3.k=16, base4.k=20: the identical 13 °C split at stage 4 is 35% below its own 20 °C baseline and alarms after alarm_delay. Against a swapped stage-3 baseline of 16 °C it would clear, so this pins stage 4 to row 4",
+      "inputs": {
+        "rat": 27.0,
+        "sat": 14.0,
+        "comp_stage": 4
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 9000, "equals": true }
+      ]
+    },
+    {
+      "name": "commissioned_stage3_exact_threshold_split12",
+      "description": "Commissioned base3.k=16: a 12 °C split is exactly 25% below baseline; the strict comparison means no fault, evaluable throughout",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 12.0,
+        "comp_stage": 3
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "commissioned_shortfall_recovers_at_maturity_tick",
+      "description": "Commissioned base4.k=20: a 10 °C split (50% degraded) holds from t=0 but recovers at t=3600 s, the maturity tick itself, so the full hour never elapses and yFault never asserts — one tick short is not a fault",
+      "inputs": {
+        "rat": 24.0,
+        "sat": [
+          { "t": 0, "value": 14.0 },
+          { "t": 3600, "value": 4.0 }
+        ],
+        "comp_stage": 4
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "commissioned_fault_lost_immediately_on_stage_loss",
+      "description": "Commissioned base3.k=16: stage 3 at an 11 °C split (31% degraded) matures into a fault; at t=5400 s the stage jumps to 5 (outside 1–4) and yStageOk drops at once — the matured fault is NO_EVAL from then on, not a cleared coil",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 13.0,
+        "comp_stage": [
+          { "t": 0, "value": 3 },
+          { "t": 5400, "value": 5 }
+        ]
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 5100, "equals": true },
+        { "output": "yStageOk", "from_s": 5400, "to_s": 9000, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 5100, "equals": true },
+        { "output": "yFault", "from_s": 5400, "to_s": 9000, "equals": false }
+      ]
+    }
+  ]
+}

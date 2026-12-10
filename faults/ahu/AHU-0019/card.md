@@ -134,7 +134,7 @@ operating emissions rate (MOER).
 - The reference counts reheating zones across a per-zone valve command array.
   Library v1 avoids array boundary points, so the host does the counting and
   feeds the scalar `zone_reheat_fraction` (flagged `derived` in the dictionary,
-  same pattern as `zone_dmpr_pos_max` in AHU-0024). The reheat-active
+  same pattern as `zone_dmpr_pos_max` in AHU-0031). The reheat-active
   counting threshold is host configuration, not a rule parameter.
 - `reheat_fraction_threshold` is a fraction 0–1, not a percent: the reference
   states 50%, but the point compared against carries unit `1`, so the parameter
@@ -154,7 +154,7 @@ operating emissions rate (MOER).
 ## Notes
 
 AHU-0023 and this rule are the two halves of the same CLU-02 story. AHU-0023 is the
-statistical trigger: it tests for setpoint variation below a tolerance, not exact
+statistical trigger: it tests for daily setpoint variation at or below a tolerance, not exact
 constancy. This rule is the harm case: the setpoint is parked low *and* the zones
 downstream are burning fuel to undo it. Check the SAT reset first (playbook
 `missing-reset`, step 2.2). This rule clears when either the low setpoint or

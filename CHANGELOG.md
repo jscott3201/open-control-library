@@ -16,6 +16,27 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Evaluate commissioned compressor stages and completed local-day reset ranges
+
+- **RTU-0002:** Match the exact compressor stage against four baseline rows
+  (shipped 8/12/0/0 K). Nonpositive or missing rows are NO_EVAL. A stage
+  switch preserves the hour of persistence only while the new row is also
+  degraded. Verify 25 shipped scenarios and catch 6/6 mutants; document the
+  separate positive- and negative-row commissioning replays. (GitHub #168)
+- **AHU-0023:** Replace the weekly sampled reference, weather gate and alarm
+  delay with the completed local day's accepted SAT setpoint range. Ten samples
+  qualify; a span **≤ 10/9 K** is flat. Remove the previous subject's simulation
+  stamp. Verify 16 scenarios and catch 9/9 mutants. (GitHub #168)
+- **AHU-0024:** Replace the three-day sampled reference, damper gate and alarm
+  delay with the completed local day's accepted pressure setpoint range. Ten
+  samples qualify; a span **< 62.2722275 Pa** is flat. Verify 15 scenarios
+  and catch 9/9 mutants. (GitHub #168)
+
+Update point bindings, service guides and sibling cards that cited the
+replaced AHU inputs and sampled-reference graphs. The diagrams show the RTU
+persistence path and both AHUs' day-change and valid-close signals. The
+README and schema date the 1,835-scenario count to L3 completion. (GitHub #168)
+
 ### Correct energy, emissions and prevalence claims (catalog only)
 
 `AHU-0006`, `AHU-0014`, `AHU-0015`, `AHU-0017`, `AHU-0021`, `AHU-0025`,

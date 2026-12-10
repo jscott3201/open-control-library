@@ -1,0 +1,25 @@
+--- graph.oce
++++ graph.oce
+@@ -23,6 +23,8 @@
+ block stage4 = CDL.Integers.Equal
+ block base4 = CDL.Reals.Sources.Constant(k = 20.0)
+ block select4 = CDL.Reals.Switch
++block legacyBound = CDL.Integers.LessEqualThreshold(t = 2)
++block restricted = CDL.Logical.And
+ block mapped = CDL.Reals.GreaterThreshold
+ block one = CDL.Reals.Sources.Constant(k = 1.0)
+ block denominator = CDL.Reals.Switch
+@@ -62,8 +64,11 @@
+ shortfall.y -> ratio.u1
+ denominator.y -> ratio.u2
+ ratio.y -> ratioHigh.u
+-mapped.y -> gate.u1
++comp_stage -> legacyBound.u
++legacyBound.y -> restricted.u1
++mapped.y -> restricted.u2
++restricted.y -> gate.u1
+ ratioHigh.y -> gate.u2
+ gate.y -> persist.u
+ persist.y -> yFault
+-mapped.y -> yStageOk
++restricted.y -> yStageOk
