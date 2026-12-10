@@ -200,3 +200,27 @@ point dictionary's binding note for `zone_clg_request` covers the mapping: bind
 100 to importance-weighted requests at their maximum and record the convention
 with the point. This rule only tests for saturation at the ceiling, so it
 survives the translation as long as the ceiling is the same number on both sides.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+subject-inclusion recorded; changing satisfied count through both delays;
+population freshness/minimum; undelivered request.
+
+**Evidence.** satisfied_zone_fraction: record the reset-loop population,
+freshness, commissioned minimum count, and — pending the GitHub #123 role
+decision (its 2026-12-09 comment assigns subject inclusion to the design,
+direction not yet stated there) — whether the subject zone counts in
+numerator/denominator, applied consistently site-wide; undocumented → NO_EVAL.
+The subject's request must be shown to reach the reset logic.
+
+**State.** While both predicates stay true on eligible scans, continue through
+`rogue_duration` then `alarm_delay`, even if the satisfied count changes. A
+false predicate clears the delays. Loss of eligibility or invalid data
+withholds the verdict and starts the sequence afresh on recovery. Rebinding
+starts a new instance.
+
+**Verdict.** Stale/thin population or a request that never arrives → NO_EVAL (a
+comms finding, not a rogue zone).

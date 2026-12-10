@@ -213,3 +213,19 @@ and the other OS#3; a unit that alternates between them across a day is saying
 the changeover point is in the wrong place or the OAT sensor is unreliable.
 Check that sensor before anyone edits changeover logic — step 1.2 of the
 [economizer-failure](../../../playbooks/economizer-failure.md) playbook.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+wrong sat_sp role; oat allowance; ModeDelay/off states.
+
+**Evidence.** sat_sp is the economizer SATsp, not SATsp-C; oat diagnostic
+identity/local-vs-global allowance as on AHU-0009, recorded at binding.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Outside OS#3, AHU off, or inside ModeDelay → NO_EVAL.

@@ -189,3 +189,26 @@ comparison. The reference's fixed high-limit branch — 21 °C by default, near
 ASHRAE 90.1's 70 °F high limit for climate zones 4A–5A (75 °F in zones 1A–3A,
 65 °F in zones 5B–8) — is a source limitation, not encoded here; a unit whose
 economizer changes over on a fixed limit is out of scope for this rule.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+TMIN at/below/above threshold; biased control vs diagnostic oat; command echo
+vs position/flow evidence.
+
+**Evidence.** oat is the diagnostic sensor vs rat: record its identity/quality
+separately from the control sensor (biased-high control oat locks out free
+cooling invisibly if the same sensor feeds both — record that blind spot; do
+not claim diagnosis 4 from it). Commands only: a stuck damper/linkage claim
+needs damper position feedback or outdoor-air flow (AHU-0020), not oa_dmpr_cmd
+alone.
+
+**State.** Fan/OS#4 gate loss or |oat−rat| < TMIN withholds the verdict and
+discards persistence; full delay re-runs on resumption. Invalid samples are not
+fed and break continuity (timers restart on recovery); rebinding starts a new
+instance.
+
+**Verdict.** Uncommissioned site TMIN (the card's cited 5 °F is PNNL-27338's
+figure, not a library default for this rule) or unquality-gated oat → NO_EVAL.

@@ -158,3 +158,21 @@ trigger), fix the schedule first: restoring the unoccupied period often closes t
 damper as a side effect. If AHU-0018 is quiet, check its grace period and override
 input before concluding the schedule is right. Then compare damper command with
 feedback.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+schedule staleness; command vs position/flow evidence.
+
+**Evidence.** oa_dmpr_cmd is a command: "damper not closed" as a device finding
+needs position feedback (AHU-0020), outdoor-air flow, or a MAT signature beyond
+it. Schedule source/freshness and independent fan proof as on AHU-0018.
+
+**State.** Unknown/stale schedule → NO_EVAL and persistence restarts on
+recovery. Invalid samples are not fed and break continuity (timers restart on
+recovery); rebinding starts a new instance.
+
+**Verdict.** FAULT only in a fresh unoccupied window with the fan proven
+running.

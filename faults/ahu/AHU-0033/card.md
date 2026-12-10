@@ -254,3 +254,24 @@ Then read the sign, which the rule computes and does not report: consistently
 warm in a cooling mode points at capacity, authority, or a coil fighting another
 coil, consistently cold at over-cooling (check AHU-0019), and a miss that
 changes sign through the day at tuning or hunting (AHU-0022).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+unknown-mode exclusion; warmup/cooldown; sensor-drift confound; per-mode
+setpoint source.
+
+**Evidence.** sat_sp is the current mode's active setpoint including reset
+(record the per-mode source); SAT sensor health is cleared host-side first —
+nothing in the graph separates a drifting SAT sensor from mistuning. Direction
+is read from sat/sat_sp beside the verdict.
+
+**State.** Unknown mode is excluded, and warmup/cooldown/ModeDelay
+withhold-and-restart: strokes toward a new mode never count. Invalid samples
+are not fed and break continuity (timers restart on recovery); rebinding starts
+a new instance.
+
+**Verdict.** FAULT only occupied in a defined APAR mode past ModeDelay; unknown
+mode → NO_EVAL, never OK.

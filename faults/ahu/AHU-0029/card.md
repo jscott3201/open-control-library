@@ -212,3 +212,25 @@ exactly like a programming error. AHU-0028's envelope test is built from
 there too. Within CLU-01, clear the trigger (AHU-0016) first — a valve held
 open by a fighting control loop also contradicts whichever mode is active
 (playbook `simultaneous-hc`, steps 2.1–2.2).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+independent derivation vs actuator echo; unmapped codes; biased oat; transition
+restart.
+
+**Evidence.** expected_mode is host-derived from quality-gated oat, zone
+demands and schedule — independently of the htg/clg/oa commands under test;
+derivation inputs, freshness, and the site-enum→library-code mapping are
+binding records (oat gates although it is not a graph input).
+
+**State.** Withhold the verdict through a mode transition and start persistence
+afresh after it: actuator strokes during changeover never count toward the
+new expected mode. Invalid samples are not fed and break continuity (timers
+restart on recovery); rebinding starts a new instance.
+
+**Verdict.** Unmapped/unknown expected_mode,
+warmup/cooldown/setback/unoccupied, or inside the transition window → NO_EVAL;
+graph silence under an unmapped code is never OK (expected ≠ actual).

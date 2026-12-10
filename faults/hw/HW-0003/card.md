@@ -223,3 +223,21 @@ free, and the same sensor feeds whatever reset schedules the building has, so
 finding it resolves more than this fault. AHU-0018 is the same finding at
 another scale; where both fire, fix the plant first, and expect one cause — a
 commissioning phase that got cut.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+DHW summer firing; biased oat both ways; proof vs echo; plant-OR scope.
+
+**Evidence.** boiler_status/hw_pump_status are operation proof (current/flow),
+not relay echo. A multi-boiler OR is accepted here — lockout is a plant
+statement (contrast HW-0001). oat plant-local and quality-gated/cross-checked
+(diagnosis 5).
+
+**State.** DHW load is a named exclusion: combined heating/DHW plants gate on
+DHW valve/load host-side or are not bound. Invalid samples are not fed and
+break continuity (timers restart on recovery); rebinding starts a new instance.
+
+**Verdict.** FAULT only same-plant points, DHW excluded, oat trustworthy.

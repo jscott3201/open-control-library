@@ -233,3 +233,27 @@ Run this beside CHW-0004. The plant rule sees the sum of every creeping coil in
 the building and cannot say which; this rule names them one at a time. A
 building where CHW-0004 alarms and no AHU-0038 instance does is telling you the
 coils are fine and the bypass, the staging or the plant sensors are not.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+unqualified baseline (fouled fit, new duty, stale fit, post-service);
+recommissioning; yInControlOk.
+
+**Evidence.** clg_vlv_baseline is this coil's host-side fit: the commissioning
+record states the known-clean interval and its evidence, duty coverage across
+the load index it is published for, and fit validity. sat_sp is the active
+cooling setpoint; the coil must be the only conditioning device ahead of the
+sat sensor.
+
+**State.** yInControlOk false → NO_EVAL (never a clean coil). Baseline
+invalidation — cleaning, valve/actuator replacement, SAT-strategy or load-index
+change — withdraws the verdict until recommissioned and restarts the creep
+timer; refitting while this fault is active is prohibited. Invalid samples are
+not fed and break continuity (timers restart on recovery); rebinding starts a
+new instance.
+
+**Verdict.** FAULT only mechanical-cooling, fan proven, in-control, on a
+currently valid baseline.

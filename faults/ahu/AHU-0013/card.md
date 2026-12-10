@@ -217,3 +217,20 @@ biased SAT sensor before blaming the coil: verify SAT against an independent
 reference per [sensor-drift](../../../playbooks/sensor-drift.md) (this card does
 not bind that guide directly; the check is also Step 1 of
 [coil-capacity](../../../playbooks/coil-capacity.md), which this card binds).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+cooling-role setpoint binding; command vs feedback; wrong-mode evaluation.
+
+**Evidence.** sat_sp is the active mechanical-cooling setpoint including reset
+(SATsp-C role), source recorded; clg_vlv_cmd is the issued command, not
+feedback.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Outside OS#3/OS#4 or inside ModeDelay → NO_EVAL.

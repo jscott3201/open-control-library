@@ -161,3 +161,23 @@ downstream are burning fuel to undo it. Check the SAT reset first (playbook
 widespread reheat condition ends. The playbook calls for seven days of follow-up
 trending. High minimum flows can contribute to reheat; one box reheating cannot by
 itself satisfy the rule's majority test on a multi-zone system.
+
+### Host requirements
+
+On a multi-zone AHU in occupied OS 2, 3 or 4, use the active cooling SAT
+setpoint including reset. Record the served-zone population, per-zone freshness
+limit, minimum reporting count and reheat-active valve-command threshold.
+For each eligible scan, divide the count above that threshold by the total
+eligible reporting zones; `zone_reheat_fraction` is 0–1.
+
+Keep the timer running across eligible scans while the setpoint remains low
+and the fraction remains above its graph threshold, even if different boxes
+are reheating or the fraction changes. A valid false conjunct clears the
+timer normally. Unknown or ineligible OS, a missing, stale or too-thin
+aggregate, or uncommissioned criteria yield NO_EVAL; start the delay afresh
+on recovery. A changed population definition, counting criterion or point
+binding also starts fresh.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+changed reheat count just before alarm maturity, threshold crossing, loss and
+recovery of coverage, and rebinding. The stamp covers graph replay only.

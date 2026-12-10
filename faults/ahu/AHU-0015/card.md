@@ -239,3 +239,27 @@ the sensors, since a MAT reading low or a SAT reading high produces this trace w
 nothing wrong in the mechanical room; an active AHU-0028 should already be
 suppressing the rule. Then isolate the coil and watch the rise collapse to fan heat
 — or, on electric or gas heat, check the stage's contactor or safety interlock.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+freeze-protect exclusion; suppressor states.
+
+**Evidence.** OS#2–OS#4 (heating commanded off) from the actuator signature;
+freeze-protection preheat is an explicit exclusion, as are AHU-off/coast-down.
+Sensor pairing as AHU-0014.
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** In OS#1, freeze-protect, or inside ModeDelay → NO_EVAL.

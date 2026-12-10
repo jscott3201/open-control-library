@@ -149,3 +149,24 @@ Read HW-0009 when command and proof disagree, HW-0008 when the target itself is
 not resetting, and HW-0002/HW-0004 when temperature tracking coexists with
 efficiency or low-delta-T evidence. These rules may co-occur and do not suppress
 one another.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+common-header aggregate vs per-boiler outlet; plant-stop NO_EVAL; transition
+restarts.
+
+**Evidence.** Same outlet/header for hws_temp/hws_temp_sp and the final active
+target. boiler_status is firing, hw_pump_status proves circulation.
+OR-of-firing aggregate is valid only for the configured common-header instance
+— a distinct instance from any per-boiler outlet comparison.
+
+**State.** Excluded transitions (warm-up/setback recovery, ramps, stage/pump
+changes, minimum-flow, tuning, intentional limits) plus a commissioned settle
+withhold and restart persistence; plant stop clears the direction outputs →
+host NO_EVAL.
+
+**Verdict.** FAULT only firing + circulating, settled, same-header; direction
+flags are diagnostic, not causal.

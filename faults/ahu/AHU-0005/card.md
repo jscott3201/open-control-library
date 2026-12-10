@@ -210,3 +210,28 @@ points at diagnosis 3 or 8 before anything else. Order of work: confirm MAT
 first — AHU-0028 runs a shorter delay and suppresses this rule — then take the
 leaking-valve half of the list to the
 [simultaneous-hc](../../../playbooks/simultaneous-hc.md) playbook.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+wrong-mode evaluation; minimum-position commissioning; suppressor states.
+
+**Evidence.** OS#1 from the actuator signature (HC>0, CC=0, OA damper at its
+commissioned minimum position), never from mat/sat; that minimum position is a
+recorded sequence value, and a commanded position is not measured flow.
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** Outside OS#1, in ModeDelay (card: 30 min) after any served-group
+mode change, or fan unproven → NO_EVAL.

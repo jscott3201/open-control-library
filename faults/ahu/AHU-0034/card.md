@@ -272,3 +272,26 @@ hot afternoon. When the alarm is real, command the OA damper to minimum and
 watch MAT fall toward return temperature. If it moves, the sequence never
 commanded minimum and the fix is at a desk; if it does not, AHU-0020 on the OA
 damper is the rule that will say so. Check the OAT sensor before either — a low OAT used by the controller can keep its damper command high past true changeover. A low OAT supplied only to this diagnostic reduces `oat − rat` and can hide the fault.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+control-vs-diagnostic oat bias; TMIN commissioning; command vs measured damper
+position; return-path applicability.
+
+**Evidence.** Diagnostic oat/rat identity, location and uncertainty recorded
+per GitHub #123 (control-vs-diagnostic distinction; a biased-low diagnostic oat
+manufactures this signature). TMIN is the commissioned site threshold — the
+card cites APAR's 5.6 °C/10 °F and AHU-0017's 5 °F figures, neither is a
+shipped default here. clg_vlv_cmd/oa_dmpr_cmd are commands: a stuck damper
+needs position/flow evidence (AHU-0020).
+
+**State.** OS#3 is host-gated (the mode determination is the host's, though
+clgOn/dmprHigh are also in-graph); gate loss or |oat−rat| < TMIN withholds and
+restarts persistence. Invalid samples are not fed and break continuity (timers
+restart on recovery); rebinding starts a new instance.
+
+**Verdict.** No return-air path (100%-OA/makeup unit), uncommissioned TMIN, or
+unquality-gated oat → NO_EVAL, not a permanent fault/healthy.

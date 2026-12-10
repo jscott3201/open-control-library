@@ -174,3 +174,21 @@ that clamps the command range (playbook `stuck-actuator`, step 2). Everything
 else is on-site: $0–$50 to reconnect a linkage, $200–$800 for an actuator,
 $500–$2,000 for a seized valve body. After the repair, stroke the device
 0 → 100 → 0 and confirm feedback tracks within 5%.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+command/feedback identity; feedback held at zero; repair rebinding.
+
+**Evidence.** The binding record pairs command and feedback to the same
+physical device; missing feedback is never a 0 position. This pair is the
+independent position evidence device claims on AHU-0017/0025/0026 rely on.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Unverified pairing or absent/stale feedback → NO_EVAL, not a stuck
+finding.

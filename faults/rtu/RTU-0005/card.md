@@ -199,3 +199,28 @@ is mechanical (the [economizer-failure](../../../playbooks/economizer-failure.md
 playbook's on-site steps). Check the minimum position setpoint first — the most
 common cause is a number dialled up during a ventilation complaint, and that is
 a $0 fix.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+lockout-state source; suppressor states (RTU-bound AHU-0028).
+
+**Evidence.** RTU-bound oat/rat/mat identities; commissioned design-minimum
+fraction; inferred fraction, not measured flow (see AHU-0021).
+
+**State.** Economizer-locked-out state comes from the unit mode/lockout source,
+independently of the temperatures; legitimate economizing withholds and
+restarts. Eligibility loss (gate, invalid/stale samples, suppression) withholds
+the verdict and discards persistence; the full delay re-runs on resumption.
+Rebinding starts a new instance; state is never carried across. Suppressor:
+only an AHU-0028 instance bound to this unit's own oat/rat/mat at its stamped
+content id, gates met and inputs fresh, may suppress; while it asserts the
+outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A missing,
+stale, draft, or differently-stamped suppressor has no authority: verdict
+NO_EVAL (suppressor unavailable), never OK and never a valid suppression. On
+its fresh recovery this rule restarts persistence; pre-suppression ticks never
+count.
+
+**Verdict.** yTempDeltaOk false → NO_EVAL.

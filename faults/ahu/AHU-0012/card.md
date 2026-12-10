@@ -225,3 +225,29 @@ note that an active AHU-0028 should already be suppressing this rule. If the sen
 [simultaneous-hc](../../../playbooks/simultaneous-hc.md) playbook covers the
 rest: the heat source is on, and what remains is whether the command, the
 valve, or the sequence is responsible.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+edition/profile eligibility; inferred vs measured MAT; suppressor states.
+
+**Evidence.** Cooling-side OS#2–OS#4 from the actuator signature. Commissioning
+records the G36 edition/addendum profile the site sequence implements (this
+card transcribes Addendum u to G36-2018) and its OS mapping; no recorded
+profile → NO_EVAL. A model-inferred MAT is circular and not commissionable.
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** No MAT sensor, unrecorded edition/profile, or inside ModeDelay →
+NO_EVAL (omit the rule, do not pass it).

@@ -188,3 +188,25 @@ the same trim-and-respond programming AHU-0023 asks for — from the other end o
 the reset band. Run the pair. AHU-0019 firing on the same unit at a different
 hour is not a contradiction; it is a reset whose band is wrong in both
 directions, and CLU-02's trigger is the rule to fix. CLU-02 lists this card alongside AHU-0019 in `clusters/clusters.json`.
+
+### Host requirements
+
+Evaluate a single-duct VAV AHU with terminal heating only, occupied in OS 2,
+3 or 4 with the supply fan running, outside morning pull-down. Record the
+served zones, per-zone damper-command and reheat-valve-command counting
+thresholds, freshness and minimum reporting count. Compute both 0–1 fractions
+from the same eligible zones on the same scan; do not narrow the reheat
+denominator to the reheat-capable boxes.
+
+Keep persistence across eligible scans while the high-damper fraction stays
+above its graph threshold and the reheat fraction stays below its threshold.
+A change in either numerator is not a reset; a false conjunct clears the
+timer. Unknown or excluded operating conditions, missing, stale, thin or
+mismatched aggregates, or absent commissioning criteria yield NO_EVAL and
+break continuity. Restart on recovery or when the population definition,
+counting criteria or bindings change.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+changing numerators through alarm maturity, one fraction crossing its limit,
+mismatched scans or denominators, pull-down and eligible recovery. The stamp
+covers graph replay only.

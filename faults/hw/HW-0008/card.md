@@ -257,3 +257,28 @@ diagnosis 3, which looks programmed in a screenshot and behaves almost as badly.
 AHU-scoped cluster triggered by AHU-0023, and membership is
 `clusters/clusters.json`'s to declare — the same call the CHW pair made. If both findings occur, investigate both resets on the same visit;
 the two flat setpoints do not prove a common cause.
+
+### Host requirements
+
+Confirm weather-based heating reset. Bind `hws_temp_sp` to the live setpoint
+the plant tracks (the plant-level target on a staged plant), and `oat` to a
+qualified outdoor sensor. Record the evidence of plant enable and service to
+the heating loop, its freshness limit, and the minimum fraction of the full
+`evaluation_window` for which that service must be proven to count as running
+for most of the window. An unspecified criterion, request-driven reset,
+off-season operation or a DHW load holding the setpoint fixed yields NO_EVAL.
+
+Report FAULT/OK from `yFault` only with heating service proven now, a full
+window meeting that criterion and `yOatVaried` true; otherwise report NO_EVAL.
+During a brief known plant stop, count no service time. Fresh setpoint and OAT
+still drive the sampled references, dwell and alarm delay on the original
+clock. Resume from that state when service returns if the window still
+qualifies. Loss of qualifying coverage, season or reset applicability,
+unknown service, invalid inputs or rebinding discards history. Prime a new
+full window from valid observations; neither carried-forward inputs nor the
+initial true `yOatVaried` establishes readiness.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+weather versus request/DHW operation, short stop across a sample tick versus
+insufficient heating-service time, flat or stale OAT, and recovery. The stamp
+covers graph replay only.

@@ -153,3 +153,30 @@ Evaluate together with AHU-0023: both fire → CLU-02 confirmed, one trim-and-re
 programming visit fixes both. The reference's PNNL-27338 AIRCx corollary — DSP > 0.2
 in. w.g. during unoccupied hours — is a separate diagnostic. AHU-0018 checks fan
 status, schedule and override; it does not measure duct pressure.
+
+### Host requirements
+
+Bind the active `dsp_sp` and record every zone this AHU serves.
+`zone_dmpr_pos_max` is the maximum of fresh VAV `zone_dmpr_pos` feedback from
+that entire multi-zone population. One missing or stale position makes the
+maximum unknown: report NO_EVAL and discard the window. Never omit that zone;
+removing a zone requires an explicit rebinding and a new history.
+
+Commission the fan-proof source, its freshness limit and the minimum fraction
+of the full `evaluation_window` that must be occupied with the fan proven on.
+Publish FAULT/OK from `yFault` only when occupied, proven on now and a full
+window meets the recorded criterion; otherwise report NO_EVAL, including if
+the criterion was never set. During a brief known fan stop, continue the
+sampled reference and dwell timers on their original clock with the valid
+setpoint and complete damper maximum. The stop earns no run credit; it does
+not itself reset the timers. If coverage is lost, occupancy or proof is
+unknown, an input is invalid or the binding changes, report NO_EVAL and
+re-prime a full window from valid data. Do not carry forward an old maximum
+or setpoint to bridge a gap.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+occupied run coverage, a brief stop across a reference tick versus loss of
+coverage, and a stale most-open damper followed by complete feedback. The
+stamp covers the sampled-reference graph only. The [#168 replacement](https://github.com/jscott3201/open-control-library/issues/168)
+keeps a continuous clock but admits only eligible setpoint samples to the
+completed local day's range; it has no damper gate or additional alarm delay.

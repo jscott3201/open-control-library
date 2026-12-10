@@ -259,3 +259,32 @@ ahead of the [economizer-failure](../../../playbooks/economizer-failure.md)
 playbook's damper steps. If commanding the damper closed does not move the
 fraction, measure building pressure: an oversized exhaust fan reads the same as
 a stuck damper from these three points.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+changed DCV demand; stale static min fraction; inferred fraction vs measured
+flow; suppressor states.
+
+**Evidence.** min_oa_fraction tracks the active minimum setpoint — retune it as
+ventilation reset/DCV moves that setpoint, and record the DCV/demand state
+source. The fraction is inferred from temperatures only; actual supply/outdoor
+flow is not a graph input and no flow claim follows from this verdict alone.
+
+**State.** DCV or any demand override above minimum, economizer OS#2/OS#3/OS#5,
+and ModeDelay after a served-group change all withhold the verdict and restart
+persistence. Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** FAULT only in OS#1/OS#4 with yTempDeltaOk true; yTempDeltaOk
+false, DCV-above-minimum, or unknown demand state → NO_EVAL, not healthy.

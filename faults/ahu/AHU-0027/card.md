@@ -147,3 +147,25 @@ Take diagnosis 3 seriously before releasing anything. If the override was
 masking a failed sensor or a stuck actuator, releasing it puts the equipment
 back under a control loop that cannot work — trend the affected point for a
 shift after release.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+per-point identity; successive overrides on different points; automation
+priorities excluded; outage re-timing.
+
+**Evidence.** One instance per critical point. override_active is that point's
+operator/manual override only (priority 1–8 or vendor manual flag); automation
+writes (optimal start, demand response, smoke control) are excluded by the
+binding. An equipment-wide OR is not commissionable — successive overrides on
+different points are separate instances/timers (role split pending GitHub
+#123).
+
+**State.** A release resets the in-graph timer; a data outage withholds the
+verdict and the override re-times in full on recovery (duration does not
+survive outage/restart). Invalid samples are not fed and break continuity
+(timers restart on recovery); rebinding starts a new instance.
+
+**Verdict.** FAULT only for one point's continuous commissioned override.

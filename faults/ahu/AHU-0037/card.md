@@ -257,3 +257,22 @@ fault clears, the sequence never asked for minimum and the fix is at a desk
 ([economizer-failure](../../../playbooks/economizer-failure.md), remote steps).
 If `oa_dmpr_cmd` already sits at minimum while the space says otherwise, this
 rule was never going to see it, and AHU-0020 is the one to run.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+flush/warm-up exclusion; minimum commissioning; command vs measured position.
+
+**Evidence.** min_damper_sp must be commissioned before deployment — the
+shipped 20% (→30% strict threshold) is a placeholder; uncommissioned → NO_EVAL.
+oat/rat quality-gated with recorded identities. oa_dmpr_cmd is a command:
+stuck-open claims need AHU-0020 feedback or flow evidence.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Warm-up purge and scheduled pre-occupancy flush are named
+exclusions → NO_EVAL; unoccupied hours belong to AHU-0026.

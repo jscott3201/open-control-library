@@ -241,3 +241,22 @@ biases this comparison toward silence. If the sensors check out, the cooling
 valve command discriminates — wide open with no temperature drop points at
 diagnoses 1–4 and the plant, closed with the air warming anyway at diagnosis 5
 and the [simultaneous-hc](../../../playbooks/simultaneous-hc.md) playbook.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+rat location/rise commissioning; unknown mode; ModeDelay.
+
+**Evidence.** rat identity/location recorded (plenum sensors bias toward
+silence; one return sensor is flow-weighted and inherited). return_fan_rise
+commissioned per installation — 0 with no return fan or the sensor upstream of
+it. APAR Modes 2–4 from coil/damper commands, not from sat/rat; no MAT sensor,
+so AHU-0028 never silences this rule.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Unknown APAR mode or inside ModeDelay (30 min) → NO_EVAL.

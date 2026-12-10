@@ -142,3 +142,24 @@ Remote fix succeeds ~95% of the time at $0 (schedule correction, override
 release, setback enablement). When this rule fires, check SYS-0003
 (lighting) and SYS-0004 (exhaust fans) — they frequently share the same
 master-schedule root cause, which is why this rule triggers two clusters.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+schedule provenance/staleness; override composition; fan proof vs echo; outage
+recovery.
+
+**Evidence.** Commissioning records the schedule source itself (calendar, time
+zone, holidays) with a freshness limit, the fan proof device (independent
+proof, not a command echo), and override_active's composition — which point(s)
+justify this fan's run (per-point role split pending GitHub #123).
+
+**State.** Unknown/stale schedule makes the verdict NO_EVAL and restarts
+grace+persistence on recovery; ticks behind a schedule outage never count.
+Invalid samples are not fed and break continuity (timers restart on recovery);
+rebinding starts a new instance.
+
+**Verdict.** FAULT only with fresh schedule, proven fan, and no recorded
+justifying override.
