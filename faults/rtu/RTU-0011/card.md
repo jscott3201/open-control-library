@@ -129,3 +129,27 @@ measuring affected fuel or electrical input against a defensible baseline.
   suppress tracking only for RTU-0010's fail-to-start direction.
 - **No empirical FPR or TPR is claimed.** The current harness lacks a defensible
   final active RTU SAT setpoint plus aligned mechanical-status mapping.
+
+## Notes
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+transition/settle restarts; cycling off-intervals; wrong-mode setpoint;
+yConditioningActive.
+
+**Evidence.** sat_sp is the final active mode-specific target (heating target
+in heating, cooling in cooling), source recorded per mode; sf_status proves
+stable airflow, comp/htg_status active delivery, all
+same-unit/fresh/aligned/°C.
+
+**State.** Excluded transitions (startup, defrost, post-heat fan delay,
+mode/setpoint change + commissioned settle, demand response, low-ambient, OEM
+limits) withhold and restart persistence; cycling-DX off intervals suspend, and
+a warm↔cold direction handoff inside eligible evaluation preserves persistence
+(an in-band sample resets it) — per the card's Deviations.
+
+**Verdict.** yConditioningActive false → NO_EVAL; true alone proves neither fan
+status nor the other gates.

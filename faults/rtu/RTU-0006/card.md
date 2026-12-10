@@ -215,3 +215,27 @@ mixed air move toward outdoor — no movement means actuator, linkage, or a
 blocked intake ([economizer-failure](../../../playbooks/economizer-failure.md)
 playbook), movement means the sequence never commanded minimum position and the
 fix is at a desk. Check the intake screen first in a climate that gets snow.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+schedule staleness; suppressor states; biased mat in both orderings.
+
+**Evidence.** Commissioned design fraction (deficit reverses with oat/rat
+order, so MAT bias matters both ways); occ_schedule provenance/freshness and
+independent sf_status proof as on AHU-0018/0039.
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** yTempDeltaOk false or stale schedule → NO_EVAL.

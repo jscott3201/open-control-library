@@ -193,3 +193,28 @@ temperature within minutes; if it does not, the problem is mechanical and the
 [economizer-failure](../../../playbooks/economizer-failure.md) playbook's
 on-site steps apply. If it does, the sequence never commanded minimum position
 and the fix is at a desk.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+demand-state known vs unknown; suppressor states.
+
+**Evidence.** Commissioned design-minimum fraction and source; if DCV can raise
+outdoor air above it during heating, the demand state is a required eligibility
+input. Fraction is temperature-inferred (see AHU-0021).
+
+**State.** Unknown demand state (where DCV applies) withholds the verdict and
+restarts persistence. Eligibility loss (gate, invalid/stale samples,
+suppression) withholds the verdict and discards persistence; the full delay
+re-runs on resumption. Rebinding starts a new instance; state is never carried
+across. Suppressor: only an AHU-0028 instance bound to this unit's own
+oat/rat/mat at its stamped content id, gates met and inputs fresh, may
+suppress; while it asserts the outward verdict is SUPPRESSED (reason
+AHU-0028/instance), not OK. A missing, stale, draft, or differently-stamped
+suppressor has no authority: verdict NO_EVAL (suppressor unavailable), never OK
+and never a valid suppression. On its fresh recovery this rule restarts
+persistence; pre-suppression ticks never count.
+
+**Verdict.** yTempDeltaOk false → NO_EVAL.

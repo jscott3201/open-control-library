@@ -169,3 +169,28 @@ Fastest payback in the catalog together with AHU-0024: remote fix ~90%,
 $0, programmed per G36 §5.16.2 (start 18 °C; trim +0.2 °F when satisfied;
 respond −0.5 °F per cooling request; range 13–18 °C). See the
 [missing-reset](../../../playbooks/missing-reset.md) playbook.
+
+### Host requirements
+
+Bind `sat_sp` to the active SAT setpoint including reset, and `oat` to the
+commissioned outdoor sensor. Record the fan-proof source, its freshness limit
+and the minimum fraction of the full `evaluation_window` for which the fan
+must be proven on to count as running for the bulk of that window. Without
+that criterion, report NO_EVAL.
+
+Report `yFault` as FAULT/OK only when occupied in cooling OS 2, 3 or 4, the
+fan is proven on now, a full window meets the run-time criterion, and
+`yOatVaried` is true. Otherwise report NO_EVAL, including during priming when
+`yOatVaried` can already be true. During a brief known fan stop, keep feeding
+valid SAT setpoint and OAT on the original clock: the samplers, dwell and alarm
+delay follow those inputs, but off time earns no fan-on credit. Resume from
+that state if the window still qualifies. If run coverage is lost, proof is
+unknown, inputs are stale or missing, or a binding changes, discard the old
+history and prime a new full window from valid observations. Never fill a gap.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+occupied OS and weather gates, off/on across a sampling tick with retained
+history, and insufficient run coverage or stale OAT requiring re-priming.
+The stamp covers the sampled-reference graph only. The [#168 replacement](https://github.com/jscott3201/open-control-library/issues/168)
+keeps a continuous clock but admits only eligible setpoint samples to the
+completed local day's range; it has no OAT gate or additional alarm delay.

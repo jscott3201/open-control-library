@@ -267,3 +267,28 @@ why it ships as a first-class rule rather than a data-quality note.
 The [proof-of-operation playbook](../../../playbooks/proof-of-operation.md) covers the field checks. Someone standing
 at the AHU needs the HOA-switch-and-overload walk, the belt check, and the
 current-switch-versus-DP-switch question this card's `preconditions` turns on.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+proof-device semantics; measured pickup/coast-down vs proof times; stale
+status; component-diagnosis limit.
+
+**Evidence.** sf_cmd is the BAS run enable to starter/drive, not a speed
+reference. sf_status is an independent proof device whose type and trip point
+are recorded (current switch: must trip above measured no-load current to catch
+a broken belt; pressure switch: wind/stack can hold it true on a stopped fan;
+drive feedback may mean enabled-at-zero-speed). start/stop proof times are
+commissioned above measured pickup (ramp + device response) and coast-down, at
+the recorded cadence; one instance per fan.
+
+**State.** Stale/held booleans → NO_EVAL and proof timers restart on fresh
+delivery; there is no mode gate and no in-rule evaluability output. Invalid
+samples are not fed and break continuity (timers restart on recovery);
+rebinding starts a new instance.
+
+**Verdict.** A mismatch is a command/proof finding in one direction only — it
+never identifies the failed component (belt, overload, drive, contactor, or the
+proof device itself).

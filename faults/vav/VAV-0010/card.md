@@ -178,3 +178,26 @@ carried since batch 19: the drift rule adjudicates `zone_temp` for VAV-0003 and 
 The airflow and discharge-temperature charts do not read that point. If
 VAV-0008 and this rule both assert, check the sensor and the possibility
 of a genuinely divergent zone (diagnoses 3 and 4).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+five-other-siblings minimum; self-exclusion; setpoint-spread commissioning;
+mask-only occupancy vs population restart.
+
+**Evidence.** Median excludes the subject zone. Eligible population: at least
+five other zones on the same AHU (GitHub #108 owner ruling) on occupied,
+non-diverging setpoints (server rooms/vestibules/buffers excluded by record);
+below five the instance is not created. drift_threshold commissioned above the
+occupied setpoint spread plus scatter.
+
+**State.** Occupied gate is mask-only exactly as the card states: verdict
+withheld while unoccupied, persistence keeps running. Population/freshness
+failure is different evidence: median invalid → NO_EVAL and persistence
+restarts on recovery.
+
+**Verdict.** While asserting, zone_temp is invalid_while_active for consumers
+of this instance (card adjudicates); stale held values are resolved host-side
+before the rule runs, never fed as divergence.

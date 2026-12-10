@@ -238,3 +238,24 @@ degree or two of setpoint and relighting immediately is the aquastat
 differential, free to widen. HW-0002 reads the same boiler from the efficiency
 side: a plant tripping both may have one problem, while HW-0002 alone with a
 steady fire is a combustion or heat-transfer finding.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+fresh vs checkpoint restore; invalid gap re-prime; enable-vs-firing; tick/scale
+pairing.
+
+**Evidence.** boiler_status is this boiler's FIRING status per boiler (enable
+hides cycles; a plant OR hides lag starts). Tick and count_scale commissioned
+as a pair (regular tick <360 s at shipped defaults, retuned together);
+irregular/COV delivery invalidates counts.
+
+**State.** Priming: NO_EVAL for the first full count_window after a fresh
+start; a valid continuous checkpoint (same binding, gap-free) restores and
+continues without re-priming; any invalid gap or rebinding discards history and
+re-primes. Plant-enabled/heating-season from plant state.
+
+**Verdict.** FAULT only after a primed window in season with the plant enabled;
+unprimed/stale → NO_EVAL, never healthy cycling.

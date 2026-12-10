@@ -210,3 +210,27 @@ OAT, both upstream, and carries no fan-heat term. Run the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook before touching a
 valve — a hand-held reference settles the SAT question in minutes, and a sensor
 runs $30–$80.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+wrong-mode evaluation; suppressor states.
+
+**Evidence.** OS#2 from the actuator signature (both coils commanded 0, OA
+damper between its commissioned minimum and 100%); a unit without a measured
+MAT sensor is not commissioned (an inferred MAT would be circular).
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** Outside OS#2 or inside ModeDelay → NO_EVAL.

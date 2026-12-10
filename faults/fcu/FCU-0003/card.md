@@ -246,3 +246,23 @@ CHW riser running warm produces this fault simultaneously on every fan coil it
 serves, and the fleet-wide pattern is the cheapest discriminator available. A
 single unit alarming alone points at the coil, the valve, or the fan on that
 unit; step 3.1 covers the coil work.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+zone-control units with no discharge setpoint (omit); command vs feedback;
+settling.
+
+**Evidence.** sat_sp must be a discharge setpoint the sequence actually holds:
+many FCUs control to zone temperature with no discharge setpoint — on such a
+unit omit this rule rather than synthesizing one. clg_vlv_cmd is the issued
+command, not feedback (disagreement is a stuck-actuator finding).
+
+**State.** Settling after mode change, occupancy transition, or valve-sequence
+changeover withholds and restarts persistence. Invalid samples are not fed and
+break continuity (timers restart on recovery); rebinding starts a new instance.
+
+**Verdict.** Fan stopped (stagnant discharge air mimics lost capacity), wrong
+synthesized setpoint, or unknown state → NO_EVAL.

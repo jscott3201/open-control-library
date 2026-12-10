@@ -185,3 +185,30 @@ at $50–$200 per sensor, and if all three check out, look at the mixing box for
 a leakage path onto the sensor. AHU-0028 runs a 15-minute delay against this
 pair's 30, so the operator sees the integrity alarm first and this rule confirms
 which side of the envelope the reading fell on.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+unknown mode/fan/freeze states; suppressor
+active/missing/stale/unstamped/recovered; sensor identity/location.
+
+**Evidence.** Record the physical oat/rat/mat sensor identities, locations (MAT
+stratification/sun exposure) and uncertainties; the combined tolerance assumes
+that commissioned set. Fan-running and freeze-protection states come from
+sequence/proof devices, never from the temperatures under test.
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** FAULT only from an eligible evaluation. Unknown mixing/fan/freeze
+state → NO_EVAL, not healthy.

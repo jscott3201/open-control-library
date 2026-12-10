@@ -223,3 +223,24 @@ air with the valve closed.
 Expect FCU-0005 on the same units in the opposite season: a heating valve worn
 enough not to seat is a valve that will also fail to open fully, and the same
 seat that leaks in July starves the coil in January.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+heating-role setpoint binding; fan-failure confound; settling after mode
+change.
+
+**Evidence.** sat_sp is the discharge setpoint actively controlled to in
+heating (OS#1) — not a design constant; record its source. Fan must be proven
+delivering air: a failed fan with the valve pinned open produces this exact
+signature and is a fan fault, not a coil fault.
+
+**State.** Mode delay after any operating-state change (the card notes G36's 30
+min AHU value; the FCU site value is commissioned, the graph carries no timer):
+withhold and restart persistence. Invalid samples are not fed and break
+continuity (timers restart on recovery); rebinding starts a new instance.
+
+**Verdict.** Outside heating OS#1, fan unproven, or sat health uncleared →
+NO_EVAL.

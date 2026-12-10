@@ -196,3 +196,24 @@ setpoint the same way by hand, and watch for the fault clearing well below the
 cap; reaching the cap with both halves still open is the tell for diagnosis 3
 or 4, not for more pressure. Check AHU-0001 first: it and this rule firing
 together mean the fan is already at the stop, and the work is mechanical.
+
+### Host requirements
+
+For this multi-zone AHU under duct static pressure control, record the served
+population, freshness limit, minimum reporting count and odd-count split.
+Require damper feedback coverage as stated above. Compute both averages from
+one scan by sorting the served zones' damper commands once and applying the
+recorded split. Bind `sf_status` to supply-fan run proof.
+
+Evaluate only when occupied, with the fan proven on and the commissioned
+warm-up after fan start complete. Keep the timer through successive eligible
+scans when zones swap ranks but both half-averages stay above their graph
+thresholds. Either average at or below its threshold, or a known fan stop,
+clears the graph timer. Unknown or excluded operating conditions, a stale,
+missing or too-thin population, or an unspecified split yields NO_EVAL;
+restart on recovery. Rebinding the population or changing the split also
+starts a new delay.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+rank swap before maturity, odd-count split versus rebinding, stale or thin
+coverage, and fan stop through warm-up. The stamp covers graph replay only.

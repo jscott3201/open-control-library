@@ -202,3 +202,23 @@ whole building's heating rather than one unit's. AHU-0013 is this fault
 mirrored into cooling; AHU-0005 is its companion in the same state, and
 FC-007 with FC-005 points at a heat sink running against the heating call. The [coil-capacity](../../../playbooks/coil-capacity.md) playbook covers
 coil capacity and heat-supply work for this pair.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+heating-role setpoint binding (design constant vs active); wrong-mode
+evaluation; command vs feedback.
+
+**Evidence.** sat_sp is the active heating-mode setpoint, reset included — not
+a design constant, the economizer SATsp, or SATsp-C; record its source.
+htg_vlv_cmd is the issued command, not feedback (disagreement is AHU-0020).
+OS#1/fan from sequence and fan proof, independent of sat.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** SAT-sensor health must be cleared host-side before a persistent
+miss is believed; unknown setpoint source or mode → NO_EVAL.

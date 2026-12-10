@@ -182,3 +182,26 @@ If only `yFiringRateHunting` is true, inspect modulation feedback, burner
 limits, and staging before retuning. If only `yTemperatureUnstable` is true,
 look for a sensor, load, flow, or competing controller. When both are true,
 first prove the host did not admit a legitimate transition.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+proxy vs measured firing; stage change mid-window; checkpoint vs re-prime;
+irregular tick.
+
+**Evidence.** Firing rate is actual feedback where available; a
+command/gas-power proxy is disclosed at binding; never average percentages
+across unequal boilers. Stage identity/count stable for the full window.
+Tick/count-scales commissioned as a pair (60 s shipped); irregular sampling
+invalidates counts.
+
+**State.** NO_EVAL for at least the first evaluation_window after every
+valid-state entry (priming). Every excluded state (startup, purge, minimum-fire
+cycling, reset, warm-up, lead/lag transfer, stage change, tuning, load step,
+safety limits) restarts the warm-up per the card; a valid gap-free checkpoint
+restores without re-priming, invalid gaps/rebinding re-prime.
+
+**Verdict.** FAULT only settled automatic control on a stable stage identity
+with a fully primed window.

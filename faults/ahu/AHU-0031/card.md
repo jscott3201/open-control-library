@@ -172,3 +172,24 @@ Before touching the setpoint, check for a rogue zone (playbook step 1.2).
 Healthy operation puts most zone dampers in the 50–75% band; all near 0% with
 pressure at maximum is this rule's signature, and all near 100% is the opposite
 fault (AHU-0001, insufficient static pressure).
+
+### Host requirements
+
+Bind measured `dsp`, its active `dsp_sp`, independent supply-fan run proof
+(`sf_status`) and the full served-zone list for this multi-zone AHU.
+`zone_dmpr_pos_max` requires fresh damper position feedback from every zone
+on that list. If even one position is missing or stale under the commissioned
+freshness limit, report NO_EVAL and restart persistence on complete data.
+Do not use the maximum of the remaining boxes. Removing a served zone is an
+explicit rebinding and starts a new instance.
+
+Publish `yFault` only while occupied, with the fan proven running and valid
+pressure and damper inputs. Otherwise report NO_EVAL. A known fan stop clears
+the graph timer; loss of eligibility or invalid data breaks continuity.
+Successive complete scans keep the timer while the graph conjunction holds,
+even when a different zone supplies the maximum.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+change of most-open zone versus stale feedback from that zone, recovery
+versus rebinding, and fan proof versus command echo. The stamp covers graph
+replay only.

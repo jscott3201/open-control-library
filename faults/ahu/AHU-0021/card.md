@@ -194,3 +194,31 @@ The rule is deliberately blind to why the fraction is high. A damper stuck at
 produce the same number, and the second is invisible from the AHU's own points:
 if commanding the damper closed does not move the fraction, measure building
 pressure before replacing the actuator.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+DCV changes; economizer exclusion; inferred vs measured flow; suppressor
+states.
+
+**Evidence.** desired_oaf is the commissioned design-minimum fraction; the
+fraction is temperature-inferred, so excess-air device claims need independent
+flow/damper evidence. Economizer/DCV states come from sequence, above-minimum
+demand stated below.
+
+**State.** Economizer operation, DCV/demand above minimum, or unknown demand
+state withholds the verdict and restarts persistence. Eligibility loss (gate,
+invalid/stale samples, suppression) withholds the verdict and discards
+persistence; the full delay re-runs on resumption. Rebinding starts a new
+instance; state is never carried across. Suppressor: only an AHU-0028 instance
+bound to this unit's own oat/rat/mat at its stamped content id, gates met and
+inputs fresh, may suppress; while it asserts the outward verdict is SUPPRESSED
+(reason AHU-0028/instance), not OK. A missing, stale, draft, or
+differently-stamped suppressor has no authority: verdict NO_EVAL (suppressor
+unavailable), never OK and never a valid suppression. On its fresh recovery
+this rule restarts persistence; pre-suppression ticks never count.
+
+**Verdict.** yTempDeltaOk false → NO_EVAL (in-graph silence under a false gate
+is unknown, not healthy).

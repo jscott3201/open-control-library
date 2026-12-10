@@ -247,3 +247,23 @@ flickering `yFailToStart` here (`flame_pulse_clears_and_restarts_the_proof` pins
 that shape), and both firing together mean the same visit. PMP-0003 is the pump
 instance of the same template; its start window is 15 s against this card's 300,
 which is the burner sequence measured in parameters.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+broadcast vs per-boiler call; satisfied masking; echo status; stale status.
+
+**Evidence.** Per-boiler pair, same boiler: boiler_cmd is the BAS enable
+written to this boiler (not a plant broadcast, not a sequencer stage command);
+boiler_status is FIRING/flame proof, never an enable echo. start_proof_time
+commissioned above the published light-off sequence incl. recycle attempts.
+
+**State.** Satisfied gate exactly as the card states it: while
+enabled-but-satisfied, yFailToStart is suspended (NO_EVAL); on resume the proof
+window restarts — satisfied intervals never count. Unexpected-run (firing, no
+enable) has no carve-out. Stale status → NO_EVAL + restart.
+
+**Verdict.** FAULT (either direction) only for this boiler's commissioned pair
+outside the satisfied gate.

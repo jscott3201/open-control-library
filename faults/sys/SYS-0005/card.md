@@ -263,3 +263,24 @@ The family's three members answer different questions: SYS-0009 catches the
 transmitter that has stopped moving, SYS-0010 the one that jumps further than
 the process can, and this one the one that is quietly wrong. A sensor that trips
 this rule and later trips SYS-0009 has finished failing.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+same-stream gating; unit mismatch; held-stale divergence; ambiguous dispatch.
+
+**Evidence.** Role-pair binding record: the two real points, same quantity and
+units (the graph converts nothing), and same-stream validity by damper state
+(mat/rat only with OA damper shut; mat/oat only at full economizer) gated
+host-side. drift_threshold retuned to the bound quantity. Delivery freshness
+resolved before the rule runs.
+
+**State.** Outside the pair-valid stream states, or after a changeover, the
+verdict is withheld and persistence restarts. Invalid samples are not fed and
+break continuity (timers restart on recovery); rebinding starts a new instance.
+
+**Verdict.** Verdict is ambiguous: it names no victim — consumers of either
+suspect point go NO_EVAL while it asserts; neither point is singly invalidated,
+and this rule suppresses nothing. Unproven pairing → no instance.

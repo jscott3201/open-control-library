@@ -208,3 +208,29 @@ enough to trip this rule moves that ratio further still. Run the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook before anyone opens
 the mixing box, and check where the outdoor sensor is mounted — sun on the
 housing produces this signature with a calibrated element inside.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+commanded vs measured damper; oat allowance; suppressor states.
+
+**Evidence.** OS#3 signature includes OA damper commanded 100% — a command, not
+a measured position ("return damper leaking" needs independent position/flow
+evidence). oat local-vs-global allowance commissioned as on AHU-0009 (global
+feed retunes to the card's worked value).
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** Outside OS#3/ModeDelay or with an uncommissioned oat class →
+NO_EVAL.

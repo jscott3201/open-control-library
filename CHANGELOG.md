@@ -538,6 +538,37 @@ tick; `SCHEMA.md` records the converted/inherited lint handoff. (GitHub #131)
   verifier once passed such a window without comparing anything and now
   refuses it. A run whose last sample is at 3600 s or later is unchanged.
 
+### Specify host evaluation requirements on the fault cards
+
+`AHU-0002`, `AHU-0003`, `AHU-0005`, `AHU-0006`, `AHU-0007`, `AHU-0008`,
+`AHU-0009`, `AHU-0010`, `AHU-0011`, `AHU-0012`, `AHU-0013`, `AHU-0014`,
+`AHU-0015`, `AHU-0017`, `AHU-0018`, `AHU-0019`, `AHU-0020`, `AHU-0021`,
+`AHU-0023`, `AHU-0024`, `AHU-0025`, `AHU-0026`, `AHU-0027`, `AHU-0028`,
+`AHU-0029`, `AHU-0030`, `AHU-0031`, `AHU-0032`, `AHU-0033`, `AHU-0035`,
+`AHU-0036`, `AHU-0037`, `AHU-0038`, `AHU-0039`, `RTU-0005`, `RTU-0006`,
+`RTU-0009`, `RTU-0011`, `HW-0001`, `HW-0003`, `HW-0008`, `HW-0009`, `HW-0010`,
+`HW-0011`, `VAV-0002`, `VAV-0010`, `SYS-0005`, `AHU-0034`, `FCU-0002` and
+`FCU-0003` each gain a `### Host requirements` subsection under `## Notes`
+stating, per card, the commissioned input evidence, the
+eligibility source and its unknowns, whether loss of eligibility masks,
+restarts, or restores accumulated state (including checkpoint-versus-reprime
+for the windowed rules and settling-versus-persistence on RTU-0009), the
+outward verdict, and the AHU-0028 suppressor states on its thirteen target
+edges. Site-specific values (TMIN, minimum damper and outdoor-air fractions,
+setpoint roles, sensor identities, zone populations, proof devices and
+baseline provenance) are named as commissioning inputs with NO_EVAL when
+uncommissioned; no default is published on their behalf. AHU-0023, AHU-0024
+and HW-0008 specify commissioned run-time coverage: valid inputs during a
+brief known stop still drive the sampled graph behind NO_EVAL; loss of
+qualified history requires re-priming. Only the replacement AHU range tests
+(GitHub #168) admit eligible samples to a completed local day's range.
+AHU-0024 and AHU-0031 require fresh feedback from every served damper.
+AHU-0019, AHU-0035, AHU-0036 and VAV-0002 retain persistence across eligible
+scans while the same predicate holds. Documentation only: no
+graph, vector, frontmatter binding, stamp, or content id changed. Conformance
+cases are specified for a consuming host under GitHub #169; none is claimed
+implemented by these cards. (GitHub #166)
+
 ## [0.1.0] - 2026-10-05
 
 First tagged release (GitHub #102). The date is the preparation date; use the tag date if

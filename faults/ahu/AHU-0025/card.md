@@ -167,3 +167,22 @@ Fix order within CLU-01: clear the trigger (AHU-0016) first, since a valve held 
 by a fighting control loop also reads as a missing lockout. When the lockout is
 genuinely absent, add one with hysteresis — typically disable heating above 16 °C
 and re-enable below 14 °C (playbook `simultaneous-hc`, step 2, item 5).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+biased oat vs true lockout failure; command vs independent valve evidence.
+
+**Evidence.** Commands only: this verdict states a coil was commanded against
+the outdoor lockout, not that a valve is stuck/leaking — that needs position
+feedback (AHU-0020), coil ΔT (AHU-0014/0015), or flow proof recorded alongside.
+oat identity/quality is a binding record (a biased sensor manufactures the
+signature).
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Fan unproven or oat quality unknown → NO_EVAL.

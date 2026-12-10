@@ -244,3 +244,27 @@ a contradiction rather than a machine both over- and undercharged — suspect th
 P-T lookup. Resolve to the nameplate weight with the recovered refrigerant
 weighed, and rule out the liquid-line restriction first: pulling charge out of a
 unit with a plugged drier makes it worse.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+settling vs persistence; stage-change restart; wrong refrigerant table;
+uncommissioned band.
+
+**Evidence.** cond_sat_temp's refrigerant P–T table must match the actual
+charge (record it — post-A2L units are often not the template's R-410A); liquid
+sensor between condenser outlet and metering device, insulated.
+subcooling_high_band commissioned from this unit's known-good operation;
+uncommissioned → NO_EVAL (shipped value is a placeholder). One instance per
+refrigerant circuit.
+
+**State.** Settling is sequential: 10 min continuous comp_status with the timer
+held at reset (NO_EVAL throughout), then the graph delay runs afresh — first
+alarm no earlier than settling plus delay. A compressor stop or stage change
+(invisible to comp_status) restarts settling; low-ambient head-pressure control
+is a named host exclusion whose source must be recorded.
+
+**Verdict.** FAULT only settled, single-stage, no head-pressure control, on a
+commissioned band and correct table.

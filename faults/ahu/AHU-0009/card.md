@@ -204,3 +204,21 @@ global OAT sensor recomputes both — 3.0 °C here, 5.0 °C for AHU-0011 — and
 they do not scale together. Check OAT against an independent measurement before
 editing changeover logic. [Economizer Failure](../../../playbooks/economizer-failure.md)
 Step 1, items 2–3, covers the sensor check and an economizer staying open above lockout.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+wrong sat_sp role; local vs global oat allowance; ModeDelay/off states.
+
+**Evidence.** sat_sp must be the economizer/heating-control SATsp, not SATsp-C.
+oat is the diagnostic sensor: record local-vs-global identity, location and
+uncertainty (role split pending GitHub #123); the shipped threshold assumes
+local, so an uncommissioned sensor class → NO_EVAL until retuned.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Outside OS#2, AHU off, or inside ModeDelay → NO_EVAL, never OK.

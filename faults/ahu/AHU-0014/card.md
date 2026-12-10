@@ -238,3 +238,27 @@ produces this trace with nothing wrong in the mechanical room; an active AHU-002
 should already be suppressing the rule. Then isolate the coil and watch the drop
 disappear, and let the stuck-actuator playbook separate a failed actuator from an
 eroded seat.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+coil-off states; dedicated-sensor rebinding; suppressor states.
+
+**Evidence.** OS#1/OS#2 (cooling commanded off) from the actuator signature;
+AHU-off/coast-down are host states. Bound pair is mat/sat, or dedicated coil
+sensors recorded at binding with the card's retune (fan-heat term removed).
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** In OS#3/OS#4, AHU off, or inside ModeDelay → NO_EVAL.

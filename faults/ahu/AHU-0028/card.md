@@ -174,3 +174,27 @@ hides real problems. Hence Step 1.3 of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook — when several
 faults fire on one AHU at once, suspect a shared sensor first. The fix is
 on-site: recalibrate against a NIST-traceable reference, or replace ($30–$80).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+suppressor active/missing/stale/unstamped/recovered on all 13 edges;
+per-unit/RTU scope; SYS-0005 dispatch.
+
+**Evidence.** Authority requires same-unit oat/rat/mat binding (an RTU instance
+binds the RTU's own points), the stamped content id deployed, fresh inputs, and
+its own gates met (fan running, mixing state known, not freeze-protection, not
+within 2 min of an economizer transition). Sensor
+identities/locations/uncertainties are binding records.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** While asserting, this instance suppresses its thirteen
+`suppresses` targets per-instance (outward SUPPRESSED on the targets, never
+OK); missing/stale/unstamped authority suppresses nothing and leaves targets
+NO_EVAL. SYS-0005 (CLU-09's trigger) is a separate ambiguous-pair verdict —
+consumers of its points go NO_EVAL; it neither suppresses nor is suppressed.
