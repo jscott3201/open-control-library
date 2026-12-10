@@ -59,7 +59,7 @@ are the reference's and may be adjusted per card (recorded under Deviations).
 ## Working order (first pass)
 
 1. **AHU-0016** — highest-impact fault, simplest logic; proves the schema.
-2. AHU-0018, 057, 058 — the remote-fix "74% problem" cluster (CLU-02/04).
+2. AHU-0018, 057, 058 — the CLU-02/04 missing-reset cluster (74% prevalence as cited on AHU-0024, for the combined SAT/DSP problem in the PNNL 151-building study).
 3. AHU-0017 — economizer (CLU-03).
 4. AHU-0001…015 — the G36 001-range.
 5. Remaining 05x/06x research rules.

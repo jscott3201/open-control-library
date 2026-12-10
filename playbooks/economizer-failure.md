@@ -6,7 +6,7 @@
 | **Fix complexity** | Remote fix (40%) · Remote + on-site (40%) · On-site only (20%) |
 | **Typical time** | 30 min remote / 1–3 h on-site |
 | **Typical cost** | $0 remote / $100–$400 linkage repair / $500–$1,200 actuator |
-| **Energy impact** | EEM-06: 0–7% site energy. EEM-23 (RTU advanced controls): 3–11% electricity. Cowan (2004): 54% of RTU economizers have at least one fault; disconnected linkages are the single most common failure mode. |
+| **Energy impact** | No site percentage is claimed for a single finding. EEM-06 (0–7% site) and EEM-23 (3–11% electricity) are population estimates for economizer-fault/control corrections, not predictions for one unit. Cowan (2004) found at least one fault on 54% of the packaged RTU economizers surveyed (an RTU study population); in that survey disconnected linkages were the most frequent mode found. Estimate energy on site from metered/command-validated flows and temperatures per the applicable card. |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 
@@ -41,9 +41,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 
 1. Manually command the OA damper to 100% and watch it physically move.
 2. If it doesn't move: check actuator power/air supply; check the linkage —
-   disconnected rod ends are the most common RTU economizer failure (rod-end
-   pop-off, bent crank arm, stripped set screw, broken plastic clip). Replace
-   linkage components ($50–$150).
+   in Cowan's (2004) survey of RTU economizers, disconnected rod ends were the
+   most frequent failure mode found (rod-end pop-off, bent crank arm, stripped
+   set screw, broken plastic clip); that ranking is that survey's RTU
+   population, not a general fleet law. Replace linkage components ($50–$150).
 3. If the actuator has failed, replace it ($300–$800).
 4. RTUs: verify barometric relief / power exhaust works — inadequate relief
    creates positive pressure that prevents the damper opening fully.
@@ -56,5 +57,5 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 2. Verify the OA damper modulates between minimum and 100% as conditions
    change, and mechanical cooling drops during favorable periods.
 3. The fault should clear within 24 hours.
-4. Multi-RTU sites: survey all units — if one RTU has an economizer problem,
-   30–50% of others on the same roof likely do too.
+4. Multi-RTU sites: survey sibling units on the same roof; no proportion of
+   affected siblings is assumed.

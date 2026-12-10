@@ -6,7 +6,7 @@
 | **Fix complexity** | On-site service required |
 | **Typical time** | 1–4 h on-site |
 | **Typical cost** | $100–$500 (cleaning/filter) / $500–$2,000 (capacitor/charge) / $2,000–$8,000 (compressor) |
-| **Energy impact** | EEM-23 (advanced RTU controls): 3–11% electricity savings. Catrini & Piacentino (2023) measured up to 47% fan power increase and 13.3% capacity reduction from evaporator fouling alone. RTUs are the most common HVAC system in commercial buildings — these faults often go unnoticed because the equipment is on the roof. |
+| **Energy impact** | No generic percentage is claimed for these findings. EEM-23 (3–11% electricity) prices an advanced-RTU-controls retrofit package, not these faults. Catrini & Piacentino (2023) measured up to 47% fan-power increase and 13.3% capacity reduction on the evaporator-fouled/restricted-airflow units they studied (RTU-0002 conditions). Estimate refrigerant/compressor energy on site per each card (metered power preferred). |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
 

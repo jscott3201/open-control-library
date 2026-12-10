@@ -6,7 +6,7 @@
 | **Fix complexity** | On-site service required |
 | **Typical time** | 1–4 h on-site |
 | **Typical cost** | $200–$1,200 (actuator + labor) |
-| **Energy impact** | Stuck actuators are a root cause behind multiple high-energy faults: simultaneous heating and cooling (10–30% AHU thermal), economizer failure (0–7% site), leaking coil valves (0.5–5% site in cold climates, EEM-03). Fixing one stuck actuator often resolves 2–5 related fault alarms. |
+| **Energy impact** | Population estimates for the underlying corrections, retained only with that scope: simultaneous heating/cooling 10–30% of AHU thermal, economizer correction 0–7% of site, leaking-valve correction (EEM-03) 0.5–5% of site in cold climates. AHU-0014/AHU-0015 detect a temperature signature at a coil commanded shut; they do not by themselves confirm a stuck actuator or a leaking valve, and no percentage above is a prediction for one finding. |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 159–160).
 

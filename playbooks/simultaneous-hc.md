@@ -6,7 +6,7 @@
 | **Fix complexity** | Remote fix (70%) · On-site service (30%) |
 | **Typical time** | 30 min remote / 2–4 h on-site |
 | **Typical cost** | $0 remote / $200–$1,500 on-site (actuator replacement) |
-| **Energy impact** | EEM-38: 10–30% of AHU thermal energy. Simultaneous heating and cooling is pure waste with no occupant benefit; common across all building types with heating and cooling coils. |
+| **Energy impact** | EEM-38: 10–30% of AHU thermal energy. Simultaneous heating and cooling is pure waste with no occupant benefit. Scope note: EEM-38 prices correcting simultaneous two-coil operation; AHU-0025 in this playbook flags a single coil *commanded* open out of season, for which no percentage is claimed (see its card). |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 153–154). FCU-0001 is a CLU-01 member but does not bind this guide directly — it binds [fcu-faults](fcu-faults.md) — so it is not listed in the header row; membership alone never creates a direct binding. A saturated coil with a fighting source is worked in [coil-capacity](coil-capacity.md).
 

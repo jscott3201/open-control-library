@@ -10,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0021"
   - "PNNL-27338 §3"
@@ -56,12 +56,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU ventilation thermal energy
-  savings_range: 2-10% of AHU thermal energy (PNNL-27338)
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "excess_oa_kw = (actual_oaf − desired_oaf) × airflow × cp × |oat − rat|"
+  runtime_estimation: "delta_sensible_kw = (actual_oaf − desired_oaf) × airflow_m3s × ρ·cp × (oat − rat). Positive means added sensible heat; negative means heat removed. Count only a verified excess that increases the active coil load. actual_oaf is temperature-inferred; the host recomputes it and supplies airflow in m³/s (measured preferred; declare any design assumption), density in kg/m³ and specific heat in kJ/(kg·K). Fuel or electric input needs plant efficiency."
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 validation:
   - kind: simulation_fpr
     harness: simharness/v1
@@ -89,7 +89,7 @@ than measured, which makes the diagnostic cheap — three temperatures, no airfl
 station — and conditional, since the inference only holds when outdoor and
 return air differ enough to locate the fraction; hence the explicit evaluability
 output. AHU-0030 is the same measurement narrowed to heating operation, where
-the excess is most expensive. Present in roughly 15% of buildings.
+the excess is most expensive.
 
 ## Detection Logic
 
@@ -133,27 +133,31 @@ the full window again at a restart.
    past the minimum position
 
 ## Energy Impact
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The waste estimate is
+a temperature-inferred mixing proxy, not measured airflow or metered energy:
 
-EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is computable
-from live data: `excess_oa_kw = (actual_oaf − desired_oaf) × airflow × cp × |oat −
-rat|`, where `margin.y` is internal. Both boundary outputs are Boolean; a host
-estimating energy must recompute the excess fraction from the three temperatures and
-design fraction, and supply airflow and heat capacity. Correcting minimum
-ventilation saves 2–10% of AHU thermal energy (PNNL-27338), the upper half of that
-range in heating-dominant climates. PNNL EEM-17 (demand control ventilation) is the
-related retrofit and this rule is its screening test: a unit already over its design
-fraction with the dampers at minimum will not benefit from CO₂ control until the
-mechanical problem is fixed.
+```
+delta_sensible_kw = (actual_oaf − desired_oaf) × airflow × ρ·cp × (oat − rat)
+```
+
+`actual_oaf` is inferred from the three temperatures and is internal to the
+graph; a host estimating energy recomputes it and supplies airflow (m³/s;
+measured preferred, design value stated as an assumption), density and
+specific heat. Positive thermal kW adds sensible heat; negative thermal kW
+removes it. Attribute a penalty only when the extra air is confirmed and the
+coil has to offset the load. Air that serves a cooling demand is not a
+cooling penalty. No generic percentage is claimed for this finding.
 
 ## Emissions Impact
-
-Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence; typical 500–4,000 kg CO₂e/yr
-for the excess ventilation thermal load. The split follows the season: excess
-outdoor air in winter usually burns scope 1 fuel at the heating coil, in
-summer it draws scope 2 electricity at the chiller. Avoided-emissions basis:
-marginal operating emissions rate (MOER).
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+The split follows the season and the plant: excess outdoor air in winter
+usually burns Scope 1 fuel at the heating coil (static combustion factor), in
+summer it draws Scope 2 electricity at the chiller (MOER). Convert only the
+host-estimated fuel/kWh change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is inferred from temperatures and airflow is host-supplied, not measured by the rule (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed.
 
 - The reference's `AND NOT econ_favorable` term is not in the block graph.
   Economizer operation is an operating state, not a measurement, and this

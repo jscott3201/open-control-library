@@ -10,7 +10,7 @@ phase: 2
 method: statistical
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "PNNL-27338 §4.3.2 (no DP reset; daily MAX−MIN of the loop DP setpoint against a 2.5 psi range), pp. 4.10-4.11"
@@ -56,10 +56,10 @@ params:
     description: Fault persistence before alarm (24 h)
     cxf: persist.delayTime
 energy_impact:
-  affected_subsystem: HW distribution pump energy (cubic pump law)
-  savings_range: "The card cites 1-3% of site energy for the two resets combined; the cited range and its attribution are unconfirmed. No rule-specific savings estimate."
+  affected_subsystem: "HW distribution pump energy"
+  savings_range: "No generic savings range claimed. The former combined 1–3% of site energy figure for supply-temperature and DP reset together is removed: its source and attribution were unconfirmed, and the AHU EEM-12 figure sometimes cited for it prices fan DSP reset, not HW pumps."
   climate_sensitivity: heating-dominant
-  runtime_estimation: "pump_waste_kw = hw_pump_kw × [1 − (1 − DP_reduction/100)³] — CHW-0003's formula applied to the heating loop, since the cubic pump law does not care which fluid is in the pipe. Both inputs come from the host: measured pump input power, and the setpoint reduction a commissioned reset would have achieved on this loop. The graph supplies the trigger only"
+  runtime_estimation: "Preferred: matched measured pump kW for a commissioned reset — metered pump input power before/after at comparable flow, served load and staging; the saving is the measured difference. No estimate from a pressure setpoint alone. A speed-cube form, pump_waste_kw ≈ measured_hw_pump_kw × [1 − (target_speed/actual_speed)³], is an affinity illustration only along a FIXED system curve at homologous operating points (same served valves/resistance and pump staging, flow proportional to speed, site-calibrated pump model); commissioning a reset changes valve positions and hence system resistance, so cubing across the reset — or across changed staging — is not valid, and not at simultaneously-fixed flow conditions that the reset itself changes. Cubing a DP-setpoint reduction is never valid."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -75,8 +75,10 @@ verified:
 The hot water loop holds one differential-pressure setpoint all winter while the
 pumps modulate underneath it. Whatever the design-day pressure was is what the
 loop gets in November and in March, and the coil valves throttle away the
-surplus. Pump power follows the cube of pressure, so a fifth off the setpoint is
-roughly half the pump energy, and what buys it is a sequence, not a pump.
+surplus. Pump power roughly follows the cube of pump speed (affinity), so how
+much a lower setpoint saves depends on the speed reduction a commissioned
+reset actually achieves at comparable flow — a fifth off the *setpoint* is not
+a fifth off speed — and what buys it is a sequence, not a pump.
 
 This rule is a **library extension** — the reference's ch.14 specifies three hot
 water rules and no reset checks. The detection is grounded in PNNL-27338 §4.3.2,
@@ -141,24 +143,29 @@ are this library's, in the order a technician should work them.
    monitoring artifact and the cheapest thing on the list to rule out
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The source of the combined 1–3% estimate for supply-temperature and DP reset
-has not been established; the hot water playbook does not quantify savings. The mechanism on this half
-is the cubic pump law —
-`pump_waste_kw = hw_pump_kw × [1 − (1 − DP_reduction/100)³]`, CHW-0003's
-formula — and it is heating-dominant because that is where the loop runs for
-months. Confidence is HIGH for the detection, not for the dollar figure: a flat
-setpoint on a modulating loop is about as direct an inference as this library
-makes, while the saving depends on surplus pressure these two points cannot
-measure.
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. No generic savings
+percentage is claimed: the former combined 1–3% of site energy figure for
+supply-temperature and DP reset together is removed (source and attribution
+unconfirmed; the AHU EEM-12 figure sometimes cited for it prices fan DSP
+reset, not hot-water pumps). The graph reads a DP setpoint trend and pump
+speed; it measures no power. Preferred estimate for a commissioned reset is
+matched measured pump kW — metered power before/after at comparable flow,
+served load and staging. The affinity cube
+(`measured_hw_pump_kw × [1 − (target_speed/actual_speed)³]`) holds only
+along a fixed system curve at homologous operating points with a
+site-calibrated pump model; a reset changes valve positions and system
+resistance, so no cube is applied across changed resistance/staging, and
+cubing a pressure-setpoint reduction is never valid. Confidence is MEDIUM
+because the saving depends on surplus pressure and achieved speed these
+points cannot measure. Heating-dominant because that is where the loop runs
+for months.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, HIGH confidence. The waste is pump electricity, so it
-prices at the marginal operating emissions rate and shrinks as the grid does —
-unlike HW-0008's fuel-side twin, which a site owns however clean its
-electricity gets. Typical range 300–3,000 kg CO₂e/yr by analogy with
-CHW-0003's chilled water case; no HW-specific figure is published.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former range was by analogy with a chilled-water case and is removed). Pump
+waste is purchased electricity, so it prices at the marginal operating
+emissions rate (MOER) and shrinks as the grid does — unlike HW-0008's
+fuel-side counterpart. Convert only the host-estimated kWh change above.
 
 ## Deviations
 

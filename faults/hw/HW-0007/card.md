@@ -58,7 +58,7 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Boiler fuel and distribution standing losses
-  savings_range: "The card cites 1-3% of site energy for the two resets combined; the cited range and its attribution are unconfirmed. No rule-specific savings estimate."
+  savings_range: "No generic savings range claimed. The former combined 1–3% of site energy figure for supply-temperature and DP reset together is removed: its source and attribution were unconfirmed."
   climate_sensitivity: heating-dominant (worst in the swing seasons and the mild hours of the heating season, which is where most of the heating hours are)
   runtime_estimation: "No closed-form estimator. The waste is the sum of two terms the rule does not measure: distribution standing loss, which scales with the difference between water and surroundings along every metre of pipe, and the boiler's own efficiency penalty for running hotter than the load requires — largest on a condensing boiler held out of condensing range by a return temperature that follows the supply. A host with fuel_power (HW-0002's point) can bound the first term by trending fuel input across the flagged hours, when useful delivered heat is small by construction"
 emissions:
@@ -147,15 +147,17 @@ diagnosis list, and the reference has no HW-0007 card to transcribe.
    the reason the threshold is site configuration rather than law
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The source of the combined 1–3% estimate for supply-temperature and DP reset
-has not been established. The hot water playbook does not quantify savings,
-and this rule cannot convert a flagged hour to kilowatts. The mechanism is definite: standing loss
-scales with how much hotter the water is than its surroundings, and the
-boiler-side term is small on a non-condensing machine and large on a condensing
-one. Confidence is MEDIUM because of the threshold rather than the measurement —
-the rule does not know the plant's design supply temperature, and 54.4 °C at low
-load is a finding on modern coils and Tuesday on a 1950s radiator system.
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. No generic savings
+percentage is claimed (the former combined 1–3% figure is removed as
+unconfirmed), and this rule cannot convert a flagged hour to kilowatts. The
+mechanism is definite: standing loss scales with how much hotter the water is
+than its surroundings, and the boiler-side term is small on a non-condensing
+machine and large on a condensing one, but neither term is measured by the
+two signals this rule reads. A host estimate needs metered fuel trending
+across flagged hours against a documented counterfactual at comparable load.
+Confidence is MEDIUM because of the threshold rather than the measurement —
+the rule does not know the plant's design supply temperature, and 54.4 °C at
+low load is a finding on modern coils and Tuesday on a 1950s radiator system.
 Heating-dominant, weighted to the mild hours where most heating hours live.
 
 ## Emissions Impact

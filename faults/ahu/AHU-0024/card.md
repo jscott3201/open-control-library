@@ -10,7 +10,7 @@ phase: 2
 method: statistical
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0024"
@@ -53,9 +53,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU fan energy (cubic fan-speed estimate)
-  savings_range: 1-3% site energy (PNNL-25985 EEM-12)
+  savings_range: "1–3% of site energy is PNNL-25985 EEM-12’s population estimate for correcting missing DSP reset in AHUs; it is not a prediction for this site"
   climate_sensitivity: neutral
-  runtime_estimation: "estimated fan power saved = baseline fan kW × [1 − (new speed / baseline speed)³] at comparable operating conditions; a 20% speed reduction gives ~49% less power"
+  runtime_estimation: "Preferred: matched measured fan kW for a commissioned reset — metered fan power before/after at comparable airflow, zone-damper demand and operating conditions; the saving is the measured difference. A speed-cube form, saved_kw ≈ baseline_fan_kw × [1 − (new_speed/baseline_speed)³], is an affinity illustration only along a FIXED system curve at homologous operating points (same damper positions/system resistance and staging, flow proportional to speed, with a site-calibrated fan model); a reset changes damper positions and hence system resistance, so cubing across the reset — or across changed staging — is not valid, and no estimate follows from speeds at simultaneously-fixed flow conditions that the reset itself changes. This rule reads no speed or power."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -72,7 +72,8 @@ The duct static pressure setpoint remains fixed despite varying zone demand. A
 functioning DSP reset (G36 §5.16.1 trim-and-respond) lowers the setpoint when zone
 dampers are not widely open; lower pressure demand can reduce fan speed and power.
 This rule is a member of CLU-02. The missing-reset playbook cites 74% prevalence for
-the combined SAT/DSP reset problem and describes the remote sequence fix.
+the combined SAT/DSP reset problem in the PNNL 151-building study, and describes
+the remote sequence fix.
 
 ## Detection Logic
 
@@ -105,19 +106,33 @@ and low demand: `evaluation_window + alarm_delay` (4 days).
 4. Zone damper feedback not connected to the AHU controller
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-12). The playbook's
-example uses fan speed: a 20% reduction gives about 49% less power under the
-cube-law estimate. A pressure setpoint alone does not determine the speed change or
-the energy saved. Savings 1–3% of site energy; climate-neutral. The playbook reports
-74% prevalence for missing SAT/DSP reset combined.
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
+reads a duct-static-pressure setpoint and the maximum zone damper command;
+it measures no fan speed and no power. Preferred estimate for a commissioned
+reset is matched measured fan kW — metered power before/after at comparable
+airflow, damper demand and operating conditions. The affinity cube
+(`baseline_fan_kw × [1 − (new_speed/baseline_speed)³]`, e.g. a 20% *speed*
+reduction giving ~49% less power, 0.8³ = 0.512) describes operation along a
+fixed system curve at homologous points with a site-calibrated fan model;
+it does not survive the reset itself, which changes damper positions and
+system resistance (and possibly staging). No cube is applied across changed
+resistance/damper/staging, and a pressure-setpoint change alone yields no
+estimate. PNNL-25985 EEM-12's 1–3% of site energy is a population estimate
+for DSP-reset correction in AHUs, retained here only with that scope.
+Climate-neutral.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 400–3,000 kg CO₂e/yr (excess fan
-energy, cubic fan-speed estimate). Avoided-emissions basis: MOER.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+Excess fan energy is purchased electricity: convert only the matched
+measured kWh difference for the reset (metered fan power before/after at
+comparable airflow/damper demand) at the marginal operating emissions rate
+(MOER). A speed-cube illustration along an unchanged system curve at
+homologous points is a separate fan-model exercise, not an estimate across
+the reset, and converts to no emissions figure here.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** For a reset, the estimate is matched measured fan kW before/after at comparable conditions only; a speed cube is retained solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the reset (which changes dampers/resistance and possibly staging). Formerly stated without those inputs at HIGH confidence with an annual kg range; classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. A pressure setpoint change alone yields no energy estimate.
 
 - **`zone_dmpr_pos_all` (array) → host-derived `zone_dmpr_pos_max` (scalar).** The
   reference consumes every zone damper position; library v1 avoids array boundary

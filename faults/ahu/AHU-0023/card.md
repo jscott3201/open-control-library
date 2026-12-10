@@ -10,7 +10,7 @@ phase: 2
 method: statistical
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0023"
@@ -55,9 +55,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU cooling + downstream VAV reheat
-  savings_range: 1-4.4% site energy (2.5% national weighted, PNNL-25985 EEM-05)
+  savings_range: "1–4.4% of site energy (2.5% national weighted median) is PNNL-25985 EEM-05’s population estimate for enabling SAT reset in AHUs; retained only with that scope, not a site prediction"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "savings_fraction = 0.025 × climate_htg_factor; annual_waste_kwh = ahu_total_annual_energy × savings_fraction"
+  runtime_estimation: "No annual estimate is claimed from the setpoint trend alone. The former savings_fraction = 0.025 × climate_htg_factor form is removed: the factor was invented and no runtime inputs (fan/coil/reheat energy, loads) are read by this rule. A host estimate needs metered cooling/reheat energy before/after enabling reset at comparable load/weather; EEM-05’s 2.5% is a population median (see savings_range), not a site coefficient."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -81,9 +81,11 @@ The supply air temperature setpoint remains fixed over an extended evaluation wi
 despite varying outdoor-air and load conditions. A functioning SAT reset (G36
 §5.16.2 trim-and-respond) modulates the setpoint warmer as loads decrease, cutting
 mechanical cooling and downstream VAV reheat. The missing-reset playbook reports
-**74%** for the combined SAT/DSP reset problem. This rule triggers CLU-02; its DSP
-counterpart AHU-0024 is a member, and the fix is a $0 desk-only sequence change
-worth ~2.5% of site energy on its own.
+**74%** for the combined SAT/DSP reset problem in that study (PNNL 151-building
+study, as cited in the playbook). This rule triggers CLU-02; its DSP counterpart
+AHU-0024 is a member, and the fix is a $0 desk-only sequence change. EEM-05’s
+~2.5% of site energy is its population median for SAT-reset correction, not a
+prediction for one site (see Energy Impact).
 
 ## Detection Logic
 
@@ -122,18 +124,27 @@ flat setpoint and qualifying weather, the earliest alarm from cold start is
 5. Zone request signals not reaching the AHU controller
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-05). A fixed-low SAT
-over-cools the air stream and drives downstream VAV reheat; savings from enabling
-reset are 1–4.4% of site energy (2.5% national weighted median), heating-dominant by
-climate. The 74% prevalence applies to the combined missing-reset problem.
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-05). A fixed-low
+SAT over-cools the air stream and drives downstream VAV reheat. PNNL-25985
+EEM-05’s 1–4.4% of site energy (2.5% national weighted median) is a population
+estimate for enabling SAT reset in AHUs, retained only with that scope; no
+site savings figure follows from this rule, which reads setpoints and
+temperatures, not energy. The former runtime form applying the 2.5% median
+through an invented climate factor to annual energy is removed. The 74%
+prevalence applies to the combined SAT/DSP missing-reset problem in the PNNL
+151-building study as cited in the missing-reset playbook, not to this rule
+alone. Heating-dominant by climate.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 800–5,000 kg CO₂e/yr
-(excess cooling and reheat). Avoided-emissions basis: MOER.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former typical range is removed). Excess cooling/reheat electricity converts
+only from a host-metered kWh change (before/after enabling reset at
+comparable load/weather) at the marginal operating emissions rate (MOER);
+the rule itself reads no energy.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** Energy/prevalence only (behavior unchanged): the former runtime formula applied EEM-05’s 2.5% population median through an invented climate factor to annual energy, at HIGH confidence with an annual kg range. Removed; classified PROXY_ESTIMATION/PROXY_EMISSIONS at MEDIUM confidence, with EEM-05 and the 74% combined-problem figures retained only scoped to their study populations and no annual estimate claimed from the setpoint trend.
 
 - Windowed range → deviation from a weekly sampled baseline. The reference computes
   `max − min` over the window and CDL has no windowed min/max, so each signal is

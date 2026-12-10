@@ -267,7 +267,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "No exact Brick 1.4.4 class found for condenser LEAVING air (brick: null, refrigerant-side precedent from the hp dict). Most packaged RTUs lack this sensor — the original deferral reason for RTU-0007; a strap-on or discharge-plenum probe retrofit is the usual binding. Condenser split = cond_leaving_temp − oat."
+      "notes": "No exact Brick 1.4.4 class found for condenser LEAVING air (brick: null, refrigerant-side precedent from the hp dict). This sensor is not assumed present on a packaged RTU (the original deferral reason for RTU-0007); no fleet-availability rate is claimed. Where absent, a strap-on or discharge-plenum probe retrofit is required before binding. Condenser split = cond_leaving_temp − oat."
     },
     {
       "name": "cond_split_baseline",

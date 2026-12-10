@@ -61,9 +61,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: RTU compressor energy — capacity lost to reduced refrigerant mass flow
-  savings_range: 5-13% of compressor energy at the charge losses this rule detects (NIST SP 1087 Figs. 5.16-5.17)
+  savings_range: "No generic savings range claimed for packaged RTUs. NIST SP 1087 Figs. 5.16–17 report 6.5–13% EER loss at a 20% charge shortfall on its TXV-equipped R410A test machine (a laboratory residential heat-pump population); retained in Energy Impact for scale only, with that population stated."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw = compressor_kw × d / (1 − d), where d is the EER-degradation fraction — the extra runtime needed to deliver the same cooling. SP 1087 puts d at roughly 0.065-0.13 for a 20% charge shortfall, so d = 0.10 is the default sizing until a site figure exists; compressor_kw is not one of this rule's points and the host supplies it"
+  runtime_estimation: "Assessment only unless the host meters: the fault pattern establishes the SIGN of an efficiency loss, not its size — it does not establish a degradation fraction d for this unit. Preferred estimate: matched metering of compressor power at delivered cooling before/after recharge at comparable conditions (waste = metered faulted power − metered corrected power for the same delivered cooling). The former form compressor_kw × d/(1 − d) is valid only with compressor_kw as BASELINE (corrected) power; applied to current faulted power it overstates. With current faulted power P and a site-measured EER-loss fraction d, the extra draw is P × d. SP 1087’s d ≈ 0.065–0.13 at a 20% shortfall is that laboratory study’s population figure, not a value this fault assigns to a site unit."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -136,28 +136,33 @@ the card's main deviation.
    fabricates the pattern on a correctly charged machine
 
 ## Energy Impact
-
-EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION.
-`waste_kw = compressor_kw × d / (1 − d)`, the extra compressor runtime needed
-to deliver the same cooling at a degraded EER. NIST SP 1087 sizes `d` directly:
-every fault it tested except compressor leakage needed a fault level above 10%
-to cost 5% of EER, and a 20% charge shortfall cost 6.5-13% of EER, the largest
-hit in its Figure 5.17. Confidence is MEDIUM because the rule fires on a
-pattern, not a severity — it reports that the charge is low, not by how much, so
-`d` is a population number until the technician's gauge set supplies a real one.
+EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION — assessment only unless
+metered. The rule reports that charge is low, not by how much: a temperature
+pattern establishes the sign of an efficiency loss, not a degradation
+fraction `d` for the unit in front of a technician. Preferred estimate is
+matched metering — compressor power at delivered cooling before and after
+recharge at comparable conditions; the waste is the metered difference.
+For scale only, on the population NIST SP 1087 actually tested (a
+TXV-equipped R410A machine in its laboratory), a 20% charge shortfall cost
+6.5–13% of EER (Figs. 5.16–17); no generic percentage is claimed for packaged
+RTUs. Arithmetic note: `d/(1 − d)` applies only to *baseline* (corrected)
+power; against current faulted power `P` with a site-measured EER-loss
+fraction `d`, the extra draw is `P × d`. Same basis discipline as
+RTU-0007/RTU-0009: state which power (current or baseline) any penalty
+fraction multiplies, or meter.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 300-2,000 kg CO₂e/yr for
-a commercial packaged unit, the same order as RTU-0002 and RTU-0007 and all of
-it compressor electricity, so the avoided-emissions basis is the marginal
-operating emissions rate (MOER) and the waste peaks on the hot afternoons when
-the grid is dirtiest. A leaking circuit also vents refrigerant, and R410A
-carries a GWP near 2,000; that release is a scope 1 emission this card does not
-estimate, because the leak rate is not observable from any point the rule reads.
-Sites with refrigerant-tracking obligations should account for it separately.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former range was carried by analogy from sibling cards and is removed). The
+electricity term converts at the marginal operating emissions rate (MOER)
+for the flagged hours. A leaking circuit also vents refrigerant; that
+release is a separate Scope 1 term this card does not estimate, because the
+leak rate is not observable from any point the rule reads. Sites with
+refrigerant-tracking obligations should account for it separately.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The former `compressor_kw × d/(1 − d)` runtime form multiplied an unstated power basis and treated the fault pattern as establishing `d`; corrected to matched metering preferred, assessment only otherwise, with the baseline-vs-current power basis stated (consistent with RTU-0007/RTU-0009). Generic percentages and annual kg ranges removed.
 
 - **The 0.5 °C subcooling floor is a sub-condition flag, not an evaluability
   gate.** SP 1087 uses it (§5.4.4) to select *which* fault-direction chart

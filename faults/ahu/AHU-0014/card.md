@@ -10,8 +10,8 @@ phase: 1
 method: rule
 severity: 2
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
   - "G36 §5.16.14 FC#14 (text per Addendum u public review)"
@@ -44,9 +44,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU cooling coil, and in OS#1 the heating coil paying to undo it
-  savings_range: "0.5-5% of site energy (HVAC FDD Reference §5.8.1 index row, mapped there to PNNL EEM-03)"
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied supply airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((mat − sat) + dTSF) — a fan-corrected estimate of net cooling between the sensors. Active heating in OS#1 can hide additional cooling; the two temperatures alone do not separate the coils. Design airflow stands in unless a measurement station is bound; in OS#1 the heating coil is paying the same bill a second time to put the heat back"
+  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((mat − sat) + dTSF) — signed net sensible cooling between the two temperature sensors, with the fan-heat correction dTSF added back. supply_airflow_m3s is host-supplied (measured preferred; a design value is an assumption and must be stated). This is not cooling-coil load alone: in OS#1 an active heating coil can mask part of it, and duct heat gain between coil and sensor is unmeasured. If the quantity is not positive, no waste is claimed."
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
@@ -133,38 +133,33 @@ Diagnosis 4 is the DX equivalent — a stuck contactor or a compressor a local
 safety has latched on.
 
 ## Energy Impact
-
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT, savings 0.5–5% of site
-energy mapped to PNNL EEM-03 (leaking coil valves) — the §5.8.1 index row, the
-only energy statement the reference makes here. DIRECT_MEASUREMENT is honest in
-a way it is not for the abbreviated comparison rules: the two temperatures the
-rule already reads *are* the measurement.
+CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The rule reads two
+temperatures, not airflow, coil load from a meter, or valve leakage directly.
+The host-side estimate is signed net sensible cooling between MAT and SAT:
 
 ```
 waste_kw = supply_airflow_m3s × 1.2 × 1.005 × ((mat − sat) + dTSF)
 ```
 
-The estimate adds back fan heat and uses design airflow when no measurement is
-available. In OS#1 the heating coil can mask some cooling, so this is net cooling,
-not a measurement of cooling-coil load alone. HIGH confidence because a sustained
-drop across a coil commanded shut has no benign explanation other than a sensor, and
-the sensor case shows up as a drop that does not move with load. Heating-dominant
-despite being a cooling fault, following the operating states: OS#1 is a heating
-state, and the hours a leaking chilled-water valve does the most damage are the
-hours a heating coil is fighting it.
+Inputs the host must supply and state: supply airflow in m³/s (measured
+preferred; design airflow is an assumption), density and specific heat, and the
+fan-heat term dTSF. In OS#1 the heating coil can mask some cooling, so this is
+net cooling, not the cooling coil's load alone. No generic percentage is
+claimed: the reference index maps leaking-valve correction to PNNL EEM-03 at
+population level, but this finding is a temperature signature and does not by
+itself confirm a leaking valve.
 
 ## Emissions Impact
-
-PROXY_EMISSIONS, scope `1+2`, both library-assigned since the §5.8.1 index
-publishes no emissions column. The unwanted cooling is purchased electricity at
-the chiller or DX compressor (Scope 2), and in OS#1 the heating that cancels it
-follows whatever the plant burns — Scope 1 for gas, Scope 2 for electric
-resistance or a heat pump. On an all-electric site the exchange collapses to
-Scope 2, and when the cause is a sensor there is nothing to attribute.
-Avoided-emissions basis: marginal operating emissions rate (MOER) for the
-electric half, static combustion factor for the fuel half.
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+The unwanted cooling is purchased electricity at the chiller or DX compressor
+(Scope 2, MOER); in OS#1 the heating that cancels it is Scope 1 for gas or
+Scope 2 for electric heat. On an all-electric site the exchange collapses to
+Scope 2. When the cause is a sensor error there is nothing to attribute.
+Convert only the host-estimated energy change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The temperatures are measured but airflow and coil load are not, so the estimate is a proxy (was DIRECT_MEASUREMENT/HIGH); classified PROXY_ESTIMATION/MEDIUM with no generic savings percentage or annual emissions figure claimed.
 
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0014 only as a §5.8.1 index row — no equation,
@@ -215,12 +210,16 @@ electric half, static combustion factor for the fuel half.
   lives in `preconditions`.
 - **Severity 2 is the library's.** The §5.8.1 index carries no severity column.
   Severity 2 puts this fault with AHU-0016 and AHU-0020 rather than the
-  001-range comparison rules at 3, which is where CRITICAL_WASTE and HIGH
-  confidence point. G36's Level 3 alarm grading is a priority scheme, not this
+  001-range comparison rules at 3, which is where CRITICAL_WASTE points. G36's Level 3 alarm grading is a priority scheme, not this
   library's 1–4 scale.
-- **The energy profile is the index row's; the runtime formula, climate
-  sensitivity, and emissions block are the library's,** reasoned from the
-  operating states the fault is evaluated in.
+- **The energy profile is no longer the index row's copied values.** The
+  §5.8.1 row supplied the original energy profile (including its confidence,
+  direct-measurement classification and EEM-03 percentage); under GitHub #165
+  those are replaced by this library's own classification (PROXY_ESTIMATION/
+  PROXY_EMISSIONS, MEDIUM, no generic percentage — see the catalog-correction
+  bullet above), because airflow and coil load are not measured. The runtime
+  formula, climate sensitivity and emissions block are the library's, reasoned
+  from the operating states the fault is evaluated in.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load waits out the full 30
   minutes instead of alarming on the first tick after a controller restart.

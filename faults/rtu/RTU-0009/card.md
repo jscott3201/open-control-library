@@ -48,9 +48,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: RTU compressor energy; condensing pressure and discharge temperature
-  savings_range: 1.1-3.4% EER at 20% overcharge, reaching 5% only at 32-42% overcharge (NIST SP 1087 Figs. 5.16-5.17)
+  savings_range: "No generic savings range claimed for packaged RTUs. NIST SP 1087 Figs. 5.16–17 report 1.1–3.4% EER loss at 20% overcharge (reaching 5% only at 32–42% overcharge) on its TXV-equipped test machine (a laboratory population); retained in Energy Impact for scale only, with that population stated."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw ≈ eer_penalty × compressor_kw, with eer_penalty taken from the source's measured 1.1-3.4% at 20% overcharge; this rule reads no power meter, so the penalty is a published lab figure scaled by the unit's draw rather than a measurement"
+  runtime_estimation: "waste_kw ≈ eer_penalty × compressor_kw ONLY where eer_penalty is a host-stated EER-loss fraction for THIS unit and compressor_kw’s basis is stated: against current faulted power P the extra draw is P × d (d = EER-loss fraction); against baseline (corrected) power it is P_base × d/(1 − d). SP 1087’s 1.1–3.4% at 20% overcharge is that laboratory study’s figure for its TXV machine, not a penalty this fault assigns to a site unit, and the rule reads temperatures only. Preferred: matched metering of compressor energy per unit cooling before/after recovering to nameplate charge at comparable conditions."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -72,8 +72,10 @@ machine in cooling and measured subcooling, condensing temperature and discharge
 temperature all rising together while superheat did not move at all. On a
 packaged rooftop unit the fault is service-induced almost by definition: the
 machine leaves the factory charged, carries no field line set to justify an
-adder, and so any surplus arrived on a service visit. It is cheap in energy —
-1.1-3.4% of EER at 20% overcharge — and expensive in compressor life.
+adder, and so any surplus arrived on a service visit. On SP 1087's TXV test
+machine the EER cost was small (1.1–3.4% at 20% overcharge in that laboratory
+population); the reliability cost in head pressure and discharge temperature
+is the larger concern.
 
 ## Detection Logic
 
@@ -126,28 +128,27 @@ never fires it: high lift with normal subcooling is RTU-0007's finding.
    cost nothing and one of them alarms every cool morning
 
 ## Energy Impact
-
 EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION. Overcharge was the fault
-EER tolerated best of the six the source imposed: 20% too much refrigerant cost
-1.1-3.4% of EER across four operating conditions, and a 5% hit took 32-42%
-overcharge. `waste_kw ≈ eer_penalty × compressor_kw`, with `compressor_kw`
-supplied by the host as RTU-0002 does for `rtu_kw`. PROXY and MEDIUM because the
-rule measures a temperature difference and borrows the penalty from lab results
-on a residential machine. The case for fixing it is only partly the meter:
-excess charge raises head pressure and discharge temperature and pushes liquid
-toward the compressor, a reliability cost this rule cannot size.
+EER tolerated best on the machine NIST SP 1087 tested: 20% too much
+refrigerant cost 1.1–3.4% of EER across four operating conditions in that
+laboratory population, and a 5% hit took 32–42% overcharge. Those figures are
+retained for scale only, with their population stated; no generic percentage
+is claimed for packaged RTUs, and the fault pattern does not establish a
+penalty fraction for a site unit. Any `eer_penalty × compressor_kw` form must
+state its power basis (against current faulted power the extra draw is
+`P × d`; against baseline power, `P_base × d/(1 − d)` — the same discipline
+as RTU-0008). Preferred: matched metering of compressor energy per unit
+cooling before/after recovering to nameplate charge at comparable
+conditions. The reliability cost (head pressure, discharge temperature)
+this rule cannot size is the larger reason to correct the charge.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; on the order of 50-400 kg CO₂e/yr
-for a commercial packaged unit, scaling with tonnage and cooling hours —
-HP-0005's basis, and an order below RTU-0002's 300-2,000 kg because this fault's
-efficiency penalty is small. The waste is compressor electricity, so the
-avoided-emissions basis is the marginal operating emissions rate (MOER). The
-larger climate term is off that meter: the surplus must be recovered rather than
-vented, and R-410A, still the bulk of the installed rooftop fleet, has a GWP
-above 2,000 against roughly 470-675 for the R-454B and R-32 machines replacing
-it.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former range was scaled from a sibling card and is removed). The waste is
+compressor electricity, converted at the marginal operating emissions rate
+(MOER) for the flagged hours. Separately, surplus refrigerant must be
+recovered rather than vented; any vented amount is a Scope 1 term outside
+this card's estimate.
 
 ## Deviations
 

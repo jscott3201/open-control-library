@@ -10,7 +10,7 @@ phase: 2
 method: statistical
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "PNNL-27338 §4.5.2 (no HW supply-temperature reset; daily MAX−MIN of the HWS setpoint against a 10 °F range), pp. 4.16-4.17"
@@ -57,9 +57,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Boiler plant efficiency and distribution standby loss
-  savings_range: "The card cites 1-3% of site energy for the two resets combined; the cited range and its attribution are unconfirmed. No rule-specific savings estimate."
+  savings_range: "No generic savings range claimed. The former combined 1–3% of site energy figure for supply-temperature and DP reset together is removed: its source and attribution were unconfirmed."
   climate_sensitivity: heating-dominant
-  runtime_estimation: "annual_waste = boiler_annual_fuel × reset_savings_fraction, where reset_savings_fraction is the host's estimate of what an OAT-scheduled reset would recover on this plant. Two mechanisms feed it and the host must decide which apply: distribution and standby losses fall with the water-to-space temperature difference, and a condensing boiler gains a step change once its return water drops below roughly 55 °C. Neither the fuel figure nor the fraction is in this rule's point set"
+  runtime_estimation: "No annual estimate is claimed from the setpoint trend alone. A host may estimate waste only from metered boiler fuel against a documented reset counterfactual at comparable weather/load (distribution/standby losses fall with water-to-space temperature difference, and a condensing boiler gains once return water drops below roughly 55 °C); the fuel figure and any recovered fraction are host measurements, not defaults this rule supplies."
 emissions:
   scope: "1"
   method: PROXY_EMISSIONS
@@ -143,24 +143,24 @@ are this library's, in the order a technician should work them.
    fault; a precondition this rule cannot check (see Deviations)
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The source of the combined 1–3% estimate for supply-temperature and DP reset
-has not been established; the hot water playbook does not quantify savings. The share belonging to this
-rule depends on the boiler — on a non-condensing plant the recovery is
-distribution and standby loss, worth a few percent of plant fuel, while on a
-condensing plant a reset that drops return water under about 55 °C for the mild
-half of the season is worth several times that. Heating-dominant, and the
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. No generic savings
+percentage is claimed (the former combined 1–3% figure is removed as
+unconfirmed), and no share of any combined reset saving is attributed to this
+rule. The share belonging to a reset on a given plant is site-specific: on a
+non-condensing plant the recovery is distribution and standby loss; on a
+condensing plant a reset that drops return water under about 55 °C during
+mild hours additionally recovers condensing efficiency. Quantify either only
+from metered fuel against a documented counterfactual at comparable load —
+the flat setpoint trend alone prices nothing. Heating-dominant, and the
 strongest case for the fix is in mild climates and shoulder seasons.
 
 ## Emissions Impact
-
-Scope 1, PROXY_EMISSIONS, HIGH confidence; typical 500–5,000 kg CO₂e/yr for a
-plant carrying an uncommissioned setpoint through a heating season. The scope is
-what separates this rule from its DP twin: combustion at the site on a static
-fuel factor, so a site that has decarbonised its electricity still owns every
-kilogram. Plants heated electrically or by heat pump move the accounting to
-Scope 2 and the marginal operating emissions rate; the fault is the same and the
-host owns the classification.
+Scope 1, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+Combustion at the site prices on a static fuel factor, so an electrically
+decarbonised site still owns the fuel-side term; electrically heated plants
+move the accounting to Scope 2 at the marginal operating emissions rate
+(MOER), and the host owns that classification. Convert only a host-estimated
+fuel/kWh change from metered data.
 
 ## Deviations
 
