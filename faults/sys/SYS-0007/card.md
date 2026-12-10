@@ -21,7 +21,7 @@ clusters: [CLU-05]
 suppresses: []
 suppressed_by: []
 related: [VAV-0006, VAV-0003, VAV-0001, AHU-0016, SYS-0002]
-playbooks: [vav-min-flow-reheat]
+playbooks: [vav-min-flow-reheat, zone-heating-warm-weather]
 operating_states: "all. There is no occupied gate and no mode gate, because the reference specifies none and because the fault is defined by the weather rather than by the schedule: a zone reheating at 26 degC outdoors is waste at 03:00 as surely as at 15:00, and a night-setback heating cycle at that outdoor temperature is itself the finding."
 preconditions: "Instantiated PER ZONE. `rht_vlv_cmd` is one VAV box's or one FCU's reheat command, not a building aggregate, and the deployment runs one instance per zone (the reference files this rule under SYS and scopes it to VAV and FCU equipment). `rht_vlv_cmd` must be the modulating command in percent of travel; a two-position coil that reports only on/off should be bound as 0/100 and the threshold left where it is, and a coil whose command is in some other unit needs `reheat_active_threshold` retuned to it. `oat` must be a fresh, shaded site outdoor air temperature: this rule's standing false positive is a sun-baked wall sensor reading 23 degC on a 17 degC afternoon, and the sensor-health rules (SYS-0005/SYS-0009/SYS-0010) are what adjudicate that before the finding is believed. Where a zone has a legitimate reason to heat above the lockout — a freezer anteroom, a pool hall, a humidity-controlled space with reheat downstream of a dehumidification coil — the binding is wrong rather than the rule, and that zone should not be instantiated."
 points:
@@ -212,7 +212,8 @@ afternoon and clearing together when one lockout is programmed. A single zone
 alarming while its neighbours stay quiet points at diagnoses 2, 3 and 4.
 
 The remote fix is the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md)
-playbook's step 2.3: a summer reheat lockout above an outdoor air temperature,
+playbook's step 2.3, worked from the [zone-heating-warm-weather](../../../playbooks/zone-heating-warm-weather.md)
+guide this card also binds directly: a summer reheat lockout above an outdoor air temperature,
 applied in batch, at no cost. Set it at the reference's 21 degC before arguing
 about the number — lower and the site fights genuine morning heating loads in
 the shoulder seasons, higher and it pays the difference in reheat.

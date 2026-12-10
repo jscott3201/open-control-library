@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | AHU-0006, AHU-0009, AHU-0011, AHU-0017, AHU-0021, AHU-0030, AHU-0034, RTU-0004, RTU-0005, RTU-0006, CLU-03 |
+| **Applies to** | AHU-0006, AHU-0009, AHU-0011, AHU-0017, AHU-0021, AHU-0030, AHU-0034, AHU-0037, RTU-0004, RTU-0005, RTU-0006, CLU-03 |
 | **Fix complexity** | Remote fix (40%) · Remote + on-site (40%) · On-site only (20%) |
 | **Typical time** | 30 min remote / 1–3 h on-site |
 | **Typical cost** | $0 remote / $100–$400 linkage repair / $500–$1,200 actuator |

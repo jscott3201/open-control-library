@@ -38,8 +38,11 @@ side of the same verify step, tube-side discriminators for CHW-0001.
   never programmed" root cause one system further upstream.
 - **CHW-0004 (low delta-T)** is the plant-level symptom of coil-side
   defects the library already detects locally: fouled/leaking coil valves
-  (FCU-0004, AHU-0014), three-way bypass, dirty filters — tied together
-  by cluster CLU-06 (trigger CHW-0001).
+  (FCU-0004, AHU-0014), three-way bypass, dirty filters — a CLU-06 member
+  (trigger CHW-0001) on the conditional basis stated under "Ontology and
+  cluster decision" below. The card binds `playbooks/low-delta-t.md`
+  directly; cluster membership alone does not add it to the
+  chiller-efficiency guide's header row.
 - **CHW-0001**'s baseline follows the HP-0001 host-fitted pattern — the
   reference specifies a Ridge regression over load/CWST/CHWST; the graph
   carries the fitted coefficients as set_param placeholders.
@@ -77,5 +80,16 @@ artifact-defined local names such as `Water-ChilledWater`, `Fluid-Water`,
 `Constituent-Refrigerant`, and `Aspect-Setpoint`. Brick 1.4.4 provides exact
 generic `Start_Stop_Command` and `Run_Status` classes on a `Chiller`.
 
-CLU-06 is not broadened. Tracking, proof, and cycling improve diagnosis but do
-not share one trigger/fix with the existing efficiency-reset-approach cluster.
+CLU-06 (trigger CHW-0001) membership is diagnostic and conditional. Its
+members are CHW-0004 (low delta-T), CHW-0005 (condenser approach), and
+CHW-0006 (evaporator approach, included for the common evaporator condition):
+a widened approach or collapsed delta-T is an alarm for that condition, not
+proof of its cause, and fixing the efficiency trigger clears a member only
+where that condition was the efficiency loss. CHW-0002 and CHW-0003 are
+deliberately excluded — a missing CHWST or CHW DP reset is a plant sequencing
+finding that restoring chiller efficiency does not clear; they bind
+`playbooks/missing-reset.md` directly. CHW-0007/0008/0009 (tracking, proof,
+cycling) likewise bind `playbooks/chiller-efficiency.md` directly as
+diagnosis ordering, without joining the cluster: a command/proof
+disagreement or a cycling pattern is not expected to clear when efficiency
+is restored.

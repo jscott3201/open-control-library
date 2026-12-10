@@ -112,8 +112,9 @@ the valve wide open is AHU-0013's.
 
 Transcribed from G36 §5.16.14 FC#12:
 
-1. SAT sensor error
-2. MAT sensor error
+1. SAT sensor error — verify against an independent reference first
+   ([sensor-drift](../../../playbooks/sensor-drift.md); not a direct binding)
+2. MAT sensor error — verify the same way
 3. Cooling coil valve stuck closed or actuator failure
 4. Fouled or undersized cooling coil
 5. CHW temperature too high or CHW unavailable
@@ -217,9 +218,10 @@ number is retuned. The heating-side rule tests `MAT − SAT` against
 eSAT + eMAT − ΔTSF = 3.0 °C; this one tests `SAT − MAT` against
 eSAT + eMAT + ΔTSF = 5.0 °C. The sensor allowances are identical and the fan
 heat is what differs: expected warming excuses SAT running warm and indicts SAT
-running cold. Start with the two sensor diagnoses — cheapest to eliminate and
-most likely to be right — and note that an active AHU-0028 should already be
-suppressing this rule. If the sensors check out, the
+running cold. Start with the two sensor diagnoses: verify SAT and MAT against an
+independent reference first, per the [sensor-drift](../../../playbooks/sensor-drift.md)
+guide's verification step (this card does not bind that guide directly), and
+note that an active AHU-0028 should already be suppressing this rule. If the sensors check out, the
 [simultaneous-hc](../../../playbooks/simultaneous-hc.md) playbook covers the
 rest: the heat source is on, and what remains is whether the command, the
 valve, or the sequence is responsible.

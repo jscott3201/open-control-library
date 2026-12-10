@@ -289,10 +289,17 @@ dispatched.
   cannot read: `source` cites the paper and the extrapolation deviation states
   the blind spot in terms this rule supports.
 - **`clusters: [CLU-06]` is the existing cluster set's membership, not this
-  card's authorship** — `clusters/clusters.json` already names this fault as the
-  trigger of "Chilled Water Plant Inefficiency" with CHW-0002, CHW-0003, CHW-0004 and CHW-0005
-  as members, and its `playbook` slug resolves to the reference's transcribed
-  `playbooks/chiller-efficiency.md`.
+  card's authorship** — `clusters/clusters.json` names this fault as the
+  trigger of "Chilled Water Plant Inefficiency" with CHW-0004, CHW-0005 and
+  CHW-0006 as members, and its `playbook` slug resolves to the reference's
+  transcribed `playbooks/chiller-efficiency.md`. Membership is conditional:
+  a member's widened approach or collapsed delta-T is an alarm for that
+  condition, not proof of its cause, and fixing this trigger clears a member
+  only where that condition was the efficiency loss. CHW-0002 and CHW-0003
+  are deliberately excluded — a missing CHWST or CHW DP reset is not cleared
+  by restoring chiller efficiency — and CHW-0006 is included for the common
+  evaporator condition on the same basis as CHW-0005 (see the
+  `playbooks/chiller-efficiency.md` Step 5 note).
 - **`playbooks` cites `chiller-efficiency`,** the reference's own playbook for
   this fault; its Applies-To row names CHW-0001 and CLU-06 directly.
 - Operating states and preconditions are declared in frontmatter for host

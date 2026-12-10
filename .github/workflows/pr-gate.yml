@@ -118,6 +118,9 @@ jobs:
       - name: registry lint
         run: python3 tools/lint/registry.py
 
+      - name: catalog relationship lint
+        run: python3 tools/lint/catalog.py
+
       - name: data package matches the tree
         run: python3 tools/lint/package.py
 

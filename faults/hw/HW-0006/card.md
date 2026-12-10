@@ -23,7 +23,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [HW-0008, CHW-0003, AHU-0024]
-playbooks: [missing-reset, hot-water-plant-faults]
+playbooks: [missing-reset, hot-water-plant-faults, hydronic-dp-hws-reset]
 operating_states: "Heating season, HW distribution running on variable-speed pumps for the bulk of the evaluation window"
 preconditions: "hw_dp_sp must be the setpoint the pumps actually control to — the active value in the pump controller, not a design figure in a schedule table — and hw_pump_vfd_speed must be the speed of a pump on that same loop. On a lead/lag set bind the lead pump: a lag pump's speed is pinned by staging logic rather than by the building, and it reads flat while the loop swings. On primary/secondary plants bind the secondary (distribution) pumps; a constant-speed primary has no reset to fail. A loop whose pumps have no drive at all must not be bound: there is no DP reset to detect and the speed input has nothing to say. The plant must be running for most of the window — a loop shut down for the summer holds both signals still, and only yPumpSpeedVaried stands between that and a false alarm; evaluability is signalled in-rule by that output, and when it is false the verdict is NO_EVAL, not healthy. Finally, confirm the setpoint point is actually written: a BAS that trends the reset output only while the reset is enabled shows a flat last-known value that no pump is following."
 points:
@@ -251,6 +251,10 @@ Compare `hw_dp_sp` with `hw_pump_vfd_speed` over the evaluation window.
 [Missing Reset](../../../playbooks/missing-reset.md) illustrates the trend method;
 [Hot Water Plant Faults](../../../playbooks/hot-water-plant-faults.md) Step 3
 checks sensor taps, loop identity and representative feedback before adjusting reset.
+The commissioned-sequence workup for this pair is
+[Hydronic DP and HWS Reset](../../../playbooks/hydronic-dp-hws-reset.md), which
+binds this card and HW-0008 directly and investigates HW-0005–HW-0008 as a
+group without implying a common root cause.
 
 `clusters` is deliberately empty. CLU-02 ("Missing Reset Strategy") is an
 AHU-scoped cluster triggered by AHU-0023, and membership is
