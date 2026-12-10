@@ -34,21 +34,11 @@ outputs:
   - name: yFault
     description: True while outdoor conditions have favored economizing, mechanical cooling has run, and the OA damper has stayed below econ_damper_threshold, all continuously for at least alarm_delay
 params:
-  econ_type_is_ddb:
-    default: true
-    unit: bool
-    description: Economizer changeover type — true = differential dry-bulb (compare oat to rat), false = fixed high-limit dry-bulb (compare oat to econ_hl_temp)
-    cxf: isDDB.k
-  econ_hl_temp:
-    default: 21.0
-    unit: "°C"
-    description: Fixed high-limit changeover temperature, used only when econ_type_is_ddb is false
-    cxf: hlConst.k
   temp_deadband:
     default: 1.0
     unit: "°C"
-    description: Margin the favorable comparison must clear before economizing counts as worthwhile; binds both changeover branches
-    cxf: [ddbFav.t, hlFav.t]
+    description: Margin the favorable comparison must clear before economizing counts as worthwhile
+    cxf: ddbFav.t
   cooling_enabled_threshold:
     default: 10.0
     unit: "%"
@@ -94,9 +84,9 @@ validation:
     scenarios: 32
     failures: 0
 verified:
-  content_id: "oce:canon1:b54344396ec08536d2edb076a1d90f5abbebfb62f69dde4c83050da4072ad7bc"
+  content_id: "oce:canon1:2f7d94574dc8d91b0246576cc3b6c15c3b7d14f73bc62c09d8ab214a0424d323"
   engine_version: "0.8.0"
-  spec_id: "spec:fnv1a128:32555941aadccacb9f7df7c6e52aafbb"
+  spec_id: "spec:fnv1a128:53f4ab87dc7064b5473ca02b49ed3c0c"
   mutants: { caught: 5, total: 5 }
 ---
 
@@ -115,8 +105,7 @@ either fault.
 ## Detection Logic
 
 ```
-econ_favorable = (rat - oat)          > temp_deadband   when econ_type_is_ddb
-               = (econ_hl_temp - oat) > temp_deadband   otherwise
+econ_favorable = (rat - oat) > temp_deadband
 
 yFault = econ_favorable
      AND clg_vlv_cmd > cooling_enabled_threshold
@@ -128,11 +117,8 @@ Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0017 block graph](diagram.svg)
 
-Both changeover branches compute on every tick and `favSel` (`Logical.Switch`,
-`y = u2 ? u1 : u3`) picks one: `isDDB` true (the default) selects the
-differential branch (`rat - oat`), false the fixed high-limit branch
-(`econ_hl_temp - oat`). Thresholding the difference rather than the raw
-temperatures is what lets one `temp_deadband` serve both branches. All three
+`ddbFav` applies a strict greater-than threshold to the differential gap
+(`rat - oat`): the gap must clear `temp_deadband`. All three
 comparisons are strict, so a damper parked at exactly 25%, a cooling valve at
 exactly 10%, or a gap of exactly 1.0 °C does not trip the rule. `persist`
 requires 30 minutes of continuous violation — long enough to ride out damper
@@ -179,31 +165,27 @@ average factor.
 
 - **Energy/emissions classification (catalog correction, GitHub #165).** The finding rests on an actuator command and damper command, not measured cooling energy (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the PNNL family percentage and all annual kg figures removed as member predictions.
 
-- The reference's `econ_type` enum (`DDB` | `HL_DB`, default `DDB`) is carried
-  here as the boolean `econ_type_is_ddb` driving a `Logical.Switch`. Two values
-  do not earn an enum, and a boolean is retunable through `set_param` on a
-  deployed rule; enthalpy changeover needs its own rule, not a third value.
+- The reference's `econ_type` enum (`DDB` | `HL_DB`, default `DDB`) defines a
+  fixed high-limit branch this library does not support. Only differential
+  dry-bulb changeover is encoded; enthalpy or fixed high-limit changeover
+  needs its own rule, not another value here.
 - The evaluability gate `|oat - rat| >= TMIN` and the OS-4 (mechanical cooling)
   operating-state restriction are declared as preconditions for host
   enforcement rather than encoded in the block graph — gating and data quality
   stay out of the rule, which computes the fault condition given valid data.
 - All three comparisons are strict (`>`, `>`, `<`); the reference does not
   specify boundary behavior, so the library's strict convention applies.
-- `temp_deadband` is one card parameter bound to two CXF paths (`ddbFav.t`,
-  `hlFav.t`), matching the reference's single deadband. Hosts must set both
-  paths together, or flipping `econ_type_is_ddb` silently changes the deadband.
+- `temp_deadband` is one card parameter bound to the single live comparator
+  (`ddbFav.t`), matching the reference's single deadband.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load waits out the full 30
   minutes instead of alarming on the first tick after a controller restart.
 
 ## Notes
 
-At the stamped defaults, `isDDB.k = true` always selects differential dry-bulb
-changeover. The fixed high-limit path (`hlConst`, `hlGap`, `hlFav`) is unreachable
-at `yFault`. Verification covers the active comparison. Changing the selector
-changes the content id; commission the fixed high-limit configuration separately.
-
-`econ_hl_temp` defaults to 21 °C, near ASHRAE 90.1's 70 °F high limit for
-climate zones 4A–5A. Zones 1A–3A allow 75 °F (23.9 °C) and zones 5B–8 use
-65 °F (18.3 °C) — retune per the playbook rather than accepting the default in
-a climate it does not fit.
+Only differential dry-bulb changeover is supported: the graph carries the
+single `ddbFav` comparator on `rat - oat`, and verification covers that
+comparison. The reference's fixed high-limit branch — 21 °C by default, near
+ASHRAE 90.1's 70 °F high limit for climate zones 4A–5A (75 °F in zones 1A–3A,
+65 °F in zones 5B–8) — is a source limitation, not encoded here; a unit whose
+economizer changes over on a fixed limit is out of scope for this rule.

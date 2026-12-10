@@ -233,27 +233,48 @@
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "aging_drop_coincides_with_maturity",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
       }
     ],
     "status": "pass",
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 441,
+        "executed": 490,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 436,
+        "checked": 485,
         "failed": 0,
         "masked": 0,
-        "passed": 436
+        "passed": 485
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 9,
-        "total": 9
+        "pass": 10,
+        "total": 10
       },
       "warnings": 0
     }
@@ -265,9 +286,9 @@
   "engine_version": "0.8.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:f82cb0894512dae4ab1a0985a3a6aa8e",
+  "receipt_id": "receipt:fnv1a128:e020deec859682514238871f2a5950a8",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:b6f9f49809abb0d556cdc3f8c04e1b26",
+  "spec_id": "spec:fnv1a128:c6d0ebb89a743bcc7f48f556abeacf58",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

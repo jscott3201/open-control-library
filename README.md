@@ -35,8 +35,9 @@ A rule ships as a **bundle**: one folder whose files travel together.
 | `diagram.svg` | the block graph, drawn |
 
 All 137 faults across the fourteen families ship **verified**, with all seven
-entries above. Pinned `oce` replays 1,835 fault scenarios and the 21 authored
-scenarios in the two reference routines.
+entries above. At L3 completion, pinned `oce` replayed 1,835 fault scenarios
+and 21 authored scenarios in the two reference routines. For current per-bundle
+totals, see `receipt.json` in each [fault](faults/) or [routine](routines/g36/) bundle.
 
 A converted bundle is **verified** when the pinned `oce` tool has replayed
 every scenario green and every mutant has failed at least one expectation.

@@ -7,30 +7,19 @@ in oa_dmpr_cmd : Real
 out yFault : Boolean
 block ddbGap = CDL.Reals.Subtract
 block ddbPast = CDL.Reals.GreaterThreshold(t = 1.0)
-block hlConst = CDL.Reals.Sources.Constant(k = 21.0)
-block hlGap = CDL.Reals.Subtract
-block hlPast = CDL.Reals.GreaterThreshold(t = 1.0)
-block isDDB = CDL.Logical.Sources.Constant(k = true)
-block pastSel = CDL.Logical.Switch
 block clgOn = CDL.Reals.GreaterThreshold(t = 10.0)
 block dmprHigh = CDL.Reals.GreaterThreshold(t = 75.0)
 block econLate = CDL.Logical.And
 block econLate2 = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
 ddbGap.y -> ddbPast.u
-ddbPast.y -> pastSel.u1
-hlConst.y -> hlGap.u2
-hlGap.y -> hlPast.u
-hlPast.y -> pastSel.u3
-isDDB.y -> pastSel.u2
-pastSel.y -> econLate.u1
+ddbPast.y -> econLate.u1
 clgOn.y -> econLate.u2
 dmprHigh.y -> econLate2.u2
 econLate.y -> persist.u
 econLate2.y -> yFault
 persist.y -> econLate2.u1
 oat -> ddbGap.u1
-oat -> hlGap.u1
 rat -> ddbGap.u2
 clg_vlv_cmd -> clgOn.u
 oa_dmpr_cmd -> dmprHigh.u

@@ -12,7 +12,7 @@
     },
     {
       "path": "mutants/short_alarm_delay.cxf.jsonld",
-      "description": "Shortens the final alarm delay by one vector step."
+      "description": "Shortens the final alarm delay from 1800 to 1740 seconds (one tick of the differential-only rule)."
     },
     {
       "path": "mutants/damper_after_timer.cxf.jsonld",

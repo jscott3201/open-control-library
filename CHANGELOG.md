@@ -130,6 +130,22 @@ the alarm delay. The twelve bundles grow from 119 to 123 scenarios. Correct
 sensor and playbook references, rounded thresholds, and descriptions of the
 oscillating inputs. (GitHub #161)
 
+### Differential economizer changeover and rolling-history evidence
+
+The three economizer rules drop their inactive fixed-limit selectors and tunables.
+Their differential paths produced the same outputs as before at every tick of all
+31 scenarios. The rolling-history rule keeps its graph and parameters. Its receipt
+includes the new aging-at-maturity case at the existing 300 s cadence. A separate
+test at 30 s exercises 121 endpoints in one window, beyond the 64-checkpoint limit
+the card previously claimed. (GitHub #167)
+
+| Rule | Old content ID (prefix) | New content ID (prefix) | Receipt scenarios passed | Mutants caught |
+|---|---|---|---:|---:|
+| `AHU-0017` | `b54344396ec0` | `2f7d94574dc8` | 9/9 | 5/5 |
+| `AHU-0034` | `c096abe0be12` | `d50366122d30` | 11/11 | 5/5 |
+| `AHU-0037` | `ca0f6c9e497b` | `06a5a7b06d89` | 11/11 | 4/4 |
+| `AHU-0004` | `2c57b4fd222a` | `2c57b4fd222a` (unchanged) | 10/10 | 2/2 |
+
 ### Verify the hot-water plant fault bundles
 
 `HW-0001`, `HW-0002`, `HW-0003`, `HW-0004`, `HW-0005`, `HW-0006`, `HW-0007`,

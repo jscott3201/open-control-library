@@ -17,7 +17,7 @@ source:
   - "House, Vaezi-Nejad, Whitcomb (2001), ASHRAE Transactions 107(1), 'An Expert Rule Set for Fault Detection in Air-Handling Units' — the paper the PIER report names as APAR's derivation"
   - "PNNL-27338 §3.4 (Katipamula et al. 2018) — the same test seventeen years later: a damper-position-only 'economizing when it should not' check, gated on the differential dry-bulb comparison rather than a fixed changeover temperature"
   - "Both reports were read through internal paraphrased digests; neither is redistributed with this library"
-  - "Sibling precedent: AHU-0017 (mirrored graph, changeover-type switch, every parameter shape); AHU-0030 (the heating-side excess-OA relative)"
+  - "Sibling precedent: AHU-0017 (mirrored graph, every parameter shape); AHU-0030 (the heating-side excess-OA relative)"
   - "Library extension: the HVAC FDD Reference v1.0 ch.9's AHU entries correspond to AHU-0001–0031 in the current index — see faults/ahu/README.md"
 g36: null
 clusters: []
@@ -36,21 +36,11 @@ outputs:
   - name: yFault
     description: True while outdoor conditions have been past changeover, mechanical cooling has run, and the OA damper command has stayed above econ_damper_high_threshold, all continuously for at least alarm_delay
 params:
-  econ_type_is_ddb:
-    default: true
-    unit: bool
-    description: Changeover type — true = differential dry-bulb (compare oat to rat), false = fixed changeover temperature (compare oat to econ_hl_temp). Same parameter, same meaning, same default as AHU-0017; a unit running both rules must carry the same value in both
-    cxf: isDDB.k
-  econ_hl_temp:
-    default: 21.0
-    unit: "°C"
-    description: Fixed changeover temperature, used only when econ_type_is_ddb is false. This is APAR's Tco, the temperature at which the unit should step from 100% outdoor air to minimum outdoor air
-    cxf: hlConst.k
   temp_deadband:
     default: 1.0
     unit: "°C"
-    description: Margin the changeover comparison must clear before economizing counts as unjustified; binds both changeover branches. APAR's own value for this threshold is εt = 1.7 °C (§4.2.3, p. 11) — see Deviations
-    cxf: [ddbPast.t, hlPast.t]
+    description: Margin the changeover comparison must clear before economizing counts as unjustified. APAR's own value for this threshold is εt = 1.7 °C (§4.2.3, p. 11) — see Deviations
+    cxf: ddbPast.t
   cooling_enabled_threshold:
     default: 10.0
     unit: "%"
@@ -96,9 +86,9 @@ validation:
     scenarios: 26
     failures: 0
 verified:
-  content_id: "oce:canon1:c096abe0be124d966efdc958820dca3eaa5559569c95a8c1ec4d1f9b3f7b1d49"
+  content_id: "oce:canon1:d50366122d3014e7c6fbcbd22098c06d04070fc5f71dd3f52d12c700d7ca3c41"
   engine_version: "0.8.0"
-  spec_id: "spec:fnv1a128:0739328f7333b3062f348532e3a706a1"
+  spec_id: "spec:fnv1a128:3d2f45df33ada4036064d82f24c2f6cc"
   mutants: { caught: 5, total: 5 }
 ---
 
@@ -120,8 +110,7 @@ with the graph shape and parameter set taken from AHU-0017.
 ## Detection Logic
 
 ```
-past_changeover = (oat - rat)          > temp_deadband   when econ_type_is_ddb
-                = (oat - econ_hl_temp) > temp_deadband   otherwise
+past_changeover = (oat - rat) > temp_deadband
 
 yFault = past_changeover
      AND clg_vlv_cmd > cooling_enabled_threshold
@@ -133,14 +122,12 @@ Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0034 block graph](diagram.svg)
 
-Both changeover branches are computed on every tick and `pastSel`
-(`Logical.Switch`, `y = u2 ? u1 : u3`) picks one: `isDDB` selects the
-differential branch (`oat - rat`, the default) or the fixed-changeover branch
-(`oat - econ_hl_temp`). The two are the two sources' two forms — APAR Rule 9 is
-written against a fixed changeover temperature Tco, which is `hlPast`;
-PNNL-27338 §3.4 gates on a differential dry-bulb comparison, which is `ddbPast`.
-Thresholding the difference is what lets one `temp_deadband` serve both, and it
-is the operand order — `oat` on `u1` in both subtractions — that makes this the
+`ddbPast` applies a strict greater-than threshold to the differential gap
+(`oat - rat`): the gap must clear `temp_deadband`. PNNL-27338 §3.4 gates on
+that differential dry-bulb comparison. APAR Rule 9 is written against a fixed
+changeover temperature Tco — a source form this library does not support (see
+Deviations). It is the operand order — `oat` on `u1` in both subtractions —
+that makes this the
 reverse of AHU-0017, where `oat` sits on `u2`. `clgOn` and `dmprHigh` carry
 the APAR Mode-3 actuator signature in-graph, so the finding is self-evident from
 the rule rather than dependent on how a host classified the mode; the cooling-command gate excludes high damper commands outside this mode
@@ -201,18 +188,19 @@ emissions rate (MOER) for those hours.
 
 - This rule is a library extension, not a transcription: the reference's AHU entries correspond to AHU-0001–0031 in the current index. The name, severity 3, phase 2 and `method: rule`
   are assigned here — severity 3 to match AHU-0017 and AHU-0030, phase 2
-  because the rule presupposes a site that has already configured a changeover
-  type and threshold for AHU-0017. The graph, parameters, diagnosis list and
+  because the rule presupposes a site that has already configured a
+  differential changeover threshold for AHU-0017. The graph, parameters, diagnosis list and
   energy claim are authored from APAR Rule 9, PNNL-27338 §3.4 and FC-051.
 - APAR Rule 9 is a Mode 3 rule, so `clgOn` tests cooling *active*, not closed:
   Mode 3 is mechanical cooling with 100% outdoor air, a modulating cooling coil
   with the damper fully open. The intuitive reading — "economizing" as Mode 2,
   both coils closed — is the wrong mode here and would invert the conjunct.
-- Differential dry-bulb is the shipped default even though Rule 9 is literally
-  a fixed-changeover test (`Toa > Tco + εt`, which is `hlPast`). AHU-0017
-  ships DDB, a mirrored pair configured two ways is worse than either, and
-  PNNL-27338 §3.4 gates on the differential comparison. A site running APAR
-  literally sets `econ_type_is_ddb = false` and `econ_hl_temp` to its Tco.
+- Only differential dry-bulb is supported, even though Rule 9 is literally
+  a fixed-changeover test (`Toa > Tco + εt`). AHU-0017 ships DDB, a mirrored
+  pair configured two ways is worse than either, and PNNL-27338 §3.4 gates on
+  the differential comparison. The fixed Tco form is a source limitation, not
+  encoded; a unit that changes over only on a fixed temperature is out of
+  scope for this rule.
 - `temp_deadband` ships at 1.0 °C, not APAR's flat εt = 1.7 °C, and the reason
   is the pair rather than the physics: one deadband on both cards brackets a
   symmetric ±1.0 °C dead zone around the changeover point, where 1.0 against
@@ -265,12 +253,18 @@ emissions rate (MOER) for those hours.
 ## Notes
 
 Read this card and AHU-0017 as one policy. They bind the same four points and
-share five parameter names and defaults. The sixth is the damper limit: `econ_damper_high_threshold` is 75% here; the opposite-direction `econ_damper_threshold` is 25% on the sibling. Retuning one without
+share three parameter names and defaults (`temp_deadband`,
+`cooling_enabled_threshold`, `alarm_delay`). The fourth is the damper limit:
+`econ_damper_high_threshold` is 75% here; the opposite-direction
+`econ_damper_threshold` is 25% on the sibling. Retuning one without
 the other is the mistake to guard against: raise `temp_deadband` here alone and
-the dead zone between the two rules goes lopsided; change `econ_type_is_ddb` on
-one and the pair answers two different questions about the same unit.
+the dead zone between the two rules goes lopsided.
 
-At the stamped defaults `isDDB.k = true` always selects differential dry-bulb changeover. The fixed high-limit path (`hlConst`, `hlGap`, `hlPast`) is unreachable at `yFault`. T-3 keeps vectors on the stamped configuration. Changing the selector changes the content id; the fixed-limit configuration requires separate commissioning.
+Only differential dry-bulb is supported: the graph carries the single
+`ddbPast` comparator, and verification covers that comparison. APAR Rule 9's
+fixed-changeover form (`Toa > Tco + εt`) is a source limitation, not encoded
+here; a unit that changes over only on a fixed temperature is out of scope
+for this rule.
 
 Do not deploy on a unit without a return-air path: a 100%-outdoor-air or
 makeup-air unit has its damper open by design and every conjunct will hold every
