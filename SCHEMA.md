@@ -1098,17 +1098,25 @@ graphs and their vectors do not complete any of them.
 ## Clusters: `clusters/clusters.json` (`ocl/clusters/v1`)
 
 An object with `schema`, `source` and `clusters`. Each cluster is
-`{id, name, trigger, members, playbook, prevalence, energy_impact}`. `trigger` is the fault that
-fires first; fixing it is expected to clear `members` within 24 to 48 hours. A card's `clusters`
-entries are ids of this file (C-5). That a trigger, a member or a playbook of a cluster names
-something that exists is `not yet checked (L4)`: the bundle lint.
+`{id, name, trigger, members, playbook, prevalence, energy_impact}` with an optional
+`description` explaining the diagnostic relationship. `trigger` is the fault expected to
+fire first; repairing the shared cause is expected to clear affected `members` within
+24 to 48 hours. A trigger alarm alone does not establish that cause. A card's `clusters`
+entries are exactly the clusters that list the card as trigger or member. The trigger
+is not repeated among the members. `tools/lint/catalog.py` checks both directions.
+Equipment faults that warrant investigating together without an expected common repair
+can share a playbook without belonging to a cluster.
 
 ## Playbooks: `playbooks/<slug>.md`
 
 Prose with a header block (Applies to, Fix complexity, Typical time, Typical cost, Energy impact)
 and a four-step workflow: verify, remote fix, on-site service, confirm resolution. A fault card
-names playbooks by slug (C-5), and a playbook lists the fault ids it applies to. That the two
-lists agree is `not yet checked (L4)`: the bundle lint.
+names playbooks by slug (C-5). Each playbook has one `| **Applies to** | … |` row:
+comma-separated individual IDs, optionally followed by a short parenthesized label
+without commas. Fault IDs are exactly the cards that bind this guide; cluster IDs are
+exactly the clusters that name it as their playbook. A cluster ID does not stand in
+for its members. Related cases and source notes belong outside the row.
+`tools/lint/catalog.py` checks both directions; the book links these IDs to their entries.
 
 ## The data package
 

@@ -28,6 +28,24 @@ high-limit branches at the stamped defaults on AHU-0034 and AHU-0037. Correct
 the cards, AHU index and scenario descriptions. All 137 faults across fourteen
 families now ship verified, with 1,835 passing fault scenarios. (GitHub #163)
 
+### Reconcile cluster membership and remediation guides
+
+`CHW-0001` triggers CLU-06. Its members are `CHW-0004`, `CHW-0005` and
+`CHW-0006` where a distribution or heat-transfer fault explains the loss of
+efficiency. Restoring chiller efficiency does not restore the missing reset
+sequences detected by `CHW-0002` and `CHW-0003`. `HW-0005` through `HW-0008`
+share an investigation guide without a common clearing claim. `AHU-0039`
+remains indexed by its proof guide without a cluster.
+
+Add guides for coil capacity (`AHU-0007`, `AHU-0013`, with sensor checks for
+`AHU-0012` and `AHU-0013`), SAT tracking (`AHU-0033`), coil/valve baseline
+maintenance (`AHU-0038`) and commissioned hydronic reset (`HW-0006`,
+`HW-0008`). Reconcile the playbook indexes for `AHU-0035`, `AHU-0036`,
+`AHU-0037`, `FPB-0005`, `HW-0009`, `SYS-0001`, `SYS-0002`, `SYS-0007`,
+`VAV-0007` and `VAV-0010`. The catalog lint checks both directions of each
+binding; the book links cards, clusters and guides in both directions. No
+detector or verification evidence changed. (GitHub #164)
+
 ### Verify the second twelve air-handler drafts
 
 `AHU-0014`, `AHU-0015`, `AHU-0017`, `AHU-0018`, `AHU-0019`, `AHU-0020`,

@@ -2,13 +2,16 @@
 
 | | |
 |---|---|
-| **Applies to** | AHU-0023 (SAT reset), AHU-0024 (DSP reset), AHU-0019 (SAT SP too low), AHU-0031 (excess static pressure), CLU-02; CHW-0002 (CHWST reset), CHW-0003 (CHW DP reset), HW-0006 (HW DP reset), HW-0008 (HWS temp reset) — plant-side additions by this library, the reference's row names only the AHU rules |
+| **Applies to** | AHU-0019 (SAT setpoint too low), AHU-0023 (SAT reset), AHU-0024 (DSP reset), AHU-0031 (excess static pressure), AHU-0035 (SAT too high for zone population), AHU-0036 (DSP too low for zone population), CHW-0002 (CHWST reset), CHW-0003 (CHW DP reset), HW-0006 (HW DP reset), HW-0008 (HWS temperature reset), CLU-02 |
 | **Fix complexity** | Remote fix (90%) · Controller upgrade (10%) |
 | **Typical time** | 1–4 h remote (sequence programming) |
 | **Typical cost** | $0 remote / $2,000–$5,000 if controller upgrade needed |
 | **Energy impact** | EEM-05 (SAT reset): 1–4.4% site energy, 2.5% national median. EEM-12 (DSP reset): 1–3% site energy via cubed fan law. Combined, absent in 74% of buildings (PNNL 151-building study). |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156).
+The reference covers AHUs. The library also uses this guide for CHW-0002,
+CHW-0003, HW-0006 and HW-0008. AHU-0035 and AHU-0036 both bind it directly;
+only AHU-0035 is a member of CLU-02.
 
 ## Step 1 — Verify the fault
 
@@ -22,6 +25,12 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156).
    all near 0%.
 3. Check whether zone-level demand requests reach the AHU controller — if no
    requests arrive, the issue is at the zone level or the comms path.
+4. For a plant, trend the active setpoint against the driver in the commissioned
+   sequence. For HW-0006/HW-0008, see [hydronic DP and HWS reset](hydronic-dp-hws-reset.md);
+   [hot-water plant faults](hot-water-plant-faults.md) covers the wider investigation.
+5. If the setpoint responds but SAT does not track it, use
+   [SAT tracking and tuning](sat-tracking-tuning.md). If the coil command is
+   saturated, use the [coil capacity checks](coil-capacity.md).
 
 ## Step 2 — Remote fix
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | HX-0001 through HX-0003 |
+| **Applies to** | HX-0001, HX-0002, HX-0003 |
 | **Fix complexity** | Remote validation (30%) · qualified on-site hydronic service (70%) |
 | **Typical time** | 20–60 min remote; 1–6 h on-site, longer for cleaning/isolation work |
 | **Typical cost** | Site-specific sensor/actuator repair through exchanger cleaning or replacement |

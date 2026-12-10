@@ -136,6 +136,7 @@ step 'tracked-file scan (home paths, UUID shapes, secrets)' bash .github/scripts
 # ── pr-gate.yml job `lint` ───────────────────────────────────────────────────
 step 'svg fitment lint' python3 tools/lint/svg_fitment.py
 step 'registry lint' python3 tools/lint/registry.py
+step 'catalog relationship lint' python3 tools/lint/catalog.py
 step 'data package matches the tree' python3 tools/lint/package.py
 step 'point semantic lint' python3 tools/lint/point_semantics.py
 step 'routine catalog lint: unit tests' python3 -m unittest discover -s tools/lint/tests -v

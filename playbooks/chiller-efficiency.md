@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | CHW-0001 through CHW-0009, CLU-06 |
+| **Applies to** | CHW-0001 (kW/ton degradation), CHW-0005 (condenser approach high), CHW-0006 (evaporator approach high), CHW-0007 (CHWST tracking failure), CHW-0008 (proof-of-operation failure), CHW-0009 (short-cycling), CLU-06 |
 | **Fix complexity** | Remote controls review · On-site service · Capital repair |
 | **Typical time** | 2–8 h initial diagnosis; longer for baseline confirmation or tube/compressor work |
 | **Typical cost** | Controls-only to $1,000–$3,000 tube cleaning / $5,000+ compressor service |
@@ -66,14 +66,26 @@ with library-authored command/proof, tracking, and cycling triage.
 
 1. Review CHW-0001 kW/ton against its per-machine fitted baseline and verify the
    fit period, tons conversion, load domain, and meter boundary.
-2. Check CHWST reset (CHW-0002) and loop DP reset (CHW-0003). A setpoint locked
-   too low increases lift; a poor DP sequence can waste pump energy.
+2. CHWST reset (CHW-0002) and loop DP reset (CHW-0003) are plant sequencing
+   findings worked in [missing-reset](missing-reset.md); they do not bind this
+   guide and they are not CLU-06 members. A flat plant reset is not cleared by
+   restoring chiller efficiency, so do not expect it to clear when a CLU-06
+   repair lands — but do note the coupling in the other direction: a setpoint
+   locked too low increases lift and moves CHW-0001's baseline, and switching
+   a reset on mid-baseline calls for a re-fit, not a verdict from the old plane.
 3. Review low delta-T (CHW-0004) with coil valves, bypass/decoupler flow,
    staging, and return-water temperature. Do not attribute a plant/header
    signature to one chiller without branch evidence.
 4. Compare condenser (CHW-0005) and evaporator (CHW-0006) approaches with their
    design/commissioned values, load floor, refrigerant P-T provenance, water
-   temperatures, and flow.
+   temperatures, and flow. CHW-0004, CHW-0005, and CHW-0006 are the CLU-06
+   members beside trigger CHW-0001, on a conditional mechanism: a widened
+   approach or collapsed delta-T is an alarm for that condition, not proof of
+   its cause (fouling, low flow, charge, and sensor error widen approaches
+   differently), and fixing the efficiency trigger clears a member only where
+   that member's condition was the efficiency loss. CHW-0006 stands on the
+   same basis as CHW-0005 — the common evaporator condition — not by symmetry
+   alone.
 5. Check tower fan staging, condenser-water reset, and pump operation. Higher
    condensing lift can explain both approach and kW/ton degradation.
 
@@ -100,3 +112,10 @@ with library-authored command/proof, tracking, and cycling triage.
    their commissioned domains.
 5. Monitor kW/ton on a disjoint post-repair period; do not refit the baseline on
    the faulty interval merely to make CHW-0001 clear.
+
+## Related guides
+
+- [missing-reset](missing-reset.md) — CHW-0002/CHW-0003 plant reset findings, deliberately outside CLU-06.
+- [low-delta-t](low-delta-t.md) — CHW-0004's plant-level workup; the card binds there, and is a CLU-06 member here.
+- [cooling-tower-performance](cooling-tower-performance.md) — CHW-0005's condenser-side split (also CLU-10).
+- [hydronic-dp-hws-reset](hydronic-dp-hws-reset.md) — the hot-water DP reset analogue (HW-0006).

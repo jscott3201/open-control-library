@@ -230,8 +230,10 @@ hot afternoons, which are also the hours the dirtiest generator is dispatched.
   degradation (trigger TOWER-0001).
 - **Both cited playbooks cover CHW-0005.** `cooling-tower-performance`
   names it in the Applies-To row and addresses condenser approach in Step 2D.
-  `chiller-efficiency` covers CHW-0001 through CHW-0009 and compares the
-  two approaches in Step 5, item 4.
+  `chiller-efficiency` names CHW-0005 individually (with CHW-0001, CHW-0006,
+  CHW-0007, CHW-0008, and CHW-0009 — CHW-0002/CHW-0003 bind `missing-reset`
+  and CHW-0004 binds `low-delta-t`, so none of those is listed there) and
+  compares the two approaches in Step 5, item 4.
 - **No published test vectors exist.** No source specifies cases for this test, so
   every scenario in `vectors.json` is authored from the equation and replayed
   against the pinned engine rev.

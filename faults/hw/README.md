@@ -60,6 +60,15 @@ library-assigned by analogy to the AHU/CHW siblings.
 - **HW-0012** uses a native integer firing-unit count and a host-derived 0..1
   useful-load fraction. `yLoadOk` is an evaluability output; fleet membership,
   capacity basis, and the allowed staging map are commissioning obligations.
+- **HW-0005–HW-0008 are a hydronic investigation group, not a cluster.**
+  They are worked together in `playbooks/hydronic-dp-hws-reset.md` (which
+  binds HW-0006 and HW-0008 directly) against each loop's commissioned
+  sequence, but coincident flat setpoints, high pump speed at mild weather,
+  and hot supply water at low load do not prove a common root cause and do
+  not share one repair that clears all four.
+- **HW-0009** binds `playbooks/proof-of-operation.md` directly alongside
+  this family's guide: the boiler command/proof mismatch is worked there as
+  well as in the plant sequence above.
 - No Boiler Control Instability cluster is created. Cycling, hunting, tracking,
   and over-staging can co-occur, but they do not share a reliable first trigger
   or one repair that clears all members.

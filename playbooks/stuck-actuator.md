@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | AHU-0020, AHU-0014, AHU-0015, VAV-0004 |
+| **Applies to** | AHU-0014 (inactive cooling coil temperature drop), AHU-0015 (inactive heating coil temperature rise), AHU-0020 (stuck or failed actuator), SYS-0001 (CHW flow with no cooling demand), SYS-0002 (HW flow with no heating demand), VAV-0004, VAV-0007 |
 | **Fix complexity** | On-site service required |
 | **Typical time** | 1–4 h on-site |
 | **Typical cost** | $200–$1,200 (actuator + labor) |
@@ -20,7 +20,14 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 159–160).
    command, the actuator or linkage has failed.
 3. Check for downstream faults this actuator causes: a stuck heating valve →
    simultaneous H&C (AHU-0016); a stuck OA damper → economizer failure
-   (AHU-0017).
+   (AHU-0017); a coil valve that will not travel → saturated SAT miss
+   (AHU-0007/AHU-0013 in [coil-capacity](coil-capacity.md)) or a modulating
+   loop that sticks and jumps (AHU-0033 in
+   [sat-tracking-tuning](sat-tracking-tuning.md)); a plant valve held open →
+   flow with no demand (SYS-0001/SYS-0002, bound here directly); a terminal
+   damper that will not track → VAV-0004/VAV-0007, also bound here directly.
+   Command evidence alone never proves this guide's finding: observe travel,
+   linkage, or feedback.
 
 ## Step 2 — Remote check (limited options)
 
@@ -57,3 +64,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 159–160).
 2. The fault should clear immediately.
 3. If this actuator was causing simultaneous H&C or economizer failure, check
    all downstream fault codes within 24 hours — they should resolve too.
+
+## Related guides
+
+- [coil-capacity](coil-capacity.md) — when the stuck valve is why a coil saturates.
+- [sat-tracking-tuning](sat-tracking-tuning.md) — stiction below saturation.
+- [coil-valve-baseline-maintenance](coil-valve-baseline-maintenance.md) — travel proven, authority lost.
+- [simultaneous-hc](simultaneous-hc.md) — the heating/cooling conflict a stuck valve creates.

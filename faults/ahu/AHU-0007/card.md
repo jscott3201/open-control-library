@@ -21,7 +21,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [AHU-0005, AHU-0013, AHU-0023, AHU-0032, AHU-0033]
-playbooks: []
+playbooks: [coil-capacity]
 operating_states: "OS#1 (heating) — host-gated"
 preconditions: "The unit must have a heating coil; G36 omits FC#7 where there is none. Evaluate only in OS#1, whose actuator signature per G36 Table 5.16.14.2 is heating coil > 0, cooling coil = 0, OA damper at minimum position — in any cooling state SAT is meant to sit below its heating setpoint. Supply fan running, since SAT means nothing in still air. Suspend evaluation for ModeDelay (30 min) after any operating-state change, while the coil is still stroking and SAT still reflects the previous state. sat_sp must be the setpoint the unit is actively controlling to: a host that binds a design constant while the sequence follows a reset schedule is comparing SAT against a number nothing is chasing. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
@@ -200,5 +200,5 @@ signature for a few minutes at every step. Then work the supply side: hot water
 temperature and pump status cost nothing to read, and diagnoses 5 and 6 take a
 whole building's heating rather than one unit's. AHU-0013 is this fault
 mirrored into cooling; AHU-0005 is its companion in the same state, and
-FC-007 with FC-005 points at a heat sink running against the heating call. No
-playbook covers coil capacity and heat-supply work yet.
+FC-007 with FC-005 points at a heat sink running against the heating call. The [coil-capacity](../../../playbooks/coil-capacity.md) playbook covers
+coil capacity and heat-supply work for this pair.

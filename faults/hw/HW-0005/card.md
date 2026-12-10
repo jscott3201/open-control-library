@@ -222,15 +222,18 @@ delta-T, and that penalty belongs to HW-0004, which measures it directly.
   HW-0005", and it is wrong in both directions: a commissioned reset whose
   entire range sits too high fails this test and passes HW-0006's (diagnosis
   3), while a flat setpoint low enough to keep the drives under 45% fails
-  HW-0006's and passes this one. Where both fire they are cause and
-  consequence, and suppressing the consequence would delete the energy claim
-  that justifies writing the reset schedule. `related`, not suppression.
+  HW-0006's and passes this one. Where both fire they are associated
+  findings worth investigating together; neither alarm by itself confirms
+  the other's cause or any energy figure. `related`, not suppression.
 - The `hot-water-plant-faults` playbook lists HW-0005 in Step 3: confirm the
   loop and sensor taps, then compare the active DP target with reset behavior.
   This rule trends pump speed against outdoor air; HW-0006 checks the setpoint.
-- **`clusters: []`.** `clusters/clusters.json` has no hot water cluster, and
-  CLU-02 (Missing Reset Strategy) is triggered by AHU-0023 with AHU members; this rule is a plausible future member and adding it is the cluster
-  owner's edit.
+- **`clusters: []`.** There is no hot-water reset cluster. HW-0005 is worked
+  with HW-0006–HW-0008 as a hydronic investigation group in
+  `playbooks/hydronic-dp-hws-reset.md` (which binds HW-0006/HW-0008, not this
+  card); that grouping shares a workup, not a root cause or a clearing
+  contract, and this alarm alone confirms neither a missing reset nor any
+  energy figure.
 - **`alarm_delay = 3600 s` is adopted.** PNNL-27338 specifies a data window and
   a minimum sample count, not an alarm persistence; an hour matches HW-0003
   and HW-0004, and this fault moves on a scale of months.

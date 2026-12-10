@@ -24,7 +24,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [ERV-0001, HP-0001, CHW-0004, AHU-0033]
-playbooks: [low-delta-t]
+playbooks: [low-delta-t, coil-valve-baseline-maintenance]
 operating_states: "mechanical cooling, supply fan running, cooling coil under supply-air temperature control — one instance per AHU, each carrying its own fit"
 preconditions: "clg_vlv_baseline must be this coil's own fit, over a KNOWN-CLEAN window, against the same load condition it is published for (see points/ahu.points.json). A baseline fitted while the coil was already fouled learns the fouling as normal and the rule goes silent forever — the SYS-0006 training caveat, and the one failure this card cannot see from inside (baseline_fitted_on_a_fouled_coil_stays_silent pins it). Refit after any coil cleaning, valve or actuator replacement, and after any change to the supply-air setpoint strategy or the load the fit was indexed on; do NOT refit while this fault is active. The host owns the fan and mode gate: with the fan off the valve is driven shut and the fault term is false on arithmetic alone, so the gate suppresses output for a condition the graph already reads healthy. The coil must also be the only thing conditioning the air stream at the sensor — a heating valve leaking downstream, or an economizer doing part of the work, moves the valve for reasons that are not fouling. Evaluability is signalled in-rule by yInControlOk; when it is false the verdict is NO_EVAL, not a clean coil."
 points:
@@ -190,13 +190,13 @@ marginal generator is dirtiest.
   flow meter, or the neighbours' behaviour. Naming the fault after the most
   common cause and listing the other three in Possible Diagnoses is the honest
   form — the same trade CHW-0004 makes at plant scale.
-- **`playbooks: [low-delta-t]` is the least-bad fit, and the library has a
-  gap.** That playbook's Step 2.4 (CHW DP reset), Step 3.1 (coil fouling), Step
+- **`playbooks: [low-delta-t, coil-valve-baseline-maintenance]`.** The
+  low-delta-t playbook's Step 2.4 (CHW DP reset), Step 3.1 (coil fouling), Step
   3.2 (valve sizing) and Step 3.3 (air in the piping) are exactly the four causes
   above, in order — but its Step 1 verifies plant delta-T and its Step 4 confirms
-  at the plant, where this finding is one coil. A coil-maintenance playbook that
-  starts at the AHU is a queued gap for the orchestrator; until it exists, this
-  binding gets the discrimination steps right and the framing wrong.
+  at the plant, where this finding is one coil. The coil-valve baseline
+  maintenance playbook supplies that AHU-level framing; the low-delta-t binding
+  is retained for the plant-level sum this card feeds.
 - **`clusters: []`.** CLU-06 is chilled-water plant inefficiency triggered by
   CHW-0001, and fixing plant efficiency does not clear a fouled AHU coil — the
   causality runs the other way, coil by coil. This card is a contributor to that

@@ -24,7 +24,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [AHU-0007, AHU-0013, AHU-0023]
-playbooks: []
+playbooks: [sat-tracking-tuning]
 operating_states: "Occupied, in one of the four defined AHU modes — heating, cooling with outdoor air, mechanical cooling on 100% outdoor air, mechanical cooling at minimum outdoor air (APAR Modes 1-4, this library's OS#1-#4) — host-gated. The unknown-mode case is excluded; see Deviations."
 preconditions: "Supply fan running and the unit occupied — a supply temperature describes nothing in still air, and an unoccupied unit is not chasing a setpoint. The unit must be in one of the four defined occupied modes, which APAR derives from the coil-valve and damper commands exactly the way this library derives its operating states, and the host must suspend evaluation for the usual ModeDelay (30 min) after any mode or operating-state change, plus through morning warmup and cooldown. That gate matters more here than on AHU-0007 or AHU-0013: this rule carries no actuator conjunct, so nothing inside it distinguishes a unit still stroking toward a new mode from a unit that cannot hold setpoint. `sat_sp` must be the setpoint the sequence is actively holding, reset included; bind a design constant against a unit that follows a reset schedule and the rule reports a fault every hour of every day. SAT sensor integrity is a precondition, not a conclusion — a sensor reading 2 K off produces a permanent tracking error at a perfectly tuned loop, and this rule reads no second signal that could tell the two apart, so clear whatever sensor-health rule the host runs on `sat` before believing the verdict. The rule discards the sign of the miss; a host that wants the direction reads `sat` and `sat_sp` alongside the verdict. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
@@ -230,11 +230,11 @@ whatever downstream compensation stops.
 - `persist.delayOnInit = true` (the CDL default is `false`), the library's
   standing choice: a miss already present at load waits out the full hour
   rather than alarming on the first tick after a controller restart.
-- `playbooks`, `clusters` and both suppression lists are empty. `playbooks/` has
-  no loop-tuning or coil-capacity playbook, which is what the first four
-  diagnoses dispatch, and `sensor-drift` and `missing-reset` each cover one
-  diagnosis apiece — listing them would over-claim. Cluster membership is
-  arguable but is the index owner's edit, not this card's.
+- **`playbooks: [sat-tracking-tuning]`, `clusters: []`.** The loop-tuning
+  guide works this card's diagnoses at the AHU; the saturated end belongs
+  to `coil-capacity` (AHU-0007/AHU-0013) and a sensor failure to
+  `sensor-drift`, so neither is listed here — listing them would over-claim
+  the direct binding. No cluster is claimed.
 
 ## Notes
 
