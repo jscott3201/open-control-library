@@ -14,9 +14,9 @@ confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "PNNL-27338 §3.4 (pp. 3.15-3.18) — the 'economizing when it should not' AIRCx process: gated on econ_condition == False, then a damper-position test with no temperature ratio in it, avg_damper_signal > excess_damper_threshold. Published parameters min_damper_sp = 20%, excess_damper_threshold = min_damper_sp × 1.5 = 30%, data_window = 30 minutes"
-  - "PNNL-27338 §3.1 (p. 3.2) — econ_condition itself, the differential-dry-bulb / fixed-high-limit comparison this card encodes, with temp_deadband = 1 °F"
+  - "PNNL-27338 §3.1 (p. 3.2) — econ_condition itself, the differential-dry-bulb comparison this card encodes, with temp_deadband = 1 °F; §3.1 also defines a fixed-high-limit branch this library does not support"
   - "PNNL-27338 §3.5 (pp. 3.20-3.23) — the excess-OA process, which runs this same raw-damper test alongside its OAF ratio against the same 30% line and reports both causes when both trip"
-  - "Sibling precedent: AHU-0017 and AHU-0034 (the changeover-type switch and its three parameters, transcribed unchanged); AHU-0021 (feeding a published knob as a Constant so it stays retunable alone)"
+  - "Sibling precedent: AHU-0017 and AHU-0034 (the same differential temperature comparator and temp_deadband); AHU-0021 (feeding a published knob as a Constant so it stays retunable alone)"
   - "Library extension: the HVAC FDD Reference v1.0 ch.9's AHU entries correspond to AHU-0001–0031 in the current index — see faults/ahu/README.md"
   - "PNNL-27338 is not redistributed with this library"
 g36: null
@@ -25,7 +25,7 @@ suppresses: []
 suppressed_by: []
 related: [AHU-0021, AHU-0030, AHU-0006, AHU-0034]
 playbooks: [economizer-failure]
-operating_states: "occupied, supply fan running — host-gated. Whether outdoor conditions favor economizing is not a host mode here: it is tested in-rule by unfavSel from oat and rat. Unoccupied hours belong to AHU-0026, where the damper expectation is closed rather than minimum."
+operating_states: "occupied, supply fan running — host-gated. Whether outdoor conditions favor economizing is not a host mode here: it is tested in-rule from oat and rat. Unoccupied hours belong to AHU-0026, where the damper expectation is closed rather than minimum."
 preconditions: "Supply fan running, and the unit past its start-up transient — a morning warm-up purge or a scheduled pre-occupancy flush opens the damper by design and needs a host NO_EVAL, not a fault. min_damper_sp must be set to the unit's own commissioned minimum damper position before deployment: the default 20% minimum gives a strict threshold of 30%. A command at 30% does not alarm; a higher commissioned minimum left unconfigured can cause a false alarm during unfavorable conditions. OAT sensor quality is a host gate, since a sensor reading high manufactures this fault out of a working economizer. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it has no minimum position to hold. The rule reads the damper command, so it is silent on a damper commanded to minimum and stuck open — that is AHU-0020 and AHU-0028. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - oat
@@ -45,21 +45,11 @@ params:
     unit: "1"
     description: Multiple of min_damper_sp above which the damper counts as economizing. PNNL-27338 §3.4 publishes excess_damper_threshold as min_damper_sp × 1.5 = 30%; the multiplier stays a separate knob so the threshold tracks a retuned minimum instead of being recomputed by hand
     cxf: excessThr.k
-  econ_type_is_ddb:
-    default: true
-    unit: bool
-    description: Changeover type — true = differential dry-bulb (compare oat to rat), false = fixed changeover temperature (compare oat to econ_hl_temp). Same parameter, same meaning, same default as AHU-0017 and AHU-0034; a unit running any two of the three must carry the same value in all of them
-    cxf: isDDB.k
-  econ_hl_temp:
-    default: 21.0
-    unit: "°C"
-    description: Fixed changeover temperature, used only when econ_type_is_ddb is false — the outdoor temperature above which the unit should be back at minimum outdoor air
-    cxf: hlConst.k
   temp_deadband:
     default: 1.0
     unit: "°C"
-    description: Margin by which outdoor air must beat the changeover point before economizing counts as favorable; inside it the outdoor condition is unfavorable and this rule evaluates. Binds both changeover branches. PNNL-27338 §3.1's own value is 1 °F — see Deviations
-    cxf: [ddbUnfav.t, hlUnfav.t]
+    description: Margin by which outdoor air must beat the changeover point before economizing counts as favorable; inside it the outdoor condition is unfavorable and this rule evaluates. PNNL-27338 §3.1's own value is 1 °F — see Deviations
+    cxf: ddbUnfav.t
   alarm_delay:
     default: 1800.0
     unit: s
@@ -74,9 +64,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:ca0f6c9e497bc79240d75ba2f56018f455c5ac7ad8bc8cd0185bf60b4a0ba859"
+  content_id: "oce:canon1:06a5a7b06d897c19a0447136d7d3aed13ba91c85eb863252df23c0c46acc98a7"
   engine_version: "0.8.0"
-  spec_id: "spec:fnv1a128:e6629a72304ff89adc5f076ca663d603"
+  spec_id: "spec:fnv1a128:a28558498bb34bc97a75203deaa146f6"
   mutants: { caught: 4, total: 4 }
 ---
 
@@ -95,8 +85,7 @@ command the controller wrote.
 ## Detection Logic
 
 ```
-econ_unfavorable = (rat − oat)          < temp_deadband    when econ_type_is_ddb
-                 = (econ_hl_temp − oat) < temp_deadband    otherwise
+econ_unfavorable = (rat − oat) < temp_deadband
 
 yFault = econ_unfavorable
      AND oa_dmpr_cmd > min_damper_sp × excess_damper_multiplier
@@ -107,10 +96,10 @@ Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0037 block graph](diagram.svg)
 
-Both changeover branches are computed every tick and `unfavSel`
-(`Logical.Switch`, `y = u2 ? u1 : u3`) picks one, exactly as AHU-0017 does — same
-subtractions, same operand order, same `temp_deadband`, with `LessThreshold`
-where that card has `GreaterThreshold`. The strict unfavorable and favorable comparisons leave their common equality point in neither category. `minDmpr` and `excessThr` keep PNNL's
+`ddbUnfav` applies a strict less-than threshold to the differential gap
+(`rat − oat`), exactly as AHU-0017 does — same subtraction, same operand
+order, same `temp_deadband`, with `LessThreshold` where that card has
+`GreaterThreshold`. The strict unfavorable and favorable comparisons leave their common equality point in neither category. `minDmpr` and `excessThr` keep PNNL's
 two published numbers as two live knobs: the 30% line is computed on the wire, so
 retuning a site's minimum position to 30% moves the threshold to 45% without
 anyone redoing the arithmetic. Both comparisons are strict, so a damper commanded
@@ -173,8 +162,9 @@ for those hours.
 
 - **This card is a library extension, not a transcription**: the reference's AHU entries correspond to AHU-0001–0031 in the current index. Name, severity 3, phase 2 and `method: rule` are
   assigned here — severity 3 to match every other economizer card, phase 2
-  because the rule presupposes a site that has already configured a changeover
-  type for AHU-0017. The algorithm and every threshold are PNNL-27338 §3.4's.
+  because the rule presupposes a site that has already configured a
+  differential changeover threshold for AHU-0017. The algorithm and every
+  threshold are PNNL-27338 §3.4's.
 - **The economizing-unfavorable gate is in the graph, where AHU-0021 and
   AHU-0030 leave it to the host.** Those cards gate on the unit's economizer
   *mode*, an operating state no measurement establishes. PNNL-27338 §3.1 computes
@@ -182,11 +172,12 @@ for those hours.
   measurement — the library's standing line (AHU-0030: measured points in, modes
   out) — and AHU-0017 and AHU-0034 already carry that comparison in-graph. Here
   it is load-bearing: host-side, this rule would be a bare damper threshold.
-- **The changeover-type switch is carried even though §3.4's prose is written
-  around the dry-bulb case.** §3.1 defines both branches, and AHU-0017 and
-  AHU-0034 ship them; a site on fixed high-limit changeover would otherwise have
-  this rule contradicting its two siblings on the same unit. `econ_type_is_ddb`,
-  `econ_hl_temp` and `temp_deadband` are their parameters unchanged.
+- **Only differential dry-bulb is supported, even though §3.1 defines both
+  branches.** §3.4's prose is written around the dry-bulb case, and AHU-0017
+  and AHU-0034 encode only the differential comparison; this card does the
+  same, with `temp_deadband` unchanged. The fixed high-limit branch §3.1
+  defines is a source limitation, not encoded here, and a unit that changes
+  over only on a fixed temperature is out of scope for this rule.
 - **`min_damper_sp` × `excess_damper_multiplier` ships as two parameters, not one
   30% threshold.** PNNL publishes the minimum as the site value and the excess
   threshold as its derivative; collapsing them makes a site with a 30% minimum
@@ -229,7 +220,7 @@ for those hours.
 - **`suppresses` and `suppressed_by` are empty although this rule nests
   AHU-0034.** At shipped defaults its changeover gate implies this one, its
   damper threshold is higher, and it adds a cooling conjunct — so every AHU-0034
-  assertion is also one of these, in both branches. Both findings are
+  assertion is also one of these. Both findings are
   true and separately actionable — AHU-0034's is the sharper diagnosis, this one
   the wider net — and any suppression edge would be an index-level decision
   declared on both cards, which single-writer authoring cannot do from here.
@@ -242,7 +233,9 @@ for those hours.
   controller restarts waits out the full 30 minutes instead of alarming on the
   first tick.
 - **Every vector is authored** — PNNL-27338 publishes an algorithm and a flow
-  chart, not test cases. At the stamped defaults `isDDB.k = true` always selects differential dry-bulb changeover. The fixed high-limit path (`hlConst`, `hlGap`, `hlUnfav`) is unreachable at `yFault`. T-3 keeps vectors on the stamped configuration. Changing the selector changes the content id; the fixed-limit configuration requires separate commissioning.
+  chart, not test cases. Only differential dry-bulb is supported, so the
+  vectors cover the single `ddbUnfav` comparator; §3.1's fixed high-limit
+  branch is not encoded.
 
 ## Notes
 

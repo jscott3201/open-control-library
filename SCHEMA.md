@@ -5,10 +5,11 @@ about a file is a requirement on that file. Where a tool enforces a requirement,
 beside it; where no tool does yet, that is said beside it.
 
 **Conversion at L3 (#108).** All 137 registered faults ship `verified` at engine `v0.8.0`.
-Their receipts cover 1,835 passing scenarios and show that every mutant is caught. Both G36
-routines retain `reference` status; their receipts cover another 21 passing scenarios and
-their mutants. No registered bundle uses the inherited format. The coverage check accounts for every registered directory exactly
-once. L4 (#109) retires inherited tooling. Standing rule 4's conversion exception lasts until L3 merges.
+At L3 completion, their receipts covered 1,835 passing scenarios and showed that every mutant
+was caught. The receipts for the two G36 reference routines covered another 21 passing
+scenarios and their mutants at that milestone. Both routines retain `reference` status.
+No registered bundle uses the inherited format. The coverage check accounts for every registered
+directory exactly once. L4 (#109) retires inherited tooling. Standing rule 4's conversion exception lasts until L3 merges.
 
 The library holds **bundles**. A bundle is one directory that holds one piece of control logic, the
 scenarios that pin its behaviour, deliberately broken copies of the logic that those scenarios must
