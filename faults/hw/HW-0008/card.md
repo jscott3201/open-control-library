@@ -16,7 +16,7 @@ source:
   - "PNNL-27338 §4.5.2 (no HW supply-temperature reset; daily MAX−MIN of the HWS setpoint against a 10 °F range), pp. 4.16-4.17"
   - "PNNL-27338 §4.4.2 (high HW supply temperature), pp. 4.12-4.13 — the fault this reset exists to prevent"
   - "PNNL-27338 (Katipamula et al. 2018) — adapted via an internal paraphrased deep-read digest, not distributed (rule candidate 7)"
-  - "Sibling-rule precedent: AHU-0023 (window, OAT-range evaluability, half-range tolerance), CHW-0002 (plant-side binding of the same detector)"
+  - "Sibling-rule precedent: the former weekly AHU-0023 (window, OAT-range evaluability, half-range tolerance), CHW-0002 (plant-side binding of the sampled-reference detector)"
   - "Library extension: HVAC FDD Reference v1.0 ch.14 specifies HW-0001 through HW-0003 only — index framing in faults/hw/README.md"
 g36: null
 clusters: []
@@ -48,7 +48,7 @@ params:
   oat_variation_tolerance:
     default: 4.0
     unit: "°C"
-    description: "Max deviation of oat from its sampled baseline to still count as flat (half AHU-0023's 8 °C minimum OAT range; PNNL-27338 states no weather gate for this check — see Deviations)"
+    description: "Max deviation of oat from its sampled baseline to still count as flat (half the adopted 8 °C minimum OAT range; PNNL-27338 states no weather gate for this check — see Deviations)"
     cxf: oatFlat.t
   alarm_delay:
     default: 86400.0
@@ -108,7 +108,7 @@ Block graph (`graph.cxf.jsonld`):
 
 ![HW-0008 block graph](diagram.svg)
 
-This is AHU-0023's detector with the boiler plant's points bound to it. Two
+This follows the former weekly AHU-0023 detector. Two
 symmetric chains compare each signal against a weekly `Discrete.Sampler`
 baseline, which emits the live input on its first tick, so there is no startup
 artifact. `spFlatHeld` asserts only after the setpoint has stayed within
@@ -170,9 +170,8 @@ fuel/kWh change from metered data.
   test vectors. The detection is paraphrased from PNNL-27338 §4.5.2 (Katipamula
   et al. 2018); `name`, `severity` and `method` come from `faults/hw/README.md`.
 - **Daily MAX−MIN → rolling sampled baseline plus dwell.** PNNL's reset checks
-  run once a day at midnight over the prior day's array; this engine has no
-  windowed min/max block and no batch clock, a question the library settled at
-  AHU-0023 and has reused since. Tolerances are half the reference range — the
+  run once a day at midnight over the prior day's array; this rule retains
+  the weekly sampled reference. Tolerances are half the reference range — the
   half-range convention, because a signal swinging ±t about a baseline spans 2t.
   Detection is equivalent for a setpoint that moves and returns, and slightly
   conservative for monotonic drift inside one window, where a range test would
@@ -183,7 +182,7 @@ fuel/kWh change from metered data.
   tight — a hair less willing to call the setpoint flat, so it errs toward
   silence — and 2.75 is exactly representable in binary, which lets the boundary
   be pinned to the bit rather than to within a rounding error.
-- **The 7-day window is adopted from AHU-0023, not from PNNL.** PNNL's window
+- **The 7-day window comes from the former AHU-0023, not from PNNL.** PNNL's window
   is one calendar day, which works there because the daily batch discards its
   evidence at every midnight; a rolling dwell does not, and a one-day dwell would
   alarm on the first stable weekend of the season. Seven days is also what makes
@@ -196,12 +195,11 @@ fuel/kWh change from metered data.
   NO_EVAL by this one. The conjunct can only make the rule quieter — it never
   creates a finding — and it buys the degradation property above: a dead OAT
   sensor suppresses the rule rather than having the flat setpoint it caused
-  reported as a controls fault. AHU-0023 made the same trade.
-- **The 8 °C minimum OAT range is adopted from AHU-0023** (shipped as
+  reported as a controls fault.
+- **The 8 °C minimum OAT range comes from the former AHU-0023** (shipped as
   `oat_variation_tolerance = 4 °C`, half-range), because PNNL has no gate and so
   supplies no figure. It is a low bar any heating season clears — 8 °C of
-  movement across a week is unremarkable weather anywhere a boiler runs — and it
-  is the value a host tuning both rules expects to find the same on each.
+  movement across a week is unremarkable weather anywhere a boiler runs.
   Lowering it makes the rule evaluable more often and therefore noisier.
 - **The DHW case is a precondition, not a detection.** A plant holding 60 °C for
   domestic hot water has a legitimate flat setpoint, and nothing in two points
@@ -211,10 +209,8 @@ fuel/kWh change from metered data.
   would convert a false positive into a blind spot.
 - **NO_EVAL is surfaced as `yOatVaried`.** Boolean logic has no tri-state, so
   evaluability is a second boundary output the host consults before interpreting
-  `yFault` — false means NO_EVAL, never healthy. Same name and inverted-flat
-  semantics as AHU-0023, deliberately, so a host binding both reads one
-  convention, and it earns its place as an output rather than an echo by being a
-  stateful window test over the signal's own sampled baseline.
+  `yFault` — false means NO_EVAL, never healthy. The output is a stateful
+  window test over the signal's own sampled baseline.
 - **Sampling limits.** A moving average would measure a mean. This detector
   needs a held reference and continuous dwell inside a band. A reset excursion
   entirely between ticks is invisible; the vectors exercise a 5-minute tick.

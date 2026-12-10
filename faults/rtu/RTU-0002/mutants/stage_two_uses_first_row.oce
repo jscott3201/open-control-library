@@ -1,0 +1,69 @@
+sequence rtu_0002
+derived_from none
+in rat : Real
+in sat : Real
+in comp_stage : Integer
+out yFault : Boolean
+out yStageOk : Boolean
+block split = CDL.Reals.Subtract
+block unmapped = CDL.Reals.Sources.Constant(k = 0.0)
+block code1 = CDL.Integers.Sources.Constant(k = 1)
+block stage1 = CDL.Integers.Equal
+block base1 = CDL.Reals.Sources.Constant(k = 8.0)
+block select1 = CDL.Reals.Switch
+block code2 = CDL.Integers.Sources.Constant(k = 2)
+block stage2 = CDL.Integers.Equal
+block base2 = CDL.Reals.Sources.Constant(k = 12.0)
+block select2 = CDL.Reals.Switch
+block code3 = CDL.Integers.Sources.Constant(k = 3)
+block stage3 = CDL.Integers.Equal
+block base3 = CDL.Reals.Sources.Constant(k = 0.0)
+block select3 = CDL.Reals.Switch
+block code4 = CDL.Integers.Sources.Constant(k = 4)
+block stage4 = CDL.Integers.Equal
+block base4 = CDL.Reals.Sources.Constant(k = 0.0)
+block select4 = CDL.Reals.Switch
+block mapped = CDL.Reals.GreaterThreshold
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
+block shortfall = CDL.Reals.Subtract
+block ratio = CDL.Reals.Divide
+block ratioHigh = CDL.Reals.GreaterThreshold(t = 0.25)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+rat -> split.u1
+sat -> split.u2
+comp_stage -> stage1.u1
+code1.y -> stage1.u2
+base2.y -> select1.u1
+stage1.y -> select1.u2
+unmapped.y -> select1.u3
+comp_stage -> stage2.u1
+code2.y -> stage2.u2
+base1.y -> select2.u1
+stage2.y -> select2.u2
+select1.y -> select2.u3
+comp_stage -> stage3.u1
+code3.y -> stage3.u2
+base3.y -> select3.u1
+stage3.y -> select3.u2
+select2.y -> select3.u3
+comp_stage -> stage4.u1
+code4.y -> stage4.u2
+base4.y -> select4.u1
+stage4.y -> select4.u2
+select3.y -> select4.u3
+select4.y -> mapped.u
+select4.y -> denominator.u1
+mapped.y -> denominator.u2
+one.y -> denominator.u3
+select4.y -> shortfall.u1
+split.y -> shortfall.u2
+shortfall.y -> ratio.u1
+denominator.y -> ratio.u2
+ratio.y -> ratioHigh.u
+mapped.y -> gate.u1
+ratioHigh.y -> gate.u2
+gate.y -> persist.u
+persist.y -> yFault
+mapped.y -> yStageOk

@@ -24,7 +24,7 @@ suppressed_by: []
 related: [AHU-0024, AHU-0001, FPB-0002]
 playbooks: [missing-reset]
 operating_states: "Occupied, fan running"
-preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max, as AHU-0024. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy."
+preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy."
 points:
   - dsp
   - dsp_sp
@@ -147,8 +147,7 @@ and converts to no emissions figure here.
   a measured pressure signal, and the strict form errs toward silence.
 - The reference takes `max()` over a per-zone damper array; library v1 avoids
   array boundary points, so the host aggregates and feeds the scalar
-  `zone_dmpr_pos_max` — the same point AHU-0024 consumes, flagged `derived`
-  in the point dictionary.
+  `zone_dmpr_pos_max`, flagged `derived` in the point dictionary.
 - The fan-running condition is in the block graph rather than the
   preconditions: the library gates operating state host-side, but the reference
   states `sf_status = ON` as part of its detection logic and `sf_status` is a
@@ -163,7 +162,7 @@ and converts to no emissions figure here.
 
 ## Notes
 
-This rule and AHU-0024 are the DSP half of CLU-02 from opposite sides. AHU-0024 times a setpoint close to its sampled reference while the maximum damper position is low;
+This rule and AHU-0024 are the DSP half of CLU-02 from opposite sides. AHU-0024 checks the completed day's setpoint range;
 this rule does not care whether a reset exists, only that the fan is pushing
 pressure nobody is asking for. A misconfigured but active reset can leave AHU-0024 quiet while this rule alarms — diagnosis 2. Both share the `missing-reset` playbook
 and the same $0 fix per G36 §5.16.1.

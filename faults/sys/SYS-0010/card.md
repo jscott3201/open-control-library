@@ -17,7 +17,7 @@ source:
   - "Yang, Cho, Tae, Zaheeruddin 2008, Energy Conversion and Management 49(8) 2291-2306, doi:10.1016/j.enconman.2008.01.029 — sequential rule-based temperature sensor fault detection in AHUs"
   - "Liao, Cai, Cheng, Dubey, Rajesh 2021, Sensors 21(13) 4358, doi:10.3390/s21134358 — a cheap deterministic sensor-rule layer under a heavier diagnostic layer"
   - "Dey & Dong 2016, Energy and Buildings 130 177-187, doi:10.1016/j.enbuild.2016.08.017 — the sensor-bias ambiguity this family removes before the equipment rules are read"
-  - "Sibling precedent: AHU-0028 and RTU-0003 (physical-plausibility rules already shipping under the same stance), AHU-0023 (discrete baseline plus Subtract/Abs), VAV-0001 (per-binding placeholder parameter)"
+  - "Sibling precedent: AHU-0028 and RTU-0003 (physical-plausibility rules already shipping under the same stance), the former weekly AHU-0023 (discrete baseline plus Subtract/Abs), VAV-0001 (per-binding placeholder parameter)"
   - "Pinned engine (see ENGINE_PIN): crates/oce-blocks/src/discrete.rs (UnitDelay warmup and sample grid), logical_timing.rs (TrueDelay init branch)"
 g36: null
 clusters: [CLU-09]
@@ -218,7 +218,7 @@ Avoided-emissions basis: N/A.
   value that buys no diagnostic power.
 - **`sample_period` and `history_warmup` are two card parameters carrying one
   decision, and the linter cannot enforce the ratio.** The multi-path `cxf: [...]`
-  form AHU-0023 uses is unavailable, because the two block parameters take
+  form CHW-0002 uses is unavailable here, because the two block parameters take
   different *values* (`samplePeriod` and `2 × samplePeriod`) and that form sets
   every listed path to the same number. So the invariant `history_warmup = 2 ×
   sample_period` is stated in both descriptions, in `preconditions`, and here: a

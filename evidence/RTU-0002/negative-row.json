@@ -1,0 +1,22 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 300,
+    "horizon_s": 9000
+  },
+  "scenarios": [
+    {
+      "name": "commissioned_negative_baseline_row_not_evaluable",
+      "description": "A commissioned base3.k = -4 row is nonpositive and therefore unmapped: stage 3 is NO_EVAL with yFault held false; the safe denominator keeps the division finite but gated",
+      "inputs": {
+        "rat": 24.0,
+        "sat": 20.0,
+        "comp_stage": 3
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    }
+  ]
+}

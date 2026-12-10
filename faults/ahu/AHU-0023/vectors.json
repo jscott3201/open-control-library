@@ -2,639 +2,1336 @@
   "schema": "oce/vectors/v1",
   "clock": {
     "step_s": 300,
-    "horizon_s": 777600
+    "horizon_s": 259800
   },
   "mutants": [
     {
-      "path": "mutants/inclusive_sat_flatness.cxf.jsonld",
-      "description": "Treats equality at the sat flatness limit (1.0) as satisfying the comparison."
+      "path": "mutants/exclude_equal_range.cxf.jsonld",
+      "description": "Treats equality as a working reset."
     },
     {
-      "path": "mutants/inclusive_weather_flatness.cxf.jsonld",
-      "description": "Treats equality at the weather flatness limit (4.0) as satisfying the comparison."
+      "path": "mutants/nine_samples_suffice.cxf.jsonld",
+      "description": "Evaluates a day with only nine accepted samples."
     },
     {
-      "path": "mutants/short_alarm_delay.cxf.jsonld",
-      "description": "Shortens the final alarm delay by one vector clock step."
+      "path": "mutants/count_rejected_slots.cxf.jsonld",
+      "description": "Counts rejected slots as accepted observations."
     },
     {
-      "path": "mutants/short_setpoint_flat_dwell.cxf.jsonld",
-      "description": "Shortens the setpoint flat dwell by one vector step."
+      "path": "mutants/include_rejected_high.cxf.jsonld",
+      "description": "Admits a rejected high reading to the daily maximum."
     },
     {
-      "path": "mutants/short_weather_flat_dwell.cxf.jsonld",
-      "description": "Shortens the weather flat dwell by one vector step."
+      "path": "mutants/last_instead_of_min.cxf.jsonld",
+      "description": "Drops an earlier daily minimum when a later sample arrives."
     },
     {
-      "path": "mutants/early_setpoint_reference.cxf.jsonld",
-      "description": "Resamples the setpoint baseline one step before its specified period."
+      "path": "mutants/include_midnight_high.cxf.jsonld",
+      "description": "Includes the first sample of today when deciding yesterday."
     },
     {
-      "path": "mutants/early_weather_reference.cxf.jsonld",
-      "description": "Resamples the weather baseline one step before its specified period."
+      "path": "mutants/carry_count_across_days.cxf.jsonld",
+      "description": "Keeps the previous count at a date change."
     },
     {
-      "path": "mutants/warming_weather_only.cxf.jsonld",
-      "description": "Treats cooling weather as flat regardless of its distance below baseline."
+      "path": "mutants/close_skipped_date.cxf.jsonld",
+      "description": "Publishes an older observed date as yesterday after a gap."
     },
     {
-      "path": "mutants/rising_setpoint_only.cxf.jsonld",
-      "description": "Treats a downward SAT reset as flat regardless of its distance below baseline."
+      "path": "mutants/late_date_snapshot.cxf.jsonld",
+      "description": "Delays the date itself by one 300 s slot, misassigning midnight and publishing late."
     }
   ],
   "scenarios": [
     {
-      "name": "reset_working",
-      "description": "Reference vector: SAT_SP modulates ~4degC with OAT swings; no fault",
+      "name": "flat_day_faults_at_close_only",
+      "description": "Constant sat_sp=13.0 with every sample valid for one full local day: NO_EVAL on every tick except the 00:00 close tick, where the completed day (288 accepted, range 0) is a fault. The close tick's own sat_sp=17.0 with sample_ok=false starts no range",
       "inputs": {
-        "sat_sp": [
+        "local_day": [
           {
             "t": 0,
-            "value": 13.0
-          },
-          {
-            "t": 43200,
-            "value": 17.0
+            "value": 739631
           },
           {
             "t": 86400,
-            "value": 13.0
-          },
-          {
-            "t": 129600,
-            "value": 17.0
-          },
-          {
-            "t": 172800,
-            "value": 13.0
-          },
-          {
-            "t": 216000,
-            "value": 17.0
-          },
-          {
-            "t": 259200,
-            "value": 13.0
-          },
-          {
-            "t": 302400,
-            "value": 17.0
-          },
-          {
-            "t": 345600,
-            "value": 13.0
-          },
-          {
-            "t": 388800,
-            "value": 17.0
-          },
-          {
-            "t": 432000,
-            "value": 13.0
-          },
-          {
-            "t": 475200,
-            "value": 17.0
-          },
-          {
-            "t": 518400,
-            "value": 13.0
-          },
-          {
-            "t": 561600,
-            "value": 17.0
-          },
-          {
-            "t": 604800,
-            "value": 13.0
-          },
-          {
-            "t": 648000,
-            "value": 17.0
-          },
-          {
-            "t": 691200,
-            "value": 13.0
-          },
-          {
-            "t": 734400,
-            "value": 17.0
-          },
-          {
-            "t": 777600,
-            "value": 13.0
+            "value": 739632
           }
         ],
-        "oat": [
+        "sample_ok": [
           {
             "t": 0,
-            "value": 5.0
-          },
-          {
-            "t": 43200,
-            "value": 20.0
+            "value": true
           },
           {
             "t": 86400,
-            "value": 5.0
-          },
-          {
-            "t": 129600,
-            "value": 20.0
-          },
-          {
-            "t": 172800,
-            "value": 5.0
-          },
-          {
-            "t": 216000,
-            "value": 20.0
-          },
-          {
-            "t": 259200,
-            "value": 5.0
-          },
-          {
-            "t": 302400,
-            "value": 20.0
-          },
-          {
-            "t": 345600,
-            "value": 5.0
-          },
-          {
-            "t": 388800,
-            "value": 20.0
-          },
-          {
-            "t": 432000,
-            "value": 5.0
-          },
-          {
-            "t": 475200,
-            "value": 20.0
-          },
-          {
-            "t": 518400,
-            "value": 5.0
-          },
-          {
-            "t": 561600,
-            "value": 20.0
-          },
-          {
-            "t": 604800,
-            "value": 5.0
-          },
-          {
-            "t": 648000,
-            "value": 20.0
-          },
-          {
-            "t": 691200,
-            "value": 5.0
-          },
-          {
-            "t": 734400,
-            "value": 20.0
-          },
-          {
-            "t": 777600,
-            "value": 5.0
-          }
-        ]
-      },
-      "expect": [
-        {
-          "output": "yFault",
-          "from_s": 0,
-          "to_s": 777600,
-          "equals": false
-        },
-        {
-          "output": "yOatVaried",
-          "from_s": 0,
-          "to_s": 777600,
-          "equals": true
-        }
-      ]
-    },
-    {
-      "name": "fixed_setpoint",
-      "description": "Reference vector: SAT_SP pinned at 13degC despite 15degC OAT swings; nominal maturity at 691200 s (clear through 688800 s, true from 694800 s)",
-      "inputs": {
-        "sat_sp": 13.0,
-        "oat": [
-          {
-            "t": 0,
-            "value": 5.0
-          },
-          {
-            "t": 43200,
-            "value": 20.0
-          },
-          {
-            "t": 86400,
-            "value": 5.0
-          },
-          {
-            "t": 129600,
-            "value": 20.0
-          },
-          {
-            "t": 172800,
-            "value": 5.0
-          },
-          {
-            "t": 216000,
-            "value": 20.0
-          },
-          {
-            "t": 259200,
-            "value": 5.0
-          },
-          {
-            "t": 302400,
-            "value": 20.0
-          },
-          {
-            "t": 345600,
-            "value": 5.0
-          },
-          {
-            "t": 388800,
-            "value": 20.0
-          },
-          {
-            "t": 432000,
-            "value": 5.0
-          },
-          {
-            "t": 475200,
-            "value": 20.0
-          },
-          {
-            "t": 518400,
-            "value": 5.0
-          },
-          {
-            "t": 561600,
-            "value": 20.0
-          },
-          {
-            "t": 604800,
-            "value": 5.0
-          },
-          {
-            "t": 648000,
-            "value": 20.0
-          },
-          {
-            "t": 691200,
-            "value": 5.0
-          },
-          {
-            "t": 734400,
-            "value": 20.0
-          },
-          {
-            "t": 777600,
-            "value": 5.0
-          }
-        ]
-      },
-      "expect": [
-        {
-          "output": "yFault",
-          "from_s": 0,
-          "to_s": 688800,
-          "equals": false
-        },
-        {
-          "output": "yFault",
-          "from_s": 694800,
-          "to_s": 777600,
-          "equals": true
-        },
-        {
-          "output": "yOatVaried",
-          "from_s": 0,
-          "to_s": 777600,
-          "equals": true
-        }
-      ]
-    },
-    {
-      "name": "insufficient_oat_variation",
-      "description": "Reference vector (NO_EVAL): flat SAT_SP but OAT never varies; yOatVaried drops false once OAT has been flat for a full window, so the host reports NO_EVAL; yFault must never fire",
-      "inputs": {
-        "sat_sp": 13.0,
-        "oat": 10.0
-      },
-      "expect": [
-        {
-          "output": "yFault",
-          "from_s": 0,
-          "to_s": 777600,
-          "equals": false
-        },
-        {
-          "output": "yOatVaried",
-          "from_s": 0,
-          "to_s": 602400,
-          "equals": true
-        },
-        {
-          "output": "yOatVaried",
-          "from_s": 608400,
-          "to_s": 777600,
-          "equals": false
-        }
-      ]
-    },
-    {
-      "name": "reset_resumes",
-      "description": "Setpoint flat for 4 days, then reset activity resumes before the window completes; flatness timer resets, never alarms",
-      "inputs": {
-        "sat_sp": [
-          {
-            "t": 0,
-            "value": 13.0
-          },
-          {
-            "t": 345600,
-            "value": 17.0
-          },
-          {
-            "t": 388800,
-            "value": 13.0
-          },
-          {
-            "t": 432000,
-            "value": 17.0
-          },
-          {
-            "t": 475200,
-            "value": 13.0
-          },
-          {
-            "t": 518400,
-            "value": 17.0
-          },
-          {
-            "t": 561600,
-            "value": 13.0
-          },
-          {
-            "t": 604800,
-            "value": 17.0
-          },
-          {
-            "t": 648000,
-            "value": 13.0
-          },
-          {
-            "t": 691200,
-            "value": 17.0
-          },
-          {
-            "t": 734400,
-            "value": 13.0
-          },
-          {
-            "t": 777600,
-            "value": 17.0
+            "value": false
           }
         ],
-        "oat": [
+        "sat_sp": [
           {
             "t": 0,
-            "value": 5.0
-          },
-          {
-            "t": 43200,
-            "value": 20.0
+            "value": 13.0
           },
           {
             "t": 86400,
-            "value": 5.0
-          },
-          {
-            "t": 129600,
-            "value": 20.0
-          },
-          {
-            "t": 172800,
-            "value": 5.0
-          },
-          {
-            "t": 216000,
-            "value": 20.0
-          },
-          {
-            "t": 259200,
-            "value": 5.0
-          },
-          {
-            "t": 302400,
-            "value": 20.0
-          },
-          {
-            "t": 345600,
-            "value": 5.0
-          },
-          {
-            "t": 388800,
-            "value": 20.0
-          },
-          {
-            "t": 432000,
-            "value": 5.0
-          },
-          {
-            "t": 475200,
-            "value": 20.0
-          },
-          {
-            "t": 518400,
-            "value": 5.0
-          },
-          {
-            "t": 561600,
-            "value": 20.0
-          },
-          {
-            "t": 604800,
-            "value": 5.0
-          },
-          {
-            "t": 648000,
-            "value": 20.0
-          },
-          {
-            "t": 691200,
-            "value": 5.0
-          },
-          {
-            "t": 734400,
-            "value": 20.0
-          },
-          {
-            "t": 777600,
-            "value": 5.0
+            "value": 17.0
           }
         ]
       },
       "expect": [
         {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 777600,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 259800,
           "equals": false
         }
       ]
     },
     {
-      "name": "an_exact_setpoint_step_restarts_the_week_of_flatness",
-      "description": "A downward 1 K setpoint excursion is not flat. Returning to 16 °C at 600 s starts a fresh week. Outdoor air drops exactly 4 K at 900 s, enough variation to keep evaluation enabled. The alarm matures at 600 + 604800 + 86400 = 691800 s.",
+      "name": "resetting_day_healthy_at_close",
+      "description": "Reset working: sat_sp steps 17.0→13.0 mid-day (range 4.0), all samples valid — the completed day is healthy at the close tick and NO_EVAL everywhere else",
       "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 86400,
+            "value": false
+          }
+        ],
         "sat_sp": [
           {
             "t": 0,
-            "value": 16
+            "value": 17.0
+          },
+          {
+            "t": 43200,
+            "value": 13.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "first_sample_extreme_then_range_and_count_reset_three_days",
+      "description": "Only the first sample of day 0 is low: the day is not flat. Day 1 stays high and faults, showing day 0's low did not carry over. Day 2 opens high then drops, so it is not flat either.",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          },
+          {
+            "t": 259200,
+            "value": 739634
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 259200,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 13.0
           },
           {
             "t": 300,
-            "value": 15
+            "value": 17.0
           },
           {
-            "t": 600,
-            "value": 16
-          }
-        ],
-        "oat": [
-          {
-            "t": 0,
-            "value": 24
-          },
-          {
-            "t": 900,
-            "value": 20
+            "t": 173100,
+            "value": 13.0
           }
         ]
       },
       "expect": [
         {
-          "output": "yFault",
-          "from_s": 1200,
-          "to_s": 691500,
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259500,
+          "to_s": 259800,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 692100,
-          "to_s": 777600,
+          "from_s": 0,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 172800,
+          "to_s": 172800,
           "equals": true
         },
         {
-          "output": "yOatVaried",
-          "from_s": 1200,
-          "to_s": 604500,
-          "equals": true
-        },
-        {
-          "output": "yOatVaried",
-          "from_s": 605100,
-          "to_s": 777600,
-          "equals": true
+          "output": "yFault",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
         }
       ]
     },
     {
-      "name": "the_week_boundary_setpoint_becomes_the_new_reference",
-      "description": "The setpoint moves 2 K exactly when the weekly reference is sampled. Its deviation from the new reference is zero. Outdoor air moved 8 K earlier in the week, so the setpoint can complete seven flat days and one alarm day.",
+      "name": "low_and_high_excursions_each_matter",
+      "description": "Day 0 is constant lo except a high excursion on the last tick (23:55); day 1 is constant hi except a low excursion on its last tick. Each excursion alone widens that day's range past the threshold — healthy both days — so neither extremum may be dropped",
       "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 172800,
+            "value": false
+          }
+        ],
         "sat_sp": [
           {
             "t": 0,
-            "value": 16
+            "value": 13.0
           },
           {
-            "t": 604800,
-            "value": 18
-          }
-        ],
-        "oat": [
-          {
-            "t": 0,
-            "value": 8
+            "t": 86100,
+            "value": 17.0
           },
           {
-            "t": 300,
-            "value": 16
+            "t": 172500,
+            "value": 13.0
           }
         ]
       },
       "expect": [
         {
-          "output": "yFault",
-          "from_s": 600,
-          "to_s": 604500,
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
           "equals": false
         },
         {
-          "output": "yFault",
-          "from_s": 605100,
-          "to_s": 690900,
-          "equals": false
-        },
-        {
-          "output": "yFault",
-          "from_s": 691500,
-          "to_s": 777600,
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
           "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 259800,
+          "equals": false
         }
       ]
     },
     {
-      "name": "a_new_weekly_weather_reference_preserves_a_full_flat_week",
-      "description": "Outdoor air is flat until the weekly sample and changes from 24 to 16 °C exactly at that sample. The new baseline already includes the change. The full week without a sampled deviation disables evaluation at 604800 s.",
+      "name": "count_resets_between_days",
+      "description": "Day 0 has exactly 10 accepted samples (fault). Day 1 has exactly 9 accepted samples at a different level — NO_EVAL at its close, proving the count reset (a carried count would reach 19 and wrongly evaluate). Day 2 has 10 accepted samples spanning lo→hi — healthy",
       "inputs": {
-        "sat_sp": 16,
-        "oat": [
+        "local_day": [
           {
             "t": 0,
-            "value": 24
+            "value": 739631
           },
           {
-            "t": 604800,
-            "value": 16
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          },
+          {
+            "t": 259200,
+            "value": 739634
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 3000,
+            "value": false
+          },
+          {
+            "t": 86400,
+            "value": true
+          },
+          {
+            "t": 89100,
+            "value": false
+          },
+          {
+            "t": 172800,
+            "value": true
+          },
+          {
+            "t": 175800,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 13.0
+          },
+          {
+            "t": 86400,
+            "value": 17.0
+          },
+          {
+            "t": 173100,
+            "value": 13.0
           }
         ]
       },
       "expect": [
         {
-          "output": "yOatVaried",
+          "output": "yDayOk",
           "from_s": 0,
-          "to_s": 604500,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
           "equals": true
         },
         {
-          "output": "yOatVaried",
-          "from_s": 605100,
-          "to_s": 777600,
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259500,
+          "to_s": 259800,
           "equals": false
         },
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 604500,
+          "to_s": 86100,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 605100,
-          "to_s": 777600,
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "nine_valid_samples_no_eval_fan_off_extremes_excluded",
+      "description": "Only the first 9 ticks are valid (at lo); the remaining 279 ticks are fan-off/invalid with sat_sp=100.0. Nine accepted samples cannot close a day: NO_EVAL at 00:00, and the invalid extremes must not widen anything",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 2700,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 13.0
+          },
+          {
+            "t": 2700,
+            "value": 100.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ten_valid_samples_fan_off_extremes_excluded",
+      "description": "Exactly the first 10 ticks are valid at lo; all later ticks are fan-off/invalid at sat_sp=100.0. Ten accepted samples close the day: range 0 over accepted samples only — fault, proving invalid extremes neither widen nor flatten",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 3000,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 13.0
+          },
+          {
+            "t": 3000,
+            "value": 100.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "empty_prior_day_no_eval_then_recovers",
+      "description": "Day 0 full and flat (fault). Day 1 is wholly empty — sample_ok=false on every tick at sat_sp=100.0 — so its close is NO_EVAL, never healthy. Day 2 is full and flat again: fault, proving recovery after an empty day resets cleanly",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          },
+          {
+            "t": 259200,
+            "value": 739634
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 86400,
+            "value": false
+          },
+          {
+            "t": 172800,
+            "value": true
+          },
+          {
+            "t": 259200,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 13.0
+          },
+          {
+            "t": 86400,
+            "value": 100.0
+          },
+          {
+            "t": 172800,
+            "value": 13.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259500,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 259500,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "rollback_discards_sufficient_day_then_recovers",
+      "description": "A backward date change discards a full day at 13 °C without publishing it. The rolled-back date has nine accepted samples at 17 °C, so even its adjacent close is insufficient. The next date has ten at 17 °C: range 0 K, fault at its close only.",
+      "inputs": {
+        "local_day": [
+          { "t": 0, "value": 739631 },
+          { "t": 86400, "value": 739630 },
+          { "t": 172800, "value": 739631 },
+          { "t": 259200, "value": 739632 }
+        ],
+        "sample_ok": [
+          { "t": 0, "value": true },
+          { "t": 89100, "value": false },
+          { "t": 172800, "value": true },
+          { "t": 175800, "value": false }
+        ],
+        "sat_sp": [
+          { "t": 0, "value": 13.0 },
+          { "t": 86400, "value": 17.0 }
+        ]
+      },
+      "expect": [
+        { "output": "yDayOk", "from_s": 0, "to_s": 258900, "equals": false },
+        { "output": "yDayOk", "from_s": 259200, "to_s": 259200, "equals": true },
+        { "output": "yDayOk", "from_s": 259500, "to_s": 259800, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 258900, "equals": false },
+        { "output": "yFault", "from_s": 259200, "to_s": 259200, "equals": true },
+        { "output": "yFault", "from_s": 259500, "to_s": 259800, "equals": false }
+      ]
+    },
+    {
+      "name": "skipped_date_no_eval_then_recovers",
+      "description": "Day D is full and flat, but the next tick supplied is ordinal D+2 — a skipped date, d=2, not the adjacent D+1: NO_EVAL and the stale day is discarded rather than evaluated late. The D+2 day itself is full and flat and faults at its own adjacent close",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739633
+          },
+          {
+            "t": 172800,
+            "value": 739634
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 172800,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 13.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "threshold_edges_three_consecutive_days_zero_anchor",
+      "description": "Three zero-anchored days, each with the extreme on the last tick (23:55) only. Day 0 range is exactly the threshold (1.1111111111111112): fault (≤). Day 1 range is one float below (1.111111111111111): fault. Day 2 range is one float above (1.1111111111111114): healthy. Consecutive closes also prove extrema reset between days",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          },
+          {
+            "t": 259200,
+            "value": 739634
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 259200,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 0.0
+          },
+          {
+            "t": 86100,
+            "value": 1.1111111111111112
+          },
+          {
+            "t": 86400,
+            "value": 0.0
+          },
+          {
+            "t": 172500,
+            "value": 1.111111111111111
+          },
+          {
+            "t": 172800,
+            "value": 0.0
+          },
+          {
+            "t": 258900,
+            "value": 1.1111111111111114
+          },
+          {
+            "t": 259200,
+            "value": 0.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 258900,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259200,
+          "to_s": 259200,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 259500,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "midnight_attribution_2355_0000_0005",
+      "description": "Day 0 is flat lo through 23:55 (its last tick, t=86100). The 00:00 close tick carries sat_sp=99.0 with sample_ok=true: it must NOT enter day 0's range (day 0 faults) and MUST be day 1's first accepted sample — day 1 then has exactly 10 accepted samples (00:00, 00:05, and eight more), all at 99.0, and faults at its close. Counting the close tick into the wrong day breaks one of the two verdicts",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 89400,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 13.0
+          },
+          {
+            "t": 86400,
+            "value": 99.0
+          },
+          {
+            "t": 89400,
+            "value": 13.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "excursions_on_both_sides_of_first_sample",
+      "description": "Ten accepted samples start at 14 °C, dip to 13.2 °C and rise to 14.8 °C. Neither excursion alone exceeds 10/9 K from the first sample, but the full span does: evaluable, not flat.",
+      "inputs": {
+        "local_day": [{ "t": 0, "value": 739631 }, { "t": 86400, "value": 739632 }],
+        "sample_ok": [{ "t": 0, "value": true }, { "t": 3000, "value": false }],
+        "sat_sp": [{ "t": 0, "value": 14.0 }, { "t": 300, "value": 13.2 }, { "t": 2700, "value": 14.8 }]
+      },
+      "expect": [
+        { "output": "yDayOk", "from_s": 0, "to_s": 86100, "equals": false },
+        { "output": "yDayOk", "from_s": 86400, "to_s": 86400, "equals": true },
+        { "output": "yDayOk", "from_s": 86700, "to_s": 259800, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 259800, "equals": false }
+      ]
+    },
+    {
+      "name": "nonmonotone_signed_range",
+      "description": "Day 0 spans −5 to +5 °C and returns to its first value: not flat. On day 1, opposite-signed extrema are exactly 10/9 K apart, so equality counts as flat.",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739631
+          },
+          {
+            "t": 86400,
+            "value": 739632
+          },
+          {
+            "t": 172800,
+            "value": 739633
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 172800,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 5.0
+          },
+          {
+            "t": 43200,
+            "value": -5.0
+          },
+          {
+            "t": 64800,
+            "value": 5.0
+          },
+          {
+            "t": 86400,
+            "value": 0.0
+          },
+          {
+            "t": 120000,
+            "value": -0.5555555555555556
+          },
+          {
+            "t": 151200,
+            "value": 0.5555555555555556
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 86100,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86400,
+          "to_s": 86400,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 86700,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 172500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 172800,
+          "to_s": 172800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 173100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "dst_spring_forward_23h_day",
+      "description": "Host-supplied civil dates: 2026-03-08 in America/New_York is a 23-hour local day (276 five-minute ticks), closing at t=82800 when local_day advances to 2026-03-09. Flat and fully valid: fault at that close tick only",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739683
+          },
+          {
+            "t": 82800,
+            "value": 739684
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 82800,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 13.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 82500,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 82800,
+          "to_s": 82800,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 83100,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 82500,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 82800,
+          "to_s": 82800,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 83100,
+          "to_s": 259800,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "dst_fall_back_25h_day",
+      "description": "Host-supplied civil dates: 2026-11-01 in America/New_York is a 25-hour local day (300 five-minute ticks, the repeated hour sharing one ordinal), closing at t=90000 when local_day advances to 2026-11-02. Flat and fully valid: fault at that close tick only",
+      "inputs": {
+        "local_day": [
+          {
+            "t": 0,
+            "value": 739921
+          },
+          {
+            "t": 90000,
+            "value": 739922
+          }
+        ],
+        "sample_ok": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 90000,
+            "value": false
+          }
+        ],
+        "sat_sp": [
+          {
+            "t": 0,
+            "value": 13.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yDayOk",
+          "from_s": 0,
+          "to_s": 89700,
+          "equals": false
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 90000,
+          "to_s": 90000,
+          "equals": true
+        },
+        {
+          "output": "yDayOk",
+          "from_s": 90300,
+          "to_s": 259800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 89700,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 90000,
+          "to_s": 90000,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 90300,
+          "to_s": 259800,
           "equals": false
         }
       ]

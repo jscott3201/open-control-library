@@ -6,7 +6,7 @@
 | **Fix complexity** | On-site service required |
 | **Typical time** | 1–4 h on-site |
 | **Typical cost** | $100–$500 (cleaning/filter) / $500–$2,000 (capacitor/charge) / $2,000–$8,000 (compressor) |
-| **Energy impact** | No generic percentage is claimed for these findings. EEM-23 (3–11% electricity) prices an advanced-RTU-controls retrofit package, not these faults. Catrini & Piacentino (2023) measured up to 47% fan-power increase and 13.3% capacity reduction on the evaporator-fouled/restricted-airflow units they studied (RTU-0002 conditions). Estimate refrigerant/compressor energy on site per each card (metered power preferred). |
+| **Energy impact** | No generic percentage is claimed for these findings. EEM-23 (3–11% electricity) prices an advanced-RTU-controls retrofit package, not these faults. For evaporator fouling (RTU-0002), Catrini & Piacentino (2023) measured up to 47% more fan power when capacity was restored; their separate high-load model gave a 13.3% capacity reduction. Estimate refrigerant/compressor energy on site per each card (metered power preferred). |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
 
@@ -32,9 +32,15 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    ground truth.)
 4. **Evaporator fouling (RTU-0002):** calculate the temperature split
    RAT − SAT during steady-state cooling and compare to the baseline split
-   for the current compressor stage. A 25% or greater reduction indicates
-   fouling. Typical baselines: 8 °C (14 °F) at stage 1, 12 °C (22 °F) at
-   stage 2.
+   for the current compressor stage. A reduction **strictly greater than**
+   25% below that stage's baseline, sustained 60 minutes, indicates fouling;
+   exactly 25% below is not a fault. Typical baselines: 8 °C (14 °F) at
+   stage 1, 12 °C (22 °F) at stage 2. Stages 3 and 4 evaluate only where the
+   site has commissioned a positive baseline for that stage; otherwise — and
+   whenever the compressor is off — RTU-0002 reports NO_EVAL for that stage,
+   not a clean coil. The host's 15-minute settling mask after a start or
+   stage change hides the verdict during pull-down without pausing the
+   rule's persistence timer.
 5. **Condenser fouling (RTU-0007):** measure condenser leaving air
    temperature minus OAT and compare to baseline for the current stage and
    OAT. A 30% or greater increase indicates fouling.

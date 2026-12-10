@@ -16,41 +16,35 @@ source:
   - "HVAC FDD Reference v1.0 §9, AHU-0024"
   - "PNNL RetuningOpps A01"
   - "PNNL-25985 EEM-12"
+  - "PNNL-27338 (Katipamula et al., 2018), §2.1 Fig. 2.2 and §§2.8.1–2.8.2 (daily duct static pressure setpoint range)"
 g36: null
 clusters: [CLU-02]
 suppresses: []
 suppressed_by: []
 related: [AHU-0001, AHU-0023, AHU-0031, FPB-0002]
 playbooks: [missing-reset]
-operating_states: "Occupied, fan running"
-preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy."
+operating_states: "Only fan-proven samples enter the range; the fan need not be running when yesterday's verdict is published."
+preconditions: "Drive every 300 s slot, including masked slots. Supply the local civil-day ordinal in the site's time zone. Fail closed on an invalid clock, out-of-order dates or rollback. Start at a known local midnight or mask the first partial day's result after an unreplayed restart."
 points:
   - dsp_sp
-  - zone_dmpr_pos_max
+  - sample_ok
+  - local_day
 outputs:
+  - name: yDayOk
+    description: True for the close tick of a sufficiently sampled previous day; otherwise there is no daily verdict.
   - name: yFault
-    description: True while the DSP setpoint has stayed flat over the evaluation window despite all zone dampers staying well below fully open, for at least alarm_delay
+    description: True on an evaluable close when the previous day's accepted duct pressure setpoints spanned less than 62.2722275 Pa.
 params:
-  evaluation_window:
-    default: 259200.0
-    unit: s
-    description: Window over which setpoint flatness and low damper demand are assessed (3 days)
-    cxf: [spRef.samplePeriod, spFlatHeld.delayTime, dmprLowHeld.delayTime]
-  sp_flat_tolerance:
-    default: 25.0
+  sp_range_flat_threshold:
+    default: 62.2722275
     unit: Pa
-    description: Max deviation of DSP_SP from its sampled baseline to count as flat (half the reference's 50 Pa min expected range)
-    cxf: spFlat.t
-  high_damper_threshold:
-    default: 70.0
-    unit: "%"
-    description: Max zone damper position below which the setpoint could safely drop
-    cxf: dmprLow.t
-  alarm_delay:
-    default: 86400.0
-    unit: s
-    description: Fault persistence before alarm (24 h)
-    cxf: persist.delayTime
+    description: Exclusive upper bound on a flat pressure range (0.25 in. w.g. using 249.08891 Pa per inch)
+    cxf: rangeThreshold.t
+  sufficient_sample_count:
+    default: 9
+    unit: "1"
+    description: Exclusive lower bound on accepted samples (ten qualify)
+    cxf: sufficient.t
 energy_impact:
   affected_subsystem: AHU fan energy (cubic fan-speed estimate)
   savings_range: "1–3% of site energy is PNNL-25985 EEM-12’s population estimate for correcting missing DSP reset in AHUs; it is not a prediction for this site"
@@ -60,16 +54,18 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:8c85bc6140c92f9362233a93fccc6d325940823198cabbc16d5afc423fa82337"
+  content_id: "oce:canon1:1176d779d09128664db4d0d583b43c5ac1e077443436f8ae0b342de519f3c390"
   engine_version: "0.8.0"
-  spec_id: "spec:fnv1a128:a64f33d4826e367db7d8f77778f67e6e"
-  mutants: { caught: 7, total: 7 }
+  spec_id: "spec:fnv1a128:2dd1c3131b253acc09826993a0735b1c"
+  mutants: { caught: 9, total: 9 }
 ---
 
 ## Description
 
-The duct static pressure setpoint remains fixed despite varying zone demand. A
-functioning DSP reset (G36 §5.16.1 trim-and-respond) lowers the setpoint when zone
+This rule flags a completed local day when the duct static pressure setpoint
+varied by less than 0.25 in. w.g. while the fan was running. Check zone demand
+before concluding the controller should have reset it. A functioning DSP
+reset (G36 §5.16.1 trim-and-respond) lowers the setpoint when zone
 dampers are not widely open; lower pressure demand can reduce fan speed and power.
 This rule is a member of CLU-02. The missing-reset playbook cites 74% prevalence for
 the combined SAT/DSP reset problem in the PNNL 151-building study, and describes
@@ -78,37 +74,45 @@ the remote sequence fix.
 ## Detection Logic
 
 ```
-baseline(dsp_sp) = dsp_sp sampled and held every evaluation_window (3 days)
-sp_flat          = |dsp_sp − baseline(dsp_sp)| < sp_flat_tolerance,
-                   continuously for evaluation_window
-low_demand       = zone_dmpr_pos_max < high_damper_threshold,
-                   continuously for evaluation_window
-
-yFault = sp_flat AND low_demand, sustained for alarm_delay
+on each 300 s tick, before admitting today's sample:
+  yDayOk = local_day − prior_day == 1 AND prior_count > sufficient.t
+  yFault = yDayOk AND (prior_max − prior_min < rangeThreshold.t)
+  on any date change: discard the accumulated samples
+  if sample_ok: add this tick's dsp_sp to the current day's samples
 ```
-
-Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0024 block graph](diagram.svg)
 
-The setpoint chain mirrors AHU-0023's sampled-baseline flatness detector. The demand
-condition needs no baseline at all: the reference's `max(zone_dmpr_pos_all) < 70%`
-over the window is *exactly* equivalent to "the highest zone damper stays below 70%
-continuously," which is one `LessThreshold` plus a dwell `TrueDelay` on the
-host-aggregated maximum. Earliest alarm from cold start under continuous flatness
-and low demand: `evaluation_window + alarm_delay` (4 days).
+Four `UnitDelay` blocks hold the previous date, count and signed extrema. The
+first accepted setpoint seeds both extrema. A jump of more than one day or a
+rollback discards the prior day without evaluating it.
+
+## Host requirements
+
+Bind `dsp_sp` to the active duct static pressure setpoint, including reset.
+Drive every 300 s slot on the site's local-date clock. Set `sample_ok` only
+for one fresh, valid observation with the supply fan proven on. Use measured
+speed **>20%** only if no proof is configured; a failed or stale configured
+proof does not permit that fallback. Reject duplicate observations. A finite
+placeholder with `sample_ok` false does not enter the day's range.
+
+At a +1 date change, capture `yDayOk` and `yFault` for the date just closed,
+even if the fan is off. Fewer than ten accepted samples gives NO_EVAL.
+On other ticks, retain the last dated result; a false graph output is not
+a new healthy verdict. After an unreplayed mid-day restart, mask the partial
+day's close. The [planned host tests in #169](https://github.com/jscott3201/open-control-library/issues/169#issuecomment-7570131835)
+cover sample qualification, restart and publication. The receipt verifies the graph.
 
 ## Possible Diagnoses
 
-1. DSP reset never programmed in the BAS
-2. DSP reset disabled by an operator
-3. Trim-and-respond parameters misconfigured
-4. Zone damper feedback not connected to the AHU controller
+1. DSP reset disabled, overridden or never programmed.
+2. Trim-and-respond parameters misconfigured.
+3. Zone damper feedback or requests not reaching the AHU controller.
 
 ## Energy Impact
 EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
-reads a duct-static-pressure setpoint and the maximum zone damper command;
-it measures no fan speed and no power. Preferred estimate for a commissioned
+reads accepted duct-static-pressure setpoints; it measures neither zone
+damper demand nor fan speed or power. Preferred estimate for a commissioned
 reset is matched measured fan kW — metered power before/after at comparable
 airflow, damper demand and operating conditions. The affinity cube
 (`baseline_fan_kw × [1 − (new_speed/baseline_speed)³]`, e.g. a 20% *speed*
@@ -134,49 +138,17 @@ the reset, and converts to no emissions figure here.
 
 - **Energy/emissions classification (catalog correction, GitHub #165).** For a reset, the estimate is matched measured fan kW before/after at comparable conditions only; a speed cube is retained solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the reset (which changes dampers/resistance and possibly staging). Formerly stated without those inputs at HIGH confidence with an annual kg range; classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. A pressure setpoint change alone yields no energy estimate.
 
-- **`zone_dmpr_pos_all` (array) → host-derived `zone_dmpr_pos_max` (scalar).** The
-  reference consumes every zone damper position; library v1 avoids array boundary
-  points, so the host aggregates the maximum across the zones served and feeds one
-  scalar (flagged `derived` in the point dictionary). The VAV dictionary defines
-  `zone_dmpr_pos`; the AHU dictionary marks its host-computed maximum as derived and
-  provisional.
-- **Windowed range → sampled-baseline flatness** on the setpoint chain, as AHU-0023
-  (`sp_flat_tolerance = min_expected_sp_range/2`; compares against a held sample
-  rather than a moving mean). The damper condition is an exact transformation, not
-  an approximation: `max over window < t` ⇔ `continuously below t`.
-- `delayOnInit = true` on all `TrueDelay`s (startup conservatism per
-  AHU-0016).
+- Use Fig. 2.2's main-process minimum of ten accepted samples; §2.8.2 permits
+  five. There is no additional coverage fraction.
+- Use §2.8.2's strict daily limit, stored as 0.25 × 249.08891 = 62.2722275 Pa.
+  Equality is not flat. The three-day reference, low-damper-demand gate and
+  additional 24-hour alarm delay are removed; damper trends remain useful
+  when diagnosing the result.
 
 ## Notes
 
-Evaluate together with AHU-0023: both fire → CLU-02 confirmed, one trim-and-respond
-programming visit fixes both. The reference's PNNL-27338 AIRCx corollary — DSP > 0.2
-in. w.g. during unoccupied hours — is a separate diagnostic. AHU-0018 checks fan
-status, schedule and override; it does not measure duct pressure.
-
-### Host requirements
-
-Bind the active `dsp_sp` and record every zone this AHU serves.
-`zone_dmpr_pos_max` is the maximum of fresh VAV `zone_dmpr_pos` feedback from
-that entire multi-zone population. One missing or stale position makes the
-maximum unknown: report NO_EVAL and discard the window. Never omit that zone;
-removing a zone requires an explicit rebinding and a new history.
-
-Commission the fan-proof source, its freshness limit and the minimum fraction
-of the full `evaluation_window` that must be occupied with the fan proven on.
-Publish FAULT/OK from `yFault` only when occupied, proven on now and a full
-window meets the recorded criterion; otherwise report NO_EVAL, including if
-the criterion was never set. During a brief known fan stop, continue the
-sampled reference and dwell timers on their original clock with the valid
-setpoint and complete damper maximum. The stop earns no run credit; it does
-not itself reset the timers. If coverage is lost, occupancy or proof is
-unknown, an input is invalid or the binding changes, report NO_EVAL and
-re-prime a full window from valid data. Do not carry forward an old maximum
-or setpoint to bridge a gap.
-
-Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
-occupied run coverage, a brief stop across a reference tick versus loss of
-coverage, and a stale most-open damper followed by complete feedback. The
-stamp covers the sampled-reference graph only. The [#168 replacement](https://github.com/jscott3201/open-control-library/issues/168)
-keeps a continuous clock but admits only eligible setpoint samples to the
-completed local day's range; it has no damper gate or additional alarm delay.
+Review the completed-day result alongside AHU-0023 using the
+[missing-reset playbook](../../../playbooks/missing-reset.md). The PNNL-27338
+AIRCx check for duct static pressure above 0.2 in. w.g. during unoccupied
+hours is a separate diagnostic. AHU-0018 checks fan status, schedule and
+override; it does not measure duct pressure.

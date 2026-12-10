@@ -96,8 +96,8 @@ Block graph (`graph.cxf.jsonld`):
 
 ![CHW-0003 block graph](diagram.svg)
 
-The setpoint chain is AHU-0024's sampled-baseline flatness detector with the
-plant's points bound to it: a `Discrete.Sampler` refreshed once per window
+The setpoint chain follows the former sampled-baseline AHU-0024 detector:
+a `Discrete.Sampler` refreshed once per window
 supplies the reference value, and `spFlatHeld` asserts only after the setpoint
 has stayed within `sp_flat_tolerance` of it continuously for a full window.
 
@@ -137,11 +137,11 @@ excess pump energy. Avoided-emissions basis: MOER (marginal).
 
 - **`chw_valve_positions` (vector) → host-derived `chw_valve_max` (scalar).**
   Library v1 has no vector boundary points, so the host aggregates and feeds one
-  scalar (`derived: true` in the point dictionary). AHU-0024's
-  `zone_dmpr_pos_max` is the precedent, and the cost is in `preconditions`: the
+  scalar (`derived: true` in the point dictionary). As with `zone_dmpr_pos_max`
+  on AHU-0031, the cost is in `preconditions`: the
   graph cannot tell a maximum over ten coils from a maximum over three.
 - **Windowed range → deviation from a sampled baseline** on the setpoint chain,
-  with `sp_flat_tolerance = min_expected_sp_range/2`, exactly as AHU-0023/AHU-0024;
+  with `sp_flat_tolerance = min_expected_sp_range/2`;
   CDL has no windowed min/max block. A 10 kPa excursion from the held baseline and back resets the dwell even
   though its full range is below 15 kPa. The valve chain tests low demand
   directly at evaluator ticks.
@@ -154,8 +154,8 @@ excess pump energy. Avoided-emissions basis: MOER (marginal).
   `min_expected_sp_range` and `AlarmDelay`. The shipped 90% is deliberately
   permissive on the fault side — the conjunct's only job is to exclude a loop
   genuinely pinned at maximum demand, and a modulating two-way valve at 90% is
-  within a hair of having no authority left. It is looser than AHU-0024's
-  chapter-supplied 70% damper analog, so a site wanting that margin should set
+  within a hair of having no authority left. It is looser than the former
+  AHU-0024's 70% damper analog, so a site wanting that margin should set
   70–80. Note the direction: raising this number makes the rule fire more often.
 - **No evaluability output.** The valve test is a conjunct of the reference's
   fault condition, not an evaluability gate (contrast CHW-0002's

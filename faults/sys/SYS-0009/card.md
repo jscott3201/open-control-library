@@ -18,7 +18,7 @@ source:
   - "Liao, H., Cai, W., Cheng, F., Dubey, S., Rajesh, P. B. (2021). An Online Data-Driven Fault Diagnosis Method for Air Handling Units by Rule and Convolutional Neural Networks. Sensors 21(13), 4358. doi:10.3390/s21134358 — published evidence that a cheap deterministic sensor layer under a heavier diagnostic layer works in the field"
   - "Dey, D., Dong, B. (2016). A probabilistic approach to diagnose faults of air handling units in buildings. Energy and Buildings 130, 177-187. doi:10.1016/j.enbuild.2016.08.017 — the motivation stated negatively: a satisfied equipment rule cannot separate a real fault from a sensor fault after the fact"
   - "Library-authored: the HVAC FDD Reference v1.0 specifies no flatline rule in any chapter. Name, severity 3 and method: rule are faults/sys/README.md's; everything else is argued on this card"
-  - "Sibling precedent: AHU-0023 (the Discrete.Sampler baseline plus flatness dwell this graph reuses), AHU-0028 and RTU-0003 (physical-plausibility rules the library already ships), VAV-0001 (the per-binding placeholder parameter convention)"
+  - "Sibling precedent: the former weekly AHU-0023 (Discrete.Sampler baseline plus flatness dwell), AHU-0028 and RTU-0003 (physical-plausibility rules the library already ships), VAV-0001 (the per-binding placeholder parameter convention)"
 g36: null
 clusters: [CLU-09]
 suppresses: []
@@ -215,7 +215,7 @@ heating fault or an electric cooling one, and the rule does not know which.
   a slowly moving healthy sensor into a flatline finding, and only the second is
   visible from the alarm list.
 - **`flatline_window = 7200 s` is ADOPTED, and short by this family's
-  standards.** AHU-0023 uses seven days for the same sampler-and-dwell
+  standards.** The former AHU-0023 used seven days for the same sampler-and-dwell
   structure; copying it would be wrong because the window is *continuous running
   time* and a scheduled air handler never runs for a week, because every
   unreported hour blinds everything downstream, and because above roughly four

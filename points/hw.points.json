@@ -234,7 +234,7 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Hot_Water_Differential_Pressure_Setpoint grep-verified. HW-0006 watches this point's RANGE (AHU-0024/CHW-0003 idiom)."
+      "notes": "brick:Hot_Water_Differential_Pressure_Setpoint grep-verified. HW-0006 compares this setpoint with its sampled reference, as CHW-0003 does for chilled water."
     },
     {
       "name": "hw_pump_vfd_speed",

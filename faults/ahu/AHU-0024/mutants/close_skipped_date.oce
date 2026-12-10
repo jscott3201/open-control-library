@@ -1,0 +1,81 @@
+sequence ahu_0024
+derived_from none
+in local_day : Integer
+in sample_ok : Boolean
+in dsp_sp : Real
+out yDayOk : Boolean
+out yFault : Boolean
+block zero = CDL.Reals.Sources.Constant(k = 0.0)
+block dayNumber = CDL.Conversions.IntegerToReal
+block priorDay = CDL.Discrete.UnitDelay(samplePeriod = 300.0)
+block dayStep = CDL.Reals.Subtract
+block magnitude = CDL.Reals.Abs
+block changedDay = CDL.Reals.GreaterThreshold
+block newDay = CDL.Reals.GreaterThreshold
+block adjacent = CDL.Reals.LessThreshold(t = 2.5)
+block yesterday = CDL.Logical.And
+block priorCount = CDL.Discrete.UnitDelay(samplePeriod = 300.0)
+block carriedCount = CDL.Reals.Switch
+block oneMore = CDL.Reals.AddParameter(p = 1.0)
+block nextCount = CDL.Reals.Switch
+block haveSamples = CDL.Reals.GreaterThreshold
+block priorLow = CDL.Discrete.UnitDelay(samplePeriod = 300.0)
+block withLow = CDL.Reals.Min
+block seedLow = CDL.Reals.Switch
+block nextLow = CDL.Reals.Switch
+block priorHigh = CDL.Discrete.UnitDelay(samplePeriod = 300.0)
+block withHigh = CDL.Reals.Max
+block seedHigh = CDL.Reals.Switch
+block nextHigh = CDL.Reals.Switch
+block range = CDL.Reals.Subtract
+block rangeThreshold = CDL.Reals.LessThreshold(t = 62.2722275)
+block evaluable = CDL.Logical.And
+block fault = CDL.Logical.And
+block sufficient = CDL.Reals.GreaterThreshold(t = 9.0)
+local_day -> dayNumber.u
+dayNumber.y -> priorDay.u
+dayNumber.y -> dayStep.u1
+priorDay.y -> dayStep.u2
+dayStep.y -> newDay.u
+dayStep.y -> adjacent.u
+newDay.y -> yesterday.u1
+adjacent.y -> yesterday.u2
+nextCount.y -> priorCount.u
+zero.y -> carriedCount.u1
+dayStep.y -> magnitude.u
+magnitude.y -> changedDay.u
+changedDay.y -> carriedCount.u2
+priorCount.y -> carriedCount.u3
+carriedCount.y -> oneMore.u
+oneMore.y -> nextCount.u1
+sample_ok -> nextCount.u2
+carriedCount.y -> nextCount.u3
+carriedCount.y -> haveSamples.u
+nextLow.y -> priorLow.u
+priorLow.y -> withLow.u1
+dsp_sp -> withLow.u2
+withLow.y -> seedLow.u1
+haveSamples.y -> seedLow.u2
+dsp_sp -> seedLow.u3
+seedLow.y -> nextLow.u1
+sample_ok -> nextLow.u2
+priorLow.y -> nextLow.u3
+nextHigh.y -> priorHigh.u
+priorHigh.y -> withHigh.u1
+dsp_sp -> withHigh.u2
+withHigh.y -> seedHigh.u1
+haveSamples.y -> seedHigh.u2
+dsp_sp -> seedHigh.u3
+seedHigh.y -> nextHigh.u1
+sample_ok -> nextHigh.u2
+priorHigh.y -> nextHigh.u3
+priorHigh.y -> range.u1
+priorLow.y -> range.u2
+priorCount.y -> sufficient.u
+sufficient.y -> evaluable.u1
+yesterday.y -> evaluable.u2
+evaluable.y -> yDayOk
+evaluable.y -> fault.u1
+range.y -> rangeThreshold.u
+rangeThreshold.y -> fault.u2
+fault.y -> yFault

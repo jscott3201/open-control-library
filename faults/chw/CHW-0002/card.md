@@ -101,7 +101,7 @@ Block graph (`graph.cxf.jsonld`):
 
 ![CHW-0002 block graph](diagram.svg)
 
-This is AHU-0023's detector with the plant's points bound to it. Two symmetric
+This follows the former weekly AHU-0023 detector. Two symmetric
 chains compare each signal against a weekly `Discrete.Sampler` baseline, which
 emits the live input on its first tick, so there is no startup artifact.
 `spFlatHeld` asserts only after the setpoint has stayed within tolerance
@@ -150,7 +150,7 @@ suboptimal reset strategy. Avoided-emissions basis: MOER (marginal).
   A 1 °C excursion from the held baseline and back breaks flatness even
   though the full range is below 1.5 °C. Monotonic drift can also differ: a setpoint ramping by
   1.4 °C across the week clears the dwell where a range test would still call it
-  flat. AHU-0023 is the precedent and the mechanism is copied unchanged.
+  flat.
 - **Sampling limits.** A moving average would measure a mean, not the
   deviation from the weekly reference. The
   sampler-and-dwell chain has no lower bound on tick period, and its upper bound
@@ -160,7 +160,7 @@ suboptimal reset strategy. Avoided-emissions basis: MOER (marginal).
   equation but its tunables line lists only `evaluation_window`,
   `min_expected_sp_range` and `AlarmDelay`, so the parameter has no published
   default. The shipped 20% (as `load_variation_tolerance = 10 %`, half-range)
-  follows AHU-0023's `min_oat_range_for_eval` in shape and intent: a low bar a
+  serves the same purpose as the former AHU-0023 weather gate: a low bar a
   real plant clears easily, not a discriminating threshold. A load that stays strictly within 10 points of its sampled reference
   for seven days makes the verdict NO_EVAL; check for base load or a dead
   load point.
@@ -171,8 +171,7 @@ suboptimal reset strategy. Avoided-emissions basis: MOER (marginal).
   increments, so both boundaries are pinned from both sides.
 - **NO_EVAL is surfaced as `yLoadVaried`.** Boolean block logic has no
   tri-state, so evaluability is a second boundary output the host consults
-  before interpreting `yFault` — false means NO_EVAL, never healthy. Same
-  inverted-flat semantics as AHU-0023's `yOatVaried`.
+  before interpreting `yFault` — false means NO_EVAL, never healthy.
 - **`AlarmDelay` = 24 h implemented as `TrueDelay` on the fault conjunction**;
   the evaluation window itself is enforced by the two flatness dwells.
   `delayOnInit = true` on every `TrueDelay` (startup conservatism per

@@ -15,14 +15,22 @@ only AHU-0035 is a member of CLU-02.
 
 ## Step 1 — Verify the fault
 
-1. Plot the SAT setpoint vs. outdoor air temperature over 7 days. A flat
-   setpoint means no reset; one that varies without correlating to zone demand
-   means misconfigured reset logic. PNNL-27338 AIRCx threshold: if
-   MAX(sat_stpt) − MIN(sat_stpt) < 2 °F over the window, no reset is detected.
-2. Plot the DSP setpoint vs. the highest zone damper position. Flat setpoint
-   with dampers well below 100% means no reset (AIRCx: MAX − MIN < 0.25 in.
-   w.g.). Good operation: most zone dampers 50–75% open; bad: all near 100% or
-   all near 0%.
+1. Read AHU-0023's completed-day verdict. It accumulates the fan-proven
+   SAT setpoint over one local day (at least 10
+   accepted 300 s samples) and, at midnight, reports that day flat if
+   MAX(sat_stpt) − MIN(sat_stpt) ≤ 2 °F (10/9 K; equality counts as flat).
+   A setpoint that varies without correlating to zone demand means
+   misconfigured reset logic. A 7-day plot is still a useful human check,
+   but it is not the detector's interval, and there is no weather/OAT gate.
+2. Read AHU-0024's completed-day verdict the same way: the day is flat if
+   MAX(dsp_stpt) − MIN(dsp_stpt) < 0.25 in. w.g. (stored as 62.2722275 Pa at
+   the adopted 249.08891 Pa/in. convention; equality is not flat). Damper
+   position is operator context, not a gate on the verdict: flat setpoint
+   with dampers well below 100% is the classic missing-reset picture, but
+   the day verdict stands on the setpoint range alone. Good operation: most
+   zone dampers 50–75% open; bad: all near 100% or all near 0%. AHU-0023 is
+   the CLU-02 trigger in the cluster manifest and AHU-0024 a member; both
+   detectors also bind this guide directly.
 3. Check whether zone-level demand requests reach the AHU controller — if no
    requests arrive, the issue is at the zone level or the comms path.
 4. For a plant, trend the active setpoint against the driver in the commissioned
@@ -59,10 +67,15 @@ only AHU-0035 is a member of CLU-02.
 
 ## Step 4 — Confirm resolution
 
-1. Monitor setpoints over 7 days after programming.
+1. Monitor setpoints after programming; a 7-day trend remains a good human
+   confirmation that reset is modulating.
 2. SAT setpoint should modulate up during low demand, down during high demand;
    DSP setpoint should decrease when zone dampers are mostly closed.
-3. The fault should clear within one evaluation window (typically 7 days).
+3. For AHU-0023/AHU-0024, check the first completed local day after repair
+   with at least ten accepted samples and enough demand variation to exercise
+   the reset. A SAT range above its limit or a pressure range at or above its
+   limit is a valid clear on the close tick. A day with too few accepted
+   samples reports NO_EVAL.
 4. Population estimates (AHU only): ~2.5% of site energy from SAT reset alone
    (PNNL national median, EEM-05); EEM-12's 1–3% for DSP reset. The "20%
    reduction yields ~49%" figure is a fan-*speed* affinity illustration

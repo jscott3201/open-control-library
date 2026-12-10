@@ -230,7 +230,7 @@
       "brick": "Stages_Status",
       "s223": null,
       "provisional": true,
-      "notes": "brick:Stages_Status is verified in Brick 1.4.4 ('Indicates which stage a control loop or equipment is in') - an exact fit. Second integer point in the library (after operating_state); stage 0 means no compressor running. RTU-0002 interprets stages 1 and 2 against per-stage baselines and reports stages outside {1,2} as not evaluable via its yStageOk output; hosts with more stages extend by rebinding the baseline constants. No standard PPR2.1 EnumerationKind defines this site-specific integer stage encoding, so the s223 mapping is null until a deployment supplies a custom enumeration."
+      "notes": "brick:Stages_Status is verified in Brick 1.4.4 ('Indicates which stage a control loop or equipment is in') - an exact fit. Second integer point in the library (after operating_state); stage 0 means no compressor running. RTU-0002 selects one of four stage-specific clean-coil baselines. Only positive commissioned rows are evaluable; the shipped rows are 8 K and 12 K for stages 1 and 2, with stages 3 and 4 unmapped. Stage 0 and codes outside the table are not evaluable. No standard PPR2.1 EnumerationKind defines this site-specific integer stage encoding, so the s223 mapping is null until a deployment supplies a custom enumeration."
     },
     {
       "name": "htg_status",

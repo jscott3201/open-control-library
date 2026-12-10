@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 3,
+      "caught": 6,
       "entries": [
         {
-          "content_id": "oce:canon1:ba3674a2de92dffe918dc712180a56d91b1ade68283cd5ade00ac84f453facf3",
-          "digest": "fnv1a128:e7c6493c697ec84a8b7759980ce4fe21",
+          "content_id": "oce:canon1:9f4aa18db5878a79099aa58023c08e233ce48a103c3f160126be307ae01a5f19",
+          "digest": "fnv1a128:235d1a1de1f9593da7e84af90ae5984d",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,23 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:679a2ded5dc783f488d1946717c7c72509e864adc3022e4c742db92dbbb54869",
-          "digest": "fnv1a128:1136a4221e5fcd866ddec28df6b2e0a0",
+          "content_id": "oce:canon1:bc570acc4c27b914d1e9d12b9e058862c6ab7e694d847f097cc237664305d865",
+          "digest": "fnv1a128:274f2f303405e195e855e7bb7d743f1b",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0002.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/normalize_by_measured_split.cxf.jsonld",
+          "scenario": "edge_degradation_equals_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:06c303418849943b2014b327eb06ddfae4984b4bb5599b54bd60e09777f1111a",
+          "digest": "fnv1a128:379b31409bcb90be3f525092a06e2611",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +55,23 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:789087212b1c3967c407b86a48684808058683376b4cf8a92762bd33f7a2ad1e",
-          "digest": "fnv1a128:e549ec36fd38882598cb4990659239db",
+          "content_id": "oce:canon1:6e76ea2a85ef538566f753b1337fe0e40452a45db315f04b5754451814ddecd6",
+          "digest": "fnv1a128:842f5cc95c9e328c0fd35811b387abcc",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0002.yStageOk",
+            "t": 0.0
+          },
+          "path": "mutants/unmapped_is_stage_one.cxf.jsonld",
+          "scenario": "stage0_not_evaluable",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:b6b5846cc29b3fe96ae9811bf7df70164b7a916722cab0b068bd49ea1e693bd1",
+          "digest": "fnv1a128:bcc49ad6b65a7e2cdb145512c24adf8a",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -50,14 +80,29 @@
             "output": "urn:open-control-library:bundle:rtu_0002.yFault",
             "t": 3600.0
           },
-          "path": "mutants/normalize_by_measured_split.cxf.jsonld",
-          "scenario": "edge_degradation_equals_threshold",
+          "path": "mutants/stage_two_uses_first_row.cxf.jsonld",
+          "scenario": "stage1_healthy",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:8735e772dd5259e1980dcae4b8425ac3a26cd352cdd94467f6e65acb30270f63",
+          "digest": "fnv1a128:7c4f6af66bf33bbb6d4d9c14581ce17c",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0002.yStageOk",
+            "t": 0.0
+          },
+          "path": "mutants/code_only_eligibility.cxf.jsonld",
+          "scenario": "stage3_not_evaluable",
           "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 3
+      "total": 6
     },
     "scenarios": [
       {
@@ -280,10 +325,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 30,
+          "checked": 31,
           "failed": 0,
           "masked": 0,
-          "passed": 30
+          "passed": 31
         },
         "name": "stage_change_restarts_persistence",
         "params": [],
@@ -301,10 +346,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 29,
+          "checked": 31,
           "failed": 0,
           "masked": 0,
-          "passed": 29
+          "passed": 31
         },
         "name": "fault_clears_after_coil_cleaning",
         "params": [],
@@ -322,12 +367,264 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 60,
+          "checked": 62,
           "failed": 0,
           "masked": 0,
-          "passed": 60
+          "passed": 62
         },
         "name": "compressor_stop_forces_no_eval",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "default_stage4_not_evaluable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "stage_negative_not_evaluable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "stage5_out_of_range_not_evaluable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "stage99_out_of_range_not_evaluable",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "mapped_stage_change_keeps_continuous_degradation",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "mapped_stage_change_clears_and_restarts_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 7,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "unmapped_stage_interrupts_degradation",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "stage1_split_one_sat_ulp_below_boundary",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "stage1_split_one_sat_ulp_above_boundary",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "stage2_exact_degradation_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "stage2_split_one_sat_ulp_below_boundary",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 31,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 62,
+          "failed": 0,
+          "masked": 0,
+          "passed": 62
+        },
+        "name": "stage2_split_one_sat_ulp_above_boundary",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -338,21 +635,21 @@
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 403,
+        "executed": 775,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 612,
+        "checked": 1361,
         "failed": 0,
         "masked": 0,
-        "passed": 612
+        "passed": 1361
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 13,
-        "total": 13
+        "pass": 25,
+        "total": 25
       },
       "warnings": 0
     }
@@ -360,13 +657,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:8fa0b54661a0b1d5ba91e11078296c3839657530024ffe96cc8a31614f88d509",
+  "content_id": "oce:canon1:4726f5405fa3746e6fbbe8b3a191a799f60a711ae68acc64c1e2693710cd3e27",
   "engine_version": "0.8.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:c752cb06194147a9dc7a70044a781344",
+  "receipt_id": "receipt:fnv1a128:3efbf35cfcbac989c6102936ae20c2ed",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:a48d6fc4afcf07183bd2be093489f9e1",
+  "spec_id": "spec:fnv1a128:bea79d60c8994ca63dce39cf3e33be91",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,
