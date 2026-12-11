@@ -135,7 +135,7 @@ step 'tracked-file scan (home paths, UUID shapes, secrets)' bash .github/scripts
 
 # ── pr-gate.yml job `lint` ───────────────────────────────────────────────────
 step 'svg fitment lint' python3 tools/lint/svg_fitment.py
-step 'registry lint' python3 tools/lint/registry.py
+step 'fault registry, cards, CXF, vectors and point references' python3 tools/lint/registry.py
 step 'catalog relationship lint' python3 tools/lint/catalog.py
 step 'data package matches the tree' python3 tools/lint/package.py
 step 'point semantic lint' python3 tools/lint/point_semantics.py
@@ -184,6 +184,7 @@ dataset_fixture_replay() {
 # below, and `sources_ok` tells `engine_step` whether to run.
 step 'pinned sources at their pins, and the toolchain the pinned engine names' pinned_sources
 engine_step 'install oce from the pinned source' install_oce
+engine_step 'every registered bundle verified with pinned oce' python3 tools/lint/verification_coverage.py
 
 engine_step 'G36 source inventory' \
   python3 tools/lint/g36_source.py --check \
@@ -208,7 +209,6 @@ engine_step 'G36 reference matrices replayed (not deployment qualification)' \
 engine_step 'fault verifier unit tests' \
   cargo test --locked --manifest-path tools/verify/Cargo.toml
 engine_step 'inherited fault verifier sweep (unconverted dirs)' fault_library
-engine_step 'check verifier coverage and replay converted bundles with oce' python3 tools/lint/verification_coverage.py
 engine_step 'data package tests' cargo test --locked
 engine_step 'data package ships exactly its files (cargo package --list)' \
   python3 tools/lint/package.py --cargo

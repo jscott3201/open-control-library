@@ -16,6 +16,14 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Verify registered bundles independently of inherited replay
+
+- Check fault cards, parameter paths, vector references and point dictionaries in
+  the Python registry lint; reject duplicate keys in the registries.
+  Verify both bundle registries with pinned `oce`, compare the emitted CXF, stamp
+  and receipt, and report passing scenarios and caught mutants only when every
+  bundle passes. A failed run names all failing bundles. (GitHub #109)
+
 ### Evaluate commissioned compressor stages and completed local-day reset ranges
 
 - **RTU-0002:** Match the exact compressor stage against four baseline rows

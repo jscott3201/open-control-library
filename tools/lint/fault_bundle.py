@@ -6,6 +6,8 @@ from pathlib import Path
 
 import yaml
 
+from tools.point_resolution import PointCorpus
+
 NAMESPACE = "urn:open-control-library:bundle:"
 CARD_SCHEMA = (
     "cxf-library/fault-card/v1"  # SCHEMA.md, "Identifiers": retained until L3.
@@ -123,9 +125,14 @@ def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
             raise ValueError(
                 f"{entry['path']}: mutant not caught by an expectation (M-6)"
             )
+    check_stamp_fields(receipt, stamp)
+
+
+def check_stamp_fields(receipt: dict, stamp: dict) -> None:
     expected = {
         key: receipt[key] for key in ("content_id", "engine_version", "spec_id")
     }
+    score = receipt["body"]["mutants"]
     expected["mutants"] = {key: score[key] for key in ("caught", "total")}
     # JSON equality here distinguishes true from 1 and refuses extra fields.
     if json.dumps(stamp, sort_keys=True) != json.dumps(expected, sort_keys=True):
@@ -178,12 +185,20 @@ def check_provenance(directory: Path, card: dict) -> None:
         raise ValueError("graph.oce: derived_from differs from the card (G-4)")
 
 
-def lint_fault(directory: Path, status: str) -> None:
+def read_card(directory: Path) -> tuple[dict, str]:
     text = (directory / "card.md").read_text()
     opening, front, body = text.split("---\n", 2)
     if opening:
         raise ValueError("card.md: missing front matter")
     card = yaml.safe_load(front)
+    if not isinstance(card, dict):
+        raise TypeError("card.md: front matter must be a mapping")
+    return card, body
+
+
+def lint_fault(directory: Path, status: str, corpus: PointCorpus) -> dict:
+    """Check one fault and return its card for comparison with the registry row."""
+    card, body = read_card(directory)
     if card.get("schema") != CARD_SCHEMA:
         raise ValueError(f"card.md: expected schema {CARD_SCHEMA} (C-1)")
     if card["kind"] != "fault" or card["id"] != directory.name:
@@ -202,6 +217,8 @@ def lint_fault(directory: Path, status: str) -> None:
     for field in ("points", "outputs"):
         if not isinstance(card.get(field), list) or not card[field]:
             raise ValueError(f"card.md: {field} must be a nonempty list (C-4)")
+    for point in card["points"]:
+        corpus.resolve_bare(f"points/{directory.parent.name}.points.json", point)
     check_references(card, directory.parents[2])
     if not re.search(r"\[[^\]\n]*\]\((?:\./)?diagram\.svg\)", body):
         raise ValueError("card.md: body must link diagram.svg (D-1)")
@@ -225,6 +242,19 @@ def lint_fault(directory: Path, status: str) -> None:
         if {port["@id"] for port in root[field]} != {prefix + name for name in bare}:
             raise ValueError(f"graph.cxf.jsonld: {field} differs from card.md (G-7)")
     scenarios = vectors["scenarios"]
+    names = set()
+    for scenario in scenarios:
+        if scenario["name"] in names:
+            raise ValueError(
+                f"vectors.json: duplicate scenario name {scenario['name']!r}"
+            )
+        names.add(scenario["name"])
+        for name in scenario["inputs"]:
+            if name not in card["points"]:
+                raise ValueError(
+                    f"vectors.json: scenario {scenario['name']!r} input {name!r} "
+                    "not in card points (T-2)"
+                )
     if "params" in vectors or any("params" in scenario for scenario in scenarios):
         raise ValueError("vectors.json: parameters must come from the graph (T-3)")
     asserted = {
@@ -239,3 +269,4 @@ def lint_fault(directory: Path, status: str) -> None:
         )
     if stamped:
         check_stamp(directory, card["verified"], paths)
+    return card

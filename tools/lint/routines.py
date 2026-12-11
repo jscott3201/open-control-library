@@ -9,8 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from tools.point_resolution import read_json_object
 from tools.routines.reference import validate_catalog
-
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = Path("routines/registry.json")
@@ -295,7 +295,7 @@ def _validate(repo_root):
     repo_root = Path(repo_root)
     errors = []
     registry = _read_json(repo_root, REGISTRY_PATH, errors)
-    generated_registry = _read_json(repo_root, GENERATED_REGISTRY_PATH, errors)
+    generated_registry = read_json_object(repo_root, GENERATED_REGISTRY_PATH, errors)
     scope = _read_json(repo_root, SCOPE_PATH, errors)
     coverage = _read_json(repo_root, COVERAGE_PATH, errors)
 
@@ -347,7 +347,7 @@ def main(repo_root=REPO_ROOT, argv=None):
     print(
         f"routine catalog lint: {scope_count} planned scope anchors, "
         f"{canonical_count} canonical routines, "
-        f"{generated_count} generated deployments OK"
+        f"{generated_count} generated deployments; no deployment scenarios were tested"
     )
     return 0
 
