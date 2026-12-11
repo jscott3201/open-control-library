@@ -1,10 +1,14 @@
 """Every registered fault and routine must reach pinned oce exactly once."""
 
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import call, patch
+
+import yaml
 
 from tools.lint import verification_coverage as coverage
 
@@ -16,7 +20,7 @@ class CoverageTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.fault = Path("faults/ahu/AHU-0016")
         self.routine = Path("routines/g36/zone-state")
-        for directory in (self.fault, self.routine, Path("target/gate")):
+        for directory in (self.fault, self.routine):
             (self.root / directory).mkdir(parents=True)
         (self.root / "faults/registry.json").write_text(
             json.dumps(
@@ -57,22 +61,79 @@ class CoverageTests(unittest.TestCase):
 
     def test_inherited_log_cannot_cover_a_missing_registered_graph(self):
         self.marker.unlink()
+        (self.root / "target/gate").mkdir(parents=True)
         (self.root / "target/gate/verify-all.log").write_text(
             f"{self.routine}\nall scenarios passed\n"
         )
-        with self.assertRaisesRegex(
-            ValueError, "routines/g36/zone-state: missing graph.oce"
+        with (
+            patch.object(coverage, "verify_bundle", return_value=(1, 1)),
+            self.assertRaisesRegex(
+                ValueError, "routines/g36/zone-state: missing graph.oce"
+            ),
         ):
             coverage.verify(self.root)
 
-    def test_unregistered_graph_is_refused(self):
-        orphan = self.root / "routines/g36/orphan"
-        orphan.mkdir()
-        (orphan / "graph.oce").touch()
-        with self.assertRaisesRegex(
-            ValueError, "routines/g36/orphan: unregistered bundle"
+    def test_deep_unregistered_fault_and_non_g36_routine_are_refused(self):
+        for orphan in ("faults/ahu/nested/orphan", "routines/other/orphan"):
+            directory = self.root / orphan
+            directory.mkdir(parents=True)
+            (directory / "graph.oce").touch()
+        with (
+            patch.object(coverage, "verify_bundle", return_value=(1, 1)),
+            self.assertRaises(ValueError) as failed,
         ):
             coverage.verify(self.root)
+        self.assertEqual(
+            str(failed.exception).splitlines(),
+            [
+                "faults/ahu/nested/orphan: unregistered bundle",
+                "routines/other/orphan: unregistered bundle",
+            ],
+        )
+
+    def test_failures_from_both_registries_are_reported_without_stale_totals(self):
+        report = self.root / "target/gate/verification-coverage.txt"
+        report.parent.mkdir(parents=True)
+        report.write_text("previous successful run\n")
+        oce = self.root / coverage.OCE
+        failures = [
+            ValueError("bad stamp"),
+            subprocess.CalledProcessError(2, [oce, "validate", "graph.oce"]),
+        ]
+        with (
+            patch.object(coverage, "verify_bundle", side_effect=failures) as replay,
+            self.assertRaises(ValueError) as failed,
+        ):
+            coverage.verify(self.root)
+        self.assertEqual(
+            replay.call_args_list,
+            [
+                call(oce, self.root / self.fault, "verified"),
+                call(oce, self.root / self.routine, "reference"),
+            ],
+        )
+        self.assertEqual(
+            str(failed.exception).splitlines(),
+            [
+                f"{self.fault}: bad stamp",
+                f"{self.routine}: oce validate exited with status 2",
+            ],
+        )
+        self.assertFalse(report.exists())
+
+    def test_duplicate_json_key_refuses_the_registry_before_replay(self):
+        registry = self.root / "faults/registry.json"
+        registry.write_text(
+            registry.read_text().replace('"status":', '"status": "draft", "status":')
+        )
+        with (
+            patch.object(coverage, "verify_bundle") as replay,
+            self.assertRaisesRegex(
+                ValueError, "faults/registry.json: duplicate object key 'status'"
+            ),
+        ):
+            coverage.verify(self.root)
+        replay.assert_not_called()
 
     def test_duplicate_row_cannot_share_a_replay(self):
         path = self.root / "faults/registry.json"
@@ -81,3 +142,157 @@ class CoverageTests(unittest.TestCase):
         path.write_text(json.dumps(registry))
         with self.assertRaisesRegex(ValueError, "duplicate bundle"):
             coverage.verify(self.root)
+
+
+class VerifyBundleTests(unittest.TestCase):
+    # The stand-in emits the unmodified, committed bytes for the source. Only the
+    # temporary copy changes, so a comparison can't accidentally read its own result.
+    original = coverage.ROOT / "faults/ahu/AHU-0016"
+    oce = Path("stand-in-oce")
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.bundle = Path(temporary.name) / self.original.name
+        shutil.copytree(self.original, self.bundle)
+        self.card, self.body = coverage.read_card(self.bundle)
+        self.receipt = json.loads((self.original / "receipt.json").read_bytes())
+        self.commands = []
+        self.refused_command = None
+        run = patch.object(coverage.subprocess, "run", side_effect=self.run_oce)
+        self.addCleanup(run.stop)
+        run.start()
+        get_id = patch.object(
+            coverage.subprocess,
+            "check_output",
+            return_value=self.receipt["content_id"] + "\n",
+        )
+        self.addCleanup(get_id.stop)
+        self.get_id = get_id.start()
+
+    def run_oce(self, args, *, cwd, check):
+        binary, verb, *operands = args
+        self.assertTrue(check)
+        self.assertEqual((binary, cwd), (self.oce, self.bundle))
+        self.commands.append((verb, operands))
+        if verb == self.refused_command:
+            raise subprocess.CalledProcessError(2, args)
+        if verb == "emit":
+            source, namespace, prefix, option, output = operands
+            self.assertEqual(
+                (namespace, prefix, option), ("--namespace", coverage.NAMESPACE, "-o")
+            )
+            shutil.copyfile(self.original / source.with_suffix(".cxf.jsonld"), output)
+        elif verb == "verify":
+            self.assertEqual(operands[-2], "--out")
+            shutil.copyfile(
+                self.original / "receipt.json", operands[-1] / "receipt.json"
+            )
+        elif verb not in ("fmt", "validate"):
+            self.fail(f"Unexpected oce command: {verb}")
+
+    def write_card(self):
+        (self.bundle / "card.md").write_text(
+            "---\n" + yaml.safe_dump(self.card) + "---\n" + self.body
+        )
+
+    def test_status_and_stamp_must_agree_before_running_oce(self):
+        stamp = self.card["verified"]
+        for registry, status, stamped in (
+            ("draft", "verified", True),
+            ("reference", "draft", False),
+            ("verified", "verified", False),
+            ("reference", "reference", False),
+            ("draft", "draft", True),
+        ):
+            with self.subTest(registry=registry, status=status, stamped=stamped):
+                self.card["status"] = status
+                if stamped:
+                    self.card["verified"] = stamp
+                else:
+                    self.card.pop("verified", None)
+                self.write_card()
+                with self.assertRaisesRegex(ValueError, "status or stamp presence"):
+                    coverage.verify_bundle(self.oce, self.bundle, registry)
+                self.assertEqual(self.commands, [])
+                self.get_id.assert_not_called()
+
+    def test_verified_and_draft_use_their_respective_verify_flags(self):
+        sources = [Path("graph.oce")] + sorted(
+            p.relative_to(self.original)
+            for p in (self.original / "mutants").glob("*.oce")
+        )
+        for status in ("verified", "draft"):
+            with self.subTest(status=status):
+                if status == "draft":
+                    self.card["status"] = status
+                    del self.card["verified"]
+                    self.write_card()
+                    (self.bundle / "receipt.json").unlink()
+                self.commands.clear()
+                self.get_id.reset_mock()
+                self.assertEqual(
+                    coverage.verify_bundle(self.oce, self.bundle, status), (7, 3)
+                )
+                for verb, operands in (
+                    ("fmt", [["--check", source] for source in sources]),
+                    ("validate", [[source] for source in sources]),
+                ):
+                    self.assertEqual(
+                        [args for cmd, args in self.commands if cmd == verb], operands
+                    )
+                verify_args = [
+                    args[:-2] for cmd, args in self.commands if cmd == "verify"
+                ]
+                expected = ["vectors.json", "--subject", "graph.cxf.jsonld"]
+                if status == "verified":
+                    expected.append("--require-mutants-caught")
+                    self.get_id.assert_called_once_with(
+                        [self.oce, "id", "graph.cxf.jsonld"], cwd=self.bundle, text=True
+                    )
+                else:
+                    self.get_id.assert_not_called()
+                self.assertEqual(verify_args, [expected])
+
+    def test_subject_mutant_and_receipt_must_match_bytes_not_just_json(self):
+        for name, operation in (
+            ("graph.cxf.jsonld", "emit"),
+            ("mutants/no_persistence.cxf.jsonld", "emit"),
+            ("receipt.json", "verify"),
+        ):
+            with self.subTest(name=name):
+                path = self.bundle / name
+                original = path.read_bytes()
+                changed = original.replace(b" ", b"\t", 1)
+                self.assertNotEqual(original, changed)
+                self.assertEqual(json.loads(original), json.loads(changed))
+                path.write_bytes(changed)
+                with self.assertRaises(ValueError) as failed:
+                    coverage.verify_bundle(self.oce, self.bundle, "verified")
+                self.assertEqual(
+                    str(failed.exception), f"{name}: differs from oce {operation}"
+                )
+                path.write_bytes(original)
+
+    def test_content_id_must_match_oce_id(self):
+        self.get_id.return_value = "different-id\n"
+        with self.assertRaisesRegex(
+            ValueError, "verified.content_id differs from oce id"
+        ):
+            coverage.verify_bundle(self.oce, self.bundle, "verified")
+
+    def test_nonzero_oce_command_cannot_pass_a_bundle(self):
+        for verb in ("fmt", "validate", "emit", "verify"):
+            with self.subTest(verb=verb):
+                self.refused_command = verb
+                with self.assertRaises(subprocess.CalledProcessError) as failed:
+                    coverage.verify_bundle(self.oce, self.bundle, "verified")
+                self.assertEqual(failed.exception.cmd[1], verb)
+
+    def test_remaining_stamp_fields_must_match_the_receipt(self):
+        self.card["verified"]["spec_id"] += "x"
+        self.write_card()
+        with self.assertRaisesRegex(
+            ValueError, "verified stamp differs from receipt.json"
+        ):
+            coverage.verify_bundle(self.oce, self.bundle, "verified")

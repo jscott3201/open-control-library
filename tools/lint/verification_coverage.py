@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.lint.fault_bundle import NAMESPACE, check_stamp_fields, read_card
+from tools.lint.registry import read_rows
 
 OCE = Path("target/gate/oce-tools/bin/oce")
 
@@ -37,8 +38,8 @@ def verify_bundle(oce: Path, directory: Path, status: str) -> tuple[int, int]:
                 cwd=directory,
                 check=True,
             )
-            committed = directory / source.with_suffix(".cxf.jsonld")
-            if emitted.read_bytes() != committed.read_bytes():
+            committed = source.with_suffix(".cxf.jsonld")
+            if emitted.read_bytes() != (directory / committed).read_bytes():
                 raise ValueError(f"{committed}: differs from oce emit")
 
         command = ["verify", "vectors.json", "--subject", "graph.cxf.jsonld"]
@@ -56,7 +57,7 @@ def verify_bundle(oce: Path, directory: Path, status: str) -> tuple[int, int]:
         if status != "draft":
             committed = directory / "receipt.json"
             if fresh != committed.read_bytes():
-                raise ValueError(f"{committed}: differs from oce verify")
+                raise ValueError("receipt.json: differs from oce verify")
             check_stamp_fields(receipt, card["verified"])
         body = receipt["body"]
         caught = body["mutants"]["caught"] if "mutants" in body else 0
@@ -64,8 +65,10 @@ def verify_bundle(oce: Path, directory: Path, status: str) -> tuple[int, int]:
 
 
 def verify(root: Path) -> None:
-    faults = json.loads((root / "faults/registry.json").read_bytes())["rules"]
-    routines = json.loads((root / "routines/registry.json").read_bytes())["routines"]
+    report = root / "target/gate/verification-coverage.txt"
+    report.unlink(missing_ok=True)
+    faults = read_rows(root, "faults/registry.json", "rules")
+    routines = read_rows(root, "routines/registry.json", "routines")
     rows = [(Path("faults", row["family"], row["id"]), row["status"]) for row in faults]
     rows.extend((Path("routines", row["directory"]), row["status"]) for row in routines)
     paths = {path for path, _ in rows}
@@ -75,40 +78,56 @@ def verify(root: Path) -> None:
         raise ValueError("duplicate bundle in a registry")
     authored = {
         marker.parent.relative_to(root)
-        for pattern in ("faults/*/*/graph.oce", "routines/g36/**/graph.oce")
+        for pattern in ("faults/**/graph.oce", "routines/**/graph.oce")
         for marker in root.glob(pattern)
         if marker.is_file()
     }
-    if paths != authored:
-        findings = [f"{p}: missing graph.oce" for p in sorted(paths - authored)]
-        findings.extend(f"{p}: unregistered bundle" for p in sorted(authored - paths))
-        raise ValueError("\n".join(findings))
+    findings = [f"{p}: unregistered bundle" for p in sorted(authored - paths)]
 
     scenarios = mutants = 0
     for path, status in rows:
+        if path not in authored:
+            findings.append(f"{path}: missing graph.oce")
+            continue
         try:
             passed, caught = verify_bundle(root / OCE, root / path, status)
             scenarios += passed
             mutants += caught
-        except (
-            OSError,
-            KeyError,
-            ValueError,
-            TypeError,
-            yaml.YAMLError,
-            subprocess.CalledProcessError,
-        ) as error:
-            raise ValueError(f"{path}: {error}") from error
+        except subprocess.CalledProcessError as error:
+            findings.append(
+                f"{path}: oce {error.cmd[1]} exited with status {error.returncode}"
+            )
+        except OSError as error:
+            detail = error.strerror or str(error)
+            if error.filename:
+                file = Path(error.filename)
+                label = (
+                    file.relative_to(root) if file.is_relative_to(root) else file.name
+                )
+                detail = f"{label}: {detail}"
+            findings.append(f"{path}: {detail}")
+        except (KeyError, ValueError, TypeError, yaml.YAMLError) as error:
+            findings.append(f"{path}: {error}")
+    if findings:
+        raise ValueError("\n".join(findings))
     result = (
         f"oce verify: {len(faults)} registered faults, {len(routines)} reference routines; "
         f"{scenarios} scenarios passed, {mutants} mutants caught"
     )
     print(result)
-    (root / "target/gate/verification-coverage.txt").write_text(result + "\n")
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(result + "\n")
 
 
 if __name__ == "__main__":
     try:
         verify(ROOT)
-    except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as error:
+    except (
+        OSError,
+        KeyError,
+        ValueError,
+        TypeError,
+        yaml.YAMLError,
+        subprocess.CalledProcessError,
+    ) as error:
         sys.exit(f"verification coverage: {error}")
