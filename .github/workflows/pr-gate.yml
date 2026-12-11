@@ -115,7 +115,7 @@ jobs:
       - name: svg fitment lint
         run: python3 tools/lint/svg_fitment.py
 
-      - name: registry lint
+      - name: Lint fault registry, cards, CXF, vectors and point references
         run: python3 tools/lint/registry.py
 
       - name: catalog relationship lint
@@ -187,6 +187,9 @@ jobs:
       - name: Install Python dependencies
         run: python3 -m pip install --requirement tools/lint/requirements-routine-schemas.txt PyYAML==6.0.3
 
+      - name: Verify every registered bundle with pinned oce
+        run: python3 tools/lint/verification_coverage.py
+
       - name: Verify G36 source inventory
         run: |
           python3 tools/lint/g36_source.py --check \
@@ -224,9 +227,6 @@ jobs:
         run: |
           cargo test --locked --manifest-path tools/verify/Cargo.toml
           cargo run --locked --manifest-path tools/verify/Cargo.toml -- --all | tee target/gate/verify-all.log
-
-      - name: Check verifier coverage and replay converted bundles with oce
-        run: python3 tools/lint/verification_coverage.py
 
       - name: Test the data package
         run: cargo test --locked

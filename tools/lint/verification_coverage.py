@@ -1,20 +1,26 @@
-"""Check both registries against inherited replay results and run oce on the other bundles."""
+"""Verify every registered bundle with pinned oce, without updating its evidence."""
 
 import json
 import subprocess
 import sys
-from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from fault_bundle import NAMESPACE, lint_fault
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from tools.lint.fault_bundle import NAMESPACE, check_stamp_fields, read_card
+
 OCE = Path("target/gate/oce-tools/bin/oce")
 
 
-def verify_converted(oce: Path, directory: Path, status: str) -> None:
+def verify_bundle(oce: Path, directory: Path, status: str) -> tuple[int, int]:
     """Rebuild into scratch; never refresh the evidence being checked."""
+    card, _ = read_card(directory)
+    if card["status"] != status or ("verified" in card) != (status != "draft"):
+        raise ValueError("card status or stamp presence disagrees with the registry")
     with TemporaryDirectory() as temporary:
         scratch = Path(temporary)
         sources = [Path("graph.oce")]
@@ -37,84 +43,66 @@ def verify_converted(oce: Path, directory: Path, status: str) -> None:
 
         command = ["verify", "vectors.json", "--subject", "graph.cxf.jsonld"]
         if status != "draft":
-            command.append("--require-mutants-caught")
-        print(f"{directory.name}: oce {' '.join(command)}", flush=True)
-        subprocess.run([oce, *command, "--out", scratch], cwd=directory, check=True)
-        if status != "draft":
-            committed = directory / "receipt.json"
-            if (scratch / "receipt.json").read_bytes() != committed.read_bytes():
-                raise ValueError(f"{committed}: differs from oce verify")
             content_id = subprocess.check_output(
                 [oce, "id", "graph.cxf.jsonld"], cwd=directory, text=True
             ).strip()
-            if content_id != json.loads(committed.read_bytes())["content_id"]:
-                raise ValueError(f"{committed}: content_id differs from oce id")
+            if content_id != card["verified"]["content_id"]:
+                raise ValueError("card.md: verified.content_id differs from oce id")
+            command.append("--require-mutants-caught")
+        print(f"{directory.name}: oce {' '.join(command)}", flush=True)
+        subprocess.run([oce, *command, "--out", scratch], cwd=directory, check=True)
+        fresh = (scratch / "receipt.json").read_bytes()
+        receipt = json.loads(fresh)
+        if status != "draft":
+            committed = directory / "receipt.json"
+            if fresh != committed.read_bytes():
+                raise ValueError(f"{committed}: differs from oce verify")
+            check_stamp_fields(receipt, card["verified"])
+        body = receipt["body"]
+        caught = body["mutants"]["caught"] if "mutants" in body else 0
+        return body["totals"]["scenarios"]["pass"], caught
 
 
 def verify(root: Path) -> None:
     faults = json.loads((root / "faults/registry.json").read_bytes())["rules"]
     routines = json.loads((root / "routines/registry.json").read_bytes())["routines"]
-    routine_paths = {row["id"]: Path("routines", row["directory"]) for row in routines}
     rows = [(Path("faults", row["family"], row["id"]), row["status"]) for row in faults]
-    rows.extend((routine_paths[row["id"]], row["status"]) for row in routines)
-    statuses = dict(rows)
-    if len(statuses) != len(rows) or len(routine_paths) != len(routines):
-        raise ValueError("duplicate bundle in a registry")
-
-    # Use the old tools' actual results, not a second implementation of their discovery rules.
-    log = (root / "target/gate/verify-all.log").read_text().splitlines()
-    if not log or log[-1] not in (
-        "all scenarios passed",
-        "no unconverted fault scenarios were tested",
+    rows.extend((Path("routines", row["directory"]), row["status"]) for row in routines)
+    paths = {path for path, _ in rows}
+    if len(paths) != len(rows) or len({r["id"] for r in faults + routines}) != len(
+        rows
     ):
-        raise ValueError("inherited fault replay did not finish successfully")
-    inherited = [Path(line) for line in log if line.startswith("faults/")]
-    # Supplemental routine matrices are not registered bundles and never count here.
-
-    converted = sorted(
+        raise ValueError("duplicate bundle in a registry")
+    authored = {
         marker.parent.relative_to(root)
         for pattern in ("faults/*/*/graph.oce", "routines/g36/**/graph.oce")
         for marker in root.glob(pattern)
         if marker.is_file()
-    )
-    coverage = Counter(inherited + converted)
-    findings = []
-    for path in sorted(statuses.keys() | coverage.keys()):
-        if path not in statuses:
-            findings.append(f"{path}: verifier found an unregistered bundle")
-        elif coverage[path] != 1:
-            findings.append(
-                f"{path}: covered {coverage[path]} times; expected exactly once"
-            )
-    if findings:
+    }
+    if paths != authored:
+        findings = [f"{p}: missing graph.oce" for p in sorted(paths - authored)]
+        findings.extend(f"{p}: unregistered bundle" for p in sorted(authored - paths))
         raise ValueError("\n".join(findings))
 
-    for path in converted:
-        directory = root / path
+    scenarios = mutants = 0
+    for path, status in rows:
         try:
-            if path.parts[0] == "faults":
-                lint_fault(directory, statuses[path])
-            verify_converted(root / OCE, directory, statuses[path])
+            passed, caught = verify_bundle(root / OCE, root / path, status)
+            scenarios += passed
+            mutants += caught
         except (
             OSError,
             KeyError,
             ValueError,
             TypeError,
+            yaml.YAMLError,
             subprocess.CalledProcessError,
         ) as error:
             raise ValueError(f"{path}: {error}") from error
-    for family in sorted({row["family"] for row in faults}):
-        prefix = Path("faults", family)
-        print(
-            f"{family}: {sum(path.parent == prefix for path in converted)} converted, "
-            f"{sum(path.parent == prefix for path in inherited)} inherited"
-        )
     result = (
-        f"verifier coverage: {len(rows)} registry rows; {len(inherited)} inherited; "
-        f"oce verify: {len(converted)} converted bundles"
+        f"oce verify: {len(faults)} registered faults, {len(routines)} reference routines; "
+        f"{scenarios} scenarios passed, {mutants} mutants caught"
     )
-    if not converted:
-        result += "; no oce scenarios executed"
     print(result)
     (root / "target/gate/verification-coverage.txt").write_text(result + "\n")
 

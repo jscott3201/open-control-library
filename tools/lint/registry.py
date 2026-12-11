@@ -7,6 +7,7 @@ Checks, per the general-namespace contract:
   - per family, numbers are contiguous from 0001 (IDs are never reused,
     so a gap means a deleted rule — which the library does not do)
   - name/method/status in the registry match the card frontmatter
+  - each registered card agrees with the CXF, vectors and point dictionary
   - legacy_id values are unique and either the old `{EQUIP}-FC-{NNN}` form
     or null (rules authored after the 2026-08-18 renumbering)
 """
@@ -16,7 +17,15 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
+
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from tools.lint.fault_bundle import lint_fault
+from tools.point_resolution import load_point_corpus
+
 ID_RE = re.compile(r"^([A-Z]+)-(\d{4})$")
 LEGACY_RE = re.compile(r"^[A-Z]+-FC-\d{3}$")
 
@@ -36,6 +45,8 @@ for stale in sorted(set(rows) - set(dirs)):
 
 legacy_seen = {}
 by_family = {}
+corpus = load_point_corpus(REPO)
+failures.extend(corpus.errors)
 for fid, row in sorted(rows.items()):
     m = ID_RE.match(fid)
     if not m:
@@ -55,13 +66,19 @@ for fid, row in sorted(rows.items()):
     d = dirs.get(fid)
     if not d:
         continue
-    text = (d / "card.md").read_text(encoding="utf-8")
-    for field in ("id", "name", "method", "status"):
-        m_f = re.search(rf"^{field}:\s*(.+)$", text, re.M)
-        card_val = m_f.group(1).strip().strip('"') if m_f else None
-        want = fid if field == "id" else row.get(field)
-        if card_val != want:
-            failures.append(f"{d}/card.md: {field} `{card_val}` != registry `{want}`")
+    if d.parent.name != fam.lower():
+        failures.append(f"registry: {fid} folder differs from family {fam.lower()}")
+    if corpus.errors:
+        continue
+    try:
+        card = lint_fault(d, row["status"], corpus)
+        for field in ("name", "method"):
+            if card[field] != row.get(field):
+                failures.append(
+                    f"{fid}: card {field} {card[field]!r} != registry {row.get(field)!r}"
+                )
+    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as error:
+        failures.append(f"{d.relative_to(REPO)}: {error}")
 
 for fam, nums in sorted(by_family.items()):
     expect = list(range(1, len(nums) + 1))

@@ -1,14 +1,12 @@
-"""Exercise the verifier partition independently of the current conversion count."""
+"""Every registered fault and routine must reach pinned oce exactly once."""
 
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import verification_coverage as coverage
+from tools.lint import verification_coverage as coverage
 
 
 class CoverageTests(unittest.TestCase):
@@ -38,27 +36,48 @@ class CoverageTests(unittest.TestCase):
                 }
             )
         )
-        (self.root / "target/gate/verify-all.log").write_text(
-            f"{self.fault}\nall scenarios passed\n"
-        )
+        (self.root / self.fault / "graph.oce").touch()
         self.marker = self.root / self.routine / "graph.oce"
         self.marker.touch()
 
-    def test_only_converted_bundle_runs_with_oce(self):
-        with patch.object(coverage, "verify_converted") as replay:
+    def test_both_registries_replay_without_inherited_results(self):
+        with patch.object(coverage, "verify_bundle", return_value=(2, 1)) as replay:
             coverage.verify(self.root)
-        replay.assert_called_once_with(
-            self.root / coverage.OCE, self.root / self.routine, "reference"
+        self.assertEqual(
+            replay.call_args_list,
+            [
+                call(self.root / coverage.OCE, self.root / self.fault, "verified"),
+                call(self.root / coverage.OCE, self.root / self.routine, "reference"),
+            ],
+        )
+        self.assertIn(
+            "4 scenarios passed, 2 mutants caught",
+            (self.root / "target/gate/verification-coverage.txt").read_text(),
         )
 
-    def test_hidden_from_both_tools(self):
+    def test_inherited_log_cannot_cover_a_missing_registered_graph(self):
         self.marker.unlink()
+        (self.root / "target/gate/verify-all.log").write_text(
+            f"{self.routine}\nall scenarios passed\n"
+        )
         with self.assertRaisesRegex(
-            ValueError, "routines/g36/zone-state: covered 0 times"
+            ValueError, "routines/g36/zone-state: missing graph.oce"
         ):
             coverage.verify(self.root)
 
-    def test_covered_by_both_tools(self):
-        (self.root / self.fault / "graph.oce").touch()
-        with self.assertRaisesRegex(ValueError, "faults/ahu/AHU-0016: covered 2 times"):
+    def test_unregistered_graph_is_refused(self):
+        orphan = self.root / "routines/g36/orphan"
+        orphan.mkdir()
+        (orphan / "graph.oce").touch()
+        with self.assertRaisesRegex(
+            ValueError, "routines/g36/orphan: unregistered bundle"
+        ):
+            coverage.verify(self.root)
+
+    def test_duplicate_row_cannot_share_a_replay(self):
+        path = self.root / "faults/registry.json"
+        registry = json.loads(path.read_bytes())
+        registry["rules"] *= 2
+        path.write_text(json.dumps(registry))
+        with self.assertRaisesRegex(ValueError, "duplicate bundle"):
             coverage.verify(self.root)

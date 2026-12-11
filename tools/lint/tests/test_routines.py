@@ -80,7 +80,7 @@ class RoutineLintTests(unittest.TestCase):
         self.assertEqual(
             output.getvalue(),
             "routine catalog lint: 22 planned scope anchors, 0 canonical routines, "
-            "0 generated deployments OK\n",
+            "0 generated deployments; no deployment scenarios were tested\n",
         )
 
     def test_required_pins_must_exist_use_exact_format_and_differ(self):
@@ -153,6 +153,16 @@ class RoutineLintTests(unittest.TestCase):
                 self.mutate_json(relative_path, lambda value: value.pop("schema"))
                 self.assert_error("missing schema")
                 self.restore_product_file(relative_path)
+
+    def test_empty_list_cannot_hide_an_earlier_deployment(self):
+        path = "routines/generated-registry.json"
+        self.write_text(
+            path,
+            (self.root / path)
+            .read_text()
+            .replace('"deployments": []', '"deployments": [{}], "deployments": []'),
+        )
+        self.assert_error(f"{path}: duplicate object key 'deployments'")
 
     def test_registries_require_empty_arrays_until_rows_are_implemented(self):
         cases = (

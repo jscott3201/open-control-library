@@ -166,6 +166,7 @@ PR_GATE = {
         EXPORT_TOOLCHAIN,
         INSTALL_OCE,
         INSTALL_REQUIREMENTS,
+        "python3 tools/lint/verification_coverage.py",
         "python3 tools/lint/g36_source.py --check"
         " --release-root ../modelica-buildings-release"
         " --development-root ../modelica-buildings-development",
@@ -182,7 +183,6 @@ PR_GATE = {
         " --report target/g36-reference-results.json",
         "cargo test --locked --manifest-path tools/verify/Cargo.toml",
         LOG_FAULT_REPLAY,
-        "python3 tools/lint/verification_coverage.py",
         "cargo test --locked",
         "python3 tools/lint/package.py --cargo",
         REPLAY_DATASET,
