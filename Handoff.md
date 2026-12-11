@@ -20,8 +20,7 @@ contracts, and deployment inventory were not repurposed or relabeled.
 These are real, replayable CXF graphs, **not deployable controllers**. The canonical
 registry now has review rows; `generated-registry.json` remains empty. Do not
 promote a reference status, rename the graph to imply deployment, or treat an
-empty `--routines` check as an execution test. The verifier message was corrected
-to say explicitly that no deployment scenarios were tested.
+empty deployment inventory check as an execution test.
 
 The supplied ASHRAE document is **2018**, whereas the established planning/source
 profile is **2021**. These classes are independently authored from the cited 2018
@@ -49,14 +48,13 @@ activation path was added to either downstream repository.
 
 ## Verification and working commands
 
-The two graphs passed actual engine replay using the existing Library engine
-selection: **21 authored scenarios + 340 matrix scenarios, 403 sampled frames,
+In the first-pass run, the two graphs passed engine replay: **21 authored scenarios + 340 matrix scenarios, 403 sampled frames,
 1,612 output assertions**. Separately, all **137 existing fault bundles and
 1,760 fault scenarios** passed the existing engine verifier without graph edits.
 These counts are software evidence, not functional commissioning or certification.
 At that baseline the reference unit tests also exercised input refusal, no-vacuous assertions,
-malformed graphs, and incomplete/misleading engine traces. CI runs the reference
-checks alongside the existing schema, source, compiler, and fault gates.
+malformed graphs, and incomplete/misleading engine traces. Today CI checks the schemas, G36 source inventory and both bundle registries;
+`oce` from `ENGINE_PIN` runs all graph verification.
 
 Use the repository's normal sibling `open-control` checkout and existing engine
 selection. Do not change that selection merely to get these tests green.

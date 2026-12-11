@@ -69,6 +69,34 @@ class DataPackageCheckTests(unittest.TestCase):
         )
         self.assert_refused("differs from what the generator writes")
 
+    def test_rust_files_beyond_the_five_data_package_files_are_refused(self):
+        for name in (
+            "Cargo.toml",
+            "cargo.toml",
+            "CARGO.TOML",
+            "Cargo.lock",
+            "CaRgO.LoCk",
+            "lib.rs",
+            "lib.RS",
+            "lib.Rs",
+        ):
+            with self.subTest(name=name):
+                path = self.root / "faults" / name
+                path.touch()
+                self.assert_refused(
+                    f"faults/{name}: Rust file outside the data package (X-3)"
+                )
+                path.unlink()
+
+    def test_rust_symlinks_outside_the_data_package_are_refused_without_git(self):
+        for name, target in (("linked.rs", "ENGINE_PIN"), ("Cargo.toml", "missing")):
+            with self.subTest(name=name):
+                path = self.root / "faults" / name
+                path.symlink_to(self.root / target)
+                self.assert_refused(
+                    f"faults/{name}: Rust file outside the data package (X-3)"
+                )
+
     def test_a_registry_row_the_table_lacks_is_refused(self):
         path = self.root / "faults/registry.json"
         registry = json.loads(path.read_text(encoding="utf-8"))
@@ -218,7 +246,8 @@ class DataPackageCheckTests(unittest.TestCase):
             listing, error = package.cargo_listing(self.root)
             result, output = self.run_main_with_cargo()
         self.assertEqual(listing, [])
-        self.assertIsNotNone(error)
+        if error is None:
+            self.fail("expected cargo listing to report an error")
         self.assertIn(fragment, error)
         self.assertEqual(result, 1)
         self.assertIn(f"FAIL: {error}", output)

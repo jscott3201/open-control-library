@@ -112,27 +112,9 @@ INSTALL_TOOLCHAIN = 'rustup toolchain install "$channel" --profile minimal --no-
 EXPORT_TOOLCHAIN = 'echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"'
 CI_OK_COMMAND = "NEEDS_JSON=${{ toJSON(needs) }} python3 .github/scripts/ci_ok.py"
 CHECK_SOURCES = "bash .github/scripts/pinned-sources.sh check"
-REPLAY_FAULT_LIBRARY = "cargo run --locked --manifest-path tools/verify/Cargo.toml -- --all"
-LOG_FAULT_REPLAY = REPLAY_FAULT_LIBRARY + " | tee target/gate/verify-all.log"
 INSTALL_OCE = (
     '(cd ../open-control && CARGO_TARGET_DIR="$OLDPWD/target/oce-build"'
     ' cargo install --locked --path crates/leverage/oce-cli --root "$OLDPWD/target/gate/oce-tools")'
-)
-REPLAY_DATASET = (
-    "python3 tools/dataset_harness/harness.py replay"
-    " --adapter lbl-fpu"
-    " --dataset tools/dataset_harness/tests/fixtures/lbl_fpu_tiny"
-    " --rules FPB-0001,FPB-0002,FPB-0003,FPB-0004,FPB-0005,FPB-0006"
-    " --verifier tools/verify/target/debug/cxf-verify"
-    " --output target/dataset-harness/ci-lbl-fpu-results.json"
-)
-ASSERT_DATASET = (
-    "python3 -c 'import json;"
-    ' p="target/dataset-harness/ci-lbl-fpu-results.json"; d=json.load(open(p));'
-    ' assert d["schema"] == "cxf-library/dataset-validation/v1";'
-    ' assert d["summary"]["fault_free_alarm_samples"] == 0;'
-    ' assert d["summary"]["target_declared_rule_case_pairs"] == 1;'
-    ' assert d["summary"]["target_detected_rule_case_pairs"] == 1\''
 )
 PR_GATE = {
     "workflow-rules": (
@@ -156,6 +138,7 @@ PR_GATE = {
         "python3 tools/lint/routines.py",
         "python3 -m unittest discover -s tools/routines/tests -v",
         "python3 -m unittest discover -s tools/book/tests -v",
+        "python3 -m unittest discover -s tools/simharness -v",
         "python3 -m unittest discover -s tools/dataset_harness/tests -v",
     ),
     "verify": (
@@ -170,23 +153,11 @@ PR_GATE = {
         "python3 tools/lint/g36_source.py --check"
         " --release-root ../modelica-buildings-release"
         " --development-root ../modelica-buildings-development",
-        "cargo test --locked --manifest-path tools/routine-compiler/Cargo.toml",
-        "OCL_G36_RELEASE_ROOT=../../../modelica-buildings-release"
-        " OCL_G36_DEVELOPMENT_ROOT=../../../modelica-buildings-development"
-        " cargo test --locked --manifest-path tools/routine-compiler/Cargo.toml"
-        " --test g36_trim_and_respond -- --include-ignored",
-        "cargo run --locked --manifest-path tools/verify/Cargo.toml --"
-        " --g36-declarations ../modelica-buildings-release",
-        "cargo run --locked --manifest-path tools/verify/Cargo.toml -- --routines",
         "python3 tools/routines/reference.py"
         " --oce target/gate/oce-tools/bin/oce"
         " --report target/g36-reference-results.json",
-        "cargo test --locked --manifest-path tools/verify/Cargo.toml",
-        LOG_FAULT_REPLAY,
         "cargo test --locked",
         "python3 tools/lint/package.py --cargo",
-        REPLAY_DATASET,
-        ASSERT_DATASET,
     ),
     "book": (
         "bash tools/book/install-mdbook.sh target/mdbook-bin",
@@ -222,17 +193,14 @@ GATE_COMMANDS = tuple(dict.fromkeys(
 ))
 
 # ── The pinned gate script ───────────────────────────────────────────────────────────────────
-# The first command of .agents/gate.sh. Without `pipefail` the replay piped into `tee` reports
-# tee's status; without `errexit` and `nounset` a broken step function runs on.
 SCRIPT_OPTIONS = "set -euo pipefail"
 # A step of the script runs one gate command, alone on its line, or one of the functions in
 # SCRIPT_STEP_FUNCTIONS. The body of each function below is pinned line for line, operators and
 # keywords included, in the script's own form with `$VENV` and `$MDBOOK_DIR` replaced by their
-# values. Five gate commands are run inside these bodies, not on a step line of their own.
+# values. Three gate commands are run inside these bodies, not on a step line of their own.
 SCRIPT_FUNCTIONS = {
     "clean_build_outputs": (
-        "rm -rf target/gate-venv target/mdbook-bin tools/routine-compiler/target"
-        " tools/verify/target target/debug target/oce-build",
+        "rm -rf target/gate-venv target/mdbook-bin target/debug target/oce-build",
     ),
     "python_environment": (
         "if [ ! -x target/gate-venv/bin/python3 ]; then",
@@ -255,21 +223,12 @@ SCRIPT_FUNCTIONS = {
         CHECK_SOURCES + " && select_engine_toolchain && sources_ok=1",
     ),
     "install_oce": (INSTALL_OCE,),
-    "fault_library": (
-        LOG_FAULT_REPLAY,
-    ),
-    "dataset_fixture_replay": (
-        REPLAY_DATASET + " &&",
-        ASSERT_DATASET,
-    ),
 }
 SCRIPT_STEP_FUNCTIONS = (
     "clean_build_outputs",
     "python_environment",
     "pinned_sources",
     "install_oce",
-    "fault_library",
-    "dataset_fixture_replay",
 )
 # Functions the script also defines. Their bodies are not compared: they are its control flow.
 SCRIPT_PLUMBING = ("record", "step", "engine_step", "observed_totals")

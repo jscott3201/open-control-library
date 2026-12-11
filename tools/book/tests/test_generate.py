@@ -38,6 +38,7 @@ class PointBookGenerationTests(unittest.TestCase):
     def test_converted_fault_page_shows_the_receipt_stamp(self):
         page = self.render("AHU-0016")
         self.assertIn("**verified** — engine `0.8.0`", page)
+        self.assertIn("[graph.oce](AHU-0016.oce)", page)
         self.assertIn("3/3 mutants caught", page)
         self.assertIn("vectors `spec:fnv1a128:", page)
 
@@ -79,6 +80,11 @@ class RoutineBookGenerationTests(unittest.TestCase):
                 target = destination / rid
                 page = (target / "index.md").read_text()
                 self.assertIn("Reference only. No deployment qualification", page)
+                self.assertIn("**Status** | reference", page)
+                self.assertIn("1/1 mutants caught", page)
+                self.assertIn("vectors `spec:fnv1a128:", page)
+                self.assertIn("[graph.oce](graph.oce)", page)
+                self.assertTrue((target / "graph.oce").is_file())
                 self.assertIn("Typed boundary", page)
                 self.assertIn("ASHRAE Guideline 36-2018", page)
                 self.assertTrue((target / "graph.cxf.jsonld").is_file())

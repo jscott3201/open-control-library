@@ -4,9 +4,6 @@
 # It carries data and nothing else. It has no dependencies, and it loads, replays, compiles
 # and compares no graph: the engine does that, in the host. Nothing is published to crates.io;
 # `publish` is left at its default so that a downstream licence check reads the licence below.
-#
-# The two tool manifests under tools/ are separate packages and are not members of anything
-# declared here.
 
 [package]
 name = "open-control-library"

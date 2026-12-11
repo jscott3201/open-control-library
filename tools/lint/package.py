@@ -185,7 +185,7 @@ def tree_files(root: Path) -> list[str]:
         return sorted({path for path in result.stdout.decode("utf-8").split("\0") if path})
     return sorted(
         path.relative_to(root).as_posix() for path in root.rglob("*")
-        if path.is_file() and ".git" not in path.relative_to(root).parts
+        if (path.is_file() or path.is_symlink()) and ".git" not in path.relative_to(root).parts
     )
 
 
@@ -241,6 +241,17 @@ def check(root: Path) -> list[str]:
         if not included(path, patterns):
             findings.append(f"Cargo.toml: `include` does not cover {path}")
     for path in tree_files(root):
+        if (
+            Path(path).name.lower() in {"cargo.toml", "cargo.lock"}
+            or path.lower().endswith(".rs")
+        ) and path not in {
+            "Cargo.toml",
+            "Cargo.lock",
+            "build.rs",
+            "src/lib.rs",
+            GENERATED,
+        }:
+            findings.append(f"{path}: Rust file outside the data package (X-3)")
         if path.endswith(EXCLUDED_SUFFIXES) and included(path, patterns):
             findings.append(f"Cargo.toml: `include` ships {path}")
     return findings
@@ -275,7 +286,9 @@ def cargo_listing(root: Path) -> tuple[list[str], str | None]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description="Check the data package against the tree."
+    )
     parser.add_argument("--write", action="store_true", help=f"write {GENERATED} first")
     parser.add_argument("--cargo", action="store_true",
                         help="also compare with `cargo package --list`")

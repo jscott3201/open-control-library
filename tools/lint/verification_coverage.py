@@ -11,13 +11,73 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from tools.lint.fault_bundle import NAMESPACE, check_stamp_fields, read_card
+from tools.lint.fault_bundle import (
+    NAMESPACE,
+    check_parameters,
+    check_stamp_fields,
+    parameter_value,
+    read_card,
+    read_graph,
+    same_value,
+)
 from tools.lint.registry import read_rows
 
 OCE = Path("target/gate/oce-tools/bin/oce")
+# oce emit qualifies both block classes and enum member values with this Modelica path.
+OBC_PATH = "Buildings.Controls.OBC."
 
 
-def verify_bundle(oce: Path, directory: Path, status: str) -> tuple[int, int]:
+def catalog_defaults(oce: Path) -> dict:
+    catalog = json.loads(subprocess.check_output([oce, "catalog", "--json"]))
+    defaults = {}
+    for row in catalog["classes"]:
+        parameters = {}
+        for param in row["parameters"] or []:
+            default = param["default"]
+            if default["kind"] == "member":
+                member = f"{OBC_PATH}{param['enumeration']}.{default['value']}"
+                default = {**default, "value": member}
+            parameters[param["name"]] = default
+        defaults[row["class_path"]] = parameters
+    return defaults
+
+
+def check_default_bindings(directory: Path, card: dict, defaults: dict) -> None:
+    sequence = directory.name.lower().replace("-", "_")
+    root, nodes = read_graph(directory / "graph.cxf.jsonld", sequence)
+    named = check_parameters(card["params"], root["@id"], nodes)
+    by_id = {node["@id"]: node for node in nodes}
+    for block in nodes:
+        bindings = block.get("S231:hasParameter", [])
+        if block is root or not bindings:
+            continue
+        class_path = block["@type"].removeprefix(f"http://example.org#{OBC_PATH}")
+        if class_path not in defaults:
+            raise ValueError(
+                f"{block['@id']}: class {class_path!r} missing from pinned oce catalog (G-10)"
+            )
+        for ref in bindings:
+            node_id = ref["@id"]
+            if node_id in named:
+                continue
+            param = node_id.removeprefix(block["@id"] + ".")
+            if param not in defaults[class_path]:
+                raise ValueError(
+                    f"{node_id}: parameter {param!r} missing from pinned catalog class {class_path!r} (G-10)"
+                )
+            default = defaults[class_path][param]
+            # Neither a required binding nor a derived expression has a literal default.
+            if default["kind"] in ("required", "derived"):
+                continue
+            if same_value(default["value"], parameter_value(by_id[node_id])):
+                raise ValueError(
+                    f"{node_id}: class default assigned but absent from card params (G-10)"
+                )
+
+
+def verify_bundle(
+    oce: Path, directory: Path, status: str, defaults: dict | None
+) -> tuple[int, int]:
     """Rebuild into scratch; never refresh the evidence being checked."""
     card, _ = read_card(directory)
     if card["status"] != status or ("verified" in card) != (status != "draft"):
@@ -42,6 +102,8 @@ def verify_bundle(oce: Path, directory: Path, status: str) -> tuple[int, int]:
             if emitted.read_bytes() != (directory / committed).read_bytes():
                 raise ValueError(f"{committed}: differs from oce emit")
 
+        if defaults is not None:
+            check_default_bindings(directory, card, defaults)
         command = ["verify", "vectors.json", "--subject", "graph.cxf.jsonld"]
         if status != "draft":
             content_id = subprocess.check_output(
@@ -85,12 +147,18 @@ def verify(root: Path) -> None:
     findings = [f"{p}: unregistered bundle" for p in sorted(authored - paths)]
 
     scenarios = mutants = 0
+    defaults = catalog_defaults(root / OCE)
     for path, status in rows:
         if path not in authored:
             findings.append(f"{path}: missing graph.oce")
             continue
         try:
-            passed, caught = verify_bundle(root / OCE, root / path, status)
+            passed, caught = verify_bundle(
+                root / OCE,
+                root / path,
+                status,
+                defaults if path.parts[0] == "faults" else None,
+            )
             scenarios += passed
             mutants += caught
         except subprocess.CalledProcessError as error:

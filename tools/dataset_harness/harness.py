@@ -184,37 +184,16 @@ def vectors_for_segments(loaded: LoadedCase, inputs: list[str], segments: list[t
     }
 
 
-def verifier_command(verifier: Path | None, rule_dir: Path, vectors_path: Path) -> list[str]:
-    if verifier:
-        resolved = verifier.resolve()
-        prefix = [sys.executable, str(resolved)] if resolved.suffix == ".py" else [str(resolved)]
-        return [*prefix, "--trace-json", str(rule_dir), str(vectors_path)]
-    binary = REPO / "tools" / "verify" / "target" / "debug" / "cxf-verify"
-    verifier_sources = [
-        REPO / "tools" / "verify" / "Cargo.toml",
-        REPO / "tools" / "verify" / "Cargo.lock",
-        REPO / "tools" / "verify" / "build.rs",
-        REPO / "tools" / "verify" / "src" / "main.rs",
-        REPO / "ENGINE_PIN",
-    ]
-    if binary.is_file() and binary.stat().st_mtime >= max(path.stat().st_mtime for path in verifier_sources):
-        return [str(binary), "--trace-json", str(rule_dir), str(vectors_path)]
-    return [
-        "cargo",
-        "run",
-        "--quiet",
-        "--offline",
-        "--manifest-path",
-        str(REPO / "tools" / "verify" / "Cargo.toml"),
-        "--",
-        "--trace-json",
-        str(rule_dir),
-        str(vectors_path),
-    ]
+def verifier_command(verifier: Path, rule_dir: Path, vectors_path: Path) -> list[str]:
+    resolved = verifier.resolve()
+    prefix = (
+        [sys.executable, str(resolved)] if resolved.suffix == ".py" else [str(resolved)]
+    )
+    return [*prefix, "--trace-json", str(rule_dir), str(vectors_path)]
 
 
 def run_trace(
-    verifier: Path | None, rule: str, vectors_path: Path, expected_content_id: str
+    verifier: Path, rule: str, vectors_path: Path, expected_content_id: str
 ) -> dict[str, Any]:
     command = verifier_command(verifier, REPO / "faults" / "fpb" / rule, vectors_path)
     with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
@@ -327,6 +306,10 @@ def replay_case_rule(
     segment_traces: dict[int, list[tuple[datetime, bool]]] = {}
     trace_identity: tuple[str, str] | None = None
     by_length: dict[int, list[tuple[int, list[int]]]] = defaultdict(list)
+    if segments and verifier is None:
+        raise DatasetError(
+            "dataset replay awaits pinned oce trace support (library #176, engine #961)"
+        )
     expected_content_id = rule_content_id(rule) if segments else None
     for segment_number, indices in enumerate(segments, start=1):
         by_length[len(indices)].append((segment_number, indices))
@@ -337,7 +320,7 @@ def replay_case_rule(
             vectors = vectors_for_segments(loaded, inputs, batch)
             vectors_path = temp_root / f"{loaded.spec.case_id}__{rule}__{length}__{batch_number:04d}.json"
             vectors_path.write_text(json.dumps(vectors, indent=2, sort_keys=True) + "\n")
-            assert expected_content_id is not None
+            assert verifier is not None and expected_content_id is not None
             trace = run_trace(verifier, rule, vectors_path, expected_content_id)
             identity = (trace["engine_source_revision"], trace["rule_content_id"])
             if trace_identity is not None and identity != trace_identity:
@@ -646,22 +629,10 @@ def command_replay(args: argparse.Namespace) -> int:
     )
     if git_status.returncode != 0:
         raise DatasetError(f"cannot identify library worktree state: {git_status.stderr.strip()}")
-    verifier_path = (
-        args.verifier.resolve()
-        if args.verifier
-        else REPO / "tools" / "verify" / "target" / "debug" / "cxf-verify"
-    )
-    repository_verifier = (REPO / "tools" / "verify" / "target" / "debug" / "cxf-verify").resolve()
-    verifier_mode = (
-        "repository-default"
-        if not args.verifier
-        else "repository-binary"
-        if verifier_path == repository_verifier
-        else "explicit-untrusted"
-    )
+    verifier_path = args.verifier.resolve() if args.verifier else None
     verifier_sha256 = (
         "sha256:" + hashlib.sha256(verifier_path.read_bytes()).hexdigest()
-        if verifier_path.is_file() and engine_source_revisions
+        if verifier_path is not None and engine_source_revisions
         else None
     )
     document = {
@@ -673,12 +644,13 @@ def command_replay(args: argparse.Namespace) -> int:
             "engine_pin": ENGINE_PIN,
             "engine_source_revisions": sorted(engine_source_revisions),
             "verifier": {
-                "mode": verifier_mode,
-                "path": str(verifier_path),
+                "mode": "explicit-untrusted" if verifier_path else "not-run",
+                "path": str(verifier_path) if verifier_path else None,
                 "sha256": verifier_sha256,
             },
             "tool_sha256": {
-                path.relative_to(REPO).as_posix(): "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+                path.relative_to(REPO).as_posix(): "sha256:"
+                + hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in [
                     REPO / "tools" / "dataset_harness" / "harness.py",
                     REPO / "tools" / "dataset_harness" / "adapters" / "lbl_fpu.py",
@@ -686,7 +658,9 @@ def command_replay(args: argparse.Namespace) -> int:
                 ]
             },
             "point_dictionary_sha256": "sha256:"
-            + hashlib.sha256((REPO / "points" / "fpb.points.json").read_bytes()).hexdigest(),
+            + hashlib.sha256(
+                (REPO / "points" / "fpb.points.json").read_bytes()
+            ).hexdigest(),
             "rules": rule_identities,
         },
         "dataset": {
@@ -708,20 +682,30 @@ def command_replay(args: argparse.Namespace) -> int:
         },
         "summary": {
             "results": len(results),
-            "evaluable_samples": sum(result["metrics"]["evaluable_samples"] for result in results),
+            "evaluable_samples": sum(
+                result["metrics"]["evaluable_samples"] for result in results
+            ),
             "fault_free_evaluable_samples": fault_free_evaluable,
             "fault_free_alarm_samples": fault_free_alarms,
-            "fault_free_alarm_episodes": sum(result["metrics"]["fault_free_alarm_episodes"] for result in results),
+            "fault_free_alarm_episodes": sum(
+                result["metrics"]["fault_free_alarm_episodes"] for result in results
+            ),
             "fault_free_alarm_sample_rate": (
-                fault_free_alarms / fault_free_evaluable if fault_free_evaluable else None
+                fault_free_alarms / fault_free_evaluable
+                if fault_free_evaluable
+                else None
             ),
             "target_detected_rule_case_pairs": target_detected_pairs,
             "target_evaluable_rule_case_pairs": target_evaluable_pairs,
             "target_declared_rule_case_pairs": target_declared_pairs,
             "target_detection_rate": (
-                target_detected_pairs / target_evaluable_pairs if target_evaluable_pairs else None
+                target_detected_pairs / target_evaluable_pairs
+                if target_evaluable_pairs
+                else None
             ),
-            "median_detection_latency_s": statistics.median(latencies) if latencies else None,
+            "median_detection_latency_s": statistics.median(latencies)
+            if latencies
+            else None,
         },
         "results": results,
         "notes": [
@@ -756,14 +740,20 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("list-adapters", help="list offline adapters")
     inspect_parser = subparsers.add_parser("inspect", help="validate inventory mappings and evaluability")
     add_selectors(inspect_parser, rules=False)
-    replay_parser = subparsers.add_parser("replay", help="replay committed CXF rules through the existing engine")
+    replay_parser = subparsers.add_parser(
+        "replay", help="compute metrics with an explicit trace producer"
+    )
     add_selectors(replay_parser, rules=True)
     replay_parser.add_argument(
         "--output",
         type=Path,
         default=REPO / "target" / "dataset-harness" / "lbl-fpu-results.json",
     )
-    replay_parser.add_argument("--verifier", type=Path, help="prebuilt cxf-verify binary or test double")
+    replay_parser.add_argument(
+        "--verifier",
+        type=Path,
+        help="explicit trace producer for contract tests (no pinned trace verb yet)",
+    )
     return parser
 
 

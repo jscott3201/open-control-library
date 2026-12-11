@@ -80,10 +80,26 @@ def check_references(card: dict, repo: Path) -> None:
             )
 
 
-def check_parameters(params: object, root_id: str, nodes: list[dict]) -> None:
+def parameter_value(node: dict):
+    value = node["S231:value"]
+    if (
+        isinstance(value, dict)
+        and value.get("@type") == "http://www.w3.org/2001/XMLSchema#double"
+    ):
+        return float(value["@value"])
+    return value
+
+
+def same_value(left, right) -> bool:
+    # Real 9.0 and YAML 9 name the same value; Boolean true and 1 do not.
+    return isinstance(left, bool) == isinstance(right, bool) and left == right
+
+
+def check_parameters(params: object, root_id: str, nodes: list[dict]) -> set[str]:
     if not isinstance(params, dict):
         raise TypeError("card.md: params must be a map (C-7)")
-    assigned = {node["@id"] for node in nodes if "S231:value" in node}
+    assigned = {node["@id"]: node for node in nodes if "S231:value" in node}
+    named = set()
     for name, spec in params.items():
         paths = spec.get("cxf") if isinstance(spec, dict) else None
         if isinstance(paths, str):
@@ -97,6 +113,15 @@ def check_parameters(params: object, root_id: str, nodes: list[dict]) -> None:
                 raise ValueError(
                     f"card.md: params.{name}.cxf path {path!r} has no S231:value node (C-7)"
                 )
+            node_id = f"{root_id}.{path}"
+            if "default" not in spec or not same_value(
+                spec["default"], parameter_value(assigned[node_id])
+            ):
+                raise ValueError(
+                    f"card.md: params.{name}.default differs from {path} (C-8)"
+                )
+            named.add(node_id)
+    return named
 
 
 def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:

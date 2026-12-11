@@ -18,6 +18,10 @@ class CoverageTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+        self.defaults = {"test": {}}
+        catalog = patch.object(coverage, "catalog_defaults", return_value=self.defaults)
+        catalog.start()
+        self.addCleanup(catalog.stop)
         self.fault = Path("faults/ahu/AHU-0016")
         self.routine = Path("routines/g36/zone-state")
         for directory in (self.fault, self.routine):
@@ -50,8 +54,18 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(
             replay.call_args_list,
             [
-                call(self.root / coverage.OCE, self.root / self.fault, "verified"),
-                call(self.root / coverage.OCE, self.root / self.routine, "reference"),
+                call(
+                    self.root / coverage.OCE,
+                    self.root / self.fault,
+                    "verified",
+                    self.defaults,
+                ),
+                call(
+                    self.root / coverage.OCE,
+                    self.root / self.routine,
+                    "reference",
+                    None,
+                ),
             ],
         )
         self.assertIn(
@@ -108,8 +122,8 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(
             replay.call_args_list,
             [
-                call(oce, self.root / self.fault, "verified"),
-                call(oce, self.root / self.routine, "reference"),
+                call(oce, self.root / self.fault, "verified", self.defaults),
+                call(oce, self.root / self.routine, "reference", None),
             ],
         )
         self.assertEqual(
@@ -142,6 +156,98 @@ class CoverageTests(unittest.TestCase):
         path.write_text(json.dumps(registry))
         with self.assertRaisesRegex(ValueError, "duplicate bundle"):
             coverage.verify(self.root)
+
+
+class DefaultBindingTests(unittest.TestCase):
+    member = "Buildings.Controls.OBC.CDL.Types.SimpleController.PI"
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.bundle = Path(temporary.name) / "member-probe"
+        self.bundle.mkdir()
+        root = coverage.NAMESPACE + "member_probe"
+        # The parameter edges and values from pinned oce emit for a sequence with
+        # `param threshold : Real = 1.0` and a PID binding SimpleController.PI.
+        self.nodes = [
+            {
+                "@id": root,
+                "@type": "S231:Block",
+                "S231:hasParameter": [{"@id": root + ".threshold"}],
+            },
+            {
+                "@id": root + ".threshold",
+                "@type": "S231:Parameter",
+                "S231:value": {
+                    "@type": "http://www.w3.org/2001/XMLSchema#double",
+                    "@value": "1.0",
+                },
+            },
+            {
+                "@id": root + ".pid",
+                "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.PID",
+                "S231:hasParameter": [{"@id": root + ".pid.controllerType"}],
+            },
+            {
+                "@id": root + ".pid.controllerType",
+                "@type": "S231:Parameter",
+                "S231:value": self.member,
+            },
+        ]
+        catalog = {
+            "classes": [
+                {
+                    "class_path": "CDL.Reals.PID",
+                    "parameters": [
+                        {
+                            "name": "controllerType",
+                            "enumeration": "CDL.Types.SimpleController",
+                            "default": {"kind": "member", "value": "PI"},
+                        }
+                    ],
+                }
+            ]
+        }
+        with patch.object(
+            coverage.subprocess, "check_output", return_value=json.dumps(catalog)
+        ):
+            self.defaults = coverage.catalog_defaults(Path("stand-in-oce"))
+
+    def check(self, params):
+        (self.bundle / "graph.cxf.jsonld").write_text(
+            json.dumps({"@graph": self.nodes})
+        )
+        coverage.check_default_bindings(self.bundle, {"params": params}, self.defaults)
+
+    def test_unnamed_member_default_is_refused(self):
+        with self.assertRaisesRegex(
+            ValueError, r"pid\.controllerType: class default.*G-10"
+        ):
+            self.check({})
+
+    def test_card_named_member_default_passes(self):
+        self.check(
+            {"controller": {"cxf": "pid.controllerType", "default": self.member}}
+        )
+
+    def test_unnamed_nondefault_member_passes(self):
+        self.nodes[-1]["S231:value"] = (
+            "Buildings.Controls.OBC.CDL.Types.SimpleController.P"
+        )
+        self.check({})
+
+    def test_sequence_parameter_needs_no_catalog_class(self):
+        self.nodes = self.nodes[:2]
+        self.check({})
+
+    def test_missing_block_class_is_refused_even_if_binding_is_named(self):
+        del self.defaults["CDL.Reals.PID"]
+        with self.assertRaisesRegex(
+            ValueError, r"pid: class 'CDL.Reals.PID' missing.*G-10"
+        ):
+            self.check(
+                {"controller": {"cxf": "pid.controllerType", "default": self.member}}
+            )
 
 
 class VerifyBundleTests(unittest.TestCase):
@@ -213,7 +319,7 @@ class VerifyBundleTests(unittest.TestCase):
                     self.card.pop("verified", None)
                 self.write_card()
                 with self.assertRaisesRegex(ValueError, "status or stamp presence"):
-                    coverage.verify_bundle(self.oce, self.bundle, registry)
+                    coverage.verify_bundle(self.oce, self.bundle, registry, None)
                 self.assertEqual(self.commands, [])
                 self.get_id.assert_not_called()
 
@@ -232,7 +338,7 @@ class VerifyBundleTests(unittest.TestCase):
                 self.commands.clear()
                 self.get_id.reset_mock()
                 self.assertEqual(
-                    coverage.verify_bundle(self.oce, self.bundle, status), (7, 3)
+                    coverage.verify_bundle(self.oce, self.bundle, status, None), (7, 3)
                 )
                 for verb, operands in (
                     ("fmt", [["--check", source] for source in sources]),
@@ -268,7 +374,7 @@ class VerifyBundleTests(unittest.TestCase):
                 self.assertEqual(json.loads(original), json.loads(changed))
                 path.write_bytes(changed)
                 with self.assertRaises(ValueError) as failed:
-                    coverage.verify_bundle(self.oce, self.bundle, "verified")
+                    coverage.verify_bundle(self.oce, self.bundle, "verified", None)
                 self.assertEqual(
                     str(failed.exception), f"{name}: differs from oce {operation}"
                 )
@@ -279,14 +385,28 @@ class VerifyBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(
             ValueError, "verified.content_id differs from oce id"
         ):
-            coverage.verify_bundle(self.oce, self.bundle, "verified")
+            coverage.verify_bundle(self.oce, self.bundle, "verified", None)
+
+    def test_unnamed_assignment_equal_to_a_catalog_default_is_refused(self):
+        # Named threshold and delay parameters are allowed to equal their defaults.
+        defaults = {
+            "CDL.Reals.GreaterThreshold": {"t": {"kind": "real", "value": 5.0}},
+            "CDL.Logical.TrueDelay": {
+                "delayTime": {"kind": "required"},
+                "delayOnInit": {"kind": "boolean", "value": False},
+            },
+        }
+        coverage.check_default_bindings(self.bundle, self.card, defaults)
+        defaults["CDL.Logical.TrueDelay"]["delayOnInit"]["value"] = True
+        with self.assertRaisesRegex(ValueError, "persist.delayOnInit.*G-10"):
+            coverage.verify_bundle(self.oce, self.bundle, "verified", defaults)
 
     def test_nonzero_oce_command_cannot_pass_a_bundle(self):
         for verb in ("fmt", "validate", "emit", "verify"):
             with self.subTest(verb=verb):
                 self.refused_command = verb
                 with self.assertRaises(subprocess.CalledProcessError) as failed:
-                    coverage.verify_bundle(self.oce, self.bundle, "verified")
+                    coverage.verify_bundle(self.oce, self.bundle, "verified", None)
                 self.assertEqual(failed.exception.cmd[1], verb)
 
     def test_remaining_stamp_fields_must_match_the_receipt(self):
@@ -295,4 +415,4 @@ class VerifyBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(
             ValueError, "verified stamp differs from receipt.json"
         ):
-            coverage.verify_bundle(self.oce, self.bundle, "verified")
+            coverage.verify_bundle(self.oce, self.bundle, "verified", None)

@@ -9,7 +9,7 @@ At L3 completion, their receipts covered 1,835 passing scenarios and showed that
 was caught. The receipts for the two G36 reference routines covered another 21 passing
 scenarios and their mutants at that milestone. Both routines retain `reference` status.
 No registered bundle uses the inherited format. The coverage check accounts for every registered
-directory exactly once. L4 (#109) retires inherited tooling. Standing rule 4's conversion exception lasts until L3 merges.
+directory exactly once.
 
 The library holds **bundles**. A bundle is one directory that holds one piece of control logic, the
 scenarios that pin its behaviour, deliberately broken copies of the logic that those scenarios must
@@ -27,21 +27,20 @@ for. Three things are true of every converted bundle:
 The **pinned `oce` tool** is the `oce` binary of the
 [Open Control Engine](https://github.com/jscott3201/open-control-engine), built from the one engine
 commit that `ENGINE_PIN` names. Code that loads, replays, compiles or authors a control graph
-belongs to the engine. The inherited `tools/verify`, `tools/routine-compiler` and `tools/authoring`
-are not part of this contract; L4 removes them.
+belongs to the engine. The library checks its own contracts in Python.
 
 ## How to read this contract
 
 **Revision rule.** Every format and schema this repository defines is at revision 1 and stays at
 revision 1 until release 1.0.0. A format changes in place: the pull request that changes it edits
 this file and rewrites every file of that format in the same change. No reader of an earlier
-shape is added. The Python and Rust point resolvers both require the single dictionary shape.
+shape is added. The point resolver requires the single dictionary shape.
 
 **The check column.** Rules are numbered and each carries its check:
 
 | Check entry | Meaning |
 |---|---|
-| a script or tool name | The gate runs the check. For converted bundles, `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` check the library contract, and `tools/lint/verification_coverage.py` runs pinned `oce`. The inherited fault card lint (`tools/verify/src/lint.rs`) checks only unconverted directories. L2 and L3 must carry each applicable check over **when the bundle converts**, before the old verifier skips it. L4 removes the obsolete path and handles checks explicitly deferred to it. |
+| a script or tool name | The gate runs the check. `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` check the library contract, and `tools/lint/verification_coverage.py` runs pinned `oce`. |
 | `not yet checked (L<n>)` | No tool enforces the rule yet. The library-track step named adds the check, and what follows the colon is the check it adds. L2 is issue #107 (five bundles), L3 is #108 (every bundle), L4 is #109 (the library's own lints), L5 is #110 (the index). Until that step merges, the rule is also not yet true of every file in the tree: the corpus is brought to this contract once, in L2 and L3. |
 | `reader` | No tool can enforce the rule. A reviewer does. |
 
@@ -98,9 +97,8 @@ The engine defines three more that appear in a bundle, and this repository never
 form of any of them: `oce/vectors/v1` (`vectors.json`), `oce/receipt/v1` (`receipt.json`) and the
 content id tag `oce:canon1:`.
 
-Two outputs of tools under `tools/` carry identifiers of the same family and are defined by those
-tools, not here: the dataset harness result (`tools/dataset_harness/result.schema.json`) and the
-trace the inherited verifier prints. Issue #109 settles what remains of each.
+The offline dataset harness defines its result in `tools/dataset_harness/result.schema.json`.
+Its per-tick trace input is available only through explicit test producers at this pin (#176).
 
 **Until L3 merges, write what the lints require, not what this table says.** The data files and
 the lints still carry the identifiers the tree had before this contract: the prefix `cxf-library/`
@@ -411,10 +409,10 @@ moved. The pin advances only under an issue that says so.
 | G-4 | The `derived_from` statement of `graph.oce` equals the card's `derived_from`: `derived_from none` where the card has `null`, otherwise the same id. | the bundle lint |
 | G-5 | A block port is named as `oce catalog <class>` prints it at `ENGINE_PIN`. This contract fixes no port spelling. | G-2, `unknown-port` |
 | G-6 | Every block class is one the engine's catalog lists as authorable. | G-2, `class-not-found`, `class-not-authorable` |
-| G-7 | Kind `fault`: the boundary inputs of the graph are exactly the card's `points`, with the same bare names, and the boundary outputs are exactly the names in the card's `outputs`. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
+| G-7 | Kind `fault`: the boundary inputs of the graph are exactly the card's `points`, with the same bare names, and the boundary outputs are exactly the names in the card's `outputs`. | `tools/lint/fault_bundle.py` |
 | G-8 | Kind `fault`: every boundary output is Boolean, and one of them is named `yFault`. | not yet checked (L3): the bundle lint |
 | G-9 | Kind `fault`: a boundary declaration carries no tag. Units are those of the point dictionary, the host feeds them, and the graph converts none. | not yet checked (L3): the bundle lint |
-| G-10 | Kind `fault`: a block assigns a parameter only when its value differs from the class default or a card `params` entry names it. When converting an inherited explicit assignment equal to the default, preserve the binding and name it in `params`; the binding contributes to the content id. | not yet checked (L4): the bundle lint, against the defaults `oce catalog --json` prints |
+| G-10 | Kind `fault`: an instance of a catalog class assigns a parameter only when its value differs from the class default or a card `params` entry names it. Sequence-level parameter declarations have no class default. When converting an inherited explicit assignment equal to the default, preserve the binding and name it in `params`; the binding contributes to the content id. | `tools/lint/verification_coverage.py` checks literal defaults from pinned `oce catalog --json`, including enum members qualified with their enumeration type as in `oce emit`; `reader` for derived defaults (none assigned in the corpus; [#178](https://github.com/jscott3201/open-control-library/issues/178)) |
 | G-11 | No boundary declaration of any kind carries `@brick`, `@s223`, `@qudt` or `@haystack`. | not yet checked (L3): the bundle lint |
 | G-12 | No graph has a conditional component, a nested composite or an array connector. The text form cannot write one. | G-2 refuses what the grammar does not have |
 
@@ -582,14 +580,14 @@ symbols to them explicitly.
 
 | # | Rule | Check |
 |---|---|---|
-| C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | the bundle lint checks the current identifier for each kind; inherited faults use `tools/verify` lint. The uniform identifier and closed key sets are not yet checked (L3). |
-| C-2 | `id` equals the bundle id, and for a fault the folder name. `equipment` is a dictionary key, and for a fault the family folder. | the bundle lint; `tools/verify` lint on inherited faults |
-| C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
-| C-4 | `points` and `outputs` are not empty. Every entry of `points` resolves in the family dictionary. | `tools/verify` lint on inherited faults; `tools/lint/fault_bundle.py` requires nonempty lists on converted faults and the book resolves their point names. |
-| C-5 | Every entry of `clusters` is an id in `clusters/clusters.json`, and every entry of `playbooks` names a file `playbooks/<slug>.md`. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
-| C-6 | `adjudicates.verdict` is one of its two values, `adjudicates.points` is not empty, and each of its points is among the card's own `points`. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
-| C-7 | Every path in `params.<name>.cxf` names a parameter that `graph.oce` assigns on that block. | `tools/lint/fault_bundle.py` on converted faults; `tools/verify` lint on inherited faults |
-| C-8 | `params.<name>.default` equals the value `graph.oce` assigns at each path of that parameter. | not yet checked (L4): the bundle lint |
+| C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | the bundle lint checks the current identifier for each kind. The uniform identifier and closed key sets are not yet checked (L3). |
+| C-2 | `id` equals the bundle id, and for a fault the folder name. `equipment` is a dictionary key, and for a fault the family folder. | the bundle lint |
+| C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | `tools/lint/fault_bundle.py` |
+| C-4 | `points` and `outputs` are not empty. Every entry of `points` resolves in the family dictionary. | `tools/lint/fault_bundle.py`, using `tools/point_resolution.py` |
+| C-5 | Every entry of `clusters` is an id in `clusters/clusters.json`, and every entry of `playbooks` names a file `playbooks/<slug>.md`. | `tools/lint/fault_bundle.py` |
+| C-6 | `adjudicates.verdict` is one of its two values, `adjudicates.points` is not empty, and each of its points is among the card's own `points`. | `tools/lint/fault_bundle.py` |
+| C-7 | Every path in `params.<name>.cxf` names a parameter that `graph.oce` assigns on that block. | `tools/lint/fault_bundle.py` |
+| C-8 | `params.<name>.default` equals the value `graph.oce` assigns at each path of that parameter. | `tools/lint/fault_bundle.py` against emitted parameter values; G-3 checks the emission |
 | C-9 | `derived_from` is null or an id in the engine's provenance-id grammar. | `oce validate`, `invalid-provenance-id`, through G-4 |
 | C-10 | Kind `routine`: `deployment` is the exact string above, `g36` names the included clauses, and `standard` names their edition. | the bundle lint checks nonempty clause text and the two references' 2018 baseline; the citation against `source.md` is `reader` |
 | C-11 | Kind `routine`: each key of `integer_codes` names an Integer input of the graph, and its codes are consecutive from 1. Each pair of `ordered_inputs` names two Real inputs of the graph that declare one unit. | the bundle lint |
@@ -624,7 +622,7 @@ one.
 
 | # | Rule | Check |
 |---|---|---|
-| D-1 | `diagram.svg` exists, and the body of the card links it. | the bundle lint; `tools/verify` lint on inherited faults |
+| D-1 | `diagram.svg` exists, and the body of the card links it. | the bundle lint |
 | D-2 | Every label of `diagram.svg` fits inside the rectangle that encloses it. | `tools/lint/svg_fitment.py`, for fault and routine diagrams |
 | D-3 | The diagram shows the blocks and connections of `graph.oce`. | reader |
 
@@ -655,8 +653,7 @@ The formats of the four class files are under [Routine class contracts](#routine
 | RB-7 | The class manifest's identity and revision agree with `interface.json` and `specialization.json`, and its artifact paths resolve to the bundle's own directory. | `tools/lint/routine_schemas.py`; `tools/routines/reference.py` |
 | RB-8 | In `vectors.json`, every value given to an input that has `integer_codes` is one of its codes, and every scenario keeps each declared pair of `ordered_inputs` in order at every tick. | `tools/lint/routine_bundle.py` validates the initial values and all updates, including held values at every tick |
 
-Both G36 graphs were transcribed from the block lists in `tools/authoring/g36_reference.py`
-at `bc2798b5`; `graph.oce` is now their authoring source. Input range tags now
+Both G36 graphs were transcribed from the block lists at `bc2798b5`; `graph.oce` is now their authoring source. Input range tags now
 participate in engine frame admission. Mode codes and ordered flow limits remain host contracts;
 the library checks them against the input schedule rather than expecting the engine to read YAML.
 Of the 45 airflow Real windows, 42 literals remain bit-exact; the three midpoint windows use the
@@ -731,7 +728,7 @@ empty `aliases` list.
 | P-2 | A concrete point's canonical identity is `points/<family>.points.json#<name>`. `name` is snake case, with no suffix for a measured value, `_sp` for a setpoint, `_cmd` for a command, `_status` for a status and `_fbk` for a feedback. | `tools/lint/point_semantics.py` checks the record's shape; the suffix convention is `reader` |
 | P-3 | `imports` is a list of unique paths `points/<family>.points.json`, relative to the repository root. An absolute path, a `..` segment, a URL, a file that does not exist, a dictionary's own path and an import cycle are each refused. | `tools/lint/point_semantics.py` |
 | P-4 | `aliases` is a list of closed `{name, target}` objects. A `name` is unique and is not the name of a concrete point of the same dictionary. A `target` is a fully qualified point reference whose dictionary is in `imports` and whose fragment names a concrete point. An alias never targets an alias. | `tools/lint/point_semantics.py` |
-| P-5 | A bare name resolves in one dictionary only: first as a concrete point of that dictionary, then as one of its aliases. No other dictionary is searched. A reference that is malformed, missing or ambiguous is refused. | `tools/lint/point_semantics.py`; `tools/verify` lint resolves each card's points |
+| P-5 | A bare name resolves in one dictionary only: first as a concrete point of that dictionary, then as one of its aliases. No other dictionary is searched. A reference that is malformed, missing or ambiguous is refused. | `tools/lint/point_semantics.py`; `tools/lint/fault_bundle.py` resolves each card's points |
 | P-6 | `namespaces` records the ontology IRIs and the versions the terms were checked against, and equals the values of `routines/ontology/ontology-pins.json`, the one authority for them. | `tools/lint/point_semantics.py` |
 | P-7 | `brick` is a Brick class local name. `s223` is an object `{pattern, property_class, quantitykind, unit, medium, aspects}`, with `enumerationkind` for an enumerated property. A command or a setpoint maps to an actuatable property class, and an actuatable quantity has a quantity kind and a unit. | `tools/lint/point_semantics.py`, for the closed shapes, the direction rule and the reviewed VAV, SYS and zone mappings |
 | P-8 | Every term is reviewed against the evidence the pin record names, never written from memory. `provisional: true` marks an entry with a real ambiguity, and the entry's `notes` say what it is. | reader |
@@ -1171,9 +1168,7 @@ when. The gate builds `oce` from the engine checkout that
 `bash .github/scripts/pinned-sources.sh fetch` places beside this repository at the commit in
 `ENGINE_PIN`, with the Rust toolchain that checkout names, so the pin selects the compiler too.
 
-All 139 registered bundles run with pinned `oce`. The inherited verifier's `--all` discovers
-zero fault directories and executes no scenarios. The coverage check still requires exactly one
-replay path per registered directory.
+The coverage check requires exactly one verification per registered fault or routine directory.
 
 There is no batch mode: `oce verify` takes one vector file and one graph, and the gate loops over
 the bundles the registries list. A bundle that the loop does not reach is not verified, whatever
@@ -1181,34 +1176,20 @@ its card says.
 
 | # | Rule | Check |
 |---|---|---|
-| X-1 | The gate replays every bundle a registry lists, whatever its status. On every one it runs V-1, V-2 and `oce verify`, which must exit 0. On every bundle whose status is `verified` or `reference` it runs `oce verify` with `--require-mutants-caught` and applies V-4 to V-6. | the gate loop, and a lint that fails unless every registry row is covered; L3 removes every other path |
+| X-1 | The gate replays every bundle a registry lists, whatever its status. On every one it runs V-1, V-2 and `oce verify`, which must exit 0. On every bundle whose status is `verified` or `reference` it runs `oce verify` with `--require-mutants-caught` and applies V-4 to V-6. | the gate loop, and a lint that fails unless every registry row is covered |
 | X-2 | A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate. | V-3 |
-| X-3 | No tool in this repository loads, replays or compares a graph. | not yet checked (L4): no `Cargo.toml` and no `.rs` file is tracked, except the files of [the data package](#the-data-package): the root `Cargo.toml` and `Cargo.lock`, `build.rs`, `src/lib.rs` and `src/bundles.rs` |
+| X-3 | No tool in this repository loads, replays or compares a graph. | `tools/lint/package.py`: no `Cargo.toml`, `Cargo.lock` or `.rs` file is allowed, except the files of [the data package](#the-data-package): the root `Cargo.toml` and `Cargo.lock`, `build.rs`, `src/lib.rs` and `src/bundles.rs`. Graph-handling code in other languages: `reader`. |
 
-## What the inherited tools read until L4
+## Supplemental verification
 
-No registered bundle uses this form. The FPU dataset harness still generates temporary vectors
-for `tools/verify --trace-json`; the simulation harness generates inherited replay inputs too.
-In the gate, the FPU fixture traces FPB-0001 through FPB-0006. `tools/verify` also checks the
-G36 `TrimAndRespond` and `HeatingCoil` release declarations and validates the empty generated
-deployment registry (zero deployment scenarios). Separately, `tools/routines/reference.py`
-checks the reference catalog and invokes pinned `oce` for the 16 zone-state and 324 airflow-setpoint
-matrix cases. These supplement the two routines' 21 authored scenarios.
+`tools/routines/reference.py` generates expectations for 16 zone-state and 324 airflow-setpoint
+matrix cases and runs them with pinned `oce verify`. Only the two routines' 21 authored scenarios
+count toward their stamps. The routine lint separately requires the deployment registry to be empty.
 
-**The inherited vector format.** One JSON object with exactly `schema`, `clock` and
-`scenarios`. `schema` is `cxf-library/vectors/v1`. `clock` has exactly `step_s` and `horizon_s`,
-both finite numbers greater than zero; ticks run at `k × step_s` for `k` from 0 to
-`floor(horizon_s / step_s)`, which is below 1,000,000. A scenario has exactly `name`, `inputs`,
-`expect` and an optional `description`, and a name is unique in its file. `inputs` maps each
-boundary input to a constant or to a step list of `{t, value}` objects; a value takes effect at
-the first tick whose time is at or after its `t`, and a step after the last tick takes effect
-never and is not refused (issue #120). An expectation has exactly `output`, `from_s`, `to_s` and
-`equals`; the window includes both ends and is checked at every tick inside it. A Boolean or an
-Integer matches `equals` exactly, and a Real matches within 1e-9 as an absolute difference. A
-field not named here is refused. A file with no scenario, a scenario with no expectation and a
-window that holds no tick are each refused. Every scenario runs on a freshly loaded engine, each
-tick is one complete input frame, and a scenario that leaves a boundary input without a value
-fails.
+`tools/simharness/` generates `oce/vectors/v1` inputs and uses the same pinned tool.
+The dataset harness requires per-tick outputs to compute alarm episodes and detection latency;
+a verification receipt cannot supply them. Its code and fixture remain, with replay out of CI
+until library #176 and engine #961 provide a pinned trace producer.
 
 ## Open dependencies
 

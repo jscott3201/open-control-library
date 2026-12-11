@@ -3,9 +3,9 @@
 
 Runs a building epJSON under its own schedule-based baseline control,
 logs the node variables our canonical points map to, converts each air
-loop's week into a `cxf-library/vectors/v1` scenario expecting
-`yFault == false` for the whole horizon, and replays it through
-`tools/verify`. Every FAILed scenario is a false positive to explain —
+loop's week into an `oce/vectors/v1` scenario expecting
+`yFault == false` inside host-gated windows, and replays it through
+pinned `oce verify`. Every FAILed baseline scenario is a false positive to explain —
 either a rule robustness finding or a genuine fault baked into the
 prototype's operation.
 
@@ -13,7 +13,7 @@ Usage (from repo root):
   python3 tools/simharness/harness.py run --building <dir> [--out <dir>]
       <dir> must hold building.epjson + a *.epw. Patches run period +
       Output:Variable requests, runs EnergyPlus (ENERGYPLUS_PATH), emits
-      per-rule replay dirs, invokes cargo verify, prints the FPR table.
+      per-rule replay dirs, invokes oce verify, prints the FPR table.
 
 Point mapping (packaged VAV, e.g. B2B OfficeMedium; per air loop):
   sat        System Node Temperature @ "<loop> Supply Equipment Outlet Node"
@@ -119,19 +119,55 @@ def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
     }
 
 
-def replay_results(log: str) -> dict[str, str]:
-    """Extract one PASS/FAIL outcome per replay directory from verifier output."""
-    results, current = {}, None
-    for line in log.splitlines():
-        path = re.search(r"(?:^|[\\/])replay[\\/]([^\s\\/]+)\s*$", line.strip())
-        if path:
-            current = path.group(1)
-            continue
-        if current and re.search(r"\bFAIL\b", line):
-            results[current] = "fail"
-        elif current and re.search(r"\bPASS\b", line) and current not in results:
-            results[current] = "pass"
-    return results
+def receipt_outcome(receipt: dict, code: int) -> str:
+    if receipt["schema"] != "oce/receipt/v1":
+        return "error"
+    (scenario,) = receipt["body"]["scenarios"]
+    status = scenario["status"]
+    if status == "pass" and code == 0:
+        return "pass"
+    if status == "no_data" and code == 1:
+        return "no_data"
+    if (
+        status == "fail"
+        and code == 1
+        and scenario["frames"]["refused"] == 0
+        and scenario["instants"]["failed"] > 0
+    ):
+        return "fail"
+    return "error"
+
+
+def verify_cases(dirs: list[Path], log_path: Path) -> tuple[dict[str, str], int]:
+    """One receipt per generated scenario. A refused input is not a false positive."""
+    oce = REPO / "target/gate/oce-tools/bin/oce"
+    outcomes = {}
+    if not dirs:
+        log_path.write_text("No evaluable windows; no scenarios ran.\n")
+        print("No evaluable windows; no scenarios ran.", file=sys.stderr)
+        return {}, 2
+    exit_code = 0
+    with log_path.open("w") as log:
+        for directory in dirs:
+            run = subprocess.run(
+                [oce, "verify", "vectors.json", "--subject", "graph.cxf.jsonld"],
+                cwd=directory,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            print(directory.name, run.stdout, run.stderr, sep="\n", file=log)
+            status = "error"
+            try:
+                if run.returncode in (0, 1):
+                    status = receipt_outcome(json.loads(run.stdout), run.returncode)
+            except (KeyError, TypeError, ValueError) as error:
+                print(f"Invalid verification receipt: {error}", file=log)
+            outcomes[directory.name] = status
+            print(f"{directory.name}: {status.upper()}")
+            if status != "pass":
+                exit_code = max(exit_code, 1 if status == "fail" else 2)
+    return outcomes, exit_code
 
 
 def loop_nodes(b: dict) -> dict:
@@ -381,9 +417,16 @@ def gated_windows(sf: list[bool], os_: list, allowed: set) -> list[tuple[int, in
     return wins
 
 
-def source_graph(rule_dir: Path) -> Path:
-    name = "graph.cxf.jsonld" if (rule_dir / "graph.oce").is_file() else "rule.cxf.jsonld"
-    return rule_dir / name
+def write_case(directory: Path, rule_dir: Path, horizon: int, scenario: dict) -> None:
+    shutil.copyfile(rule_dir / "graph.cxf.jsonld", directory / "graph.cxf.jsonld")
+    vectors = {
+        "schema": "oce/vectors/v1",
+        "clock": {"step_s": STEP_S, "horizon_s": horizon},
+        "scenarios": [scenario],
+    }
+    if rule_dir.name in {"PMP-0004", "CHW-0009"}:
+        vectors["params"] = {"count.k": 3600.0 / STEP_S}
+    (directory / "vectors.json").write_text(json.dumps(vectors))
 
 
 def emit_and_replay(building: str, loops_pts: dict, rules: dict, out: Path):
@@ -402,7 +445,6 @@ def emit_and_replay(building: str, loops_pts: dict, rules: dict, out: Path):
                 continue
             d = replay / f"{rid}__{lp.replace(' ', '_')}"
             d.mkdir(parents=True)
-            shutil.copy(source_graph(r["dir"]), d / "rule.cxf.jsonld")
             scen = {
                 "name": f"{building}__{lp}".replace("-", "_").replace(" ", "_").lower(),
                 "description": f"Healthy-baseline EnergyPlus week, {building} {lp}. "
@@ -413,17 +455,9 @@ def emit_and_replay(building: str, loops_pts: dict, rules: dict, out: Path):
                 "expect": [{"output": "yFault", "from_s": a, "to_s": b,
                             "equals": False} for a, b in wins],
             }
-            (d / "vectors.json").write_text(json.dumps({
-                "schema": "cxf-library/vectors/v1",
-                "clock": {"step_s": STEP_S, "horizon_s": horizon},
-                "scenarios": [scen]}, indent=1))
+            write_case(d, r["dir"], horizon, scen)
             dirs.append(d)
-    r = subprocess.run(
-        ["cargo", "run", "--quiet", "--manifest-path",
-         str(REPO / "tools/verify/Cargo.toml"), "--", "--replay-only", *map(str, dirs)],
-        capture_output=True, text=True, cwd=REPO)
-    return r
-
+    return verify_cases(dirs, out / "verify.log")
 
 
 # ================================================================ plants
@@ -669,19 +703,6 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
     return fams
 
 
-def write_plant_rule_copy(rule_dir: Path, target: Path, rid: str) -> None:
-    """Copy a rule graph and apply replay-cadence parameter coupling."""
-    graph = json.loads(source_graph(rule_dir).read_text())
-    if rid in {"PMP-0004", "CHW-0009"}:
-        expected = 3600.0 / STEP_S
-        matches = [n for n in graph["@graph"]
-                   if n.get("@id", "").endswith(".count.k")]
-        if len(matches) != 1:
-            raise ValueError(f"{rid}: expected one count.k parameter, got {len(matches)}")
-        matches[0]["S231:value"]["@value"] = str(expected)
-    target.write_text(json.dumps(graph, indent=2))
-
-
 def plant_gate_windows(key: str | None, pts: dict, n: int) -> list:
     """Expect windows for one plant rule over a run of `n` samples.
 
@@ -882,6 +903,8 @@ def main():
                       help="TPR mode: add DELTA to POINT in the replayed inputs "
                            "(faulted-sensor-as-seen-by-FDD); FAILs are DETECTIONS")
     args = ap.parse_args()
+    if args.mode != "vavcal" and not (REPO / "target/gate/oce-tools/bin/oce").is_file():
+        ap.error("missing pinned oce; fetch the pinned sources and run the gate first")
     if args.step_s < 60 or 3600 % args.step_s:
         ap.error("--step-s must be at least 60 and divide 3600 exactly")
     STEP_S = args.step_s
@@ -969,7 +992,7 @@ def main():
         for rid, r in rules.items():
             fam = rid.split("-")[0].lower()
             pts = fams.get(fam) or fams.get("chw") or fams.get("hw")
-            if not all(p in pts for p in r["points"]):
+            if pts is None or not all(p in pts for p in r["points"]):
                 continue
             n = len(pts["oat"])
             wins = plant_gate_windows(PLANT_GATE.get(rid), pts, n)
@@ -981,7 +1004,6 @@ def main():
                       f"{evaluated_ticks} evaluated tick(s)")
             d = replay / rid
             d.mkdir(parents=True)
-            shutil.copy(source_graph(r["dir"]), d / "rule.cxf.jsonld")
             if rid == "HW-0010":
                 description = (
                     f"Healthy-baseline EnergyPlus week ({bdir.name}); target-loop boiler "
@@ -1002,10 +1024,7 @@ def main():
                 "expect": [{"output": "yFault", "from_s": a, "to_s": b_,
                             "equals": False} for a, b_ in wins],
             }
-            (d / "vectors.json").write_text(json.dumps({
-                "schema": "cxf-library/vectors/v1",
-                "clock": {"step_s": STEP_S, "horizon_s": (n - 1) * STEP_S},
-                "scenarios": [scen]}, indent=1))
+            write_case(d, r["dir"], (n - 1) * STEP_S, scen)
             dirs.append(d)
         for rid, r in chiller_rules.items():
             for chiller_name, pts in chillers.items():
@@ -1018,10 +1037,9 @@ def main():
                 safe_name = re.sub(r"[^a-z0-9]+", "_", chiller_name.lower()).strip("_")
                 d = replay / f"{rid}__{safe_name}"
                 d.mkdir(parents=True)
-                write_plant_rule_copy(r["dir"], d / "rule.cxf.jsonld", rid)
                 if rid == "CHW-0009":
                     rule_note = (
-                        f"The copied count graph uses count_scale={3600.0 / STEP_S:g} at the "
+                        f"The generated scenario uses count_scale={3600.0 / STEP_S:g} at the "
                         f"{STEP_S}s replay tick; sub-10-minute cycles remain unobservable."
                     )
                 else:
@@ -1042,10 +1060,7 @@ def main():
                     "expect": [{"output": "yFault", "from_s": a, "to_s": b_,
                                 "equals": False} for a, b_ in wins],
                 }
-                (d / "vectors.json").write_text(json.dumps({
-                    "schema": "cxf-library/vectors/v1",
-                    "clock": {"step_s": STEP_S, "horizon_s": (n - 1) * STEP_S},
-                    "scenarios": [scen]}, indent=1))
+                write_case(d, r["dir"], (n - 1) * STEP_S, scen)
                 dirs.append(d)
         for rid, r in pump_rules.items():
             for pump_name, pts in pumps.items():
@@ -1056,7 +1071,6 @@ def main():
                 safe_name = re.sub(r"[^a-z0-9]+", "_", pump_name.lower()).strip("_")
                 d = replay / f"{rid}__{safe_name}"
                 d.mkdir(parents=True)
-                write_plant_rule_copy(r["dir"], d / "rule.cxf.jsonld", rid)
                 scen = {
                     "name": f"{bdir.name}_{safe_name}".replace("-", "_").replace(".", "_").lower(),
                     "description": (
@@ -1070,10 +1084,7 @@ def main():
                     "expect": [{"output": "yFault", "from_s": a, "to_s": b_,
                                 "equals": False} for a, b_ in wins],
                 }
-                (d / "vectors.json").write_text(json.dumps({
-                    "schema": "cxf-library/vectors/v1",
-                    "clock": {"step_s": STEP_S, "horizon_s": (n - 1) * STEP_S},
-                    "scenarios": [scen]}, indent=1))
+                write_case(d, r["dir"], (n - 1) * STEP_S, scen)
                 dirs.append(d)
         tower_validation = {
             "schema": "cxf-library/simharness/tower-0005/v1",
@@ -1109,7 +1120,6 @@ def main():
                     continue
                 d = replay / f"{rid}__{safe_name}"
                 d.mkdir(parents=True)
-                shutil.copy(source_graph(r["dir"]), d / "rule.cxf.jsonld")
                 scen = {
                     "name": f"{bdir.name}_{safe_name}".replace("-", "_").replace(".", "_").lower(),
                     "description": (
@@ -1123,31 +1133,20 @@ def main():
                     "expect": [{"output": "yFault", "from_s": a, "to_s": b_, "equals": False}
                                for a, b_ in wins],
                 }
-                (d / "vectors.json").write_text(json.dumps({
-                    "schema": "cxf-library/vectors/v1",
-                    "clock": {"step_s": STEP_S, "horizon_s": (n - 1) * STEP_S},
-                    "scenarios": [scen],
-                }, indent=1))
+                write_case(d, r["dir"], (n - 1) * STEP_S, scen)
                 dirs.append(d)
-        rr = subprocess.run(["cargo", "run", "--quiet", "--manifest-path",
-                             str(REPO / "tools/verify/Cargo.toml"), "--", "--replay-only",
-                             *map(str, dirs)],
-                            capture_output=True, text=True, cwd=REPO)
-        log = rr.stdout + rr.stderr
-        (out / "verify.log").write_text(log)
-        outcomes = replay_results(log)
+        outcomes, exit_code = verify_cases(dirs, out / "verify.log")
         for tower_name, result in tower_validation["tower_objects"].items():
             safe_name = re.sub(r"[^a-z0-9]+", "_", tower_name.lower()).strip("_")
             result["replay_result"] = outcomes.get(
                 f"TOWER-0005__{safe_name}", "not_evaluated")
         (out / "tower_0005_validation.json").write_text(json.dumps(tower_validation, indent=1))
-        for line in log.splitlines():
-            if re.search(r"replay/|PASS|FAIL", line):
-                print(line if "replay/" not in line else "  " + line.split("replay/")[-1])
-        if rr.returncode:
-            print(f"verifier failed with exit status {rr.returncode}; see {out / 'verify.log'}",
-                  file=sys.stderr)
-            raise SystemExit(rr.returncode)
+        if exit_code:
+            print(
+                f"verification failed with exit status {exit_code}; see {out / 'verify.log'}",
+                file=sys.stderr,
+            )
+            raise SystemExit(exit_code)
         return
 
     if args.mode == "vavcal":
@@ -1185,31 +1184,23 @@ def main():
         print(f"TPR bias applied: {pt} += {delta} — FAILs below are DETECTIONS")
     rules = eligible_rules()
     print(f"eligible rules (points ⊆ mapped): {sorted(rules)}")
-    rr = emit_and_replay(bdir.name, loops_pts, rules, out)
-    log = rr.stdout + rr.stderr
-    (out / "verify.log").write_text(log)
-    # tally per rule (dir name carries RULE__LOOP)
+    outcomes, exit_code = emit_and_replay(bdir.name, loops_pts, rules, out)
     per_rule: dict = {}
-    cur = None
-    for line in log.splitlines():
-        m = re.search(r"replay/([A-Z]+-\d+)__(\S+)", line)
-        if m:
-            cur = m.groups()
-        elif cur and re.search(r"\b(PASS|FAIL)\b", line):
-            ok = "PASS" in line
-            per_rule.setdefault(cur[0], []).append((cur[1], ok, line.strip()))
-    print(f"\n{'rule':<12} {'loops':>5} {'clean':>5} {'FP':>3}")
-    findings = []
-    for rid in sorted(per_rule):
-        rows = per_rule[rid]
-        fp = [r for r in rows if not r[1]]
-        print(f"{rid:<12} {len(rows):>5} {len(rows)-len(fp):>5} {len(fp):>3}")
-        findings += [(rid, *r[0:1], r[2]) for r in fp]
-    for rid, lp, line in findings:
-        print(f"  FP {rid} @ {lp}: {line.split('—')[-1].strip()}")
+    label = "detection" if args.bias or args.faultmodel else "FP"
+    for name, status in outcomes.items():
+        rid, loop = name.split("__", 1)
+        per_rule.setdefault(rid, []).append(status)
+        if status == "fail":
+            print(f"  {label} {rid} @ {loop}")
+    print(f"\n{'rule':<12} {'loops':>5} {'clean':>5} {label:>3} {'unevaluated':>11}")
+    for rid, rows in sorted(per_rule.items()):
+        clean, failed = rows.count("pass"), rows.count("fail")
+        print(
+            f"{rid:<12} {len(rows):>5} {clean:>5} {failed:>3} {len(rows) - clean - failed:>11}"
+        )
     print(f"full log: {out}/verify.log")
-    if rr.returncode:
-        raise SystemExit(rr.returncode)
+    if exit_code:
+        raise SystemExit(exit_code)
 
 
 if __name__ == "__main__":

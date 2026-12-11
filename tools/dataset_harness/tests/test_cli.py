@@ -72,6 +72,26 @@ class DatasetHarnessCliTests(unittest.TestCase):
             code = harness.main(arguments)
         return code, stdout.getvalue(), stderr.getvalue()
 
+    def test_evaluable_replay_has_no_default_trace_producer(self):
+        with tempfile.TemporaryDirectory() as td:
+            output = Path(td) / "results.json"
+            code, _, stderr = self.invoke(
+                [
+                    "replay",
+                    "--adapter",
+                    "lbl-fpu",
+                    "--dataset",
+                    str(FIXTURE),
+                    "--rules",
+                    "FPB-0001",
+                    "--output",
+                    str(output),
+                ]
+            )
+            self.assertEqual(code, 2)
+            self.assertIn("library #176", stderr)
+            self.assertFalse(output.exists())
+
     def test_list_adapters_is_discoverable(self):
         code, stdout, stderr = self.invoke(["list-adapters"])
         self.assertEqual(code, 0, stderr)
