@@ -138,6 +138,9 @@ jobs:
       - name: Test the simulation harness
         run: python3 -m unittest discover -s tools/simharness -v
 
+      - name: Test the dataset harness
+        run: python3 -m unittest discover -s tools/dataset_harness/tests -v
+
   verify:
     name: Engine verification
     runs-on: ubuntu-latest

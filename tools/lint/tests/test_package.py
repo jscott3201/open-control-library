@@ -70,11 +70,23 @@ class DataPackageCheckTests(unittest.TestCase):
         self.assert_refused("differs from what the generator writes")
 
     def test_rust_files_beyond_the_five_data_package_files_are_refused(self):
-        for name in ("Cargo.toml", "Cargo.lock", "lib.rs"):
-            (self.root / "faults" / name).touch()
-            self.assert_refused(
-                f"faults/{name}: Rust file outside the data package (X-3)"
-            )
+        for name in (
+            "Cargo.toml",
+            "cargo.toml",
+            "CARGO.TOML",
+            "Cargo.lock",
+            "CaRgO.LoCk",
+            "lib.rs",
+            "lib.RS",
+            "lib.Rs",
+        ):
+            with self.subTest(name=name):
+                path = self.root / "faults" / name
+                path.touch()
+                self.assert_refused(
+                    f"faults/{name}: Rust file outside the data package (X-3)"
+                )
+                path.unlink()
 
     def test_a_registry_row_the_table_lacks_is_refused(self):
         path = self.root / "faults/registry.json"

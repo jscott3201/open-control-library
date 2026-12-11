@@ -146,6 +146,7 @@ step 'routine catalog lint: catalog' python3 tools/lint/routines.py
 step 'reference routine tests' python3 -m unittest discover -s tools/routines/tests -v
 step 'book generator tests' python3 -m unittest discover -s tools/book/tests -v
 step 'simulation harness tests' python3 -m unittest discover -s tools/simharness -v
+step 'dataset harness tests' python3 -m unittest discover -s tools/dataset_harness/tests -v
 
 # ── pr-gate.yml job `verify` ─────────────────────────────────────────────────
 select_engine_toolchain() {

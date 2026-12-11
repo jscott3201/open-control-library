@@ -242,7 +242,8 @@ def check(root: Path) -> list[str]:
             findings.append(f"Cargo.toml: `include` does not cover {path}")
     for path in tree_files(root):
         if (
-            Path(path).name in ("Cargo.toml", "Cargo.lock") or path.endswith(".rs")
+            Path(path).name.lower() in {"cargo.toml", "cargo.lock"}
+            or path.lower().endswith(".rs")
         ) and path not in {
             "Cargo.toml",
             "Cargo.lock",

@@ -205,7 +205,7 @@ dataset directory is always rejected.
 python3 -m unittest discover -s tools/dataset_harness/tests -v
 ```
 
-The local suite exercises the original synthetic PFPU/SFPU fixture and an explicit
+This suite runs in CI and exercises the original synthetic PFPU/SFPU fixture and an explicit
 trace double. Neither a pinned dataset replay nor a full-data FPR/TPR result is claimed.
 
 ## Adding a future adapter

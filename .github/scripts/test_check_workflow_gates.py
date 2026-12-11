@@ -170,6 +170,8 @@ GATE_CHECKOUT_REF = GATE_USE_CHECKOUT + "        with:\n          ref: ${{ env.C
 REGISTRY_LINT = "      - run: |\n          python3 tools/lint/registry.py\n"
 REGISTRY_LINT_RUN = "        run: |\n          python3 tools/lint/registry.py\n"
 FAULT_LIBRARY = "      - run: |\n          python3 tools/lint/verification_coverage.py\n"
+SIMHARNESS_TESTS = "python3 -m unittest discover -s tools/simharness -v"
+DATASET_TESTS = "python3 -m unittest discover -s tools/dataset_harness/tests -v"
 FULL_GATE = "      - run: |\n          bash .agents/gate.sh full\n"
 RESULT_CHECK = "        run: python3 .github/scripts/ci_ok.py\n"
 BOOK_CHECKOUT_TOKEN = "          persist-credentials: false\n      - run: mdbook build book\n"
@@ -321,6 +323,10 @@ CASES = [
                 "          bash .agents/gate.sh full\n"),
     ("gate-commands", "a removed dataset fixture replay is reintroduced", PR, FAULT_LIBRARY,
      FAULT_LIBRARY + "      - run: |\n          python3 tools/dataset_harness/harness.py replay\n"),
+    ("gate-commands", "the per-PR gate drops the simulation harness tests", PR,
+     run_step(SIMHARNESS_TESTS), ""),
+    ("gate-commands", "the per-PR gate drops the dataset harness tests", PR,
+     run_step(DATASET_TESTS), ""),
     ("gate-commands", "an extra tool crate test is reintroduced", PR, FAULT_LIBRARY,
      FAULT_LIBRARY + "      - run: |\n          cargo test --manifest-path tools/extra/Cargo.toml\n"),
     ("gate-commands", "the per-PR gate stops replaying the fault library", PR, FAULT_LIBRARY, ""),
@@ -360,6 +366,10 @@ CASES = [
      "VENV=target/gate-venv\n", "VENV=target/gate-venv\nshopt -u -o pipefail\n"),
     ("gate-script", "the script drops a command pr-gate.yml runs", GATE_SCRIPT_NAME,
      SCRIPT_REGISTRY_LINT, ""),
+    ("gate-script", "the script drops the simulation harness tests", GATE_SCRIPT_NAME,
+     f"step 'a gate command' {SIMHARNESS_TESTS}\n", ""),
+    ("gate-script", "the script drops the dataset harness tests", GATE_SCRIPT_NAME,
+     f"step 'a gate command' {DATASET_TESTS}\n", ""),
     ("gate-script", "a step's command loses a flag", GATE_SCRIPT_NAME,
      SCRIPT_CARGO_TEST, SCRIPT_CARGO_TEST.replace(" --locked", "")),
     ("gate-script", "the script runs a command pr-gate.yml does not", GATE_SCRIPT_NAME,
