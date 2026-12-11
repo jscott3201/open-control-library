@@ -185,7 +185,7 @@ def tree_files(root: Path) -> list[str]:
         return sorted({path for path in result.stdout.decode("utf-8").split("\0") if path})
     return sorted(
         path.relative_to(root).as_posix() for path in root.rglob("*")
-        if path.is_file() and ".git" not in path.relative_to(root).parts
+        if (path.is_file() or path.is_symlink()) and ".git" not in path.relative_to(root).parts
     )
 
 

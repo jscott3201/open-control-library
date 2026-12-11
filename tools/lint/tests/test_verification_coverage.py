@@ -158,6 +158,98 @@ class CoverageTests(unittest.TestCase):
             coverage.verify(self.root)
 
 
+class DefaultBindingTests(unittest.TestCase):
+    member = "Buildings.Controls.OBC.CDL.Types.SimpleController.PI"
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.bundle = Path(temporary.name) / "member-probe"
+        self.bundle.mkdir()
+        root = coverage.NAMESPACE + "member_probe"
+        # The parameter edges and values from pinned oce emit for a sequence with
+        # `param threshold : Real = 1.0` and a PID binding SimpleController.PI.
+        self.nodes = [
+            {
+                "@id": root,
+                "@type": "S231:Block",
+                "S231:hasParameter": [{"@id": root + ".threshold"}],
+            },
+            {
+                "@id": root + ".threshold",
+                "@type": "S231:Parameter",
+                "S231:value": {
+                    "@type": "http://www.w3.org/2001/XMLSchema#double",
+                    "@value": "1.0",
+                },
+            },
+            {
+                "@id": root + ".pid",
+                "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.PID",
+                "S231:hasParameter": [{"@id": root + ".pid.controllerType"}],
+            },
+            {
+                "@id": root + ".pid.controllerType",
+                "@type": "S231:Parameter",
+                "S231:value": self.member,
+            },
+        ]
+        catalog = {
+            "classes": [
+                {
+                    "class_path": "CDL.Reals.PID",
+                    "parameters": [
+                        {
+                            "name": "controllerType",
+                            "enumeration": "CDL.Types.SimpleController",
+                            "default": {"kind": "member", "value": "PI"},
+                        }
+                    ],
+                }
+            ]
+        }
+        with patch.object(
+            coverage.subprocess, "check_output", return_value=json.dumps(catalog)
+        ):
+            self.defaults = coverage.catalog_defaults(Path("stand-in-oce"))
+
+    def check(self, params):
+        (self.bundle / "graph.cxf.jsonld").write_text(
+            json.dumps({"@graph": self.nodes})
+        )
+        coverage.check_default_bindings(self.bundle, {"params": params}, self.defaults)
+
+    def test_unnamed_member_default_is_refused(self):
+        with self.assertRaisesRegex(
+            ValueError, r"pid\.controllerType: class default.*G-10"
+        ):
+            self.check({})
+
+    def test_card_named_member_default_passes(self):
+        self.check(
+            {"controller": {"cxf": "pid.controllerType", "default": self.member}}
+        )
+
+    def test_unnamed_nondefault_member_passes(self):
+        self.nodes[-1]["S231:value"] = (
+            "Buildings.Controls.OBC.CDL.Types.SimpleController.P"
+        )
+        self.check({})
+
+    def test_sequence_parameter_needs_no_catalog_class(self):
+        self.nodes = self.nodes[:2]
+        self.check({})
+
+    def test_missing_block_class_is_refused_even_if_binding_is_named(self):
+        del self.defaults["CDL.Reals.PID"]
+        with self.assertRaisesRegex(
+            ValueError, r"pid: class 'CDL.Reals.PID' missing.*G-10"
+        ):
+            self.check(
+                {"controller": {"cxf": "pid.controllerType", "default": self.member}}
+            )
+
+
 class VerifyBundleTests(unittest.TestCase):
     # The stand-in emits the unmodified, committed bytes for the source. Only the
     # temporary copy changes, so a comparison can't accidentally read its own result.

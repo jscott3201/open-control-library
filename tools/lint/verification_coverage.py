@@ -23,14 +23,23 @@ from tools.lint.fault_bundle import (
 from tools.lint.registry import read_rows
 
 OCE = Path("target/gate/oce-tools/bin/oce")
+# oce emit qualifies both block classes and enum member values with this Modelica path.
+OBC_PATH = "Buildings.Controls.OBC."
 
 
 def catalog_defaults(oce: Path) -> dict:
     catalog = json.loads(subprocess.check_output([oce, "catalog", "--json"]))
-    return {
-        row["class_path"]: {p["name"]: p["default"] for p in row["parameters"] or []}
-        for row in catalog["classes"]
-    }
+    defaults = {}
+    for row in catalog["classes"]:
+        parameters = {}
+        for param in row["parameters"] or []:
+            default = param["default"]
+            if default["kind"] == "member":
+                member = f"{OBC_PATH}{param['enumeration']}.{default['value']}"
+                default = {**default, "value": member}
+            parameters[param["name"]] = default
+        defaults[row["class_path"]] = parameters
+    return defaults
 
 
 def check_default_bindings(directory: Path, card: dict, defaults: dict) -> None:
@@ -39,14 +48,23 @@ def check_default_bindings(directory: Path, card: dict, defaults: dict) -> None:
     named = check_parameters(card["params"], root["@id"], nodes)
     by_id = {node["@id"]: node for node in nodes}
     for block in nodes:
-        for ref in block.get("S231:hasParameter", []):
+        bindings = block.get("S231:hasParameter", [])
+        if block is root or not bindings:
+            continue
+        class_path = block["@type"].removeprefix(f"http://example.org#{OBC_PATH}")
+        if class_path not in defaults:
+            raise ValueError(
+                f"{block['@id']}: class {class_path!r} missing from pinned oce catalog (G-10)"
+            )
+        for ref in bindings:
             node_id = ref["@id"]
             if node_id in named:
                 continue
-            class_path = block["@type"].removeprefix(
-                "http://example.org#Buildings.Controls.OBC."
-            )
             param = node_id.removeprefix(block["@id"] + ".")
+            if param not in defaults[class_path]:
+                raise ValueError(
+                    f"{node_id}: parameter {param!r} missing from pinned catalog class {class_path!r} (G-10)"
+                )
             default = defaults[class_path][param]
             # Neither a required binding nor a derived expression has a literal default.
             if default["kind"] in ("required", "derived"):

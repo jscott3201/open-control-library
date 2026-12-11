@@ -88,6 +88,15 @@ class DataPackageCheckTests(unittest.TestCase):
                 )
                 path.unlink()
 
+    def test_rust_symlinks_outside_the_data_package_are_refused_without_git(self):
+        for name, target in (("linked.rs", "ENGINE_PIN"), ("Cargo.toml", "missing")):
+            with self.subTest(name=name):
+                path = self.root / "faults" / name
+                path.symlink_to(self.root / target)
+                self.assert_refused(
+                    f"faults/{name}: Rust file outside the data package (X-3)"
+                )
+
     def test_a_registry_row_the_table_lacks_is_refused(self):
         path = self.root / "faults/registry.json"
         registry = json.loads(path.read_text(encoding="utf-8"))
