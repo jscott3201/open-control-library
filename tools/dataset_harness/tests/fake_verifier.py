@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Original test double for the cxf-verify JSON trace contract."""
+"""Original test double for the dataset JSON trace contract."""
 
 from __future__ import annotations
 

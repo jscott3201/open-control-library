@@ -65,7 +65,7 @@ Here's a real one — AHU-0016, simultaneous heating and cooling:
   service → confirm, with typical costs and times.
 - **Fault clusters** (`clusters/`) — faults that share a root cause, with a
   trigger rule and a fix order.
-- **CI verification** (`oce` and `tools/verify`) — every pull request replays every rule
+- **CI verification** (pinned `oce`) — every pull request replays every rule
   against the engine commit in `ENGINE_PIN`, and the same gate runs again after
   each merge and once a day. One required status, `CI OK`, summarizes it.
 
@@ -110,10 +110,6 @@ bash .github/scripts/pinned-sources.sh fetch
 # run the whole gate: lints, tests, every rule replayed on the pinned engine, the book
 bash .agents/gate.sh
 
-# replay a draft fault (scenarios only)
-target/gate/oce-tools/bin/oce verify faults/fpb/FPB-0001/vectors.json \
-  --subject faults/fpb/FPB-0001/graph.cxf.jsonld
-
 # replay a verified fault, including its mutants
 target/gate/oce-tools/bin/oce verify faults/ahu/AHU-0016/vectors.json \
   --subject faults/ahu/AHU-0016/graph.cxf.jsonld --require-mutants-caught
@@ -132,7 +128,7 @@ The issue-to-merge process, the standing rules and what CI runs when are in
 - **`points/`** — canonical point dictionaries.
 - **`playbooks/`**, **`clusters/`** — remediation workflows and fault syndromes.
 - **`ENGINE_PIN`** — the one engine commit every verified stamp refers to.
-- **`tools/`** — the lints and the book generator, and the inherited verifier that the pinned `oce` tool replaces (issue #109).
+- **`tools/`** — the Python lints, registry-driven `oce` verification, offline harnesses and book generator.
 
 ## License
 

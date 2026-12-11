@@ -22,8 +22,8 @@
           "additionalProperties": false,
           "required": ["mode", "path", "sha256"],
           "properties": {
-            "mode": {"enum": ["repository-default", "repository-binary", "explicit-untrusted"]},
-            "path": {"type": "string", "minLength": 1},
+            "mode": {"enum": ["not-run", "explicit-untrusted"]},
+            "path": {"type": ["string", "null"], "minLength": 1},
             "sha256": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}
           }
         },

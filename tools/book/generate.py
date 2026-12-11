@@ -80,6 +80,14 @@ def yaml_list(v):
     return v if isinstance(v, list) else ([] if v is None else [v])
 
 
+def stamp_text(stamp: dict) -> str:
+    score = stamp["mutants"]
+    return (
+        f"engine `{stamp['engine_version']}`, `{stamp['content_id']}`, "
+        f"vectors `{stamp['spec_id']}`, {score['caught']}/{score['total']} mutants caught"
+    )
+
+
 def render_fault_page(
     fid: str, fdir: Path, fm: dict, body: str, known: set, point_corpus
 ) -> str:
@@ -87,19 +95,9 @@ def render_fault_page(
 
     status = fm.get("status", "")
     verified = fm.get("verified") or {}
-    if status == "verified" and "mutants" in verified:
-        score = verified["mutants"]
-        status = (
-            f"**verified** — engine `{verified['engine_version']}`, `{verified['content_id']}`, "
-            f"vectors `{verified['spec_id']}`, {score['caught']}/{score['total']} mutants caught"
-        )
-    elif status == "verified" and verified:
-        status = (
-            f"**verified** — engine `{verified.get('engine_rev')}`, "
-            f"`{verified.get('content_id')}`, {verified.get('date')}"
-        )
     rows = [
-        ("Status", status),
+        ("Status", f"**{status}** — {stamp_text(verified)}" if verified else status),
+        ("Authoring source", f"[graph.oce]({fid}.oce)"),
         ("Severity", str(fm.get("severity", ""))),
         ("Method", fm.get("method", "")),
         ("Phase", str(fm.get("phase", ""))),
@@ -200,6 +198,7 @@ def build_family(family_dir: Path, known: set, point_corpus):
             render_fault_page(fid, fdir, fm, body, known, point_corpus),
             encoding="utf-8",
         )
+        shutil.copyfile(fdir / "graph.oce", dest / f"{fid}.oce")
         svg = fdir / "diagram.svg"
         if svg.is_file():
             copy_svg(svg, dest / f"{fid}.svg")
@@ -349,6 +348,8 @@ def build_routines(destination=None):
                "software evidence, not commissioning or safe actuation evidence.\n",
                "| | |", "|---|---|",
                f"| **Status** | {row['status']} |",
+               f"| **Verification** | {stamp_text(fm['verified'])} |",
+               "| **Authoring source** | [graph.oce](graph.oce) |",
                f"| **Source baseline** | {fm['standard']} |",
                f"| **Included clauses** | {fm['g36']} |",
                "| **Execution profile** | Algebraic, scalar, Open Control Engine reference replay |",

@@ -17,8 +17,8 @@
 #
 # `parent` defaults to the directory that holds this repository. The sources are fetched by exact
 # commit with plain git: tools/lint/g36_source.py requires the Modelica checkouts' origin to be
-# github.com/lbl-srg/modelica-buildings, and tools/verify/build.rs requires the engine checkout's
-# HEAD to equal ENGINE_PIN with no tracked modification.
+# github.com/lbl-srg/modelica-buildings. The gate checks HEAD and tracked modifications before
+# building oce from the engine checkout.
 
 set -euo pipefail
 

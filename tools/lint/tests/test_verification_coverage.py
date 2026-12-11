@@ -18,6 +18,10 @@ class CoverageTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+        self.defaults = {"test": {}}
+        catalog = patch.object(coverage, "catalog_defaults", return_value=self.defaults)
+        catalog.start()
+        self.addCleanup(catalog.stop)
         self.fault = Path("faults/ahu/AHU-0016")
         self.routine = Path("routines/g36/zone-state")
         for directory in (self.fault, self.routine):
@@ -50,8 +54,18 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(
             replay.call_args_list,
             [
-                call(self.root / coverage.OCE, self.root / self.fault, "verified"),
-                call(self.root / coverage.OCE, self.root / self.routine, "reference"),
+                call(
+                    self.root / coverage.OCE,
+                    self.root / self.fault,
+                    "verified",
+                    self.defaults,
+                ),
+                call(
+                    self.root / coverage.OCE,
+                    self.root / self.routine,
+                    "reference",
+                    None,
+                ),
             ],
         )
         self.assertIn(
@@ -108,8 +122,8 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(
             replay.call_args_list,
             [
-                call(oce, self.root / self.fault, "verified"),
-                call(oce, self.root / self.routine, "reference"),
+                call(oce, self.root / self.fault, "verified", self.defaults),
+                call(oce, self.root / self.routine, "reference", None),
             ],
         )
         self.assertEqual(
@@ -213,7 +227,7 @@ class VerifyBundleTests(unittest.TestCase):
                     self.card.pop("verified", None)
                 self.write_card()
                 with self.assertRaisesRegex(ValueError, "status or stamp presence"):
-                    coverage.verify_bundle(self.oce, self.bundle, registry)
+                    coverage.verify_bundle(self.oce, self.bundle, registry, None)
                 self.assertEqual(self.commands, [])
                 self.get_id.assert_not_called()
 
@@ -232,7 +246,7 @@ class VerifyBundleTests(unittest.TestCase):
                 self.commands.clear()
                 self.get_id.reset_mock()
                 self.assertEqual(
-                    coverage.verify_bundle(self.oce, self.bundle, status), (7, 3)
+                    coverage.verify_bundle(self.oce, self.bundle, status, None), (7, 3)
                 )
                 for verb, operands in (
                     ("fmt", [["--check", source] for source in sources]),
@@ -268,7 +282,7 @@ class VerifyBundleTests(unittest.TestCase):
                 self.assertEqual(json.loads(original), json.loads(changed))
                 path.write_bytes(changed)
                 with self.assertRaises(ValueError) as failed:
-                    coverage.verify_bundle(self.oce, self.bundle, "verified")
+                    coverage.verify_bundle(self.oce, self.bundle, "verified", None)
                 self.assertEqual(
                     str(failed.exception), f"{name}: differs from oce {operation}"
                 )
@@ -279,14 +293,28 @@ class VerifyBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(
             ValueError, "verified.content_id differs from oce id"
         ):
-            coverage.verify_bundle(self.oce, self.bundle, "verified")
+            coverage.verify_bundle(self.oce, self.bundle, "verified", None)
+
+    def test_unnamed_assignment_equal_to_a_catalog_default_is_refused(self):
+        # Named threshold and delay parameters are allowed to equal their defaults.
+        defaults = {
+            "CDL.Reals.GreaterThreshold": {"t": {"kind": "real", "value": 5.0}},
+            "CDL.Logical.TrueDelay": {
+                "delayTime": {"kind": "required"},
+                "delayOnInit": {"kind": "boolean", "value": False},
+            },
+        }
+        coverage.check_default_bindings(self.bundle, self.card, defaults)
+        defaults["CDL.Logical.TrueDelay"]["delayOnInit"]["value"] = True
+        with self.assertRaisesRegex(ValueError, "persist.delayOnInit.*G-10"):
+            coverage.verify_bundle(self.oce, self.bundle, "verified", defaults)
 
     def test_nonzero_oce_command_cannot_pass_a_bundle(self):
         for verb in ("fmt", "validate", "emit", "verify"):
             with self.subTest(verb=verb):
                 self.refused_command = verb
                 with self.assertRaises(subprocess.CalledProcessError) as failed:
-                    coverage.verify_bundle(self.oce, self.bundle, "verified")
+                    coverage.verify_bundle(self.oce, self.bundle, "verified", None)
                 self.assertEqual(failed.exception.cmd[1], verb)
 
     def test_remaining_stamp_fields_must_match_the_receipt(self):
@@ -295,4 +323,4 @@ class VerifyBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(
             ValueError, "verified stamp differs from receipt.json"
         ):
-            coverage.verify_bundle(self.oce, self.bundle, "verified")
+            coverage.verify_bundle(self.oce, self.bundle, "verified", None)

@@ -169,7 +169,7 @@ GATE_USE_CHECKOUT = GATE_JOB + "    timeout-minutes: 45\n    steps:\n" + USE_CHE
 GATE_CHECKOUT_REF = GATE_USE_CHECKOUT + "        with:\n          ref: ${{ env.CHECKOUT_REF }}\n"
 REGISTRY_LINT = "      - run: |\n          python3 tools/lint/registry.py\n"
 REGISTRY_LINT_RUN = "        run: |\n          python3 tools/lint/registry.py\n"
-FAULT_LIBRARY = f"      - run: |\n          {gates.LOG_FAULT_REPLAY}\n"
+FAULT_LIBRARY = "      - run: |\n          python3 tools/lint/verification_coverage.py\n"
 FULL_GATE = "      - run: |\n          bash .agents/gate.sh full\n"
 RESULT_CHECK = "        run: python3 .github/scripts/ci_ok.py\n"
 BOOK_CHECKOUT_TOKEN = "          persist-credentials: false\n      - run: mdbook build book\n"
@@ -182,10 +182,9 @@ BUILD_JOB = "  build:\n    runs-on: ubuntu-latest\n"
 BUILD_TIMEOUT = "    timeout-minutes: 15\n"
 ESCAPED_SOFT_FAILURE_KEY = '"continue-on-\\x65rror"'
 SCRIPT_REGISTRY_LINT = "step 'a gate command' python3 tools/lint/registry.py\n"
-SCRIPT_CARGO_TEST = "cargo test --locked --manifest-path tools/verify/Cargo.toml\n"
-SCRIPT_FAULT_LIBRARY = f"  {gates.REPLAY_FAULT_LIBRARY} | tee target/gate/verify-all.log\n"
+SCRIPT_CARGO_TEST = "cargo test --locked\n"
+SCRIPT_INSTALL_OCE = f"  {gates.INSTALL_OCE}\n"
 SCRIPT_PINNED_SOURCES = f"  {gates.CHECK_SOURCES} && select_engine_toolchain && sources_ok=1\n"
-SCRIPT_REPLAY_THEN_ASSERT = "--output target/dataset-harness/ci-lbl-fpu-results.json &&\n"
 SCRIPT_VENV = '  "$GATE_PYTHON" -m venv "$VENV" || return 1\n'
 SCRIPT_TOOLCHAIN_CHECK = '  if ! rustup run "$channel" rustc --version; then\n'
 
@@ -320,11 +319,15 @@ CASES = [
     ("gate-if", "a gate step is conditional", RELEASE,
      FULL_GATE, "      - if: github.ref == 'refs/heads/main'\n        run: |\n"
                 "          bash .agents/gate.sh full\n"),
+    ("gate-commands", "a removed dataset fixture replay is reintroduced", PR, FAULT_LIBRARY,
+     FAULT_LIBRARY + "      - run: |\n          python3 tools/dataset_harness/harness.py replay\n"),
+    ("gate-commands", "an extra tool crate test is reintroduced", PR, FAULT_LIBRARY,
+     FAULT_LIBRARY + "      - run: |\n          cargo test --manifest-path tools/extra/Cargo.toml\n"),
     ("gate-commands", "the per-PR gate stops replaying the fault library", PR, FAULT_LIBRARY, ""),
     ("gate-commands", "a per-PR gate command is allowed to fail", PR,
      REGISTRY_LINT, "      - run: |\n          python3 tools/lint/registry.py || true\n"),
     ("gate-commands", "a per-PR gate command loses a flag", PR,
-     FAULT_LIBRARY, FAULT_LIBRARY.replace(" --locked", "")),
+     SCRIPT_CARGO_TEST, SCRIPT_CARGO_TEST.replace(" --locked", "")),
     ("gate-commands", "a per-PR gate job ends before its commands", PR,
      REGISTRY_LINT, "      - run: |\n          exit 0\n" + REGISTRY_LINT),
     ("gate-commands", "the per-PR gate gains a job the pin does not list", PR,
@@ -352,7 +355,7 @@ CASES = [
     ("gate-script", "a later line turns pipefail off", GATE_SCRIPT_NAME,
      "VENV=target/gate-venv\n", "VENV=target/gate-venv\nset +o pipefail\n"),
     ("gate-script", "a step function turns errexit off", GATE_SCRIPT_NAME,
-     "fault_library() {\n", "fault_library() {\n  set +e\n"),
+     "install_oce() {\n", "install_oce() {\n  set +e\n"),
     ("gate-script", "a later line changes an option through shopt", GATE_SCRIPT_NAME,
      "VENV=target/gate-venv\n", "VENV=target/gate-venv\nshopt -u -o pipefail\n"),
     ("gate-script", "the script drops a command pr-gate.yml runs", GATE_SCRIPT_NAME,
@@ -379,20 +382,20 @@ CASES = [
     ("gate-script", "a path variable a step uses is assigned twice", GATE_SCRIPT_NAME,
      "MDBOOK_DIR=target/mdbook-bin\n", "MDBOOK_DIR=target/mdbook-bin\nMDBOOK_DIR=/usr/bin\n"),
     ("gate-script", "a step function is no longer called", GATE_SCRIPT_NAME,
-     "step 'a step function' fault_library\n", ""),
+     "step 'a step function' install_oce\n", ""),
     ("gate-script", "a step function is called with arguments", GATE_SCRIPT_NAME,
-     "step 'a step function' fault_library\n", "step 'a step function' fault_library --dry\n"),
+     "step 'a step function' install_oce\n", "step 'a step function' install_oce --dry\n"),
     ("gate-script", "a step calls a function that is not a step function", GATE_SCRIPT_NAME,
-     "step 'a step function' fault_library\n",
-     "step 'a step function' fault_library\nstep 'totals' observed_totals\n"),
+     "step 'a step function' install_oce\n",
+     "step 'a step function' install_oce\nstep 'totals' observed_totals\n"),
     ("gate-script", "a step function returns before its commands", GATE_SCRIPT_NAME,
-     "fault_library() {\n", "fault_library() {\n  return 0\n"),
+     "install_oce() {\n", "install_oce() {\n  return 0\n"),
     ("gate-script", "a step function's command is allowed to fail", GATE_SCRIPT_NAME,
-     SCRIPT_FAULT_LIBRARY, SCRIPT_FAULT_LIBRARY.replace("\n", " || true\n")),
+     SCRIPT_INSTALL_OCE, SCRIPT_INSTALL_OCE.replace("\n", " || true\n")),
     ("gate-script", "a step function's command sits behind an operator that never runs it",
-     GATE_SCRIPT_NAME, SCRIPT_FAULT_LIBRARY, "  sources_ok=1 ||" + SCRIPT_FAULT_LIBRARY[1:]),
-    ("gate-script", "the replay's assertion runs only when the replay fails", GATE_SCRIPT_NAME,
-     SCRIPT_REPLAY_THEN_ASSERT, SCRIPT_REPLAY_THEN_ASSERT.replace("&&", "||")),
+     GATE_SCRIPT_NAME, SCRIPT_INSTALL_OCE, "  sources_ok=1 ||" + SCRIPT_INSTALL_OCE[1:]),
+    ("gate-script", "toolchain selection runs only on a bad pin", GATE_SCRIPT_NAME,
+     SCRIPT_PINNED_SOURCES, SCRIPT_PINNED_SOURCES.replace(" &&", " ||", 1)),
     ("gate-script", "a failing pin check no longer stops the step", GATE_SCRIPT_NAME,
      SCRIPT_PINNED_SOURCES, SCRIPT_PINNED_SOURCES.replace(" &&", ";")),
     ("gate-script", "a failure branch is taken on success", GATE_SCRIPT_NAME,
@@ -445,8 +448,7 @@ ACCEPTED = [
      f"    needs: [{PR_JOBS}]\n",
      "    needs: [book, verify, lint, no-secret-scan, workflow-rules]\n"),
     ("gate-commands", "a pinned line is written with a continuation", PR,
-     FAULT_LIBRARY, "      - run: |\n          cargo run --locked \\\n"
-                    "            --manifest-path tools/verify/Cargo.toml -- --all | tee target/gate/verify-all.log\n"),
+     FAULT_LIBRARY, "      - run: |\n          python3 \\\n            tools/lint/verification_coverage.py\n"),
     ("gate-commands", "a run block has a blank line and its step a name", PR,
      REGISTRY_LINT, "      - name: Registry lint\n        run: |\n\n"
                     "          python3 tools/lint/registry.py\n"),
@@ -456,11 +458,11 @@ ACCEPTED = [
      LINT_JOB, "  lint:\n    name: Lint and unit tests\n    runs-on: ubuntu-latest\n"),
     ("gate-script", "a step's command is written with a continuation", GATE_SCRIPT_NAME,
      SCRIPT_CARGO_TEST,
-     "\\\n  cargo test --locked \\\n  --manifest-path tools/verify/Cargo.toml\n"),
+     "\\\n  cargo test \\\n  --locked\n"),
     ("gate-script", "a step's label is reworded", GATE_SCRIPT_NAME,
      SCRIPT_REGISTRY_LINT, "step 'registry lint (points)' python3 tools/lint/registry.py\n"),
     ("gate-script", "a step function has a comment and a blank line", GATE_SCRIPT_NAME,
-     "fault_library() {\n", "fault_library() {\n  # the log feeds the totals\n\n"),
+     "install_oce() {\n", "install_oce() {\n  # install from pinned source\n\n"),
     ("gate-script", "a path variable is written with braces", GATE_SCRIPT_NAME,
      '"$MDBOOK_DIR"/mdbook build book', '"${MDBOOK_DIR}/mdbook" build book'),
 ]
@@ -476,7 +478,7 @@ step() {
   "$@"
 }
 replay() {
-  # the log feeds the totals
+  # install from pinned source
 
   cargo run --locked -- --all | \\
     tee "$BIN/replay.log"
@@ -606,8 +608,7 @@ class PinnedGateCommands(unittest.TestCase):
     def test_a_gate_script_without_any_one_command_of_a_step_function_is_refused(self):
         inside = [command for command in gates.GATE_COMMANDS if gates.embedded(command)]
         self.assertEqual(inside, [
-            gates.CHECK_SOURCES, gates.TOOLCHAIN_CHANNEL, gates.INSTALL_OCE, gates.LOG_FAULT_REPLAY,
-            gates.REPLAY_DATASET, gates.ASSERT_DATASET,
+            gates.CHECK_SOURCES, gates.TOOLCHAIN_CHANNEL, gates.INSTALL_OCE,
         ])
         for command in inside:
             with self.subTest(command=command), tempfile.TemporaryDirectory() as tmp:

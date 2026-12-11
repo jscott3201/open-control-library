@@ -6,15 +6,13 @@ control content that runs on the
 Guideline 36 routine reference bundles, point dictionaries, remediation playbooks and fault
 clusters. Every rule is a CDL block graph shipped as CXF JSON-LD with executable vectors, and a
 rule is `verified` only when the engine at the commit in `ENGINE_PIN` replays every vector green.
-`SCHEMA.md` is the bundle contract the corpus is being converted to (L2 and L3, issues #107 and
-#108): the authoring text form is the source, the CXF is emitted by the pinned `oce` tool, and
-`verified` also requires that every mutant is caught.
+`SCHEMA.md` defines the bundle contract: the authoring text form is the source,
+the CXF is emitted by the pinned `oce` tool, and `verified` also requires that every mutant is caught.
 
 What it is not: it is not the engine, and it does not grow engine-shaped tooling. Code that loads,
-replays, compiles or authors control graphs belongs in the engine repository. The verifier and
-routine compiler under `tools/` are inherited and are scheduled for removal once the pinned `oce`
-tool replaces them (tracking issue #105). Nothing here is a deployable controller: the routine
-bundles are reference parts of a sequence.
+replays, compiles or authors control graphs belongs in the engine repository. The gate builds `oce`
+at `ENGINE_PIN`. Nothing here is a deployable controller: the routine bundles are reference parts
+of a sequence.
 
 `CLAUDE.md` is a symlink to this file.
 
@@ -49,7 +47,7 @@ contract. An issue labelled `blocked` waits on another; read the body. An issue 
 for a review comment.
 
 **Branch.** From `development`: `<area>/<what-it-does>` (`ci/github-gate-model`,
-`tools/verifier-complete-frames`). Never a milestone, step or issue number as the name.
+`tools/check-card-parameters`). Never a milestone, step or issue number as the name.
 
 **Build.** One pull request per issue unless the issue says otherwise. Keep the diff to the issue's
 scope; a fix you notice elsewhere is a new issue, not a drive-by.
@@ -118,7 +116,7 @@ is the one pull request into `development` that is not squash-merged.
    Modelica Buildings commits, the Python requirements the gate names, by version, the crates in
    each `Cargo.lock`, mdBook by checksum and every action by commit. These are not: the Python
    packages those requirements pull in, the Python patch release (CI asks for `3.12`) and the
-   runner image (`ubuntu-latest`). The dataset fixture the gate replays,
+   runner image (`ubuntu-latest`). The retained dataset harness fixture,
    `tools/dataset_harness/tests/fixtures/lbl_fpu_tiny`, is synthetic data written here in the
    shape of the public LBNL fan-powered-unit dataset; it holds no source records. A new outside
    spec, harness, fixture or dataset comes in only under an issue that names its source, its
@@ -161,9 +159,8 @@ green local run is not a green CI.
 `bash .github/scripts/pinned-sources.sh fetch` fetches that exact commit into the sibling
 directory `../open-control`, and the Modelica Buildings commits named in
 `routines/g36/SOURCE_RELEASE_PIN` and `SOURCE_DEVELOPMENT_PIN` into `../modelica-buildings-release`
-and `../modelica-buildings-development`. CI runs the same script. `tools/verify` builds against
-the engine checkout as a path dependency, and its build script refuses a checkout whose `HEAD`
-differs from the pin or whose tracked files are modified. The Rust toolchain is the channel named
+and `../modelica-buildings-development`. CI runs the same script, checks the pins and tracked
+worktree state, then builds `oce` from the pinned engine source. The Rust toolchain is the channel named
 in that checkout's `rust-toolchain.toml`, in CI and in the gate script, so the pin selects the
 compiler too. Nothing is downloaded as a built artifact: the engine publishes no release objects
 and nothing to crates.io.
@@ -205,10 +202,10 @@ that shadows a command all pass.
 | Path | Purpose |
 | --- | --- |
 | `SCHEMA.md` | The bundle contract and every other file format. |
-| `faults/<family>/<ID>/` | One fault bundle per folder. Until L2 and L3 convert it to the layout in `SCHEMA.md`: `card.md`, `rule.cxf.jsonld`, `vectors.json`, `diagram.svg`. `faults/registry.json` maps them. |
+| `faults/<family>/<ID>/` | One fault bundle per folder, with authoring source, emitted CXF, card, vectors, mutants, receipt and diagram. `faults/registry.json` maps them. |
 | `routines/` | The routine catalog: two Guideline 36 reference bundles, schemas, the source inventory and its pins. |
 | `points/`, `playbooks/`, `clusters/` | Point dictionaries, remediation playbooks, fault clusters. |
-| `tools/` | The inherited verifier and routine compiler, the lints, the dataset harness and the book generator. |
+| `tools/` | The lints, verification loop, offline harnesses and book generator. |
 | `book/` | mdBook configuration; `book/src/` and `book/book/` are generated and untracked. |
 | `ENGINE_PIN` | The engine commit every `verified` stamp refers to. |
 | `Cargo.toml`, `build.rs`, `src/` | The data package: the fault bundles as a Cargo package for a host to pin (`SCHEMA.md`, "The data package"). `src/bundles.rs` is generated by `python3 tools/lint/package.py --write`. It is data only and is not engine-shaped code. |

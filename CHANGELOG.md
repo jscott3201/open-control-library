@@ -16,6 +16,14 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Retire the library replay and graph-authoring tools
+
+- Use pinned `oce` for simulated fault scenarios and both routine matrices. Remove the
+  Rust tools and declaration CI steps; keep the five data-package files. Check card
+  defaults against emitted values and default bindings against the pinned catalog.
+  Link authoring sources and show stamp and mutant scores in the book. Retain the
+  dataset fixture offline pending a pinned trace verb (#176). (GitHub #109)
+
 ### Verify registered bundles independently of inherited replay
 
 - Check fault cards, parameter paths, vector references and point dictionaries in

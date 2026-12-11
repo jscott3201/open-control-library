@@ -102,7 +102,7 @@ MDBOOK_DIR=target/mdbook-bin
 GATE_PYTHON="${OCL_GATE_PYTHON:-python3}"
 
 clean_build_outputs() {
-  rm -rf "$VENV" "$MDBOOK_DIR" tools/routine-compiler/target tools/verify/target target/debug target/oce-build
+  rm -rf "$VENV" "$MDBOOK_DIR" target/debug target/oce-build
 }
 
 python_environment() {
@@ -114,7 +114,7 @@ python_environment() {
 }
 
 # Reports from an earlier run must not satisfy this one.
-rm -f target/g36-reference-results.json target/dataset-harness/ci-lbl-fpu-results.json
+rm -f target/g36-reference-results.json
 rm -rf target/gate
 mkdir -p target/gate
 
@@ -145,7 +145,7 @@ step 'routine catalog lint: semantics' python3 tools/lint/routine_semantics.py
 step 'routine catalog lint: catalog' python3 tools/lint/routines.py
 step 'reference routine tests' python3 -m unittest discover -s tools/routines/tests -v
 step 'book generator tests' python3 -m unittest discover -s tools/book/tests -v
-step 'external dataset harness tests' python3 -m unittest discover -s tools/dataset_harness/tests -v
+step 'simulation harness tests' python3 -m unittest discover -s tools/simharness -v
 
 # ── pr-gate.yml job `verify` ─────────────────────────────────────────────────
 select_engine_toolchain() {
@@ -166,20 +166,6 @@ install_oce() {
   (cd ../open-control && CARGO_TARGET_DIR="$OLDPWD/target/oce-build" cargo install --locked --path crates/leverage/oce-cli --root "$OLDPWD/target/gate/oce-tools")
 }
 
-fault_library() {
-  cargo run --locked --manifest-path tools/verify/Cargo.toml -- --all | tee target/gate/verify-all.log
-}
-
-dataset_fixture_replay() {
-  python3 tools/dataset_harness/harness.py replay \
-    --adapter lbl-fpu \
-    --dataset tools/dataset_harness/tests/fixtures/lbl_fpu_tiny \
-    --rules FPB-0001,FPB-0002,FPB-0003,FPB-0004,FPB-0005,FPB-0006 \
-    --verifier tools/verify/target/debug/cxf-verify \
-    --output target/dataset-harness/ci-lbl-fpu-results.json &&
-    python3 -c 'import json; p="target/dataset-harness/ci-lbl-fpu-results.json"; d=json.load(open(p)); assert d["schema"] == "cxf-library/dataset-validation/v1"; assert d["summary"]["fault_free_alarm_samples"] == 0; assert d["summary"]["target_declared_rule_case_pairs"] == 1; assert d["summary"]["target_detected_rule_case_pairs"] == 1'
-}
-
 # `step` calls the function in this shell, so the toolchain it exports reaches every cargo command
 # below, and `sources_ok` tells `engine_step` whether to run.
 step 'pinned sources at their pins, and the toolchain the pinned engine names' pinned_sources
@@ -190,29 +176,13 @@ engine_step 'G36 source inventory' \
   python3 tools/lint/g36_source.py --check \
   --release-root ../modelica-buildings-release \
   --development-root ../modelica-buildings-development
-engine_step 'G36 declaration package tests' \
-  cargo test --locked --manifest-path tools/routine-compiler/Cargo.toml
-engine_step 'G36 TrimAndRespond compiler integration' \
-  env OCL_G36_RELEASE_ROOT=../../../modelica-buildings-release \
-  OCL_G36_DEVELOPMENT_ROOT=../../../modelica-buildings-development \
-  cargo test --locked --manifest-path tools/routine-compiler/Cargo.toml \
-  --test g36_trim_and_respond -- --include-ignored
-engine_step 'G36 release declarations' \
-  cargo run --locked --manifest-path tools/verify/Cargo.toml -- \
-  --g36-declarations ../modelica-buildings-release
-engine_step 'routine library (generated deployments)' \
-  cargo run --locked --manifest-path tools/verify/Cargo.toml -- --routines
 engine_step 'G36 reference matrices replayed (not deployment qualification)' \
   python3 tools/routines/reference.py \
   --oce target/gate/oce-tools/bin/oce \
   --report target/g36-reference-results.json
-engine_step 'fault verifier unit tests' \
-  cargo test --locked --manifest-path tools/verify/Cargo.toml
-engine_step 'inherited fault verifier sweep (unconverted dirs)' fault_library
 engine_step 'data package tests' cargo test --locked
 engine_step 'data package ships exactly its files (cargo package --list)' \
   python3 tools/lint/package.py --cargo
-engine_step 'original tiny FPU fixture replayed through the pinned engine' dataset_fixture_replay
 
 # ── pr-gate.yml job `book` ───────────────────────────────────────────────────
 step 'checksum-pinned mdBook' bash tools/book/install-mdbook.sh "$MDBOOK_DIR"
@@ -221,14 +191,6 @@ step 'book build' "$MDBOOK_DIR/mdbook" build book
 
 # ── Report ───────────────────────────────────────────────────────────────────
 observed_totals() {
-  if [ -s target/gate/verify-all.log ]; then
-    printf '  fault verifier: %s; %s scenarios PASS, %s FAIL\n' \
-      "$(grep -m1 '^discovered ' target/gate/verify-all.log || echo 'no discovery line')" \
-      "$(grep -c '^  PASS ' target/gate/verify-all.log)" \
-      "$(grep -c '^  FAIL ' target/gate/verify-all.log)"
-  else
-    echo '  fault verifier: not run'
-  fi
   if [ -s target/g36-reference-results.json ]; then
     python3 - <<'PY' || echo '  reference replay: report unreadable'
 import json
@@ -277,7 +239,7 @@ NOT COVERED BY THIS SCRIPT — a green run here does not prove these pass:
     status and branch protection are GitHub's to evaluate. The workflow
     rules step reads the files; it does not run them.
   · publication of the book to GitHub Pages (book-pages.yml, on main).
-  · tools/simharness/test_harness.py. No gate runs it, here or in CI.
+  · field dataset trace replay (library #176), or a full EnergyPlus simulation.
 COVERAGE
 
 if [ "$MODE" != full ]; then

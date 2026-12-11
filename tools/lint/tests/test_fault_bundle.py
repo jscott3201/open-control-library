@@ -113,7 +113,9 @@ class FaultBundleTests(unittest.TestCase):
     def test_every_parameter_path_must_resolve_to_a_value(self):
         for path in ("unknown.t", "htgThr", ["htgThr.t", "bad.t"], []):
             with self.subTest(path=path):
-                self.write_card_fields(params={"threshold": {"cxf": path}})
+                self.write_card_fields(
+                    params={"threshold": {"cxf": path, "default": 5}}
+                )
                 with self.assertRaisesRegex(ValueError, "params.threshold.cxf.*C-7"):
                     lint_fault(self.bundle, "verified", self.corpus)
 
@@ -129,6 +131,17 @@ class FaultBundleTests(unittest.TestCase):
             ValueError, "params.initial_state.cxf.*chg.pre_u_start.*C-7"
         ):
             lint_fault(directory, "verified", self.corpus)
+
+    def test_each_parameter_path_must_match_the_card_default(self):
+        for default, paths in [
+            (1, "persist.delayOnInit"),
+            (5, ["htgThr.t", "persist.delayTime"]),
+        ]:
+            self.write_card_fields(
+                params={"setting": {"cxf": paths, "default": default}}
+            )
+            with self.assertRaisesRegex(ValueError, "params.setting.default.*C-8"):
+                lint_fault(self.bundle, "verified", self.corpus)
 
     def test_diagram_mention_without_a_body_link_is_refused(self):
         self.card.write_text(

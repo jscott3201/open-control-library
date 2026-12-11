@@ -241,6 +241,16 @@ def check(root: Path) -> list[str]:
         if not included(path, patterns):
             findings.append(f"Cargo.toml: `include` does not cover {path}")
     for path in tree_files(root):
+        if (
+            Path(path).name in ("Cargo.toml", "Cargo.lock") or path.endswith(".rs")
+        ) and path not in {
+            "Cargo.toml",
+            "Cargo.lock",
+            "build.rs",
+            "src/lib.rs",
+            GENERATED,
+        }:
+            findings.append(f"{path}: Rust file outside the data package (X-3)")
         if path.endswith(EXCLUDED_SUFFIXES) and included(path, patterns):
             findings.append(f"Cargo.toml: `include` ships {path}")
     return findings
@@ -275,7 +285,9 @@ def cargo_listing(root: Path) -> tuple[list[str], str | None]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description="Check the data package against the tree."
+    )
     parser.add_argument("--write", action="store_true", help=f"write {GENERATED} first")
     parser.add_argument("--cargo", action="store_true",
                         help="also compare with `cargo package --list`")
