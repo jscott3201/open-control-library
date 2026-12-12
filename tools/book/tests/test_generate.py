@@ -5,8 +5,20 @@ from pathlib import Path
 from tools.book import generate
 from tools.point_resolution import load_point_corpus
 
-
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
+
+
+class FaultAliasTests(unittest.TestCase):
+    def test_duplicate_redirect_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            path = root / "tools/book/fault-aliases.json"
+            path.parent.mkdir(parents=True)
+            path.write_text('{"SYS-FC-100":"SYS-0009","SYS-FC-100":"SYS-0010"}')
+            with self.assertRaisesRegex(
+                ValueError, "duplicate object key 'SYS-FC-100'"
+            ):
+                generate.read_fault_aliases(root)
 
 
 class PointBookGenerationTests(unittest.TestCase):

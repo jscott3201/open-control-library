@@ -35,7 +35,7 @@ A rule ships as a **bundle**: one folder whose files travel together.
 | `diagram.svg` | the block graph, drawn |
 
 All 137 faults across the fourteen families ship **verified**, with all seven
-entries above. At `ENGINE_PIN` (`605c8000`, engine version `0.9.0`), `oce verify` replayed
+entries above. At `ENGINE_PIN` (`e45a6190`, engine version `0.9.0`), `oce verify` replayed
 1,885 scenarios across those faults and the two reference routines in Reference
 mode and caught all 501 mutants. For per-bundle
 totals, see `receipt.json` in each [fault](faults/) or [routine](routines/g36/) bundle.
@@ -124,7 +124,11 @@ The issue-to-merge process, the standing rules and what CI runs when are in
 
 - **`SCHEMA.md`** — the bundle contract and every other file format. Read this first.
 - **`AGENTS.md`** — how work lands here: process, standing rules, CI and the gate.
-- **`faults/<equip>/<FAULT-ID>/`** — one bundle per fault rule; `faults/registry.json` maps them all.
+- **`registry.json`** — the generated `oce/registry/v1` index of both kinds, with card stamps and
+  SHA-256 hashes for every bundle file. After fetching the pinned sources and installing the gate
+  requirements, run `python3 tools/generate_registry.py --write` after a bundle edit. CI runs
+  `--check` against the pinned engine schema and compares the bytes. See [Registries](SCHEMA.md#registries).
+- **`faults/<equip>/<FAULT-ID>/`** — one bundle per fault rule.
 - **`routines/`** — the routine catalog: two Guideline 36 reference bundles, and the pins, schemas and inventories around them.
 - **`points/`** — canonical point dictionaries.
 - **`playbooks/`**, **`clusters/`** — remediation workflows and fault syndromes.

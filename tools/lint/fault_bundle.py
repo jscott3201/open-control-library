@@ -9,9 +9,7 @@ import yaml
 from tools.point_resolution import PointCorpus
 
 NAMESPACE = "urn:open-control-library:bundle:"
-CARD_SCHEMA = (
-    "cxf-library/fault-card/v1"  # SCHEMA.md, "Identifiers": retained until L3.
-)
+CARD_SCHEMA = "ocl/card/v1"
 CATEGORIES = (
     "CRITICAL_WASTE",
     "EFFICIENCY_LOSS",

@@ -26,29 +26,15 @@ class CoverageTests(unittest.TestCase):
         self.routine = Path("routines/g36/zone-state")
         for directory in (self.fault, self.routine):
             (self.root / directory).mkdir(parents=True)
-        (self.root / "faults/registry.json").write_text(
-            json.dumps(
-                {"rules": [{"family": "ahu", "id": "AHU-0016", "status": "verified"}]}
-            )
-        )
-        (self.root / "routines/registry.json").write_text(
-            json.dumps(
-                {
-                    "routines": [
-                        {
-                            "id": "zone-state",
-                            "directory": "g36/zone-state",
-                            "status": "reference",
-                        }
-                    ]
-                }
-            )
-        )
+        (self.root / "registry.json").write_text(json.dumps({"bundles": [
+            {"kind": "fault", "id": "AHU-0016", "path": str(self.fault), "status": "verified"},
+            {"kind": "routine", "id": "zone-state", "path": str(self.routine), "status": "reference"},
+        ]}))
         (self.root / self.fault / "graph.oce").touch()
         self.marker = self.root / self.routine / "graph.oce"
         self.marker.touch()
 
-    def test_both_registries_replay_without_inherited_results(self):
+    def test_both_kinds_replay_without_inherited_results(self):
         with patch.object(coverage, "verify_bundle", return_value=(2, 1)) as replay:
             coverage.verify(self.root)
         self.assertEqual(
@@ -105,7 +91,7 @@ class CoverageTests(unittest.TestCase):
             ],
         )
 
-    def test_failures_from_both_registries_are_reported_without_stale_totals(self):
+    def test_failures_from_both_kinds_are_reported_without_stale_totals(self):
         report = self.root / "target/gate/verification-coverage.txt"
         report.parent.mkdir(parents=True)
         report.write_text("previous successful run\n")
@@ -136,23 +122,23 @@ class CoverageTests(unittest.TestCase):
         self.assertFalse(report.exists())
 
     def test_duplicate_json_key_refuses_the_registry_before_replay(self):
-        registry = self.root / "faults/registry.json"
+        registry = self.root / "registry.json"
         registry.write_text(
             registry.read_text().replace('"status":', '"status": "draft", "status":')
         )
         with (
             patch.object(coverage, "verify_bundle") as replay,
             self.assertRaisesRegex(
-                ValueError, "faults/registry.json: duplicate object key 'status'"
+                ValueError, "registry.json: duplicate object key 'status'"
             ),
         ):
             coverage.verify(self.root)
         replay.assert_not_called()
 
     def test_duplicate_row_cannot_share_a_replay(self):
-        path = self.root / "faults/registry.json"
+        path = self.root / "registry.json"
         registry = json.loads(path.read_bytes())
-        registry["rules"] *= 2
+        registry["bundles"] *= 2
         path.write_text(json.dumps(registry))
         with self.assertRaisesRegex(ValueError, "duplicate bundle"):
             coverage.verify(self.root)

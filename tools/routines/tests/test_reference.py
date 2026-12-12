@@ -14,7 +14,7 @@ class ReferenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rows = r.catalog_rows()
-        cls.bundles = [(row, r.REPO / "routines" / row["directory"]) for row in cls.rows]
+        cls.bundles = [(row, r.REPO / row["path"]) for row in cls.rows]
         cls.refs = [r.validate_bundle(r.REPO, row) for row in cls.rows]
         cls.vectors = [r.read_json(d / "vectors.json") for _, d in cls.bundles]
 
@@ -62,7 +62,7 @@ class ReferenceTests(unittest.TestCase):
 
     def test_zero_tiny_positive_and_equal_limits_are_admissible(self):
         for h, c in ((0., -0.), (1e-12, 0.), (0., 1e-12), (1., 1.)):
-            bundle.validate_frame(dict(heating_loop=h, cooling_loop=c), self.refs[0])
+            bundle.validate_frame({"heating_loop": h, "cooling_loop": c}, self.refs[0])
         frame = self.vectors[1]["scenarios"][0]["inputs"]
         bundle.validate_frame(frame | {"occupied_min_flow": 0., "cooling_max_flow": 0.}, self.refs[1])
         bundle.validate_frame(frame | {"occupied_min_flow": 1., "cooling_max_flow": 1.}, self.refs[1])
@@ -131,13 +131,13 @@ class ReferenceTests(unittest.TestCase):
     def test_reference_row_cannot_claim_deployment_or_escape(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); (root / "routines").mkdir()
-            registry = {"schema": r.REGISTRY_SCHEMA, "routines": [self.rows[0]]}
-            for change in ({"status": "verified"}, {"directory": "../outside"}, {"id": "G36-SCOPE-05-03"}):
-                value = copy.deepcopy(registry); value["routines"][0].update(change)
-                (root / "routines/registry.json").write_text(json.dumps(value))
+            registry = {"schema": r.REGISTRY_SCHEMA, "engine_version": "0.9.0", "bundles": [self.rows[0]]}
+            for change in ({"status": "verified"}, {"path": "../outside"}, {"id": "G36-SCOPE-05-03"}):
+                value = copy.deepcopy(registry); value["bundles"][0].update(change)
+                (root / "registry.json").write_text(json.dumps(value))
                 self.reject(r.catalog_rows, root)
-            value = copy.deepcopy(registry); value["routines"].append(value["routines"][0])
-            (root / "routines/registry.json").write_text(json.dumps(value))
+            value = copy.deepcopy(registry); value["bundles"].append(value["bundles"][0])
+            (root / "registry.json").write_text(json.dumps(value))
             self.reject(r.catalog_rows, root)
 
     def test_empty_catalog_does_not_claim_engine_replay(self):

@@ -79,9 +79,8 @@ Every identifier is at revision 1.
 |---|---|
 | `ocl/card/v1` | `card.md` front matter, in every bundle |
 | `ocl/points/v1` | `points/<family>.points.json` |
-| `ocl/registry/v1` | `faults/registry.json` |
+| `oce/registry/v1` | `registry.json` |
 | `ocl/clusters/v1` | `clusters/clusters.json` |
-| `ocl/routine-registry/v1` | `routines/registry.json` |
 | `ocl/generated-routine-registry/v1` | `routines/generated-registry.json` |
 | `ocl/routine-class-manifest/v1` | `class-manifest.json` in a routine bundle |
 | `ocl/routine-interface/v1` | `interface.json` in a routine bundle |
@@ -101,13 +100,9 @@ The offline dataset harness defines its result in `tools/dataset_harness/result.
 Its `pinned` verifier mode records the gate build's source revision and binary digest.
 An `explicit-untrusted` producer supplies no engine revision; `not-run` means no evaluable segment.
 
-**Until L3 merges, write what the lints require, not what this table says.** The data files and
-the lints still carry the identifiers the tree had before this contract: the prefix `cxf-library/`
-in place of `ocl/`, with the routine registry, the routine interface and the coverage manifest
-above revision 1. The point dictionaries already use `ocl/points/v1`. A file added before the
-remaining identifiers are converted uses the
-identifier its lint accepts today. Converted faults retain `cxf-library/fault-card/v1`;
-the routine cards previously had no schema field and now carry `ocl/card/v1`.
+Both bundle lints require `ocl/card/v1`. For formats still awaiting conversion, use the
+identifier the lint accepts today. Some routine files still carry `cxf-library/` in place of
+`ocl/`, and the routine interface and coverage manifest are above revision 1.
 
 | # | Rule | Check |
 |---|---|---|
@@ -122,10 +117,9 @@ open-control-library/
 ├── SCHEMA.md                         # this contract
 ├── ENGINE_PIN                        # the one engine commit the oce tool is built from
 ├── Cargo.toml, build.rs, src/        # the data package: the fault bundles for a Cargo host
-├── faults/registry.json              # one row per fault bundle
+├── registry.json                     # one generated row per fault or routine bundle
 ├── faults/<family>/README.md         # chapter index for one equipment family
 ├── faults/<family>/<ID>/             # one bundle of kind fault
-├── routines/registry.json            # one row per routine bundle
 ├── routines/generated-registry.json  # deployment inventory, empty
 ├── routines/g36/<directory>/         # one bundle of kind routine
 ├── routines/g36/                     # source pins, source inventory, scope, coverage
@@ -178,7 +172,7 @@ The table states what each file is made from. `.agents/gate.sh` is the runnable 
 | `kind` | What the bundle is | Where it lives | Bundle id |
 |---|---|---|---|
 | `fault` | A fault detection rule: canonical points in, Boolean fault outputs out. | `faults/<family>/<ID>/` | `{FAMILY}-{NNNN}`: the family key in upper case, a hyphen, four digits |
-| `routine` | A reference part of a control sequence. It is not a deployable controller. | The directory its row in `routines/registry.json` names, under `routines/g36/` | `G36-05-(01..22)-<UPPERCASE-HYPHENATED-SLUG>` |
+| `routine` | A reference part of a control sequence. It is not a deployable controller. | The directory its row in `registry.json` names, under `routines/g36/` | `G36-05-(01..22)-<UPPERCASE-HYPHENATED-SLUG>` |
 | `sequence` | A complete control sequence for one piece of equipment. | No bundle of this kind exists. Its directory and id grammar are fixed, in this file, by the pull request that adds the first one. | not defined |
 
 A sequence, a routine or a fault lives in this library and never in the engine repository, which
@@ -190,7 +184,7 @@ keeps only a minimal conformance corpus.
 | B-2 | A bundle with no mutant does not meet [the bar](#the-bar): its status is `draft`, it has no `receipt.json`, and its card has no `verified` block. A bundle of any other status holds every file of [Files](#files) and at least one mutant. Kind `routine` has no `draft` status, so a routine bundle always holds a mutant. | the bundle lint |
 | B-3 | The card's `kind` is the kind its location gives: `fault` under `faults/`, `routine` under `routines/`. | the bundle lint |
 | B-4 | No bundle holds a `reference/` directory. The name is reserved for file-backed reference series, which the vector format does not have. | B-1 refuses it |
-| B-5 | Every fault bundle has exactly one row in `faults/registry.json`, and every routine bundle exactly one row in `routines/registry.json`; neither registry has a row without a bundle. | `tools/lint/registry.py` (faults); `tools/routines/reference.py` and `tools/lint/routine_schemas.py` (routines) |
+| B-5 | Each bundle has exactly one row in `registry.json` and each row names one bundle. | `tools/lint/registry.py` (faults); `tools/routines/reference.py` and `tools/lint/routine_schemas.py` (routines) |
 | B-6 | No bundle of kind `sequence` exists. | the two registry kinds and B-3; absence of any other kind outside registered locations is `reader` |
 | B-7 | A `draft` bundle holds `card.md`, `graph.oce`, `graph.cxf.jsonld`, `vectors.json` and `diagram.svg`. It may hold mutants, listed as T-5 requires, that are not all caught yet. It holds no `receipt.json`. V-1, V-2 and the T rules apply to it, and `oce verify vectors.json --subject graph.cxf.jsonld`, without `--require-mutants-caught`, exits 0 on it: a draft's scenarios pass on its own graph. | the bundle lint for the files; X-1 for the commands |
 
@@ -277,7 +271,7 @@ the tool built from it (V-4).
 
 | # | Rule | Check |
 |---|---|---|
-| I-1 | A fault id matches `{FAMILY}-{NNNN}`, equals its folder name and its card's `id`, its family is the directory the folder is in, and the numbers of a family are contiguous from `0001`. | `tools/lint/registry.py` checks the format, the folder name, the card's `id`, the contiguous numbers, and that the registry row's `family` is the id's prefix in lower case. That the folder sits in that family's directory is not yet checked (L3): `tools/lint/registry.py` |
+| I-1 | A fault id matches `{FAMILY}-{NNNN}`, equals its folder name and its card's `id`, its family is the directory the folder is in, and the numbers of a family are contiguous from `0001`. | `tools/lint/registry.py` checks the format, the folder name, the card's `id`, the contiguous numbers, and that the registry row's `equipment` is the id's prefix in lower case. It also checks the family directory. |
 | I-2 | A routine id matches the routine grammar of [Kinds](#kinds), is unique, and equals its card's `id`. | `tools/routines/reference.py` |
 | I-3 | A bundle id is never reused, and a bundle is not renamed without an issue that says so. | reader |
 | I-4 | The `sequence` statement of `graph.oce` names the bundle id in lower case with hyphens as underscores. | the bundle lint reads the root `@id` of `graph.cxf.jsonld`, which is the namespace followed by that name |
@@ -504,7 +498,7 @@ section does not name for the card's kind is refused.
 | `equipment` | string | An equipment family key: the stem of one file `points/<equipment>.points.json` |
 | `status` | enum | Kind `fault`: `draft` \| `verified`. Kind `routine`: `reference`. |
 | `g36` | string or null | The clause of ASHRAE Guideline 36 the bundle implements, or null. Never null for kind `routine`. |
-| `derived_from` | string or null | The id of the bundle this one is derived from, or null. It equals the `derived_from` statement of `graph.oce`. It is an opaque provenance id: nothing resolves it until the bundle index exists. |
+| `derived_from` | string or null | The id of the bundle this one is derived from, or null. It equals the `derived_from` statement of `graph.oce`. Use `ocl:<bundle-id>` for a stamped base in this index; use `none` in graph text for null. |
 | `verified` | map | [The stamp](#the-stamp). Absent while the status is `draft`. |
 
 `status` has three values and each has a check. `draft` makes no claim: the bundle has no stamp.
@@ -581,7 +575,7 @@ symbols to them explicitly.
 
 | # | Rule | Check |
 |---|---|---|
-| C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | the bundle lint checks the current identifier for each kind. The uniform identifier and closed key sets are not yet checked (L3). |
+| C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | both bundle lints check the identifier; closed key sets are not yet checked. |
 | C-2 | `id` equals the bundle id, and for a fault the folder name. `equipment` is a dictionary key, and for a fault the family folder. | the bundle lint |
 | C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | `tools/lint/fault_bundle.py` |
 | C-4 | `points` and `outputs` are not empty. Every entry of `points` resolves in the family dictionary. | `tools/lint/fault_bundle.py`, using `tools/point_resolution.py` |
@@ -589,7 +583,7 @@ symbols to them explicitly.
 | C-6 | `adjudicates.verdict` is one of its two values, `adjudicates.points` is not empty, and each of its points is among the card's own `points`. | `tools/lint/fault_bundle.py` |
 | C-7 | Every path in `params.<name>.cxf` names a parameter that `graph.oce` assigns on that block. | `tools/lint/fault_bundle.py` |
 | C-8 | `params.<name>.default` equals the value `graph.oce` assigns at each path of that parameter. | `tools/lint/fault_bundle.py` against emitted parameter values; G-3 checks the emission |
-| C-9 | `derived_from` is null or an id in the engine's provenance-id grammar. | `oce validate`, `invalid-provenance-id`, through G-4 |
+| C-9 | `derived_from` is null or `ocl:<bundle-id>`; chains resolve without cycles in at most 32 edges. | `oce validate`, `invalid-provenance-id`, through G-4; `tools/generate_registry.py` |
 | C-10 | Kind `routine`: `deployment` is the exact string above, `g36` names the included clauses, and `standard` names their edition. | the bundle lint checks nonempty clause text and the two references' 2018 baseline; the citation against `source.md` is `reader` |
 | C-11 | Kind `routine`: each key of `integer_codes` names an Integer input of the graph, and its codes are consecutive from 1. Each pair of `ordered_inputs` names two Real inputs of the graph that declare one unit. | the bundle lint |
 | C-12 | The name, the method and the status in the bundle's registry row equal the card's. | `tools/lint/registry.py` (faults); `tools/routines/reference.py` (routines: id, name and status) |
@@ -755,18 +749,23 @@ The engine executes CXF and does not read a dictionary.
 
 ## Registries
 
-`faults/registry.json` (`ocl/registry/v1`) is an object with `schema` and `rules`. Each row of
-`rules` has exactly `id`, `family`, `name`, `method` and `status`. When a card is added or changes
-its name, method or status, its row changes in the same pull request.
+`registry.json` is generated by `python3 tools/generate_registry.py --write` from the cards
+and files of the same checkout. Never edit it. The engine owns the closed schema at
+`crates/leverage/oce-registry/schema/registry.schema.json` at `ENGINE_PIN`. The root keys are
+`schema` (`oce/registry/v1`), `engine_version` (from that pin) and `bundles` (ASCII id order).
+Canonical JSON uses UTF-8, sorted keys, two-space indentation, LF and a final newline.
+
+Each row carries the card's `id`, `kind`, `name`, `status`, `equipment`, `g36`, `derived_from`
+and, only for faults, `method`. `verified` copies the entire card stamp and `content_id` repeats
+its content id; both are null for drafts. `path` is the repository-relative bundle directory:
+`faults/<equipment>/<id>` or a unique nested directory under `routines/g36/`. A scope anchor
+is never a row. `files` lists every file in ASCII order of bundle-relative `path`, with its
+length in `bytes` and lowercase hex `sha256` of the exact bytes. Consumers read the index and
+files at one commit. Only the book uses `tools/book/fault-aliases.json` for legacy redirects.
 
 A family chapter, `faults/<family>/README.md`, is authored prose with an index table of the
 family's bundles: id, name, severity, method and status. That the table agrees with the cards is
 `not yet checked (L3)`: `tools/lint/registry.py`.
-
-`routines/registry.json` (`ocl/routine-registry/v1`) is an object with exactly `schema` and
-`routines`. Each row has exactly `id`, `name`, `status` and `directory`. `status` is `reference`.
-A directory is a unique, safe path below `g36/`, relative to `routines/`, and holds one routine
-bundle. A scope anchor of `scope.json` is never a row.
 
 `routines/generated-registry.json` (`ocl/generated-routine-registry/v1`) is an object with exactly
 `schema` and `deployments`. `deployments` is an empty list. It is the only inventory that may ever
@@ -775,9 +774,9 @@ permission to deploy. An empty inventory means that no deployment scenario was t
 
 | # | Rule | Check |
 |---|---|---|
-| R-1 | The rows of `faults/registry.json` and the fault bundles are in one-to-one correspondence. | `tools/lint/registry.py` |
-| R-2 | A row of `faults/registry.json` has exactly the five keys above. | not yet checked (L3): `tools/lint/registry.py` |
-| R-3 | `routines/registry.json` has the shape above, and each directory holds a complete routine bundle. | `tools/routines/reference.py` |
+| R-1 | Rows and bundle directories correspond one to one. | `tools/generate_registry.py --check`, B-5 and `tools/lint/verification_coverage.py` |
+| R-2 | The index satisfies the pinned schema and regenerates byte for byte, including every stamp and manifest. | `tools/generate_registry.py --check`; X-1 checks the stamps against pinned `oce` |
+| R-3 | Each routine row identifies a complete reference bundle. | `tools/routines/reference.py` |
 | R-4 | `routines/generated-registry.json` has the shape above and `deployments` is empty. | `tools/lint/routines.py` |
 
 ## Routine catalog
@@ -1129,12 +1128,12 @@ replays, compiles and compares no graph (X-3 holds for it). Nothing is published
 | `Cargo.toml` | Authored. | The manifest: the licence, no `publish = false`, no dependencies, and the `include` list. |
 | `Cargo.lock` | Generated by cargo. | Lists the package alone. |
 | `src/lib.rs` | Authored. | The public API. |
-| `src/bundles.rs` | Generated. | `python3 tools/lint/package.py --write` writes it from `faults/registry.json` and `ENGINE_PIN`: one row per fault bundle, embedding its files. |
+| `src/bundles.rs` | Generated. | `python3 tools/lint/package.py --write` writes it from `registry.json` and `ENGINE_PIN`: one row per fault bundle, embedding its files. |
 | `build.rs` | Authored. | Finds the commit the package is built from. It reads `.cargo_vcs_info.json` or else the checkout's `.git`, runs no program and reads no bundle. It asks cargo to watch only files that exist, so a copy with neither is not rebuilt on every run. |
 
 What a consumer may rely on, at one commit of this repository:
 
-- `bundles()` lists every bundle of kind `fault` that `faults/registry.json` lists, in ascending
+- `bundles()` lists every bundle of kind `fault` that `registry.json` lists, in ascending
   byte order of id, and `bundle(id)` finds one by its exact id.
 - For each bundle, `graph()`, `vectors()` and `card()` return the tracked file byte for byte:
   `graph.cxf.jsonld`, `vectors.json` in `oce/vectors/v1` and `card.md`, respectively.
@@ -1143,7 +1142,7 @@ What a consumer may rely on, at one commit of this repository:
   `.git`, and is absent otherwise: when the packaging record says the sources were modified, and
   for a vendored copy (`cargo vendor`), which keeps neither. A host may require it to equal the
   commit it pinned when it is present, and must not require it to be present.
-  `FAULT_REGISTRY` is `faults/registry.json`.
+  `REGISTRY` holds the complete root `registry.json`, including routine metadata.
 - Nothing is stable from one commit to the next: the bytes, the content ids and the pin are those
   of the commit. A replay result obtained through the package is a result about that commit, and
   is obtained again after the conversion (L2, L3) and after every advance of `ENGINE_PIN`.
@@ -1153,11 +1152,11 @@ The pull request that first needs one of them adds it here.
 
 | # | Rule | Check |
 |---|---|---|
-| K-1 | `src/bundles.rs` is exactly what the generator writes from the tree: one row for every row of `faults/registry.json`, in ascending order of id, and the engine pin as `ENGINE_PIN` holds it. | `tools/lint/package.py` |
+| K-1 | `src/bundles.rs` is exactly what the generator writes from the tree: one row for every fault row of `registry.json`, in ascending order of id, and the engine pin as `ENGINE_PIN` holds it. | `tools/lint/package.py` |
 | K-2 | Every bundle the package lists has the three embedded files, and no directory under `faults/<family>/` holds a card without a registry row. | `tools/lint/package.py` |
 | K-3 | The manifest has a `license`, is not marked unpublished and has no dependencies of any kind. | `tools/lint/package.py` |
-| K-4 | The `include` list covers every embedded file and every file of the package, and matches no `.svg` anywhere in the tree. Cargo reads the patterns as gitignore patterns, so a pattern that matches a directory takes every file under it. Each pattern is anchored and has no `**` and no negation, and holds only the characters `A-Z a-z 0-9 . _ / * -`, so that no bracket, brace, escape, `?` or whitespace is read differently by the check than by cargo. `cargo package --list` names exactly the files of the package, the embedded files and the files cargo writes itself (`Cargo.lock`, `Cargo.toml.orig` and, in a git checkout, `.cargo_vcs_info.json`). | `tools/lint/package.py`; `python3 tools/lint/package.py --cargo`, a gate step, for the listing |
-| K-5 | The package builds and its tests pass with `--locked` and with no sibling checkout: the listed ids equal the registry's, each bundle is found by its id, and `ENGINE_PIN` equals the file. | `cargo test --locked`, a gate step |
+| K-4 | The `include` list ships root `registry.json` and covers every embedded file and every file of the package, and matches no `.svg` anywhere in the tree. Cargo reads the patterns as gitignore patterns, so a pattern that matches a directory takes every file under it. Each pattern is anchored and has no `**` and no negation, and holds only the characters `A-Z a-z 0-9 . _ / * -`, so that no bracket, brace, escape, `?` or whitespace is read differently by the check than by cargo. `cargo package --list` names exactly the files of the package, the embedded files and the files cargo writes itself (`Cargo.lock`, `Cargo.toml.orig` and, in a git checkout, `.cargo_vcs_info.json`). | `tools/lint/package.py`; `python3 tools/lint/package.py --cargo`, a gate step, for the listing |
+| K-5 | The package builds and its tests pass with `--locked` and with no sibling checkout: the listed ids equal the index's fault ids, each bundle is found by its id, and `ENGINE_PIN` equals the file. | `cargo test --locked`, a gate step |
 | K-6 | The package's sources read bundle files only through `include_bytes!` and `include_str!`, and no source parses a graph or a vector file. | reader |
 | K-7 | A change of bundle layout changes the file names in `tools/lint/package.py` and in the `include` list of `Cargo.toml`, and writes the table again, in the pull request that moves the files. The public functions keep their names. The generator selects `graph.cxf.jsonld` for a converted fault and `rule.cxf.jsonld` for an inherited fault. L3 brings the faults back to one layout. A host tells the two vector forms apart by the vector file's own `schema` value. | reader; K-1 fails until the table is written again, and K-2 and K-4 fail while a name or a pattern is missing |
 
@@ -1172,7 +1171,7 @@ when. The gate builds `oce` from the engine checkout that
 The coverage check requires exactly one verification per registered fault or routine directory.
 
 There is no batch mode: `oce verify` takes one vector file and one graph, and the gate loops over
-the bundles the registries list. A bundle that the loop does not reach is not verified, whatever
+the bundles the index lists. A bundle that the loop does not reach is not verified, whatever
 its card says.
 
 | # | Rule | Check |
@@ -1195,7 +1194,7 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`605c8000`, engine version `0.9.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`e45a6190`, engine version `0.9.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;
 no contract here relies on an unpinned engine branch. The routines were written by hand,
@@ -1207,5 +1206,5 @@ default is Checked execution.
 |---|---|
 | Authoring features and enum ports (engine #487, #465) | The library uses scalar, unconditional routine boundaries. Modes use Integer codes as declared on the card. A broader profile needs a contract change. |
 | Banded and conditional comparisons (engine #741), file-backed series (#685) | `within`/`of` and `when` are available at the pin. Stamped bundles still require exact comparison; the separate generated matrix can name a band. No bundle ships file-backed series or a `reference/` directory. |
-| Registry index and `oce fetch` (engine #515) | `derived_from` remains opaque in this library until the index work (library #110). |
+| Registry index and `oce fetch` (engine #515) | The pin supplies the schema and reader. Fetch is separate engine work (#990). |
 | Engine release-gate replay and vendored conformance cases (engine #516, #517) | These consume library evidence, not the other way around. |

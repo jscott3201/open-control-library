@@ -187,6 +187,9 @@ jobs:
       - name: Install Python dependencies
         run: python3 -m pip install --requirement tools/lint/requirements-routine-schemas.txt PyYAML==6.0.3
 
+      - name: Regenerate the bundle index against the pinned schema and compare bytes
+        run: python3 tools/generate_registry.py --check
+
       - name: Verify every registered bundle with pinned oce
         run: python3 tools/lint/verification_coverage.py
 

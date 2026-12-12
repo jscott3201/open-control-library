@@ -147,6 +147,7 @@ PR_GATE = {
         INSTALL_OCE,
         "python3 tools/dataset_harness/record_build.py",
         INSTALL_REQUIREMENTS,
+        "python3 tools/generate_registry.py --check",
         "python3 tools/lint/verification_coverage.py",
         (
             "python3 tools/lint/g36_source.py --check"

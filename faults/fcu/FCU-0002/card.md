@@ -1,5 +1,5 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
 kind: fault
 derived_from: null
 id: FCU-0002

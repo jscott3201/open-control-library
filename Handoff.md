@@ -53,7 +53,7 @@ In the first-pass run, the two graphs passed engine replay: **21 authored scenar
 1,760 fault scenarios** passed the existing engine verifier without graph edits.
 These counts are software evidence, not functional commissioning or certification.
 At that baseline the reference unit tests also exercised input refusal, no-vacuous assertions,
-malformed graphs, and incomplete/misleading engine traces. Today CI checks the schemas, G36 source inventory and both bundle registries;
+malformed graphs, and incomplete/misleading engine traces. Today CI checks the schemas, G36 source inventory and the bundle index;
 `oce` from `ENGINE_PIN` runs all graph verification.
 
 Use the repository's normal sibling `open-control` checkout and existing engine

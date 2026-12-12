@@ -53,9 +53,9 @@ pub const ENGINE_PIN: &str = bundles::ENGINE_PIN;
 /// equal when this is `Some`, and must not require `Some`.
 pub const LIBRARY_COMMIT: Option<&str> = option_env!("OCL_LIBRARY_COMMIT");
 
-/// The fault registry, `faults/registry.json`, as tracked: one row per bundle with its id,
-/// family, name, method and status.
-pub const FAULT_REGISTRY: &[u8] = bundles::FAULT_REGISTRY;
+/// The bundle index, `registry.json`, as tracked. Only rows of kind `fault`
+/// have embedded bundle data.
+pub const REGISTRY: &[u8] = bundles::REGISTRY;
 
 /// The kind of a bundle, as `SCHEMA.md` defines kinds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -147,29 +147,29 @@ pub fn bundle(id: &str) -> Option<&'static Bundle> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ENGINE_PIN, FAULT_REGISTRY, Kind, LIBRARY_COMMIT, bundle, bundles};
-    use std::string::String;
+    use super::{ENGINE_PIN, Kind, LIBRARY_COMMIT, REGISTRY, bundle, bundles};
     use std::vec::Vec;
 
     fn is_commit(text: &str) -> bool {
         text.len() == 40 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
     }
 
-    /// The ids the registry lists, read without a JSON parser: the value of every `"id"` key.
-    fn registry_ids() -> Vec<String> {
-        let text = core::str::from_utf8(FAULT_REGISTRY).expect("the registry is UTF-8");
-        let mut ids: Vec<String> = text
-            .split("\"id\"")
-            .skip(1)
-            .map(|rest| {
-                let value = rest
-                    .split('"')
-                    .nth(1)
-                    .expect("an id key has a string value");
-                String::from(value)
-            })
-            .collect();
-        ids.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
+    /// Canonical rows have adjacent id and kind lines at exactly six spaces.
+    fn registry_ids() -> Vec<&'static str> {
+        let text = core::str::from_utf8(REGISTRY).expect("the registry is UTF-8");
+        let mut lines = text.lines().peekable();
+        let mut ids = Vec::new();
+        while let Some(line) = lines.next() {
+            if let Some(id) = line.strip_prefix(r#"      "id": ""#) {
+                match lines.peek().copied() {
+                    Some(r#"      "kind": "fault","#) => {
+                        ids.push(id.strip_suffix(r#"","#).unwrap())
+                    }
+                    Some(r#"      "kind": "routine","#) => (),
+                    _ => panic!("expected a canonical bundle kind"),
+                }
+            }
+        }
         ids
     }
 
@@ -187,7 +187,7 @@ mod tests {
     }
 
     #[test]
-    fn bundles_are_exactly_the_registry_rows_in_id_order() {
+    fn bundles_are_exactly_the_fault_rows_in_id_order() {
         let ids: Vec<&str> = bundles().iter().map(|b| b.id()).collect();
         assert!(!ids.is_empty());
         assert!(

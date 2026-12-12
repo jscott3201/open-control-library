@@ -99,6 +99,7 @@ jobs:
           rustup toolchain install "$channel" --profile minimal --no-self-update
 
       - name: Run the full gate script
+        # Includes byte regeneration of registry.json and pinned stamp verification.
         run: bash .agents/gate.sh full
 
   # The single required status for branch protection on `main`. It reports on every run and fails

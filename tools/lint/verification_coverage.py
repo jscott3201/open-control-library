@@ -129,12 +129,12 @@ def verify_bundle(
 def verify(root: Path) -> None:
     report = root / "target/gate/verification-coverage.txt"
     report.unlink(missing_ok=True)
-    faults = read_rows(root, "faults/registry.json", "rules")
-    routines = read_rows(root, "routines/registry.json", "routines")
-    rows = [(Path("faults", row["family"], row["id"]), row["status"]) for row in faults]
-    rows.extend((Path("routines", row["directory"]), row["status"]) for row in routines)
+    bundles = read_rows(root)
+    faults = [row for row in bundles if row["kind"] == "fault"]
+    routines = [row for row in bundles if row["kind"] == "routine"]
+    rows = [(Path(row["path"]), row["status"]) for row in bundles]
     paths = {path for path, _ in rows}
-    if len(paths) != len(rows) or len({r["id"] for r in faults + routines}) != len(
+    if len(paths) != len(rows) or len({r["id"].lower() for r in bundles}) != len(
         rows
     ):
         raise ValueError("duplicate bundle in a registry")
