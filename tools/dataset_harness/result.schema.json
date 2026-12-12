@@ -22,7 +22,7 @@
           "additionalProperties": false,
           "required": ["mode", "path", "sha256"],
           "properties": {
-            "mode": {"enum": ["not-run", "explicit-untrusted"]},
+            "mode": {"enum": ["not-run", "pinned", "explicit-untrusted"]},
             "path": {"type": ["string", "null"], "minLength": 1},
             "sha256": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}
           }

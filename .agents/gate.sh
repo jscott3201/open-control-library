@@ -171,6 +171,7 @@ install_oce() {
 # below, and `sources_ok` tells `engine_step` whether to run.
 step 'pinned sources at their pins, and the toolchain the pinned engine names' pinned_sources
 engine_step 'install oce from the pinned source' install_oce
+engine_step 'record pinned oce build identity' python3 tools/dataset_harness/record_build.py
 engine_step 'every registered bundle verified with pinned oce' python3 tools/lint/verification_coverage.py
 
 engine_step 'G36 source inventory' \
@@ -181,6 +182,7 @@ engine_step 'G36 reference matrices replayed (not deployment qualification)' \
   python3 tools/routines/reference.py \
   --oce target/gate/oce-tools/bin/oce \
   --report target/g36-reference-results.json
+engine_step 'synthetic FPU dataset fixture replayed with pinned oce' python3 -m unittest tools.dataset_harness.tests.fixture_replay -v
 engine_step 'data package tests' cargo test --locked
 engine_step 'data package ships exactly its files (cargo package --list)' \
   python3 tools/lint/package.py --cargo
@@ -192,6 +194,18 @@ step 'book build' "$MDBOOK_DIR/mdbook" build book
 
 # ── Report ───────────────────────────────────────────────────────────────────
 observed_totals() {
+  if [ -s target/gate/dataset.json ]; then
+    python3 - <<'PY' || echo '  dataset replay: report unreadable'
+import json
+s = json.load(open("target/gate/dataset.json"))["summary"]
+print(f"  synthetic FPU: {s['results']} results, {s['evaluable_samples']} evaluable samples, "
+      f"{s['fault_free_alarm_samples']} fault-free alarm samples, "
+      f"{s['target_detected_rule_case_pairs']}/{s['target_declared_rule_case_pairs']} targets detected, "
+      f"median latency {s['median_detection_latency_s']} s")
+PY
+  else
+    echo '  dataset replay: not run'
+  fi
   if [ -s target/g36-reference-results.json ]; then
     python3 - <<'PY' || echo '  reference replay: report unreadable'
 import json
@@ -240,7 +254,7 @@ NOT COVERED BY THIS SCRIPT — a green run here does not prove these pass:
     status and branch protection are GitHub's to evaluate. The workflow
     rules step reads the files; it does not run them.
   · publication of the book to GitHub Pages (book-pages.yml, on main).
-  · field dataset trace replay (library #176), or a full EnergyPlus simulation.
+  · field datasets beyond the synthetic FPU fixture, or a full EnergyPlus simulation.
 COVERAGE
 
 if [ "$MODE" != full ]; then

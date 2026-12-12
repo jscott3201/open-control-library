@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Offline external-dataset inspection and CXF replay CLI."""
 
 from __future__ import annotations
@@ -7,36 +6,30 @@ import argparse
 import csv
 import hashlib
 import json
-import math
 import re
 import statistics
 import subprocess
 import sys
 import tempfile
-from collections import defaultdict
-from datetime import datetime, time, timezone
+from datetime import UTC, datetime, time
 from pathlib import Path
 from typing import Any
-
 
 REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from tools.dataset_harness.adapters import ADAPTERS  # noqa: E402
-from tools.dataset_harness.adapters.lbl_fpu import (  # noqa: E402
-    DatasetError,
+from tools.dataset_harness.adapters import ADAPTERS
+from tools.dataset_harness.adapters.lbl_fpu import (
     KNOWN_RULES,
+    DatasetError,
     LoadedCase,
     conversion_description,
 )
 
-
 RESULT_SCHEMA = "cxf-library/dataset-validation/v1"
-TRACE_SCHEMA = "cxf-library/replay-trace/v1"
+TRACE_SCHEMA = "oce-report/1"
 ENGINE_PIN = (REPO / "ENGINE_PIN").read_text().strip()
-MAX_TRACE_SCENARIOS = 512
-MAX_TRACE_SAMPLES = 1_000_000
 MAX_TRACE_STDOUT_BYTES = 256 * 1024 * 1024
 MAX_TRACE_STDERR_BYTES = 2 * 1024 * 1024
 TRACE_TIMEOUT_S = 300
@@ -51,7 +44,7 @@ def parse_datetime_bound(value: str | None, *, end: bool = False) -> datetime | 
             parsed_date = datetime.fromisoformat(value).date()
         except ValueError as exc:
             raise DatasetError(f"invalid date selector {value!r}; use YYYY-MM-DD") from exc
-        return datetime.combine(parsed_date, time.max if end else time.min, tzinfo=timezone.utc)
+        return datetime.combine(parsed_date, time.max if end else time.min, tzinfo=UTC)
     candidate = value.replace("Z", "+00:00")
     try:
         parsed = datetime.fromisoformat(candidate)
@@ -101,6 +94,7 @@ def rule_content_id(rule: str) -> str:
     engine = REPO.parent / "open-control"
     try:
         if oce.is_file():
+            verifier_digest(None)
             command = [str(oce)]
             cwd = REPO
         else:
@@ -144,115 +138,114 @@ def rule_content_id(rule: str) -> str:
     return content_id
 
 
-def compress_series(values: list[Any], step_s: int) -> Any:
-    if all(value == values[0] for value in values):
-        return values[0]
-    steps: list[dict[str, Any]] = []
-    sentinel = object()
-    previous: Any = sentinel
-    for index, value in enumerate(values):
-        if value != previous:
-            steps.append({"t": index * step_s, "value": value})
-            previous = value
-    return steps
-
-
-def vectors_for_segments(loaded: LoadedCase, inputs: list[str], segments: list[tuple[int, list[int]]]) -> dict[str, Any]:
-    if not segments:
-        raise DatasetError("internal error: cannot build vectors for an empty segment group")
-    lengths = {len(indices) for _, indices in segments}
-    if len(lengths) != 1:
-        raise DatasetError("internal error: a vector group must contain equal-length segments")
-    length = lengths.pop()
-    scenarios = []
-    for segment_number, indices in segments:
-        scenarios.append(
-            {
-                "name": f"{loaded.spec.case_id}__segment_{segment_number:04d}",
-                "description": "Temporary gated external-dataset replay window",
-                "inputs": {
-                    point: compress_series([loaded.rows[index][point] for index in indices], loaded.spec.step_s)
-                    for point in inputs
-                },
-                "expect": [],
-            }
-        )
-    return {
-        "schema": "cxf-library/vectors/v1",
-        "clock": {"step_s": loaded.spec.step_s, "horizon_s": (length - 1) * loaded.spec.step_s},
-        "scenarios": scenarios,
-    }
-
-
-def verifier_command(verifier: Path, rule_dir: Path, vectors_path: Path) -> list[str]:
-    resolved = verifier.resolve()
-    prefix = (
-        [sys.executable, str(resolved)] if resolved.suffix == ".py" else [str(resolved)]
-    )
-    return [*prefix, "--trace-json", str(rule_dir), str(vectors_path)]
+def verifier_digest(verifier: Path | None) -> str:
+    binary = verifier or REPO / "target/gate/oce-tools/bin/oce"
+    digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+    if verifier is None:
+        build = json.loads(binary.with_suffix(".build.json").read_text())
+        if build != {"revision": ENGINE_PIN, "sha256": digest}:
+            raise DatasetError("oce build does not match ENGINE_PIN or binary; rerun the gate")
+    return "sha256:" + digest
 
 
 def run_trace(
-    verifier: Path, rule: str, vectors_path: Path, expected_content_id: str
-) -> dict[str, Any]:
-    command = verifier_command(verifier, REPO / "faults" / "fpb" / rule, vectors_path)
-    with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
-        try:
-            completed = subprocess.run(
-                command,
-                cwd=REPO,
-                stdout=stdout_file,
-                stderr=stderr_file,
-                timeout=TRACE_TIMEOUT_S,
-                check=False,
+    verifier: Path | None,
+    rule: str,
+    loaded: LoadedCase,
+    inputs: list[str],
+    indices: list[int],
+    expected_content_id: str,
+) -> list[bool]:
+    binary = (verifier or REPO / "target/gate/oce-tools/bin/oce").resolve()
+    prefix = [sys.executable, str(binary)] if binary.suffix == ".py" else [str(binary)]
+    command = [*prefix, "replay", str(rule_graph(rule)), "-", "--format", "json", "--render", "never"]
+    with tempfile.TemporaryFile(mode="w+", newline="", encoding="utf-8") as source:
+        writer = csv.writer(source)
+        writer.writerow(["time", *inputs])
+        for tick, index in enumerate(indices):
+            row = loaded.rows[index]
+            writer.writerow(
+                [
+                    tick * loaded.spec.step_s,
+                    *(int(row[key]) if isinstance(row[key], bool) else row[key] for key in inputs),
+                ]
             )
-        except subprocess.TimeoutExpired as exc:
-            raise DatasetError(f"{rule}: verifier trace exceeded {TRACE_TIMEOUT_S}s timeout") from exc
-        stdout_size = stdout_file.seek(0, 2)
-        stderr_size = stderr_file.seek(0, 2)
-        if stdout_size > MAX_TRACE_STDOUT_BYTES:
-            raise DatasetError(f"{rule}: verifier trace exceeded the {MAX_TRACE_STDOUT_BYTES}-byte stdout limit")
-        if stderr_size > MAX_TRACE_STDERR_BYTES:
-            raise DatasetError(f"{rule}: verifier trace exceeded the {MAX_TRACE_STDERR_BYTES}-byte stderr limit")
-        stdout_file.seek(0)
-        stderr_file.seek(0)
-        try:
-            stdout = stdout_file.read().decode("utf-8")
-            stderr = stderr_file.read().decode("utf-8")
-        except UnicodeDecodeError as exc:
-            raise DatasetError(f"{rule}: verifier trace output is not UTF-8") from exc
+        source.seek(0)
+        with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+            try:
+                completed = subprocess.run(
+                    command,
+                    cwd=REPO,
+                    stdin=source,
+                    stdout=stdout_file,
+                    stderr=stderr_file,
+                    timeout=TRACE_TIMEOUT_S,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise DatasetError(f"{rule}: verifier trace exceeded {TRACE_TIMEOUT_S}s timeout") from exc
+            stdout_size = stdout_file.seek(0, 2)
+            stderr_size = stderr_file.seek(0, 2)
+            if stdout_size > MAX_TRACE_STDOUT_BYTES:
+                raise DatasetError(f"{rule}: verifier trace exceeded the {MAX_TRACE_STDOUT_BYTES}-byte stdout limit")
+            if stderr_size > MAX_TRACE_STDERR_BYTES:
+                raise DatasetError(f"{rule}: verifier trace exceeded the {MAX_TRACE_STDERR_BYTES}-byte stderr limit")
+            stdout_file.seek(0)
+            stderr_file.seek(0)
+            try:
+                stdout = stdout_file.read().decode("utf-8")
+                stderr = stderr_file.read().decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise DatasetError(f"{rule}: verifier trace output is not UTF-8") from exc
     if completed.returncode != 0:
         detail = stderr.strip() or stdout.strip()
         raise DatasetError(f"{rule}: verifier trace failed with exit {completed.returncode}: {detail[-2000:]}")
     try:
-        trace = json.loads(stdout)
+        report = json.loads(stdout)
     except json.JSONDecodeError as exc:
         raise DatasetError(f"{rule}: verifier returned non-JSON trace output") from exc
+    return observed_faults(report, expected_content_id, len(indices), loaded.spec.step_s)
+
+
+def observed_faults(report: Any, expected_content_id: str, count: int, step_s: int) -> list[bool]:
+    if (
+        not isinstance(report, dict)
+        or report.get("schema") != TRACE_SCHEMA
+        or report.get("command") != "replay"
+        or report.get("ok") is not True
+    ):
+        raise DatasetError("expected a successful oce replay report")
+    if report.get("content_id") != expected_content_id:
+        raise DatasetError("replay content id does not match graph")
+    trace = report.get("trace")
     if not isinstance(trace, dict):
-        raise DatasetError(f"{rule}: verifier trace root must be an object")
-    if trace.get("schema") != TRACE_SCHEMA:
-        raise DatasetError(f"{rule}: verifier returned unsupported trace schema {trace.get('schema')!r}")
-    if trace.get("engine_pin") != ENGINE_PIN:
-        raise DatasetError(
-            f"{rule}: verifier engine pin {trace.get('engine_pin')!r} does not match repository ENGINE_PIN {ENGINE_PIN}"
-        )
-    if trace.get("engine_source_revision") != ENGINE_PIN:
-        raise DatasetError(
-            f"{rule}: verifier was built from engine revision {trace.get('engine_source_revision')!r}, expected {ENGINE_PIN}"
-        )
-    if not isinstance(trace.get("rule_content_id"), str) or not trace["rule_content_id"].startswith("oce:canon1:"):
-        raise DatasetError(f"{rule}: verifier trace lacks a valid rule content id")
-    if trace["rule_content_id"] != expected_content_id:
-        raise DatasetError(
-            f"{rule}: verifier content id {trace['rule_content_id']!r} does not match graph {expected_content_id!r}"
-        )
-    clock = trace.get("clock")
-    if not isinstance(clock, dict):
-        raise DatasetError(f"{rule}: verifier trace clock must be an object")
-    step_s = clock.get("step_s")
-    if isinstance(step_s, bool) or not isinstance(step_s, (int, float)) or not math.isfinite(step_s) or step_s <= 0:
-        raise DatasetError(f"{rule}: verifier trace step_s must be a finite positive number")
-    return trace
+        raise DatasetError("missing replay trace")
+    times = trace.get("times")
+    if (
+        not isinstance(times, list)
+        or len(times) != count
+        or any(type(t) not in (int, float) or t != i * step_s for i, t in enumerate(times))
+    ):
+        raise DatasetError("trace times do not cover the requested cadence")
+    statuses = trace.get("status")
+    if (
+        not isinstance(statuses, list)
+        or len(statuses) != count
+        or any(type(status) is not int or status != 0 for status in statuses)
+    ):
+        raise DatasetError("expected an observed status for every frame")
+    outputs = trace.get("outputs")
+    if not isinstance(outputs, list) or not all(
+        isinstance(column, dict) and isinstance(column.get("path"), str) for column in outputs
+    ):
+        raise DatasetError("malformed trace outputs")
+    faults = [column for column in outputs if column["path"].endswith(".yFault")]
+    if len(faults) != 1 or faults[0].get("kind") != "Boolean":
+        raise DatasetError("expected exactly one Boolean .yFault output")
+    values = faults[0].get("values")
+    if not isinstance(values, list) or len(values) != count or not all(isinstance(v, bool) for v in values):
+        raise DatasetError("expected a Boolean yFault value for every frame")
+    return values
 
 
 def _episode_count(values: list[bool], segment_starts: set[int]) -> int:
@@ -270,7 +263,6 @@ def _episode_count(values: list[bool], segment_starts: set[int]) -> int:
 def replay_case_rule(
     loaded: LoadedCase,
     rule: str,
-    temp_root: Path,
     verifier: Path | None,
 ) -> dict[str, Any]:
     inputs = rule_inputs(rule)
@@ -303,76 +295,18 @@ def replay_case_rule(
     fault_values: list[bool] = []
     sample_timestamps: list[datetime] = []
     segment_starts: set[int] = set()
-    segment_traces: dict[int, list[tuple[datetime, bool]]] = {}
-    trace_identity: tuple[str, str] | None = None
-    by_length: dict[int, list[tuple[int, list[int]]]] = defaultdict(list)
-    if segments and verifier is None:
-        raise DatasetError(
-            "dataset replay awaits pinned oce trace support (library #176, engine #961)"
-        )
+    digest = verifier_digest(verifier) if segments else None
     expected_content_id = rule_content_id(rule) if segments else None
     for segment_number, indices in enumerate(segments, start=1):
-        by_length[len(indices)].append((segment_number, indices))
-    for length, group in sorted(by_length.items()):
-        max_batch = min(MAX_TRACE_SCENARIOS, max(1, MAX_TRACE_SAMPLES // length))
-        for batch_number, offset in enumerate(range(0, len(group), max_batch), start=1):
-            batch = group[offset : offset + max_batch]
-            vectors = vectors_for_segments(loaded, inputs, batch)
-            vectors_path = temp_root / f"{loaded.spec.case_id}__{rule}__{length}__{batch_number:04d}.json"
-            vectors_path.write_text(json.dumps(vectors, indent=2, sort_keys=True) + "\n")
-            assert verifier is not None and expected_content_id is not None
-            trace = run_trace(verifier, rule, vectors_path, expected_content_id)
-            identity = (trace["engine_source_revision"], trace["rule_content_id"])
-            if trace_identity is not None and identity != trace_identity:
-                raise DatasetError(f"{rule}: verifier execution identity changed between replay windows")
-            trace_identity = identity
-            if trace["clock"]["step_s"] != loaded.spec.step_s:
-                raise DatasetError(f"{rule}: verifier trace cadence does not match source cadence")
-            raw_scenarios = trace.get("scenarios")
-            if not isinstance(raw_scenarios, list) or not all(
-                isinstance(scenario, dict) and isinstance(scenario.get("name"), str) for scenario in raw_scenarios
-            ):
-                raise DatasetError(f"{rule}: verifier trace scenarios are malformed")
-            trace_by_name = {scenario["name"]: scenario for scenario in raw_scenarios}
-            expected_names = {f"{loaded.spec.case_id}__segment_{number:04d}" for number, _ in batch}
-            if set(trace_by_name) != expected_names or len(trace_by_name) != len(raw_scenarios):
-                raise DatasetError(f"{rule}: verifier trace scenario identity does not match requested vectors")
-            for segment_number, indices in batch:
-                name = f"{loaded.spec.case_id}__segment_{segment_number:04d}"
-                scenario = trace_by_name.get(name)
-                if not scenario:
-                    raise DatasetError(f"{rule}: verifier trace omitted scenario {name}")
-                samples = scenario.get("samples")
-                if not isinstance(samples, list):
-                    raise DatasetError(f"{rule}: verifier trace samples must be a list")
-                if len(samples) != len(indices):
-                    raise DatasetError(f"{rule}: verifier returned {len(samples)} samples for {len(indices)} source rows")
-                values: list[tuple[datetime, bool]] = []
-                for sample_number, (sample, source_index) in enumerate(zip(samples, indices)):
-                    if not isinstance(sample, dict):
-                        raise DatasetError(f"{rule}: verifier trace sample must be an object")
-                    sample_time = sample.get("t")
-                    if (
-                        isinstance(sample_time, bool)
-                        or not isinstance(sample_time, (int, float))
-                        or not math.isfinite(sample_time)
-                        or sample_time != sample_number * loaded.spec.step_s
-                    ):
-                        raise DatasetError(f"{rule}: verifier trace timestamp does not match requested cadence")
-                    outputs = sample.get("outputs")
-                    if not isinstance(outputs, dict):
-                        raise DatasetError(f"{rule}: verifier trace outputs must be an object")
-                    value = outputs.get("yFault")
-                    if not isinstance(value, bool):
-                        raise DatasetError(f"{rule}: trace sample lacks Boolean yFault")
-                    values.append((loaded.timestamps[source_index], value))
-                segment_traces[segment_number] = values
-
-    for segment_number in sorted(segment_traces):
+        name = f"{loaded.spec.case_id}__segment_{segment_number:04d}"
+        assert expected_content_id is not None
+        try:
+            values = run_trace(verifier, rule, loaded, inputs, indices, expected_content_id)
+        except DatasetError as exc:
+            raise DatasetError(f"{rule} {name}: {exc}") from exc
         segment_starts.add(len(fault_values))
-        for timestamp, value in segment_traces[segment_number]:
-            sample_timestamps.append(timestamp)
-            fault_values.append(value)
+        sample_timestamps.extend(loaded.timestamps[index] for index in indices)
+        fault_values.extend(values)
 
     alarm_samples = sum(fault_values)
     episodes = _episode_count(fault_values, segment_starts)
@@ -441,8 +375,9 @@ def replay_case_rule(
         "metrics": metrics,
         "notes": notes,
         "_execution": {
-            "engine_source_revision": trace_identity[0] if trace_identity else None,
-            "rule_content_id": trace_identity[1] if trace_identity else None,
+            "engine_source_revision": ENGINE_PIN if segments and verifier is None else None,
+            "rule_content_id": expected_content_id,
+            "verifier_sha256": digest,
             "graph_sha256": "sha256:"
             + hashlib.sha256(rule_graph(rule).read_bytes()).hexdigest(),
             "card_sha256": "sha256:"
@@ -575,17 +510,21 @@ def command_replay(args: argparse.Namespace) -> int:
     output.parent.mkdir(parents=True, exist_ok=True)
     print_inspection_header(adapter)
     results: list[dict[str, Any]] = []
-    with tempfile.TemporaryDirectory(prefix=".dataset-harness-", dir=output.parent) as temporary:
-        temp_root = Path(temporary)
-        for case in cases:
-            loaded = adapter.load_case(case, start=start, end=end, strict_timeline=True)
-            print_case_inspection(loaded, rules)
-            results.extend(replay_case_rule(loaded, rule, temp_root, args.verifier) for rule in rules)
+    for case in cases:
+        loaded = adapter.load_case(case, start=start, end=end, strict_timeline=True)
+        print_case_inspection(loaded, rules)
+        results.extend(replay_case_rule(loaded, rule, args.verifier) for rule in rules)
 
+    verifier_sha256 = None
     rule_identities: dict[str, dict[str, Any]] = {}
     engine_source_revisions: set[str] = set()
     for result in results:
         identity = result.pop("_execution")
+        digest = identity.pop("verifier_sha256")
+        if digest is not None:
+            if verifier_sha256 is not None and digest != verifier_sha256:
+                raise DatasetError("verifier changed during replay")
+            verifier_sha256 = digest
         rule = result["rule"]
         if identity["engine_source_revision"] is not None:
             engine_source_revisions.add(identity["engine_source_revision"])
@@ -629,12 +568,13 @@ def command_replay(args: argparse.Namespace) -> int:
     )
     if git_status.returncode != 0:
         raise DatasetError(f"cannot identify library worktree state: {git_status.stderr.strip()}")
-    verifier_path = args.verifier.resolve() if args.verifier else None
-    verifier_sha256 = (
-        "sha256:" + hashlib.sha256(verifier_path.read_bytes()).hexdigest()
-        if verifier_path is not None and engine_source_revisions
-        else None
-    )
+    verifier_path = None
+    mode = "not-run"
+    if verifier_sha256 is not None:
+        if verifier_digest(args.verifier) != verifier_sha256:
+            raise DatasetError("verifier changed during replay")
+        verifier_path = (args.verifier or REPO / "target/gate/oce-tools/bin/oce").resolve()
+        mode = "explicit-untrusted" if args.verifier else "pinned"
     document = {
         "schema": RESULT_SCHEMA,
         "adapter": f"{adapter.slug}/{adapter.version}",
@@ -644,7 +584,7 @@ def command_replay(args: argparse.Namespace) -> int:
             "engine_pin": ENGINE_PIN,
             "engine_source_revisions": sorted(engine_source_revisions),
             "verifier": {
-                "mode": "explicit-untrusted" if verifier_path else "not-run",
+                "mode": mode,
                 "path": str(verifier_path) if verifier_path else None,
                 "sha256": verifier_sha256,
             },
@@ -741,7 +681,7 @@ def build_parser() -> argparse.ArgumentParser:
     inspect_parser = subparsers.add_parser("inspect", help="validate inventory mappings and evaluability")
     add_selectors(inspect_parser, rules=False)
     replay_parser = subparsers.add_parser(
-        "replay", help="compute metrics with an explicit trace producer"
+        "replay", help="compute metrics with pinned oce replay"
     )
     add_selectors(replay_parser, rules=True)
     replay_parser.add_argument(
@@ -752,7 +692,7 @@ def build_parser() -> argparse.ArgumentParser:
     replay_parser.add_argument(
         "--verifier",
         type=Path,
-        help="explicit trace producer for contract tests (no pinned trace verb yet)",
+        help="untrusted oce replay test double for contract tests",
     )
     return parser
 

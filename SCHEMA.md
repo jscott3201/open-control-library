@@ -98,7 +98,8 @@ form of any of them: `oce/vectors/v1` (`vectors.json`), `oce/receipt/v1` (`recei
 content id tag `oce:canon1:`.
 
 The offline dataset harness defines its result in `tools/dataset_harness/result.schema.json`.
-Its per-tick trace input is available only through explicit test producers at this pin (#176).
+Its `pinned` verifier mode records the gate build's source revision and binary digest.
+An `explicit-untrusted` producer supplies no engine revision; `not-run` means no evaluable segment.
 
 **Until L3 merges, write what the lints require, not what this table says.** The data files and
 the lints still carry the identifiers the tree had before this contract: the prefix `cxf-library/`
@@ -1188,13 +1189,14 @@ count toward their stamps. The routine lint separately requires the deployment r
 
 `tools/simharness/` generates `oce/vectors/v1` inputs and uses the same pinned tool.
 The dataset harness requires per-tick outputs to compute alarm episodes and detection latency;
-a verification receipt cannot supply them. Its code and fixture remain, with replay out of CI
-until library #176 and engine #961 provide a pinned trace producer.
+a verification receipt cannot supply them. The gate replays the synthetic FPU fixture with
+`oce replay` once per independent segment. The harness accepts only the expected graph content
+id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` column.
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`v0.9.0`) the authoring and vector formats, canonical content id, mutant
-scoring, receipts, `oce verify`, `oce id`, `oce import`, the `S231#` vocabulary and the
+At `ENGINE_PIN` (`605c8000`, engine version `0.9.0`) the authoring and vector formats, canonical content id, mutant
+scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;
 no contract here relies on an unpinned engine branch. The routines were written by hand,
 without importing `hasInstance`. Port spelling follows the pinned catalog (G-5).
