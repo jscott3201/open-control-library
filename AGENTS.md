@@ -49,8 +49,10 @@ for a review comment.
 **Branch.** From `development`: `<area>/<what-it-does>` (`ci/github-gate-model`,
 `tools/check-card-parameters`). Never a milestone, step or issue number as the name.
 
-**Build.** One pull request per issue unless the issue says otherwise. Keep the diff to the issue's
-scope; a fix you notice elsewhere is a new issue, not a drive-by.
+**Build.** One pull request may close several issues when they are related, or grouped around the
+same feature or the same files: the body says `Closes #A`, `Closes #B`, and `CHANGELOG.md` keeps one
+entry per change. Keep the diff to the scope of the issues it closes; a fix you notice elsewhere is
+a new issue, not a drive-by.
 
 **Prove.** Fetch the pinned sources once (`bash .github/scripts/pinned-sources.sh fetch`), then
 run `bash .agents/gate.sh full` first-hand on the final head and **paste the tail of the real
