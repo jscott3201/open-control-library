@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 from tools import generate_registry as registry
 
 
@@ -63,6 +65,25 @@ class GenerateRegistryTests(unittest.TestCase):
     def test_wrong_pin_version(self):
         with self.assertRaisesRegex(ValueError, "pinned engine"):
             registry.generate(self.root, "1.0.0")
+
+    def test_draft_fault_has_null_identity_and_stamp(self):
+        card, body = registry.read_card(self.fault)
+        card["status"] = "draft"
+        del card["verified"]
+        (self.fault / "card.md").write_text(f"---\n{yaml.safe_dump(card)}---\n{body}")
+        (self.fault / "receipt.json").unlink()
+        fault = self.generate()["bundles"][0]
+        self.assertEqual(fault["status"], "draft")
+        self.assertIsNone(fault["content_id"])
+        self.assertIsNone(fault["verified"])
+
+    def test_unstamped_base_is_refused(self):
+        rows = {row["id"]: row for row in self.generate()["bundles"]}
+        fault, routine = rows.values()
+        routine["derived_from"] = "ocl:" + fault["id"]
+        fault["verified"] = None
+        with self.assertRaisesRegex(ValueError, "unstamped base"):
+            registry.check_chains(rows)
 
     def test_provenance_requires_stamped_acyclic_local_bases(self):
         rows = {row["id"]: row for row in self.generate()["bundles"]}

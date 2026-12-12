@@ -20,7 +20,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from tools.lint.catalog import ROW, applies_to
-from tools.point_resolution import load_point_corpus
+from tools.point_resolution import load_point_corpus, read_json_object
 
 SRC = REPO / "book" / "src"
 
@@ -382,6 +382,14 @@ def build_routines(destination=None):
     return pages
 
 
+def read_fault_aliases(root: Path) -> dict:
+    errors = []
+    aliases = read_json_object(root, "tools/book/fault-aliases.json", errors)
+    if aliases is None:
+        raise ValueError("\n".join(errors))
+    return aliases
+
+
 def main():
     point_corpus = load_point_corpus(REPO).require_valid()
     if SRC.exists():
@@ -405,6 +413,7 @@ def main():
             copy_svg(asset_svg, asset_svg)
     intro = (REPO / "README.md").read_text(encoding="utf-8")
     intro = intro.replace("**`SCHEMA.md`**", "**[`SCHEMA.md`](schema.md)**")
+    intro = intro.replace("](SCHEMA.md", "](schema.md")
     intro = intro.replace("](routines/README.md", "](routines/index.md")
     intro = intro.replace("](Handoff.md)", "](handoff.md)")
     handoff = (REPO / "Handoff.md").read_text(encoding="utf-8")
@@ -452,7 +461,7 @@ def main():
         '<title>{old} moved to {new}</title></head>\n'
         '<body>This rule is now <a href="{new}.html">{new}</a>.</body></html>\n'
     )
-    aliases = json.loads((REPO / "tools/book/fault-aliases.json").read_bytes())
+    aliases = read_fault_aliases(REPO)
     legacy = {}
     for old, new in aliases.items():
         if not re.fullmatch(r"[A-Z]+-FC-[0-9]{3}", old) or new not in ids:

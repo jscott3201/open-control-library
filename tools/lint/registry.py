@@ -81,7 +81,7 @@ def validate(repo: Path) -> list[str]:
         by_family.setdefault(fam, []).append(num)
         if row.get("equipment") != fam.lower():
             failures.append(
-                f"registry: {fid} family field {row.get('equipment')} != {fam.lower()}"
+                f"registry: {fid} equipment field {row.get('equipment')} != {fam.lower()}"
             )
         directory = dirs.get(fid)
         if directory is None:

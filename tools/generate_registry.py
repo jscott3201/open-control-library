@@ -215,6 +215,7 @@ if __name__ == "__main__":
         TypeError,
         ValueError,
         OSError,
+        subprocess.CalledProcessError,
         yaml.YAMLError,
         ValidationError,
     ) as error:

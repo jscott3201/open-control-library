@@ -228,7 +228,7 @@ emits nothing. The quantity is entirely cascade, which is why
   won (decided 2026-08-17) because the reference's card *is* this rule and the
   cluster and playbook files already used that ID. The 2026-08-18 renumbering
   into the general namespace made it SYS-0005; legacy IDs live in
-  `faults/registry.json`.
+  `tools/book/fault-aliases.json`.
 - **`clusters: [CLU-09]` identifies the sensor-integrity cluster.** SYS-0005
   is its registered trigger; AHU-0028 is a member.
 - **`suppresses: []`, and it must stay that way in both directions.** The
