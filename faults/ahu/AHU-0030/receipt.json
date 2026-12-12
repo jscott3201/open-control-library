@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:5bc608131b441407601d366513d6fd969faab034e2c9427bf49e7f431826752c",
-          "digest": "fnv1a128:c3b65410f0657cd9d8d09dd7791c7857",
+          "digest": "fnv1a128:d89b519338da6acfd5cadd965adbc080",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:47180230494a215fe594eb203b8664a3e2753d76cb509a0649e39b57c40fa84f",
-          "digest": "fnv1a128:6d24660ac0aa7768d5e5f6d8182f7101",
+          "digest": "fnv1a128:85a7f09357ae66f1da5884f405f31b16",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -41,7 +41,7 @@
         },
         {
           "content_id": "oce:canon1:8d7be62c861e6831997d4a9ba62ac67688e24418599900d6f035d9f06e19ae6c",
-          "digest": "fnv1a128:569825c8835ebba2474a3ab5a6d74f49",
+          "digest": "fnv1a128:41ffe5b6c700e936b25aca6c0887d5ce",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -56,7 +56,7 @@
         },
         {
           "content_id": "oce:canon1:57cb38e8cc6e4e45e6da7476f8974b75ca8c9bb864e2ef6408488e7393bc6ed9",
-          "digest": "fnv1a128:593e4694d5430797da299d079b896d17",
+          "digest": "fnv1a128:d6045b684def502002fa6aa1a4b33fae",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -71,7 +71,7 @@
         },
         {
           "content_id": "oce:canon1:c8f739de83cbce3e9db322a9881f9cf961a33076b2f9efe68e9b70b11f39fc09",
-          "digest": "fnv1a128:2d5bfa27b28dad2ab92c3399e18b63a4",
+          "digest": "fnv1a128:58706b4b49ecea0ab21ead52313ab8f5",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -286,10 +286,10 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:36f443e001d6ab777c523667b76854e949aea20838f5432584c0c8468cce1f12",
-  "engine_version": "0.8.0",
+  "engine_version": "0.9.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:7a75e9b9eb8ba91c63e1e47254ba7374",
+  "receipt_id": "receipt:fnv1a128:4766dffade80f57c9abb0c9080bb2992",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:b93aa2fa951bd260084cd67253f8566d",
   "timings": {

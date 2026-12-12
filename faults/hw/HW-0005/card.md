@@ -67,7 +67,7 @@ validation:
     notes: "single RunPeriod with timeline/cadence validation; hw_pump_vfd_speed is a flow-fraction proxy (affinity-law approximation)"
 verified:
   content_id: "oce:canon1:a721391f9a03ac010a35d68e229f228916ff1374cea934be5014afa00cbebc80"
-  engine_version: "0.8.0"
+  engine_version: "0.9.0"
   spec_id: "spec:fnv1a128:39fc07e5c109518ab4b4022a86758414"
   mutants: { caught: 3, total: 3 }
 ---

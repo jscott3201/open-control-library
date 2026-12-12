@@ -22,7 +22,7 @@ ordered_inputs:
   - [occupied_min_flow, cooling_max_flow]
 verified:
   content_id: "oce:canon1:f3b8aebd0f8e8975a3c17d0d0a6b3eb5ad3e770f593676cd853937042dc26965"
-  engine_version: "0.8.0"
+  engine_version: "0.9.0"
   spec_id: "spec:fnv1a128:584753666b11e1fa987b6798be5ca519"
   mutants: { caught: 1, total: 1 }
 ---

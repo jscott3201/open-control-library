@@ -71,7 +71,7 @@ validation:
     failures: 0
 verified:
   content_id: "oce:canon1:41929ad6002ca4fd71b8fd8363a1a5fdb9339e5706a1f5e3afe17b51f4951e53"
-  engine_version: "0.8.0"
+  engine_version: "0.9.0"
   spec_id: "spec:fnv1a128:13e60abb94aac9703e2a5100ece2e53d"
   mutants: { caught: 3, total: 3 }
 ---

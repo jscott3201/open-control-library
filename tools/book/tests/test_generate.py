@@ -37,7 +37,7 @@ class PointBookGenerationTests(unittest.TestCase):
 
     def test_converted_fault_page_shows_the_receipt_stamp(self):
         page = self.render("AHU-0016")
-        self.assertIn("**verified** — engine `0.8.0`", page)
+        self.assertIn("**verified** — engine `0.9.0`", page)
         self.assertIn("[graph.oce](AHU-0016.oce)", page)
         self.assertIn("3/3 mutants caught", page)
         self.assertIn("vectors `spec:fnv1a128:", page)
