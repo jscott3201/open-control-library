@@ -176,6 +176,7 @@ jobs:
       - name: Install oce from the pinned source
         run: |
           (cd ../open-control && CARGO_TARGET_DIR="$OLDPWD/target/oce-build" cargo install --locked --path crates/leverage/oce-cli --root "$OLDPWD/target/gate/oce-tools")
+          python3 tools/dataset_harness/record_build.py
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
@@ -200,6 +201,9 @@ jobs:
           python3 tools/routines/reference.py \
             --oce target/gate/oce-tools/bin/oce \
             --report target/g36-reference-results.json
+
+      - name: Replay the synthetic FPU fixture with pinned oce
+        run: python3 -m unittest tools.dataset_harness.tests.fixture_replay -v
 
       - name: Test the data package
         run: cargo test --locked

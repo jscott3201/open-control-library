@@ -16,6 +16,19 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Pin the engine with observed replay
+
+Advance `ENGINE_PIN` from `69b30d0` to engine development commit `605c8000`
+for `oce replay`. The engine version stays `0.9.0`; re-verification changes
+no bundle, content id, CXF, receipt or card stamp. (GitHub #176)
+
+### Restore the synthetic FPU dataset replay
+
+Run each evaluable segment through pinned `oce replay` and score observed
+Boolean `yFault` values after checking graph identity, timestamps and frame
+status. The PR and local gates again check the fixture's fault-free alarms
+and target detection. (GitHub #176)
+
 ### Licence notices and pull-request batching
 
 Both licence files now carry a filled copyright notice naming Justin Scott

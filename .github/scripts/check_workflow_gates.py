@@ -122,9 +122,7 @@ PR_GATE = {
         "python3 .github/scripts/check_workflow_gates.py",
         "python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v",
     ),
-    "no-secret-scan": (
-        "bash .github/scripts/check-no-secrets.sh",
-    ),
+    "no-secret-scan": ("bash .github/scripts/check-no-secrets.sh",),
     "lint": (
         INSTALL_REQUIREMENTS,
         "python3 tools/lint/svg_fitment.py",
@@ -148,14 +146,20 @@ PR_GATE = {
         INSTALL_TOOLCHAIN,
         EXPORT_TOOLCHAIN,
         INSTALL_OCE,
+        "python3 tools/dataset_harness/record_build.py",
         INSTALL_REQUIREMENTS,
         "python3 tools/lint/verification_coverage.py",
-        "python3 tools/lint/g36_source.py --check"
-        " --release-root ../modelica-buildings-release"
-        " --development-root ../modelica-buildings-development",
-        "python3 tools/routines/reference.py"
-        " --oce target/gate/oce-tools/bin/oce"
-        " --report target/g36-reference-results.json",
+        (
+            "python3 tools/lint/g36_source.py --check"
+            " --release-root ../modelica-buildings-release"
+            " --development-root ../modelica-buildings-development"
+        ),
+        (
+            "python3 tools/routines/reference.py"
+            " --oce target/gate/oce-tools/bin/oce"
+            " --report target/g36-reference-results.json"
+        ),
+        "python3 -m unittest tools.dataset_harness.tests.fixture_replay -v",
         "cargo test --locked",
         "python3 tools/lint/package.py --cargo",
     ),
@@ -188,9 +192,14 @@ CI_ONLY = (
     CI_OK_COMMAND,
 )
 # The gate commands: what pr-gate.yml and .agents/gate.sh must both run.
-GATE_COMMANDS = tuple(dict.fromkeys(
-    command for commands in PR_GATE.values() for command in commands if command not in CI_ONLY
-))
+GATE_COMMANDS = tuple(
+    dict.fromkeys(
+        command
+        for commands in PR_GATE.values()
+        for command in commands
+        if command not in CI_ONLY
+    )
+)
 
 # ── The pinned gate script ───────────────────────────────────────────────────────────────────
 SCRIPT_OPTIONS = "set -euo pipefail"
@@ -206,22 +215,24 @@ SCRIPT_FUNCTIONS = {
         "if [ ! -x target/gate-venv/bin/python3 ]; then",
         '"$GATE_PYTHON" -m venv target/gate-venv || return 1',
         "fi",
-        "target/gate-venv/bin/python3 -m pip install --quiet --disable-pip-version-check"
-        " --requirement tools/lint/requirements-routine-schemas.txt PyYAML==6.0.3",
+        (
+            "target/gate-venv/bin/python3 -m pip install --quiet --disable-pip-version-check"
+            " --requirement tools/lint/requirements-routine-schemas.txt PyYAML==6.0.3"
+        ),
     ),
     "select_engine_toolchain": (
         "local channel",
         TOOLCHAIN_CHANNEL + " || return 1",
         'if ! rustup run "$channel" rustc --version; then',
-        'echo "the toolchain the pinned engine names is not installed:'
-        ' rustup toolchain install $channel" >&2',
+        (
+            'echo "the toolchain the pinned engine names is not installed:'
+            ' rustup toolchain install $channel" >&2'
+        ),
         "return 1",
         "fi",
         'export RUSTUP_TOOLCHAIN="$channel"',
     ),
-    "pinned_sources": (
-        CHECK_SOURCES + " && select_engine_toolchain && sources_ok=1",
-    ),
+    "pinned_sources": (CHECK_SOURCES + " && select_engine_toolchain && sources_ok=1",),
     "install_oce": (INSTALL_OCE,),
 }
 SCRIPT_STEP_FUNCTIONS = (

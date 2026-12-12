@@ -1,42 +1,53 @@
-#!/usr/bin/env python3
-"""Original test double for the dataset JSON trace contract."""
+"""Check the replay invocation and return an all-clear trace without an engine."""
 
-from __future__ import annotations
-
+import csv
 import json
 import sys
 from pathlib import Path
 
 
-REPO = Path(__file__).resolve().parents[3]
-
-
 def main() -> int:
-    if len(sys.argv) != 4 or sys.argv[1] != "--trace-json":
-        print("expected --trace-json <fault-dir> <vectors.json>", file=sys.stderr)
+    if sys.argv[1:] != [
+        "replay",
+        sys.argv[2],
+        "-",
+        "--format",
+        "json",
+        "--render",
+        "never",
+    ]:
         return 2
-    vectors = json.loads(Path(sys.argv[3]).read_text())
-    step = vectors["clock"]["step_s"]
-    horizon = vectors["clock"]["horizon_s"]
-    count = int(horizon // step) + 1
-    trace = {
-        "schema": "cxf-library/replay-trace/v1",
-        "engine_pin": (REPO / "ENGINE_PIN").read_text().strip(),
-        "engine_source_revision": (REPO / "ENGINE_PIN").read_text().strip(),
-        "rule_content_id": "oce:canon1:" + "a" * 64,
-        "clock": {"step_s": step},
-        "scenarios": [
+    graph = Path(sys.argv[2])
+    if graph.name != "graph.cxf.jsonld" or not graph.is_file():
+        return 2
+    reader = csv.reader(sys.stdin)
+    header = next(reader)
+    times = []
+    for row in reader:
+        if header[0] != "time" or len(row) != len(header) or not all(row):
+            return 2
+        times.append(float(row[0]))
+    print(
+        json.dumps(
             {
-                "name": scenario["name"],
-                "samples": [
-                    {"t": index * step, "outputs": {"yFault": False}}
-                    for index in range(count)
-                ],
+                "schema": "oce-report/1",
+                "command": "replay",
+                "ok": True,
+                "content_id": "oce:canon1:" + "a" * 64,
+                "trace": {
+                    "times": times,
+                    "status": [0] * len(times),
+                    "outputs": [
+                        {
+                            "path": "test.yFault",
+                            "kind": "Boolean",
+                            "values": [False] * len(times),
+                        }
+                    ],
+                },
             }
-            for scenario in vectors["scenarios"]
-        ],
-    }
-    print(json.dumps(trace, sort_keys=True))
+        )
+    )
     return 0
 
 
