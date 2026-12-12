@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0029
 name: AHU operating mode mismatch
 equipment: ahu
@@ -72,9 +74,10 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:502800a60ac3786128ffd6f563283d3b"
-  date: 2026-10-05
+  content_id: "oce:canon1:6feea1cb075e58cc926243a7ad33445e4ff95f0a4244e7f0951ea51d0bb8788f"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:6d81ab04bc5a0d46f065283a283e4912"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -104,7 +107,7 @@ mismatch = (expected_mode = heating_mode_code      AND (clg_open OR dmpr_econ))
 yFault = mismatch sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0029 block graph](diagram.svg)
 
@@ -120,7 +123,7 @@ MECHANICAL_COOLING_MIN_OA but is the entire point of ECONOMIZER. All three
 comparisons are strict, so a valve parked at exactly 5% or a damper at exactly
 30% is not a violation. `persist` requires 30 minutes of continuous mismatch,
 giving actuators half an hour to catch up after a mode flip; `delayOnInit = true`
-holds that window across a controller restart. If `expected_mode` matches none
+requires the full delay for a condition already true at initialization. If `expected_mode` matches none
 of the three codes, every mode gate is false and the rule is silent no matter
 what the actuators are doing — that silence is NO_EVAL territory, not a health
 claim (see Deviations).
@@ -191,11 +194,8 @@ marginal operating emissions rate (MOER).
   after a controller restart.
 - Severity 3 (warning) and the MEDIUM/PROXY grades come from the reference's
   chapter 9 card, its only severity statement for this fault (the §5.8.1 index
-  carries no severity column). This chapter's README index still shows severity
-  2 and needs the same correction AHU-0025 received.
-- Frontmatter `g36` is null even though G36 §5.16 is in `source`: SCHEMA.md
-  reserves that field for the 001–049 G36-derived rules, and this is a
-  research-backed 050-range rule citing G36 for the mode definitions only.
+  carries no severity column). The AHU index also lists severity 3.
+- Frontmatter `g36` is null even though G36 §5.16 is in `source`: this rule cites G36 for mode definitions and is not itself a transcribed G36 fault.
 
 ## Notes
 
@@ -212,3 +212,25 @@ exactly like a programming error. AHU-0028's envelope test is built from
 there too. Within CLU-01, clear the trigger (AHU-0016) first — a valve held
 open by a fighting control loop also contradicts whichever mode is active
 (playbook `simultaneous-hc`, steps 2.1–2.2).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+independent derivation vs actuator echo; unmapped codes; biased oat; transition
+restart.
+
+**Evidence.** expected_mode is host-derived from quality-gated oat, zone
+demands and schedule — independently of the htg/clg/oa commands under test;
+derivation inputs, freshness, and the site-enum→library-code mapping are
+binding records (oat gates although it is not a graph input).
+
+**State.** Withhold the verdict through a mode transition and start persistence
+afresh after it: actuator strokes during changeover never count toward the
+new expected mode. Invalid samples are not fed and break continuity (timers
+restart on recovery); rebinding starts a new instance.
+
+**Verdict.** Unmapped/unknown expected_mode,
+warmup/cooldown/setback/unoccupied, or inside the transition window → NO_EVAL;
+graph silence under an unmapped code is never OK (expected ≠ actual).

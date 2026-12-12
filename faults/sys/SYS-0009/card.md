@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: SYS-0009
 name: Sensor flatline while equipment active
 equipment: sys
@@ -16,7 +18,7 @@ source:
   - "Liao, H., Cai, W., Cheng, F., Dubey, S., Rajesh, P. B. (2021). An Online Data-Driven Fault Diagnosis Method for Air Handling Units by Rule and Convolutional Neural Networks. Sensors 21(13), 4358. doi:10.3390/s21134358 — published evidence that a cheap deterministic sensor layer under a heavier diagnostic layer works in the field"
   - "Dey, D., Dong, B. (2016). A probabilistic approach to diagnose faults of air handling units in buildings. Energy and Buildings 130, 177-187. doi:10.1016/j.enbuild.2016.08.017 — the motivation stated negatively: a satisfied equipment rule cannot separate a real fault from a sensor fault after the fact"
   - "Library-authored: the HVAC FDD Reference v1.0 specifies no flatline rule in any chapter. Name, severity 3 and method: rule are faults/sys/README.md's; everything else is argued on this card"
-  - "Sibling precedent: AHU-0023 (the Discrete.Sampler baseline plus flatness dwell this graph reuses), AHU-0028 and RTU-0003 (physical-plausibility rules the library already ships), VAV-0001 (the per-binding placeholder parameter convention)"
+  - "Sibling precedent: the former weekly AHU-0023 (Discrete.Sampler baseline plus flatness dwell), AHU-0028 and RTU-0003 (physical-plausibility rules the library already ships), VAV-0001 (the per-binding placeholder parameter convention)"
 g36: null
 clusters: [CLU-09]
 suppresses: []
@@ -26,7 +28,7 @@ adjudicates:
   verdict: invalid_while_active
 related: [SYS-0005, SYS-0010, AHU-0028, RTU-0003]
 playbooks: [sensor-drift]
-operating_states: "all — the rule evaluates only while equip_active is true, and its own yWindowOk reports whether a complete window of running time has accumulated"
+operating_states: "all — the rule evaluates only while equip_active is true, and yWindowOk reports whether equip_active has stayed true for a complete uninterrupted window"
 preconditions: "Host delivery quality must be resolved before this rule runs, and this is the load-bearing precondition rather than boilerplate: a value the host is re-serving from cache because the subscription died presents to the graph as a perfectly frozen sensor, and the rule will report flatline and be right about the number it was given and wrong about the transmitter. Freshness, PointStatus and gap handling stay where the reference's ch.4 puts them — host-side, ahead of this rule (design doc §2.2). sensor_value must be bound to a live measurement: a setpoint, a configured constant, a schedule output or a host-derived aggregate that only refreshes hourly will all read as flatline and none of them is a sensor. equip_active must be bound to the run status of the equipment whose process actually drives the bound sensor — sf_status for an AHU supply-air temperature, comp_status for a suction line, pump_status for a loop reading. A VAV box has no run status of its own; bind the parent AHU's fan status or zone_airflow > 0 and record which. Both flatline_band and flatline_window are per-binding site configuration in the bound point's units and MUST be set for this instance before the rule is trusted; the shipped defaults are a worked example for a supply-air temperature, not a site value. Where yWindowOk is false the verdict is NO_EVAL, not a healthy sensor."
 points:
   - sensor_value
@@ -61,9 +63,10 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:e9b6eca9434e06c98d3fbdf289ffa6c6"
-  date: 2026-10-05
+  content_id: "oce:canon1:c20cbd93e3bfe83f5a6a9b694f1454b3835031d46a22c0bdeb69093c5d9c7767"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:768413eca01fb413537d85b76372c3fc"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -101,7 +104,7 @@ yFault     = (still AND equip_active) held continuously for flatline_window,
              then sustained a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0009 block graph](diagram.svg)
 
@@ -146,7 +149,9 @@ Library-authored; no published diagnosis list exists for this shape.
 6. A sensor installed where nothing happens — a duct probe in a dead leg, a well
    without paste, a space sensor behind a closed door. The repair is relocation
 7. Genuinely stable process — the false-positive case: a tight loop on a light
-   load can sit still for two hours. Raise `flatline_window`, never `flatline_band`
+   load can sit still for two hours. Check the band against point resolution and expected
+   motion. Before lengthening the window, confirm the equipment routinely
+   runs continuously for at least that long
 
 ## Energy Impact
 
@@ -210,16 +215,15 @@ heating fault or an electric cooling one, and the rule does not know which.
   a slowly moving healthy sensor into a flatline finding, and only the second is
   visible from the alarm list.
 - **`flatline_window = 7200 s` is ADOPTED, and short by this family's
-  standards.** AHU-0023 uses seven days for the same sampler-and-dwell
+  standards.** The former AHU-0023 used seven days for the same sampler-and-dwell
   structure; copying it would be wrong because the window is *continuous running
   time* and a scheduled air handler never runs for a week, because every
   unreported hour blinds everything downstream, and because above roughly four
   hours the window exceeds the uninterrupted run of ordinary scheduled plant. The
   floor is diagnosis 7 at about an hour.
 - **`Discrete.Sampler`, not `Reals.MovingAverage`, and not `Reals.Derivative`.**
-  Engine-verified at the pin. `MovingAverage`'s fixed 64-checkpoint ring imposes
-  a minimum tick of `window/64` (112.5 s here) and degrades silently when a
-  deployment ticks faster; AHU-0023 rejected it for the same reason.
+  The test needs the value at the start of the window. A trailing mean
+  would change as the sensor moves rather than holding that reference.
   `Reals.Derivative` is forbidden in this family outright — its `k` and `T` are
   input pins, and its implicit-Euler discretisation biases a ramp by `(1 + dt/T)`,
   reporting twice the actual slope at a 300 s tick with `T = 300 s`.
@@ -236,10 +240,10 @@ heating fault or an electric cooling one, and the rule does not know which.
 - **The baseline re-arms every window, with two consequences.** At each sample
   instant the block emits the live input, so the deviation is exactly zero on
   that tick however hard the signal is moving — a burst of apparent stillness
-  that cannot mature, since the dwell needs a full window. And a sensor that
-  freezes partway through a window is not detected until the *next* re-arm
-  re-baselines onto its stuck value, so worst-case time to alarm from the moment
-  of failure is `2 × flatline_window + alarm_delay`.
+  that cannot mature, since the dwell needs a full window. And if a sensor freezes outside its current band, stillness begins at the
+  next re-arm. With continuous operation this gives an upper bound of
+  `2 × flatline_window + alarm_delay` from failure. A reading that freezes
+  inside its current band need not wait for re-arm.
 - **A slow drift reads as a flatline.** Any reading moving slower than
   `flatline_band` per `flatline_window` satisfies the test. That is a sensor
   finding either way, but the *name* is wrong and this rule cannot supply the
@@ -254,18 +258,15 @@ heating fault or an electric cooling one, and the rule does not know which.
 - **`delayOnInit = true` on all three `TrueDelay`s** (CDL default `false`), the
   library's standing choice: a restart onto an already-frozen sensor waits out
   the full window, and `windowOk` refuses to claim a window it did not observe.
-  Each asserts at exactly `T + delayTime`, so every realized test is "strictly
-  more than" its delay at tick resolution.
+  Each asserts when the input is still true at `T + delayTime` on the
+  shipped clock.
 - **`alarm_delay` is a separate parameter from `flatline_window` on purpose.**
   The two answer different questions: `flatline_window` is a physical claim about
   how long the bound process can legitimately sit still and it also sets the
   baseline's re-arm period, so it cannot be shortened for alarm hygiene without
   changing what the rule measures. `alarm_delay` is the knob that moves freely.
-- **`clusters: []`, flagged not edited.** CLU-09 (Sensor Integrity Failure) is
-  where this card belongs, and if the FC-100 family lands its trigger is arguably
-  one of these rules with AHU-0028 demoted to member.
-  `clusters/clusters.json` is a single-writer file, as is
-  `playbooks/sensor-drift.md`, whose four steps already apply to this finding.
+- **Sensor integrity cluster and playbook.** CLU-09 lists SYS-0009 as a member
+  and SYS-0005 as its trigger. The sensor-drift playbook lists SYS-0009.
 - **`category: PROTECTIVE`, departing from the two precedent sensor gates.**
   AHU-0028 and RTU-0003 are both `COMFORT_ENERGY` and consistency is the
   honest counter-argument; it is declined because the alternative misdescribes
@@ -292,9 +293,9 @@ dead leg reports a real temperature of a place where nothing happens and passes
 every bench test. The tell is a reading that is plausible and static while its
 neighbours move.
 
-Tune the window, never the band, when the rule is too talkative. Raising
-`flatline_band` pulls genuinely drifting sensors into the finding, making the
-report noisier and less specific at once; raising `flatline_window` costs only
-detection latency, and this family has latency to spare. See the
+Fit the band to the point's resolution and expected motion. A wider band
+classifies more motion as still. A longer window changes the baseline period
+as well as latency; if no run lasts a full window, `yWindowOk` never becomes
+true and the verdict remains NO_EVAL. See the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook for the verification
 and service workflow.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | HW-0001 through HW-0012 |
+| **Applies to** | HW-0001, HW-0002, HW-0003, HW-0004, HW-0005, HW-0006, HW-0007, HW-0008, HW-0009, HW-0010, HW-0011, HW-0012, SYS-0002 (HW flow with no heating demand) |
 | **First objective** | Prove point identity, plant state, safety/limit state, and finding direction before changing control |
 | **Typical scope** | Remote trend/sequence review, followed by qualified controls, boiler, burner, or hydronic service as evidence requires |
 | **Impact posture** | Qualitative unless the site has aligned fuel, electrical, useful-load, and commissioned counterfactual data |
@@ -51,9 +51,17 @@ treat one rule's shipped threshold as a universal boiler setting.
 3. For unexpected run, inspect Hand/Off/Auto state, local aquastat authority,
    relays/contacts, and the status source.
 4. Never increase proof timers to hide an ignition or safety trip; commission
-   them only against the listed burner sequence.
+   them only against the listed burner sequence. Work the mismatch itself in
+   the [proof-of-operation](proof-of-operation.md) guide, which binds
+   HW-0009 directly alongside this guide.
 
 ## Step 3 — Investigate distribution, setpoint, and tracking
+
+HW-0005, HW-0006, HW-0007, and HW-0008 are investigated together as a
+hydronic investigation group under
+[hydronic-dp-hws-reset](hydronic-dp-hws-reset.md). That grouping shares a
+workup, not a root cause: coincident findings do not prove one repair clears
+all four, and there is no cluster for the group.
 
 ### Delta-T and DP — HW-0004, HW-0005, HW-0006
 

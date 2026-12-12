@@ -24,9 +24,9 @@ Severity and method for FCU-0001..005 follow the reference's ch.12 cards (its
 §5.8.5 index carries no severity column); FCU-0006 is a severity-2 library
 proof-of-operation adaptation and FCU-0007 is the command-level FCU adaptation
 of the simultaneous-conditioning signature. The first five rules are siblings
-of verified AHU patterns:
-FC-001 mirrors AHU-0004's rolling transition counter, FC-002/003 mirror the
-AHU-0007/AHU-0013 saturated-coil pair, FC-004/005 mirror the AHU-0014/AHU-0015
+of AHU patterns:
+FCU-0001 mirrors AHU-0004's rolling transition counter, FCU-0002/0003 mirror the
+AHU-0007/AHU-0013 saturated-coil pair, FCU-0004/0005 mirror the AHU-0014/AHU-0015
 inactive-coil signatures with rat/sat as the entering/leaving proxies.
 
 ## Relationships
@@ -42,6 +42,6 @@ inactive-coil signatures with rat/sat as the entering/leaving proxies.
   not suppress one another. Intentional cooling-plus-reheat is host-excluded.
 - FCU-0007 shares the simultaneous-hc workflow but remains outside CLU-01:
   the cluster's AHU-0016 trigger cannot causally clear a local FCU conflict.
-- FC-004/005 are the zone-scale members of the simultaneous-conditioning
+- FCU-0004/0005 are the zone-scale members of the simultaneous-conditioning
   family (AHU-0016's world): a leaking valve conditions air nobody asked
   to condition.

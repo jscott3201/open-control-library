@@ -1,0 +1,53 @@
+sequence hp_0006
+derived_from none
+in evap_sat_temp : Real
+in cond_sat_temp : Real
+in comp_discharge_temp : Real
+in liquid_temp : Real
+out yFault : Boolean
+out yTxvOk : Boolean
+block subcool = CDL.Reals.Subtract
+block kEvapNom = CDL.Reals.Sources.Constant(k = 10.0)
+block evapRise = CDL.Reals.Subtract
+block evapHigh = CDL.Reals.GreaterThreshold(t = 2.0)
+block kDschNom = CDL.Reals.Sources.Constant(k = 66.0)
+block dschRise = CDL.Reals.Subtract
+block dschHigh = CDL.Reals.GreaterThreshold(t = 5.0)
+block kCondNom = CDL.Reals.Sources.Constant(k = 40.0)
+block condFall = CDL.Reals.Subtract
+block condLow = CDL.Reals.GreaterThreshold(t = 2.0)
+block kScNom = CDL.Reals.Sources.Constant(k = 5.0)
+block scFall = CDL.Reals.Subtract
+block scLow = CDL.Reals.GreaterThreshold(t = 1.5)
+block txvOk = CDL.Reals.GreaterThreshold(t = 0.5)
+block pattUp = CDL.Logical.And
+block pattDn = CDL.Logical.And
+block patt = CDL.Logical.And
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+subcool.y -> scFall.u2
+subcool.y -> txvOk.u
+kEvapNom.y -> evapRise.u2
+evapRise.y -> evapHigh.u
+evapHigh.y -> pattUp.u1
+kDschNom.y -> dschRise.u2
+dschRise.y -> dschHigh.u
+dschHigh.y -> pattUp.u2
+kCondNom.y -> condFall.u1
+condFall.y -> condLow.u
+condLow.y -> pattDn.u1
+kScNom.y -> scFall.u1
+scFall.y -> scLow.u
+scLow.y -> pattDn.u2
+txvOk.y -> gate.u2
+txvOk.y -> yTxvOk
+pattUp.y -> patt.u1
+pattDn.y -> patt.u2
+patt.y -> gate.u1
+gate.y -> persist.u
+persist.y -> yFault
+evap_sat_temp -> evapRise.u1
+cond_sat_temp -> subcool.u1
+cond_sat_temp -> condFall.u2
+comp_discharge_temp -> dschRise.u1
+liquid_temp -> subcool.u2

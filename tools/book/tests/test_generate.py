@@ -5,8 +5,20 @@ from pathlib import Path
 from tools.book import generate
 from tools.point_resolution import load_point_corpus
 
-
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
+
+
+class FaultAliasTests(unittest.TestCase):
+    def test_duplicate_redirect_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            path = root / "tools/book/fault-aliases.json"
+            path.parent.mkdir(parents=True)
+            path.write_text('{"SYS-FC-100":"SYS-0009","SYS-FC-100":"SYS-0010"}')
+            with self.assertRaisesRegex(
+                ValueError, "duplicate object key 'SYS-FC-100'"
+            ):
+                generate.read_fault_aliases(root)
 
 
 class PointBookGenerationTests(unittest.TestCase):
@@ -34,6 +46,13 @@ class PointBookGenerationTests(unittest.TestCase):
             "[`lighting_status`](../../points/sys.md#lighting_status)", system
         )
         self.assertIn("[`occ_scheduled`](../../points/sys.md#occ_scheduled)", system)
+
+    def test_converted_fault_page_shows_the_receipt_stamp(self):
+        page = self.render("AHU-0016")
+        self.assertIn("**verified** — engine `0.9.0`", page)
+        self.assertIn("[graph.oce](AHU-0016.oce)", page)
+        self.assertIn("3/3 mutants caught", page)
+        self.assertIn("vectors `spec:fnv1a128:", page)
 
     def test_point_pages_render_alias_links_without_duplicate_anchors(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -73,9 +92,16 @@ class RoutineBookGenerationTests(unittest.TestCase):
                 target = destination / rid
                 page = (target / "index.md").read_text()
                 self.assertIn("Reference only. No deployment qualification", page)
+                self.assertIn("**Status** | reference", page)
+                self.assertIn("1/1 mutants caught", page)
+                self.assertIn("vectors `spec:fnv1a128:", page)
+                self.assertIn("[graph.oce](graph.oce)", page)
+                self.assertTrue((target / "graph.oce").is_file())
                 self.assertIn("Typed boundary", page)
                 self.assertIn("ASHRAE Guideline 36-2018", page)
-                self.assertTrue((target / "reference.cxf.jsonld").is_file())
+                self.assertTrue((target / "graph.cxf.jsonld").is_file())
+                self.assertTrue((target / "receipt.json").is_file())
+                self.assertTrue(list((target / "mutants").glob("*.cxf.jsonld")))
                 self.assertTrue((target / "vectors.json").is_file())
                 self.assertTrue((target / "diagram.svg").is_file())
                 self.assertNotIn("**Severity**", page)

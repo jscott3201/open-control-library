@@ -1,0 +1,35 @@
+sequence hw_0012
+derived_from none
+in boiler_stage_count : Integer
+in hw_plant_load_fraction : Real
+out yFault : Boolean
+out yLoadOk : Boolean
+out yLowLoad : Boolean
+out yExcessStages : Boolean
+block negativeLoad = CDL.Reals.LessThreshold(t = 0.0)
+block aboveOne = CDL.Reals.GreaterThreshold(t = 1.0)
+block notNegative = CDL.Logical.Not
+block notAboveOne = CDL.Logical.Not
+block loadOk = CDL.Logical.And
+block lowLoad = CDL.Reals.LessThreshold(t = 0.35)
+block excessStages = CDL.Integers.GreaterThreshold(t = 1)
+block stagingExcess = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+negativeLoad.y -> notNegative.u
+aboveOne.y -> notAboveOne.u
+notNegative.y -> loadOk.u1
+notAboveOne.y -> loadOk.u2
+loadOk.y -> candidate.u1
+loadOk.y -> yLoadOk
+lowLoad.y -> stagingExcess.u1
+lowLoad.y -> yLowLoad
+excessStages.y -> stagingExcess.u2
+excessStages.y -> yExcessStages
+stagingExcess.y -> candidate.u2
+candidate.y -> persist.u
+persist.y -> yFault
+boiler_stage_count -> excessStages.u
+hw_plant_load_fraction -> negativeLoad.u
+hw_plant_load_fraction -> aboveOne.u
+hw_plant_load_fraction -> lowLoad.u

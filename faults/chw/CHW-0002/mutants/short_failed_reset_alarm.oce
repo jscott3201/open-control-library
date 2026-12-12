@@ -1,0 +1,37 @@
+sequence chw_0002
+derived_from none
+in chwst_sp : Real
+in chiller_load : Real
+out yFault : Boolean
+out yLoadVaried : Boolean
+block spRef = CDL.Discrete.Sampler(samplePeriod = 604800.0)
+block spDev = CDL.Reals.Subtract
+block spAbs = CDL.Reals.Abs
+block spFlat = CDL.Reals.LessThreshold(t = 0.75)
+block spFlatHeld = CDL.Logical.TrueDelay(delayTime = 604800.0, delayOnInit = true)
+block loadRef = CDL.Discrete.Sampler(samplePeriod = 604800.0)
+block loadDev = CDL.Reals.Subtract
+block loadAbs = CDL.Reals.Abs
+block loadFlat = CDL.Reals.LessThreshold(t = 10.0)
+block loadFlatHeld = CDL.Logical.TrueDelay(delayTime = 604800.0, delayOnInit = true)
+block loadVaried = CDL.Logical.Not
+block flatAndEval = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 86100.0, delayOnInit = true)
+spRef.y -> spDev.u2
+spDev.y -> spAbs.u
+spAbs.y -> spFlat.u
+spFlat.y -> spFlatHeld.u
+loadRef.y -> loadDev.u2
+loadDev.y -> loadAbs.u
+loadAbs.y -> loadFlat.u
+loadFlat.y -> loadFlatHeld.u
+spFlatHeld.y -> flatAndEval.u1
+loadFlatHeld.y -> loadVaried.u
+loadVaried.y -> flatAndEval.u2
+loadVaried.y -> yLoadVaried
+flatAndEval.y -> persist.u
+persist.y -> yFault
+chwst_sp -> spRef.u
+chwst_sp -> spDev.u1
+chiller_load -> loadRef.u
+chiller_load -> loadDev.u1

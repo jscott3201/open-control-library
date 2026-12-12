@@ -1,0 +1,27 @@
+sequence fcu_0006
+derived_from none
+in fan_cmd : Boolean
+in fan_status : Boolean
+out yFault : Boolean
+out yFailToStart : Boolean
+out yUnexpectedRun : Boolean
+block notStatus = CDL.Logical.Not
+block failCandidate = CDL.Logical.And
+block startProof = CDL.Logical.TrueDelay(delayTime = 60.0, delayOnInit = true)
+block notCommand = CDL.Logical.Not
+block unexpectedCandidate = CDL.Logical.And
+block stopProof = CDL.Logical.TrueDelay(delayTime = 60.0, delayOnInit = true)
+block anyFault = CDL.Logical.Or
+notStatus.y -> failCandidate.u2
+failCandidate.y -> startProof.u
+startProof.y -> anyFault.u1
+startProof.y -> yFailToStart
+notCommand.y -> unexpectedCandidate.u1
+unexpectedCandidate.y -> stopProof.u
+unexpectedCandidate.y -> anyFault.u2
+stopProof.y -> yUnexpectedRun
+anyFault.y -> yFault
+fan_cmd -> failCandidate.u1
+fan_cmd -> notCommand.u
+fan_status -> notStatus.u
+fan_status -> unexpectedCandidate.u2

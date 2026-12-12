@@ -1,0 +1,25 @@
+sequence chw_0004
+derived_from none
+in chwrt : Real
+in chwst : Real
+in chiller_load : Real
+out yFault : Boolean
+out yLoadOk : Boolean
+block deltaT = CDL.Reals.Subtract
+block designDt = CDL.Reals.Sources.Constant(k = 5.6)
+block lowDtLimit = CDL.Reals.MultiplyByParameter(k = 0.5)
+block lowDt = CDL.Reals.Less
+block loadOk = CDL.Reals.GreaterThreshold(t = 40.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3540.0, delayOnInit = true)
+deltaT.y -> lowDt.u1
+designDt.y -> lowDtLimit.u
+lowDtLimit.y -> lowDt.u2
+lowDt.y -> gate.u1
+loadOk.y -> gate.u2
+loadOk.y -> yLoadOk
+gate.y -> persist.u
+persist.y -> yFault
+chwrt -> deltaT.u1
+chwst -> deltaT.u2
+chiller_load -> loadOk.u

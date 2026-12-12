@@ -1,0 +1,35 @@
+sequence ahu_0006
+derived_from none
+in mat : Real
+in rat : Real
+in oat : Real
+out yFault : Boolean
+out yTempDeltaOk : Boolean
+block matRat = CDL.Reals.Subtract
+block oatRat = CDL.Reals.Subtract
+block oaf = CDL.Reals.Divide
+block minConst = CDL.Reals.Sources.Constant(k = 0.15)
+block dev = CDL.Reals.Subtract
+block absDev = CDL.Reals.Abs
+block devBig = CDL.Reals.GreaterThreshold(t = 0.3)
+block absDelta = CDL.Reals.Abs
+block deltaOk = CDL.Reals.GreaterThreshold(t = 6.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1500.0, delayOnInit = true)
+matRat.y -> oaf.u1
+oatRat.y -> oaf.u2
+oatRat.y -> absDelta.u
+oaf.y -> dev.u1
+minConst.y -> dev.u2
+dev.y -> absDev.u
+absDev.y -> devBig.u
+devBig.y -> gate.u1
+absDelta.y -> deltaOk.u
+deltaOk.y -> gate.u2
+deltaOk.y -> yTempDeltaOk
+gate.y -> persist.u
+persist.y -> yFault
+mat -> matRat.u1
+rat -> matRat.u2
+rat -> oatRat.u2
+oat -> oatRat.u1

@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/vectors/v1",
+  "schema": "oce/vectors/v1",
   "clock": {
     "step_s": 1,
     "horizon_s": 2
@@ -342,6 +342,12 @@
           "equals": true
         }
       ]
+    }
+  ],
+  "mutants": [
+    {
+      "path": "mutants/heating_threshold_high.cxf.jsonld",
+      "description": "Ignores small positive heating demand by moving the heating threshold from 0 to 0.1."
     }
   ]
 }

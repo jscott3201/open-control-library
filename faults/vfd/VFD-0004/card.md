@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: VFD-0004
 name: VFD process-loop hunting
 equipment: vfd
@@ -35,6 +37,16 @@ outputs:
   - name: yProcessUnstable
     description: Immediate diagnostic; true when process-error mean crossings exceed the count limit and rolling mean absolute error from setpoint exceeds pv_allowance_band
 params:
+  initial_above_mean:
+    default: false
+    unit: "1"
+    description: Previous value of above.y used for the first sample.
+    cxf: flip.pre_u_start
+  initial_process_above_mean:
+    default: false
+    unit: "1"
+    description: Previous value of processAbove.y used for the first sample.
+    cxf: processFlip.pre_u_start
   evaluation_window:
     default: 900.0
     unit: s
@@ -74,9 +86,10 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:2589d83e4938cac060cbe7919a919495"
-  date: 2026-10-05
+  content_id: "oce:canon1:342a26ee0f8cf893d33af6af938559e77b1618b2a82a90a8ea434bb42e84bf62"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:d2afff777c6445e039189f939734afb0"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -113,7 +126,7 @@ yFault = TrueDelay(ySpeedHunting AND yProcessUnstable, alarm_persistence)
 Each Boolean `Change` pulse is converted to integer and then real before its
 rolling average, as shown in the CXF graph.
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VFD-0004 block graph](diagram.svg)
 

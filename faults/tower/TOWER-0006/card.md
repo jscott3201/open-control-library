@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: TOWER-0006
 name: Cooling-tower basin freeze-protection failure
 equipment: tower
@@ -67,9 +69,10 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:6a926c5a2ff88dc03e2cfebe65d131c0"
-  date: 2026-10-05
+  content_id: "oce:canon1:f1ff323c9006e5af54a838d2191edada2f1a94b451a78826f976b3cd0580963d"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:4070d15c504039395b0cd532a69f59d3"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0028
 name: Mixing box damper fault — MAT outside the OAT/RAT envelope
 equipment: ahu
@@ -65,9 +67,10 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:e2e36af9468f68ae62924385965827fb"
-  date: 2026-10-05
+  content_id: "oce:canon1:7661ebe1baa165cac2640eb8c1fc942bd9a061e5dcfb7b8f037969c63219fbf7"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:d18ad406defd5ba7847697d261240c3b"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -79,7 +82,7 @@ and one of three things is wrong: a temperature sensor is out of calibration,
 the MAT sensor is reading a stratified or sun-struck slice of the plenum rather
 than the mixture, or the mixing box itself is short-circuiting. This is APAR
 Rule 1 (Schein et al. 2006), the sanity check every mixed-air diagnostic is
-built on — the trigger of cluster CLU-09 (Sensor Integrity Failure) and the
+built on — a member of cluster CLU-09 (Sensor Integrity Failure), whose trigger is SYS-0005 and the
 library's first use of the suppression mechanism, since the MAT-consuming rules
 are running on data known to be wrong while it is active. Roughly 15% of
 buildings have at least one AHU with a mixed-air sensor this far out.
@@ -92,7 +95,7 @@ T_max  = max(oat, rat) + sensor_tolerance
 yFault = (mat < T_min OR mat > T_max), sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0028 block graph](diagram.svg)
 
@@ -102,7 +105,7 @@ gap is compared against `sensor_tolerance` by a strict `GreaterThreshold` — a
 gap of exactly 2.0 °C is not a fault, 2.1 °C is. `outOfRange` ORs the two sides
 and `persist` requires the excursion to hold for the full `alarm_delay`, so a
 MAT that swings out and back during a damper stroke never alarms. Recovery is
-immediate; `delayOnInit = true` holds the window across a controller restart.
+immediate; `delayOnInit = true` requires the full delay for a condition already true at initialization.
 Which bound is which flips with the season — in cooling weather OAT is the upper
 bound and RAT the lower — so `Min` and `Max` are used rather than a fixed
 OAT-below-RAT assumption. During 100% outdoor-air or 100% return-air operation
@@ -171,3 +174,27 @@ hides real problems. Hence Step 1.3 of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook — when several
 faults fire on one AHU at once, suspect a shared sensor first. The fix is
 on-site: recalibrate against a NIST-traceable reference, or replace ($30–$80).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+suppressor active/missing/stale/unstamped/recovered on all 13 edges;
+per-unit/RTU scope; SYS-0005 dispatch.
+
+**Evidence.** Authority requires same-unit oat/rat/mat binding (an RTU instance
+binds the RTU's own points), the stamped content id deployed, fresh inputs, and
+its own gates met (fan running, mixing state known, not freeze-protection, not
+within 2 min of an economizer transition). Sensor
+identities/locations/uncertainties are binding records.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** While asserting, this instance suppresses its thirteen
+`suppresses` targets per-instance (outward SUPPRESSED on the targets, never
+OK); missing/stale/unstamped authority suppresses nothing and leaves targets
+NO_EVAL. SYS-0005 (CLU-09's trigger) is a separate ambiguous-pair verdict —
+consumers of its points go NO_EVAL; it neither suppresses nor is suppressed.

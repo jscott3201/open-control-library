@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0038
 name: Cooling coil valve-position creep (fouling / authority loss)
 equipment: ahu
@@ -22,7 +24,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [ERV-0001, HP-0001, CHW-0004, AHU-0033]
-playbooks: [low-delta-t]
+playbooks: [low-delta-t, coil-valve-baseline-maintenance]
 operating_states: "mechanical cooling, supply fan running, cooling coil under supply-air temperature control — one instance per AHU, each carrying its own fit"
 preconditions: "clg_vlv_baseline must be this coil's own fit, over a KNOWN-CLEAN window, against the same load condition it is published for (see points/ahu.points.json). A baseline fitted while the coil was already fouled learns the fouling as normal and the rule goes silent forever — the SYS-0006 training caveat, and the one failure this card cannot see from inside (baseline_fitted_on_a_fouled_coil_stays_silent pins it). Refit after any coil cleaning, valve or actuator replacement, and after any change to the supply-air setpoint strategy or the load the fit was indexed on; do NOT refit while this fault is active. The host owns the fan and mode gate: with the fan off the valve is driven shut and the fault term is false on arithmetic alone, so the gate suppresses output for a condition the graph already reads healthy. The coil must also be the only thing conditioning the air stream at the sensor — a heating valve leaking downstream, or an economizer doing part of the work, moves the valve for reasons that are not fouling. Evaluability is signalled in-rule by yInControlOk; when it is false the verdict is NO_EVAL, not a clean coil."
 points:
@@ -60,9 +62,10 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:13837aef4f6e04f01ba9f415abde75b1"
-  date: 2026-10-05
+  content_id: "oce:canon1:3006b5827a3578be9cf3f8d9b01f42fa748ba8649bb041ffafde3d2c4da429e3"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:c60d8a0edbd0d2ead749b6eba3974283"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -89,7 +92,7 @@ yFault       = excess > creep_threshold AND yInControlOk,
                sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0038 block graph](diagram.svg)
 
@@ -102,10 +105,8 @@ before the comparison, so an overcooling loop is out of the band the same as an
 undercooling one; without it, a coil running 1.5 K cold with its valve wide open
 would read as in control and be alarmed as fouled.
 
-Both comparisons are strict: a valve sitting exactly on the creep line, and a
-loop sitting exactly on the band edge, both read healthy. `persist` requires the
-full hour continuously and `delayOnInit = true` holds that window across a
-controller restart. Any interruption of either conjunct restarts it, so the
+Both comparisons are strict: command excess exactly on the creep line does not alarm. At the tracking-band edge `yInControlOk` is false, so the host reports NO_EVAL. `persist` requires the
+full hour continuously and `delayOnInit = true` requires the full delay for a condition already true at initialization. Any interruption of either conjunct restarts it, so the
 alarm follows the last excursion rather than the fault's onset.
 
 ## Possible Diagnoses
@@ -189,13 +190,13 @@ marginal generator is dirtiest.
   flow meter, or the neighbours' behaviour. Naming the fault after the most
   common cause and listing the other three in Possible Diagnoses is the honest
   form — the same trade CHW-0004 makes at plant scale.
-- **`playbooks: [low-delta-t]` is the least-bad fit, and the library has a
-  gap.** That playbook's Step 2.4 (CHW DP reset), Step 3.1 (coil fouling), Step
+- **`playbooks: [low-delta-t, coil-valve-baseline-maintenance]`.** The
+  low-delta-t playbook's Step 2.4 (CHW DP reset), Step 3.1 (coil fouling), Step
   3.2 (valve sizing) and Step 3.3 (air in the piping) are exactly the four causes
   above, in order — but its Step 1 verifies plant delta-T and its Step 4 confirms
-  at the plant, where this finding is one coil. A coil-maintenance playbook that
-  starts at the AHU is a queued gap for the orchestrator; until it exists, this
-  binding gets the discrimination steps right and the framing wrong.
+  at the plant, where this finding is one coil. The coil-valve baseline
+  maintenance playbook supplies that AHU-level framing; the low-delta-t binding
+  is retained for the plant-level sum this card feeds.
 - **`clusters: []`.** CLU-06 is chilled-water plant inefficiency triggered by
   CHW-0001, and fixing plant efficiency does not clear a fouled AHU coil — the
   causality runs the other way, coil by coil. This card is a contributor to that
@@ -232,3 +233,27 @@ Run this beside CHW-0004. The plant rule sees the sum of every creeping coil in
 the building and cannot say which; this rule names them one at a time. A
 building where CHW-0004 alarms and no AHU-0038 instance does is telling you the
 coils are fine and the bypass, the staging or the plant sensors are not.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+unqualified baseline (fouled fit, new duty, stale fit, post-service);
+recommissioning; yInControlOk.
+
+**Evidence.** clg_vlv_baseline is this coil's host-side fit: the commissioning
+record states the known-clean interval and its evidence, duty coverage across
+the load index it is published for, and fit validity. sat_sp is the active
+cooling setpoint; the coil must be the only conditioning device ahead of the
+sat sensor.
+
+**State.** yInControlOk false → NO_EVAL (never a clean coil). Baseline
+invalidation — cleaning, valve/actuator replacement, SAT-strategy or load-index
+change — withdraws the verdict until recommissioned and restarts the creep
+timer; refitting while this fault is active is prohibited. Invalid samples are
+not fed and break continuity (timers restart on recovery); rebinding starts a
+new instance.
+
+**Verdict.** FAULT only mechanical-cooling, fan proven, in-control, on a
+currently valid baseline.

@@ -1,0 +1,15 @@
+sequence ahu_0035
+derived_from none
+in zone_dmpr_fraction_open : Real
+in zone_reheat_fraction : Real
+out yFault : Boolean
+block dmprHigh = CDL.Reals.GreaterThreshold(t = 0.6)
+block rhtLow = CDL.Reals.LessThreshold(t = 0.25)
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+dmprHigh.y -> both.u1
+rhtLow.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+zone_dmpr_fraction_open -> dmprHigh.u
+zone_reheat_fraction -> rhtLow.u

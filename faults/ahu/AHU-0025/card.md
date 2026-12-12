@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0025
 name: Heating or cooling coil lockout not active by OAT
 equipment: ahu
@@ -9,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: MEDIUM
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0025"
   - "PNNL RetuningOpps A02"
@@ -52,29 +54,29 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU heating or cooling energy (out-of-season operation)
-  savings_range: 5-15% of the affected subsystem's energy while the fault is active
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied coil capacities validated against delivered load (see runtime_estimation)"
   climate_sensitivity: both
-  runtime_estimation: "heating lockout: waste_kw = htg_vlv_cmd/100 × ahu_htg_capacity_kw; cooling lockout: waste_kw = clg_vlv_cmd/100 × ahu_clg_capacity_kw"
+  runtime_estimation: "Command-scaled proxies only: heating branch waste_kw ≈ htg_vlv_cmd/100 × ahu_htg_capacity_kw; cooling branch waste_kw ≈ clg_vlv_cmd/100 × ahu_clg_capacity_kw. Each assumes delivered coil load scales linearly with valve command and that no legitimate load (reheat, DHW, process, heat recovery) is being served — both host validations, not measurements by this rule. Capacities are host-supplied design values (kW thermal); confirm valve position/feedback and delivered capacity before attributing waste. Preferred: metered fuel/thermal or electric energy during flagged hours."
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:5322cb5d6f80a2e512e9d5ec26d5e4bc"
-  date: 2026-10-05
+  content_id: "oce:canon1:50ee57f7d0d3a4cb3cb325b8f992f3076524216fb33f151d28ddf17ac957d361"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:f7ec19f30f4e4fa9dfeffa0ad782404f"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
 
-A coil is running on the wrong side of its outdoor-air lockout: the heating
-valve is open while outdoor air is warm, or the cooling valve is open while
-outdoor air is cold. Either way the lockout that should have disabled that coil
-is missing, overridden, or defeated by a valve that will not close. Out-of-season
-coil operation is pure waste — the load it serves is either nonexistent or
-better met by outdoor air — and it usually runs for months before anyone notices,
-because nothing about it is uncomfortable. Present in roughly 15% of buildings;
-a member fault of CLU-01 (Simultaneous Heating & Cooling), whose trigger is
-AHU-0016.
+The heating valve is commanded open in warm outdoor air, or the cooling valve is
+commanded open in cold outdoor air. Either way the lockout that should have disabled
+that coil may be missing or overridden. The graph reads commands: a mechanically
+stuck valve commanded shut does not by itself satisfy either branch. Out-of-season
+coil operation is pure waste — the load it serves is either nonexistent or better
+met by outdoor air — and it usually runs for months before anyone notices, because
+nothing about it is uncomfortable. a member
+fault of CLU-01 (Simultaneous Heating & Cooling), whose trigger is AHU-0016.
 
 ## Detection Logic
 
@@ -84,50 +86,55 @@ yFault = (htg_vlv_cmd > valve_open_threshold AND oat > heating_lockout_temp)
       sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0025 block graph](diagram.svg)
 
-The two branches are independent tests that share one persistence timer: `oat`
-fans out to `oatWarm` and `oatCold`, each valve gets its own open test at the
-same threshold, and `anyMiss` raises either finding. All three comparisons are
-strict, so a valve parked at exactly 5% or an OAT sitting exactly on 18 °C or
-10 °C does not trip the rule. Between the two lockout temperatures — the 10–18 °C
-band where economizer operation belongs — neither branch can fire regardless of
-valve position; judging coil operation inside that band is AHU-0016's job, not
-this rule's. `persist` requires 30 minutes of continuous violation, which rides
-out mode changes, morning warmup tails, and short manual valve strokes.
+The two branches are independent tests that share one persistence timer: `oat` fans
+out to `oatWarm` and `oatCold`, each valve gets its own open test at the same
+threshold, and `anyMiss` raises either finding. All four comparisons are strict, so
+a valve parked at exactly 5% or an OAT sitting exactly on 18 °C or 10 °C does not
+trip the rule. Between the two lockout temperatures — the 10–18 °C band where
+economizer operation belongs — neither branch can fire regardless of valve position;
+judging coil operation inside that band is AHU-0016's job, not this rule's.
+`persist` requires 30 minutes of continuous violation, which rides out mode changes,
+morning warmup tails, and short manual valve strokes.
 
 ## Possible Diagnoses
 
 1. Lockout sequence never programmed in the BAS
 2. Lockout overridden or disabled (often during a comfort complaint, then left)
-3. Valve stuck open — mechanical failure, failed actuator, or a
-   normally-open valve with no signal
+3. Check feedback or flow before diagnosing a stuck valve; this rule sees an open
+   command, not whether the valve obeyed it
 4. Incorrect OAT sensor reading (sun-exposed or wall-heated sensor reads warm;
    a sensor in an exhaust path reads warm year-round)
 
 ## Energy Impact
+CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The graph reads valve
+*commands* against outdoor-air lockouts; it measures no flow, delivered load,
+or energy. Command-scaled proxies, each valid only after the host confirms
+valve position/delivered capacity and excludes legitimate loads (reheat, DHW,
+process, heat recovery):
 
-CRITICAL_WASTE, MEDIUM confidence, DIRECT_MEASUREMENT. Waste is computable from
-the live valve command and the coil's design capacity: heating branch
-`waste_kw = htg_vlv_cmd/100 × ahu_htg_capacity_kw`, cooling branch
-`waste_kw = clg_vlv_cmd/100 × ahu_clg_capacity_kw`. Correcting the lockout
-saves 5–15% of the affected subsystem's energy while the fault is active
-(PNNL-25985 EEM-38). Confidence is MEDIUM rather than HIGH because the lockout
-temperatures are site-specific: a building with a genuine year-round reheat load
-or a heat-recovery scheme may legitimately hold a coil open outside the default
-band. Sensitive to both climates — the heating branch bites in shoulder seasons
-and summer, the cooling branch in winter.
+```
+heating branch: waste_kw ≈ htg_vlv_cmd/100 × ahu_htg_capacity_kw
+cooling branch: waste_kw ≈ clg_vlv_cmd/100 × ahu_clg_capacity_kw
+```
+
+Capacities are host-supplied design thermal kW. No generic percentage is
+claimed for this finding; PNNL-25985 EEM-38's range prices simultaneous
+heating-and-cooling correction, a different (two-coil) fault this rule does
+not by itself establish.
 
 ## Emissions Impact
-
-Scope 1 + 2, DIRECT_EMISSIONS, MEDIUM confidence; typical 500–4,000 kg CO₂e/yr.
-The two branches land in different inventories: out-of-season heating is usually
-scope 1 gas at the boiler, out-of-season cooling is scope 2 electricity at the
-chiller. Avoided-emissions basis: marginal operating emissions rate (MOER).
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+Branches land in different inventories: out-of-season heating is usually
+Scope 1 gas (static combustion factor), out-of-season cooling is Scope 2
+electricity (MOER). Convert only the host-validated fuel/kWh change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The estimate scales actuator commands by design capacity (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS); classified PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM confidence retained, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed.
 
 - Severity 3 (warning), per the reference's chapter 9 card — its only severity
   statement for this fault, since the §5.8.1 index carries no severity column.
@@ -136,9 +143,9 @@ chiller. Avoided-emissions basis: marginal operating emissions rate (MOER).
 - The reference tags this fault for both AHU and RTU. This card is the
   AHU-family instance; an RTU-family sibling would restate it against staged
   compressor and gas-valve commands rather than modulating valve positions.
-- All three comparisons are strict (`>`, `>`, `<`); the reference does not
-  specify boundary behavior, so an OAT parked exactly on a lockout setpoint
-  stays out of the alarm.
+- Both valve commands use `>`; warm outdoor air uses `>` and cold air uses `<`; the
+  reference does not specify boundary behavior, so an OAT parked exactly on a
+  lockout setpoint stays out of the alarm.
 - `valve_open_threshold` is one card parameter bound to two CXF paths
   (`htgOpen.t`, `clgOpen.t`), matching the reference's single threshold. Hosts
   must set both together; a site needing per-coil thresholds should retune the
@@ -152,11 +159,30 @@ chiller. Avoided-emissions basis: marginal operating emissions rate (MOER).
 ## Notes
 
 Both branches feed one `persist` timer, so a violation that switches branches
-without a gap keeps the timer running — which takes an 8 °C OAT swing inside a
-single tick. If both branches fire on the same day, suspect the sensor before
-the sequence.
+without a gap keeps the timer running — which requires an OAT change greater than 8
+°C between samples at the stamped limits. If both branches fire on the same day,
+suspect the sensor before the sequence.
 
-Fix order within CLU-01: clear the trigger (AHU-0016) first, since a valve
-held open by a fighting control loop also reads as a missing lockout. When the
-lockout is genuinely absent, add one with hysteresis — typically disable heating
-above 16 °C and re-enable below 14 °C (playbook `simultaneous-hc`, step 2.4).
+Fix order within CLU-01: clear the trigger (AHU-0016) first, since a valve held open
+by a fighting control loop also reads as a missing lockout. When the lockout is
+genuinely absent, add one with hysteresis — typically disable heating above 16 °C
+and re-enable below 14 °C (playbook `simultaneous-hc`, step 2, item 5).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+biased oat vs true lockout failure; command vs independent valve evidence.
+
+**Evidence.** Commands only: this verdict states a coil was commanded against
+the outdoor lockout, not that a valve is stuck/leaking — that needs position
+feedback (AHU-0020), coil ΔT (AHU-0014/0015), or flow proof recorded alongside.
+oat identity/quality is a binding record (a biased sensor manufactures the
+signature).
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Fan unproven or oat quality unknown → NO_EVAL.

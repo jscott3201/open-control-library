@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0006
 name: OA fraction deviation
 equipment: ahu
@@ -9,7 +11,7 @@ method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
 confidence: MEDIUM
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
   - "G36 §5.16.14 FC#6 (text per Addendum u public review)"
@@ -55,9 +57,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU ventilation thermal energy
-  savings_range: "2-10% of the subsystem (HVAC FDD Reference §5.8.1 index row, EEM 06 and 17)"
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied supply airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "High side only: excess_oa_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × |oat − rat|, mirroring AHU-0021 — the thermal power spent conditioning outdoor air the ventilation calculation does not require. The low side has no energy term: under-ventilation costs less energy, not more, and the finding is an indoor-air-quality one. A host accumulating energy from this rule must therefore check the sign of (oaf − min_oa_fraction) before adding anything, and must not treat a low-side alarm as savings recovered by fixing it"
+  runtime_estimation: "High branch only: delta_sensible_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/(kg·K) × (oat − rat). Positive means added sensible heat; negative means heat removed. Neither sign alone is wasted energy. Confirm the excess fraction, required ventilation and an opposing coil load before attribution. oaf is inferred from temperatures; state the basis of the host-supplied airflow. No waste estimate for under-ventilation."
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
@@ -70,9 +72,10 @@ validation:
     failures: 31
     notes: "all failures are DCV-driven: Controller:MechanicalVentilation holds ventilation flow at VAV turndown, so OA fraction legitimately exceeds the fixed minimum (~86% at -7.8 degC OAT); rule needs a DCV-aware host precondition"
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:89896c77a2581ab67082184d505bc7db"
-  date: 2026-10-05
+  content_id: "oce:canon1:cc929c05e6cfb63d53a15efda384c13b4ad6983163625c173aa5753ddd3f3375"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:ec110b20ac0ec41c605832f4082c878d"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -102,7 +105,7 @@ yFault       = (|oaf − min_oa_fraction| > oa_fraction_tolerance) AND yTempDelt
                sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0006 block graph](diagram.svg)
 
@@ -145,38 +148,32 @@ sensor within its rated accuracy can account for most of a deviation this rule
 reports.
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, MEDIUM confidence, DIRECT_MEASUREMENT, savings 2–10% of the
-subsystem — the §5.8.1 index row, the only energy statement the reference makes
-here. The high branch is directly computable from live data, with the excess
-fraction already on the wire as `dev.y`:
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The outdoor-air fraction is
+inferred from three temperatures (a mixing-box proxy), not measured airflow, and
+the graph exposes no fraction or power. For the high branch only, and only where
+the host-recomputed excess fraction is positive:
 
 ```
-excess_oa_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 × 1.005 × |oat − rat|
+delta_sensible_kw = (oaf − min_oa_fraction) × supply_airflow_m3s × 1.2 × 1.005 × (oat − rat)
 ```
 
-Payback lands in the upper half of the range in heating-dominant climates,
-where every extra cubic metre costs most. The index maps the fault to
-PNNL-25985 EEM-06 (OA damper faults) and EEM-17 (demand control ventilation).
-MEDIUM rather than AHU-0021's HIGH on the same quotient, because a low-side
-alarm has no energy term at all — under-ventilating saves energy while failing
-the occupants, so a host must check the sign of `dev.y` before banking anything
-— and because three of the four diagnoses are sensor errors, which waste
-nothing.
+`supply_airflow_m3s` (m³/s), density (kg/m³) and specific heat (kJ/kg·K) are
+assumptions or site values; state whether airflow is measured or a design value.
+Positive thermal kW adds heat; negative thermal kW removes it. Establish that
+the excess air is real and the coil offsets this load before assigning waste.
+Sensor bias alone changes the inferred fraction without changing energy use.
+There is no savings estimate for the under-ventilation branch.
 
 ## Emissions Impact
-
-Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence. On the high branch the split
-follows the season, as for AHU-0021: excess outdoor air burns Scope 1 fuel at
-the heating coil in winter, draws Scope 2 electricity at the chiller in summer,
-and collapses to Scope 2 on an all-electric unit. The low branch has nothing to
-attribute. PROXY where the index says DIRECT because the fraction is measured
-but the mass flow it must be multiplied by is not — this rule is worth
-deploying precisely on units with three temperature sensors and no airflow
-station. Avoided-emissions basis: marginal operating emissions rate (MOER) for
-the electric half, static combustion factor for the fuel half.
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+On the high branch the split follows the heating/cooling source: fuel at the
+heating coil is Scope 1 (static combustion factor), purchased cooling is
+Scope 2 (marginal operating emissions rate, MOER). The low branch has nothing
+to attribute. Convert only the host-estimated kWh/fuel change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is temperature-inferred and airflow is host-supplied, not measured by the rule (frontmatter previously said DIRECT_MEASUREMENT while emissions said PROXY); classified PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM confidence retained, with the generic subsystem percentage removed as a site prediction.
 
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0006 only as a §5.8.1 index row — a name and an
@@ -234,11 +231,14 @@ the electric half, static combustion factor for the fuel half.
   §5.8.1 index carries no severity column. G36 §5.16.14 makes every reported
   fault condition a Level 3 alarm, but that is an alarm-priority scheme rather
   than this library's 1–4 severity scale, so it corroborates without supplying.
-- **The energy profile is the index row's; the emissions block and runtime
-  formula are the library's.** `category`, `confidence`, `estimation_method`,
-  `savings_range`, and the EEM mapping are copied from §5.8.1; scope `1+2` and
-  `PROXY_EMISSIONS` follow AHU-0021's reading of the same physics, and the
-  formula is mirrored from AHU-0021 with the sign check added.
+- **The energy profile is no longer the index row's copied values.** The
+  §5.8.1 row's confidence/estimation/savings/EEM fields were copied here
+  originally; under GitHub #165 they are replaced by this library's own
+  classification (PROXY_ESTIMATION/PROXY_EMISSIONS, MEDIUM, no generic
+  percentage — see the catalog-correction bullet above), because the fraction
+  is temperature-inferred and airflow is host-supplied, not measured. Scope
+  `1+2` follows AHU-0021's reading of the same physics; the formula is
+  mirrored from AHU-0021 with the sign check added.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a deviation already present at load waits out the full 30
   minutes instead of alarming on the first tick after a controller restart.
@@ -259,3 +259,32 @@ ahead of the [economizer-failure](../../../playbooks/economizer-failure.md)
 playbook's damper steps. If commanding the damper closed does not move the
 fraction, measure building pressure: an oversized exhaust fan reads the same as
 a stuck damper from these three points.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+changed DCV demand; stale static min fraction; inferred fraction vs measured
+flow; suppressor states.
+
+**Evidence.** min_oa_fraction tracks the active minimum setpoint — retune it as
+ventilation reset/DCV moves that setpoint, and record the DCV/demand state
+source. The fraction is inferred from temperatures only; actual supply/outdoor
+flow is not a graph input and no flow claim follows from this verdict alone.
+
+**State.** DCV or any demand override above minimum, economizer OS#2/OS#3/OS#5,
+and ModeDelay after a served-group change all withhold the verdict and restart
+persistence. Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** FAULT only in OS#1/OS#4 with yTempDeltaOk true; yTempDeltaOk
+false, DCV-above-minimum, or unknown demand state → NO_EVAL, not healthy.

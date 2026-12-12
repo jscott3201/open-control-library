@@ -1,0 +1,47 @@
+sequence chw_0001
+derived_from none
+in chiller_kw : Real
+in chiller_tons : Real
+in chiller_load : Real
+in cwst : Real
+in chwst : Real
+out yFault : Boolean
+out yLoadOk : Boolean
+out yTonsOk : Boolean
+block kwPerTon = CDL.Reals.Divide
+block loadTerm = CDL.Reals.MultiplyByParameter(k = 0.0025)
+block cwstTerm = CDL.Reals.MultiplyByParameter(k = 0.01)
+block chwstTerm = CDL.Reals.MultiplyByParameter(k = -0.015)
+block sumLC = CDL.Reals.Add
+block sumAll = CDL.Reals.Add
+block expected = CDL.Reals.AddParameter(p = 0.25)
+block allowed = CDL.Reals.MultiplyByParameter(k = 1.1)
+block degraded = CDL.Reals.Greater
+block loadOk = CDL.Reals.GreaterThreshold(t = 30.0)
+block tonsOk = CDL.Reals.GreaterThreshold(t = 10.0)
+block gateLoad = CDL.Logical.And
+block gateTons = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3540.0, delayOnInit = true)
+kwPerTon.y -> degraded.u1
+loadTerm.y -> sumLC.u1
+cwstTerm.y -> sumLC.u2
+chwstTerm.y -> sumAll.u2
+sumLC.y -> sumAll.u1
+sumAll.y -> expected.u
+expected.y -> allowed.u
+allowed.y -> degraded.u2
+degraded.y -> gateLoad.u1
+loadOk.y -> gateLoad.u2
+loadOk.y -> yLoadOk
+tonsOk.y -> gateTons.u2
+tonsOk.y -> yTonsOk
+gateLoad.y -> gateTons.u1
+gateTons.y -> persist.u
+persist.y -> yFault
+chiller_kw -> kwPerTon.u1
+chiller_tons -> kwPerTon.u2
+chiller_tons -> tonsOk.u
+chiller_load -> loadTerm.u
+chiller_load -> loadOk.u
+cwst -> cwstTerm.u
+chwst -> chwstTerm.u

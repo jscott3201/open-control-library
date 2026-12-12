@@ -1,0 +1,39 @@
+sequence ahu_0030
+derived_from none
+in oat : Real
+in rat : Real
+in mat : Real
+in htg_vlv_cmd : Real
+out yFault : Boolean
+out yTempDeltaOk : Boolean
+block matRat = CDL.Reals.Subtract
+block oatRat = CDL.Reals.Subtract
+block oaf = CDL.Reals.Divide
+block designConst = CDL.Reals.Sources.Constant(k = 0.15)
+block margin = CDL.Reals.Subtract
+block marginHigh = CDL.Reals.GreaterThreshold(t = 0.15)
+block htgOn = CDL.Reals.GreaterThreshold(t = 5.0)
+block absDelta = CDL.Reals.Abs
+block deltaOk = CDL.Reals.GreaterThreshold(t = 6.0)
+block and1 = CDL.Logical.And
+block and2 = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+matRat.y -> oaf.u1
+oatRat.y -> oaf.u2
+oatRat.y -> absDelta.u
+oaf.y -> margin.u1
+designConst.y -> margin.u2
+margin.y -> marginHigh.u
+marginHigh.y -> and1.u1
+htgOn.y -> and1.u2
+absDelta.y -> deltaOk.u
+deltaOk.y -> and2.u2
+deltaOk.y -> yTempDeltaOk
+and1.y -> persist.u
+and2.y -> yFault
+persist.y -> and2.u1
+oat -> oatRat.u1
+rat -> matRat.u2
+rat -> oatRat.u2
+mat -> matRat.u1
+htg_vlv_cmd -> htgOn.u

@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0013
 name: SAT too high at full cooling
 equipment: ahu
@@ -19,7 +21,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [AHU-0012, AHU-0007, AHU-0023, AHU-0032, AHU-0033]
-playbooks: []
+playbooks: [coil-capacity]
 operating_states: "OS#3-#4 (mechanical cooling) — host-gated"
 preconditions: "Supply fan running, and the unit in one of the two mechanical-cooling operating states G36 defines by actuator signature: OS#3 (HC = 0, CC > 0, OA damper = 100%) or OS#4 (HC = 0, CC > 0, OA damper at minimum). Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, while actuators are still stroking and the coil has not caught up. `clg_vlv_cmd` must be the command the AHU controller is issuing, not a position feedback: this rule asks whether the loop has run out of capacity to ask for, and a feedback that disagrees with its command is a stuck-actuator finding (AHU-0020), not this one. `sat_sp` must be the active setpoint, including any reset — comparing against a design value the sequence is no longer holding produces a fault every mild afternoon. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
@@ -61,9 +63,10 @@ validation:
     scenarios: 33
     failures: 0
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:52a1f486bef61ee338ec4a5ec1338a05"
-  date: 2026-10-05
+  content_id: "oce:canon1:ef744bf3a50f529273eb71c05fe1cc3cc1afaf3132c9ffe852858c2f40bbafdd"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:dee943fbc91d3dc921b6d719580dcf40"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -90,7 +93,7 @@ yFault = (sp_gap      > sat_error_threshold)   SAT above setpoint by more than s
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0013 block graph](diagram.svg)
 
@@ -108,7 +111,8 @@ after a large block of zones opens at once.
 
 Transcribed from G36 §5.16.14 FC#13:
 
-1. SAT sensor error
+1. SAT sensor error — verify against an independent reference first
+   ([sensor-drift](../../../playbooks/sensor-drift.md); not a direct binding)
 2. Cooling coil valve stuck closed or actuator failure
 3. Fouled or undersized cooling coil
 4. CHW temperature too high or CHW unavailable
@@ -117,8 +121,8 @@ Transcribed from G36 §5.16.14 FC#13:
 7. Heating coil valve leaking or stuck open
 
 The list is FC#12's minus the MAT sensor, which this rule does not read.
-Entries 6 and 7 are heat sources fighting the coil, so a unit that trips this
-rule and AHU-0012 together is pointing at those two rather than at the coil.
+If both rules trip, investigate entries 6 and 7 and check SAT against an independent
+measurement. A high SAT reading can satisfy both comparisons by itself.
 
 ## Energy Impact
 
@@ -206,8 +210,27 @@ holding, which makes it quietly dependent on the reset strategy. Where SAT
 reset has been disabled or never commissioned — the condition AHU-0023
 detects — the active setpoint may be a design-day value, and a coil that cannot
 reach it in August is being asked for capacity nobody budgeted. Read this rule
-together with AHU-0012: every diagnosis here appears there, and what differs
-is that FC#12 finds heat entering the stream while FC#13 finds heat failing to
-leave it. A coil that has lost capacity trips this rule alone; a heat source
-fighting the coil trips both, which is the cheapest discriminator available
-before anyone opens an access panel.
+together with AHU-0012: at the shipped defaults that rule checks for SAT more
+than 5 °C above MAT. This rule checks for SAT more than 1 °C above its setpoint
+with cooling commanded above 99%. If both trip, check for unwanted heat and a
+biased SAT sensor before blaming the coil: verify SAT against an independent
+reference per [sensor-drift](../../../playbooks/sensor-drift.md) (this card does
+not bind that guide directly; the check is also Step 1 of
+[coil-capacity](../../../playbooks/coil-capacity.md), which this card binds).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+cooling-role setpoint binding; command vs feedback; wrong-mode evaluation.
+
+**Evidence.** sat_sp is the active mechanical-cooling setpoint including reset
+(SATsp-C role), source recorded; clg_vlv_cmd is the issued command, not
+feedback.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Outside OS#3/OS#4 or inside ModeDelay → NO_EVAL.

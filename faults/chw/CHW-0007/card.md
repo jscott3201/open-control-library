@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: CHW-0007
 name: Chilled-water supply temperature tracking failure
 equipment: chw
@@ -31,9 +33,9 @@ outputs:
   - name: yFault
     description: True while a running, meaningfully loaded chiller has remained outside either side of the active CHWST band for sustained_duration
   - name: yTooWarm
-    description: Diagnostic direction flag — true when the evaluable leaving-water temperature is more than tracking_error above setpoint
+    description: Diagnostic direction flag — true when the chiller is running, yLoadOk is true and leaving-water temperature is more than tracking_error above setpoint
   - name: yTooCold
-    description: Diagnostic direction flag — true when the evaluable leaving-water temperature is more than tracking_error below setpoint
+    description: Diagnostic direction flag — true when the chiller is running, yLoadOk is true and leaving-water temperature is more than tracking_error below setpoint
   - name: yLoadOk
     description: Evaluability flag — true only when chiller_load is strictly above minimum_load; false means NO_EVAL
 params:
@@ -69,9 +71,10 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive per-machine electricity is the run-status proxy, PLR is per-machine load, and direct evaporator outlet temperature is compared with the shared target. Expectations begin 1800 s after the same machine runs above 20%; January had no evaluable window and is not counted"
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:c2159704c8d4e994bfed070006ff5d4e"
-  date: 2026-10-05
+  content_id: "oce:canon1:7e343c3010ec96340fe59c9af3c2aacf048451b60c7f235a63615f5a0e060593"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:905b46c4577eaf91ba5d28f57c6fa598"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description

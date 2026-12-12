@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: TOWER-0004
 name: Tower fan proof-of-operation failure
 equipment: tower
@@ -52,9 +54,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:8cea8bc88b1dfcc84aa0e09731947555"
-  date: 2026-10-05
+  content_id: "oce:canon1:98a8b511b5ff78b91487d1a7e691586e82ce974f319fb33992e1a2e659d32a6d"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:66953ba6686c6654db3efc0aeafcf81f"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description

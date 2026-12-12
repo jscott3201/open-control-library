@@ -1,0 +1,33 @@
+sequence sys_0008
+derived_from none
+in ef_status : Boolean
+in sf_status : Boolean
+in occ_scheduled : Boolean
+out yFault : Boolean
+out yExhaustWithoutSupply : Boolean
+out ySupplyWithoutExhaust : Boolean
+block notSf = CDL.Logical.Not
+block notEf = CDL.Logical.Not
+block efOnly = CDL.Logical.And
+block sfNoEf = CDL.Logical.And
+block sfOnlyOcc = CDL.Logical.And
+block efOnlyHeld = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+block sfOnlyHeld = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+block anyMisalign = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 840.0, delayOnInit = true)
+notSf.y -> efOnly.u2
+notEf.y -> sfNoEf.u2
+efOnly.y -> efOnlyHeld.u
+sfNoEf.y -> sfOnlyOcc.u1
+sfOnlyOcc.y -> sfOnlyHeld.u
+efOnlyHeld.y -> anyMisalign.u1
+efOnlyHeld.y -> yExhaustWithoutSupply
+sfOnlyHeld.y -> anyMisalign.u2
+sfOnlyHeld.y -> ySupplyWithoutExhaust
+anyMisalign.y -> persist.u
+persist.y -> yFault
+ef_status -> efOnly.u1
+ef_status -> notEf.u
+sf_status -> sfNoEf.u1
+sf_status -> notSf.u
+occ_scheduled -> sfOnlyOcc.u2

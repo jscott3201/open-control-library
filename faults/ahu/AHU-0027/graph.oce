@@ -1,0 +1,9 @@
+sequence ahu_0027
+derived_from none
+in override_active : Boolean
+out yFault : Boolean
+block staleOvr = CDL.Logical.TrueDelay(delayTime = 86400.0, delayOnInit = true)
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+staleOvr.y -> persist.u
+persist.y -> yFault
+override_active -> staleOvr.u

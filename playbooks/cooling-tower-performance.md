@@ -2,11 +2,13 @@
 
 | | |
 |---|---|
-| **Applies to** | TOWER-0001 (approach high), TOWER-0002 (range collapse), TOWER-0003 (fan short-cycling), TOWER-0004 (fan proof), TOWER-0005 (overcooling with fan energy), TOWER-0006 (basin freeze protection), CHW-0005 (condenser approach high) |
+| **Applies to** | TOWER-0001 (approach high), TOWER-0002 (range collapse), TOWER-0003 (fan short-cycling), TOWER-0004 (fan proof), TOWER-0005 (overcooling with fan energy), TOWER-0006 (basin freeze protection), CHW-0005 (condenser approach high), CLU-10 |
 | **Fix complexity** | Remote controls review or qualified on-site tower/electrical service |
 | **Typical time** | 15–30 min remote triage; 1–4 h on-site after safe access is established |
 | **Typical cost** | Site-specific; freeze/electrical protective findings are not safely reducible to a generic service-cost range |
 | **Energy impact** | Degradation raises chiller lift; overcooling and unexpected fan operation can waste fan electricity. Freeze-protection findings are asset-protection alarms, not savings opportunities. |
+
+CLU-10 names this guide as its primary playbook (trigger TOWER-0001, member CHW-0005); CHW-0005 also binds [chiller-efficiency](chiller-efficiency.md) directly, where it is a CLU-06 member.
 
 **Library-authored playbook.** Mechanisms and safety constraints are grounded in
 DOE FEMP/PNNL tower O&M guidance, BEE chiller guidance, NREL tower-control

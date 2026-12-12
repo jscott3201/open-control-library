@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: RTU-0009
 name: Refrigerant overcharge — high liquid subcooling
 equipment: rtu
@@ -16,7 +18,7 @@ source:
   - "Li, H. & Braun, J.E. (2009), *Decoupling features and virtual sensors for diagnosis of faults in vapor compression air conditioners*, HVAC&R Research 15(1) — the virtual-refrigerant-charge sensor built from surface-mounted temperatures and validated across unitary systems; the lineage for reading charge off the temperatures this card reads, cited for the measurement rather than for a threshold"
   - "Kim, W. & Braun, J.E. (2020), Energy and Buildings 225 — integrated virtual sensors demonstrated on rooftop units, the packaged-equipment continuation of that work"
   - "Hu, Y. et al. (2021), Energy and Buildings 248 — single-feature charge inference degrades when other faults are present; the simultaneous-fault caveat, which on a rooftop is the normal case"
-  - "HVAC FDD Reference v1.0 §11 specifies no refrigerant-charge rule for this family; name, severity 3 and method: rule are argued on this card. Its Remediation Playbooks (pp. 168-169), carried in playbooks/rtu-compressor-refrigerant.md, touch charge once — Step 2.1.2, 'check subcooling and superheat against manufacturer specs', filed under short-cycling"
+  - "HVAC FDD Reference v1.0 §11 specifies no refrigerant-charge rule for this family; name, severity 3 and method: rule are argued on this card. Its Remediation Playbooks (pp. 168-169), in the original numbering, touch charge once — Step 2.1.2, 'check subcooling and superheat against manufacturer specs', filed under short-cycling"
   - "points/rtu.points.json cond_sat_temp and liquid_temp — the host-derived P-T contract and the RTU-0008/RTU-0009 charge pair the dictionary notes name"
   - "Sibling precedent: HP-0005 (the heat-pump instance of this rule, whose graph this mirrors), RTU-0007 (condenser-side degradation, in-graph runtime gate), RTU-0002 (a fixed baseline shipped as a named simplification of a fitted model)"
 g36: null
@@ -46,16 +48,17 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: RTU compressor energy; condensing pressure and discharge temperature
-  savings_range: 1.1-3.4% EER at 20% overcharge, reaching 5% only at 32-42% overcharge (NIST SP 1087 Figs. 5.16-5.17)
+  savings_range: "No generic savings range claimed for packaged RTUs. NIST SP 1087 Figs. 5.16–17 report 1.1–3.4% EER loss at 20% overcharge (reaching 5% only at 32–42% overcharge) on its TXV-equipped test machine (a laboratory population); retained in Energy Impact for scale only, with that population stated."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw ≈ eer_penalty × compressor_kw, with eer_penalty taken from the source's measured 1.1-3.4% at 20% overcharge; this rule reads no power meter, so the penalty is a published lab figure scaled by the unit's draw rather than a measurement"
+  runtime_estimation: "waste_kw ≈ eer_penalty × compressor_kw ONLY where eer_penalty is a host-stated EER-loss fraction for THIS unit and compressor_kw’s basis is stated: against current faulted power P the extra draw is P × d (d = EER-loss fraction); against baseline (corrected) power it is P_base × d/(1 − d). SP 1087’s 1.1–3.4% at 20% overcharge is that laboratory study’s figure for its TXV machine, not a penalty this fault assigns to a site unit, and the rule reads temperatures only. Preferred: matched metering of compressor energy per unit cooling before/after recovering to nameplate charge at comparable conditions."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:6ae419eb306de9d41cfb42dd50a196d8"
-  date: 2026-10-05
+  content_id: "oce:canon1:64a6de69421c9d249d1d430ef794a5b8a4a596b50f08faf5aec7de9423b9244d"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:73fd87f256d251c4dd385080c71446c3"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -69,8 +72,10 @@ machine in cooling and measured subcooling, condensing temperature and discharge
 temperature all rising together while superheat did not move at all. On a
 packaged rooftop unit the fault is service-induced almost by definition: the
 machine leaves the factory charged, carries no field line set to justify an
-adder, and so any surplus arrived on a service visit. It is cheap in energy —
-1.1-3.4% of EER at 20% overcharge — and expensive in compressor life.
+adder, and so any surplus arrived on a service visit. On SP 1087's TXV test
+machine the EER cost was small (1.1–3.4% at 20% overcharge in that laboratory
+population); the reliability cost in head pressure and discharge temperature
+is the larger concern.
 
 ## Detection Logic
 
@@ -81,7 +86,7 @@ yFault = liquid_subcooling > subcooling_high_band,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0009 block graph](diagram.svg)
 
@@ -96,8 +101,7 @@ last of those is the one that bites on a rooftop: a low-ambient control holding
 liquid in the condenser reproduces this signature on a correctly charged unit.
 
 The comparison is strict, so a unit exactly on the band reads healthy. `persist`
-requires 15 continuous minutes and `delayOnInit = true` holds that window across
-a controller restart. Everything here is a difference, so head pressure alone
+requires 15 continuous minutes and `delayOnInit = true` requires a fresh 15 minutes if subcooling is high at initialization. Everything here is a difference, so head pressure alone
 never fires it: high lift with normal subcooling is RTU-0007's finding.
 
 ## Possible Diagnoses
@@ -124,28 +128,27 @@ never fires it: high lift with normal subcooling is RTU-0007's finding.
    cost nothing and one of them alarms every cool morning
 
 ## Energy Impact
-
 EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION. Overcharge was the fault
-EER tolerated best of the six the source imposed: 20% too much refrigerant cost
-1.1-3.4% of EER across four operating conditions, and a 5% hit took 32-42%
-overcharge. `waste_kw ≈ eer_penalty × compressor_kw`, with `compressor_kw`
-supplied by the host as RTU-0002 does for `rtu_kw`. PROXY and MEDIUM because the
-rule measures a temperature difference and borrows the penalty from lab results
-on a residential machine. The case for fixing it is only partly the meter:
-excess charge raises head pressure and discharge temperature and pushes liquid
-toward the compressor, a reliability cost this rule cannot size.
+EER tolerated best on the machine NIST SP 1087 tested: 20% too much
+refrigerant cost 1.1–3.4% of EER across four operating conditions in that
+laboratory population, and a 5% hit took 32–42% overcharge. Those figures are
+retained for scale only, with their population stated; no generic percentage
+is claimed for packaged RTUs, and the fault pattern does not establish a
+penalty fraction for a site unit. Any `eer_penalty × compressor_kw` form must
+state its power basis (against current faulted power the extra draw is
+`P × d`; against baseline power, `P_base × d/(1 − d)` — the same discipline
+as RTU-0008). Preferred: matched metering of compressor energy per unit
+cooling before/after recovering to nameplate charge at comparable
+conditions. The reliability cost (head pressure, discharge temperature)
+this rule cannot size is the larger reason to correct the charge.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; on the order of 50-400 kg CO₂e/yr
-for a commercial packaged unit, scaling with tonnage and cooling hours —
-HP-0005's basis, and an order below RTU-0002's 300-2,000 kg because this fault's
-efficiency penalty is small. The waste is compressor electricity, so the
-avoided-emissions basis is the marginal operating emissions rate (MOER). The
-larger climate term is off that meter: the surplus must be recovered rather than
-vented, and R-410A, still the bulk of the installed rooftop fleet, has a GWP
-above 2,000 against roughly 470-675 for the R-454B and R-32 machines replacing
-it.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former range was scaled from a sibling card and is removed). The waste is
+compressor electricity, converted at the marginal operating emissions rate
+(MOER) for the flagged hours. Separately, surplus refrigerant must be
+recovered rather than vented; any vented amount is a Scope 1 term outside
+this card's estimate.
 
 ## Deviations
 
@@ -198,7 +201,7 @@ it.
   would be true whenever `yFault` is and false only where "not overcharged" is a
   sound verdict rather than NO_EVAL. Publishing it would invite hosts to discard
   a correct answer.
-- **RTU-0007 is `related`, not `suppressed_by`, in either direction.** A
+- **This card lists RTU-0007 as `related`; neither rule suppresses the other.** A
   condenser restriction raises condensing pressure and can widen subcooling with
   it, so the two cards can fire together — but they are referenced differently:
   RTU-0007 measures an air-side split against that unit's own per-stage,
@@ -208,8 +211,7 @@ it.
   break silently wherever it is unbound; and overcharge on a fouled condenser is
   a real and common combination, exactly the case Hu et al. (2021) warn
   single-fault-fitted diagnosis misreads. The pair is the diagnosis (see Notes).
-- **Strict `>` at the band.** CDL `Reals` has no `GreaterEqual`, so a unit
-  exactly on the band reads healthy where a technician would call it high —
+- **Strict `>` at the band.** The graph leaves a unit exactly on the band clear where a technician would call it high —
   measure-zero on a real-valued signal, and both sides are pinned, one of them
   bit-exact.
 - `persist.delayOnInit = true` against the CDL default `false`, the library's
@@ -220,11 +222,9 @@ it.
   (Li & Braun 2009; Kim & Braun 2020) is calibrated the same way. One boolean on
   one feature inherits no ranking error, but read the diagnosis list as a family
   whenever a second fault is plausible.
-- **The playbook carries no charge step for this fault yet.** Its nearest
-  content is Step 2.1.2 — check subcooling and superheat against manufacturer
-  specs — filed under short-cycling, and its Applies-To row does not list this
-  rule. Both edits belong to the playbook's owner, not to this card; the Notes
-  below state the field procedure in the meantime.
+- **The playbook lists this rule.** Step 1 item 6 checks subcooling
+  and superheat against the charging chart. Step 3 item 1.2 also covers
+  charge in the short-cycling investigation.
 - Severity 3, `category: EFFICIENCY_LOSS` and `clusters: []` are authored — the
   reference chapter has no card for this fault. `method: rule` describes this
   graph, not the source, whose own diagnosis is a probabilistic classifier over
@@ -244,3 +244,27 @@ a contradiction rather than a machine both over- and undercharged — suspect th
 P-T lookup. Resolve to the nameplate weight with the recovered refrigerant
 weighed, and rule out the liquid-line restriction first: pulling charge out of a
 unit with a plugged drier makes it worse.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+settling vs persistence; stage-change restart; wrong refrigerant table;
+uncommissioned band.
+
+**Evidence.** cond_sat_temp's refrigerant P–T table must match the actual
+charge (record it — post-A2L units are often not the template's R-410A); liquid
+sensor between condenser outlet and metering device, insulated.
+subcooling_high_band commissioned from this unit's known-good operation;
+uncommissioned → NO_EVAL (shipped value is a placeholder). One instance per
+refrigerant circuit.
+
+**State.** Settling is sequential: 10 min continuous comp_status with the timer
+held at reset (NO_EVAL throughout), then the graph delay runs afresh — first
+alarm no earlier than settling plus delay. A compressor stop or stage change
+(invisible to comp_status) restarts settling; low-ambient head-pressure control
+is a named host exclusion whose source must be recorded.
+
+**Verdict.** FAULT only settled, single-stage, no head-pressure control, on a
+commissioned band and correct table.

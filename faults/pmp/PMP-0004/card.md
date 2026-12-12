@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: PMP-0004
 name: Pump short-cycling
 equipment: pmp
@@ -26,8 +28,13 @@ points:
   - pump_status
 outputs:
   - name: yFault
-    description: True while the observed rising-edge count is strictly above max_starts in the trailing evaluation_window
+    description: True when the rolling start count exceeds max_starts; during the first evaluation_window the raw output uses an extrapolated count and the host reports NO_EVAL
 params:
+  initial_running_status:
+    default: false
+    unit: "1"
+    description: Previous value of pump_status used for the first sample.
+    cxf: start.pre_u_start
   evaluation_window:
     default: 3600.0
     unit: s
@@ -60,9 +67,10 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and the graph copy uses count_scale=60. Cycles completed inside 120 s remain unobservable"
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:33ee395683a57a95cc32a753cedc0482"
-  date: 2026-10-05
+  content_id: "oce:canon1:21774c91a4e51a0a8b4f6ddcd5ecfad56d4986b754c9be7bad3a19be832bed38"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:819bd54aef129fee12ac4a64384917e2"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

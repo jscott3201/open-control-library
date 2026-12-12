@@ -1,0 +1,27 @@
+sequence vfd_0005
+derived_from none
+in vfd_enable_cmd : Boolean
+in vfd_auto_status : Boolean
+in vfd_bypass_status : Boolean
+out yFault : Boolean
+out yNotAuto : Boolean
+out yBypass : Boolean
+block notAuto = CDL.Logical.Not
+block notAutoEnabled = CDL.Logical.And
+block bypassEnabled = CDL.Logical.And
+block anyMode = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+notAuto.y -> notAutoEnabled.u2
+notAuto.y -> anyMode.u1
+notAutoEnabled.y -> yNotAuto
+bypassEnabled.y -> yBypass
+anyMode.y -> candidate.u2
+candidate.y -> persist.u
+persist.y -> yFault
+vfd_enable_cmd -> notAutoEnabled.u1
+vfd_enable_cmd -> bypassEnabled.u1
+vfd_enable_cmd -> candidate.u1
+vfd_auto_status -> notAuto.u
+vfd_bypass_status -> bypassEnabled.u2
+vfd_bypass_status -> anyMode.u2

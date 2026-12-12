@@ -1,0 +1,22 @@
+sequence sys_0010
+derived_from none
+in sensor_value : Real
+out yFault : Boolean
+out yHistoryOk : Boolean
+block prev = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block step = CDL.Reals.Subtract
+block stepAbs = CDL.Reals.Abs
+block tooFast = CDL.Reals.GreaterThreshold(t = 10.0)
+block always = CDL.Logical.Sources.Constant(k = true)
+block historyOk = CDL.Logical.TrueDelay(delayTime = 60.0, delayOnInit = true)
+block gate = CDL.Logical.And
+prev.y -> step.u2
+step.y -> stepAbs.u
+stepAbs.y -> tooFast.u
+tooFast.y -> gate.u1
+always.y -> historyOk.u
+historyOk.y -> gate.u2
+historyOk.y -> yHistoryOk
+gate.y -> yFault
+sensor_value -> prev.u
+sensor_value -> step.u1

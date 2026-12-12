@@ -1,6 +1,20 @@
 {
-  "schema": "cxf-library/vectors/v1",
+  "schema": "oce/vectors/v1",
   "clock": { "step_s": 150, "horizon_s": 21600 },
+  "mutants": [
+    {
+      "path": "mutants/absolute_threshold_high.cxf.jsonld",
+      "description": "Raises the absolute short-window mean deviation threshold from 1.2 to 2.4 degrees."
+    },
+    {
+      "path": "mutants/ratio_threshold_high.cxf.jsonld",
+      "description": "Requires four times the long-window mean deviation instead of twice that deviation."
+    },
+    {
+      "path": "mutants/no_persistence.cxf.jsonld",
+      "description": "Drops the half-hour persistence delay on supply air temperature hunting."
+    }
+  ],
   "scenarios": [
     {
       "name": "stable_operation",

@@ -1,0 +1,27 @@
+sequence tower_0005
+derived_from none
+in tower_leaving_temp : Real
+in tower_leaving_temp_sp : Real
+in tower_fan_status : Boolean
+in tower_fan_speed : Real
+out yFault : Boolean
+out yOvercooled : Boolean
+out yFanLoaded : Boolean
+block temperatureError = CDL.Reals.Subtract
+block overcooled = CDL.Reals.GreaterThreshold(t = 1.0)
+block speedHigh = CDL.Reals.GreaterThreshold(t = 30.0)
+block fanLoaded = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 600.0, delayOnInit = true)
+temperatureError.y -> overcooled.u
+overcooled.y -> candidate.u1
+overcooled.y -> yOvercooled
+speedHigh.y -> fanLoaded.u2
+fanLoaded.y -> candidate.u2
+fanLoaded.y -> yFanLoaded
+candidate.y -> persist.u
+persist.y -> yFault
+tower_leaving_temp -> temperatureError.u2
+tower_leaving_temp_sp -> temperatureError.u1
+tower_fan_status -> fanLoaded.u1
+tower_fan_speed -> speedHigh.u

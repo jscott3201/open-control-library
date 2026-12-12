@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: ERV-0003
 name: Frost protection active above release conditions
 equipment: erv
@@ -51,9 +53,10 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:2d84409ba6461e88a64910d5f847870c"
-  date: 2026-10-05
+  content_id: "oce:canon1:497acbe39602bbf409a791f2c162bf213ca4be58b3f48065ca820c067f50b46b"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:29b5c3326eef0ea1c62265145a5b77b9"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -74,7 +77,7 @@ candidate     = erv_enabled AND erv_frost_prot AND above_release
 yFault = candidate sustained continuously for sustained_duration
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![ERV-0003 block graph](diagram.svg)
 

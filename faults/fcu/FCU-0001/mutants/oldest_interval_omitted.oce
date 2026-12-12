@@ -1,0 +1,27 @@
+sequence fcu_0001
+derived_from none
+in operating_state : Integer
+out yFault : Boolean
+out yWindowFull : Boolean
+block chg = CDL.Integers.Change(pre_u_start = 0)
+block pulseInt = CDL.Conversions.BooleanToInteger
+block pulseReal = CDL.Conversions.IntegerToReal
+block rate = CDL.Reals.MovingAverage(delta = 3420.0)
+block count = CDL.Reals.MultiplyByParameter(k = 19.0)
+block cntHigh = CDL.Reals.GreaterThreshold(t = 7.0)
+block alwaysOn = CDL.Logical.Sources.Constant(k = true)
+block windowFull = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+chg.y -> pulseInt.u
+pulseInt.y -> pulseReal.u
+pulseReal.y -> rate.u
+rate.y -> count.u
+count.y -> cntHigh.u
+cntHigh.y -> gate.u1
+alwaysOn.y -> windowFull.u
+windowFull.y -> gate.u2
+windowFull.y -> yWindowFull
+gate.y -> persist.u
+persist.y -> yFault
+operating_state -> chg.u

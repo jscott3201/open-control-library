@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HW-0005
 name: HW loop DP too high (pump speed vs mild OAT)
 equipment: hw
@@ -14,7 +16,7 @@ source:
   - "PNNL-27338 §4.2 (high hot-water loop differential pressure, pp. 4.7-4.8) — both thresholds: pump VFD above 45% with outdoor air above 60 °F"
   - "PNNL-27338 (Katipamula et al. 2018) — adapted via an internal paraphrased deep-read digest, not distributed (paraphrased algorithm digest; candidate 4)"
   - "Sibling precedent: HW-0003 (mild-OAT comparator plus TrueDelay), CHW-0004 (evaluability output shape), CHW-0003 (the DP-reset finding this rule does not duplicate)"
-  - "Library extension: the HVAC FDD Reference v1.0 ch.14 specifies only HW-0001..052 — see faults/hw/README.md"
+  - "Library extension: the HVAC FDD Reference v1.0 ch.14 specifies only HW-0001 through HW-0003 — see faults/hw/README.md"
 g36: null
 clusters: []
 suppresses: []
@@ -64,9 +66,10 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; hw_pump_vfd_speed is a flow-fraction proxy (affinity-law approximation)"
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:6d35dff9c968ba4897bf8966d5555c16"
-  date: 2026-10-05
+  content_id: "oce:canon1:a721391f9a03ac010a35d68e229f228916ff1374cea934be5014afa00cbebc80"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:39fc07e5c109518ab4b4022a86758414"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -86,13 +89,15 @@ PNNL-27338 §4.2.
 
 ## Detection Logic
 
+`pumps_slow_one_tick_later` asserts the exact 3600 s expiry tick.
+
 ```
 yMildWeather = oat > mild_weather_oat                    (false ⇒ host reports NO_EVAL)
 yFault = hw_pump_vfd_speed > high_pump_speed AND yMildWeather,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0005 block graph](diagram.svg)
 
@@ -110,7 +115,7 @@ alarm and its evaluability drop on the same tick, nothing was fixed.
 Continuous means continuous: a dip below the speed threshold discards the
 elapsed time rather than pausing it, so the clock restarts from the second
 crossing. `TrueDelay` asserts at exactly `T + delayTime`, making the realized
-test "above both thresholds for strictly more than `alarm_delay`" at tick
+test "above both thresholds for at least `alarm_delay`, including the maturity tick" at tick
 resolution.
 
 ## Possible Diagnoses
@@ -160,8 +165,8 @@ delta-T, and that penalty belongs to HW-0004, which measures it directly.
 ## Deviations
 
 - **This rule is a library extension, not a transcription.** The reference's
-  ch.14 specifies HW-0001, 051 and 052 and stops; `faults/hw/README.md` frames
-  FC-053 through 057 as library-authored rules grounded in PNNL-27338 §4. The
+  ch.14 specifies HW-0001, HW-0002 and HW-0003 and stops; `faults/hw/README.md` frames
+  HW-0004 through HW-0008 as library-authored rules grounded in PNNL-27338 §4. The
   name, severity 3 and `method: rule` are that index's, both thresholds are
   §4.2's, and the graph is HW-0003's shape; the rest is authored here.
 - **`hw_dp` and `hw_dp_sp` are deliberately not bound.** A DP *tracking*
@@ -217,19 +222,18 @@ delta-T, and that penalty belongs to HW-0004, which measures it directly.
   HW-0005", and it is wrong in both directions: a commissioned reset whose
   entire range sits too high fails this test and passes HW-0006's (diagnosis
   3), while a flat setpoint low enough to keep the drives under 45% fails
-  HW-0006's and passes this one. Where both fire they are cause and
-  consequence, and suppressing the consequence would delete the energy claim
-  that justifies writing the reset schedule. `related`, not suppression.
-- **`playbooks: [hot-water-plant-faults]`, not `missing-reset`.** The hot water
-  playbook's Step 3 ends on this finding — high HW differential pressure
-  setpoints, reset from the most-open valve — and its energy row names the same
-  PNNL-27338 measures. `missing-reset` is the natural home for HW-0006, whose
-  verification step is a setpoint trend; this rule's is a pump-speed trend
-  against outdoor air. The playbook's Applies-To row is the index owner's edit.
-- **`clusters: []`.** `clusters/clusters.json` has no hot water cluster, and
-  CLU-02 (Missing Reset Strategy) is triggered by AHU-0023 with AHU and CHW
-  members; this rule is a plausible future member and adding it is the cluster
-  owner's edit.
+  HW-0006's and passes this one. Where both fire they are associated
+  findings worth investigating together; neither alarm by itself confirms
+  the other's cause or any energy figure. `related`, not suppression.
+- The `hot-water-plant-faults` playbook lists HW-0005 in Step 3: confirm the
+  loop and sensor taps, then compare the active DP target with reset behavior.
+  This rule trends pump speed against outdoor air; HW-0006 checks the setpoint.
+- **`clusters: []`.** There is no hot-water reset cluster. HW-0005 is worked
+  with HW-0006–HW-0008 as a hydronic investigation group in
+  `playbooks/hydronic-dp-hws-reset.md` (which binds HW-0006/HW-0008, not this
+  card); that grouping shares a workup, not a root cause or a clearing
+  contract, and this alarm alone confirms neither a missing reset nor any
+  energy figure.
 - **`alarm_delay = 3600 s` is adopted.** PNNL-27338 specifies a data window and
   a minimum sample count, not an alarm persistence; an hour matches HW-0003
   and HW-0004, and this fault moves on a scale of months.

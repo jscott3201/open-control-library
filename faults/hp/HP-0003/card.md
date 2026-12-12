@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HP-0003
 name: Reversing valve fault
 equipment: hp
@@ -67,9 +69,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:cca57c9ed8973afd8c50972d6e595dda"
-  date: 2026-10-05
+  content_id: "oce:canon1:b0115e3d41fe95d27b2e1fdba05f3c471644f35ad5a297730a6d123bdca4e1b3"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:e23089248646078328edcf7d2b620854"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -97,7 +100,7 @@ cool_bad   = in_cooling AND sat > sat_cooling_max
 yFault     = (heat_bad OR cool_bad) sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HP-0003 block graph](diagram.svg)
 
@@ -111,17 +114,14 @@ unit that did not.
 The two temperature tests are absolute limits rather than a comparison against
 return air, because `rat` is not among the points the reference gives this rule.
 `satHigh` and `satLow` are strict, so a discharge sitting exactly at 18.0 °C in
-cooling or 28.0 °C in heating reads healthy. Between the limits is a deliberate
-dead band: lukewarm air — 22 °C in either mode — satisfies neither test, so a
-partially shifting valve, or a unit so short of charge it barely moves heat
-either way, lives there and is HP-0001's to find.
+cooling or 28.0 °C in heating reads healthy. Between the limits, 22 °C is too warm for cooling and too cool for
+heating. Either settled command therefore starts the alarm timer.
 
 `anyBad` ORs the two branches so one output covers both directions, and
 `persist` requires 15 continuous minutes. The chain matters more than either
 delay alone: from a cold start in a bad mode the alarm lands at 1500 s, so
-nothing shorter than 25 minutes of continuous wrong-direction operation raises
-this fault — which is what keeps normal defrost cycles out of it, barely (see
-Deviations).
+a bad discharge present from startup must last 25 minutes. In an already
+settled mode only the 15-minute alarm delay remains (see Deviations).
 
 ## Possible Diagnoses
 
@@ -167,9 +167,8 @@ grid is dirtiest.
   and below occupied space temperature, 28.0 °C is below any plausible heating
   discharge (30–45 °C) and above room temperature. Both are judgment calls and
   both are wrong for low-lift and inverter-driven units at part load, which
-  produce discharge temperatures near room temperature — retune or accept
-  silence. The dead band between the limits is the honest cost of not having
-  `rat`.
+  produce discharge temperatures near room temperature — retune or accept false alarms when a healthy discharge falls between
+  the limits.
 - **The reference's "`mode_command` changed AND after `mode_switch_settle_time`"
   becomes a dwell test, not an edge test.** The block graph has no "time since
   last change" quantity, so the condition is expressed as the selector having
@@ -183,8 +182,9 @@ grid is dirtiest.
   the discharge cools; only the 15-minute `persist` stands between a defrost and
   a false alarm, and HP-0002 puts `max_defrost_duration` at exactly 15 minutes.
   Hosts should gate on `defrost_status` or raise `alarm_delay` above their unit's
-  longest legitimate defrost. A defrost long enough to trip this rule is itself a
-  fault, and HP-0002 will be reporting it.
+  longest legitimate defrost. A cold-weather cycle reaching 15 minutes also starts HP-0002's
+  duration branch, but its alarm requires another 30 minutes unless another
+  anomaly has already started persistence.
 - **`rat` is not consumed**, because the reference's required points for this
   card are `mode_command` and SAT only and the HP dictionary carries no `rat`
   entry to bind. Recorded as the obvious upgrade if it gains one: `sat > rat` in
@@ -218,8 +218,8 @@ grid is dirtiest.
 ## Notes
 
 The [heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook orders
-the service. Step 1.3 is the manual version of this rule — command a mode
-change, wait ten minutes, compare the discharge against return air. Step 2.3 is
+the service. Step 1, item 5 is the manual version of this rule — command a mode
+change, wait ten minutes, compare the discharge against return air. Step 3, item 4 is
 the diagnosis: listen for the solenoid click first, because no click is a
 $100–$300 solenoid rather than a $500–$2,000 valve body; then the wiring; then
 the charge. Expect company — a valve failing to shift cleanly usually degrades

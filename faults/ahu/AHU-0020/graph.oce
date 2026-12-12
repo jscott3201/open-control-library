@@ -1,0 +1,17 @@
+sequence ahu_0020
+derived_from none
+in actuator_cmd : Real
+in actuator_pos : Real
+out yFault : Boolean
+block err = CDL.Reals.Subtract
+block absErr = CDL.Reals.Abs
+block errBig = CDL.Reals.GreaterThreshold(t = 10.0)
+block stuck = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+err.y -> absErr.u
+absErr.y -> errBig.u
+errBig.y -> stuck.u
+stuck.y -> persist.u
+persist.y -> yFault
+actuator_cmd -> err.u1
+actuator_pos -> err.u2

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | SYS-0001 (CHW flow, no cooling demand), SYS-0002 (HW flow, no heating demand), CLU-07 |
+| **Applies to** | SYS-0001 (CHW flow with no cooling demand), SYS-0002 (HW flow with no heating demand), CLU-07 |
 | **Fix complexity** | Remote fix (80%) · On-site (20%) |
 | **Typical time** | 15–30 min remote |
 | **Typical cost** | $0 remote / $200–$800 on-site (valve repair) |

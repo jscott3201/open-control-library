@@ -1,0 +1,57 @@
+sequence erv_0005
+derived_from none
+in erv_supply_airflow : Real
+in erv_exhaust_airflow : Real
+in erv_enabled : Boolean
+out yFault : Boolean
+out yFlowOk : Boolean
+out ySupplyHigh : Boolean
+out yExhaustHigh : Boolean
+block absSupply = CDL.Reals.Abs
+block absExhaust = CDL.Reals.Abs
+block flowSum = CDL.Reals.Add
+block meanFlow = CDL.Reals.MultiplyByParameter(k = 0.5)
+block flowOk = CDL.Reals.GreaterThreshold(t = 100.0)
+block supplyMinusExhaust = CDL.Reals.Subtract
+block exhaustMinusSupply = CDL.Reals.Subtract
+block allowedDiff = CDL.Reals.MultiplyByParameter(k = 0.15)
+block supplyHigh = CDL.Reals.Greater
+block exhaustHigh = CDL.Reals.Greater
+block supplyEvaluable = CDL.Logical.And
+block exhaustEvaluable = CDL.Logical.And
+block supplyArmed = CDL.Logical.And
+block exhaustArmed = CDL.Logical.And
+block supplyHeld = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block exhaustHeld = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block anyHeld = CDL.Logical.Or
+absSupply.y -> flowSum.u1
+absExhaust.y -> flowSum.u2
+flowSum.y -> meanFlow.u
+meanFlow.y -> flowOk.u
+absSupply.y -> allowedDiff.u
+flowOk.y -> supplyEvaluable.u2
+flowOk.y -> exhaustEvaluable.u2
+flowOk.y -> yFlowOk
+supplyMinusExhaust.y -> supplyHigh.u1
+exhaustMinusSupply.y -> exhaustHigh.u1
+allowedDiff.y -> supplyHigh.u2
+allowedDiff.y -> exhaustHigh.u2
+supplyHigh.y -> supplyEvaluable.u1
+exhaustHigh.y -> exhaustEvaluable.u1
+supplyEvaluable.y -> supplyArmed.u1
+supplyEvaluable.y -> ySupplyHigh
+exhaustEvaluable.y -> exhaustArmed.u1
+exhaustEvaluable.y -> yExhaustHigh
+supplyArmed.y -> supplyHeld.u
+exhaustArmed.y -> exhaustHeld.u
+supplyHeld.y -> anyHeld.u1
+exhaustHeld.y -> anyHeld.u2
+anyHeld.y -> yFault
+erv_supply_airflow -> absSupply.u
+erv_supply_airflow -> supplyMinusExhaust.u1
+erv_supply_airflow -> exhaustMinusSupply.u2
+erv_exhaust_airflow -> absExhaust.u
+erv_exhaust_airflow -> supplyMinusExhaust.u2
+erv_exhaust_airflow -> exhaustMinusSupply.u1
+erv_enabled -> supplyArmed.u2
+erv_enabled -> exhaustArmed.u2

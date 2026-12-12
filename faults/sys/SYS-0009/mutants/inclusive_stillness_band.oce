@@ -1,0 +1,28 @@
+sequence sys_0009
+derived_from none
+in sensor_value : Real
+in equip_active : Boolean
+out yFault : Boolean
+out yWindowOk : Boolean
+block sensRef = CDL.Discrete.Sampler(samplePeriod = 7200.0)
+block dev = CDL.Reals.Subtract
+block devAbs = CDL.Reals.Abs
+block outsideBand = CDL.Reals.GreaterThreshold(t = 0.25)
+block stillBand = CDL.Logical.Not
+block stillAndActive = CDL.Logical.And
+block stillHeld = CDL.Logical.TrueDelay(delayTime = 7200.0, delayOnInit = true)
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block windowOk = CDL.Logical.TrueDelay(delayTime = 7200.0, delayOnInit = true)
+sensRef.y -> dev.u2
+dev.y -> devAbs.u
+devAbs.y -> outsideBand.u
+outsideBand.y -> stillBand.u
+stillBand.y -> stillAndActive.u1
+stillAndActive.y -> stillHeld.u
+stillHeld.y -> persist.u
+persist.y -> yFault
+windowOk.y -> yWindowOk
+sensor_value -> sensRef.u
+sensor_value -> dev.u1
+equip_active -> stillAndActive.u2
+equip_active -> windowOk.u

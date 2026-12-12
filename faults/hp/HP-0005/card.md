@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HP-0005
 name: Refrigerant overcharge — high liquid subcooling
 equipment: hp
@@ -50,9 +52,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:29e19fa80140e255eff5fc094242ff34"
-  date: 2026-10-05
+  content_id: "oce:canon1:1af6429f69d62d58a908a066bf76859e990fb12ef86cde9c33c3a93e04bd61eb"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:5556439572b0afb58d51955dcb1583d6"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -77,7 +80,7 @@ yFault = liquid_subcooling > subcooling_high_band,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HP-0005 block graph](diagram.svg)
 
@@ -94,8 +97,8 @@ defrost are host preconditions, and the source's own 0.5 °C TXV test is
 implied by any subcooling large enough to fire this rule (see Deviations).
 
 The comparison is strict, so a unit sitting exactly on the band reads healthy.
-`persist` requires 30 continuous minutes and `delayOnInit = true` holds that
-window across a controller restart.
+`persist` requires 30 continuous minutes and `delayOnInit = true` requires a fresh
+window after restart.
 
 ## Possible Diagnoses
 

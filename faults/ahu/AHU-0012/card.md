@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0012
 name: SAT too high vs MAT in cooling
 equipment: ahu
@@ -55,9 +57,10 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:d771011dc1df5622a20da08a347948cc"
-  date: 2026-10-05
+  content_id: "oce:canon1:6cb07a319d5b34d561bab8e2c453be393ce941cd5cce64bc23a081f2256902ed"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:f74c4a28cf2256617c06e555860c88d0"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -87,7 +90,7 @@ yFault = gap > sat_mat_gap_threshold,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0012 block graph](diagram.svg)
 
@@ -109,8 +112,9 @@ the valve wide open is AHU-0013's.
 
 Transcribed from G36 §5.16.14 FC#12:
 
-1. SAT sensor error
-2. MAT sensor error
+1. SAT sensor error — verify against an independent reference first
+   ([sensor-drift](../../../playbooks/sensor-drift.md); not a direct binding)
+2. MAT sensor error — verify the same way
 3. Cooling coil valve stuck closed or actuator failure
 4. Fouled or undersized cooling coil
 5. CHW temperature too high or CHW unavailable
@@ -214,9 +218,36 @@ number is retuned. The heating-side rule tests `MAT − SAT` against
 eSAT + eMAT − ΔTSF = 3.0 °C; this one tests `SAT − MAT` against
 eSAT + eMAT + ΔTSF = 5.0 °C. The sensor allowances are identical and the fan
 heat is what differs: expected warming excuses SAT running warm and indicts SAT
-running cold. Start with the two sensor diagnoses — cheapest to eliminate and
-most likely to be right — and note that an active AHU-0028 should already be
-suppressing this rule. If the sensors check out, the
+running cold. Start with the two sensor diagnoses: verify SAT and MAT against an
+independent reference first, per the [sensor-drift](../../../playbooks/sensor-drift.md)
+guide's verification step (this card does not bind that guide directly), and
+note that an active AHU-0028 should already be suppressing this rule. If the sensors check out, the
 [simultaneous-hc](../../../playbooks/simultaneous-hc.md) playbook covers the
 rest: the heat source is on, and what remains is whether the command, the
 valve, or the sequence is responsible.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+edition/profile eligibility; inferred vs measured MAT; suppressor states.
+
+**Evidence.** Cooling-side OS#2–OS#4 from the actuator signature. Commissioning
+records the G36 edition/addendum profile the site sequence implements (this
+card transcribes Addendum u to G36-2018) and its OS mapping; no recorded
+profile → NO_EVAL. A model-inferred MAT is circular and not commissionable.
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** No MAT sensor, unrecorded edition/profile, or inside ModeDelay →
+NO_EVAL (omit the rule, do not pass it).

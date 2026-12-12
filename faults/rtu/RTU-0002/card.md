@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: RTU-0002
 name: Evaporator coil fouling — reduced temperature split
 equipment: rtu
@@ -12,16 +14,16 @@ confidence: MEDIUM
 estimation_method: BASELINE_COMPARISON
 source:
   - "HVAC FDD Reference v1.0 §11, RTU-0002"
-  - "Catrini & Piacentino 2023"
-  - "Ebrahimifakhar et al. 2020"
+  - "Catrini & Piacentino (2023), Experimental performance characterization of variable-speed packaged rooftop units with fouled evaporator, doi:10.1016/j.applthermaleng.2023.121159"
+  - "Ebrahimifakhar et al. (2020), Data-driven fault detection and diagnosis for packaged rooftop units using statistical machine learning classification methods, doi:10.1016/j.enbuild.2020.110318"
 g36: null
 clusters: []
 suppresses: []
 suppressed_by: [RTU-0003]
 related: [RTU-0003, RTU-0007, RTU-0010, RTU-0011]
 playbooks: [rtu-compressor-refrigerant]
-operating_states: "mechanical cooling, one or two compressor stages"
-preconditions: "The compressor must have run at its current stage for min_runtime_for_eval (15 min) before the split is read; the coil is still pulling down after a start or a stage change and reads falsely degraded. sat must pass its integrity gate: RTU-0003 (see suppressed_by) checks it against mat and silences this rule while it is active. Nothing validates rat on its own, so a drifted return-air sensor biases the split with no other symptom. Stage evaluability is signalled in-rule by yStageOk; when it is false the verdict is NO_EVAL, not healthy."
+operating_states: "mechanical cooling, compressor stage 1-4 with a commissioned positive baseline for that stage"
+preconditions: "Drive the graph during pull-down. For 15 min after a start or stage change the host masks the outward verdict as NO_EVAL without pausing or resetting graph persistence. Suppress the result while SAT integrity rule RTU-0003 is active. A biased RAT sensor can mimic a reduced split."
 points:
   - rat
   - sat
@@ -30,7 +32,7 @@ outputs:
   - name: yFault
     description: True while the measured temperature split has stayed more than split_degradation_threshold below the baseline for the running stage, for at least alarm_delay
   - name: yStageOk
-    description: Evaluability signal — true when comp_stage is 1 or 2, the stages this rule carries baselines for; false means NO_EVAL and the host must ignore yFault
+    description: Evaluability signal — true only when comp_stage is an exact integer 1-4 and the baseline commissioned for that stage is positive; false means NO_EVAL and the host must ignore yFault (which stays false)
 params:
   split_degradation_threshold:
     default: 0.25
@@ -47,6 +49,16 @@ params:
     unit: "°C"
     description: Expected rat − sat with two compressor stages running on a clean coil at design airflow
     cxf: base2.k
+  baseline_split_stage_3:
+    default: 0.0
+    unit: "°C"
+    description: Expected rat − sat with three compressor stages running on a clean coil at design airflow. Shipped 0 means stage 3 is unmapped (NO_EVAL); commission a positive baseline for a three-stage unit
+    cxf: base3.k
+  baseline_split_stage_4:
+    default: 0.0
+    unit: "°C"
+    description: Expected rat − sat with four compressor stages running on a clean coil at design airflow. Shipped 0 means stage 4 is unmapped (NO_EVAL); commission a positive baseline for a four-stage unit
+    cxf: base4.k
   alarm_delay:
     default: 3600.0
     unit: s
@@ -54,63 +66,54 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: RTU evaporator — reduced capacity plus fan power
-  savings_range: 13.3% capacity reduction, up to 47% fan power increase (Catrini & Piacentino 2023)
+  savings_range: "Catrini & Piacentino (2023): up to 47% more fan power when capacity is restored; modelled 13.3% capacity loss at high load."
   climate_sensitivity: cooling-dominant
   runtime_estimation: "waste_kw = (expected_split − actual_split) / expected_split × rtu_kw"
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:da9a9817ba72e7a56a69ec6f4e2c7e9b"
-  date: 2026-10-05
+  content_id: "oce:canon1:4726f5405fa3746e6fbbe8b3a191a799f60a711ae68acc64c1e2693710cd3e27"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:bea79d60c8994ca63dce39cf3e33be91"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
 
-A clean evaporator coil at design airflow drops the air passing through it by a
-predictable amount — roughly 8 °C on one compressor stage, 12 °C on two. When
-that split shrinks while the same stage runs, the coil is no longer moving the
-heat it should: dust bridging the fins, a loaded filter, ice, or a charge that
-has leaked away all produce the same reading, and they cost the same way — the
-unit runs longer for the same cooling, and where the cause is restricted airflow
-the fan spends more energy per unit of air delivered. Two temperatures and a
-stage number is the whole measurement, which is what makes it practical on
-packaged equipment carrying no refrigerant instrumentation, and also why the
-rule is blind to cause. Catrini & Piacentino (2023) measured 13.3% capacity loss
-and up to 47% additional fan power on fouled units.
+Compare the return-to-supply temperature drop with the clean-coil baseline for
+the running compressor stage at design airflow. A persistently small drop can
+indicate lost cooling capacity. Two temperatures and a stage code identify the
+symptom; they cannot distinguish a fouled coil from the other diagnoses below.
 
 ## Detection Logic
 
 ```
 actual_split   = rat − sat
-expected_split = baseline_split_stage_2  if comp_stage = 2
-                 baseline_split_stage_1  otherwise
-degradation    = (expected_split − actual_split) / expected_split
+expected_split = baseline_split_stage_1  if comp_stage = 1        (8 K)
+                 baseline_split_stage_2  if comp_stage = 2        (12 K)
+                 baseline_split_stage_3  if comp_stage = 3        (0 = unmapped)
+                 baseline_split_stage_4  if comp_stage = 4        (0 = unmapped)
+                 0 otherwise
+yStageOk       = expected_split > 0
+denominator    = expected_split if yStageOk else 1 K
+degradation    = (expected_split − actual_split) / denominator
 
-yStageOk = comp_stage > 0 AND comp_stage ≤ 2       (false ⇒ host reports NO_EVAL)
 yFault   = degradation > split_degradation_threshold AND yStageOk,
            sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0002 block graph](diagram.svg)
 
-Both baselines are live on every tick and `expected` selects one, so the
-baseline can change under the rule mid-run when the unit stages. Because that
-denominator is always a selected constant — 8 or 12, never zero, never noisy —
-the division is safe by construction and needs no divide-by-zero branch.
-`yStageOk` answers a different question: which stages does the rule carry
-baselines for? Outside 1–2 it holds `yFault` down, and that false means "not
-evaluated", not "coil is clean". Stage 0 is the case that matters in practice —
-with no compressor running, `rat − sat` collapses toward zero and reads as
-near-total degradation. `stagePos` carries no `t` node because CDL's default
-integer threshold is already the 0 this test wants. The comparison is strict, so
-a split exactly 25% below baseline is not a fault and 25.1% is. `persist`
-requires 60 continuous minutes, long enough to ride out swings in return air and
-to let the split settle after a stage-up; `delayOnInit = true` holds that window
-across a controller restart.
+An off or unmapped stage, or a nonpositive selected row, yields `yStageOk =
+false` and `yFault = false`: NO_EVAL. On a stage-change tick, the new row
+determines whether persistence continues. A 5 K split is degraded on **both**
+shipped positive rows and accrues one continuous hour across a switch. A 7 K
+split is degraded on stage 2 but clears immediately on stage 1. Returning to
+stage 2 then starts a fresh hour. The same hour is required at initialization
+(`delayOnInit = true`).
 
 ## Possible Diagnoses
 
@@ -128,11 +131,9 @@ EFFICIENCY_LOSS, MEDIUM confidence, BASELINE_COMPARISON. The degradation
 fraction the rule already computes is the estimator:
 `waste_kw = (expected_split − actual_split) / expected_split × rtu_kw`, treating
 the capacity shortfall as proportional extra runtime at the unit's rated draw.
-Catrini & Piacentino (2023) put the measured effect at 13.3% capacity reduction
-and as much as 47% additional fan power on airflow-restricted cases; PNNL EEM-23
-(advanced RTU controls) is the related retrofit package. Confidence is MEDIUM
-because the baselines are population values, not this unit's commissioned
-performance.
+Catrini & Piacentino (2023) found up to 47% additional fan power where a
+variable-speed unit compensated for fouling. Their separate high-load model
+gave a 13.3% capacity loss. Neither figure supplies fixed-stage baselines.
 
 ## Emissions Impact
 
@@ -144,40 +145,14 @@ afternoons, when the grid is dirtiest and the unit runs longest.
 
 ## Deviations
 
-- **The per-stage baseline function is a two-way `Switch`, not a lookup.** The
-  reference writes an open-ended `baseline_split_for_stage(comp_stage)`; the
-  block set has no integer-keyed table and the reference supplies exactly two
-  baselines. A host with three or more stages instantiates the rule once per
-  stage pair, rebinding `base1`, `base2`, `kTwo.k` and both integer bounds
-  together. Widening `stageKnown.t` alone is the trap: it removes the NO_EVAL
-  signal while stage 3 still falls through to the stage-1 baseline.
-- **Stage evaluability is an output, not just a precondition.** The stage-range
-  test is computable from this rule's own inputs, so per SCHEMA.md it is exposed
-  as `yStageOk`. A rule that silently returned false at `comp_stage = 0` would
-  be reporting a healthy coil on a unit that is not cooling at all.
-- **`min_runtime_for_eval` (15 min) stays a host precondition.** It gates on
-  time since the last stage change, which the block graph cannot see, and this
-  library keeps state gating host-side. The 60-minute `alarm_delay` does not
-  substitute for it: pull-down after a stage change starts the persistence timer
-  rather than being excluded from it, so a coil taking 20 minutes to settle
-  spends a third of the alarm window looking fouled.
-- **`method: statistical` describes the provenance of the baselines, not the
-  graph.** At runtime the graph does one subtraction, one division and one
-  comparison. The classification is the reference's and it is fair — the 8/12 °C
-  baselines are population values from the fouling literature rather than a
-  commissioned measurement of the unit in front of you.
-- **Strict `>` at the degradation threshold, where the reference's playbook is
-  inclusive** ("a 25% or greater reduction in split indicates fouling"). CDL
-  Reals has no `GreaterEqual`, so the strict form is the expressible one and a
-  split exactly 25% below baseline reads healthy. The disagreement is
-  measure-zero on a real-valued signal; both sides are pinned by vectors.
-- **The threshold is carried as a fraction, not a percentage.** The reference
-  writes 25%; `ratioHigh.t` is `0.25`, matching the dimensionless quotient the
-  graph computes. A host that set this parameter to `25` would disable the rule,
-  so the card declares its unit as `1`.
-- `persist.delayOnInit = true` (CDL default is `false`): a coil already degraded
-  when the controller starts waits out the full hour rather than alarming on the
-  first tick.
+- The reference supplies clean-coil splits for stages 1 and 2 only. The
+  library reserves codes 3 and 4 without extrapolating a baseline. Commission
+  each higher stage at design airflow, set its `base3.k` or `base4.k`, then
+  emit and verify the site graph. Changing a row changes the subject's content
+  ID. The [commissioning replays](../../../evidence/RTU-0002/README.md) use
+  distinct test subjects; the bundle receipt covers only the shipped rows.
+- The reference playbook says “25% or greater”; the detector uses strict
+  `> 0.25`. Exactly 6 K on stage 1 or 9 K on stage 2 is evaluable and clear.
 
 ## Notes
 

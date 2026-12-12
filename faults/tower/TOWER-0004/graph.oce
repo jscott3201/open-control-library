@@ -1,0 +1,27 @@
+sequence tower_0004
+derived_from none
+in tower_fan_cmd : Boolean
+in tower_fan_status : Boolean
+out yFault : Boolean
+out yFailToStart : Boolean
+out yUnexpectedRun : Boolean
+block notStatus = CDL.Logical.Not
+block failCandidate = CDL.Logical.And
+block startProof = CDL.Logical.TrueDelay(delayTime = 120.0, delayOnInit = true)
+block notCommand = CDL.Logical.Not
+block unexpectedCandidate = CDL.Logical.And
+block stopProof = CDL.Logical.TrueDelay(delayTime = 120.0, delayOnInit = true)
+block anyFault = CDL.Logical.Or
+notStatus.y -> failCandidate.u2
+failCandidate.y -> startProof.u
+startProof.y -> anyFault.u1
+startProof.y -> yFailToStart
+notCommand.y -> unexpectedCandidate.u1
+unexpectedCandidate.y -> stopProof.u
+stopProof.y -> anyFault.u2
+stopProof.y -> yUnexpectedRun
+anyFault.y -> yFault
+tower_fan_cmd -> failCandidate.u1
+tower_fan_cmd -> notCommand.u
+tower_fan_status -> notStatus.u
+tower_fan_status -> unexpectedCandidate.u2

@@ -1,0 +1,13 @@
+sequence ahu_0014
+derived_from none
+in mat : Real
+in sat : Real
+out yFault : Boolean
+block drop = CDL.Reals.Subtract
+block dropBig = CDL.Reals.GreaterThreshold(t = 4.1623)
+block persist = CDL.Logical.TrueDelay(delayTime = 1500.0, delayOnInit = true)
+drop.y -> dropBig.u
+dropBig.y -> persist.u
+persist.y -> yFault
+mat -> drop.u1
+sat -> drop.u2

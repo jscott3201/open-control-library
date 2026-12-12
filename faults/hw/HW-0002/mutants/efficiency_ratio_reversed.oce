@@ -1,0 +1,28 @@
+sequence hw_0002
+derived_from none
+in thermal_power : Real
+in fuel_power : Real
+in boiler_firing_rate : Real
+out yFault : Boolean
+out yFuelOk : Boolean
+block eff = CDL.Reals.Divide
+block fireSlope = CDL.Reals.MultiplyByParameter(k = 0.0006)
+block expected = CDL.Reals.AddParameter(p = 0.78)
+block shortfall = CDL.Reals.Subtract
+block effLow = CDL.Reals.GreaterThreshold(t = 0.05)
+block fuelOk = CDL.Reals.GreaterThreshold(t = 5.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+eff.y -> shortfall.u2
+fireSlope.y -> expected.u
+expected.y -> shortfall.u1
+shortfall.y -> effLow.u
+effLow.y -> gate.u1
+fuelOk.y -> gate.u2
+fuelOk.y -> yFuelOk
+gate.y -> persist.u
+persist.y -> yFault
+thermal_power -> eff.u2
+fuel_power -> eff.u1
+fuel_power -> fuelOk.u
+boiler_firing_rate -> fireSlope.u

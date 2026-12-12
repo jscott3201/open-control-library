@@ -1,0 +1,19 @@
+sequence ahu_0026
+derived_from none
+in sf_status : Boolean
+in occ_schedule : Boolean
+in oa_dmpr_cmd : Real
+out yFault : Boolean
+block notOcc = CDL.Logical.Not
+block dmprOpen = CDL.Reals.GreaterThreshold(t = 5.0)
+block unoccRun = CDL.Logical.And
+block unjustified = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+notOcc.y -> unoccRun.u2
+dmprOpen.y -> unjustified.u2
+unoccRun.y -> unjustified.u1
+unjustified.y -> persist.u
+persist.y -> yFault
+sf_status -> unoccRun.u1
+occ_schedule -> notOcc.u
+oa_dmpr_cmd -> dmprOpen.u

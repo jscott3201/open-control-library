@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0026
 name: Outdoor air damper not closed during unoccupied periods
 equipment: ahu
@@ -8,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0026"
   - "PNNL RetuningOpps A11"
@@ -42,16 +44,17 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU ventilation (outdoor-air conditioning) energy during unoccupied operation
-  savings_range: 3-10% of off-hours energy; 100% of ventilation energy while the fault is active
+  savings_range: "No savings range claimed; qualitative finding only (see runtime_estimation)"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "waste_kw = (oa_dmpr_cmd/100) × design_oa_flow × cp × |OAT − RAT|"
+  runtime_estimation: "None in-rule: the rule reads oa_dmpr_cmd (a command), sf_status and occ_schedule only — no temperatures, flows or power. No signed waste term is computable from these inputs: an absolute |oat − rat| term would falsely present the estimate as signed and would count outdoor air that is in fact providing free cooling as waste. Attribution, where the host chooses to attempt it, must use separate metered site loads (metered OA flow with oat/rat and plant fuel/electric metering, or metered fan+coil energy during the flagged run) under stated operating conditions."
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:162a0ed14faa4a16fc9bb66a7c1eed88"
-  date: 2026-10-05
+  content_id: "oce:canon1:90cbf40e0442a486bbd849652509ae456807ee39a695e081572710fc7b3802ef"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:22206bdbfb5c4638229b4c177e749621"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -62,7 +65,7 @@ warmup, a tenant override — needs no ventilation: there is nobody to ventilate
 for, so every cubic metre of outdoor air drawn in is heated or cooled to no
 purpose. A damper left at its occupied minimum (typically 15–30%) through a
 winter night puts the full outdoor-to-return enthalpy difference on the coils
-for the entire run. Prevalence is about 10%, and the fix is usually a single
+for the entire run. The fix is usually a single
 line in the unoccupied sequence. This is the ventilation half of the after-hours
 pair: AHU-0018 asks whether the fan should be running at all, this one asks
 whether it is dragging in outdoor air while it runs.
@@ -76,50 +79,55 @@ yFault = sf_status
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0026 block graph](diagram.svg)
 
-`unoccRun` establishes that the fan is running while the schedule says
-unoccupied; `dmprOpen` tests the damper command against the closed threshold
-with a strict comparison, so a damper parked at exactly 5% (leakage band, or a
-minimum-position parameter never zeroed but within tolerance) does not alarm.
-`persist` requires the combination to hold for `alarm_delay`, which rides out
-the damper stroke at a scheduled occupied→unoccupied transition. Any fan stop,
-return to occupancy, or damper close resets the timer, and a damper that reopens
-restarts the full 15 min; `delayOnInit = true` holds the window across a
-controller restart.
+`unoccRun` establishes that the fan is running while the schedule says unoccupied;
+`dmprOpen` tests the damper command against the closed threshold with a strict
+comparison, so a damper parked at exactly 5% (leakage band, or a minimum-position
+parameter never zeroed but within tolerance) does not alarm. `persist` requires the
+combination to hold for `alarm_delay`, which rides out the damper stroke at a
+scheduled occupied→unoccupied transition. Any fan stop, return to occupancy, or
+damper close resets the timer, and a damper that reopens restarts the full 15 min;
+`delayOnInit = true` starts a fresh 15-minute window at a controller restart.
 
 ## Possible Diagnoses
 
 1. Minimum OA position not set to 0% in the unoccupied sequence — the damper
    holds its occupied minimum around the clock
-2. OA damper stuck open (seized linkage, failed actuator, disconnected crank
-   arm)
+2. Check actuator feedback if a mechanical fault is suspected. A damper stuck open
+   while commanded shut is invisible to this rule
 3. Economizer logic overriding unoccupied damper control — the economizer
    sees a favorable outdoor condition and modulates the damper open without
    consulting occupancy
 
 ## Energy Impact
-
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is the
-conditioning load on unnecessary outdoor air: `waste_kw = (oa_dmpr_cmd/100) ×
-design_oa_flow × cp × |OAT − RAT|`. With the damper open, 100% of ventilation
-energy during the unoccupied run is waste; measured against total off-hours
-energy the correction typically returns 3–10% (PNNL-25985 EEM-06, OA damper
-faults; PNNL RetuningOpps A11). Heating-dominant: the winter night is when
-|OAT − RAT| is largest.
+CRITICAL_WASTE, MEDIUM confidence, QUALITATIVE_ONLY. The graph reads the
+occupancy schedule, fan status and an outdoor-air damper *command*; it
+measures no outdoor-air flow, reads neither outdoor nor return temperature,
+and meters no energy. No signed waste term is computable from those inputs,
+and none is offered: an absolute temperature-difference term would falsely
+claim a sign and would count outdoor air providing genuine free cooling as
+waste. Where a host wants attribution, it must use separate metered site
+loads under stated conditions — e.g. metered outdoor-air flow with OAT/RAT
+and plant fuel/electric metering, or metered fan and coil energy during the
+flagged unoccupied run — and establish that the air brought in served no
+ventilation or free-cooling purpose in that period. Absent that metering,
+the finding is qualitative: the unit ran unoccupied with its damper
+commanded open.
 
 ## Emissions Impact
-
-Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence; typical 1,000–8,000 kg
-CO₂e/yr for the ventilation energy alone. The split follows the heating
-source — scope 1 for the gas burned to temper unnecessary outdoor air, scope 2
-for the electric heat or cooling. Because the fault runs overnight, the
-electric share should be valued at the marginal rather than average grid rate.
-Avoided-emissions basis: MOER.
+Scope 1 + 2, QUALITATIVE_EMISSIONS, MEDIUM confidence; no emissions quantity
+is claimed. The fuel/electric split and even the sign of any term depend on
+separately metered site loads and temperatures (see Energy Impact): where
+host metering establishes waste, fuel converts at a static combustion
+factor and electricity at the marginal operating emissions rate (MOER) for
+the overnight hours. This rule alone attributes nothing.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was scaled by design flow under an absolute-temperature term and presented as a measurement (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified QUALITATIVE_ONLY/QUALITATIVE_EMISSIONS at MEDIUM confidence. No signed estimate exists in-rule: this rule reads no temperatures, flows or power, an absolute term would falsely claim a sign and count beneficial economizing as waste, and any site attribution needs separate metered loads establishing mode and purpose for the flagged period. Generic percentages, the “about 10%” prevalence sentence and all annual kg figures are removed.
 
 - No grace period, matching the reference, where AHU-0018 grants 30 minutes.
   The difference is deliberate: legitimate unoccupied fan operation — setback,
@@ -143,9 +151,28 @@ Avoided-emissions basis: MOER.
 
 ## Notes
 
-The remote fix is a sequence edit — zero the minimum OA position in unoccupied
-mode and gate the economizer on occupancy — Step 2 of the after-hours-operation
-playbook. Firing alongside AHU-0018 (the CLU-04 trigger), fix the schedule
-first: restoring the unoccupied period often closes the damper as a side effect.
-Firing *without* FC-052, the schedule is right and the damper sequence or the
-actuator is wrong.
+The remote fix is a sequence edit — zero the minimum OA position in unoccupied mode
+and check the economizer occupancy gate. The after-hours-operation playbook covers
+the separate schedule and override checks. Firing alongside AHU-0018 (the CLU-04
+trigger), fix the schedule first: restoring the unoccupied period often closes the
+damper as a side effect. If AHU-0018 is quiet, check its grace period and override
+input before concluding the schedule is right. Then compare damper command with
+feedback.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+schedule staleness; command vs position/flow evidence.
+
+**Evidence.** oa_dmpr_cmd is a command: "damper not closed" as a device finding
+needs position feedback (AHU-0020), outdoor-air flow, or a MAT signature beyond
+it. Schedule source/freshness and independent fan proof as on AHU-0018.
+
+**State.** Unknown/stale schedule → NO_EVAL and persistence restarts on
+recovery. Invalid samples are not fed and break continuity (timers restart on
+recovery); rebinding starts a new instance.
+
+**Verdict.** FAULT only in a fresh unoccupied window with the fan proven
+running.

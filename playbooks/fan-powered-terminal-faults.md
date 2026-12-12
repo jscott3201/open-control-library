@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | FPB-0001 through FPB-0006 |
+| **Applies to** | FPB-0001, FPB-0002, FPB-0003, FPB-0004, FPB-0005, FPB-0006 |
 | **Fix complexity** | Remote (45%) · On-site (55%) |
 | **Typical time** | 10–30 min remote; 30 min–3 h on-site |
 | **Typical cost** | $0 remote to site-specific fan, controller, damper, sensor, actuator, or valve repair |

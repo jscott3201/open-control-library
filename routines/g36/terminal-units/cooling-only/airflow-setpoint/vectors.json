@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/vectors/v1",
+  "schema": "oce/vectors/v1",
   "clock": {
     "step_s": 1,
     "horizon_s": 2
@@ -33,7 +33,7 @@
           "output": "airflow_setpoint",
           "from_s": 0,
           "to_s": 2,
-          "equals": 0.6
+          "equals": 0.6000000000000001
         },
         {
           "output": "warm_supply_air",
@@ -375,7 +375,7 @@
           "output": "airflow_setpoint",
           "from_s": 0,
           "to_s": 2,
-          "equals": 0.6
+          "equals": 0.6000000000000001
         },
         {
           "output": "warm_supply_air",
@@ -580,7 +580,7 @@
           "output": "airflow_setpoint",
           "from_s": 0,
           "to_s": 0,
-          "equals": 0.6
+          "equals": 0.6000000000000001
         },
         {
           "output": "warm_supply_air",
@@ -637,6 +637,12 @@
           "equals": false
         }
       ]
+    }
+  ],
+  "mutants": [
+    {
+      "path": "mutants/warm_at_equality.cxf.jsonld",
+      "description": "Inhibits cooling at equal supply and zone temperatures by using greater-than-or-equal in place of greater-than."
     }
   ]
 }

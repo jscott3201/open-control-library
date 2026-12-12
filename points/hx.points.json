@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/points/v1",
+  "schema": "ocl/points/v1",
   "equipment": "hx",
   "namespaces": {
     "brick": {
@@ -24,6 +24,8 @@
     }
   },
   "notes": "Indirect liquid-to-liquid hydronic heat-exchanger dictionary. One instance is one physical four-port exchanger with fixed primary and secondary sides and paired inlet/outlet connection points. Brick 1.4.4 has exact generic Heat_Exchanger but no Plate_Heat_Exchanger; primary/secondary identity remains topology-dependent. ASHRAE 223 terms were checked against public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), which has exact HydronicHeatExchanger, four-port pairing, and Role-Primary/Role-Secondary. Brick 1.4.4 was checked against Brick.ttl SHA-256 b65720b7b9b64c646745c689777e6138c0d59ce0088df0aeb78fbd444d04d8e7. The public-review 223 artifact imports QUDT 3.1.8; terms here were independently checked against repository-declared QUDT 3.1.4. Steam, air, refrigerant, direct-contact, potable-water, and incoherently aggregated HX instances are outside this initial contract.",
+  "imports": [],
+  "aliases": [],
   "points": [
     {
       "name": "primary_entering_temp",

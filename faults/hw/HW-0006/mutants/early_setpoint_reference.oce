@@ -1,0 +1,37 @@
+sequence hw_0006
+derived_from none
+in hw_dp_sp : Real
+in hw_pump_vfd_speed : Real
+out yFault : Boolean
+out yPumpSpeedVaried : Boolean
+block spRef = CDL.Discrete.Sampler(samplePeriod = 258900.0)
+block spDev = CDL.Reals.Subtract
+block spAbs = CDL.Reals.Abs
+block spFlat = CDL.Reals.LessThreshold(t = 8.625)
+block spFlatHeld = CDL.Logical.TrueDelay(delayTime = 259200.0, delayOnInit = true)
+block pumpRef = CDL.Discrete.Sampler(samplePeriod = 259200.0)
+block pumpDev = CDL.Reals.Subtract
+block pumpAbs = CDL.Reals.Abs
+block pumpFlat = CDL.Reals.LessThreshold(t = 10.0)
+block pumpFlatHeld = CDL.Logical.TrueDelay(delayTime = 259200.0, delayOnInit = true)
+block pumpVaried = CDL.Logical.Not
+block flatAndEval = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 86400.0, delayOnInit = true)
+spRef.y -> spDev.u2
+spDev.y -> spAbs.u
+spAbs.y -> spFlat.u
+spFlat.y -> spFlatHeld.u
+pumpRef.y -> pumpDev.u2
+pumpDev.y -> pumpAbs.u
+pumpAbs.y -> pumpFlat.u
+pumpFlat.y -> pumpFlatHeld.u
+spFlatHeld.y -> flatAndEval.u1
+pumpFlatHeld.y -> pumpVaried.u
+pumpVaried.y -> flatAndEval.u2
+pumpVaried.y -> yPumpSpeedVaried
+flatAndEval.y -> persist.u
+persist.y -> yFault
+hw_dp_sp -> spRef.u
+hw_dp_sp -> spDev.u1
+hw_pump_vfd_speed -> pumpRef.u
+hw_pump_vfd_speed -> pumpDev.u1

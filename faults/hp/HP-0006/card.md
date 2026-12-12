@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HP-0006
 name: Reversing-valve internal bypass leakage
 equipment: hp
@@ -92,9 +94,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:04bdf03b92bee643d7e6186c505038a1"
-  date: 2026-10-05
+  content_id: "oce:canon1:84d2200d6bde60c7df9b59c6d4a1576a02a018f72a9b5e08046bfc29fa443a0a"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:02049d2490afb2fe75e866b00f4f0197"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -103,7 +106,7 @@ A reversing valve fails two ways and HP-0003 only catches the first: a valve
 that never shifts, caught by discharge air that contradicts the commanded mode.
 This card catches the second — a valve that shifts correctly and then leaks
 internally, letting hot discharge gas bypass the slide straight back to the
-suction line. The unit still heats when told to heat, so the air-side test sees
+suction line. The unit still cools when told to cool, so the air-side test sees
 nothing and capacity quietly falls instead. NIST SP 1087 imposed graded leakage
 on an instrumented R410A residential heat pump and found it the most
 EER-sensitive of the six faults studied: 5.0% leakage cost 5.5% EER, while
@@ -124,7 +127,7 @@ yFault = evap_rise AND disch_rise AND cond_fall AND subc_fall AND yTxvOk,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HP-0006 block graph](diagram.svg)
 
@@ -142,7 +145,7 @@ the consequence — the evaluable subcooling window is
 severe enough to collapse subcooling past the floor reads NO_EVAL, not FAULT.
 
 All five comparisons are strict. `persist` requires 30 continuous minutes, and
-`delayOnInit = true` holds that window across a controller restart.
+`delayOnInit = true` requires a fresh window after restart.
 
 ## Possible Diagnoses
 

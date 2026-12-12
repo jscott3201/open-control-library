@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0017
 name: Economizer not operational when favorable
 equipment: ahu
@@ -8,8 +10,8 @@ phase: 1
 method: rule
 severity: 3
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0017"
   - "PNNL-27338 §3"
@@ -22,7 +24,7 @@ suppressed_by: []
 related: [AHU-0009, AHU-0011, AHU-0034]
 playbooks: [economizer-failure]
 operating_states: "OS 4 (mechanical cooling)"
-preconditions: "Supply fan running. The outdoor/return comparison must be evaluable: |oat - rat| >= TMIN (PNNL-27338 uses 5 °F for its outdoor-air-fraction work), since two sensors reading within their combined error of each other cannot establish which air is cooler. Hosts also gate on OAT sensor quality — a sensor reading high produces this fault's signature with the economizer control working correctly (diagnosis 4). When either gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running. The outdoor/return comparison must be evaluable: |oat - rat| >= TMIN (PNNL-27338 uses 5 °F for its outdoor-air-fraction work), since two sensors reading within their combined error of each other cannot establish which air is cooler. Hosts also gate on OAT sensor quality — a control sensor biased high can lock out free cooling while an independent, valid OAT input still shows favorable conditions (diagnosis 4). When either gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - oat
   - rat
@@ -32,21 +34,11 @@ outputs:
   - name: yFault
     description: True while outdoor conditions have favored economizing, mechanical cooling has run, and the OA damper has stayed below econ_damper_threshold, all continuously for at least alarm_delay
 params:
-  econ_type_is_ddb:
-    default: true
-    unit: bool
-    description: Economizer changeover type — true = differential dry-bulb (compare oat to rat), false = fixed high-limit dry-bulb (compare oat to econ_hl_temp)
-    cxf: isDDB.k
-  econ_hl_temp:
-    default: 21.0
-    unit: "°C"
-    description: Fixed high-limit changeover temperature, used only when econ_type_is_ddb is false
-    cxf: hlConst.k
   temp_deadband:
     default: 1.0
     unit: "°C"
-    description: Margin the favorable comparison must clear before economizing counts as worthwhile; binds both changeover branches
-    cxf: [ddbFav.t, hlFav.t]
+    description: Margin the favorable comparison must clear before economizing counts as worthwhile
+    cxf: ddbFav.t
   cooling_enabled_threshold:
     default: 10.0
     unit: "%"
@@ -64,12 +56,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU mechanical cooling energy
-  savings_range: 5-20% of cooling energy (PNNL-27338)
+  savings_range: "No generic savings range claimed for this finding; PNNL-27338 §3’s 5–20% of cooling energy is an economizer-fault family result, not a prediction for this member"
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw = clg_vlv_cmd/100 × ahu_clg_capacity_kw (the mechanical cooling free cooling would have displaced)"
+  runtime_estimation: "waste_kw ≈ clg_vlv_cmd/100 × ahu_clg_capacity_kw — a command-scaled proxy only: it assumes delivered mechanical cooling scales linearly with valve command, which a host must validate at comparable load before using it. Preferred: metered chiller/compressor kW during flagged hours against a comparable free-cooling counterfactual. ahu_clg_capacity_kw is host-supplied nameplate/design capacity (kW thermal unless stated), not a measurement; converting thermal load to electric kW needs equipment efficiency."
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 validation:
   - kind: simulation_tpr
     harness: simharness/v1
@@ -92,27 +84,28 @@ validation:
     scenarios: 32
     failures: 0
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:6bd93b0a587698d63e6263031a029829"
-  date: 2026-10-05
+  content_id: "oce:canon1:2f7d94574dc8d91b0246576cc3b6c15c3b7d14f73bc62c09d8ab214a0424d323"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:53f4ab87dc7064b5473ca02b49ed3c0c"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
 
-Outdoor air is cool enough to do the cooling for free, but the outdoor-air
-damper sits at or near its minimum position while the cooling coil runs. Every
-kilowatt the compressor or chiller spends in that state buys cooling the
-economizer was standing by to provide at fan power alone. Common and cheap to
-fix: Cowan's 2004 field survey found 54% of RTU economizers carrying at least
-one fault, most often a disconnected damper linkage. Trigger rule for CLU-03
-(Economizer Failure) — fix it first, since a damper pinned at minimum also
-fails the mixed-air and OA-fraction tests in AHU-0009 and AHU-0011.
+Outdoor air is cool enough to do the cooling for free, but the outdoor-air damper
+sits at or near its minimum position while the cooling coil runs. Every kilowatt the
+compressor or chiller spends in that state buys cooling the economizer was standing
+by to provide at fan power alone. For scale only: Cowan's 2004 survey of packaged RTU economizers found at least
+one fault on 54% of the units surveyed — an RTU population, not an AHU prevalence,
+and not a rate for this specific failure direction. Trigger rule for CLU-03 (Economizer Failure) — fix it first, then
+check AHU-0009 and AHU-0011 in their applicable operating states. Both compare
+outdoor temperature with the SAT setpoint; damper position alone does not establish
+either fault.
 
 ## Detection Logic
 
 ```
-econ_favorable = (rat - oat)          > temp_deadband   when econ_type_is_ddb
-               = (econ_hl_temp - oat) > temp_deadband   otherwise
+econ_favorable = (rat - oat) > temp_deadband
 
 yFault = econ_favorable
      AND clg_vlv_cmd > cooling_enabled_threshold
@@ -120,15 +113,12 @@ yFault = econ_favorable
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0017 block graph](diagram.svg)
 
-Both changeover branches compute on every tick and `favSel` (`Logical.Switch`,
-`y = u2 ? u1 : u3`) picks one: `isDDB` true (the default) selects the
-differential branch (`rat - oat`), false the fixed high-limit branch
-(`econ_hl_temp - oat`). Thresholding the difference rather than the raw
-temperatures is what lets one `temp_deadband` serve both branches. All three
+`ddbFav` applies a strict greater-than threshold to the differential gap
+(`rat - oat`): the gap must clear `temp_deadband`. All three
 comparisons are strict, so a damper parked at exactly 25%, a cooling valve at
 exactly 10%, or a gap of exactly 1.0 °C does not trip the rule. `persist`
 requires 30 minutes of continuous violation — long enough to ride out damper
@@ -139,56 +129,86 @@ the full window.
 ## Possible Diagnoses
 
 1. Economizer control sequence disabled or misconfigured in the BAS
-2. OA damper stuck at minimum position (linkage disconnected, blades bound)
-3. Damper actuator failure — no power, no air, or a burnt-out motor
+2. OA damper stuck at minimum — a disconnected linkage or bound blades require
+   position or inspection evidence. A low command alone cannot diagnose either.
+3. Damper actuator failure — check actual position against command. This rule tests
+   a low command; a damper mechanically stuck at minimum despite an open command is
+   invisible here.
 4. OAT sensor error, reading higher than actual, which locks out changeover
 5. Economizer lockout active when it should not be (seasonal or manual)
 
 ## Energy Impact
+CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The rule reads a cooling
+valve *command*, not delivered cooling, airflow, or metered power. The
+command-scaled form
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is the
-mechanical cooling that free cooling would have displaced, readable straight
-off the valve command: `waste_kw = clg_vlv_cmd/100 × ahu_clg_capacity_kw`.
-Correcting economizer operation saves 5–20% of cooling energy (PNNL-27338 §3;
-PNNL EEM-06, OA damper faults and controls). Cooling-dominant, and worth most
-in mild shoulder-season weather — exactly when the damper should be modulating.
+```
+waste_kw ≈ clg_vlv_cmd/100 × ahu_clg_capacity_kw
+```
+
+assumes delivered mechanical cooling scales linearly with command; validate
+that at comparable load, or prefer metered chiller/compressor kW during flagged
+hours against a comparable free-cooling counterfactual. `ahu_clg_capacity_kw`
+is host-supplied design capacity, and thermal kW converts to electric kW only
+through equipment efficiency. PNNL-27338 §3's 5–20% of cooling energy covers
+economizer faults as a class; no percentage is claimed for this member.
 
 ## Emissions Impact
-
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; typical 1,500–8,000 kg CO₂e/yr. The
-displaced energy is electric compressor or chiller work, so the entire impact
-lands in purchased electricity. Free-cooling hours cluster in mild daytime and
-overnight weather, when the marginal generator differs sharply from the annual
-average — use the marginal operating emissions rate (MOER), not an average
-grid factor.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed. The
+displaced energy is electric compressor or chiller work (Scope 2). A site
+estimate needs the change in purchased kWh (from metered power, or the
+command-scaled proxy above with its stated assumptions) multiplied by the
+marginal operating emissions rate (MOER) for those hours, not an annual
+average factor.
 
 ## Deviations
 
-- The reference's `econ_type` enum (`DDB` | `HL_DB`, default `DDB`) is carried
-  here as the boolean `econ_type_is_ddb` driving a `Logical.Switch`. Two values
-  do not earn an enum, and a boolean is retunable through `set_param` on a
-  deployed rule; enthalpy changeover needs its own rule, not a third value.
+- **Energy/emissions classification (catalog correction, GitHub #165).** The finding rests on an actuator command and damper command, not measured cooling energy (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the PNNL family percentage and all annual kg figures removed as member predictions.
+
+- The reference's `econ_type` enum (`DDB` | `HL_DB`, default `DDB`) defines a
+  fixed high-limit branch this library does not support. Only differential
+  dry-bulb changeover is encoded; enthalpy or fixed high-limit changeover
+  needs its own rule, not another value here.
 - The evaluability gate `|oat - rat| >= TMIN` and the OS-4 (mechanical cooling)
   operating-state restriction are declared as preconditions for host
   enforcement rather than encoded in the block graph — gating and data quality
   stay out of the rule, which computes the fault condition given valid data.
 - All three comparisons are strict (`>`, `>`, `<`); the reference does not
   specify boundary behavior, so the library's strict convention applies.
-- `temp_deadband` is one card parameter bound to two CXF paths (`ddbFav.t`,
-  `hlFav.t`), matching the reference's single deadband. Hosts must set both
-  paths together, or flipping `econ_type_is_ddb` silently changes the deadband.
+- `temp_deadband` is one card parameter bound to the single live comparator
+  (`ddbFav.t`), matching the reference's single deadband.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load waits out the full 30
   minutes instead of alarming on the first tick after a controller restart.
 
 ## Notes
 
-With default parameters the shipped vectors exercise only the DDB branch —
-`vectors/v1` stages inputs, not parameters, so `hlConst`, `hlGap`, and `hlFav`
-are structurally verified but never reach `yFault` through `u3`. A host that
-sets `econ_type_is_ddb = false` should commission that path itself.
+Only differential dry-bulb changeover is supported: the graph carries the
+single `ddbFav` comparator on `rat - oat`, and verification covers that
+comparison. The reference's fixed high-limit branch — 21 °C by default, near
+ASHRAE 90.1's 70 °F high limit for climate zones 4A–5A (75 °F in zones 1A–3A,
+65 °F in zones 5B–8) — is a source limitation, not encoded here; a unit whose
+economizer changes over on a fixed limit is out of scope for this rule.
 
-`econ_hl_temp` defaults to 21 °C, near ASHRAE 90.1's 70 °F high limit for
-climate zones 4A–5A. Zones 1A–3A allow 75 °F (23.9 °C) and zones 5B–8 use
-65 °F (18.3 °C) — retune per the playbook rather than accepting the default in
-a climate it does not fit.
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+TMIN at/below/above threshold; biased control vs diagnostic oat; command echo
+vs position/flow evidence.
+
+**Evidence.** oat is the diagnostic sensor vs rat: record its identity/quality
+separately from the control sensor (biased-high control oat locks out free
+cooling invisibly if the same sensor feeds both — record that blind spot; do
+not claim diagnosis 4 from it). Commands only: a stuck damper/linkage claim
+needs damper position feedback or outdoor-air flow (AHU-0020), not oa_dmpr_cmd
+alone.
+
+**State.** Fan/OS#4 gate loss or |oat−rat| < TMIN withholds the verdict and
+discards persistence; full delay re-runs on resumption. Invalid samples are not
+fed and break continuity (timers restart on recovery); rebinding starts a new
+instance.
+
+**Verdict.** Uncommissioned site TMIN (the card's cited 5 °F is PNNL-27338's
+figure, not a library default for this rule) or unquality-gated oat → NO_EVAL.

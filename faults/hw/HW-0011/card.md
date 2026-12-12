@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HW-0011
 name: Hot-water temperature-control hunting
 equipment: hw
@@ -21,7 +23,7 @@ suppressed_by: []
 related: [HW-0001, HW-0010, HW-0012]
 playbooks: [hot-water-plant-faults]
 operating_states: "one boiler, or one semantically continuous capacity-weighted aggregate, in settled normal automatic temperature control"
-preconditions: "Use actual normalized firing feedback where available. A firing command or rated-input-normalized gas-power signal is a disclosed proxy; never average percentages across unequal boilers. Boiler stage identity and count must remain stable for the full evaluation window. hws_temp and hws_temp_sp must be the same controlled loop/header in the same units, with a stable final active target. Exclude startup, purge/light-off, minimum-fire cycling that is normal for the appliance, setpoint reset, warm-up, lead/lag transfer, stage change, tuning tests, real load steps, and safety/current/fuel/demand/emissions limits, then restart the warm-up. The host must report NO_EVAL for at least the first evaluation_window after every valid-state entry. Use a fixed tick in [28.6 s, 300 s) at defaults, 60 s recommended; irregular or change-of-value sampling invalidates the crossing counts. Firing-rate and temperature signals must be fresh, aligned, and resolved below the configured materiality bands."
+preconditions: "Use actual normalized firing feedback where available. A firing command or rated-input-normalized gas-power signal is a disclosed proxy; never average percentages across unequal boilers. Boiler stage identity and count must remain stable for the full evaluation window. hws_temp and hws_temp_sp must be the same controlled loop/header in the same units, with a stable final active target. Exclude startup, purge/light-off, minimum-fire cycling that is normal for the appliance, setpoint reset, warm-up, lead/lag transfer, stage change, tuning tests, real load steps, and safety/current/fuel/demand/emissions limits, then restart the warm-up. The host must report NO_EVAL for at least the first evaluation_window after every valid-state entry. Use the exercised 60 s tick with the shipped count_scale of 30. At a different fixed tick, retune both count scales to evaluation_window / tick; irregular or change-of-value sampling invalidates the crossing counts. Firing-rate and temperature signals must be fresh, aligned, and resolved below the configured materiality bands."
 points:
   - boiler_firing_rate
   - hws_temp
@@ -34,6 +36,16 @@ outputs:
   - name: yTemperatureUnstable
     description: Immediate diagnostic; true when temperature-error mean crossings and rolling MAE from setpoint both exceed their strict limits
 params:
+  initial_firing_above_mean:
+    default: false
+    unit: "1"
+    description: Previous value of firingAboveMean.y used for the first sample.
+    cxf: firingMeanCross.pre_u_start
+  initial_temperature_above_mean:
+    default: false
+    unit: "1"
+    description: Previous value of temperatureAboveMean.y used for the first sample.
+    cxf: temperatureMeanCross.pre_u_start
   evaluation_window:
     default: 1800.0
     unit: s
@@ -73,9 +85,10 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:8ffe23a0fcbd7cff7187ccd1d65a5c7f"
-  date: 2026-10-05
+  content_id: "oce:canon1:548840345ad15cb265a38d406644b38344883d47e13e15aa6acabd8da25a5404"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:1a447d41a5fbf038cdb9de6c2bd333cc"
+  mutants: { caught: 12, total: 12 }
 ---
 
 ## Description
@@ -87,6 +100,8 @@ temperature disturbance behind a steady burner. The two diagnostic outputs
 show which half is present before the combined finding matures.
 
 ## Detection Logic
+
+`warmup_burst_raw_behavior` asserts the exact raw alarm expiry at 1260 s; the host still masks this interval.
 
 ```text
 firing_mean  = MovingAverage(boiler_firing_rate, evaluation_window)
@@ -108,7 +123,7 @@ yFault = TrueDelay(yFiringRateHunting AND yTemperatureUnstable,
                    alarm_persistence)
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0011 block graph](diagram.svg)
 
@@ -151,10 +166,11 @@ or claim a portable emissions benefit.
   amplitude above about 2.36 K. The mean-crossing lane intentionally admits a
   one-sided oscillatory offset, pinned in vectors.
 - This is an application of NIST regulation concepts, not its two-sided CUSUM.
-- Event counts are tick-coupled. The 64-checkpoint ring requires
-  `dt >= 1800/63 = 28.6 s`, while strict `count > 6` requires `dt < 300 s`.
-  Sixty seconds is the exercised cadence; COV and sub-tick reversals can hide
-  events.
+- Event counts are tick-coupled. At 1800 s the pinned moving average retains
+  the full window at 0.5 s history resolution; denser ticks can coalesce.
+  Six crossings in a full window are clear. At most one crossing per tick
+  is visible, so exceeding six needs `dt < 300 s` at the default window.
+  The vectors exercise 60 s; sub-tick reversals can be missed.
 - Partial-window divisors can extrapolate a warm-up burst, so the first 1800 s
   and every excluded discontinuity are host NO_EVAL despite raw outputs.
 - No simulation FPR/TPR is claimed. EnergyPlus lacks realistic burner PI
@@ -166,3 +182,26 @@ If only `yFiringRateHunting` is true, inspect modulation feedback, burner
 limits, and staging before retuning. If only `yTemperatureUnstable` is true,
 look for a sensor, load, flow, or competing controller. When both are true,
 first prove the host did not admit a legitimate transition.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+proxy vs measured firing; stage change mid-window; checkpoint vs re-prime;
+irregular tick.
+
+**Evidence.** Firing rate is actual feedback where available; a
+command/gas-power proxy is disclosed at binding; never average percentages
+across unequal boilers. Stage identity/count stable for the full window.
+Tick/count-scales commissioned as a pair (60 s shipped); irregular sampling
+invalidates counts.
+
+**State.** NO_EVAL for at least the first evaluation_window after every
+valid-state entry (priming). Every excluded state (startup, purge, minimum-fire
+cycling, reset, warm-up, lead/lag transfer, stage change, tuning, load step,
+safety limits) restarts the warm-up per the card; a valid gap-free checkpoint
+restores without re-priming, invalid gaps/rebinding re-prime.
+
+**Verdict.** FAULT only settled automatic control on a stable stage identity
+with a fully primed window.

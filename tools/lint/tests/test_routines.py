@@ -9,10 +9,9 @@ from pathlib import Path
 
 from tools.lint import routines as routine_lint
 
-
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 JSON_ARTIFACTS = (
-    "routines/registry.json",
+    "registry.json",
     "routines/generated-registry.json",
     "routines/g36/scope.json",
     "routines/g36/coverage.json",
@@ -30,7 +29,7 @@ class RoutineLintTests(unittest.TestCase):
         for relative_path in JSON_ARTIFACTS + PIN_ARTIFACTS:
             self.restore_product_file(relative_path)
         # Isolate scope/deployment tests from registered reference bundles.
-        self.mutate_json("routines/registry.json", lambda value: value.update(routines=[]))
+        self.mutate_json("registry.json", lambda value: value.update(bundles=[]))
 
     def tearDown(self):
         self.temporary_directory.cleanup()
@@ -80,7 +79,7 @@ class RoutineLintTests(unittest.TestCase):
         self.assertEqual(
             output.getvalue(),
             "routine catalog lint: 22 planned scope anchors, 0 canonical routines, "
-            "0 generated deployments OK\n",
+            "0 generated deployments; no deployment scenarios were tested\n",
         )
 
     def test_required_pins_must_exist_use_exact_format_and_differ(self):
@@ -130,7 +129,7 @@ class RoutineLintTests(unittest.TestCase):
 
     def test_all_top_level_shapes_and_schema_identifiers_are_exact(self):
         expected_schemas = {
-            "routines/registry.json": "cxf-library/routine-registry/v3",
+            "registry.json": "oce/registry/v1",
             "routines/generated-registry.json": (
                 "cxf-library/generated-routine-registry/v1"
             ),
@@ -154,21 +153,31 @@ class RoutineLintTests(unittest.TestCase):
                 self.assert_error("missing schema")
                 self.restore_product_file(relative_path)
 
+    def test_empty_list_cannot_hide_an_earlier_deployment(self):
+        path = "routines/generated-registry.json"
+        self.write_text(
+            path,
+            (self.root / path)
+            .read_text()
+            .replace('"deployments": []', '"deployments": [{}], "deployments": []'),
+        )
+        self.assert_error(f"{path}: duplicate object key 'deployments'")
+
     def test_registries_require_empty_arrays_until_rows_are_implemented(self):
         cases = (
-            ("routines/registry.json", "routines"),
+            ("registry.json", "bundles"),
             ("routines/generated-registry.json", "deployments"),
         )
         for relative_path, key in cases:
             with self.subTest(relative_path=relative_path, case="shape"):
-                self.mutate_json(relative_path, lambda value: value.update({key: {}}))
+                self.mutate_json(relative_path, lambda value, key=key: value.update({key: {}}))
                 self.assert_error(f"{relative_path}: {key} must be an array")
                 self.restore_product_file(relative_path)
 
             with self.subTest(relative_path=relative_path, case="nonempty"):
-                self.mutate_json(relative_path, lambda value: value.update({key: [{}]}))
+                self.mutate_json(relative_path, lambda value, key=key: value.update({key: [{}]}))
                 self.assert_error(
-                    "routine row: keys must be exactly" if key == "routines" else
+                    "invalid bundle kind" if key == "bundles" else
                     f"{relative_path}: {key} must remain empty until production catalog rows are implemented"
                 )
                 self.restore_product_file(relative_path)

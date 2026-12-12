@@ -20,8 +20,7 @@ contracts, and deployment inventory were not repurposed or relabeled.
 These are real, replayable CXF graphs, **not deployable controllers**. The canonical
 registry now has review rows; `generated-registry.json` remains empty. Do not
 promote a reference status, rename the graph to imply deployment, or treat an
-empty `--routines` check as an execution test. The verifier message was corrected
-to say explicitly that no deployment scenarios were tested.
+empty deployment inventory check as an execution test.
 
 The supplied ASHRAE document is **2018**, whereas the established planning/source
 profile is **2021**. These classes are independently authored from the cited 2018
@@ -49,35 +48,29 @@ activation path was added to either downstream repository.
 
 ## Verification and working commands
 
-The two graphs passed actual engine replay using the existing Library engine
-selection: **21 authored scenarios + 340 matrix scenarios, 403 sampled frames,
+In the first-pass run, the two graphs passed engine replay: **21 authored scenarios + 340 matrix scenarios, 403 sampled frames,
 1,612 output assertions**. Separately, all **137 existing fault bundles and
 1,760 fault scenarios** passed the existing engine verifier without graph edits.
 These counts are software evidence, not functional commissioning or certification.
-The reference unit tests also exercise input refusal, no-vacuous assertions,
-malformed graphs, and incomplete/misleading engine traces. CI runs the reference
-checks alongside the existing schema, source, compiler, and fault gates.
+At that baseline the reference unit tests also exercised input refusal, no-vacuous assertions,
+malformed graphs, and incomplete/misleading engine traces. Today CI checks the schemas, G36 source inventory and the bundle index;
+`oce` from `ENGINE_PIN` runs all graph verification.
 
 Use the repository's normal sibling `open-control` checkout and existing engine
 selection. Do not change that selection merely to get these tests green.
 
+The working commands are not restated here. `.agents/gate.sh` is their single
+source, and CI mirrors it:
+
 ```sh
-python3 -m pip install -r tools/lint/requirements-routine-schemas.txt PyYAML==6.0.3
-python3 tools/lint/routines.py
-python3 tools/authoring/g36_reference.py --check
-python3 -m unittest discover -s tools/routines/tests -v
-python3 -m unittest discover -s tools/book/tests -v
-cargo build --locked --manifest-path tools/verify/Cargo.toml
-python3 tools/routines/reference.py \
-  --verifier tools/verify/target/debug/cxf-verify \
-  --report target/g36-reference-results.json
-python3 tools/book/generate.py
+bash .github/scripts/pinned-sources.sh fetch   # the sibling checkouts, at their pins
+bash .agents/gate.sh                           # every lint, test, replay and the book build
 ```
 
-Without `--verifier`, the reference command reports `engine_replay: not-run`.
-Do not count static validation as replay. `g36_reference.py` is a small independent
-block-graph author, not a Modelica body compiler. The matrix oracle expresses the
-source behavior separately and calls the Rust engine for observed values.
+The converted references carry pinned `oce` receipts for the 8 and 13 authored scenarios.
+`tools/routines/reference.py --oce` runs the separate 16- and 324-case matrices against the
+emitted graphs. Without `--oce` it reports `engine_replay: not-run`. The matrix oracle still
+expresses the source behavior independently. Only the authored scenarios count in a stamp.
 
 ## The next useful pass
 

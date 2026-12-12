@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: VAV-0001
 name: VAV minimum airflow setpoint too high
 equipment: vav
@@ -58,9 +60,10 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:e251b00bd4acce37ca4d81521c086a37"
-  date: 2026-10-05
+  content_id: "oce:canon1:6dc895dbd8048ff3288f9bbe2750ed3dc7a24afa7d841f57d46d4458b556fb81"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:0cf3cc4776d7ed9395ace256d64a0103"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -88,7 +91,7 @@ rht_on  = rht_vlv_cmd > reheat_active_threshold
 yFault  = (sp_high AND rht_on) sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0001 block graph](diagram.svg)
 
@@ -103,7 +106,7 @@ Neither input is noisy — a configured minimum does not jitter — so the delay
 not filtering measurement noise; it is filtering morning warm-up, when a box
 legitimately runs reheat at whatever minimum it has while the space recovers
 from setback. An hour of continuous reheat against an oversized minimum is no
-longer warm-up. `delayOnInit = true` holds that window across a restart.
+longer warm-up. `delayOnInit = true` requires a fresh window when starting from initial state.
 
 ## Possible Diagnoses
 
@@ -175,7 +178,7 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
   relationship is carried by the shared playbook and by `related`; worth
   revisiting when the cluster set is next reviewed, since an oversized minimum
   is diagnosis 1 for VAV-0006.
-- `g36: null`. This is a research-backed 050-range rule; G36's own guidance on
+- `g36: null`. This is a research-backed fault rule; G36's own guidance on
   VAV minimums (20% of design airflow or the ventilation minimum, whichever is
   greater) informs the playbook's remediation but is not the source of the
   detection logic.
@@ -185,8 +188,8 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
 Check the air handler before touching individual boxes: if this rule fires on
 more than half the boxes on one AHU, the boxes are probably fine and the supply
 air is too cold (AHU-0019). PNNL-27338's AIRCx check is the sharper version —
-more than 25% of zones with reheat valves above 50% means look at the SAT reset
-first.
+check the SAT reset when more than 25% of zones have reheat open and the
+fleet-average reheat command exceeds 50%.
 
 The remote fix is the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md)
 playbook's step 2.1: reduce the minimum to the calculated ventilation

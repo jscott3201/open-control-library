@@ -1,0 +1,37 @@
+sequence erv_0001
+derived_from none
+in erv_oa_leaving_temp : Real
+in erv_oa_entering_temp : Real
+in erv_exhaust_temp : Real
+in erv_enabled : Boolean
+out yFault : Boolean
+out yTempDeltaOk : Boolean
+block rise = CDL.Reals.Subtract
+block avail = CDL.Reals.Subtract
+block eff = CDL.Reals.Divide
+block base = CDL.Reals.Sources.Constant(k = 0.75)
+block shortfall = CDL.Reals.Subtract
+block shortHigh = CDL.Reals.GreaterThreshold(t = 0.15)
+block absDelta = CDL.Reals.Abs
+block deltaOk = CDL.Reals.GreaterThreshold(t = 5.0)
+block gate = CDL.Logical.And
+block armed = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1740.0, delayOnInit = true)
+rise.y -> eff.u1
+avail.y -> eff.u2
+avail.y -> absDelta.u
+eff.y -> shortfall.u2
+base.y -> shortfall.u1
+shortfall.y -> shortHigh.u
+shortHigh.y -> gate.u1
+absDelta.y -> deltaOk.u
+deltaOk.y -> gate.u2
+deltaOk.y -> yTempDeltaOk
+gate.y -> armed.u1
+armed.y -> persist.u
+persist.y -> yFault
+erv_oa_leaving_temp -> rise.u1
+erv_oa_entering_temp -> rise.u2
+erv_oa_entering_temp -> avail.u2
+erv_exhaust_temp -> avail.u1
+erv_enabled -> armed.u2

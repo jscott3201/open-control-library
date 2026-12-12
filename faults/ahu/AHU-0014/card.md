@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0014
 name: Inactive cooling coil temperature drop
 equipment: ahu
@@ -8,8 +10,8 @@ phase: 1
 method: rule
 severity: 2
 category: CRITICAL_WASTE
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
   - "G36 §5.16.14 FC#14 (text per Addendum u public review)"
@@ -33,7 +35,7 @@ params:
   coil_drop_threshold:
     default: 4.1623
     unit: "°C"
-    description: "Temperature drop across the cooling coil that stops being sensor noise and starts being cooling. Composed from the G36 §5.16.14 internal variables as sqrt(eCCET² + eCCLT²) + dTSF = sqrt(3² + 1²) + 1 = 4.1623, using the proxied epsilons Table 5.16.14.5 prescribes when the coil is read through MAT and SAT (eCCET = eMAT = 3 °C, eCCLT = eSAT = 1 °C) and the fan-heat term dTSF = 1 °C, which belongs here because the supply fan sits between the two sensors. Retunes: dedicated sensors bracketing the coil with the fan outside the pair drop the dTSF term and their own epsilons, giving sqrt(2)·1 ≈ 1.41 for a matched ±1 °C pair or 3.1623 if the entering sensor keeps a 3 °C band; keeping the mat/sat binding but testing the true coil drop against G36's noise floor alone gives sqrt(10) − 1 = 2.1623"
+    description: "Temperature drop across the cooling coil that stops being sensor noise and starts being cooling. Composed from the G36 §5.16.14 internal variables as sqrt(eCCET² + eCCLT²) + dTSF = sqrt(3² + 1²) + 1 ≈ 4.1623, using the proxied epsilons Table 5.16.14.5 prescribes when the coil is read through MAT and SAT (eCCET = eMAT = 3 °C, eCCLT = eSAT = 1 °C) and the fan-heat term dTSF = 1 °C, which belongs here because the supply fan sits between the two sensors. Retunes: dedicated sensors bracketing the coil with the fan outside the pair drop the dTSF term and their own epsilons, giving sqrt(2)·1 ≈ 1.41 for a matched ±1 °C pair or 3.1623 if the entering sensor keeps a 3 °C band; keeping the mat/sat binding but testing the true coil drop against G36's noise floor alone gives sqrt(10) − 1 ≈ 2.1623"
     cxf: dropBig.t
   alarm_delay:
     default: 1800.0
@@ -42,9 +44,9 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU cooling coil, and in OS#1 the heating coil paying to undo it
-  savings_range: "0.5-5% of site energy (HVAC FDD Reference §5.8.1 index row, mapped there to PNNL EEM-03)"
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied supply airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((mat − sat) + dTSF) — the thermal power the coil is removing from air no sequence asked it to cool. The fan's rise is added back because the measured drop is the true coil drop minus dTSF: the fan warms the air between the two sensors and hides that much of the coil's work. Design airflow stands in unless a measurement station is bound; in OS#1 the heating coil is paying the same bill a second time to put the heat back"
+  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((mat − sat) + dTSF) — signed net sensible cooling between the two temperature sensors, with the fan-heat correction dTSF added back. supply_airflow_m3s is host-supplied (measured preferred; a design value is an assumption and must be stated). This is not cooling-coil load alone: in OS#1 an active heating coil can mask part of it, and duct heat gain between coil and sensor is unmeasured. If the quantity is not positive, no waste is claimed."
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
@@ -56,19 +58,20 @@ validation:
     scenarios: 33
     failures: 0
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:9fb8c27579429e23f93c2f5a34e84d40"
-  date: 2026-10-05
+  content_id: "oce:canon1:6d1f0669dc776bdb313766fc24a1b7d2d1e85836d8beb8507ae4fe86fafbe578"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:cb6f8c3d7e38a52ee47e9b9359f1efeb"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
 
 In OS#1 and OS#2 the cooling coil is closed by definition — G36 identifies both
-states partly by `CC = 0`. Air crossing the unit meets the supply fan and
-nothing else, so it reaches the supply sensor about a degree warmer than it
-left the mixing box. When SAT instead reads several degrees *below* MAT,
-something is pulling heat out of the stream: chilled water past a valve that
-reports itself shut, or a DX circuit that never got the message to stop.
+states partly by `CC = 0`. In OS#2 the fan alone can account for a temperature rise.
+In OS#1 the heating coil can also warm the air between the mixing box and the supply
+sensor. When SAT instead reads several degrees *below* MAT, something is pulling
+heat out of the stream: chilled water past a valve that reports itself shut, or a DX
+circuit that never got the message to stop.
 
 The waste is worst in OS#1, where every kilowatt the leaking coil removes is a
 kilowatt the heating coil is paid to put back — the AHU-0016 failure arriving
@@ -87,7 +90,7 @@ yFault = drop > coil_drop_threshold,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0014 block graph](diagram.svg)
 
@@ -130,38 +133,33 @@ Diagnosis 4 is the DX equivalent — a stuck contactor or a compressor a local
 safety has latched on.
 
 ## Energy Impact
-
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT, savings 0.5–5% of site
-energy mapped to PNNL EEM-03 (leaking coil valves) — the §5.8.1 index row, the
-only energy statement the reference makes here. DIRECT_MEASUREMENT is honest in
-a way it is not for the abbreviated comparison rules: the two temperatures the
-rule already reads *are* the measurement.
+CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The rule reads two
+temperatures, not airflow, coil load from a meter, or valve leakage directly.
+The host-side estimate is signed net sensible cooling between MAT and SAT:
 
 ```
 waste_kw = supply_airflow_m3s × 1.2 × 1.005 × ((mat − sat) + dTSF)
 ```
 
-The fan's rise is added back because the measured drop under-reports the coil's
-work by that much; design airflow is the one substitution. HIGH confidence
-because a sustained drop across a coil commanded shut has no benign explanation
-other than a sensor, and the sensor case shows up as a drop that does not move
-with load. Heating-dominant despite being a cooling fault, following the
-operating states: OS#1 is a heating state, and the hours a leaking
-chilled-water valve does the most damage are the hours a heating coil is
-fighting it.
+Inputs the host must supply and state: supply airflow in m³/s (measured
+preferred; design airflow is an assumption), density and specific heat, and the
+fan-heat term dTSF. In OS#1 the heating coil can mask some cooling, so this is
+net cooling, not the cooling coil's load alone. No generic percentage is
+claimed: the reference index maps leaking-valve correction to PNNL EEM-03 at
+population level, but this finding is a temperature signature and does not by
+itself confirm a leaking valve.
 
 ## Emissions Impact
-
-PROXY_EMISSIONS, scope `1+2`, both library-assigned since the §5.8.1 index
-publishes no emissions column. The unwanted cooling is purchased electricity at
-the chiller or DX compressor (Scope 2), and in OS#1 the heating that cancels it
-follows whatever the plant burns — Scope 1 for gas, Scope 2 for electric
-resistance or a heat pump. On an all-electric site the exchange collapses to
-Scope 2, and when the cause is a sensor there is nothing to attribute.
-Avoided-emissions basis: marginal operating emissions rate (MOER) for the
-electric half, static combustion factor for the fuel half.
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+The unwanted cooling is purchased electricity at the chiller or DX compressor
+(Scope 2, MOER); in OS#1 the heating that cancels it is Scope 1 for gas or
+Scope 2 for electric heat. On an all-electric site the exchange collapses to
+Scope 2. When the cause is a sensor error there is nothing to attribute.
+Convert only the host-estimated energy change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The temperatures are measured but airflow and coil load are not, so the estimate is a proxy (was DIRECT_MEASUREMENT/HIGH); classified PROXY_ESTIMATION/MEDIUM with no generic savings percentage or annual emissions figure claimed.
 
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0014 only as a §5.8.1 index row — no equation,
@@ -178,15 +176,15 @@ electric half, static combustion factor for the fuel half.
   sensors rebinds the two boundary inputs at deployment and retunes
   `coil_drop_threshold` with its own sensor errors; because the fan is then
   outside the pair, that retune also drops the dTSF term.
-- **The fan-heat term is included, and for this fault it works against the
-  signal.** A measured 4.1623 °C at the threshold is a true coil drop of
-  5.16 °C, where the sensor bands alone would justify reporting at 3.16 °C — the
-  shipped default demands a leak 63% larger than the noise floor does, and the
-  cost is real misses of modest leaks. Two worked retunes for sites that want
-  the sharper test: dedicated sensors bracketing the coil with the fan outside
-  the pair drop the term entirely (3.1623 with a 3 °C entering band, ≈1.41 with
-  a matched ±1 °C pair); keeping the mat/sat binding but accepting G36's noise
-  floor on the *true* drop gives sqrt(10) − 1 = 2.1623.
+- **The fan-heat term is included, and for this fault it works against the signal.**
+  A measured 4.1623 °C at the threshold is a true coil drop of 5.16 °C, where the
+  sensor bands alone would justify reporting at 3.16 °C — the shipped default
+  demands a leak 63% larger than the noise floor does, and the cost is real misses
+  of modest leaks. Two worked retunes for sites that want the sharper test:
+  dedicated sensors bracketing the coil with the fan outside the pair drop the term
+  entirely (3.1623 with a 3 °C entering band, ≈1.41 with a matched ±1 °C pair);
+  keeping the mat/sat binding but accepting G36's noise floor on the *true* drop
+  gives sqrt(10) − 1 ≈ 2.1623.
 - **G36's `≥` becomes a strict `>`.** CDL `Reals` offers only strict
   comparisons, so a drop of exactly 4.1623 °C reads healthy where G36 reports
   the fault. Measure zero on a real temperature signal, and it errs toward
@@ -212,27 +210,55 @@ electric half, static combustion factor for the fuel half.
   lives in `preconditions`.
 - **Severity 2 is the library's.** The §5.8.1 index carries no severity column.
   Severity 2 puts this fault with AHU-0016 and AHU-0020 rather than the
-  001-range comparison rules at 3, which is where CRITICAL_WASTE and HIGH
-  confidence point. G36's Level 3 alarm grading is a priority scheme, not this
+  001-range comparison rules at 3, which is where CRITICAL_WASTE points. G36's Level 3 alarm grading is a priority scheme, not this
   library's 1–4 scale.
-- **The energy profile is the index row's; the runtime formula, climate
-  sensitivity, and emissions block are the library's,** reasoned from the
-  operating states the fault is evaluated in.
+- **The energy profile is no longer the index row's copied values.** The
+  §5.8.1 row supplied the original energy profile (including its confidence,
+  direct-measurement classification and EEM-03 percentage); under GitHub #165
+  those are replaced by this library's own classification (PROXY_ESTIMATION/
+  PROXY_EMISSIONS, MEDIUM, no generic percentage — see the catalog-correction
+  bullet above), because airflow and coil load are not measured. The runtime
+  formula, climate sensitivity and emissions block are the library's, reasoned
+  from the operating states the fault is evaluated in.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load waits out the full 30
   minutes instead of alarming on the first tick after a controller restart.
 
 ## Notes
 
-In OS#1 this rule overlaps AHU-0005, which tests the same two sensors in the
-same direction against a narrower 3.0 °C threshold and therefore alarms first
-on any leak large enough to trip both; the value of this rule there is its
-diagnosis list, which names the cooling coil and the DX circuit directly. It
-stands alone in OS#2. The threshold asymmetry between the two is about how
-sensor bands compose — linearly for AHU-0005, in quadrature here — and the
-fan-heat term then moves opposite ways, leaving this rule the quieter despite
-the tighter bands. Start at the sensors, since a MAT reading high or a SAT
-reading low produces this trace with nothing wrong in the mechanical room; an
-active AHU-0028 should already be suppressing the rule. Then isolate the coil
-and watch the drop disappear, and let the stuck-actuator playbook separate a
-failed actuator from an eroded seat.
+In OS#1 this rule overlaps AHU-0005, which tests the same two sensors in the same
+direction against a narrower 3.0 °C threshold and can detect a smaller sustained
+drop; a step above both limits can trip both at the same time; the value of this
+rule there is its diagnosis list, which names the cooling coil and the DX circuit
+directly. It stands alone in OS#2. The threshold asymmetry between the two is about
+how sensor bands compose — linearly for AHU-0005, in quadrature here — and the
+fan-heat term then moves opposite ways, leaving this rule the quieter despite the
+tighter bands. Start at the sensors, since a MAT reading high or a SAT reading low
+produces this trace with nothing wrong in the mechanical room; an active AHU-0028
+should already be suppressing the rule. Then isolate the coil and watch the drop
+disappear, and let the stuck-actuator playbook separate a failed actuator from an
+eroded seat.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+coil-off states; dedicated-sensor rebinding; suppressor states.
+
+**Evidence.** OS#1/OS#2 (cooling commanded off) from the actuator signature;
+AHU-off/coast-down are host states. Bound pair is mat/sat, or dedicated coil
+sensors recorded at binding with the card's retune (fan-heat term removed).
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** In OS#3/OS#4, AHU off, or inside ModeDelay → NO_EVAL.

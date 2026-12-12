@@ -25,7 +25,7 @@ routine inventories:
 - `g36/source-inventory.json` records every regular Git blob below the pinned
   upstream G36 source root in separate release and development snapshots.
   `g36/LICENSE-BUILDINGS.html` retains the legal notice shared by both pins.
-- `registry.json` is the sole canonical class inventory. Its v3 rows register
+- The `routine` rows of [the root index](../registry.json) register
   review-only reference bundles with IDs, names, status, and class directories.
   Fixed engineering values do not appear in class IDs.
 - `generated-registry.json` is the only future executable deployment inventory.
@@ -68,34 +68,25 @@ python3 tools/lint/g36_source.py --check \
   --development-root /path/to/modelica-buildings-development
 ```
 
-Run the remaining catalog gates from the repository root:
+The remaining catalog gates are steps of the gate script: the schema, semantic
+and catalog lints, their unit tests, and the check of the empty deployment
+inventory. Run `bash .agents/gate.sh` from the repository root. The script
+([`.agents/gate.sh`](../.agents/gate.sh)) holds those commands in the form CI
+runs them, and the workflow-rules check keeps it and
+`.github/workflows/pr-gate.yml` identical. It builds its own Python environment
+under `target/` and reads the pinned sibling checkouts that
+`bash .github/scripts/pinned-sources.sh fetch` creates.
 
-`requirements-routine-schemas.txt` pins `jsonschema==4.26.0`,
+`tools/lint/requirements-routine-schemas.txt` pins `jsonschema==4.26.0`,
 `pyshacl==0.31.0`, `referencing==0.37.0`, and `rdflib==7.1.4`.
-
-```sh
-python3 -m venv /tmp/cxf-routine-schemas
-/tmp/cxf-routine-schemas/bin/python -m pip install \
-  --requirement tools/lint/requirements-routine-schemas.txt PyYAML==6.0.3
-/tmp/cxf-routine-schemas/bin/python -m unittest \
-  tools.lint.tests.test_routine_schemas -v
-/tmp/cxf-routine-schemas/bin/python -m unittest \
-  tools.lint.tests.test_routine_semantics -v
-/tmp/cxf-routine-schemas/bin/python tools/lint/routine_schemas.py
-/tmp/cxf-routine-schemas/bin/python tools/lint/routine_semantics.py
-/tmp/cxf-routine-schemas/bin/python -m unittest discover \
-  -s tools/lint/tests -v
-/tmp/cxf-routine-schemas/bin/python tools/lint/routines.py
-cargo run --manifest-path tools/verify/Cargo.toml -- --routines
-```
 
 Canonical IDs name parameterized engineering classes, never fixed parameter
 variants or source locations. Local types and enums belong to one interface.
 The schemas cover scalar and rank-one/rank-two typed values,
 fixed and parameter-controlled dimensions, stable repeated-member IDs, and
 parameter-only optional-connector guards. A fixed dimension owns an ordered
-canonical member list in interface v3 whose count equals its extent. A
-parameter-driven dimension has no canonical member list; specialization v1 owns
+canonical member list in the interface whose count equals its extent. A
+parameter-driven dimension has no canonical member list; the specialization owns
 its ordered members. Member IDs are authored stable identities rather than
 array ordinals and are unique across all dimensions in an interface and
 specialization pair. The schemas do not evaluate guards or define production
@@ -120,40 +111,36 @@ SHACL certification, and deployable routine classes remain deferred.
 
 ## Reference replay
 
-From the repository root, with the normal engine checkout/build prerequisites:
+The full gate in `.agents/gate.sh` builds `oce` at `ENGINE_PIN`. It verifies the 8 zone-state
+and 13 airflow scenarios with their mutants and compares each receipt byte-for-byte. The
+bundle lint validates the class artifacts, matches the typed interface to the emitted graph,
+and checks every authored tick against the graph ranges and the card's admission rules.
+Both references keep exactly one assertion per output per tick.
 
-```sh
-python3 tools/authoring/g36_reference.py --check
-python3 tools/routines/reference.py
-python3 -m unittest discover -s tools/routines/tests -v
-cargo build --locked --manifest-path tools/verify/Cargo.toml
-python3 tools/routines/reference.py \
-  --verifier tools/verify/target/debug/cxf-verify \
-  --report target/g36-reference-results.json
-python3 tools/book/generate.py
-```
+`tools/routines/reference.py --oce target/gate/oce-tools/bin/oce` runs a separate boundary
+matrix: 16 zone-state and 324 airflow cases. Its airflow oracle retains its independent
+weighted-average formula and original absolute tolerance of `1e-9`. Without `--oce`, the
+command performs static checks and reports replay as **not-run**. The deployment inventory
+check is separate and tests no deployment scenario.
 
-`--check` compares CXF against the small independent graph author. It is not a
-Modelica compilation check. The reference runner validates manifests, interfaces,
-card/source consistency, scalar graph wiring and input contracts, then replays
-both authored vectors and an independently expressed boundary matrix through the
-actual engine binary. Every declared output needs exactly one expectation at
-every tick; empty suites, missing initial inputs, ambiguous windows, malformed
-values, reversed airflow limits, and unknown modes fail before replay.
+## What a routine bundle holds
 
-The default command without `--verifier` performs static checks and explicitly
-reports engine replay as **not-run**. `cxf-verify --routines` still checks the
-empty deployment inventory; it does not verify these reference cases and must
-not be reported as executable sequence coverage.
+`SCHEMA.md` is the contract. A routine is a bundle of kind
+`routine`: the files every bundle has (`card.md`, the authoring text form
+`graph.oce`, the CXF emitted from it as `graph.cxf.jsonld`, `vectors.json`, at
+least one mutant under `mutants/`, `receipt.json` and `diagram.svg`), and beside
+them `source.md`, `overview.svg` and the four class files `class-manifest.json`,
+`interface.json`, `specialization.json` and `specialization.schema.json`. Port
+types, units and accepted ranges are written in the text form, where the engine
+enforces the ranges. The two things the text form cannot say are on the card:
+`integer_codes`, the integers a mode input accepts and what each means, and
+`ordered_inputs`, the pairs of inputs whose first may not exceed the second. A
+routine's status stays `reference` whether or not it is verified, and no file
+in a bundle is an activation authorization.
 
-Each class folder has `card.md`, `source.md`, `class-manifest.json`,
-`interface.json`, `specialization.schema.json`, `specialization.json`,
-`reference.json`, `reference.cxf.jsonld`, `vectors.json`, `overview.svg`, and
-`diagram.svg`. The empty specialization is intentional: these two scalar classes
-have no structural choices, and their engineering software values remain runtime
-inputs. The reference contract carries the explicit scalar ABI, units, accepted
-ranges, and cross-input ordering checks. It is not a semantic binding profile or
-an activation authorization.
+The empty specialization is intentional: these two scalar
+classes have no structural choices, and their engineering software values remain
+runtime inputs.
 
 ## Before any live deployment
 

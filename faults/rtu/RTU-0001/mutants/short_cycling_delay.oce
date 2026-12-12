@@ -1,0 +1,19 @@
+sequence rtu_0001
+derived_from none
+in comp_status : Boolean
+out yFault : Boolean
+block start = CDL.Logical.Edge(pre_u_start = false)
+block pulseInt = CDL.Conversions.BooleanToInteger
+block pulseReal = CDL.Conversions.IntegerToReal
+block rate = CDL.Reals.MovingAverage(delta = 3600.0)
+block count = CDL.Reals.MultiplyByParameter(k = 60.0)
+block cntHigh = CDL.Reals.GreaterThreshold(t = 6.0)
+block persist = CDL.Logical.TrueDelay(delayTime = 840.0, delayOnInit = true)
+start.y -> pulseInt.u
+pulseInt.y -> pulseReal.u
+pulseReal.y -> rate.u
+rate.y -> count.u
+count.y -> cntHigh.u
+cntHigh.y -> persist.u
+persist.y -> yFault
+comp_status -> start.u

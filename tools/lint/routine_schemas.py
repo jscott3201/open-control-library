@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate routine schema resources and their synthetic contract fixtures."""
 
 import importlib.metadata
@@ -14,7 +13,6 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
 from referencing import Registry
 from referencing.jsonschema import DRAFT202012
-
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -924,7 +922,7 @@ def _check_fixture_placement(repo_root, errors):
     if not g36_root.is_dir():
         return
     allowed = set()
-    registry_path = repo_root / "routines/registry.json"
+    registry_path = repo_root / "registry.json"
     if registry_path.is_file():
         from tools.routines.reference import catalog_rows, validate_catalog
         # Production-directory exceptions are registry-backed and fully checked,
@@ -932,7 +930,7 @@ def _check_fixture_placement(repo_root, errors):
         catalog_errors = validate_catalog(repo_root)
         errors.extend(catalog_errors)
         if not catalog_errors:
-            allowed = {(repo_root / "routines" / row["directory"]).resolve()
+            allowed = {(repo_root / row["path"]).resolve()
                        for row in catalog_rows(repo_root)}
     for name in FIXTURE_SCHEMAS:
         for path in sorted(g36_root.rglob(name)):

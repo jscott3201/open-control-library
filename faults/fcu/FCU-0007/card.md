@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: FCU-0007
 name: Simultaneous heating and cooling commands
 equipment: fcu
@@ -56,9 +58,10 @@ emissions:
   scope: "1/2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:4b59bb37f9d6537178e60d22896cd2d6"
-  date: 2026-10-05
+  content_id: "oce:canon1:9b0ba47294e5f99408392e2dbafd2268c504da5c9560fffa5bdbfd531965eea3"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:cafda497d4add42024f001190bba6bf9"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

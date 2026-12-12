@@ -1,0 +1,21 @@
+sequence tower_0003
+derived_from none
+in tower_fan_status : Boolean
+out yFault : Boolean
+block off = CDL.Logical.Not
+block start = CDL.Logical.Edge(pre_u_start = false)
+block pulseInt = CDL.Conversions.BooleanToInteger
+block pulseReal = CDL.Conversions.IntegerToReal
+block rate = CDL.Reals.MovingAverage(delta = 3600.0)
+block count = CDL.Reals.MultiplyByParameter(k = 60.0)
+block cntHigh = CDL.Reals.GreaterThreshold(t = 5.0)
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+start.y -> pulseInt.u
+pulseInt.y -> pulseReal.u
+pulseReal.y -> rate.u
+rate.y -> count.u
+count.y -> cntHigh.u
+cntHigh.y -> persist.u
+persist.y -> yFault
+tower_fan_status -> off.u
+off.y -> start.u

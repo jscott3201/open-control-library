@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HX-0001
 name: Hydronic heat-exchanger effectiveness degradation
 equipment: hx
@@ -50,9 +52,10 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:95d59df8187626eb12cc97061e4b7f9b"
-  date: 2026-10-05
+  content_id: "oce:canon1:35277991b932f55940da6be38d0a79f6edb88ee06e0d2788179999f940ca6e65"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:43f34fd49819252873b1fb0219aee884"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

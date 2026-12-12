@@ -1,0 +1,19 @@
+sequence sys_0003
+derived_from none
+in lighting_status : Boolean
+in occ_sensor : Boolean
+in occ_scheduled : Boolean
+out yFault : Boolean
+block notSensed = CDL.Logical.Not
+block notSched = CDL.Logical.Not
+block unoccupied = CDL.Logical.And
+block litUnocc = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1740.0, delayOnInit = true)
+notSensed.y -> unoccupied.u1
+notSched.y -> unoccupied.u2
+unoccupied.y -> litUnocc.u2
+litUnocc.y -> persist.u
+persist.y -> yFault
+lighting_status -> litUnocc.u1
+occ_sensor -> notSensed.u
+occ_scheduled -> notSched.u

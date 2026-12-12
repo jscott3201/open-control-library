@@ -1,0 +1,34 @@
+sequence rtu_0004
+derived_from none
+in oat : Real
+in oa_dmpr_cmd : Real
+in comp_status : Boolean
+out yFault : Boolean
+block oatLow = CDL.Reals.LessThreshold(t = 21.0)
+block oatHigh = CDL.Reals.GreaterThreshold(t = 22.0)
+block dmprLow = CDL.Reals.LessThreshold(t = 25.0)
+block belowMargin = CDL.Reals.LessThreshold(t = 25.0)
+block dmprHigh = CDL.Logical.Not
+block favClg = CDL.Logical.And
+block stuckMin = CDL.Logical.And
+block lockClg = CDL.Logical.And
+block stuckOpen = CDL.Logical.And
+block either = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+oatLow.y -> favClg.u1
+oatHigh.y -> lockClg.u1
+dmprLow.y -> stuckMin.u2
+dmprHigh.y -> stuckOpen.u2
+favClg.y -> stuckMin.u1
+stuckMin.y -> either.u1
+lockClg.y -> stuckOpen.u1
+stuckOpen.y -> either.u2
+either.y -> persist.u
+persist.y -> yFault
+oat -> oatLow.u
+oat -> oatHigh.u
+oa_dmpr_cmd -> dmprLow.u
+oa_dmpr_cmd -> belowMargin.u
+belowMargin.y -> dmprHigh.u
+comp_status -> favClg.u2
+comp_status -> lockClg.u2

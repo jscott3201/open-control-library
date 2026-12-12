@@ -1,0 +1,21 @@
+sequence tower_0002
+derived_from none
+in tower_entering_temp : Real
+in tower_leaving_temp : Real
+in tower_fan_speed : Real
+out yFault : Boolean
+out yFanOk : Boolean
+block range = CDL.Reals.Subtract
+block rangeLow = CDL.Reals.LessThreshold(t = 1.0)
+block fanOk = CDL.Reals.GreaterThreshold(t = 30.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3540.0, delayOnInit = true)
+range.y -> rangeLow.u
+rangeLow.y -> gate.u1
+fanOk.y -> gate.u2
+fanOk.y -> yFanOk
+gate.y -> persist.u
+persist.y -> yFault
+tower_entering_temp -> range.u1
+tower_leaving_temp -> range.u2
+tower_fan_speed -> fanOk.u

@@ -1,0 +1,27 @@
+sequence ahu_0039
+derived_from none
+in sf_cmd : Boolean
+in sf_status : Boolean
+out yFault : Boolean
+out yFailToStart : Boolean
+out yUnexpectedRun : Boolean
+block notStatus = CDL.Logical.Not
+block notCmd = CDL.Logical.Not
+block startMismatch = CDL.Logical.And
+block stopMismatch = CDL.Logical.And
+block startHeld = CDL.Logical.TrueDelay(delayTime = 10.0, delayOnInit = true)
+block stopHeld = CDL.Logical.TrueDelay(delayTime = 15.0, delayOnInit = true)
+block anyProofFail = CDL.Logical.Or
+notStatus.y -> startMismatch.u2
+notCmd.y -> stopMismatch.u2
+startMismatch.y -> startHeld.u
+stopMismatch.y -> stopHeld.u
+startHeld.y -> anyProofFail.u1
+startHeld.y -> yFailToStart
+stopHeld.y -> anyProofFail.u2
+stopHeld.y -> yUnexpectedRun
+anyProofFail.y -> yFault
+sf_cmd -> startMismatch.u1
+sf_cmd -> notCmd.u
+sf_status -> stopMismatch.u1
+sf_status -> notStatus.u

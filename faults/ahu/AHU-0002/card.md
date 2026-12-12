@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0002
 name: Mixed air temperature too low
 equipment: ahu
@@ -64,9 +66,10 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:8591ae042848563cd91744d8168eba08"
-  date: 2026-10-05
+  content_id: "oce:canon1:f09fdfdb9d597c01ace0e93a6358584723a4f13b8de5748a76639b36c3aabdc6"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:827058ba1e765d851c206dbbae4754a3"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -79,9 +82,9 @@ air leaking past the mixing box straight onto the MAT sensor.
 
 This is G36 §5.16.14 FC#2, the low half of the mixed-air envelope check.
 AHU-0003 is its mirror on the high side; both sit in cluster CLU-09 (Sensor
-Integrity Failure), whose trigger AHU-0028 tests the envelope in both
-directions at once. Roughly 15% of buildings have at least one AHU with a
-temperature sensor this far out.
+Integrity Failure), whose registered trigger is SYS-0005. AHU-0028 is a member
+that tests both sides of the envelope. The cluster lists roughly 15% prevalence
+for sensor issues generally.
 
 ## Detection Logic
 
@@ -90,7 +93,7 @@ yFault = mat < min(oat, rat) − mat_tolerance,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0002 block graph](diagram.svg)
 
@@ -152,14 +155,13 @@ year-round. Avoided-emissions basis: N/A.
   single positive `set_param` value instead of a negative offset in the graph.
   Same rewrite as AHU-0028.
 - **Strict inequality at the threshold.** `GreaterThreshold` is `u > t`, so a
-  sensor sitting precisely at its rated accuracy stays off the alarm list; CDL
-  `Reals` offers no greater-or-equal comparison, so this is also the only
-  available spelling.
+  sensor sitting precisely at its rated accuracy stays off the alarm list; the
+  inclusive mutant shows the difference by negating a strict less-than test.
 - **Suppression is declared, not encoded.** AHU-0028 tests the same envelope
   with a shorter delay and suppresses this rule while active. The block graph
   cannot express that — the engine is status-blind and each rule is an
-  independent composite — so it lives in `suppressed_by` and CLU-09 for the
-  host to enforce.
+  independent composite — so the host enforces `suppressed_by` and AHU-0028's
+  reciprocal `suppresses` entry. CLU-09 records membership.
 - **Operating states and preconditions are frontmatter, not graph.** Freeze
   protection and the minutes after an economizer mode change are periods when
   MAT legitimately disagrees with the steady-state mixture; all of it is
@@ -178,8 +180,35 @@ lying. Direction narrows the list — a low MAT means MAT reads low or one of it
 bounds reads high — which is why the diagnoses mirror AHU-0003's rather than
 copy them. Step 1 of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook resolves the
-ambiguity one sensor at a time; fix is on-site recalibration or replacement
-($30–$80), and if all three check out, look at the mixing box for a leakage path
-onto the sensor. AHU-0028 runs a 15-minute delay against this pair's 30, so
-the operator sees the integrity alarm first and this rule confirms which side of
-the envelope the reading fell on.
+ambiguity one sensor at a time; the playbook prices recalibration or replacement
+at $50–$200 per sensor, and if all three check out, look at the mixing box for
+a leakage path onto the sensor. AHU-0028 runs a 15-minute delay against this
+pair's 30, so the operator sees the integrity alarm first and this rule confirms
+which side of the envelope the reading fell on.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+unknown mode/fan/freeze states; suppressor
+active/missing/stale/unstamped/recovered; sensor identity/location.
+
+**Evidence.** Record the physical oat/rat/mat sensor identities, locations (MAT
+stratification/sun exposure) and uncertainties; the combined tolerance assumes
+that commissioned set. Fan-running and freeze-protection states come from
+sequence/proof devices, never from the temperatures under test.
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** FAULT only from an eligible evaluation. Unknown mixing/fan/freeze
+state → NO_EVAL, not healthy.

@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: RTU-0008
 name: Refrigerant undercharge — superheat/subcooling divergence
 equipment: rtu
@@ -25,7 +27,7 @@ suppressed_by: []
 related: [HP-0004, RTU-0009, RTU-0007, RTU-0001, RTU-0010, RTU-0011]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor running and settled — one instance per refrigerant circuit. Cooling-only packaged equipment, so there is no mode split and no defrost state to exclude; a unit in economizer free cooling has its compressors off and is covered by the compressor gate."
-preconditions: "The compressor must be running and must have held its current stage for min_runtime_for_eval (15 min). With the compressor off all four temperatures equalise and both differences collapse to zero; after a start or a stage change superheat overshoots for minutes while the metering device catches up, and on a multi-stage unit the whole refrigerant-side operating point moves (RTU-0007's stage-change precondition, same reason). Short-cycling units may never present a settled window at all — that silence is RTU-0001's finding, not a healthy charge. evap_sat_temp and cond_sat_temp are host-derived P-T lookups and each lookup MUST be configured for the refrigerant actually in the machine: a wrong refrigerant biases both differences at once and in opposite directions, which is this rule's exact fault pattern. The suction and liquid probes must have good pipe contact and be insulated from ambient air — on a rooftop an unshaded, uninsulated liquid-line probe reads solar gain and fabricates collapsed subcooling. Head-pressure control must be at its normal control point; a unit deliberately flooding the condenser on a cool day moves subcooling by design. Read yTxvSaturated as diagnostic context, NOT as an evaluability gate: this rule has no in-graph NO_EVAL test and false never means healthy (see Deviations)."
+preconditions: "The compressor must be running and must have held its current stage for at least 15 min (host precondition). With the compressor off all four temperatures equalise and both differences collapse to zero; after a start or a stage change superheat overshoots for minutes while the metering device catches up, and on a multi-stage unit the whole refrigerant-side operating point moves (RTU-0007's stage-change precondition, same reason). Short-cycling units may never present a settled window at all — that silence is RTU-0001's finding, not a healthy charge. evap_sat_temp and cond_sat_temp are host-derived P-T lookups and each lookup MUST be configured for the refrigerant actually in the machine: a wrong refrigerant biases both differences at once and in opposite directions, which is this rule's exact fault pattern. The suction and liquid probes must have good pipe contact and be insulated from ambient air — on a rooftop an unshaded, uninsulated liquid-line probe reads solar gain and fabricates collapsed subcooling. Head-pressure control must be at its normal control point; a unit deliberately flooding the condenser on a cool day moves subcooling by design. Read yTxvSaturated as diagnostic context, NOT as an evaluability gate: this rule has no in-graph NO_EVAL test and false never means healthy (see Deviations)."
 points:
   - suction_temp
   - evap_sat_temp
@@ -59,16 +61,17 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: RTU compressor energy — capacity lost to reduced refrigerant mass flow
-  savings_range: 5-13% of compressor energy at the charge losses this rule detects (NIST SP 1087 Figs. 5.16-5.17)
+  savings_range: "No generic savings range claimed for packaged RTUs. NIST SP 1087 Figs. 5.16–17 report 6.5–13% EER loss at a 20% charge shortfall on its TXV-equipped R410A test machine (a laboratory residential heat-pump population); retained in Energy Impact for scale only, with that population stated."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw = compressor_kw × d / (1 − d), where d is the EER-degradation fraction — the extra runtime needed to deliver the same cooling. SP 1087 puts d at roughly 0.065-0.13 for a 20% charge shortfall, so d = 0.10 is the default sizing until a site figure exists; compressor_kw is not one of this rule's points and the host supplies it"
+  runtime_estimation: "Assessment only unless the host meters: the fault pattern establishes the SIGN of an efficiency loss, not its size — it does not establish a degradation fraction d for this unit. Preferred estimate: matched metering of compressor power at delivered cooling before/after recharge at comparable conditions (waste = metered faulted power − metered corrected power for the same delivered cooling). The former form compressor_kw × d/(1 − d) is valid only with compressor_kw as BASELINE (corrected) power; applied to current faulted power it overstates. With current faulted power P and a site-measured EER-loss fraction d, the extra draw is P × d. SP 1087’s d ≈ 0.065–0.13 at a 20% shortfall is that laboratory study’s population figure, not a value this fault assigns to a site unit."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:6185ddcde7a0e68b845e3af5bcea5b05"
-  date: 2026-10-05
+  content_id: "oce:canon1:e0a66269d39138e826f1f1f4d5d6b5c20717c92aa520c78f664b143e7600304a"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:e8e82ab7c63432ca510e95362ef2ca3c"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -99,7 +102,7 @@ yFault        = suction_superheat > superheat_high_band
                 sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0008 block graph](diagram.svg)
 
@@ -114,9 +117,7 @@ Both comparisons are strict, so a unit exactly on either band reads healthy, and
 both bands are per-unit commissioning values — the shipped defaults are
 placeholders, not thresholds anyone measured on the machine in front of you.
 `persist` requires 30 continuous minutes and clocks them from the conjunction,
-not from the first symptom; `delayOnInit = true` holds that window across a
-controller restart. `yTxvSaturated` reports whether the liquid line is still
-measurably subcooled; it does not gate the alarm, and the reason it must not is
+not from the first symptom; `delayOnInit = true` requires a fresh 30 minutes if both symptoms are present at initialization. `yTxvSaturated` is true when subcooling is below the two-phase floor; it does not gate the alarm, and the reason it must not is
 the card's main deviation.
 
 ## Possible Diagnoses
@@ -135,28 +136,33 @@ the card's main deviation.
    fabricates the pattern on a correctly charged machine
 
 ## Energy Impact
-
-EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION.
-`waste_kw = compressor_kw × d / (1 − d)`, the extra compressor runtime needed
-to deliver the same cooling at a degraded EER. NIST SP 1087 sizes `d` directly:
-every fault it tested except compressor leakage needed a fault level above 10%
-to cost 5% of EER, and a 20% charge shortfall cost 6.5-13% of EER, the largest
-hit in its Figure 5.17. Confidence is MEDIUM because the rule fires on a
-pattern, not a severity — it reports that the charge is low, not by how much, so
-`d` is a population number until the technician's gauge set supplies a real one.
+EFFICIENCY_LOSS, MEDIUM confidence, PROXY_ESTIMATION — assessment only unless
+metered. The rule reports that charge is low, not by how much: a temperature
+pattern establishes the sign of an efficiency loss, not a degradation
+fraction `d` for the unit in front of a technician. Preferred estimate is
+matched metering — compressor power at delivered cooling before and after
+recharge at comparable conditions; the waste is the metered difference.
+For scale only, on the population NIST SP 1087 actually tested (a
+TXV-equipped R410A machine in its laboratory), a 20% charge shortfall cost
+6.5–13% of EER (Figs. 5.16–17); no generic percentage is claimed for packaged
+RTUs. Arithmetic note: `d/(1 − d)` applies only to *baseline* (corrected)
+power; against current faulted power `P` with a site-measured EER-loss
+fraction `d`, the extra draw is `P × d`. Same basis discipline as
+RTU-0007/RTU-0009: state which power (current or baseline) any penalty
+fraction multiplies, or meter.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 300-2,000 kg CO₂e/yr for
-a commercial packaged unit, the same order as RTU-0002 and RTU-0007 and all of
-it compressor electricity, so the avoided-emissions basis is the marginal
-operating emissions rate (MOER) and the waste peaks on the hot afternoons when
-the grid is dirtiest. A leaking circuit also vents refrigerant, and R410A
-carries a GWP near 2,000; that release is a scope 1 emission this card does not
-estimate, because the leak rate is not observable from any point the rule reads.
-Sites with refrigerant-tracking obligations should account for it separately.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former range was carried by analogy from sibling cards and is removed). The
+electricity term converts at the marginal operating emissions rate (MOER)
+for the flagged hours. A leaking circuit also vents refrigerant; that
+release is a separate Scope 1 term this card does not estimate, because the
+leak rate is not observable from any point the rule reads. Sites with
+refrigerant-tracking obligations should account for it separately.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The former `compressor_kw × d/(1 − d)` runtime form multiplied an unstated power basis and treated the fault pattern as establishing `d`; corrected to matched metering preferred, assessment only otherwise, with the baseline-vs-current power basis stated (consistent with RTU-0007/RTU-0009). Generic percentages and annual kg ranges removed.
 
 - **The 0.5 °C subcooling floor is a sub-condition flag, not an evaluability
   gate.** SP 1087 uses it (§5.4.4) to select *which* fault-direction chart
@@ -222,26 +228,23 @@ Sites with refrigerant-tracking obligations should account for it separately.
   other faults are present, their residuals superposing. Two faults at once can
   cancel this rule's pattern or fake it; the diagnosis list is a ranking, not a
   verdict.
-- **Strict `>` and `<` at both bands.** CDL `Reals` has no `GreaterEqual` or
-  `LessEqual`, so a unit sitting exactly on a band reads healthy. The
+- **Strict `>` and `<` at both bands.** The rule leaves equality clear on each band. The
   disagreement is measure-zero on real-valued signals; both sides of both bands,
   and of the two-phase floor, are pinned bit-exactly by vectors.
-- **The playbook covers the work but does not yet list this rule.** Its
-  Step 2.1.2 already sends the technician to superheat and subcooling against
-  manufacturer specs, the measurement this rule automates; the Applies-To row
-  and a charge-specific Step 1 entry are the index owner's to add.
+- **The playbook lists this rule.** Step 1 item 6 checks superheat and
+  subcooling against the charging chart. Step 3 item 1.2 also covers charge
+  when investigating short-cycling.
 - `persist.delayOnInit = true` (CDL default is `false`), the library's standing
   choice. Severity 3 and `category: EFFICIENCY_LOSS` follow HP-0004 and
-  RTU-0002; the namespace `urn:cxf-library:rtu-0008#` is SCHEMA.md's normative
-  form, as on RTU-0007 and VAV-0010. No reference card exists to inherit any of
+  RTU-0002; the sequence `rtu_0008` uses the common
+  `urn:open-control-library:bundle:` namespace. No reference card exists to inherit any of
   this from and none publishes test vectors, so every scenario in `vectors.json`
   is authored from the equation and replayed against the pinned engine rev.
 
 ## Notes
 
-Do not read a cleared alarm as a repaired machine: the host gates this rule on
-the compressor running, so every stop drops `yFault` for the same reason a
-recharge does, and a short-cycling unit may never complete a settled window at
+Do not read a cleared alarm as a repaired machine: a compressor stop makes the host verdict
+NO_EVAL; the temperature-only graph does not see that stop, and a short-cycling unit may never complete a settled window at
 all. When `yTxvSaturated` is true, expect flash gas at the sight glass and weigh
 the recovered charge rather than trusting subcooling to confirm the fix. Check
 RTU-0007 before opening the gauges — a fouled condenser makes this same pair and

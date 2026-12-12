@@ -1,0 +1,21 @@
+sequence ahu_0001
+derived_from none
+in dsp : Real
+in dsp_sp : Real
+in sf_speed : Real
+out yFault : Boolean
+block press_gap = CDL.Reals.Subtract
+block gapBig = CDL.Reals.GreaterThreshold(t = 25.0)
+block spdFullBelowLimit = CDL.Reals.LessThreshold(t = 99.0)
+block spdFull = CDL.Logical.Not
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+press_gap.y -> gapBig.u
+gapBig.y -> both.u1
+spdFull.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+dsp -> press_gap.u2
+dsp_sp -> press_gap.u1
+sf_speed -> spdFullBelowLimit.u
+spdFullBelowLimit.y -> spdFull.u

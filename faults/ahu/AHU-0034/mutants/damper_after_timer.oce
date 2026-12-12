@@ -1,0 +1,25 @@
+sequence ahu_0034
+derived_from none
+in oat : Real
+in rat : Real
+in clg_vlv_cmd : Real
+in oa_dmpr_cmd : Real
+out yFault : Boolean
+block ddbGap = CDL.Reals.Subtract
+block ddbPast = CDL.Reals.GreaterThreshold(t = 1.0)
+block clgOn = CDL.Reals.GreaterThreshold(t = 10.0)
+block dmprHigh = CDL.Reals.GreaterThreshold(t = 75.0)
+block econLate = CDL.Logical.And
+block econLate2 = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+ddbGap.y -> ddbPast.u
+ddbPast.y -> econLate.u1
+clgOn.y -> econLate.u2
+dmprHigh.y -> econLate2.u2
+econLate.y -> persist.u
+econLate2.y -> yFault
+persist.y -> econLate2.u1
+oat -> ddbGap.u1
+rat -> ddbGap.u2
+clg_vlv_cmd -> clgOn.u
+oa_dmpr_cmd -> dmprHigh.u

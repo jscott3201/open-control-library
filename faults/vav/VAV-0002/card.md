@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: VAV-0002
 name: Rogue zone driving AHU reset
 equipment: vav
@@ -58,9 +60,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:37348fd287c6a793b5a1d0b6f46b350a"
-  date: 2026-10-05
+  content_id: "oce:canon1:6e2578f541c9cc0e59b073bd6b09b06c9cc915849cec628943e261e8a1a19a5b"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:15139aaef55ef8fef6dec204ae05a3eb"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -88,7 +91,7 @@ yFault = zone_clg_request > request_max_threshold
      and then held a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0002 block graph](diagram.svg)
 
@@ -197,3 +200,27 @@ point dictionary's binding note for `zone_clg_request` covers the mapping: bind
 100 to importance-weighted requests at their maximum and record the convention
 with the point. This rule only tests for saturation at the ceiling, so it
 survives the translation as long as the ceiling is the same number on both sides.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+subject-inclusion recorded; changing satisfied count through both delays;
+population freshness/minimum; undelivered request.
+
+**Evidence.** satisfied_zone_fraction: record the reset-loop population,
+freshness, commissioned minimum count, and — pending the GitHub #123 role
+decision (its 2026-12-09 comment assigns subject inclusion to the design,
+direction not yet stated there) — whether the subject zone counts in
+numerator/denominator, applied consistently site-wide; undocumented → NO_EVAL.
+The subject's request must be shown to reach the reset logic.
+
+**State.** While both predicates stay true on eligible scans, continue through
+`rogue_duration` then `alarm_delay`, even if the satisfied count changes. A
+false predicate clears the delays. Loss of eligibility or invalid data
+withholds the verdict and starts the sequence afresh on recovery. Rebinding
+starts a new instance.
+
+**Verdict.** Stale/thin population or a request that never arrives → NO_EVAL (a
+comms finding, not a rogue zone).

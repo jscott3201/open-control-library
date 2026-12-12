@@ -1,0 +1,21 @@
+sequence erv_0002
+derived_from none
+in oat : Real
+in erv_frost_prot : Boolean
+in erv_enabled : Boolean
+out yFault : Boolean
+block aboveFrostThreshold = CDL.Reals.GreaterThreshold(t = -10.0)
+block coldOat = CDL.Logical.Not
+block noFrost = CDL.Logical.Not
+block unprotected = CDL.Logical.And
+block armed = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+coldOat.y -> unprotected.u1
+noFrost.y -> unprotected.u2
+unprotected.y -> armed.u1
+armed.y -> persist.u
+persist.y -> yFault
+oat -> aboveFrostThreshold.u
+aboveFrostThreshold.y -> coldOat.u
+erv_frost_prot -> noFrost.u
+erv_enabled -> armed.u2

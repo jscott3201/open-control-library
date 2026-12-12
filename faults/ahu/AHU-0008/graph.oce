@@ -1,0 +1,19 @@
+sequence ahu_0008
+derived_from none
+in sat : Real
+in mat : Real
+out yFault : Boolean
+block rawDev = CDL.Reals.Subtract
+block fanConst = CDL.Reals.Sources.Constant(k = 1.0)
+block dev = CDL.Reals.Subtract
+block absDev = CDL.Reals.Abs
+block devBig = CDL.Reals.GreaterThreshold(t = 3.1623)
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+rawDev.y -> dev.u1
+fanConst.y -> dev.u2
+dev.y -> absDev.u
+absDev.y -> devBig.u
+devBig.y -> persist.u
+persist.y -> yFault
+sat -> rawDev.u1
+mat -> rawDev.u2

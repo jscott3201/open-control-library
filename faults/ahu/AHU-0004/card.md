@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0004
 name: Excessive operating state changes per hour
 equipment: ahu
@@ -27,6 +29,11 @@ outputs:
   - name: yFault
     description: True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay
 params:
+  initial_state:
+    default: 0
+    unit: "1"
+    description: Operating state against which the first sample is compared for a transition
+    cxf: chg.pre_u_start
   os_max:
     default: 7.0
     unit: "1/h"
@@ -56,9 +63,10 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:e8de53811e08e20ebd38bc83fa7a602f"
-  date: 2026-10-05
+  content_id: "oce:canon1:2c57b4fd222a41d0d1e7ba2dbe1b2cef850af7655acfbda98a00e62c391a006a"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:c6d0ebb89a743bcc7f48f556abeacf58"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description
@@ -82,7 +90,7 @@ count  = MovingAverage(pulse, count_window) × count_scale       transitions in 
 yFault = count > os_max, sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0004 block graph](diagram.svg)
 
@@ -146,21 +154,28 @@ number is an order of magnitude, not an estimate. Avoided-emissions basis: N/A.
 - **`count_scale` is coupled to the host's tick interval.**
   `k = count_window / dt`; the default 12.0 is correct only at a 300 s tick. A
   host ticking every 60 s must set 60.0, and leaving 12.0 reports a fifth of
-  the true count so the rule never fires. Same family of deployment constraint
+  the true count, moving the effective alarm threshold. Same family of deployment constraint
   as AHU-0022's minimum sample interval, but this one fails quietly: a
   mis-set scale produces a plausible-looking number.
-- **Minimum tick interval, from the same block.** Each `MovingAverage` keeps a
-  fixed 64-checkpoint ring and silently drops the oldest in-window sample past
-  that. A window spanning n ticks retains n + 1 checkpoints, so it may span at
-  most 63 ticks: `dt ≥ count_window/63` = **57.15 s**, and a legal deployment
-  has `count_scale = 3600/dt ≤ 63`. At the default 300 s tick the window holds
-  12 samples.
+- **History capacity and evidence.** At the engine pin, the moving average sizes
+  its history from the window. There is no fixed 64-checkpoint limit. The
+  bundle receipt uses the deployment defaults: 300 s, 12 intervals (13
+  endpoints) per hour. Its aging-at-maturity case reaches eight transitions at
+  6000 s, then drops to exactly seven at 9600 s, preventing the alarm.
+  The separate [30 s witness](../../../evidence/AHU-0004/history-30s.json)
+  exercises **120 intervals (121 endpoints)** with the *unchanged* scale 12.
+  Here the graph reports one tenth of the physical count: 80 transitions give
+  8.0 at 3600 s. The alarm matures at 3630 s and clears at 3900 s. Keeping
+  only the last 64 checkpoints would omit the early transitions before the
+  alarm could mature. This is a retention test, not a 30 s commissioning
+  configuration or part of the bundle receipt. Replay from the repository root:
+  `oce verify evidence/AHU-0004/history-30s.json --subject faults/ahu/AHU-0004/graph.cxf.jsonld`.
 - **Startup artifact (a): the first-tick pulse is inert.** `Integers.Change`
   compares against `pre_u_start` on the first tick, so a unit loading in OS#3
   registers a change at t = 0. It encloses no area because `dt` is zero there,
-  so it never reaches the count. `chg.pre_u_start` is written explicitly as 0
-  rather than left to the engine default (also 0) and is not exposed as a card
-  parameter, since nothing it can do survives tick 0.
+  so it never reaches the count. The card parameter `initial_state` names the
+  inherited graph's explicit `chg.pre_u_start = 0` (also the class default).
+  Changing it can affect the first pulse, but not the count or the verdict.
 - **Startup artifact (b): the first hour reads as a rate, not a count.** While
   `t < count_window` the moving average divides by elapsed time, so two changes
   in the first ten minutes read as 12/hr — the pace, extrapolated. Defensible,

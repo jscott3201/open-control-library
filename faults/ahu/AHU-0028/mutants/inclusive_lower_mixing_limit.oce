@@ -1,0 +1,30 @@
+sequence ahu_0028
+derived_from none
+in oat : Real
+in rat : Real
+in mat : Real
+out yFault : Boolean
+block lowBound = CDL.Reals.Min
+block lowGap = CDL.Reals.Subtract
+block otherSide = CDL.Reals.LessThreshold(t = 2.0)
+block belowMin = CDL.Logical.Not
+block highBound = CDL.Reals.Max
+block highGap = CDL.Reals.Subtract
+block aboveMax = CDL.Reals.GreaterThreshold(t = 2.0)
+block outOfRange = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+lowBound.y -> lowGap.u1
+lowGap.y -> otherSide.u
+otherSide.y -> belowMin.u
+belowMin.y -> outOfRange.u1
+highBound.y -> highGap.u2
+highGap.y -> aboveMax.u
+aboveMax.y -> outOfRange.u2
+outOfRange.y -> persist.u
+persist.y -> yFault
+oat -> lowBound.u1
+oat -> highBound.u1
+rat -> lowBound.u2
+rat -> highBound.u2
+mat -> lowGap.u2
+mat -> highGap.u1

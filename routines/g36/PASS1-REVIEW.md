@@ -10,12 +10,11 @@ routine directory would have bypassed the intended class, interface, source,
 semantics, and deployment distinctions. The change here opens a narrow,
 registry-backed **reference** class category and leaves deployment closed.
 
-**The source compiler is not a body translator yet.** The current
-`tools/routine-compiler/src/compiler_pipeline.rs` pipeline resolves declarations,
-projects scalar ABI/source claims, allocates names, and checks declaration/interface
-binding. Its TrimAndRespond integration test is useful source/declaration evidence,
-not general equation/connection-to-CXF compilation. The new independent graph
-author does not pretend to complete that pipeline.
+**Declaration evidence was not body translation.** The declaration pipeline in this
+first pass projected scalar ABI/source claims and checked declaration/interface binding.
+Its TrimAndRespond integration test supplied declaration evidence, not general
+equation/connection-to-CXF compilation. L4 retired the pipeline; the Python source
+inventory and routine lints remain.
 
 **Edition is part of the behavioral contract.** The attachment is Guideline
 36-2018. `scope.json`, `coverage.json`, and the established G36 source workflow
@@ -123,9 +122,8 @@ verifier, covering 403 sampled frames and 1,612 output assertions. The unchanged
 137 fault bundles also passed all 1,760 existing scenarios. Negative unit tests
 cover malformed frames, enum/type/range refusals, clocks/schedules, missing initial
 values, dynamic ordering failures, no-vacuous evidence, and graph/trace damage.
-The generated book and SVG fitment checks also ran locally. Full source/compiler
-and pinned semantic dependency gates run through the repository CI; inspect that
-run separately from the local replay report.
+The generated book and SVG fitment checks also ran locally. The source and pinned semantic dependency gates of that pass ran in CI,
+separately from the local replay report.
 
 No independent Modelica differential execution, closed-loop building simulation,
 hardware-in-the-loop test, field functional test, or commissioning took place.

@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HW-0006
 name: HW loop DP reset not functioning
 equipment: hw
@@ -8,20 +10,20 @@ phase: 2
 method: statistical
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "PNNL-27338 §4.3.2 (no DP reset; daily MAX−MIN of the loop DP setpoint against a 2.5 psi range), pp. 4.10-4.11"
   - "PNNL-27338 §4.2.2 (high loop DP), pp. 4.7-4.8 — establishes pump VFD speed as the HW loop's load proxy"
   - "PNNL-27338 (Katipamula et al. 2018) — adapted via an internal paraphrased deep-read digest, not distributed (rule candidate 5)"
-  - "Sibling-rule precedent: CHW-0003 (window, alarm delay, half-range tolerance), CHW-0002 (sampler+dwell activity conjunct and its NO_EVAL output), AHU-0024"
-  - "Library extension: HVAC FDD Reference v1.0 ch.14 specifies HW-0001..052 only — index framing in faults/hw/README.md"
+  - "Sibling-rule precedent: CHW-0003 (window, alarm delay, half-range tolerance), CHW-0002 (sampler+dwell activity conjunct and its NO_EVAL output)"
+  - "Library extension: HVAC FDD Reference v1.0 ch.14 specifies HW-0001 through HW-0003 only — index framing in faults/hw/README.md"
 g36: null
 clusters: []
 suppresses: []
 suppressed_by: []
 related: [HW-0008, CHW-0003, AHU-0024]
-playbooks: [missing-reset, hot-water-plant-faults]
+playbooks: [missing-reset, hot-water-plant-faults, hydronic-dp-hws-reset]
 operating_states: "Heating season, HW distribution running on variable-speed pumps for the bulk of the evaluation window"
 preconditions: "hw_dp_sp must be the setpoint the pumps actually control to — the active value in the pump controller, not a design figure in a schedule table — and hw_pump_vfd_speed must be the speed of a pump on that same loop. On a lead/lag set bind the lead pump: a lag pump's speed is pinned by staging logic rather than by the building, and it reads flat while the loop swings. On primary/secondary plants bind the secondary (distribution) pumps; a constant-speed primary has no reset to fail. A loop whose pumps have no drive at all must not be bound: there is no DP reset to detect and the speed input has nothing to say. The plant must be running for most of the window — a loop shut down for the summer holds both signals still, and only yPumpSpeedVaried stands between that and a false alarm; evaluability is signalled in-rule by that output, and when it is false the verdict is NO_EVAL, not healthy. Finally, confirm the setpoint point is actually written: a BAS that trends the reset output only while the reset is enabled shows a flat last-known value that no pump is following."
 points:
@@ -31,7 +33,7 @@ outputs:
   - name: yFault
     description: True while the HW loop differential-pressure setpoint has stayed flat over the evaluation window despite sufficient pump-speed variation, for at least alarm_delay
   - name: yPumpSpeedVaried
-    description: Evaluability signal — true when HW pump speed has varied enough within the evaluation window for a flat setpoint to mean anything; false means NO_EVAL and the host must ignore yFault
+    description: Evaluability signal — true until pump speed has remained within tolerance of its sampled baseline for a full window, including during startup; false means NO_EVAL and the host must ignore yFault
 params:
   evaluation_window:
     default: 259200.0
@@ -54,17 +56,18 @@ params:
     description: Fault persistence before alarm (24 h)
     cxf: persist.delayTime
 energy_impact:
-  affected_subsystem: HW distribution pump energy (cubic pump law)
-  savings_range: "1-3% site energy for HW supply-temperature reset and DP reset together (playbooks/hot-water-plant-faults.md, per PNNL-27338); no split between the two measures is published"
+  affected_subsystem: "HW distribution pump energy"
+  savings_range: "No generic savings range claimed. The former combined 1–3% of site energy figure for supply-temperature and DP reset together is removed: its source and attribution were unconfirmed, and the AHU EEM-12 figure sometimes cited for it prices fan DSP reset, not HW pumps."
   climate_sensitivity: heating-dominant
-  runtime_estimation: "pump_waste_kw = hw_pump_kw × [1 − (1 − DP_reduction/100)³] — CHW-0003's formula applied to the heating loop, since the cubic pump law does not care which fluid is in the pipe. Both inputs come from the host: measured pump input power, and the setpoint reduction a commissioned reset would have achieved on this loop. The graph supplies the trigger only"
+  runtime_estimation: "Preferred: matched measured pump kW for a commissioned reset — metered pump input power before/after at comparable flow, served load and staging; the saving is the measured difference. No estimate from a pressure setpoint alone. A speed-cube form, pump_waste_kw ≈ measured_hw_pump_kw × [1 − (target_speed/actual_speed)³], is an affinity illustration only along a FIXED system curve at homologous operating points (same served valves/resistance and pump staging, flow proportional to speed, site-calibrated pump model); commissioning a reset changes valve positions and hence system resistance, so cubing across the reset — or across changed staging — is not valid, and not at simultaneously-fixed flow conditions that the reset itself changes. Cubing a DP-setpoint reduction is never valid."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 41e997f
-  content_id: "cxf:fnv1a128:754dbe3f355e9ba37c4c95e68c10df7b"
-  date: 2026-10-05
+  content_id: "oce:canon1:1aef4945963ea5d4f76e8750042aaa07d6269e1375bcb6fa6b407cb3bae2184a"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:c2ae4a0fb9d7303cf5e722a053ab1712"
+  mutants: { caught: 7, total: 7 }
 ---
 
 ## Description
@@ -72,8 +75,10 @@ verified:
 The hot water loop holds one differential-pressure setpoint all winter while the
 pumps modulate underneath it. Whatever the design-day pressure was is what the
 loop gets in November and in March, and the coil valves throttle away the
-surplus. Pump power follows the cube of pressure, so a fifth off the setpoint is
-roughly half the pump energy, and what buys it is a sequence, not a pump.
+surplus. Pump power roughly follows the cube of pump speed (affinity), so how
+much a lower setpoint saves depends on the speed reduction a commissioned
+reset actually achieves at comparable flow — a fifth off the *setpoint* is not
+a fifth off speed — and what buys it is a sequence, not a pump.
 
 This rule is a **library extension** — the reference's ch.14 specifies three hot
 water rules and no reset checks. The detection is grounded in PNNL-27338 §4.3.2,
@@ -84,6 +89,8 @@ that is off, or whose pumps sit at a fixed speed, holds its setpoint flat for
 reasons that have nothing to do with a missing reset.
 
 ## Detection Logic
+
+`fixed_setpoint` asserts the exact combined dwell and alarm expiry at 345600 s.
 
 ```
 baseline(x)      = x sampled and held every evaluation_window (3 days)
@@ -97,7 +104,7 @@ yPumpSpeedVaried = NOT pump_flat     (false ⇒ host reports NO_EVAL)
 yFault           = sp_flat AND yPumpSpeedVaried, sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0006 block graph](diagram.svg)
 
@@ -105,8 +112,8 @@ This is CHW-0002's detector with the heating loop's points bound to it. Two
 symmetric chains compare each signal against a `Discrete.Sampler` hold refreshed
 once per window; the sampler emits the live input on its first tick, so there is
 no startup artifact. `spFlatHeld` asserts only after the setpoint has stayed
-within tolerance continuously for a full window, and any reset activity of
-8.625 kPa or more restarts it. `pumpFlatHeld` does the same for speed, and its
+within tolerance continuously for a full window, and an absolute deviation of
+8.625 kPa or more from the current reference restarts it. `pumpFlatHeld` does the same for speed, and its
 negation is `yPumpSpeedVaried` — "not varied" means a full window of continuous
 flatness, so the signal is optimistically true during the first window after
 startup, which is harmless because `yFault` needs that same window.
@@ -114,9 +121,9 @@ startup, which is harmless because `yFault` needs that same window.
 Both dwell timers fire on the same tick when the loop is flat in both signals,
 so the fault conjunction is false by construction on that tick and there is no
 boundary race. `persist` (24 h) filters the remainder, and every `TrueDelay`
-carries `delayOnInit = true`. Worst-case time to alarm from cold start is
-`evaluation_window + alarm_delay` — 4 days; a loop going flat mid-run alarms
-4 days after the setpoint settles. Comparisons are strict, so a signal sitting
+carries `delayOnInit = true`. The earliest alarm from cold start is
+`evaluation_window + alarm_delay` (4 days). It takes longer if the setpoint
+dwell resets or the driver ceases to qualify. Comparisons are strict, so a signal sitting
 exactly on a tolerance falls on the *not-flat* side.
 
 ## Possible Diagnoses
@@ -136,37 +143,40 @@ are this library's, in the order a technician should work them.
    monitoring artifact and the cheapest thing on the list to rule out
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. The savings figure is the
-hot water playbook's: HW supply-temperature reset and DP reset together are
-worth 1–3% of site energy, with no published split. The mechanism on this half
-is the cubic pump law —
-`pump_waste_kw = hw_pump_kw × [1 − (1 − DP_reduction/100)³]`, CHW-0003's
-formula — and it is heating-dominant because that is where the loop runs for
-months. Confidence is HIGH for the detection, not for the dollar figure: a flat
-setpoint on a modulating loop is about as direct an inference as this library
-makes, while the saving depends on surplus pressure these two points cannot
-measure.
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. No generic savings
+percentage is claimed: the former combined 1–3% of site energy figure for
+supply-temperature and DP reset together is removed (source and attribution
+unconfirmed; the AHU EEM-12 figure sometimes cited for it prices fan DSP
+reset, not hot-water pumps). The graph reads a DP setpoint trend and pump
+speed; it measures no power. Preferred estimate for a commissioned reset is
+matched measured pump kW — metered power before/after at comparable flow,
+served load and staging. The affinity cube
+(`measured_hw_pump_kw × [1 − (target_speed/actual_speed)³]`) holds only
+along a fixed system curve at homologous operating points with a
+site-calibrated pump model; a reset changes valve positions and system
+resistance, so no cube is applied across changed resistance/staging, and
+cubing a pressure-setpoint reduction is never valid. Confidence is MEDIUM
+because the saving depends on surplus pressure and achieved speed these
+points cannot measure. Heating-dominant because that is where the loop runs
+for months.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, HIGH confidence. The waste is pump electricity, so it
-prices at the marginal operating emissions rate and shrinks as the grid does —
-unlike HW-0008's fuel-side twin, which a site owns however clean its
-electricity gets. Typical range 300–3,000 kg CO₂e/yr by analogy with
-CHW-0003's chilled water case; no HW-specific figure is published.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former range was by analogy with a chilled-water case and is removed). Pump
+waste is purchased electricity, so it prices at the marginal operating
+emissions rate (MOER) and shrinks as the grid does — unlike HW-0008's
+fuel-side counterpart. Convert only the host-estimated kWh change above.
 
 ## Deviations
 
 - **This rule extends the reference rather than transcribing it.** Ch.14 covers
-  HW-0001, 051 and 052 only, so there is no reference card behind this one —
+  HW-0001, HW-0002 and HW-0003 only, so there is no reference card behind this one —
   no published description, operating states, diagnosis list, tunables line or
   test vectors. The detection is paraphrased from PNNL-27338 §4.3.2 (Katipamula
   et al. 2018); `name`, `severity` and `method` come from `faults/hw/README.md`.
 - **Daily MAX−MIN → rolling sampled baseline plus dwell.** PNNL's reset checks
-  run once a day at midnight over the prior day's array; this engine has no
-  windowed min/max block and no batch clock, a question the library settled at
-  AHU-0023/AHU-0024 and again at CHW-0002/CHW-0003. Detection is equivalent for a
+  run once a day at midnight over the prior day's array; this rule retains
+  the sampled-reference design used by CHW-0002/CHW-0003. Detection is equivalent for a
   setpoint that moves and returns, and slightly conservative for monotonic drift
   inside one window, where a range test would still call the day flat.
 - **2.5 psi becomes an 8.625 kPa half-range.** The point dictionary carries
@@ -207,13 +217,9 @@ CHW-0003's chilled water case; no HW-specific figure is published.
   output rather than an echo by being a stateful window test over the signal's
   own baseline. Boolean logic has no tri-state, so the host must read it first:
   false means NO_EVAL, never healthy.
-- **`Reals.MovingAverage` rejected, and the tick band that follows.** The engine
-  implements it with a fixed 64-checkpoint ring, so a three-day window would
-  need `dt ≥ 4,114 s` before it stops silently dropping its oldest samples. No
-  BAS ticks that slowly; AHU-0023 found this and every reset rule since has
-  inherited it. The sampler-and-dwell chain has no lower bound on tick period,
-  and its upper bound is the one to watch — a reset excursion shorter than one
-  tick is invisible to the flatness test, so trend at 5–15 min.
+- **Sampling limits.** A moving average would measure a mean. This detector
+  needs a held reference and continuous dwell inside a band. A reset excursion
+  entirely between ticks is invisible; the vectors exercise a 5-minute tick.
 - **Strict comparisons on both tolerances.** `Reals.LessThreshold` is `u < t`,
   so a setpoint deviating exactly 8.625 kPa clears the flatness dwell and a pump
   speed deviating exactly 10 points counts as varied. Equality is measure-zero
@@ -226,12 +232,9 @@ CHW-0003's chilled water case; no HW-specific figure is published.
   full window plus delay. 24 h is the value every reset rule in this library
   carries; PNNL's daily batch has no analog, its evaluation being one shot per
   midnight.
-- **Two playbooks, where the house habit is one.** `missing-reset` owns the
-  reset family's verification step and its Applies-To already reaches past the
-  AHU rules to the CHW pair; `hot-water-plant-faults` owns the remedy in its
-  step 3 (reset the loop DP from the most-open valve position). Neither covers
-  the fault alone and both indexes belong to other writers, so this card lists
-  both rather than stretching one.
+- Both `missing-reset` and `hot-water-plant-faults` list HW-0006. The former
+  illustrates reset trends on air systems; the latter's Step 3 checks the
+  actual DP target and the feedback used to adjust reset.
 - **Blind spots.** The rule reads the setpoint, never the pressure: a loop whose
   setpoint resets correctly while the pumps fail to track it is a different
   fault. Diagnoses 1–3 produce one signature and cannot be separated here.
@@ -243,16 +246,17 @@ CHW-0003's chilled water case; no HW-specific figure is published.
 
 ## Notes
 
-Fix path is the [missing-reset](../../../playbooks/missing-reset.md) playbook
-for the verification step and
-[hot-water-plant-faults](../../../playbooks/hot-water-plant-faults.md) for the
-remedy: plot `hw_dp_sp` against `hw_pump_vfd_speed` over the window, confirm the
-DP sensor sits at the hydraulically most remote coil rather than at the pump,
-then program the reset from valve position or zone requests.
+Compare `hw_dp_sp` with `hw_pump_vfd_speed` over the evaluation window.
+[Missing Reset](../../../playbooks/missing-reset.md) illustrates the trend method;
+[Hot Water Plant Faults](../../../playbooks/hot-water-plant-faults.md) Step 3
+checks sensor taps, loop identity and representative feedback before adjusting reset.
+The commissioned-sequence workup for this pair is
+[Hydronic DP and HWS Reset](../../../playbooks/hydronic-dp-hws-reset.md), which
+binds this card and HW-0008 directly and investigates HW-0005–HW-0008 as a
+group without implying a common root cause.
 
 `clusters` is deliberately empty. CLU-02 ("Missing Reset Strategy") is an
 AHU-scoped cluster triggered by AHU-0023, and membership is
 `clusters/clusters.json`'s to declare — the same call CHW-0002 and CHW-0003
-made one system upstream. A plant failing both HW-0006 and HW-0008 has one
-root cause, which is that nobody commissioned the hot water resets, and it
-should be dispatched as one visit.
+made one system upstream. If both findings occur, investigate both resets on the same visit;
+the two flat setpoints do not prove a common cause.

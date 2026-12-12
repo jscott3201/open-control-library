@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate review-only canonical routines and the separate deployment boundary."""
 
 import json
@@ -9,11 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from tools.point_resolution import read_json_object
 from tools.routines.reference import validate_catalog
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
-REGISTRY_PATH = Path("routines/registry.json")
+REGISTRY_PATH = Path("registry.json")
 GENERATED_REGISTRY_PATH = Path("routines/generated-registry.json")
 SCOPE_PATH = Path("routines/g36/scope.json")
 COVERAGE_PATH = Path("routines/g36/coverage.json")
@@ -26,12 +25,10 @@ LEGACY_PIN_PATHS = (
 LEGACY_FIXED_PATH = Path("routines/g36/generic/air-economizer-high-limits")
 
 PROFILE = "ASHRAE Guideline 36-2021 Section 5"
-REGISTRY_SCHEMA = "cxf-library/routine-registry/v3"
 GENERATED_REGISTRY_SCHEMA = "cxf-library/generated-routine-registry/v1"
 SCOPE_SCHEMA = "cxf-library/g36-scope/v1"
 COVERAGE_SCHEMA = "cxf-library/g36-coverage/v2"
 
-REGISTRY_KEYS = frozenset(("schema", "routines"))
 GENERATED_REGISTRY_KEYS = frozenset(("schema", "deployments"))
 SCOPE_KEYS = frozenset(("schema", "profile", "status", "sections"))
 SCOPE_ROW_KEYS = frozenset(
@@ -212,8 +209,8 @@ def _validate_scope(scope, errors):
             errors.append(f"{row_label} must be an object")
             continue
         _check_exact_keys(row, SCOPE_ROW_KEYS, row_label, errors)
-        for key in seen:
-            _record_unique(row.get(key), key, index, seen[key], errors)
+        for key, values in seen.items():
+            _record_unique(row.get(key), key, index, values, errors)
 
         section = row.get("section")
         if isinstance(section, str):
@@ -295,13 +292,16 @@ def _validate(repo_root):
     repo_root = Path(repo_root)
     errors = []
     registry = _read_json(repo_root, REGISTRY_PATH, errors)
-    generated_registry = _read_json(repo_root, GENERATED_REGISTRY_PATH, errors)
+    generated_registry = read_json_object(repo_root, GENERATED_REGISTRY_PATH, errors)
     scope = _read_json(repo_root, SCOPE_PATH, errors)
     coverage = _read_json(repo_root, COVERAGE_PATH, errors)
 
     # Canonical reference rows may exist; none are deployment inventory.
     errors.extend(validate_catalog(repo_root))
-    canonical_count = len(registry.get("routines", [])) if isinstance(registry, dict) and isinstance(registry.get("routines"), list) else 0
+    canonical_count = 0
+    if isinstance(registry, dict) and isinstance(registry.get("bundles"), list):
+        canonical_count = sum(isinstance(row, dict) and row.get("kind") == "routine"
+                              for row in registry["bundles"])
     generated_count = _validate_empty_registry(
         generated_registry,
         GENERATED_REGISTRY_PATH,
@@ -347,7 +347,7 @@ def main(repo_root=REPO_ROOT, argv=None):
     print(
         f"routine catalog lint: {scope_count} planned scope anchors, "
         f"{canonical_count} canonical routines, "
-        f"{generated_count} generated deployments OK"
+        f"{generated_count} generated deployments; no deployment scenarios were tested"
     )
     return 0
 
