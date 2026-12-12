@@ -18,9 +18,9 @@ whose numbers overlap GitHub's.
 
 ### Licence notices and pull-request batching
 
-Both licence files now carry a filled copyright notice: `Copyright 2026 Justin
-Scott <jscott3201@gmail.com>`. The Apache file's unfilled appendix template is
-replaced by that notice; the licence terms are unchanged. `AGENTS.md` now lets
+Both licence files now carry a filled copyright notice naming Justin Scott
+<jscott3201@gmail.com> and the year 2026. The Apache file's unfilled appendix
+template is replaced by that notice; the licence terms are unchanged. `AGENTS.md` now lets
 one pull request close several related issues, as the engine does. (GitHub #182)
 
 ### Re-verify every bundle at engine v0.9.0

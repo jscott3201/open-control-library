@@ -61,11 +61,12 @@ of a gate is a claim about a gate. A fix round re-runs it; the tail in the descr
 names the head commit that is being merged.
 
 **Pull request.** Title `type(scope): what it does` in the imperative (`fix(verify): …`, `ci: …`,
-`docs(schema): …`). Body: `Closes #N`, what changed and why in two paragraphs, the gate tail, the
-`CHANGELOG.md` entry you added, and the documents you updated. Every change to a rule, a vector, a
-format, a tool or a published claim gets a `CHANGELOG.md` entry **in the same pull request**,
-listed by rule id where a rule changed and cited `(GitHub #N)`. A fix round pushes to the **same
-branch**; never a second pull request for the same work.
+`docs(schema): …`). Body: `Closes #N` for each issue it closes, what changed and why in two
+paragraphs, the gate tail, the `CHANGELOG.md` entry you added, and the documents you updated.
+Every change to a rule, a vector, a format, a tool or a published claim gets a `CHANGELOG.md`
+entry **in the same pull request**, listed by rule id where a rule changed and cited
+`(GitHub #N)`. A fix round pushes to the **same branch**; never a second pull request for the
+same work.
 
 **Merge.** `CI OK` is the one required status. Confirm that it **reported** green, not merely that
 nothing is red: a pull request with no checks looks like one with no failing checks. Also check

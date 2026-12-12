@@ -1,6 +1,7 @@
-<!-- Title: type(scope): what it does — imperative. One pull request per issue; fix rounds push to this branch. -->
+<!-- Title: type(scope): what it does — imperative. One pull request may close several related issues; fix rounds push to this branch. -->
 
 Closes #
+<!-- One `Closes #N` line per issue this pull request closes. -->
 
 ## What and why
 
