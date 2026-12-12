@@ -25,7 +25,7 @@ routine inventories:
 - `g36/source-inventory.json` records every regular Git blob below the pinned
   upstream G36 source root in separate release and development snapshots.
   `g36/LICENSE-BUILDINGS.html` retains the legal notice shared by both pins.
-- `registry.json` is the sole canonical class inventory. Its rows register
+- The `routine` rows of [the root index](../registry.json) register
   review-only reference bundles with IDs, names, status, and class directories.
   Fixed engineering values do not appear in class IDs.
 - `generated-registry.json` is the only future executable deployment inventory.

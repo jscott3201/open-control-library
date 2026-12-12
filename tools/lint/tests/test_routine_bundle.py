@@ -10,19 +10,19 @@ from pathlib import Path
 import yaml
 
 from tools.lint.routine_bundle import lint_routine
+from tools.routines.reference import catalog_rows
 
 ROOT = Path(__file__).resolve().parents[3]
-ROWS = json.loads((ROOT / "routines/registry.json").read_bytes())["routines"]
+
+ROWS = catalog_rows(ROOT)
 
 
 class RoutineBundleTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.row = next(
-            row for row in ROWS if row["directory"].endswith("airflow-setpoint")
-        )
-        self.source = ROOT / "routines" / self.row["directory"]
+        self.row = next(row for row in ROWS if row["path"].endswith("airflow-setpoint"))
+        self.source = ROOT / self.row["path"]
         self.directory = Path(self.temp.name) / "bundle"
         shutil.copytree(self.source, self.directory)
 
@@ -37,7 +37,7 @@ class RoutineBundleTests(unittest.TestCase):
 
     def test_both_committed_reference_bundles(self):
         for row in ROWS:
-            self.lint(ROOT / "routines" / row["directory"], row)
+            self.lint(ROOT / row["path"], row)
 
     def reject_card(self, field, value, rule):
         p = self.directory / "card.md"
@@ -50,6 +50,7 @@ class RoutineBundleTests(unittest.TestCase):
 
     def test_card_baseline_and_admission(self):
         for field, value, rule in [
+            ("schema", "cxf-library/fault-card/v1", "invalid routine card schema"),
             ("standard", "", "C-10"),
             ("g36", None, "C-10"),
             ("deployment", "qualified", "C-10"),

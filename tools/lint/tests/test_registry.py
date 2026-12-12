@@ -18,15 +18,15 @@ class RegistryTests(unittest.TestCase):
         shutil.copytree(registry.REPO / "faults/ahu/AHU-0001", self.bundle)
         for directory in ("points", "clusters", "playbooks"):
             shutil.copytree(registry.REPO / directory, self.repo / directory)
-        self.path = self.repo / "faults/registry.json"
-        rows = json.loads((registry.REPO / "faults/registry.json").read_bytes())[
-            "rules"
+        self.path = self.repo / "registry.json"
+        rows = json.loads((registry.REPO / "registry.json").read_bytes())[
+            "bundles"
         ]
         self.row = next(row for row in rows if row["id"] == self.bundle.name)
         self.write_row()
 
     def write_row(self, **changes):
-        self.path.write_text(json.dumps({"rules": [dict(self.row, **changes)]}))
+        self.path.write_text(json.dumps({"bundles": [dict(self.row, **changes)]}))
 
     def test_matching_row_and_bundle_pass(self):
         self.assertEqual(registry.validate(self.repo), [])
@@ -75,5 +75,5 @@ class RegistryTests(unittest.TestCase):
         )
         self.assertEqual(
             registry.validate(self.repo),
-            ["faults/registry.json: duplicate object key 'status'"],
+            ["registry.json: duplicate object key 'status'"],
         )

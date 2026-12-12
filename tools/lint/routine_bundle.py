@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 from tools.lint.fault_bundle import (
+    CARD_SCHEMA,
     check_bundle_files,
     check_provenance,
     check_stamp,
@@ -318,7 +319,7 @@ def lint_routine(
     require(not opening, "missing front matter")
     card = yaml.safe_load(front)
     require(
-        card.get("schema") == "ocl/card/v1" and card.get("kind") == "routine",
+        card.get("schema") == CARD_SCHEMA and card.get("kind") == "routine",
         "invalid routine card schema or kind",
     )
     require(

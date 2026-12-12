@@ -16,6 +16,18 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+### Unify the card identifier (GitHub #186)
+
+All 139 cards use `ocl/card/v1`. Both lints reject the former fault identifier.
+Only the schema line changed in 137 fault cards; graph identities and stamps are unchanged.
+
+### Generate the bundle index (GitHub #110)
+
+Replace the two hand-maintained registries with root `registry.json` (`oce/registry/v1`).
+Check every file hash, card stamp and path by regeneration against the engine schema at
+`e45a6190` (advanced from `605c8000`, still 0.9.0). The Cargo package exposes the full
+index as `REGISTRY` and embeds only faults. The book owns the 95 legacy redirects.
+
 ### Pin the engine with observed replay
 
 Advance `ENGINE_PIN` from `69b30d0` to engine development commit `605c8000`

@@ -48,7 +48,7 @@ class FaultBundleTests(unittest.TestCase):
 
     def test_bad_card_fields_are_refused(self):
         for rule, field, value in (
-            ("C-1", "schema", "ocl/card/v1"),
+            ("C-1", "schema", "cxf-library/fault-card/v1"),
             ("C-2", "equipment", "vav"),
             ("C-3", "category", "OTHER"),
             ("C-3", "method", "manual"),

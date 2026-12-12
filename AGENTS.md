@@ -205,7 +205,7 @@ that shadows a command all pass.
 | Path | Purpose |
 | --- | --- |
 | `SCHEMA.md` | The bundle contract and every other file format. |
-| `faults/<family>/<ID>/` | One fault bundle per folder, with authoring source, emitted CXF, card, vectors, mutants, receipt and diagram. `faults/registry.json` maps them. |
+| `faults/<family>/<ID>/` | One fault bundle per folder, with authoring source, emitted CXF, card, vectors, mutants, receipt and diagram. The generated root `registry.json` maps faults and routines. |
 | `routines/` | The routine catalog: two Guideline 36 reference bundles, schemas, the source inventory and its pins. |
 | `points/`, `playbooks/`, `clusters/` | Point dictionaries, remediation playbooks, fault clusters. |
 | `tools/` | The lints, verification loop, offline harnesses and book generator. |

@@ -22,7 +22,7 @@ include = [
     "/ENGINE_PIN",
     "/LICENSE-APACHE",
     "/LICENSE-MIT",
-    "/faults/registry.json",
+    "/registry.json",
     "/faults/*/*/rule.cxf.jsonld",
     "/faults/*/*/graph.cxf.jsonld",
     "/faults/*/*/vectors.json",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint faults/registry.json against the fault dirs (SCHEMA.md "Layout").
+"""Lint registry.json against the fault dirs (SCHEMA.md "Layout").
 
 Checks, per the general-namespace contract:
   - every fault dir has exactly one registry row and vice versa (bijection)
@@ -8,8 +8,6 @@ Checks, per the general-namespace contract:
     so a gap means a deleted rule — which the library does not do)
   - name/method/status in the registry match the card frontmatter
   - each registered card agrees with the CXF, vectors and point dictionary
-  - legacy_id values are unique and either the old `{EQUIP}-FC-{NNN}` form
-    or null (rules authored after the 2026-08-18 renumbering)
 """
 
 import re
@@ -26,10 +24,10 @@ from tools.lint.fault_bundle import lint_fault
 from tools.point_resolution import load_point_corpus, read_json_object
 
 ID_RE = re.compile(r"^([A-Z]+)-(\d{4})$")
-LEGACY_RE = re.compile(r"^[A-Z]+-FC-\d{3}$")
 
 
-def read_rows(repo: Path, path: str, field: str) -> list[dict]:
+def read_rows(repo: Path) -> list[dict]:
+    path, field = "registry.json", "bundles"
     errors = []
     registry = read_json_object(repo, path, errors)
     if registry is None:
@@ -42,12 +40,14 @@ def read_rows(repo: Path, path: str, field: str) -> list[dict]:
             raise TypeError(
                 f"{path}: {field}[{index}] must be an object with a string id"
             )
+        if row.get("kind") not in ("fault", "routine"):
+            raise ValueError(f"{path}: invalid kind for {row['id']}")
     return rows
 
 
 def validate(repo: Path) -> list[str]:
     try:
-        rules = read_rows(repo, "faults/registry.json", "rules")
+        rules = [row for row in read_rows(repo) if row["kind"] == "fault"]
     except (TypeError, ValueError) as error:
         return [str(error)]
     failures = []
@@ -69,7 +69,6 @@ def validate(repo: Path) -> list[str]:
     for stale in sorted(rows.keys() - dirs.keys()):
         failures.append(f"registry: row {stale} has no fault dir")
 
-    legacy_seen = {}
     by_family = {}
     corpus = load_point_corpus(repo)
     failures.extend(corpus.errors)
@@ -80,22 +79,10 @@ def validate(repo: Path) -> list[str]:
             continue
         fam, num = m.group(1), int(m.group(2))
         by_family.setdefault(fam, []).append(num)
-        if row.get("family") != fam.lower():
+        if row.get("equipment") != fam.lower():
             failures.append(
-                f"registry: {fid} family field {row.get('family')} != {fam.lower()}"
+                f"registry: {fid} family field {row.get('equipment')} != {fam.lower()}"
             )
-        legacy = row.get("legacy_id")
-        if legacy is not None:
-            if not isinstance(legacy, str) or not LEGACY_RE.fullmatch(legacy):
-                failures.append(
-                    f"registry: {fid} legacy_id {legacy} is not an old-form code"
-                )
-            elif legacy in legacy_seen:
-                failures.append(
-                    f"registry: legacy_id {legacy} duplicated on {legacy_seen[legacy]} and {fid}"
-                )
-            else:
-                legacy_seen[legacy] = fid
         directory = dirs.get(fid)
         if directory is None:
             continue
@@ -104,6 +91,8 @@ def validate(repo: Path) -> list[str]:
                 f"{directory.relative_to(repo)}: folder differs from family {fam.lower()}"
             )
             continue
+        if row.get("path") != directory.relative_to(repo).as_posix():
+            failures.append(f"registry: {fid} path differs from folder")
         if corpus.errors:
             continue
         try:

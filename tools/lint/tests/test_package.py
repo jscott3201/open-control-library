@@ -15,9 +15,9 @@ from unittest import mock
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PRODUCT_ROOT / "tools" / "lint"))
 
-import package  # noqa: E402
+import package
 
-COPIED = ("Cargo.toml", "ENGINE_PIN", "faults/registry.json", package.GENERATED)
+COPIED = ("Cargo.toml", "ENGINE_PIN", "registry.json", package.GENERATED)
 
 
 class DataPackageCheckTests(unittest.TestCase):
@@ -98,9 +98,9 @@ class DataPackageCheckTests(unittest.TestCase):
                 )
 
     def test_a_registry_row_the_table_lacks_is_refused(self):
-        path = self.root / "faults/registry.json"
+        path = self.root / "registry.json"
         registry = json.loads(path.read_text(encoding="utf-8"))
-        registry["rules"].append({"id": "AHU-9999", "family": "ahu"})
+        registry["bundles"].append({"id": "AHU-9999", "kind": "fault", "equipment": "ahu", "path": "faults/ahu/AHU-9999"})
         path.write_text(json.dumps(registry), encoding="utf-8")
         self.assert_refused("differs from what the generator writes")
         self.assert_refused("faults/ahu/AHU-9999/card.md: missing")
@@ -196,7 +196,7 @@ class DataPackageCheckTests(unittest.TestCase):
         self.assertFalse(package.included("ENGINE_PIN", ["/ENGINE_PIN/"]))
         # `*` stays inside one segment, and a longer pattern matches no shorter path.
         self.assertFalse(package.included("src/sub/a.rs", ["/src/*.rs"]))
-        self.assertFalse(package.included("faults/registry.json", ["/faults/*/*/card.md"]))
+        self.assertFalse(package.included("registry.json", ["/faults/*/*/card.md"]))
 
     def expected_listing(self):
         rows = package.registry_rows(self.root, [])
@@ -213,16 +213,16 @@ class DataPackageCheckTests(unittest.TestCase):
         rows = package.registry_rows(self.root, [])
         findings = package.compare_listing(
             [*self.expected_listing(), "assets/architecture.svg"], rows)
-        self.assertEqual(findings, ["cargo package --list: ships assets/architecture.svg,"
-                                    " which the package must not"])
+        self.assertEqual(findings, [("cargo package --list: ships assets/architecture.svg,"
+                                    " which the package must not")])
 
     def test_a_cargo_listing_that_lacks_an_embedded_file_is_refused(self):
         rows = package.registry_rows(self.root, [])
         listing = [path for path in self.expected_listing()
                    if path != "faults/ahu/AHU-0001/vectors.json"]
         self.assertEqual(package.compare_listing(listing, rows),
-                         ["cargo package --list: does not ship"
-                          " faults/ahu/AHU-0001/vectors.json"])
+                         [("cargo package --list: does not ship"
+                          " faults/ahu/AHU-0001/vectors.json")])
 
     def fake_cargo(self, script):
         """A PATH holding only a `cargo` that runs the given shell script body."""

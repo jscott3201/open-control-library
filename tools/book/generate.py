@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the mdBook source tree from the repository's canonical files.
 
 Single source of truth stays in faults/, routines/, playbooks/, clusters/, points/ and
@@ -20,9 +19,8 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from tools.lint.catalog import ROW, applies_to  # noqa: E402
-from tools.point_resolution import load_point_corpus  # noqa: E402
-
+from tools.lint.catalog import ROW, applies_to
+from tools.point_resolution import load_point_corpus
 
 SRC = REPO / "book" / "src"
 
@@ -326,17 +324,17 @@ def build_routines(destination=None):
     destination.mkdir(parents=True, exist_ok=True)
     rows = catalog_rows(REPO)
     index = ["# Control routines\n",
-             "> **Reference subsequences, not qualified deployments.** These cards expose "
+             ("> **Reference subsequences, not qualified deployments.** These cards expose "
              "independently authored G36-2018 logic for software review. The separate "
-             "generated deployment inventory remains empty.\n",
-             "The 2021 Section 5 planning inventory is unchanged. These 2018 references "
+             "generated deployment inventory remains empty.\n"),
+             ("The 2021 Section 5 planning inventory is unchanged. These 2018 references "
              "do not establish 2021 coverage, a complete terminal controller, field "
-             "commissioning, or permission to write to equipment.\n",
+             "commissioning, or permission to write to equipment.\n"),
              "| Routine | Source | Included behavior | Status |",
              "|---|---|---|---|"]
     pages = []
     for row in rows:
-        directory = safe_path(REPO / "routines", row["directory"])
+        directory = safe_path(REPO, row["path"])
         target = destination / row["id"]
         target.mkdir()
         fm, body = read_card(directory / "card.md")
@@ -344,8 +342,8 @@ def build_routines(destination=None):
             raise ValueError(f"{row['id']}: catalog/card mismatch")
         ref = boundary(directory, fm, read_json(directory / "interface.json"))
         out = [f"# {row['id']} — {row['name']}\n",
-               "> **Reference only. No deployment qualification.** Engine replay is "
-               "software evidence, not commissioning or safe actuation evidence.\n",
+               ("> **Reference only. No deployment qualification.** Engine replay is "
+               "software evidence, not commissioning or safe actuation evidence.\n"),
                "| | |", "|---|---|",
                f"| **Status** | {row['status']} |",
                f"| **Verification** | {stamp_text(fm['verified'])} |",
@@ -440,9 +438,9 @@ def main():
                 families[fam.name] = entries
 
     # Fault code map: the registry rendered as one library-wide table.
-    registry = json.loads(
-        (REPO / "faults" / "registry.json").read_text(encoding="utf-8")
-    )
+    registry = json.loads((REPO / "registry.json").read_bytes())
+    faults = [row for row in registry["bundles"] if row["kind"] == "fault"]
+    ids = {row["id"] for row in faults}
 
     # Legacy-URL redirect stubs: pre-renumbering pages redirect to the new
     # ids so external links keep working (mdBook copies non-md files from
@@ -454,16 +452,12 @@ def main():
         '<title>{old} moved to {new}</title></head>\n'
         '<body>This rule is now <a href="{new}.html">{new}</a>.</body></html>\n'
     )
-    aliases = {
-        # the sys flatline/spike pair carried a brief intermediate id the
-        # registry does not record (renamed twice on 2026-08-18)
-        "SYS-FC-100": "SYS-0009",
-        "SYS-FC-101": "SYS-0010",
-    }
-    for r in registry.get("rules", []):
-        if r.get("legacy_id"):
-            aliases[r["legacy_id"]] = r["id"]
+    aliases = json.loads((REPO / "tools/book/fault-aliases.json").read_bytes())
+    legacy = {}
     for old, new in aliases.items():
+        if not re.fullmatch(r"[A-Z]+-FC-[0-9]{3}", old) or new not in ids:
+            raise ValueError(f"invalid fault redirect: {old} -> {new}")
+        legacy.setdefault(new, []).append(old)
         fam = new.split("-")[0].lower()
         stub_dir = SRC / "faults" / fam
         if stub_dir.is_dir():
@@ -471,16 +465,16 @@ def main():
                 redirect_html.format(old=old, new=new), encoding="utf-8"
             )
     reg = ["# Fault Code Map\n",
-           "One row per rule, from [`faults/registry.json`](https://github.com/"
-           "jscott3201/open-control-library/blob/main/faults/registry.json). "
-           "`Legacy ID` is the rule's pre-renumbering code.\n",
+           ("One row per rule, from [`registry.json`](https://github.com/"
+           "jscott3201/open-control-library/blob/main/registry.json). "
+           "`Legacy ID` is the rule's pre-renumbering code.\n"),
            "| ID | Name | Family | Method | Status | Legacy ID |",
            "|---|---|---|---|---|---|"]
-    for r in registry.get("rules", []):
-        fam = r["family"]
+    for r in faults:
+        fam = r["equipment"]
         reg.append(
             f"| [{r['id']}](faults/{fam}/{r['id']}.md) | {r['name']} | {fam.upper()} "
-            f"| {r['method']} | {r['status']} | {r.get('legacy_id') or '—'} |"
+            f"| {r['method']} | {r['status']} | {', '.join(legacy.get(r['id'], [])) or '—'} |"
         )
     (SRC / "registry.md").write_text("\n".join(reg) + "\n", encoding="utf-8")
 

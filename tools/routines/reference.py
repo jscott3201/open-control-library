@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate and replay the explicitly non-deployable G36 reference catalog.
 
 Pinned oce replays the supplemental matrices; the bundle gate replays the stamped vectors.
@@ -30,7 +29,7 @@ from tools.lint.routine_bundle import (
     value_valid,
 )
 
-REGISTRY_SCHEMA = "cxf-library/routine-registry/v3"
+REGISTRY_SCHEMA = "oce/registry/v1"
 ARTIFACTS = CLASS_FILES | {"graph.oce", "graph.cxf.jsonld", "vectors.json", "receipt.json", "card.md", "diagram.svg"}
 ID_PATTERN = re.compile(r"G36-05-(0[1-9]|1[0-9]|2[0-2])-[A-Z]+(?:-[A-Z]+)*\Z")
 # The supplemental matrix retains its independent interpolation and original absolute band.
@@ -70,28 +69,34 @@ def safe_path(root: Path, relative: str) -> Path:
 
 
 def catalog_rows(root: Path = REPO) -> list[dict]:
-    value = read_json(root / "routines/registry.json")
-    exact(value, ("schema", "routines"), "routines/registry.json")
-    require(value["schema"] == REGISTRY_SCHEMA, f"routines/registry.json: schema must be {REGISTRY_SCHEMA!r}")
-    require(isinstance(value["routines"], list), "routines/registry.json: routines must be an array")
+    value = read_json(root / "registry.json")
+    exact(value, ("schema", "engine_version", "bundles"), "registry.json")
+    require(value["schema"] == REGISTRY_SCHEMA, f"registry.json: schema must be {REGISTRY_SCHEMA!r}")
+    require(isinstance(value["bundles"], list), "registry.json: bundles must be an array")
     ids, paths = set(), set()
-    for row in value["routines"]:
-        exact(row, ("id", "name", "status", "directory"), "routine row")
+    routines = []
+    for row in value["bundles"]:
+        require(isinstance(row, dict) and row.get("kind") in ("routine", "fault"), "invalid bundle kind")
+        if row["kind"] == "fault":
+            continue
+        exact(row, ("id", "name", "status", "path", "kind", "equipment", "g36", "derived_from",
+                    "content_id", "verified", "files"), "routine row")
+        routines.append(row)
         require(isinstance(row["id"], str) and ID_PATTERN.fullmatch(row["id"]) is not None, "invalid canonical routine id")
         require(row["id"] not in ids, "duplicate canonical routine id")
         ids.add(row["id"])
         require(isinstance(row["name"], str) and row["name"].strip() == row["name"] and row["name"], "invalid routine name")
         require(row["status"] == "reference", "routine status must be reference; deployment is not qualified")
-        directory = safe_path(root / "routines", row["directory"])
-        require(row["directory"].startswith("g36/"), "routine directory must be below g36/")
+        directory = safe_path(root, row["path"])
+        require(row["path"].startswith("routines/g36/"), "routine directory must be below g36/")
         require(directory.resolve() not in paths, "duplicate routine directory")
         paths.add(directory.resolve())
-    return value["routines"]
+    return routines
 
 
 def validate_bundle(root: Path, row: dict) -> dict:
     from tools.lint import routine_schemas as schemas
-    directory = safe_path(root / "routines", row["directory"])
+    directory = safe_path(root, row["path"])
     for name in ARTIFACTS:
         path = safe_path(directory, name)
         require(path.is_file(), f"{row['id']}: missing {name}")
@@ -131,7 +136,7 @@ def validate_catalog(root: Path = REPO) -> list[str]:
             validate_bundle(root, row)
         except (InvalidReference, OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
             errors.append(f"{row['id']}: {exc}")
-    registered = {(root / "routines" / row["directory"]).resolve() for row in rows}
+    registered = {(root / row["path"]).resolve() for row in rows}
     for filename in ARTIFACTS:
         for path in (root / "routines/g36").rglob(filename):
             # Only class-specific filenames participate; source inventory is separate.
@@ -171,9 +176,9 @@ def matrix_vectors(row: dict, contract: dict) -> dict:
             minimum = low if mode == 1 else 0.
             maximum = high if mode in (1, 2, 3) else 0.
             value = (1 - loop) * minimum + loop * maximum if cooling and delta <= 0 else minimum
-            add(f"airflow-matrix-{i}", dict(group_mode=mode, cooling=cooling, cooling_loop=loop,
-                occupied_min_flow=low, cooling_max_flow=high, supply_temperature=295. + delta, zone_temperature=295.),
-                dict(active_min_flow=minimum, active_max_flow=maximum, airflow_setpoint=value, warm_supply_air=delta > 0))
+            add(f"airflow-matrix-{i}", {"group_mode": mode, "cooling": cooling, "cooling_loop": loop,
+                "occupied_min_flow": low, "cooling_max_flow": high, "supply_temperature": 295. + delta, "zone_temperature": 295.},
+                {"active_min_flow": minimum, "active_max_flow": maximum, "airflow_setpoint": value, "warm_supply_air": delta > 0})
     else:
         raise InvalidReference("new reference class needs an explicit matrix oracle")
     vectors = {"schema": "oce/vectors/v1", "clock": {"step_s": 1., "horizon_s": 0.}, "scenarios": scenarios}
@@ -216,7 +221,7 @@ def main() -> int:
         for row in rows:
             item = {"id": row["id"], "engine_replay": "not-run"}
             if args.oce:
-                item["totals"] = replay_matrix(args.oce.resolve(), REPO / "routines" / row["directory"], row, validate_bundle(REPO, row))
+                item["totals"] = replay_matrix(args.oce.resolve(), REPO / row["path"], row, validate_bundle(REPO, row))
                 item["engine_replay"] = "passed"
             report["matrices"].append(item)
         print(json.dumps(report, indent=2))
