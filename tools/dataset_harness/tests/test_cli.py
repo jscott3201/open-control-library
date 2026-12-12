@@ -12,6 +12,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from jsonschema import Draft202012Validator
+
 from tools.dataset_harness import harness
 
 TEST_ROOT = Path(__file__).parent
@@ -34,6 +36,8 @@ class RuleIdentityTests(unittest.TestCase):
             binary = repo / "target/gate/oce-tools/bin/oce"
             binary.parent.mkdir(parents=True)
             binary.touch()
+            build = {"revision": harness.ENGINE_PIN, "sha256": hashlib.sha256(b"").hexdigest()}
+            binary.with_suffix(".build.json").write_text(json.dumps(build))
             with (
                 mock.patch.object(harness, "REPO", repo),
                 mock.patch.object(
@@ -45,13 +49,27 @@ class RuleIdentityTests(unittest.TestCase):
             ):
                 harness.rule_content_id("FPB-0001")
 
+    def test_stale_gate_binary_is_rejected_before_identification(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            binary = repo / "target/gate/oce-tools/bin/oce"
+            binary.parent.mkdir(parents=True)
+            binary.write_bytes(b"changed")
+            build = {"revision": harness.ENGINE_PIN, "sha256": hashlib.sha256(b"original").hexdigest()}
+            binary.with_suffix(".build.json").write_text(json.dumps(build))
+            with (
+                mock.patch.object(harness, "REPO", repo),
+                mock.patch.object(harness.subprocess, "run") as run,
+                self.assertRaisesRegex(harness.DatasetError, "does not match ENGINE_PIN"),
+            ):
+                harness.rule_content_id("FPB-0001")
+            run.assert_not_called()
+
     def test_fallback_rejects_an_off_pin_checkout(self):
         with (
             tempfile.TemporaryDirectory() as temporary,
             mock.patch.object(harness, "REPO", Path(temporary)),
-            mock.patch.object(
-                harness.subprocess, "check_output", return_value="wrong\n"
-            ),
+            mock.patch.object(harness.subprocess, "check_output", return_value="wrong\n"),
             self.assertRaisesRegex(harness.DatasetError, "differs from ENGINE_PIN"),
         ):
             harness.rule_content_id("FPB-0001")
@@ -139,6 +157,8 @@ class DatasetHarnessCliTests(unittest.TestCase):
             first_document = json.loads(first.read_text())
             second_document = json.loads(second.read_text())
             self.assertEqual(first_document, second_document)
+            schema = json.loads((TEST_ROOT.parent / "result.schema.json").read_text())
+            Draft202012Validator(schema).validate(first_document)
             self.assertEqual(first_document["schema"], "cxf-library/dataset-validation/v1")
             self.assertEqual(first_document["execution"]["verifier"]["mode"], "explicit-untrusted")
             self.assertEqual(first_document["execution"]["engine_source_revisions"], [])

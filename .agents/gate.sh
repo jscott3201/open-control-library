@@ -203,6 +203,8 @@ print(f"  synthetic FPU: {s['results']} results, {s['evaluable_samples']} evalua
       f"{s['target_detected_rule_case_pairs']}/{s['target_declared_rule_case_pairs']} targets detected, "
       f"median latency {s['median_detection_latency_s']} s")
 PY
+  else
+    echo '  dataset replay: not run'
   fi
   if [ -s target/g36-reference-results.json ]; then
     python3 - <<'PY' || echo '  reference replay: report unreadable'

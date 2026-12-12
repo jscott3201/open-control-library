@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def main() -> int:
-    if sys.argv[1:] != [
+    if len(sys.argv) != 8 or sys.argv[1:] != [
         "replay",
         sys.argv[2],
         "-",

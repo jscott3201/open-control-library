@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Static rules for the workflows in .github/workflows and for .agents/gate.sh.
 
 A workflow edit can turn the gate into a green light that proves less than it appears to. This

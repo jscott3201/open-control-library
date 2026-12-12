@@ -3,6 +3,8 @@
 import json
 import unittest
 
+from jsonschema import Draft202012Validator
+
 from tools.dataset_harness import harness
 
 
@@ -26,13 +28,19 @@ class FixtureReplay(unittest.TestCase):
             0,
         )
         document = json.loads(output.read_text())
+        schema = harness.REPO / "tools/dataset_harness/result.schema.json"
+        Draft202012Validator(json.loads(schema.read_text())).validate(document)
         self.assertEqual(document["schema"], "cxf-library/dataset-validation/v1")
         execution = document["execution"]
         self.assertEqual(execution["engine_source_revisions"], [harness.ENGINE_PIN])
         self.assertEqual(execution["verifier"]["mode"], "pinned")
         summary = document["summary"]
         self.assertEqual(summary["results"], 12)
+        self.assertEqual(summary["evaluable_samples"], 132)
+        self.assertEqual(summary["fault_free_evaluable_samples"], 24)
         self.assertEqual(summary["fault_free_alarm_samples"], 0)
         self.assertEqual(summary["target_declared_rule_case_pairs"], 1)
+        self.assertEqual(summary["target_evaluable_rule_case_pairs"], 1)
         self.assertEqual(summary["target_detected_rule_case_pairs"], 1)
+        self.assertEqual(summary["median_detection_latency_s"], 900.0)
         print("Synthetic FPU:", summary)

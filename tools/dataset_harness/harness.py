@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Offline external-dataset inspection and CXF replay CLI."""
 
 from __future__ import annotations
@@ -95,6 +94,7 @@ def rule_content_id(rule: str) -> str:
     engine = REPO.parent / "open-control"
     try:
         if oce.is_file():
+            verifier_digest(None)
             command = [str(oce)]
             cwd = REPO
         else:

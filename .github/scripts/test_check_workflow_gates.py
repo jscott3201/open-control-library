@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import check_workflow_gates as gates  # noqa: E402
+import check_workflow_gates as gates
 
 REPO = Path(__file__).resolve().parents[2]
 PR, RELEASE, BOOK = "pr-gate.yml", "release-gate.yml", "book-pages.yml"
@@ -207,8 +207,8 @@ CASES = [
      DEPLOY_ACTION, f"      - {{uses: actions/deploy-pages@{SHA}}}\n"),
     ("action-pin", "a tag through a quoted key, beside a pinned line that is only text", BOOK,
      DEPLOY_ACTION,
-     '      - "uses": actions/deploy-pages@v4\n        with:\n          note: |\n'
-     f"            uses: actions/deploy-pages@{SHA} # v4.0.5\n"),
+     ('      - "uses": actions/deploy-pages@v4\n        with:\n          note: |\n'
+     f"            uses: actions/deploy-pages@{SHA} # v4.0.5\n")),
     ("checkout-token", "a checkout keeps the job token", BOOK,
      BOOK_CHECKOUT_TOKEN, "          fetch-depth: 1\n      - run: mdbook build book\n"),
     ("job-timeout", "a job loses its timeout", BOOK, BUILD_JOB + BUILD_TIMEOUT, BUILD_JOB),
@@ -319,9 +319,9 @@ CASES = [
      "  book:\n    runs-on: ubuntu-latest\n",
      "  book:\n    if: github.event_name == 'pull_request'\n    runs-on: ubuntu-latest\n"),
     ("gate-if", "a gate step is conditional", RELEASE,
-     FULL_GATE, "      - if: github.ref == 'refs/heads/main'\n        run: |\n"
-                "          bash .agents/gate.sh full\n"),
-    ("gate-commands", "a removed dataset fixture replay is reintroduced", PR, FAULT_LIBRARY,
+     FULL_GATE, ("      - if: github.ref == 'refs/heads/main'\n        run: |\n"
+                "          bash .agents/gate.sh full\n")),
+    ("gate-commands", "an extra unpinned dataset replay command is added", PR, FAULT_LIBRARY,
      FAULT_LIBRARY + "      - run: |\n          python3 tools/dataset_harness/harness.py replay\n"),
     ("gate-commands", "the per-PR gate drops the simulation harness tests", PR,
      run_step(SIMHARNESS_TESTS), ""),
@@ -460,8 +460,8 @@ ACCEPTED = [
     ("gate-commands", "a pinned line is written with a continuation", PR,
      FAULT_LIBRARY, "      - run: |\n          python3 \\\n            tools/lint/verification_coverage.py\n"),
     ("gate-commands", "a run block has a blank line and its step a name", PR,
-     REGISTRY_LINT, "      - name: Registry lint\n        run: |\n\n"
-                    "          python3 tools/lint/registry.py\n"),
+     REGISTRY_LINT, ("      - name: Registry lint\n        run: |\n\n"
+                    "          python3 tools/lint/registry.py\n")),
     ("gate-commands", "a comment is added to a gate workflow", PR,
      "jobs:\n", "# a note\njobs:\n"),
     ("gate-commands", "a gate job is given a display name", PR,
