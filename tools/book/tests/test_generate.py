@@ -5,6 +5,7 @@ from pathlib import Path
 from tools.book import generate
 from tools.point_resolution import load_point_corpus
 
+
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 
 

@@ -35,7 +35,7 @@ A rule ships as a **bundle**: one folder whose files travel together.
 | `diagram.svg` | the block graph, drawn |
 
 All 137 faults across the fourteen families ship **verified**, with all seven
-entries above. At [the engine pin](ENGINE_PIN) (`v0.9.0`), `oce verify` replayed
+entries above. At `ENGINE_PIN` (`v0.9.0`), `oce verify` replayed
 1,885 scenarios across those faults and the two reference routines in Reference
 mode and caught all 501 mutants. For per-bundle
 totals, see `receipt.json` in each [fault](faults/) or [routine](routines/g36/) bundle.
