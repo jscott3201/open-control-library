@@ -12,7 +12,7 @@ scope: algebraic subsequence
 deployment: not qualified; not in generated deployment inventory
 verified:
   content_id: "oce:canon1:8d2077c5182bfb95f94d9cc0a30011cbe3840fe90ba959e6121b5fcbf8c8331a"
-  engine_version: "0.8.0"
+  engine_version: "0.9.0"
   spec_id: "spec:fnv1a128:42c89b93a44cb142ca90dc45b696b963"
   mutants: { caught: 1, total: 1 }
 ---

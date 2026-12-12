@@ -37,7 +37,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.8.0"
+      "S231:translationSoftwareVersion": "0.9.0"
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0003.plantOn",

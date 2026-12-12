@@ -4,7 +4,7 @@ This file is the normative contract for every file format in this repository. A 
 about a file is a requirement on that file. Where a tool enforces a requirement, the tool is named
 beside it; where no tool does yet, that is said beside it.
 
-**Conversion at L3 (#108).** All 137 registered faults ship `verified` at engine `v0.8.0`.
+**Conversion at L3 (#108).** All 137 registered faults shipped `verified` at engine `v0.8.0`.
 At L3 completion, their receipts covered 1,835 passing scenarios and showed that every mutant
 was caught. The receipts for the two G36 reference routines covered another 21 passing
 scenarios and their mutants at that milestone. Both routines retain `reference` status.
@@ -256,7 +256,7 @@ from `receipt.json`, and the names of the receipt fields are those of `docs/desi
 ```yaml
 verified:
   content_id: "oce:canon1:<64 hex digits>"
-  engine_version: "0.8.0"
+  engine_version: "0.9.0"
   spec_id: "spec:fnv1a128:<32 hex digits>"
   mutants: { caught: 2, total: 2 }
 ```
@@ -1193,11 +1193,13 @@ until library #176 and engine #961 provide a pinned trace producer.
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`v0.8.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`v0.9.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce id`, `oce import`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;
 no contract here relies on an unpinned engine branch. The routines were written by hand,
 without importing `hasInstance`. Port spelling follows the pinned catalog (G-5).
+`oce verify` selects Reference execution for both the subject and its mutants. The host
+default is Checked execution.
 
 | Dependency | Library boundary |
 |---|---|

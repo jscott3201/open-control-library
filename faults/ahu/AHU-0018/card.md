@@ -52,7 +52,7 @@ emissions:
   method: DIRECT_EMISSIONS
 verified:
   content_id: "oce:canon1:eef302d19c555c99e9c28bfe69e47c6c1eec4d90799aebc30d759de85dff8da9"
-  engine_version: "0.8.0"
+  engine_version: "0.9.0"
   spec_id: "spec:fnv1a128:d8fbd8685893bdd6a09bdb2efe9bb75d"
   mutants: { caught: 3, total: 3 }
 ---

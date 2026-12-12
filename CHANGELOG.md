@@ -7,7 +7,7 @@ git tags (`vX.Y.Z`); each pins one open-control engine revision through
 vectors against that revision.
 
 A rule's identity is its `verified.content_id`, the engine's canonical
-`oce:canon1:` id at `v0.8.0`. A change to a rule's logic, thresholds or vectors
+`oce:canon1:` id at `v0.9.0`. A change to a rule's logic, thresholds or vectors
 is a rule change and is listed here by rule ID.
 
 Pull requests are cited with their forge: `(GitHub #N)` for this repository on
@@ -15,6 +15,45 @@ GitHub, its primary forge, and `(Forgejo #N)` for the retired Forgejo history,
 whose numbers overlap GitHub's.
 
 ## [Unreleased]
+
+### Re-verify every bundle at engine v0.9.0
+
+Advance `ENGINE_PIN` to `v0.9.0` (`69b30d0`). All 1,885 scenarios pass in
+Reference mode and all 501 mutants are caught. For each bundle below, the
+emitter version changes in the graph and mutant CXF. The new mutant digests
+and `engine_version` change the receipt and its `receipt_id`; the card copies
+the new engine version. All graph and mutant content ids and vector set ids
+stay the same. (GitHub #180)
+
+- `AHU-0001`, `AHU-0002`, `AHU-0003`, `AHU-0004`, `AHU-0005`, `AHU-0006`,
+  `AHU-0007`, `AHU-0008`, `AHU-0009`, `AHU-0010`, `AHU-0011`, `AHU-0012`,
+  `AHU-0013`, `AHU-0014`, `AHU-0015`, `AHU-0016`, `AHU-0017`, `AHU-0018`,
+  `AHU-0019`, `AHU-0020`, `AHU-0021`, `AHU-0022`, `AHU-0023`, `AHU-0024`,
+  `AHU-0025`, `AHU-0026`, `AHU-0027`, `AHU-0028`, `AHU-0029`, `AHU-0030`,
+  `AHU-0031`, `AHU-0032`, `AHU-0033`, `AHU-0034`, `AHU-0035`, `AHU-0036`,
+  `AHU-0037`, `AHU-0038`, `AHU-0039`
+- `CHW-0001`, `CHW-0002`, `CHW-0003`, `CHW-0004`, `CHW-0005`, `CHW-0006`,
+  `CHW-0007`, `CHW-0008`, `CHW-0009`
+- `ERV-0001`, `ERV-0002`, `ERV-0003`, `ERV-0004`, `ERV-0005`
+- `FCU-0001`, `FCU-0002`, `FCU-0003`, `FCU-0004`, `FCU-0005`, `FCU-0006`,
+  `FCU-0007`
+- `FPB-0001`, `FPB-0002`, `FPB-0003`, `FPB-0004`, `FPB-0005`, `FPB-0006`
+- `HP-0001`, `HP-0002`, `HP-0003`, `HP-0004`, `HP-0005`, `HP-0006`, `HP-0007`,
+  `HP-0008`
+- `HW-0001`, `HW-0002`, `HW-0003`, `HW-0004`, `HW-0005`, `HW-0006`, `HW-0007`,
+  `HW-0008`, `HW-0009`, `HW-0010`, `HW-0011`, `HW-0012`
+- `HX-0001`, `HX-0002`, `HX-0003`
+- `PMP-0001`, `PMP-0002`, `PMP-0003`, `PMP-0004`, `PMP-0005`, `PMP-0006`
+- `RTU-0001`, `RTU-0002`, `RTU-0003`, `RTU-0004`, `RTU-0005`, `RTU-0006`,
+  `RTU-0007`, `RTU-0008`, `RTU-0009`, `RTU-0010`, `RTU-0011`
+- `SYS-0001`, `SYS-0002`, `SYS-0003`, `SYS-0004`, `SYS-0005`, `SYS-0006`,
+  `SYS-0007`, `SYS-0008`, `SYS-0009`, `SYS-0010`
+- `TOWER-0001`, `TOWER-0002`, `TOWER-0003`, `TOWER-0004`, `TOWER-0005`,
+  `TOWER-0006`
+- `VAV-0001`, `VAV-0002`, `VAV-0003`, `VAV-0004`, `VAV-0005`, `VAV-0006`,
+  `VAV-0007`, `VAV-0008`, `VAV-0009`, `VAV-0010`
+- `VFD-0001`, `VFD-0002`, `VFD-0003`, `VFD-0004`, `VFD-0005`
+- `G36-05-03-ZONE-STATE`, `G36-05-05-COOLING-AIRFLOW-SETPOINT`
 
 ### Retire the library replay and graph-authoring tools
 

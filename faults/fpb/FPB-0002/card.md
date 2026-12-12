@@ -58,7 +58,7 @@ energy_impact:
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
 verified:
   content_id: "oce:canon1:b6efbd30d576095757cd0a25309a42e8dc15180f938223e516b874ae49b27493"
-  engine_version: "0.8.0"
+  engine_version: "0.9.0"
   spec_id: "spec:fnv1a128:b6b6bc84ad516f25c43551d118b19f22"
   mutants: { caught: 3, total: 3 }
 ---
