@@ -1194,7 +1194,7 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`e45a6190`, engine version `0.9.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`df80f1f7`, engine version `0.9.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;
 no contract here relies on an unpinned engine branch. The routines were written by hand,
@@ -1206,5 +1206,5 @@ default is Checked execution.
 |---|---|
 | Authoring features and enum ports (engine #487, #465) | The library uses scalar, unconditional routine boundaries. Modes use Integer codes as declared on the card. A broader profile needs a contract change. |
 | Banded and conditional comparisons (engine #741), file-backed series (#685) | `within`/`of` and `when` are available at the pin. Stamped bundles still require exact comparison; the separate generated matrix can name a band. No bundle ships file-backed series or a `reference/` directory. |
-| Registry index and `oce fetch` (engine #515) | The pin supplies the schema and reader. Fetch is separate engine work (#990). |
+| Registry index and `oce fetch` (engine #515, #990) | The pin supplies the registry schema, reader and `oce fetch` (engine #998). |
 | Engine release-gate replay and vendored conformance cases (engine #516, #517) | These consume library evidence, not the other way around. |

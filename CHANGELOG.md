@@ -16,6 +16,14 @@ whose numbers overlap GitHub's.
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-12
+
+### Pin the engine with `oce fetch` (GitHub #185)
+
+Advance `ENGINE_PIN` from `e45a6190` to `df80f1f7` for `oce fetch` (engine #998).
+The engine version stays `0.9.0`. Re-verification leaves all bundles, stamps,
+receipts and `registry.json` byte-identical.
+
 ### Unify the card identifier (GitHub #186)
 
 All 139 cards use `ocl/card/v1`. Both lints reject the former fault identifier.
@@ -719,5 +727,6 @@ they differ.
   by a single `CI OK` status. The Forgejo workflow is removed; GitHub is the
   primary forge.
 
-[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jscott3201/open-control-library/releases/tag/v0.2.0
 [0.1.0]: https://github.com/jscott3201/open-control-library/releases/tag/v0.1.0
