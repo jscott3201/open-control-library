@@ -1,20 +1,26 @@
 # Changelog
 
 All notable changes to open-control-library are recorded here. The format
-follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases are
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases
+follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases are
 git tags (`vX.Y.Z`); each pins one open-control engine revision through
 `ENGINE_PIN`, and every rule marked `verified` in that release passed its
 vectors against that revision.
 
 A rule's identity is its `verified.content_id`, the engine's canonical
 `oce:canon1:` id at `v0.9.0`. A change to a rule's logic, thresholds or vectors
-is a rule change and is listed here by rule ID.
+is a rule change and is listed by rule ID here or in a linked table for bulk changes.
 
-Pull requests are cited with their forge: `(GitHub #N)` for this repository on
-GitHub, its primary forge, and `(Forgejo #N)` for the retired Forgejo history,
-whose numbers overlap GitHub's.
+Entries assembled from fragments, from the release after v0.2.0, cite issues
+as `(#N)`. Earlier releases distinguish
+`(GitHub #N)` from `(Forgejo #N)` because the retired forge's numbers overlap
+GitHub's.
 
 ## [Unreleased]
+
+Entries for the next release are fragments in [`changelog.d/`](changelog.d/).
+See the [fragment format](changelog.d/README.md) or run
+`python3 scripts/changelog.py preview` to read the pending changes.
 
 ## [0.2.0] — 2026-12-12
 
