@@ -68,6 +68,41 @@ class BrickInputFixtures(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, reason):
                 validate_input(self.graph, "zone", entry, 64)
 
+    def test_required_name_and_known_family(self):
+        for family, entry, reason in (
+            ("zone", {k: v for k, v in ZONE.items() if k != "name"}, "missing name"),
+            ("zone", {**ZONE, "name": ""}, "missing name"),
+            ("unknown", ZONE, "missing family"),
+        ):
+            with (
+                self.subTest(family=family, entry=entry),
+                self.assertRaisesRegex(ValueError, reason),
+            ):
+                validate_input(self.graph, family, entry, 64)
+
+    def test_component_spelling_and_retirement(self):
+        # A declared lower-case equipment class isolates the capitalization check.
+        graph = Graph()
+        for term, parent in (
+            (ontology.BRICK.Sensor, ontology.BRICK.Point),
+            (ontology.BRICK.fan, ontology.BRICK.Equipment),
+        ):
+            graph.add((term, RDF.type, OWL.Class))
+            graph.add((term, RDFS.subClassOf, parent))
+        for source, name, reason in (
+            (graph, "fan", "component does not match qualifier"),
+            (self.graph, "Fresh_Air_Fan", "component: deprecated"),
+            (self.graph, "AHU", "component: aliased"),
+        ):
+            entry = {
+                **ZONE,
+                "name": "Sensor__" + name,
+                "class": ROLE["class"],
+                "component": {"ontology": "brick", "name": name, "relation": "part"},
+            }
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, reason):
+                validate_input(source, "sys", entry, 64)
+
     def test_roles_and_components(self):
         validate_input(self.graph, "sys", ROLE, 64)
         with self.assertRaisesRegex(ValueError, "requires a component or role"):

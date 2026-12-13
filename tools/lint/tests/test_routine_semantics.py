@@ -172,6 +172,21 @@ class RoutineSemanticTests(unittest.TestCase):
                 self.assert_error(expected)
                 path.write_bytes(original)
 
+    def test_governed_directory_links_are_refused_before_listing(self):
+        for relative in ("routines/ontology", "routines", "routines/ontology/shacl"):
+            with self.subTest(relative=relative):
+                directory = self.root / relative
+                target = directory.rename(self.root / "valid-directory")
+                directory.symlink_to(target, target_is_directory=True)
+                try:
+                    with mock.patch.object(Path, "iterdir", side_effect=AssertionError):
+                        self.assert_error(
+                            f"{relative}: symlink in governed directory path"
+                        )
+                finally:
+                    directory.unlink()
+                    target.rename(directory)
+
     def test_governed_schema_pin_vocabulary_and_fixture_files_fail_closed(self):
         missing_paths = (
             "routines/schemas/routine-semantic-profile.schema.json",

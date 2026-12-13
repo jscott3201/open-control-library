@@ -3,6 +3,7 @@
 import json
 import subprocess
 import unittest
+from unittest import mock
 
 from tools.dataset_harness.harness import ENGINE_PIN, REPO, verifier_digest
 from tools.lint.brick_inputs import check_length
@@ -30,9 +31,11 @@ def accepts(size):
             result.returncode == 1
             and not report["ok"]
             and any(
-                finding["code"] == "invalid-name"
-                and finding["subject"] == name
-                and f"{size} bytes long" in finding["detail"]
+                finding["code"] == "invalid-name" and finding["subject"] == name
+                for finding in report["findings"]
+            )
+            and all(
+                f" {size} bytes long" in finding["detail"]
                 for finding in report["findings"]
             )
         ):
@@ -41,6 +44,29 @@ def accepts(size):
 
 
 class PinnedInputLimit(unittest.TestCase):
+    def test_unrelated_finding_invalidates_length_refusal(self):
+        report = {
+            "command": "validate",
+            "ok": False,
+            "errors": [],
+            "findings": [
+                {
+                    "code": "invalid-name",
+                    "subject": "A" * 65,
+                    "detail": "name is 65 bytes long",
+                },
+                {
+                    "code": "empty-sequence",
+                    "subject": "sequence",
+                    "detail": "no blocks",
+                },
+            ],
+        }
+        with mock.patch.object(subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess([], 1, json.dumps(report))
+            with self.assertRaisesRegex(ValueError, "unexpected oce result"):
+                accepts(65)
+
     def test_identifier_limit(self):
         verifier_digest(
             None

@@ -86,7 +86,7 @@ def _govern_files(repo_root, relative_root, expected_names, errors):
             if path.is_file() and not path.is_symlink():
                 actual_names.add(path.name)
             elif path != repo_root / SHACL_ROOT or not path.is_dir() or path.is_symlink():
-                errors.append(f"{relative_root / path.name}: unexpected governed entry")
+                errors.append(f"{(relative_root / path.name).as_posix()}: unexpected governed entry")
     for name in sorted(set(expected_names) - actual_names):
         errors.append(f"{(relative_root / name).as_posix()}: governed file is missing")
     for name in sorted(actual_names - set(expected_names)):
@@ -694,6 +694,14 @@ def _check_fixture_placement(repo_root, errors):
 def validate(repo_root=REPO_ROOT):
     """Return deterministic offline semantic-contract errors."""
     repo_root = Path(repo_root)
+    # Check from the repository down before any schema or vocabulary traversal.
+    for root in (ONTOLOGY_ROOT, SHACL_ROOT, FIXTURE_ROOT):
+        directory = repo_root
+        for part in root.parts:
+            directory /= part
+            if directory.is_symlink():
+                label = directory.relative_to(repo_root).as_posix()
+                return [f"{label}: symlink in governed directory path"]
     errors = routine_schemas._dependency_errors()
     if _pyshacl_validate is None and not any(
         error.startswith("dependency pyshacl") for error in errors
