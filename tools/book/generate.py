@@ -406,6 +406,36 @@ def read_fault_aliases(root: Path) -> dict:
     return aliases
 
 
+def build_guides(registry):
+    """Keep links browsable in Git and resolve them to the book's generated pages."""
+    destination = SRC / "guides"
+    destination.mkdir()
+    targets = {
+        "SCHEMA.md": "schema.md",
+        "registry.json": "registry.md",
+        "routines/README.md": "routines/index.md",
+    }
+    for row in registry["bundles"]:
+        if row["kind"] == "fault":
+            targets[f"{row['path']}/card.md"] = f"{row['path']}.md"
+        else:
+            targets[f"{row['path']}/card.md"] = f"routines/{row['id']}/index.md"
+    for dictionary in (REPO / "points").glob("*.points.json"):
+        targets[f"points/{dictionary.name}"] = (
+            f"points/{dictionary.name.removesuffix('.points.json')}.md"
+        )
+
+    chapters = []
+    for name in ("bindings.md", "replay.md", "routines.md"):
+        text = (REPO / "book/guides" / name).read_text(encoding="utf-8")
+        text = re.sub(
+            r"\]\(\.\./\.\./([^#)]+)", lambda m: "](../" + targets.get(m[1], m[1]), text
+        )
+        (destination / name).write_text(text, encoding="utf-8")
+        chapters.append(f"- [{text.splitlines()[0].removeprefix('# ')}](guides/{name})")
+    return chapters
+
+
 def main():
     point_corpus = load_point_corpus(REPO).require_valid()
     if SRC.exists():
@@ -428,21 +458,15 @@ def main():
         for asset_svg in (SRC / "assets").rglob("*.svg"):
             copy_svg(asset_svg, asset_svg)
     intro = (REPO / "README.md").read_text(encoding="utf-8")
-    intro = intro.replace("**`SCHEMA.md`**", "**[`SCHEMA.md`](schema.md)**")
+    intro = intro.replace("](book/guides/", "](guides/")
+    intro = intro.replace("](registry.json)", "](registry.md)")
     intro = intro.replace("](SCHEMA.md", "](schema.md")
     intro = intro.replace("](routines/README.md", "](routines/index.md")
-    intro = intro.replace("](Handoff.md)", "](handoff.md)")
     handoff = (REPO / "Handoff.md").read_text(encoding="utf-8")
     handoff = handoff.replace("](routines/README.md)", "](routines/index.md)")
     handoff = handoff.replace("](routines/g36/PASS1-REVIEW.md)", "](routine-review.md)")
     (SRC / "handoff.md").write_text(handoff, encoding="utf-8")
     shutil.copyfile(REPO / "routines/g36/PASS1-REVIEW.md", SRC / "routine-review.md")
-    # Fault-dir asset links flatten in the book (<ID>/diagram.svg -> <ID>.svg)
-    # and embed as self-links so wide graphs open full-size.
-    intro = re.sub(r"!\[([^\]]*)\]\(faults/(\w+)/([A-Z]+-\d+)/diagram\.svg\)",
-                   r"[![\1](faults/\2/\3.svg)](faults/\2/\3.svg)", intro)
-    intro = re.sub(r"\(faults/(\w+)/([A-Z]+-\d+)/diagram\.svg\)",
-                   r"(faults/\1/\2.svg)", intro)
     # License files are not book pages; point at the repository.
     for lic in ("LICENSE-APACHE", "LICENSE-MIT"):
         intro = intro.replace(
@@ -508,8 +532,14 @@ def main():
     point_pages = build_points(point_corpus)
 
     routine_pages = build_routines()
-    summary = ["# Summary\n", "[Introduction](index.md)", "[Schema](schema.md)\n",
-               "# Control Routines\n", "- [Reference catalog](routines/index.md)"]
+    summary = [
+        "# Summary\n",
+        "[Introduction](index.md)\n",
+        "# Worked examples\n",
+        *build_guides(registry),
+        "\n# Control Routines\n",
+        "- [Reference catalog](routines/index.md)",
+    ]
     for rid, name in routine_pages:
         summary.append(f"  - [{name}](routines/{rid}/index.md)")
         summary.append(f"    - [Source interpretation](routines/{rid}/source.md)")
@@ -519,6 +549,7 @@ def main():
         for fid, name in entries:
             summary.append(f"  - [{fid} — {name}](faults/{fam}/{fid}.md)")
     summary.append("\n# Reference\n")
+    summary.append("- [Schema](schema.md)")
     summary.append("- [G36 first-pass review](routine-review.md)")
     summary.append("- [G36 agent handoff](handoff.md)")
     summary.append("- [Fault Code Map](registry.md)")
