@@ -14,7 +14,6 @@ from rdflib.namespace import RDF, XSD
 
 from tools.lint import routine_semantics
 
-
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 SCHEMA_FILES = tuple(
     f"routines/schemas/{name}" for name in routine_semantics.routine_schemas.SCHEMA_FILES
@@ -173,10 +172,26 @@ class RoutineSemanticTests(unittest.TestCase):
                 self.assert_error(expected)
                 path.write_bytes(original)
 
+    def test_governed_directory_links_are_refused_before_listing(self):
+        for relative in ("routines/ontology", "routines", "routines/ontology/shacl"):
+            with self.subTest(relative=relative):
+                directory = self.root / relative
+                target = directory.rename(self.root / "valid-directory")
+                directory.symlink_to(target, target_is_directory=True)
+                try:
+                    with mock.patch.object(Path, "iterdir", side_effect=AssertionError):
+                        self.assert_error(
+                            f"{relative}: symlink in governed directory path"
+                        )
+                finally:
+                    directory.unlink()
+                    target.rename(directory)
+
     def test_governed_schema_pin_vocabulary_and_fixture_files_fail_closed(self):
         missing_paths = (
             "routines/schemas/routine-semantic-profile.schema.json",
             "routines/ontology/ontology-pins.json",
+            "routines/ontology/brick-extension.nt",
             "routines/ontology/ocl-vocabulary.ttl",
             "routines/ontology/shacl/open-control-routine-shapes.ttl",
             PROFILE_PATH,
@@ -192,15 +207,20 @@ class RoutineSemanticTests(unittest.TestCase):
         extras = (
             "routines/schemas/extra.schema.json",
             "routines/ontology/extra.ttl",
+            "routines/ontology/.hidden.nt",
+            "routines/ontology/other/new.nt",
             "routines/ontology/shacl/extra.ttl",
             "tools/lint/tests/fixtures/routine_semantics/extra.jsonld",
         )
         for relative_path in extras:
             with self.subTest(relative_path=relative_path):
                 path = self.root / relative_path
+                path.parent.mkdir(exist_ok=True)
                 path.write_text("{}\n", encoding="utf-8")
                 self.assert_error("unexpected")
                 path.unlink()
+                if path.parent.name == "other":
+                    path.parent.rmdir()
 
     def test_schema_refs_are_local_and_resolvable(self):
         schema_path = "routines/schemas/routine-semantic-profile.schema.json"
@@ -321,14 +341,10 @@ class RoutineSemanticTests(unittest.TestCase):
 
         manifest, graph = self.parse_jsonld(MANIFEST_PATH)
         manifest_id = URIRef(manifest["@id"])
-        self.assertEqual(
-            graph.value(manifest_id, OCL.freshnessLimitSeconds).datatype,
-            XSD.double,
-        )
-        self.assertEqual(
-            graph.value(manifest_id, OCL.timeAlignmentWindowSeconds).datatype,
-            XSD.double,
-        )
+        for predicate in (OCL.freshnessLimitSeconds, OCL.timeAlignmentWindowSeconds):
+            value = graph.value(manifest_id, predicate)
+            assert isinstance(value, Literal)
+            self.assertEqual(value.datatype, XSD.double)
 
     def test_software_source_signal_id_is_preserved_as_an_iri(self):
         signal_id = "urn:open-control-library:software-signal:north-zone-temperature"
@@ -363,7 +379,7 @@ class RoutineSemanticTests(unittest.TestCase):
             pin_path,
             lambda value: value["brick"].update(release="latest"),
         )
-        self.assert_error("$.brick.release must be 'v1.4.4'")
+        self.assert_error("$.brick.release must be 'v1.5.0'")
         (self.root / pin_path).write_bytes(pin_original)
 
         self.mutate(
@@ -375,6 +391,17 @@ class RoutineSemanticTests(unittest.TestCase):
 
         vocabulary_path.write_bytes(vocabulary_original + b"\n# changed bytes\n")
         self.assert_error("SHA-256 must be")
+
+    def test_extension_bytes_and_release_record_are_pinned(self):
+        path = self.root / routine_semantics.EXTENSION
+        path.write_bytes(path.read_bytes() + b" # changed bytes")
+        self.assert_error("brick-extension.nt: SHA-256 must be")
+        self.restore(routine_semantics.EXTENSION)
+        self.mutate(
+            "routines/ontology/ontology-pins.json",
+            lambda pins: pins["oco"].update(upstream_manifest_sha256="0" * 64),
+        )
+        self.assert_error("$.oco.upstream_manifest_sha256 must be")
 
     def test_malformed_turtle_is_reported_without_a_traceback(self):
         path = self.root / "routines/ontology/ocl-vocabulary.ttl"

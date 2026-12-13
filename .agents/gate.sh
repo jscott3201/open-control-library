@@ -141,6 +141,7 @@ step 'svg fitment lint' python3 tools/lint/svg_fitment.py
 step 'fault registry, cards, CXF, vectors and point references' python3 tools/lint/registry.py
 step 'catalog relationship lint' python3 tools/lint/catalog.py
 step 'data package matches the tree' python3 tools/lint/package.py
+step 'fetch and verify pinned Brick and QUDT' bash .github/scripts/pinned-sources.sh ontology
 step 'point semantic lint' python3 tools/lint/point_semantics.py
 step 'routine catalog lint: unit tests' python3 -m unittest discover -s tools/lint/tests -v
 step 'routine catalog lint: schemas' python3 tools/lint/routine_schemas.py
@@ -175,6 +176,7 @@ install_oce() {
 step 'pinned sources at their pins, and the toolchain the pinned engine names' pinned_sources
 engine_step 'install oce from the pinned source' install_oce
 engine_step 'record pinned oce build identity' python3 tools/dataset_harness/record_build.py
+engine_step 'probe pinned oce input identifier limit' python3 -m unittest tools.lint.tests.pinned_input_limit -v
 engine_step 'bundle index matches pinned schema, cards and files' python3 tools/generate_registry.py --check
 engine_step 'every registered bundle verified with pinned oce' python3 tools/lint/verification_coverage.py
 

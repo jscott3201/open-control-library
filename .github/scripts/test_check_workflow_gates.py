@@ -187,6 +187,8 @@ DEPLOY_IF = (
 BUILD_JOB = "  build:\n    runs-on: ubuntu-latest\n"
 BUILD_TIMEOUT = "    timeout-minutes: 15\n"
 ESCAPED_SOFT_FAILURE_KEY = '"continue-on-\\x65rror"'
+SCRIPT_ONTOLOGY = "step 'a gate command' bash .github/scripts/pinned-sources.sh ontology\n"
+SCRIPT_POINTS = "step 'a gate command' python3 tools/lint/point_semantics.py\n"
 SCRIPT_REGISTRY_LINT = "step 'a gate command' python3 tools/lint/registry.py\n"
 SCRIPT_CARGO_TEST = "cargo test --locked\n"
 SCRIPT_INSTALL_OCE = f"  {gates.INSTALL_OCE}\n"
@@ -329,6 +331,12 @@ CASES = [
     ("gate-if", "a gate step is conditional", RELEASE,
      FULL_GATE, ("      - if: github.ref == 'refs/heads/main'\n        run: |\n"
                 "          bash .agents/gate.sh full\n")),
+    ("gate-commands", "workflow replaces ontology fetch with checkout check", PR,
+     "pinned-sources.sh ontology", "pinned-sources.sh check"),
+    ("gate-script", "point lint precedes its ontology fetch", GATE_SCRIPT_NAME,
+     SCRIPT_ONTOLOGY + SCRIPT_POINTS, SCRIPT_POINTS + SCRIPT_ONTOLOGY),
+    ("gate-script", "script replaces ontology fetch with checkout check", GATE_SCRIPT_NAME,
+     "pinned-sources.sh ontology", "pinned-sources.sh check"),
     ("gate-commands", "an extra unpinned dataset replay command is added", PR, FAULT_LIBRARY,
      FAULT_LIBRARY + "      - run: |\n          python3 tools/dataset_harness/harness.py replay\n"),
     ("gate-commands", "the per-PR gate swaps changelog and release notes tests", PR,

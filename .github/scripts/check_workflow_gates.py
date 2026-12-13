@@ -131,6 +131,7 @@ PR_GATE = {
         "python3 tools/lint/registry.py",
         "python3 tools/lint/catalog.py",
         "python3 tools/lint/package.py",
+        "bash .github/scripts/pinned-sources.sh ontology",
         "python3 tools/lint/point_semantics.py",
         "python3 -m unittest discover -s tools/lint/tests -v",
         "python3 tools/lint/routine_schemas.py",
@@ -150,6 +151,7 @@ PR_GATE = {
         INSTALL_OCE,
         "python3 tools/dataset_harness/record_build.py",
         INSTALL_REQUIREMENTS,
+        "python3 -m unittest tools.lint.tests.pinned_input_limit -v",
         "python3 tools/generate_registry.py --check",
         "python3 tools/lint/verification_coverage.py",
         (
@@ -711,7 +713,7 @@ def check_gate_script(path: Path) -> list[str]:
                 fail(f"function `{function}` ends before the pinned line"
                      f" `{pinned[len(body)]}`")
 
-    direct, called = set(), set()
+    direct, called = [], set()
     for line in top:
         if not STEP_CALL.match(line):
             continue
@@ -726,9 +728,9 @@ def check_gate_script(path: Path) -> list[str]:
             fail(f"the step `{line}` holds a control operator; a step line is one command, so"
                  " that the result `step` records is that command's")
         elif command[0] == "env":
-            direct.add(command[1:])
+            direct.append(command[1:])
         elif command[0] not in functions:
-            direct.add(command)
+            direct.append(command)
         elif len(command) > 1 or command[0] not in SCRIPT_STEP_FUNCTIONS:
             fail(f"the step `{line}` calls a function of the script that is not a pinned step"
                  " function, or calls one with arguments")
@@ -743,7 +745,11 @@ def check_gate_script(path: Path) -> list[str]:
     for command, written in pinned_direct.items():
         if command not in direct:
             fail(f"no step runs the gate command `{written}`, which pr-gate.yml runs")
-    for command in sorted(direct - set(pinned_direct)):
+    fetch = words("bash .github/scripts/pinned-sources.sh ontology")
+    lint = words("python3 tools/lint/point_semantics.py")
+    if fetch in direct and lint in direct and direct.index(fetch) > direct.index(lint):
+        fail("the ontology fetch must precede the point semantic lint")
+    for command in sorted(set(direct) - set(pinned_direct)):
         fail(f"a step runs `{shlex.join(command)}`, which the pin does not list and"
              " pr-gate.yml does not run")
     for function in SCRIPT_STEP_FUNCTIONS:

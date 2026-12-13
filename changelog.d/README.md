@@ -45,7 +45,10 @@ changes in the same PR into their own fragments.
   (PR #175, eligibility contracts), including semantic shifts at a pin advance.
 - **Engine pin:** `ENGINE_PIN` advances (PR #181). If IDs move, add a separate
   **Breaking (identity):** fragment.
-- **Dictionary:** additive points or terms (PR #172 added `local_day`).
+- **Dictionary:** additive points or terms (PR #172 added `local_day`), and
+  metadata corrections that preserve canonical names, such as replacement
+  classes or quantity kinds at a pin advance. Flag changes for consumers
+  that match literal metadata.
 
 Leave general entries and vector or mutant additions proving unchanged
 behaviour unmarked (PRs #153–#163). Every breaking marker requires a matching

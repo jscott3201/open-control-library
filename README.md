@@ -60,7 +60,7 @@ Here's a real one — AHU-0016, simultaneous heating and cooling:
   [Fault Code Map](https://jscott3201.github.io/open-control-library/registry.html)
   lists them all.
 - **Point dictionaries** (`points/`) — every canonical point name grounded in
-  Brick 1.4.4 and ASHRAE 223P, so binding a rule to a real building is
+  Brick 1.5.0 and ASHRAE 223P, so binding a rule to a real building is
   mechanical.
 - **Remediation playbooks** (`playbooks/`) — verify → remote fix → on-site
   service → confirm, with typical costs and times.

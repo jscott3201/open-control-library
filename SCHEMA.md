@@ -672,7 +672,7 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
-      "verified_version": "1.4.4"
+      "verified_version": "1.5.0"
     },
     "s223": {
       "iri": "http://data.ashrae.org/standard223#",
@@ -680,11 +680,11 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
     },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     },
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     }
   },
   "imports": ["points/zone.points.json"],
@@ -746,8 +746,12 @@ transform such as a saturation temperature from a pressure. The entry's `notes` 
 derivation and its site-specific inputs. A rule consumes a derived point exactly as it consumes a
 physical one, and the derivation never appears in a graph.
 
-`tools/lint/point_semantics.py` reads local files with no network access. It does not prove that an
-external term exists in its ontology, evaluate topology or SHACL, or certify a building instance.
+`tools/lint/point_semantics.py` reads local files with no network access. For P-7 it requires
+each non-null `brick` to name a declared, non-deprecated Brick class without `brick:aliasOf`
+that is `brick:Point` or reaches it through transitive `rdfs:subClassOf` links.
+It checks non-null `qudt_unit`, `s223.unit` and `s223.quantitykind` against declared,
+non-deprecated QUDT units and quantity kinds. It does not check ASHRAE 223 term existence,
+evaluate topology or SHACL, or certify a building instance.
 The engine executes CXF and does not read a dictionary.
 
 ## Registries
@@ -912,14 +916,22 @@ ids and hashes, and this file does not repeat them.
 
 | Authority | Namespace | Version |
 |---|---|---|
-| Brick | `https://brickschema.org/schema/Brick#` | 1.4.4 |
+| Brick | `https://brickschema.org/schema/Brick#` | 1.5.0 |
 | ASHRAE 223 compatibility | `http://data.ashrae.org/standard223#`, with the Guideline 36 extension `http://data.ashrae.org/standard223/1.0/extensions/g36#` | `1.0.0-ppr.2.1` |
-| QUDT | `http://qudt.org/vocab/quantitykind/` and `http://qudt.org/vocab/unit/` | 3.1.4 |
+| QUDT | `http://qudt.org/vocab/quantitykind/` and `http://qudt.org/vocab/unit/` | 3.3.0 |
+| Open Control Ontology (`oco`) | `https://w3id.org/open-control/brick#` | `0.1.0`, the file `routines/ontology/brick-extension.nt` |
 | OCL (this library) | `urn:open-control-library:ontology:` | `0.1.0-draft`, the file `routines/ontology/ocl-vocabulary.ttl` |
 
 The ASHRAE 223 artifact is a public-review compatibility baseline, not the published standard. It
-imports a later QUDT than the one pinned here; the pin record keeps that as an observation and it
+imports an earlier QUDT than the one pinned here; the pin record keeps that as an observation and it
 does not replace the library's QUDT authority.
+
+The gate fetches only Brick (BSD-3-Clause) and the unit and quantity-kind graphs from
+[QUDT.org](https://qudt.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+into `target/ontology/`. The `oco` record identifies the tagged commit, upstream artifact,
+SHA-256, namespace, `owl:versionInfo` and digest of `pins/upstream.json`. The tracked
+N-Triples file is that release artifact byte for byte. The point lint verifies all four
+digests before parsing, follows no imports and never dereferences namespace IRIs.
 
 `ocl-vocabulary.ttl` holds only the library's own profile, connector-binding, software-signal,
 derived-signal, aggregate, derivation and policy terms. It imports nothing. Its SHA-256 is in the
@@ -931,7 +943,7 @@ and every OCL term it uses is declared by `ocl-vocabulary.ttl`. It defines no SP
 no SHACL-AF rule and no SHACL-JS.
 
 **Check:** `tools/lint/routine_semantics.py` checks the closed pin record, recomputes the
-vocabulary's hash, parses the local Turtle, and validates with no import and no inference.
+hashes of both tracked vocabularies, parses the local Turtle, and validates with no import and no inference.
 
 #### Routine semantic profiles (`ocl/routine-semantic-profile/v1`)
 
@@ -982,8 +994,8 @@ manifest's output id, and a manifest output is referenced by exactly one derived
 schema registry, refuses unsafe JSON-LD before parsing, and passes each fixture's graph to
 pySHACL 0.31.0 with imports, inference, advanced features, JavaScript and in-place mutation off.
 The two fixtures under `tools/lint/tests/fixtures/routine_semantics/` are synthetic; their point
-references are examples of syntax and are not resolved against the dictionaries. No external
-ontology is vendored or fetched, so a Brick, ASHRAE 223 or QUDT CURIE is checked for syntax and for
+references are examples of syntax and are not resolved against the dictionaries. In these
+routine fixtures a Brick, ASHRAE 223 or QUDT CURIE is checked for syntax and for
 the class and aspect policy above, not for existence in its ontology.
 
 #### Fixtures
