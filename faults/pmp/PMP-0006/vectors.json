@@ -23,9 +23,9 @@
       "name": "baseline_zero_not_evaluable",
       "description": "A zero expected-power baseline is not evaluable; no divide exists and both diagnostic/fault outputs stay false.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 10.0,
-        "pump_kw_expected": 0.0
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 10.0,
+        "Expected_Pump_Power": 0.0
       },
       "expect": [
         {
@@ -52,9 +52,9 @@
       "name": "baseline_negative_not_evaluable",
       "description": "A negative expected value remains numerically safe and not evaluable; cross-multiplication creates no Inf or NaN path.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 10.0,
-        "pump_kw_expected": -1.0
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 10.0,
+        "Expected_Pump_Power": -1.0
       },
       "expect": [
         {
@@ -81,9 +81,9 @@
       "name": "baseline_just_below_floor",
       "description": "The denominator guard is strict below its configured floor.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 2.0,
-        "pump_kw_expected": 0.49
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 2.0,
+        "Expected_Pump_Power": 0.49
       },
       "expect": [
         {
@@ -110,9 +110,9 @@
       "name": "baseline_exact_floor",
       "description": "Exactly minimum_expected_kw remains not evaluable under the strict comparator.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 2.0,
-        "pump_kw_expected": 0.5
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 2.0,
+        "Expected_Pump_Power": 0.5
       },
       "expect": [
         {
@@ -139,9 +139,9 @@
       "name": "baseline_just_above_floor",
       "description": "A small but valid baseline makes evaluability true and can support the full delayed verdict.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 0.7,
-        "pump_kw_expected": 0.51
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 0.7,
+        "Expected_Pump_Power": 0.51
       },
       "expect": [
         {
@@ -174,9 +174,9 @@
       "name": "actual_equals_expected",
       "description": "Measured power on the baseline has zero positive residual.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 10.0,
-        "pump_kw_expected": 10.0
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 10.0,
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -203,9 +203,9 @@
       "name": "exact_positive_residual_threshold",
       "description": "Exactly 15 percent excess is clear because the comparison is strict.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 11.5,
-        "pump_kw_expected": 10.0
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 11.5,
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -232,9 +232,9 @@
       "name": "just_above_positive_residual",
       "description": "One test increment above 15 percent asserts yPowerHigh immediately and yFault after 30 minutes.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 11.51,
-        "pump_kw_expected": 10.0
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 11.51,
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -261,9 +261,9 @@
       "name": "negative_residual_not_this_rule",
       "description": "Actual power below expected is deliberately silent; delivery/proof faults own that direction.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 8.0,
-        "pump_kw_expected": 10.0
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 8.0,
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -290,9 +290,9 @@
       "name": "stopped_pump_exposes_diagnostic_only",
       "description": "Power residual direction is diagnostic detail independent of status, while yFault remains status-gated.",
       "inputs": {
-        "pump_status": false,
-        "pump_kw": 12.0,
-        "pump_kw_expected": 10.0
+        "Pump_On_Off_Status": false,
+        "Active_Power_Sensor": 12.0,
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -319,8 +319,8 @@
       "name": "transient_excess_power",
       "description": "A 20-minute power excursion clears before the 30-minute persistence window.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": [
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": [
           {
             "t": 0,
             "value": 12.0
@@ -330,7 +330,7 @@
             "value": 10.0
           }
         ],
-        "pump_kw_expected": 10.0
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -357,8 +357,8 @@
       "name": "violation_ends_at_delay_boundary",
       "description": "The residual clears exactly at 1800 seconds before timer evaluation and never alarms.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": [
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": [
           {
             "t": 0,
             "value": 12.0
@@ -368,7 +368,7 @@
             "value": 10.0
           }
         ],
-        "pump_kw_expected": 10.0
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -383,8 +383,8 @@
       "name": "sustained_excess_and_recovery",
       "description": "A mature excess-power alarm clears immediately when actual power returns to baseline.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": [
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": [
           {
             "t": 0,
             "value": 12.0
@@ -394,7 +394,7 @@
             "value": 10.0
           }
         ],
-        "pump_kw_expected": 10.0
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -421,9 +421,9 @@
       "name": "baseline_change_resets_timer",
       "description": "A valid baseline change that brings the residual inside allowance resets persistence; a later excess serves a new full window.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 12.0,
-        "pump_kw_expected": [
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 12.0,
+        "Expected_Pump_Power": [
           {
             "t": 0,
             "value": 10.0
@@ -457,9 +457,9 @@
       "name": "invalid_baseline_resets_timer",
       "description": "Expected power falling to zero clears evaluability and diagnostic state; a later valid baseline must serve a new full persistence interval.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 12.0,
-        "pump_kw_expected": [
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 12.0,
+        "Expected_Pump_Power": [
           {
             "t": 0,
             "value": 10.0
@@ -499,9 +499,9 @@
       "name": "baseline_changes_but_candidate_stays_true",
       "description": "A model update within the still-faulting region does not reset the timer because the Boolean candidate never falls.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 13.0,
-        "pump_kw_expected": [
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 13.0,
+        "Expected_Pump_Power": [
           {
             "t": 0,
             "value": 10.0
@@ -537,7 +537,7 @@
       "name": "pump_start_begins_timer",
       "description": "A standing residual does not accumulate while stopped; persistence starts only after proven run status rises.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -547,8 +547,8 @@
             "value": true
           }
         ],
-        "pump_kw": 12.0,
-        "pump_kw_expected": 10.0
+        "Active_Power_Sensor": 12.0,
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -575,7 +575,7 @@
       "name": "pump_status_drop_resets_timer",
       "description": "A stopped interval resets persistence even while the baseline residual remains high; restart requires a new full duration.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": true
@@ -589,8 +589,8 @@
             "value": true
           }
         ],
-        "pump_kw": 12.0,
-        "pump_kw_expected": 10.0
+        "Active_Power_Sensor": 12.0,
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -617,8 +617,8 @@
       "name": "two_short_excess_episodes",
       "description": "Two sub-duration excess-power episodes separated by a compliant interval do not accumulate.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": [
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": [
           {
             "t": 0,
             "value": 12.0
@@ -636,7 +636,7 @@
             "value": 10.0
           }
         ],
-        "pump_kw_expected": 10.0
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -651,8 +651,8 @@
       "name": "residual_threshold_chatter",
       "description": "Measured power alternates just below and above the 15 percent boundary, so yPowerHigh chatters but persistence never matures.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": [
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": [
           {
             "t": 0,
             "value": 11.49
@@ -690,7 +690,7 @@
             "value": 11.49
           }
         ],
-        "pump_kw_expected": 10.0
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {
@@ -705,9 +705,9 @@
       "name": "degraded_fit_learns_fault_as_normal",
       "description": "Actual and expected are both high because the fit learned degraded operation; the residual is zero and the graph stays silent, pinning the known-good training precondition.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 12.0,
-        "pump_kw_expected": 12.0
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 12.0,
+        "Expected_Pump_Power": 12.0
       },
       "expect": [
         {
@@ -734,9 +734,9 @@
       "name": "invalid_stale_baseline_raw_behavior",
       "description": "A stale but positive expected-power value looks valid to the graph and can alarm; model freshness/in-domain status is a mandatory host NO_EVAL gate.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 12.0,
-        "pump_kw_expected": 8.0
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 12.0,
+        "Expected_Pump_Power": 8.0
       },
       "expect": [
         {
@@ -763,9 +763,9 @@
       "name": "vfd_relationship_is_host_side",
       "description": "The raw pump baseline alarm remains active with sustained excess; a deployment may suppress only when a same-drive VFD finding actually invalidates this model.",
       "inputs": {
-        "pump_status": true,
-        "pump_kw": 12.0,
-        "pump_kw_expected": 10.0
+        "Pump_On_Off_Status": true,
+        "Active_Power_Sensor": 12.0,
+        "Expected_Pump_Power": 10.0
       },
       "expect": [
         {

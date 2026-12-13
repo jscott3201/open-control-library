@@ -54,7 +54,7 @@ class PointResolutionTests(unittest.TestCase):
         )
         self.assertEqual(corpus.errors, tuple(sorted(corpus.errors)))
         with self.assertRaises(PointResolutionError):
-            corpus.resolve_bare("points/vav.points.json", "zone_temp")
+            corpus.resolve_bare("points/vav.points.json", "Zone_Air_Temperature_Sensor")
         return corpus.errors
 
     def test_production_inventory_and_contextual_resolution(self):
@@ -62,15 +62,11 @@ class PointResolutionTests(unittest.TestCase):
         concrete_count = sum(
             len(dictionary.points) for dictionary in corpus.dictionaries.values()
         )
-        alias_count = sum(
-            len(dictionary.aliases) for dictionary in corpus.dictionaries.values()
-        )
         importing_paths = {
             path for path, document in corpus.documents.items() if document["imports"]
         }
         self.assertEqual(len(corpus.paths), 15)
         self.assertEqual(concrete_count, 185)
-        self.assertEqual(alias_count, 4)
         self.assertEqual(
             importing_paths,
             {
@@ -80,45 +76,55 @@ class PointResolutionTests(unittest.TestCase):
         )
 
         expected = {
-            ("points/ahu.points.json", "local_day"): "points/ahu.points.json#local_day",
-            ("points/ahu.points.json", "sample_ok"): "points/ahu.points.json#sample_ok",
+            (
+                "points/ahu.points.json",
+                "SoftwareSignal__local_day",
+            ): "points/ahu.points.json#SoftwareSignal__local_day",
+            (
+                "points/ahu.points.json",
+                "SoftwareSignal__sample_ok",
+            ): "points/ahu.points.json#SoftwareSignal__sample_ok",
             (
                 "points/vav.points.json",
-                "zone_temp",
-            ): "points/zone.points.json#zone_temp",
+                "Zone_Air_Temperature_Sensor",
+            ): "points/zone.points.json#Zone_Air_Temperature_Sensor",
             (
                 "points/vav.points.json",
-                "zone_temp_sp_htg",
-            ): "points/zone.points.json#zone_temp_sp_htg",
+                "Heating_Zone_Air_Temperature_Setpoint",
+            ): "points/zone.points.json#Heating_Zone_Air_Temperature_Setpoint",
             (
                 "points/vav.points.json",
-                "zone_temp_sp_clg",
-            ): "points/zone.points.json#zone_temp_sp_clg",
+                "Cooling_Zone_Air_Temperature_Setpoint",
+            ): "points/zone.points.json#Cooling_Zone_Air_Temperature_Setpoint",
             (
                 "points/sys.points.json",
-                "occ_sensor",
-            ): "points/zone.points.json#occ_sensor",
+                "Occupancy_Sensor",
+            ): "points/zone.points.json#Occupancy_Sensor",
             (
                 "points/zone.points.json",
-                "zone_temp",
-            ): "points/zone.points.json#zone_temp",
+                "Zone_Air_Temperature_Sensor",
+            ): "points/zone.points.json#Zone_Air_Temperature_Sensor",
             (
                 "points/vav.points.json",
-                "zone_airflow",
-            ): "points/vav.points.json#zone_airflow",
+                "Supply_Air_Flow_Sensor",
+            ): "points/vav.points.json#Supply_Air_Flow_Sensor",
         }
         for (path, name), target in expected.items():
             with self.subTest(path=path, name=name):
                 self.assertEqual(corpus.resolve_bare(path, name).ref, target)
 
         self.assertEqual(
-            corpus.resolve_ref("points/vav.points.json#zone_temp").ref,
-            "points/zone.points.json#zone_temp",
+            corpus.resolve_ref(
+                "points/vav.points.json#Zone_Air_Temperature_Sensor"
+            ).ref,
+            "points/zone.points.json#Zone_Air_Temperature_Sensor",
         )
-        with self.assertRaisesRegex(PointResolutionError, "no local point or alias"):
-            corpus.resolve_bare("points/sys.points.json", "zone_temp")
+        with self.assertRaisesRegex(PointResolutionError, "no local or imported point"):
+            corpus.resolve_bare("points/ahu.points.json", "Zone_Air_Temperature_Sensor")
         with self.assertRaisesRegex(PointResolutionError, "malformed point reference"):
-            corpus.resolve_ref("https://example.com/points/zone.points.json#zone_temp")
+            corpus.resolve_ref(
+                "https://example.com/points/zone.points.json#Zone_Air_Temperature_Sensor"
+            )
 
     def test_resolution_is_repeatable_and_offline(self):
         with (
@@ -135,11 +141,19 @@ class PointResolutionTests(unittest.TestCase):
             second = load_point_corpus(self.root).require_valid()
             refs_one = [
                 first.resolve_bare("points/vav.points.json", name).ref
-                for name in ("zone_temp", "zone_temp_sp_htg", "zone_temp_sp_clg")
+                for name in (
+                    "Zone_Air_Temperature_Sensor",
+                    "Heating_Zone_Air_Temperature_Setpoint",
+                    "Cooling_Zone_Air_Temperature_Setpoint",
+                )
             ]
             refs_two = [
                 second.resolve_bare("points/vav.points.json", name).ref
-                for name in ("zone_temp", "zone_temp_sp_htg", "zone_temp_sp_clg")
+                for name in (
+                    "Zone_Air_Temperature_Sensor",
+                    "Heating_Zone_Air_Temperature_Setpoint",
+                    "Cooling_Zone_Air_Temperature_Setpoint",
+                )
             ]
         self.assertEqual(first.errors, second.errors)
         self.assertEqual(refs_one, refs_two)
@@ -156,8 +170,8 @@ class PointResolutionTests(unittest.TestCase):
                 self.assertFalse(any("Traceback" in error for error in errors))
                 self.restore("points/ahu.points.json")
 
-    def test_requires_array_imports_and_aliases(self):
-        for key in ("imports", "aliases"):
+    def test_requires_array_imports(self):
+        for key in ("imports",):
             with self.subTest(key=key, case="missing"):
                 self.mutate(
                     "points/zone.points.json", lambda value, k=key: value.pop(k)
@@ -221,78 +235,27 @@ class PointResolutionTests(unittest.TestCase):
             "points: import cycle: points/vav.points.json -> points/zone.points.json -> points/vav.points.json"
         )
 
-    def test_alias_shape_uniqueness_collision_and_targets_fail_closed(self):
-        self.mutate(
-            "points/vav.points.json",
-            lambda value: value["aliases"].append(dict(value["aliases"][0])),
-        )
-        self.assert_invalid("aliases[3].name: duplicate 'zone_temp'")
-        self.restore("points/vav.points.json")
+    def test_aliases_and_ambiguous_imports_are_refused(self):
+        path = "points/vav.points.json"
+        self.mutate(path, lambda d: d.update(aliases=[]))
+        self.assert_invalid("unexpected key 'aliases'")
+        for field, value in (("name", "Occupancy_Sensor"), ("label", "occ_sensor")):
+            self.restore(path)
+            self.mutate(
+                path,
+                lambda d, key=field, item=value: d["points"][0].update({key: item}),
+            )
+            self.assert_invalid(f"ambiguous {field}")
 
-        self.mutate(
-            "points/vav.points.json",
-            lambda value: value["aliases"][0].update(name="zone_airflow"),
-        )
-        self.assert_invalid("collides with local point 'zone_airflow'")
-        self.restore("points/vav.points.json")
+    def test_blank_or_missing_labels_are_refused(self):
+        path = "points/zone.points.json"
+        for label in (" ", None):
+            self.restore(path)
+            self.mutate(path, lambda d, value=label: d["points"][0].update(label=value))
+            self.assert_invalid("missing or empty label")
 
-        self.mutate(
-            "points/vav.points.json",
-            lambda value: value["aliases"][0].update(extra=True),
-        )
-        self.assert_invalid("aliases[0]: unexpected key 'extra'")
-        self.restore("points/vav.points.json")
-
-        for target in (
-            "points/../zone.points.json#zone_temp",
-            "/points/zone.points.json#zone_temp",
-            "points/zone.points.json",
-        ):
-            with self.subTest(target=target):
-                self.mutate(
-                    "points/vav.points.json",
-                    lambda value, ref=target: value["aliases"][0].update(target=ref),
-                )
-                self.assert_invalid(
-                    "aliases[0].target: must be points/<family>.points.json#<name>"
-                )
-                self.restore("points/vav.points.json")
-
-        self.mutate("points/vav.points.json", lambda value: value.update(imports=[]))
-        self.assert_invalid("target path 'points/zone.points.json' is not in imports")
-        self.restore("points/vav.points.json")
-
-        self.mutate(
-            "points/vav.points.json",
-            lambda value: value["aliases"][0].update(
-                target="points/zone.points.json#missing_point"
-            ),
-        )
-        self.assert_invalid(
-            "concrete point 'points/zone.points.json#missing_point' is missing"
-        )
-        self.restore("points/vav.points.json")
-
-        self.mutate(
-            "points/zone.points.json",
-            lambda value: value.update(
-                imports=["points/ahu.points.json"],
-                aliases=[
-                    {
-                        "name": "legacy_zone_temp",
-                        "target": "points/ahu.points.json#sat",
-                    }
-                ],
-            ),
-        )
-        self.mutate(
-            "points/vav.points.json",
-            lambda value: value["aliases"][0].update(
-                target="points/zone.points.json#legacy_zone_temp"
-            ),
-        )
-        self.assert_invalid("alias-to-alias target")
-
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_display_labels_do_not_resolve(self):
+        with self.assertRaisesRegex(PointResolutionError, "malformed bare"):
+            load_point_corpus(self.root).resolve_bare(
+                "points/vav.points.json", "zone_temp"
+            )

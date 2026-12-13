@@ -25,10 +25,10 @@ playbooks: [sensor-drift]
 operating_states: "all active modes — idle, mechanical cooling, and heating each get their own test"
 preconditions: "Supply fan running and both sensors present; with the fan off there is no air to measure and the verdict is NO_EVAL, not healthy. The host must also hold evaluation off for min_stage_runtime (10 min) after any compressor or heater stage change, while the coil or heat exchanger is still coming up to temperature and the two sensors legitimately disagree with the new state."
 points:
-  - sat
-  - mat
-  - comp_status
-  - htg_status
+  - Supply_Air_Temperature_Sensor
+  - Mixed_Air_Temperature_Sensor
+  - On_Off_Status__Compressor
+  - Heating_Start_Stop_Status__Rooftop_Unit_Heater
 outputs:
   - name: yFault
     description: True while the supply/mixed air temperature relationship has contradicted the compressor and heater state for at least alarm_delay
@@ -62,9 +62,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:f7140f4f30cdbf87b55caa350e58ae74c120aeb02fe5a10fcaf85f5642c49ece"
+  content_id: "oce:canon1:c9faf69977b03b6196f61f986f5b5a58a487a473bbfc123a8fbe384f2f082483"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:9c76532848a4baa64dd07409a0a68655"
+  spec_id: "spec:fnv1a128:45dd52922af4294323261fbe3771cb9b"
   mutants: { caught: 5, total: 5 }
 ---
 

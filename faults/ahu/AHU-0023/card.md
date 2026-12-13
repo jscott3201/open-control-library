@@ -26,9 +26,9 @@ playbooks: [missing-reset]
 operating_states: "Only fan-proven samples enter the range; the fan need not be running when yesterday's verdict is published."
 preconditions: "Drive every 300 s slot, including masked slots. Supply the local civil-day ordinal in the site's time zone. Fail closed on an invalid clock, out-of-order dates or rollback. Start at a known local midnight or mask the first partial day's result after an unreplayed restart."
 points:
-  - sat_sp
-  - sample_ok
-  - local_day
+  - Supply_Air_Temperature_Setpoint
+  - SoftwareSignal__sample_ok
+  - SoftwareSignal__local_day
 outputs:
   - name: yDayOk
     description: True for the close tick of a sufficiently sampled previous day; otherwise there is no daily verdict.
@@ -54,9 +54,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:f06be3612c51932f256216091cb81564bc747dc898292a8f75d5be1739eb045d"
+  content_id: "oce:canon1:a8fac1e8bbd181e49b8d1a3da6f485d49b240a6cc1ee7cc5732bbd5cf11511b2"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c1239594d8757df1d8b8e4055da6ef5f"
+  spec_id: "spec:fnv1a128:8347000551553b816604c3fa9164dea5"
   mutants: { caught: 9, total: 9 }
 ---
 

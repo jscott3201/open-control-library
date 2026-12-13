@@ -1,9 +1,9 @@
 sequence ahu_0029
 derived_from none
-in expected_mode : Integer
-in htg_vlv_cmd : Real
-in clg_vlv_cmd : Real
-in oa_dmpr_cmd : Real
+in Expected_Operating_Mode : Integer
+in Valve_Position_Command__Heating_Valve : Real
+in Valve_Position_Command__Cooling_Valve : Real
+in Damper_Position_Command__Outside_Damper : Real
 out yFault : Boolean
 block kHeat = CDL.Integers.Sources.Constant(k = 1)
 block kEcon = CDL.Integers.Sources.Constant(k = 2)
@@ -45,10 +45,10 @@ econViol.y -> anyViol.u2
 hmViol.y -> anyViol.u1
 anyViol.y -> persist.u
 persist.y -> yFault
-expected_mode -> isHeat.u1
-expected_mode -> isEcon.u1
-expected_mode -> isMech.u1
-htg_vlv_cmd -> otherSide.u
+Expected_Operating_Mode -> isHeat.u1
+Expected_Operating_Mode -> isEcon.u1
+Expected_Operating_Mode -> isMech.u1
+Valve_Position_Command__Heating_Valve -> otherSide.u
 otherSide.y -> htgOpen.u
-clg_vlv_cmd -> clgOpen.u
-oa_dmpr_cmd -> dmprEcon.u
+Valve_Position_Command__Cooling_Valve -> clgOpen.u
+Damper_Position_Command__Outside_Damper -> dmprEcon.u

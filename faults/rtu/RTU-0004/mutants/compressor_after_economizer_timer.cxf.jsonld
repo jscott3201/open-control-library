@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:rtu_0004.oat"
+          "@id": "urn:open-control-library:bundle:rtu_0004.Outside_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0004.oa_dmpr_cmd"
+          "@id": "urn:open-control-library:bundle:rtu_0004.Damper_Position_Command__Outside_Damper"
         },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0004.comp_status"
+          "@id": "urn:open-control-library:bundle:rtu_0004.On_Off_Status__Compressor"
         }
       ],
       "S231:hasOutput": [
@@ -483,7 +483,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0004.oat",
+      "@id": "urn:open-control-library:bundle:rtu_0004.Outside_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -498,7 +498,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0004.oa_dmpr_cmd",
+      "@id": "urn:open-control-library:bundle:rtu_0004.Damper_Position_Command__Outside_Damper",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -513,7 +513,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0004.comp_status",
+      "@id": "urn:open-control-library:bundle:rtu_0004.On_Off_Status__Compressor",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

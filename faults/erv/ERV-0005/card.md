@@ -27,9 +27,9 @@ playbooks: [erv-effectiveness]
 operating_states: "ERV enabled and intended to operate in a balanced-flow mode, after both fans/dampers have completed their normal start or transition"
 preconditions: "Both flow measurements must represent the same ERV, the streams that actually traverse the recovery device, and the same time-averaging basis in finite nonnegative L/s. Reversed polarity or signed bidirectional bindings are invalid; the graph intentionally does not repair them. minimum_evaluable_flow must be configured from this unit's size and sensor accuracy before deployment. The unit must have a balanced-flow intent: where design calls for building pressurization or another nonzero offset, the host must normalize/bias the measurements or configure a separate approved limit. Exclude smoke control, kitchen/lab exhaust offsets, purge, commissioning/balancing, demand-control ramps, frost strategies that intentionally unbalance flow, and sensor calibration failures. erv_enabled is in-graph; all other mode and quality gates remain host-side."
 points:
-  - erv_supply_airflow
-  - erv_exhaust_airflow
-  - erv_enabled
+  - Supply_Air_Flow_Sensor
+  - Exhaust_Air_Flow_Sensor
+  - Enable_Status
 outputs:
   - name: yFault
     description: True while one evaluable directional imbalance remains active and enabled continuously for sustained_duration
@@ -66,9 +66,9 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:391bcfca5f579f78d16ba693fe987a5d42e3de14ef3412a9afb08b6832804491"
+  content_id: "oce:canon1:bb10a152cad0a637f5a84a01133fabb6e56fea475588c084890c3c9ba9d1510d"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:2f42ca22ce187a05be7a9fcafaad9ab8"
+  spec_id: "spec:fnv1a128:d4f228cf70c55456941c8b154cd4ef91"
   mutants: { caught: 4, total: 4 }
 ---
 

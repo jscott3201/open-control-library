@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hx_0003.control_valve_cmd"
+          "@id": "urn:open-control-library:bundle:hx_0003.Valve_Position_Command__Isolation_Valve"
         },
         {
-          "@id": "urn:open-control-library:bundle:hx_0003.heat_transfer_rate"
+          "@id": "urn:open-control-library:bundle:hx_0003.Thermal_Power_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -322,7 +322,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hx_0003.control_valve_cmd",
+      "@id": "urn:open-control-library:bundle:hx_0003.Valve_Position_Command__Isolation_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -334,7 +334,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hx_0003.heat_transfer_rate",
+      "@id": "urn:open-control-library:bundle:hx_0003.Thermal_Power_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

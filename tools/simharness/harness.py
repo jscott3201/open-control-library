@@ -16,16 +16,16 @@ Usage (from repo root):
       per-rule replay dirs, invokes oce verify, prints the FPR table.
 
 Point mapping (packaged VAV, e.g. B2B OfficeMedium; per air loop):
-  sat        System Node Temperature @ "<loop> Supply Equipment Outlet Node"
-  sat_sp     System Node Setpoint Temperature @ same node
-  rat        System Node Temperature @ "<loop> Supply Equipment Inlet Node"
-  mat        System Node Temperature @ the OA controller's mixed_air_node_name
-  oat        Site Outdoor Air Drybulb Temperature (Environment)
-  sf_status  Fan Electricity Rate @ "<loop> Fan" > 50 W  (bool proxy)
-  clg_vlv_cmd  Cooling Coil Runtime Fraction × 100  (DX proxy — DOCUMENTED:
+  Supply_Air_Temperature_Sensor        System Node Temperature @ "<loop> Supply Equipment Outlet Node"
+  Supply_Air_Temperature_Setpoint     System Node Setpoint Temperature @ same node
+  Return_Air_Temperature_Sensor        System Node Temperature @ "<loop> Supply Equipment Inlet Node"
+  Mixed_Air_Temperature_Sensor        System Node Temperature @ the OA controller's mixed_air_node_name
+  Outside_Air_Temperature_Sensor        Site Outdoor Air Drybulb Temperature (Environment)
+  Fan_On_Off_Status__Supply_Fan  Fan Electricity Rate @ "<loop> Fan" > 50 W  (bool proxy)
+  Valve_Position_Command__Cooling_Valve  Cooling Coil Runtime Fraction × 100  (DX proxy — DOCUMENTED:
                packaged units have no CHW valve; runtime fraction is the
                cooling-command analog)
-  oa_dmpr_cmd  Air System Outdoor Air Flow Fraction × 100 (proxy — the
+  Damper_Position_Command__Outside_Damper  Air System Outdoor Air Flow Fraction × 100 (proxy — the
                realized OA fraction, not the damper command signal)
 
 Rules are auto-selected: any faults/ahu card whose frontmatter `points`
@@ -34,13 +34,22 @@ apply to any conclusion drawn from proxied points.
 """
 
 from __future__ import annotations
-import argparse, csv, json, os, re, shutil, subprocess, sys
+
+import argparse
+import csv
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
 from datetime import datetime, timedelta
+from itertools import pairwise
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-MAPPED_POINTS = {"sat", "sat_sp", "rat", "mat", "oat", "sf_status",
-                 "clg_vlv_cmd", "oa_dmpr_cmd"}
+MAPPED_POINTS = {"Supply_Air_Temperature_Sensor", "Supply_Air_Temperature_Setpoint", "Return_Air_Temperature_Sensor", "Mixed_Air_Temperature_Sensor", "Outside_Air_Temperature_Sensor", "Fan_On_Off_Status__Supply_Fan",
+                 "Valve_Position_Command__Cooling_Valve", "Damper_Position_Command__Outside_Damper"}
 STEP_S = 300           # configured by --step-s and written into the epJSON
 FAN_ON_W = 50.0
 ROUND = 3
@@ -89,7 +98,7 @@ def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
         if hour == 24:
             stamp += timedelta(days=1)
         stamps.append(stamp)
-    deltas = [int((b - a).total_seconds()) for a, b in zip(stamps, stamps[1:])]
+    deltas = [int((b - a).total_seconds()) for a, b in pairwise(stamps)]
     bad = [(i + 1, d) for i, d in enumerate(deltas) if d != STEP_S]
     if bad:
         i, delta = bad[0]
@@ -234,7 +243,7 @@ def run_energyplus(epjson: Path, epw: Path, outdir: Path) -> Path:
         sys.exit("set ENERGYPLUS_PATH to the EnergyPlus install dir")
     exe = Path(ep) / "energyplus"
     r = subprocess.run([str(exe), "-w", str(epw), "-d", str(outdir), "-r",
-                        str(epjson)], capture_output=True, text=True)
+                        str(epjson)], check=False, capture_output=True, text=True)
     csv_out = outdir / "eplusout.csv"
     if not csv_out.is_file():
         sys.exit(f"EnergyPlus produced no CSV; tail of stderr:\n{r.stderr[-2000:]}"
@@ -275,20 +284,20 @@ def extract(csv_path: Path, loops: dict) -> dict:
     oat_i = col(header, "Environment", "Site Outdoor Air Drybulb Temperature")
     for lp, n in loops.items():
         pts = {
-            "oat": series(data, oat_i),
-            "sat": series(data, col(header, n["sat_node"], "System Node Temperature")),
-            "sat_sp": series(data, col(header, n["sat_node"], "System Node Setpoint Temperature")),
-            "rat": series(data, col(header, n["rat_node"], "System Node Temperature")),
-            "mat": series(data, col(header, n["mat_node"], "System Node Temperature")),
-            "oa_dmpr_cmd": series(data, col(header, lp, "Air System Outdoor Air Flow Fraction"), 100.0),
+            "Outside_Air_Temperature_Sensor": series(data, oat_i),
+            "Supply_Air_Temperature_Sensor": series(data, col(header, n["sat_node"], "System Node Temperature")),
+            "Supply_Air_Temperature_Setpoint": series(data, col(header, n["sat_node"], "System Node Setpoint Temperature")),
+            "Return_Air_Temperature_Sensor": series(data, col(header, n["rat_node"], "System Node Temperature")),
+            "Mixed_Air_Temperature_Sensor": series(data, col(header, n["mat_node"], "System Node Temperature")),
+            "Damper_Position_Command__Outside_Damper": series(data, col(header, lp, "Air System Outdoor Air Flow Fraction"), 100.0),
         }
         fan_w = series(data, col(header, n["fan"], "Fan Electricity Rate"))
-        pts["sf_status"] = [w > FAN_ON_W for w in fan_w]
+        pts["Fan_On_Off_Status__Supply_Fan"] = [w > FAN_ON_W for w in fan_w]
         if "clg_coil" in n:
-            pts["clg_vlv_cmd"] = series(
+            pts["Valve_Position_Command__Cooling_Valve"] = series(
                 data, col(header, n["clg_coil"], "Cooling Coil Runtime Fraction"), 100.0)
         pts["_htg_w"] = series(data, col(header, n["htg_coil"], "Heating Coil Heating Rate")) \
-            if "htg_coil" in n else [0.0] * len(pts["oat"])
+            if "htg_coil" in n else [0.0] * len(pts["Outside_Air_Temperature_Sensor"])
         pts["_econ"] = series(data, col(header, lp, "Air System Outdoor Air Economizer Status"))
         out[lp] = pts
     return out
@@ -326,7 +335,7 @@ def rule_os_set(rid: str, card: Path):
     if rid in OS_OVERRIDE:
         return OS_OVERRIDE[rid]
     fm = card.read_text().split("---", 2)[1]
-    m = re.search(r'^operating_states:\s*(.+)$', fm, re.M)
+    m = re.search(r'^operating_states:\s*(.+)$', fm, re.MULTILINE)
     got = parse_operating_states(m.group(1)) if m else None
     if got is None:
         sys.exit(f"{rid}: operating_states unparseable ({m.group(1)[:60] if m else 'missing'}) — "
@@ -339,8 +348,8 @@ SMOOTH_S = 1800   # 30 min smoothing over DX/burner cycling
 
 def derive_os(pts: dict) -> list:
     "Per-tick OS from actuator signatures (APAR-style, host-side)."
-    n = len(pts["oat"])
-    raw_clg = [v > 2.0 for v in pts.get("clg_vlv_cmd", [0.0] * n)]
+    n = len(pts["Outside_Air_Temperature_Sensor"])
+    raw_clg = [v > 2.0 for v in pts.get("Valve_Position_Command__Cooling_Valve", [0.0] * n)]
     raw_htg = [w > 1000.0 for w in pts["_htg_w"]]
     econ = [v >= 0.5 for v in pts["_econ"]]
     def smooth(sig):
@@ -374,7 +383,7 @@ def derive_os(pts: dict) -> list:
 
 def card_points(card: Path) -> list[str]:
     fm = card.read_text().split("---", 2)[1]
-    m = re.search(r"^points:\n((?:\s+-\s+\S+\n)+)", fm, re.M)
+    m = re.search(r"^points:\n((?:\s+-\s+\S+\n)+)", fm, re.MULTILINE)
     return re.findall(r"-\s+(\S+)", m.group(1)) if m else []
 
 
@@ -439,7 +448,7 @@ def emit_and_replay(building: str, loops_pts: dict, rules: dict, out: Path):
         for lp, pts in loops_pts.items():
             n = len(next(iter(pts.values())))
             horizon = (n - 1) * STEP_S
-            wins = gated_windows(pts["sf_status"], derive_os(pts),
+            wins = gated_windows(pts["Fan_On_Off_Status__Supply_Fan"], derive_os(pts),
                                  rule_os_set(rid, r["dir"] / "card.md"))
             if not wins:
                 continue
@@ -451,7 +460,7 @@ def emit_and_replay(building: str, loops_pts: dict, rules: dict, out: Path):
                                "Host precondition (fan running) applied as expect "
                                f"windows with a {GATE_LEAD_S}s lead margin; any "
                                "FAIL is a false positive to explain.",
-                "inputs": {p: to_steps(pts[p]) for p in r["points"]},  # noqa
+                "inputs": {p: to_steps(pts[p]) for p in r["points"]},
                 "expect": [{"output": "yFault", "from_s": a, "to_s": b,
                             "equals": False} for a, b in wins],
             }
@@ -472,13 +481,13 @@ PLANT_EXCLUDE = {
     "HW-0007": "by-construction: constant HWST at low evening load IS the retuning condition it detects (no HWST reset in the prototype); verified firing correctly, Jan week",
     "PMP-0006": "requires a frozen expected-power model fitted on disjoint known-good per-pump data",
 }
-PLANT_MAPPED = {"chwst", "chwrt", "chwst_sp", "chiller_load", "boiler_status",
-                "hw_pump_status", "hws_temp", "hwr_temp", "hws_temp_sp",
-                "hw_pump_vfd_speed", "oat"}
-PMP_MAPPED = {"pump_status", "pump_flow", "pump_kw"}
-CHW_MACHINE_MAPPED = {"chwst", "chwst_sp", "chiller_status", "chiller_load"}
-TOWER_MAPPED = {"tower_leaving_temp", "tower_leaving_temp_sp",
-                "tower_fan_status", "tower_fan_speed"}
+PLANT_MAPPED = {"Leaving_Chilled_Water_Temperature_Sensor", "Entering_Chilled_Water_Temperature_Sensor", "Leaving_Chilled_Water_Temperature_Setpoint", "Chiller_Load_Sensor", "Run_Status",
+                "Pump_On_Off_Status__Hot_Water_Pump", "Leaving_Hot_Water_Temperature_Sensor", "Entering_Hot_Water_Temperature_Sensor", "Leaving_Hot_Water_Temperature_Setpoint",
+                "Motor_Speed_Sensor__Hot_Water_Pump", "Outside_Air_Temperature_Sensor"}
+PMP_MAPPED = {"Pump_On_Off_Status", "Water_Flow_Sensor", "Active_Power_Sensor"}
+CHW_MACHINE_MAPPED = {"Leaving_Chilled_Water_Temperature_Sensor", "Leaving_Chilled_Water_Temperature_Setpoint", "Run_Status", "Chiller_Load_Sensor"}
+TOWER_MAPPED = {"Entering_Condenser_Water_Temperature_Sensor", "Entering_Condenser_Water_Temperature_Setpoint",
+                "Fan_On_Off_Status__Cooling_Tower_Fan", "Motor_Speed_Sensor__Cooling_Tower_Fan"}
 # rule -> gate key; rules absent here replay ungated (lead margin only):
 # unnecessary-operation rules must NOT be gated on the equipment they accuse.
 PLANT_GATE = {"CHW-0004": "chw_load40", "HW-0004": "hw_on", "HW-0007": "hw_on",
@@ -504,7 +513,6 @@ def plant_nodes(b: dict) -> dict:
     """CHW + HW loop node/equipment map (DOE prototype shapes)."""
     out = {}
     for name, pl in b.get("PlantLoop", {}).items():
-        fluid = pl.get("fluid_type", "Water")
         entry = {"out_node": pl["plant_side_outlet_node_name"],
                  "in_node": pl["plant_side_inlet_node_name"],
                  "sp_node": pl.get("loop_temperature_setpoint_node_name")}
@@ -595,26 +603,26 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
         loop_chwst = series(data, col(header, c["out_node"], "System Node Temperature"))
         loop_sp = series(data, col(header, c["sp_node"], "System Node Setpoint Temperature"))
         fams["chw"] = {
-            "oat": oat,
-            "chwst": loop_chwst,
-            "chwrt": series(data, col(header, c["in_node"], "System Node Temperature")),
-            "chwst_sp": loop_sp,
+            "Outside_Air_Temperature_Sensor": oat,
+            "Leaving_Chilled_Water_Temperature_Sensor": loop_chwst,
+            "Entering_Chilled_Water_Temperature_Sensor": series(data, col(header, c["in_node"], "System Node Temperature")),
+            "Leaving_Chilled_Water_Temperature_Setpoint": loop_sp,
             # plant chiller_load proxy: max PLR across chillers x100 — the
             # loaded chiller's PLR, the quantity the delta-T floor gates on
-            "chiller_load": [round(max(v) * 100.0, ROUND) for v in zip(*plrs)],
+            "Chiller_Load_Sensor": [round(max(v) * 100.0, ROUND) for v in zip(*plrs)],
         }
         fams["_chillers"] = {
             ch: {
                 # EnergyPlus exposes no independent BAS final stage command.
                 # Strictly positive machine electricity is disclosed as run
                 # proof; it is never copied back into a fabricated command.
-                "chiller_status": [v > 0.0 for v in power],
-                "chiller_load": [round(v * 100.0, ROUND) for v in plr],
+                "Run_Status": [v > 0.0 for v in power],
+                "Chiller_Load_Sensor": [round(v * 100.0, ROUND) for v in plr],
                 # Direct per-machine evaporator leaving temperature. The
                 # common supply setpoint is accepted only for this prototype,
                 # whose parallel chillers share that plant control target.
-                "chwst": lwt,
-                "chwst_sp": loop_sp,
+                "Leaving_Chilled_Water_Temperature_Sensor": lwt,
+                "Leaving_Chilled_Water_Temperature_Setpoint": loop_sp,
             }
             for ch, plr, power, lwt in zip(c["chillers"], plrs, powers, leaving)
         }
@@ -625,10 +633,10 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
         loop_sp = series(data, col(header, tw["sp_node"], "System Node Setpoint Temperature")) \
             if tw.get("sp_node") else None
         fams["tower"] = {
-            "oat": oat,
-            "oa_wetbulb": series(data, col(header, "Environment", "Site Outdoor Air Wetbulb Temperature")),
-            "tower_leaving_temp": series(data, col(header, tw["out_node"], "System Node Temperature")),
-            "tower_entering_temp": series(data, col(header, tw["in_node"], "System Node Temperature")),
+            "Outside_Air_Temperature_Sensor": oat,
+            "Outside_Air_Wet_Bulb_Temperature_Sensor": series(data, col(header, "Environment", "Site Outdoor Air Wetbulb Temperature")),
+            "Entering_Condenser_Water_Temperature_Sensor": series(data, col(header, tw["out_node"], "System Node Temperature")),
+            "Leaving_Condenser_Water_Temperature_Sensor": series(data, col(header, tw["in_node"], "System Node Temperature")),
             "tower_fan_on": [max(v) > 100.0 for v in zip(*fan_w)],
         }
         if loop_sp is not None:
@@ -637,17 +645,17 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
                     # Native per-object outlet temperature. The common
                     # condenser-loop outlet setpoint is accepted only when the
                     # parallel tower objects actually share this target.
-                    "tower_leaving_temp": series(
+                    "Entering_Condenser_Water_Temperature_Sensor": series(
                         data, col(header, tower, "Cooling Tower Outlet Temperature")),
-                    "tower_leaving_temp_sp": loop_sp,
+                    "Entering_Condenser_Water_Temperature_Setpoint": loop_sp,
                     # Strictly positive native fan electricity is the
                     # per-object run proof; free-convection airflow alone does
                     # not satisfy this Boolean gate.
-                    "tower_fan_status": [v > 0.0 for v in watts],
+                    "Fan_On_Off_Status__Cooling_Tower_Fan": [v > 0.0 for v in watts],
                     # Native effective airflow ratio, not mechanical VFD
                     # feedback. It is preferable to inverting the cubic fan
                     # power curve near the 30% rule threshold.
-                    "tower_fan_speed": series(
+                    "Motor_Speed_Sensor__Cooling_Tower_Fan": series(
                         data, col(header, tower, "Cooling Tower Air Flow Rate Ratio"), 100.0),
                     "_fan_plr": series(
                         data, col(header, tower, "Cooling Tower Fan Part Load Ratio")),
@@ -668,21 +676,21 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
         flows = [series(data, col(header, p, "Pump Mass Flow Rate")) for p in h["pumps"]]
         fmax = max(v for row in flows for v in row) or 1.0
         fams["hw"] = {
-            "oat": oat,
-            "hws_temp": series(data, col(header, h["out_node"], "System Node Temperature")),
-            "hwr_temp": series(data, col(header, h["in_node"], "System Node Temperature")),
-            "hws_temp_sp": series(data, col(header, h["sp_node"], "System Node Setpoint Temperature")),
+            "Outside_Air_Temperature_Sensor": oat,
+            "Leaving_Hot_Water_Temperature_Sensor": series(data, col(header, h["out_node"], "System Node Temperature")),
+            "Entering_Hot_Water_Temperature_Sensor": series(data, col(header, h["in_node"], "System Node Temperature")),
+            "Leaving_Hot_Water_Temperature_Setpoint": series(data, col(header, h["sp_node"], "System Node Setpoint Temperature")),
             # Any positive target-loop PLR is the simulation's disclosed
             # firing-status proxy. Do not discard low-fire operation with an
             # arbitrary PLR cutoff.
-            "boiler_status": [max(v) > 0.0 for v in zip(*plrs)],
+            "Run_Status": [max(v) > 0.0 for v in zip(*plrs)],
             # Same-loop native mass flow is a stronger circulation proxy than
             # pump power here: the variable-speed prototype legitimately draws
             # only single-digit watts at low flow.
-            "hw_pump_status": [max(v) > 0.0 for v in zip(*flows)],
+            "Pump_On_Off_Status__Hot_Water_Pump": [max(v) > 0.0 for v in zip(*flows)],
             # VFD speed proxy: pump mass-flow fraction of observed max x100
             # (affinity-law approximation; documented proxy)
-            "hw_pump_vfd_speed": [round(max(v) / fmax * 100.0, ROUND) for v in zip(*flows)],
+            "Motor_Speed_Sensor__Hot_Water_Pump": [round(max(v) / fmax * 100.0, ROUND) for v in zip(*flows)],
         }
         fams["_pumps"] = {
             p: {
@@ -690,13 +698,13 @@ def extract_plant(csv_path: Path, pn: dict, b: dict) -> dict:
                 # disclose any strictly positive pump active power as the
                 # per-pump run-status proxy. A 100 W cutoff is invalid here:
                 # this variable-speed pump legitimately draws single-digit W.
-                "pump_status": [v > PMP_ON_W for v in watts],
+                "Pump_On_Off_Status": [v > PMP_ON_W for v in watts],
                 # Native pump mass flow is a nonnegative branch magnitude. The
                 # density conversion supports PMP-0005 yFault FPR only, not its
                 # signed direction outputs or a reverse-flow TPR claim.
-                "pump_flow": [round(v * 1000.0 / WATER_DENSITY_KG_M3, ROUND)
+                "Water_Flow_Sensor": [round(v * 1000.0 / WATER_DENSITY_KG_M3, ROUND)
                               for v in mass_flow],
-                "pump_kw": [round(v / 1000.0, ROUND) for v in watts],
+                "Active_Power_Sensor": [round(v / 1000.0, ROUND) for v in watts],
             }
             for p, watts, mass_flow in zip(h["pumps"], pump_w, flows)
         }
@@ -721,21 +729,18 @@ def plant_gate_windows(key: str | None, pts: dict, n: int) -> list:
                 f"simulate a period that runs at least {GATE_LEAD_S}s")
         return [(GATE_LEAD_S, last)]
     if key == "chw_load40":
-        ok = [v > 40.0 for v in pts["chiller_load"]]
+        ok = [v > 40.0 for v in pts["Chiller_Load_Sensor"]]
     elif key == "chiller_loaded20":
         ok = [s and load > 20.0 for s, load in
-              zip(pts["chiller_status"], pts["chiller_load"])]
-    elif key == "hw_on":
+              zip(pts["Run_Status"], pts["Chiller_Load_Sensor"])]
+    elif key == "hw_on" or key == "hw_tracking":
         ok = [boiler and pump for boiler, pump in
-              zip(pts["boiler_status"], pts["hw_pump_status"])]
-    elif key == "hw_tracking":
-        ok = [boiler and pump for boiler, pump in
-              zip(pts["boiler_status"], pts["hw_pump_status"])]
+              zip(pts["Run_Status"], pts["Pump_On_Off_Status__Hot_Water_Pump"])]
     else:
         raise KeyError(key)
     wins, start, state = [], None, None
     for i, v in enumerate(list(ok) + [False]):
-        current = round(pts["hws_temp_sp"][i], 3) \
+        current = round(pts["Leaving_Hot_Water_Temperature_Setpoint"][i], 3) \
             if key == "hw_tracking" and i < n else None
         if v and (start is None or current != state):
             if start is not None:
@@ -757,14 +762,14 @@ def tower_0005_gate_windows(pts: dict, n: int) -> list:
         status and speed > 30.0 and fan_plr >= 0.999 and cells > 0.0
         and flow > 0.0 and heat > 0.0
         for status, speed, fan_plr, cells, flow, heat in zip(
-            pts["tower_fan_status"], pts["tower_fan_speed"], pts["_fan_plr"],
+            pts["Fan_On_Off_Status__Cooling_Tower_Fan"], pts["Motor_Speed_Sensor__Cooling_Tower_Fan"], pts["_fan_plr"],
             pts["_cells"], pts["_mass_flow"], pts["_heat_rejection"]
         )
     ]
     wins, start, state = [], None, None
     for i in range(n + 1):
         if i < n:
-            current = (round(pts["tower_leaving_temp_sp"][i], 3), pts["_cells"][i])
+            current = (round(pts["Entering_Condenser_Water_Temperature_Setpoint"][i], 3), pts["_cells"][i])
             ok = valid[i]
         else:
             current, ok = None, False
@@ -915,7 +920,7 @@ def main():
     src = bdir / "building.epjson"
     if not src.is_file():
         src = next(bdir.glob("*.epJSON"))
-    b = json.load(open(src))
+    b = json.loads(src.read_text())
     epw = next(bdir.glob("*.epw"))
     begin = tuple(int(x) for x in args.begin.split("-"))
     end = tuple(int(x) for x in args.end.split("-"))
@@ -938,11 +943,10 @@ def main():
             tp = fams.pop("tower")
             on = tp["tower_fan_on"]
             appr = [round(l - w, 3) for l, w, o in
-                    zip(tp["tower_leaving_temp"], tp["oa_wetbulb"], on) if o]
+                    zip(tp["Entering_Condenser_Water_Temperature_Sensor"], tp["Outside_Air_Wet_Bulb_Temperature_Sensor"], on) if o]
             rng = [round(e - l, 3) for e, l, o in
-                   zip(tp["tower_entering_temp"], tp["tower_leaving_temp"], on) if o]
+                   zip(tp["Leaving_Condenser_Water_Temperature_Sensor"], tp["Entering_Condenser_Water_Temperature_Sensor"], on) if o]
             if appr:
-                import statistics as st
                 def pct(v, q):
                     v = sorted(v); return round(v[min(len(v) - 1, int(q * len(v)))], 2)
                 stats = {"ticks_tower_on": len(appr),
@@ -950,8 +954,8 @@ def main():
                                             "p95": pct(appr, .95), "max": max(appr)},
                          "range_degC": {"p50": pct(rng, .5), "p90": pct(rng, .9),
                                          "max": max(rng)},
-                         "wetbulb_degC": {"min": min(tp["oa_wetbulb"]),
-                                           "max": max(tp["oa_wetbulb"])}}
+                         "wetbulb_degC": {"min": min(tp["Outside_Air_Wet_Bulb_Temperature_Sensor"]),
+                                           "max": max(tp["Outside_Air_Wet_Bulb_Temperature_Sensor"])}}
                 (out / "tower_stats.json").write_text(json.dumps(stats, indent=1))
                 print(f"tower stats ({len(appr)} on-ticks): approach p50/p90/p95 = "
                       f"{stats['approach_degC']['p50']}/{stats['approach_degC']['p90']}/"
@@ -994,7 +998,7 @@ def main():
             pts = fams.get(fam) or fams.get("chw") or fams.get("hw")
             if pts is None or not all(p in pts for p in r["points"]):
                 continue
-            n = len(pts["oat"])
+            n = len(pts["Outside_Air_Temperature_Sensor"])
             wins = plant_gate_windows(PLANT_GATE.get(rid), pts, n)
             if not wins:
                 print(f"  {rid}: no gated windows this period"); continue
@@ -1028,7 +1032,7 @@ def main():
             dirs.append(d)
         for rid, r in chiller_rules.items():
             for chiller_name, pts in chillers.items():
-                n = len(pts["chiller_status"])
+                n = len(pts["Run_Status"])
                 gate = "chiller_loaded20" if rid == "CHW-0007" else None
                 wins = plant_gate_windows(gate, pts, n)
                 if not wins:
@@ -1064,7 +1068,7 @@ def main():
                 dirs.append(d)
         for rid, r in pump_rules.items():
             for pump_name, pts in pumps.items():
-                n = len(pts["pump_status"])
+                n = len(pts["Pump_On_Off_Status"])
                 wins = plant_gate_windows(None, pts, n)
                 if not wins:
                     continue
@@ -1092,10 +1096,10 @@ def main():
             "period": timeline,
             "step_s": STEP_S,
             "mapping": {
-                "tower_leaving_temp": "per-object Cooling Tower Outlet Temperature",
-                "tower_leaving_temp_sp": "condenser loop System Node Setpoint Temperature",
-                "tower_fan_status": "per-object Cooling Tower Fan Electricity Rate > 0 W",
-                "tower_fan_speed": "per-object Cooling Tower Air Flow Rate Ratio x 100 (effective-airflow proxy)",
+                "Entering_Condenser_Water_Temperature_Sensor": "per-object Cooling Tower Outlet Temperature",
+                "Entering_Condenser_Water_Temperature_Setpoint": "condenser loop System Node Setpoint Temperature",
+                "Fan_On_Off_Status__Cooling_Tower_Fan": "per-object Cooling Tower Fan Electricity Rate > 0 W",
+                "Motor_Speed_Sensor__Cooling_Tower_Fan": "per-object Cooling Tower Air Flow Rate Ratio x 100 (effective-airflow proxy)",
             },
             "limits": [
                 "Per EnergyPlus tower object; internal physical cells are aggregate.",
@@ -1107,7 +1111,7 @@ def main():
         }
         for rid, r in tower_rules.items():
             for tower_name, pts in towers.items():
-                n = len(pts["tower_fan_status"])
+                n = len(pts["Fan_On_Off_Status__Cooling_Tower_Fan"])
                 wins = tower_0005_gate_windows(pts, n)
                 safe_name = re.sub(r"[^a-z0-9]+", "_", tower_name.lower()).strip("_")
                 tower_validation["tower_objects"][tower_name] = {

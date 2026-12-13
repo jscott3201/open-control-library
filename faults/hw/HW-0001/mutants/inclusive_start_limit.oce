@@ -1,6 +1,6 @@
 sequence hw_0001
 derived_from none
-in boiler_status : Boolean
+in Run_Status : Boolean
 out yFault : Boolean
 block start = CDL.Logical.Edge
 block pulseInt = CDL.Conversions.BooleanToInteger
@@ -18,4 +18,4 @@ count.y -> belowLimit.u
 belowLimit.y -> cntHigh.u
 cntHigh.y -> persist.u
 persist.y -> yFault
-boiler_status -> start.u
+Run_Status -> start.u

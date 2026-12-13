@@ -39,7 +39,7 @@
       "name": "reset_working",
       "description": "HWS setpoint swings 10 degC with the weather; the flatness dwell restarts every 12 h and nothing alarms",
       "inputs": {
-        "hws_temp_sp": [
+        "Leaving_Hot_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 70.0
@@ -117,7 +117,7 @@
             "value": 70.0
           }
         ],
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -215,8 +215,8 @@
       "name": "fixed_setpoint",
       "description": "HWS setpoint pinned at 70 degC while OAT swings 2-14 degC; fault asserts at exactly evaluation_window (7 d) + alarm_delay (24 h) = 691200 s, pinned from both sides",
       "inputs": {
-        "hws_temp_sp": 70.0,
-        "oat": [
+        "Leaving_Hot_Water_Temperature_Setpoint": 70.0,
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -320,8 +320,8 @@
       "name": "flat_oat_no_eval",
       "description": "NO_EVAL: setpoint flat but the weather never moves; yOatVaried drops at exactly evaluation_window and yFault never fires",
       "inputs": {
-        "hws_temp_sp": 70.0,
-        "oat": 5.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 70.0,
+        "Outside_Air_Temperature_Sensor": 5.0
       },
       "expect": [
         {
@@ -348,7 +348,7 @@
       "name": "sp_at_flat_tolerance",
       "description": "Setpoint deviates from its baseline by exactly sp_flat_tolerance (2.75 degC): strict < puts that on the not-flat side, so no fault",
       "inputs": {
-        "hws_temp_sp": [
+        "Leaving_Hot_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 70.0
@@ -426,7 +426,7 @@
             "value": 70.0
           }
         ],
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -524,7 +524,7 @@
       "name": "sp_within_flat_tolerance",
       "description": "Setpoint jitter of 2.5 degC stays inside sp_flat_tolerance, so it still counts as flat; fault at 691200 s",
       "inputs": {
-        "hws_temp_sp": [
+        "Leaving_Hot_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 70.0
@@ -602,7 +602,7 @@
             "value": 70.0
           }
         ],
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -700,8 +700,8 @@
       "name": "oat_at_variation_tolerance",
       "description": "OAT deviates from its baseline by exactly oat_variation_tolerance (4 degC): strict < makes that varied, so the rule stays evaluable and the flat setpoint alarms",
       "inputs": {
-        "hws_temp_sp": 70.0,
-        "oat": [
+        "Leaving_Hot_Water_Temperature_Setpoint": 70.0,
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 5.0
@@ -805,8 +805,8 @@
       "name": "oat_within_variation_tolerance",
       "description": "OAT moves only 3.9 degC about its baseline, inside oat_variation_tolerance: NO_EVAL at exactly evaluation_window, and the simultaneous setpoint-flat edge cannot race it into a fault",
       "inputs": {
-        "hws_temp_sp": 70.0,
-        "oat": [
+        "Leaving_Hot_Water_Temperature_Setpoint": 70.0,
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 5.0
@@ -910,7 +910,7 @@
       "name": "sp_goes_flat_mid_run",
       "description": "Reset stops working 12 h into the run: the dwell starts at 43200 s, so the alarm lands at exactly 43200 + 604800 + 86400 = 734400 s",
       "inputs": {
-        "hws_temp_sp": [
+        "Leaving_Hot_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 70.0
@@ -924,7 +924,7 @@
             "value": 70.0
           }
         ],
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -1028,7 +1028,7 @@
       "name": "reset_resumes",
       "description": "Setpoint flat for 4 days, then reset activity resumes before the window completes; the dwell restarts and nothing alarms",
       "inputs": {
-        "hws_temp_sp": [
+        "Leaving_Hot_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 70.0
@@ -1078,7 +1078,7 @@
             "value": 60.0
           }
         ],
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -1170,7 +1170,7 @@
       "name": "setpoint_reference_includes_the_boundary_sample",
       "description": "The target changes from 56 to 64 on the reference refresh at 604800 s. It matches its own reference before and after the change. The driver rose from 8 to 16 at one day, so the flat-target dwell and subsequent one-day alarm delay both complete.",
       "inputs": {
-        "hws_temp_sp": [
+        "Leaving_Hot_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 56
@@ -1180,7 +1180,7 @@
             "value": 64
           }
         ],
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 8
@@ -1210,8 +1210,8 @@
       "name": "outdoor_temperature_reference_includes_the_boundary_sample",
       "description": "The driver changes from 8 to 16 on the reference refresh at 604800 s. It matches its contemporaneous reference in both windows, so the full flat-driver dwell completes and the flat setpoint is not evaluable.",
       "inputs": {
-        "hws_temp_sp": 56,
-        "oat": [
+        "Leaving_Hot_Water_Temperature_Setpoint": 56,
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 8
@@ -1247,8 +1247,8 @@
       "name": "falling_outdoor_temperature_keeps_flat_setpoint_evaluable",
       "description": "The driver falls from 16 to 8 at one day. Absolute deviation, in either direction, interrupts the driver's flatness dwell. The constant setpoint completes its dwell and the alarm matures at 691200 s.",
       "inputs": {
-        "hws_temp_sp": 56,
-        "oat": [
+        "Leaving_Hot_Water_Temperature_Setpoint": 56,
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 16

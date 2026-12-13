@@ -25,10 +25,10 @@ playbooks: [hot-water-plant-faults]
 operating_states: "normal automatic hot-water operation after startup, with at least one boiler proven firing and distribution circulation established"
 preconditions: "hws_temp and hws_temp_sp must describe the same controlled outlet or common header and final active target. A common header plus an OR of firing statuses is valid only when all points belong to the same configured plant; it is not an individual-boiler outlet comparison. Exclude warm-up and setback recovery, setpoint/reset ramps, stage or pump changes, minimum-flow transitions, tuning tests, and intentional demand, high-limit, fuel, flame-safeguard, freeze, emissions, or other capacity limits until the plant has settled. boiler_status must represent firing rather than enable, and hw_pump_status must establish distribution circulation. Temperature, status, and setpoint signals must be fresh, aligned, calibrated, and in the declared units. When any obligation is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - hws_temp
-  - hws_temp_sp
-  - boiler_status
-  - hw_pump_status
+  - Leaving_Hot_Water_Temperature_Sensor
+  - Leaving_Hot_Water_Temperature_Setpoint
+  - Run_Status
+  - Pump_On_Off_Status__Hot_Water_Pump
 outputs:
   - name: yFault
     description: True after the active plant remains more than tracking_error above or below its final HWS target continuously for sustained_duration
@@ -64,9 +64,9 @@ validation:
     failures: 0
     notes: "single RunPeriod and 10,080 chronology-validated samples; exact HeatSys1 boiler/pump membership was traversed from PlantLoop supply branches, positive boiler PLR was the disclosed firing proxy, positive same-loop pump mass flow was the circulation proxy, and common loop outlet temperature was compared with its own node setpoint. Ten setpoint-stable windows began after an 1800 s active/settling lead, totaling 3,897 evaluated ticks (64.95 h), with zero false positives. This ideal LeavingSetpointModulated model is healthy FPR evidence, not sensor-noise robustness or TPR."
 verified:
-  content_id: "oce:canon1:50dbd2bb3f533d8b61e7f2236464f68ba8d9935c2db52d7e44979e4fcad3145f"
+  content_id: "oce:canon1:9e2d4fb747921538bfb1ef4721d8a8734cf415a5f2368eb77a1f0ad81aff8821"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:57d42ccd784fcfd23cb8c7b47b6f9cc8"
+  spec_id: "spec:fnv1a128:8ca9e3dad09dec5c0e4bf75673686080"
   mutants: { caught: 4, total: 4 }
 ---
 

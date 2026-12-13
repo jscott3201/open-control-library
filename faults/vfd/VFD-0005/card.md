@@ -25,9 +25,9 @@ playbooks: [vfd-pump-faults]
 operating_states: "final drive enable commanded while remote automatic control is expected"
 preconditions: "Remote BAS automatic operation must be expected for this exact interval. Exclude approved maintenance or emergency bypass, fire/smoke operation, commissioning, functional tests, manual tuning, and authorized local operation. vfd_enable_cmd must be the final drive-level request downstream of normal schedule and interlocks; a system enable several sequence layers upstream is insufficient. vfd_auto_status must prove the commissioned source/authority is remote BAS auto, not merely local PID auto, keypad auto, enabled, ready, or remotely on. vfd_bypass_status must prove the active motor power path, not bypass availability, readiness, or command. Unknown multi-state values and stale telemetry are NO_EVAL, not false. Suppression and evaluation must be scoped to the same drive instance."
 points:
-  - vfd_enable_cmd
-  - vfd_auto_status
-  - vfd_bypass_status
+  - VFD_Enable_Command
+  - Manual_Auto_Status
+  - Bypass_Status
 outputs:
   - name: yFault
     description: True after an enabled drive remains not-remote-auto or actively bypassed for mode_settle_time
@@ -50,9 +50,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:d539355ea0bc102f5f3693e61e5f200339b8fa85b30019060c4a3b872e2015fc"
+  content_id: "oce:canon1:f06fead531ad181bff16b0ce0d362f9c396103fa450c8d4b869e9d36d5e6c9a1"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:8dbc56773f2cac8524706eb4c2e567af"
+  spec_id: "spec:fnv1a128:942f5f1614df0f79ccc26f13e7a162ef"
   mutants: { caught: 2, total: 2 }
 ---
 

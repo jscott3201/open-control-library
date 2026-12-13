@@ -28,10 +28,10 @@ playbooks: [heat-pump-faults]
 operating_states: "mechanical cooling, compressor running, unit not in defrost — all three host-gated"
 preconditions: "The compressor must be running and the unit must not be in defrost. Both are host gates on comp_status and defrost_status: with the compressor off all four temperatures equalise and both differences collapse to zero, and a defrost cycle deliberately reverses the circuit, which scrambles every refrigerant-side temperature this rule reads (HP-0002/HP-0003 precedent). The compressor must also have held its current capacity for min_runtime_for_eval (15 min); superheat overshoots for minutes after a start or a capacity step while the expansion valve catches up. evap_sat_temp and cond_sat_temp are host-derived P-T lookups and the lookup MUST be configured for the refrigerant actually in the machine — a wrong refrigerant biases both differences at once and in opposite directions, which is this rule's exact fault pattern. The suction and liquid probes must be in good contact with the line and insulated from ambient air; an uninsulated liquid-line probe reads high in a hot plant room and fabricates collapsed subcooling. Read yTxvSaturated as diagnostic context, NOT as an evaluability gate: this rule has no in-graph NO_EVAL test and a false yTxvSaturated alone says nothing about yFault (see Deviations)."
 points:
-  - suction_temp
-  - evap_sat_temp
-  - cond_sat_temp
-  - liquid_temp
+  - Suction_Line_Refrigerant_Temperature_Sensor
+  - Evaporating_Refrigerant_Saturation_Temperature
+  - Condensing_Refrigerant_Saturation_Temperature
+  - Liquid_Line_Refrigerant_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while suction superheat has stayed above superheat_high_band and liquid subcooling below subcooling_low_band, both continuously for at least alarm_delay
@@ -67,9 +67,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:e1834fd537e774bc722a7c8cc3d654b136560e03ddff3b8fe1d53b16fcfef711"
+  content_id: "oce:canon1:e8b2d620cf3a946bf0b4ff75406ccfe76bf79f607bd3e4c3648ad67670245356"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:92130c5e6ed1606840358640c99c01cf"
+  spec_id: "spec:fnv1a128:d3dab0f6af2b9642bff49f6fbb05febf"
   mutants: { caught: 3, total: 3 }
 ---
 

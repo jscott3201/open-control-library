@@ -27,8 +27,8 @@ playbooks: [missing-reset, hot-water-plant-faults, hydronic-dp-hws-reset]
 operating_states: "Heating season, HW distribution running on variable-speed pumps for the bulk of the evaluation window"
 preconditions: "hw_dp_sp must be the setpoint the pumps actually control to — the active value in the pump controller, not a design figure in a schedule table — and hw_pump_vfd_speed must be the speed of a pump on that same loop. On a lead/lag set bind the lead pump: a lag pump's speed is pinned by staging logic rather than by the building, and it reads flat while the loop swings. On primary/secondary plants bind the secondary (distribution) pumps; a constant-speed primary has no reset to fail. A loop whose pumps have no drive at all must not be bound: there is no DP reset to detect and the speed input has nothing to say. The plant must be running for most of the window — a loop shut down for the summer holds both signals still, and only yPumpSpeedVaried stands between that and a false alarm; evaluability is signalled in-rule by that output, and when it is false the verdict is NO_EVAL, not healthy. Finally, confirm the setpoint point is actually written: a BAS that trends the reset output only while the reset is enabled shows a flat last-known value that no pump is following."
 points:
-  - hw_dp_sp
-  - hw_pump_vfd_speed
+  - Hot_Water_Differential_Pressure_Setpoint
+  - Motor_Speed_Sensor__Hot_Water_Pump
 outputs:
   - name: yFault
     description: True while the HW loop differential-pressure setpoint has stayed flat over the evaluation window despite sufficient pump-speed variation, for at least alarm_delay
@@ -64,9 +64,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:1aef4945963ea5d4f76e8750042aaa07d6269e1375bcb6fa6b407cb3bae2184a"
+  content_id: "oce:canon1:916ffdc9f2ca703fe3a51c9287f79d7887cd61532b00234f6a6d8f8a5ff1ede3"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c2ae4a0fb9d7303cf5e722a053ab1712"
+  spec_id: "spec:fnv1a128:5c6ff844c264862e31788559af6b96ce"
   mutants: { caught: 7, total: 7 }
 ---
 

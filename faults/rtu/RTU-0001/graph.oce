@@ -1,6 +1,6 @@
 sequence rtu_0001
 derived_from none
-in comp_status : Boolean
+in On_Off_Status__Compressor : Boolean
 out yFault : Boolean
 block start = CDL.Logical.Edge(pre_u_start = false)
 block pulseInt = CDL.Conversions.BooleanToInteger
@@ -16,4 +16,4 @@ rate.y -> count.u
 count.y -> cntHigh.u
 cntHigh.y -> persist.u
 persist.y -> yFault
-comp_status -> start.u
+On_Off_Status__Compressor -> start.u

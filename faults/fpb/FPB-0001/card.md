@@ -24,7 +24,7 @@ related: [FPB-0002, FPB-0003, FPB-0004]
 playbooks: [proof-of-operation, fan-powered-terminal-faults]
 operating_states: "series or parallel fan-powered terminal states in which the final terminal-fan command and same-fan independent proof are authoritative"
 preconditions: "Bind fan_cmd after subtype sequence ownership, fan delay, occupancy, low-flow/heating logic, and normal interlocks. Bind independent fan_status for the same fan; command echo is invalid. A series fan may run continuously while occupied, whereas a parallel fan may legitimately remain off in many modes. Exclude smoke/emergency, freeze/condensate protection, exercise, maintenance, local hand operation, and any intentional fan delay not represented in the final command. Inputs must be fresh and aligned; unmet obligations are NO_EVAL, not healthy."
-points: [fan_cmd, fan_status]
+points: [Start_Stop_Command__Fan, Fan_On_Off_Status__Fan]
 outputs:
   - name: yFault
     description: True while either terminal-fan command/proof mismatch has matured through its own timer
@@ -50,9 +50,9 @@ energy_impact:
   runtime_estimation: "For yUnexpectedRun only, measured fan kW times mismatch hours is a proxy. Do not assign avoided fan energy to yFailToStart."
 emissions: {scope: "2", method: PROXY_EMISSIONS}
 verified:
-  content_id: "oce:canon1:d30df2ad216b3bde8646c918861c96250cd5ef25bbca70e08e5f267c9e5ce013"
+  content_id: "oce:canon1:dbe12138730a96effc24dde3acf1378e8f6a9a85153e9d3037f4d5230206d19d"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:bbe9e1b51f736bcdab1b02637142278f"
+  spec_id: "spec:fnv1a128:b7a5a121fe0d0a380a476bf6af244136"
   mutants: { caught: 2, total: 2 }
 ---
 

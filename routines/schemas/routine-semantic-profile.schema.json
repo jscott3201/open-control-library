@@ -12,7 +12,7 @@
     "canonicalPointRef": {
       "type": "string",
       "maxLength": 256,
-      "pattern": "^points/[a-z][a-z0-9-]*\\.points\\.json#[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+      "pattern": "^points/[a-z][a-z0-9]*(_[a-z0-9]+)*\\.points\\.json#[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*(?:__(?:[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*|[a-z][a-z0-9]*(?:_[a-z0-9]+)*))?$"
     },
     "ocoClass": {
       "type": "string",

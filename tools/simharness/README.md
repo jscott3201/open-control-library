@@ -41,9 +41,9 @@ or refusal in `verify.log`, and exits nonzero on any failure or unevaluated run.
 
 Per air loop, derived from the epJSON topology (see `harness.py` docstring
 for the exact node→point table). Two mappings are **proxies** and any
-conclusion drawn from them carries that caveat: `clg_vlv_cmd` ← DX cooling
+conclusion drawn from them carries that caveat: `Valve_Position_Command__Cooling_Valve` ← DX cooling
 runtime fraction × 100 (packaged units have no CHW valve), and
-`oa_dmpr_cmd` ← realized OA flow fraction × 100 (not the damper command
+`Damper_Position_Command__Outside_Damper` ← realized OA flow fraction × 100 (not the damper command
 signal).
 
 ## Host gating
@@ -154,7 +154,7 @@ entry — never a silent all-states default.
 `--mode plant` maps CHW/HW plant loops instead of air loops: loop
 supply/return node temperatures and setpoints from `PlantLoop`, chiller/
 boiler part-load ratios for load and status, same-loop pump mass flow for
-`hw_pump_status`, and `hw_pump_vfd_speed` as a pump mass-flow fraction
+`Pump_On_Off_Status__Hot_Water_Pump`, and `Motor_Speed_Sensor__Hot_Water_Pump` as a pump mass-flow fraction
 (affinity-law proxy). Boiler and pump fleet membership is traversed from each
 `PlantLoop` supply-side `BranchList`; name matching is not accepted because it
 can silently include equipment on another loop. DOE prototype IDFs enter via the E+ transition chain
@@ -180,7 +180,7 @@ no HW-0004 boiler-active window.
 PR 04 adds a separate **per-chiller adapter** for CHW-0007/CHW-0009 instead
 of reusing the plant `max(PLR)` and mixed-header temperature. Each chiller
 keeps its own part-load ratio, electricity rate, and direct evaporator outlet
-temperature. `chiller_status` is disclosed as strictly positive machine
+temperature. `Run_Status` is disclosed as strictly positive machine
 electricity; PLR × 100 is the per-machine load proxy. CHW-0007 compares the
 individual outlet with the prototype's common supply setpoint only because its
 parallel constant-flow chillers share that EnergyPlus plant target, and its FPR
@@ -198,10 +198,10 @@ prototype cycling, not hidden as unexplained FPR or tuned away.
 
 PR 03 adds a separate **per-pump adapter** for PMP-0004/PMP-0005 instead of
 reusing those aggregate HW proxies. Each `Pump:VariableSpeed` instance keeps its
-own series: `pump_status` is disclosed as strictly positive pump active power
+own series: `Pump_On_Off_Status` is disclosed as strictly positive pump active power
 (the prototype's variable-speed pump legitimately draws single-digit watts),
-`pump_flow` is native branch mass-flow magnitude converted to L/s at 997 kg/m³,
-and `pump_kw` is W/1000. At the current 60 s replay tick PMP-0004's generated scenario
+`Water_Flow_Sensor` is native branch mass-flow magnitude converted to L/s at 997 kg/m³,
+and `Active_Power_Sensor` is W/1000. At the current 60 s replay tick PMP-0004's generated scenario
 uses `count_scale=3600/60=60`; its run checks healthy FPR for starts that survive
 sampling, but cycles completed inside 120 seconds remain invisible. EnergyPlus pump flow is
 nonnegative, so PMP-0005 replay checks `yFault` healthy behavior only—it cannot
@@ -233,7 +233,7 @@ for the full week** — the envelope pair (002/003), SAT families
 Two findings:
 
 1. **AHU-0006 and AHU-0021 fire together during hot afternoons** (e.g.
-   day 2 ~11:20, implied OA fraction (mat−rat)/(oat−rat) ≈ 66% at
+   day 2 ~11:20, implied OA fraction (Mixed_Air_Temperature_Sensor−Return_Air_Temperature_Sensor)/(oat−Return_Air_Temperature_Sensor) ≈ 66% at
    OAT 30.6 °C, economizer locked out). Root cause is real, not an
    artifact: `Controller:MechanicalVentilation` holds ventilation *flow*
    while VAV turndown shrinks total flow, so OA *fraction* balloons.

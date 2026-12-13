@@ -1,9 +1,9 @@
 sequence hp_0006
 derived_from none
-in evap_sat_temp : Real
-in cond_sat_temp : Real
-in comp_discharge_temp : Real
-in liquid_temp : Real
+in Evaporating_Refrigerant_Saturation_Temperature : Real
+in Condensing_Refrigerant_Saturation_Temperature : Real
+in Compressor_Discharge_Refrigerant_Temperature_Sensor : Real
+in Liquid_Line_Refrigerant_Temperature_Sensor : Real
 out yFault : Boolean
 out yTxvOk : Boolean
 block subcool = CDL.Reals.Subtract
@@ -48,8 +48,8 @@ pattDn.y -> patt.u2
 patt.y -> gate.u1
 gate.y -> persist.u
 persist.y -> yFault
-evap_sat_temp -> evapRise.u1
-cond_sat_temp -> subcool.u1
-cond_sat_temp -> condFall.u2
-comp_discharge_temp -> dschRise.u1
-liquid_temp -> subcool.u2
+Evaporating_Refrigerant_Saturation_Temperature -> evapRise.u1
+Condensing_Refrigerant_Saturation_Temperature -> subcool.u1
+Condensing_Refrigerant_Saturation_Temperature -> condFall.u2
+Compressor_Discharge_Refrigerant_Temperature_Sensor -> dschRise.u1
+Liquid_Line_Refrigerant_Temperature_Sensor -> subcool.u2

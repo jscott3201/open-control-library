@@ -8,16 +8,16 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0009.vav_dat"
+          "@id": "urn:open-control-library:bundle:vav_0009.Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0009.sat"
+          "@id": "urn:open-control-library:bundle:vav_0009.Supply_Air_Temperature_Sensor__Air_Handling_Unit"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0009.rht_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:vav_0009.Valve_Position_Command__Reheat_Valve"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0009.occ_scheduled"
+          "@id": "urn:open-control-library:bundle:vav_0009.Occupied_Mode_Status"
         }
       ],
       "S231:hasOutput": [
@@ -1229,7 +1229,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0009.vav_dat",
+      "@id": "urn:open-control-library:bundle:vav_0009.Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -1241,7 +1241,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0009.sat",
+      "@id": "urn:open-control-library:bundle:vav_0009.Supply_Air_Temperature_Sensor__Air_Handling_Unit",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -1253,7 +1253,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0009.rht_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:vav_0009.Valve_Position_Command__Reheat_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -1265,7 +1265,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0009.occ_scheduled",
+      "@id": "urn:open-control-library:bundle:vav_0009.Occupied_Mode_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

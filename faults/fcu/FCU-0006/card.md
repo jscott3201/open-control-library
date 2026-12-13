@@ -25,8 +25,8 @@ playbooks: [proof-of-operation, fcu-faults]
 operating_states: "all states in which this FCU has an actively controlled fan and its final individual fan command and independent run proof are authoritative"
 preconditions: "The FCU must have an actively commanded fan; passive/convection units are not applicable. Bind fan_cmd to the final fan output after occupancy, mode, condensate, freeze, and local interlock logic, not to unit enable or thermostat demand. Bind fan_status to independent motor-current, airflow, speed, rotation, or auxiliary-contact proof for the same fan, never to a command echo. Exclude fan coast-down, exercise, maintenance, condensate-alarm shutdown, freeze protection, and local hand operation unless represented in the final command. For ECM and multi-speed fans, Boolean normalization proves only operation and must not hide a failed requested speed stage. Inputs must be fresh and aligned; unmet obligations are NO_EVAL, not healthy."
 points:
-  - fan_cmd
-  - fan_status
+  - Start_Stop_Command__Fan
+  - Fan_On_Off_Status__Fan
 outputs:
   - name: yFault
     description: True while either final command/status mismatch has matured through its own proof timer
@@ -54,9 +54,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:4658d41748178343f66925b16a2c4f9018e43c9a1cce4ac31a18c24220bd3984"
+  content_id: "oce:canon1:44ac1c9368599e2a75ac6871c1e22021a77069370f6fb58bb8f413daff36b519"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:9d872862f825039d52997c8326313982"
+  spec_id: "spec:fnv1a128:ab934ede012eb40c58fa2e9725948659"
   mutants: { caught: 2, total: 2 }
 ---
 

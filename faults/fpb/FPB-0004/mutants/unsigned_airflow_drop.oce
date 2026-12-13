@@ -1,8 +1,8 @@
 sequence fpb_0004
 derived_from none
-in fan_status : Boolean
-in fan_airflow : Real
-in fan_airflow_expected : Real
+in Fan_On_Off_Status__Fan : Boolean
+in Air_Flow_Sensor__Fan : Real
+in Expected_Fan_Air_Flow : Real
 out yFault : Boolean
 out yBaselineOk : Boolean
 out yAirflowLow : Boolean
@@ -24,8 +24,8 @@ airflowLow.y -> runningLow.u2
 airflowLow.y -> yAirflowLow
 runningLow.y -> persist.u
 persist.y -> yFault
-fan_status -> runningLow.u1
-fan_airflow -> residual.u2
-fan_airflow_expected -> baselineOk.u
-fan_airflow_expected -> residual.u1
-fan_airflow_expected -> allowance.u
+Fan_On_Off_Status__Fan -> runningLow.u1
+Air_Flow_Sensor__Fan -> residual.u2
+Expected_Fan_Air_Flow -> baselineOk.u
+Expected_Fan_Air_Flow -> residual.u1
+Expected_Fan_Air_Flow -> allowance.u

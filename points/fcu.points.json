@@ -1,6 +1,10 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "fcu",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Fan_Coil_Unit"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
@@ -21,31 +25,54 @@
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
       "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "notes": "Fan coil unit point dictionary. All points carry from the AHU dictionary (the FCU is a two-coil air handler in miniature); rat doubles as the coil entering temperature and sat as the leaving temperature for the inactive-coil leak pair (FCU-0004/FCU-0005), per the same proxy-binding note G36 makes for RTU coil temperatures. ASHRAE 223 mappings are pinned to the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release. That artifact imports QUDT 3.1.8; the quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.1.4 artifacts.",
+  "notes": "Fan coil unit point dictionary. All points carry from the AHU dictionary (the FCU is a two-coil air handler in miniature); rat doubles as the coil entering temperature and sat as the leaving temperature for the inactive-coil leak pair (FCU-0004/FCU-0005), per the same proxy-binding note G36 makes for RTU coil temperatures. ASHRAE 223 mappings are pinned to the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release. That artifact imports QUDT 3.1.8; the quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.3.0 artifacts.",
   "imports": [],
-  "aliases": [],
   "points": [
     {
-      "name": "operating_state",
-      "description": "Current AHU operating state as reported by the control sequence (host-derived integer). Recommended binding: G36 Section 5.16.14's operating-state index OS#1-OS#5; any stable enumeration works, because the only in-library consumer (AHU-0004) counts transitions and never interprets specific values",
+      "name": "Operating_Mode_Status",
+      "label": "operating_state",
+      "class": {
+        "ontology": "brick",
+        "name": "Operating_Mode_Status"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": null,
+        "inputs": [],
+        "computation": "Read the stable FCU sequence state enumeration; only transitions are consumed."
+      },
+      "description": "Current FCU operating state reported by the sequence",
       "kind": "int",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "derived": true,
-      "brick": null,
       "s223": null,
       "provisional": true,
-      "notes": "Distinct from expected_mode: that point is what the mode SHOULD be given conditions (AHU-0029 compares actuators against it); this one is what the sequence says the state IS (AHU-0004 counts how often it changes). Hosts typically read it from the BAS mode/state enum or derive it per G36 Section 5.16.14. Value-level semantics are deliberately unspecified here since only transitions are consumed; a host must simply keep the encoding stable, as any re-mapping mid-stream registers as a spurious transition. [FCU dictionary] Brick class and 223P pattern carried over (equipment-independent); for an FCU the state space is G36 s5.22's OS#1-#4; only transitions are consumed (FCU-0001), so any stable enum binds."
+      "notes": "Read the stable FCU sequence state enumeration; only transitions are consumed."
     },
     {
-      "name": "fan_cmd",
+      "name": "Start_Stop_Command__Fan",
+      "label": "fan_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Start_Stop_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Final command requesting operation of this FCU fan",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Start_Stop_Command",
       "s223": {
         "pattern": "EnumeratedActuatableProperty on the Fan contained by the FanCoilUnit via hasProperty",
         "property_class": "EnumeratedActuatableProperty",
@@ -59,12 +86,22 @@
       "notes": "Attach brick:Start_Stop_Command to the contained brick:Fan, not the FCU/unit enable. PPR2.1 s223:FanCoilUnit requires a contained s223:Fan; g36:Fan requires this Binary-OnOff actuatable property. Bind after normal sequence ownership and interlocks."
     },
     {
-      "name": "fan_status",
+      "name": "Fan_On_Off_Status__Fan",
+      "label": "fan_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Fan_On_Off_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Independent run proof for this FCU fan",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Fan_On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Fan contained by the FanCoilUnit via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -78,12 +115,18 @@
       "notes": "Attach brick:Fan_On_Off_Status to the same contained brick:Fan. The PPR2.1 Binary-OnOff fan-status pattern is attested in the public G36 AHU model. Require independent current, speed/rotation, airflow, or auxiliary proof; command echo is invalid."
     },
     {
-      "name": "sat",
+      "name": "Supply_Air_Temperature_Sensor",
+      "label": "sat",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Supply (discharge) air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Supply_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -95,15 +138,21 @@
         ]
       },
       "provisional": false,
-      "notes": "Brick Discharge_Air_Temperature_Sensor is brick:aliasOf this class. 223P pattern verbatim from reference instance MultipleZoneAhu-sa-temp; medium comes from hasMedium on the owning ConnectionPoint. [FCU dictionary] Brick class and 223P pattern carried over (equipment-independent); doubles as the coil LEAVING temperature for FCU-0004/FCU-0005."
+      "notes": "223P pattern verbatim from reference instance MultipleZoneAhu-sa-temp; medium comes from hasMedium on the owning ConnectionPoint. [FCU dictionary] Brick class and 223P pattern carried over (equipment-independent); doubles as the coil LEAVING temperature for FCU-0004/FCU-0005."
     },
     {
-      "name": "sat_sp",
+      "name": "Supply_Air_Temperature_Setpoint",
+      "label": "sat_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Temperature_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Supply air temperature setpoint",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Supply_Air_Temperature_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty linked from the observed property via hasSetpoint",
         "property_class": "QuantifiableActuatableProperty",
@@ -118,12 +167,18 @@
       "notes": "Aspect-Setpoint is inferred by the SHACL rule on QuantifiablePropertyShape when hasSetpoint targets the property; asserting it explicitly is safe but redundant under a reasoner. [FCU dictionary] Brick class and 223P pattern carried over (equipment-independent); the FCU discharge setpoint."
     },
     {
-      "name": "rat",
+      "name": "Return_Air_Temperature_Sensor",
+      "label": "rat",
+      "class": {
+        "ontology": "brick",
+        "name": "Return_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Return air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Return_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -138,12 +193,22 @@
       "notes": "Verbatim from reference instance MultipleZoneAhu-ra-temp. [FCU dictionary] Brick class and 223P pattern carried over (equipment-independent); the unit's entering (return) air; doubles as coil ENTERING temperature for FCU-0004/FCU-0005."
     },
     {
-      "name": "htg_vlv_cmd",
+      "name": "Valve_Position_Command__Heating_Valve",
+      "label": "htg_vlv_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Valve_Position_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Heating_Valve",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Heating coil valve command (0 = closed, 100 = full open)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Valve_Position_Command",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the hot-water Valve via hasProperty; Actuator actuatedByProperty this command and actuates the valve",
         "property_class": "QuantifiableActuatableProperty",
@@ -158,12 +223,22 @@
       "notes": "Brick has no Heating_Valve_Command; attach Valve_Position_Command via isPointOf to a brick:Heating_Valve / Hot_Water_Valve (coil carries s223 hasRole Role-Heating). Provisional only for the class choice: brick:Heating_Command is the alternative if the point is abstract heating demand rather than physical valve position. 223P side verified at g36:HotWaterValveOrShape1; Binary-Position as an aspect on an analog command is counterintuitive but attested. [FCU dictionary] Brick class and 223P pattern carried over (equipment-independent); the FCU heating coil valve."
     },
     {
-      "name": "clg_vlv_cmd",
+      "name": "Valve_Position_Command__Cooling_Valve",
+      "label": "clg_vlv_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Valve_Position_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Cooling_Valve",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Cooling coil valve command (0 = closed, 100 = full open)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Valve_Position_Command",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the chilled-water Valve via hasProperty",
         "property_class": "QuantifiableActuatableProperty",

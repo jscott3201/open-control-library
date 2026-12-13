@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0004.zone_airflow"
+          "@id": "urn:open-control-library:bundle:vav_0004.Supply_Air_Flow_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0004.zone_airflow_sp"
+          "@id": "urn:open-control-library:bundle:vav_0004.Supply_Air_Flow_Setpoint"
         }
       ],
       "S231:hasOutput": [
@@ -399,7 +399,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0004.zone_airflow",
+      "@id": "urn:open-control-library:bundle:vav_0004.Supply_Air_Flow_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -411,7 +411,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0004.zone_airflow_sp",
+      "@id": "urn:open-control-library:bundle:vav_0004.Supply_Air_Flow_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

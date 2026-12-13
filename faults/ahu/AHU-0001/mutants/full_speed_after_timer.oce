@@ -1,8 +1,8 @@
 sequence ahu_0001
 derived_from none
-in dsp : Real
-in dsp_sp : Real
-in sf_speed : Real
+in Supply_Air_Static_Pressure_Sensor : Real
+in Supply_Air_Static_Pressure_Setpoint : Real
+in Speed_Sensor__Supply_Fan : Real
 out yFault : Boolean
 block press_gap = CDL.Reals.Subtract
 block gapBig = CDL.Reals.GreaterThreshold(t = 25.0)
@@ -14,6 +14,6 @@ gapBig.y -> persist.u
 spdFull.y -> both.u2
 both.y -> yFault
 persist.y -> both.u1
-dsp -> press_gap.u2
-dsp_sp -> press_gap.u1
-sf_speed -> spdFull.u
+Supply_Air_Static_Pressure_Sensor -> press_gap.u2
+Supply_Air_Static_Pressure_Setpoint -> press_gap.u1
+Speed_Sensor__Supply_Fan -> spdFull.u

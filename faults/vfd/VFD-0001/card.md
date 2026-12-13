@@ -25,8 +25,8 @@ playbooks: [vfd-pump-faults]
 operating_states: "drive commanded to run above its minimum speed"
 preconditions: "vfd_speed_cmd and vfd_speed must be the same drive's command and feedback, both scaled 0-100% of rated speed. The rule does no unit conversion: a site trending feedback in Hz against a percent command reads as a permanent 40-point deviation on a 60 Hz drive. Both points must be fresh — a stale feedback value held at its last reading is a communication fault (diagnosis 4), which this rule reports as a drive fault, the right alarm for the wrong reason. Where the site trends both a drive-reported speed and a tachometer, prefer the drive-reported value, since diagnosis 5 is the tachometer itself. Command evaluability is signalled in-rule by yCmdOk: when it is false the verdict is NO_EVAL, not healthy, and in particular a drive commanded off is not evaluated at all."
 points:
-  - vfd_speed_cmd
-  - vfd_speed
+  - Speed_Setpoint
+  - Motor_Speed_Sensor
 outputs:
   - name: yFault
     description: True while the drive is commanded above min_cmd_for_eval and its feedback has stayed more than speed_error_threshold away from the command, for deviation_duration plus alarm_delay
@@ -62,9 +62,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:fe634dbb7294888908f36753b0a86c55394a608dad97e4f531ba696570cb293b"
+  content_id: "oce:canon1:eee3384749b159c40a2b09e4ad2a376a290cfa550c245f5388b71187b53e00a0"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:778692ccb3f215c11e1244f24417b369"
+  spec_id: "spec:fnv1a128:72069304dc812e7bfd951a25516f33e6"
   mutants: { caught: 3, total: 3 }
 ---
 

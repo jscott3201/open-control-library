@@ -19,9 +19,9 @@
       "name": "boolean_matrix_enable_false_auto_false_bypass_false",
       "description": "Truth-table case: enable=false, auto=false, bypass=false. Direction outputs are gated by the final enable command, and only an enabled nonautomatic/bypassed drive can mature the timer.",
       "inputs": {
-        "vfd_enable_cmd": false,
-        "vfd_auto_status": false,
-        "vfd_bypass_status": false
+        "VFD_Enable_Command": false,
+        "Manual_Auto_Status": false,
+        "Bypass_Status": false
       },
       "expect": [
         {
@@ -48,9 +48,9 @@
       "name": "boolean_matrix_enable_false_auto_false_bypass_true",
       "description": "Truth-table case: enable=false, auto=false, bypass=true. Direction outputs are gated by the final enable command, and only an enabled nonautomatic/bypassed drive can mature the timer.",
       "inputs": {
-        "vfd_enable_cmd": false,
-        "vfd_auto_status": false,
-        "vfd_bypass_status": true
+        "VFD_Enable_Command": false,
+        "Manual_Auto_Status": false,
+        "Bypass_Status": true
       },
       "expect": [
         {
@@ -77,9 +77,9 @@
       "name": "boolean_matrix_enable_false_auto_true_bypass_false",
       "description": "Truth-table case: enable=false, auto=true, bypass=false. Direction outputs are gated by the final enable command, and only an enabled nonautomatic/bypassed drive can mature the timer.",
       "inputs": {
-        "vfd_enable_cmd": false,
-        "vfd_auto_status": true,
-        "vfd_bypass_status": false
+        "VFD_Enable_Command": false,
+        "Manual_Auto_Status": true,
+        "Bypass_Status": false
       },
       "expect": [
         {
@@ -106,9 +106,9 @@
       "name": "boolean_matrix_enable_false_auto_true_bypass_true",
       "description": "Truth-table case: enable=false, auto=true, bypass=true. Direction outputs are gated by the final enable command, and only an enabled nonautomatic/bypassed drive can mature the timer.",
       "inputs": {
-        "vfd_enable_cmd": false,
-        "vfd_auto_status": true,
-        "vfd_bypass_status": true
+        "VFD_Enable_Command": false,
+        "Manual_Auto_Status": true,
+        "Bypass_Status": true
       },
       "expect": [
         {
@@ -135,9 +135,9 @@
       "name": "boolean_matrix_enable_true_auto_false_bypass_false",
       "description": "Truth-table case: enable=true, auto=false, bypass=false. Direction outputs are gated by the final enable command, and only an enabled nonautomatic/bypassed drive can mature the timer.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": false,
-        "vfd_bypass_status": false
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": false,
+        "Bypass_Status": false
       },
       "expect": [
         {
@@ -170,9 +170,9 @@
       "name": "boolean_matrix_enable_true_auto_false_bypass_true",
       "description": "Truth-table case: enable=true, auto=false, bypass=true. Direction outputs are gated by the final enable command, and only an enabled nonautomatic/bypassed drive can mature the timer.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": false,
-        "vfd_bypass_status": true
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": false,
+        "Bypass_Status": true
       },
       "expect": [
         {
@@ -205,9 +205,9 @@
       "name": "boolean_matrix_enable_true_auto_true_bypass_false",
       "description": "Truth-table case: enable=true, auto=true, bypass=false. Direction outputs are gated by the final enable command, and only an enabled nonautomatic/bypassed drive can mature the timer.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": true,
-        "vfd_bypass_status": false
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": true,
+        "Bypass_Status": false
       },
       "expect": [
         {
@@ -234,9 +234,9 @@
       "name": "boolean_matrix_enable_true_auto_true_bypass_true",
       "description": "Truth-table case: enable=true, auto=true, bypass=true. Direction outputs are gated by the final enable command, and only an enabled nonautomatic/bypassed drive can mature the timer.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": true,
-        "vfd_bypass_status": true
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": true,
+        "Bypass_Status": true
       },
       "expect": [
         {
@@ -269,9 +269,9 @@
       "name": "bypass_exactly_settle_time",
       "description": "Bypass is active from t=600 through just before t=900. The staged release is applied before the 300-second boundary tick, so no fault asserts.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": true,
-        "vfd_bypass_status": [
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": true,
+        "Bypass_Status": [
           {
             "t": 0,
             "value": false
@@ -317,8 +317,8 @@
       "name": "local_mode_transient_shorter_than_settle",
       "description": "The enabled drive leaves remote auto for four minutes, then returns before the 300-second settle timer matures.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": [
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": [
           {
             "t": 0,
             "value": true
@@ -332,7 +332,7 @@
             "value": true
           }
         ],
-        "vfd_bypass_status": false
+        "Bypass_Status": false
       },
       "expect": [
         {
@@ -365,9 +365,9 @@
       "name": "transition_into_and_out_of_bypass",
       "description": "Bypass enters at t=600 s, persists long enough to alarm, and clears immediately when bypass proof drops at t=1200 s.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": true,
-        "vfd_bypass_status": [
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": true,
+        "Bypass_Status": [
           {
             "t": 0,
             "value": false
@@ -425,8 +425,8 @@
       "name": "direct_local_to_bypass_switch_keeps_candidate_true",
       "description": "An enabled drive changes directly from not-auto to bypass at t=600 s. Direction flags swap, but the OR candidate never releases and the already-matured fault remains active.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": [
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": [
           {
             "t": 0,
             "value": false
@@ -436,7 +436,7 @@
             "value": true
           }
         ],
-        "vfd_bypass_status": [
+        "Bypass_Status": [
           {
             "t": 0,
             "value": false
@@ -490,7 +490,7 @@
       "name": "enable_release_clears_fault_and_diagnostics",
       "description": "A startup-local drive alarms after settling; removing the final enable at t=900 s drops yFault and both enable-gated direction outputs immediately.",
       "inputs": {
-        "vfd_enable_cmd": [
+        "VFD_Enable_Command": [
           {
             "t": 0,
             "value": true
@@ -500,8 +500,8 @@
             "value": false
           }
         ],
-        "vfd_auto_status": false,
-        "vfd_bypass_status": true
+        "Manual_Auto_Status": false,
+        "Bypass_Status": true
       },
       "expect": [
         {
@@ -552,8 +552,8 @@
       "name": "auto_status_chatter_resets_timer",
       "description": "The enabled drive alternates auto/not-auto every minute. yNotAuto follows the raw mode, but no episode survives the five-minute settle timer.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": [
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": [
           {
             "t": 0,
             "value": false
@@ -675,7 +675,7 @@
             "value": true
           }
         ],
-        "vfd_bypass_status": false
+        "Bypass_Status": false
       },
       "expect": [
         {
@@ -690,7 +690,7 @@
       "name": "enable_drop_resets_timer",
       "description": "A not-auto drive is enabled for four minutes, disabled long enough to clear all flags, then re-enabled. Only the fresh second interval may mature the full timer.",
       "inputs": {
-        "vfd_enable_cmd": [
+        "VFD_Enable_Command": [
           {
             "t": 0,
             "value": true
@@ -704,8 +704,8 @@
             "value": true
           }
         ],
-        "vfd_auto_status": false,
-        "vfd_bypass_status": false
+        "Manual_Auto_Status": false,
+        "Bypass_Status": false
       },
       "expect": [
         {
@@ -732,8 +732,8 @@
       "name": "simultaneous_branches_recover_one_at_a_time",
       "description": "Both direction flags start active. Restoring auto at t=600 clears only yNotAuto; bypass keeps the candidate and fault active until bypass itself clears at t=1200.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": [
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": [
           {
             "t": 0,
             "value": false
@@ -743,7 +743,7 @@
             "value": true
           }
         ],
-        "vfd_bypass_status": [
+        "Bypass_Status": [
           {
             "t": 0,
             "value": true
@@ -797,9 +797,9 @@
       "name": "approved_bypass_raw_behavior_host_gated",
       "description": "Approved maintenance bypass has the same raw values as an accidental bypass and therefore alarms after settling. The host must report NO_EVAL during the approved interval.",
       "inputs": {
-        "vfd_enable_cmd": true,
-        "vfd_auto_status": true,
-        "vfd_bypass_status": true
+        "VFD_Enable_Command": true,
+        "Manual_Auto_Status": true,
+        "Bypass_Status": true
       },
       "expect": [
         {

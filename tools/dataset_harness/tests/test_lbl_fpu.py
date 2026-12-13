@@ -9,7 +9,6 @@ from pathlib import Path
 
 from tools.dataset_harness.adapters.lbl_fpu import DatasetError, LblFpuAdapter
 
-
 FIXTURE = Path(__file__).parent / "fixtures" / "lbl_fpu_tiny"
 
 
@@ -44,11 +43,11 @@ class LblFpuAdapterTests(unittest.TestCase):
     def test_unit_conversion_and_gate_lead_are_explicit(self):
         adapter = LblFpuAdapter(FIXTURE)
         loaded = adapter.load_case(adapter.cases[0])
-        self.assertAlmostEqual(loaded.rows[0]["primary_airflow"], 100.0, places=1)
-        self.assertAlmostEqual(loaded.rows[0]["rht_coil_entering_temp"], 20.0, places=8)
-        self.assertAlmostEqual(loaded.rows[0]["rht_delta_t_expected"], 10.0, places=8)
+        self.assertAlmostEqual(loaded.rows[0]["Supply_Air_Flow_Sensor"], 100.0, places=1)
+        self.assertAlmostEqual(loaded.rows[0]["Reheat_Coil_Entering_Air_Temperature_Sensor"], 20.0, places=8)
+        self.assertAlmostEqual(loaded.rows[0]["Expected_Reheat_Coil_Air_Temperature_Rise"], 10.0, places=8)
         self.assertEqual(loaded.gate_mask("FPB-0004"), [False, False, True, True, True, True])
-        report = loaded.mapping_report(["primary_airflow", "rht_coil_entering_temp"])
+        report = loaded.mapping_report(["Supply_Air_Flow_Sensor", "Reheat_Coil_Entering_Air_Temperature_Sensor"])
         self.assertEqual(len(report["unit_conversions"]), 2)
 
     def test_duplicate_and_out_of_order_rows_are_reported_and_block_replay(self):
@@ -82,7 +81,7 @@ class LblFpuAdapterTests(unittest.TestCase):
             adapter = LblFpuAdapter(root)
             loaded = adapter.load_case(adapter.cases[1])
             self.assertEqual(len(loaded.timeline["missing_intervals"]), 1)
-            self.assertEqual(len(loaded.evaluable_segments("FPB-0004", ["fan_status", "fan_airflow", "fan_airflow_expected"])), 2)
+            self.assertEqual(len(loaded.evaluable_segments("FPB-0004", ["Fan_On_Off_Status__Fan", "Air_Flow_Sensor__Fan", "Expected_Fan_Air_Flow"])), 2)
 
     def test_boolean_tokens_are_never_interpolated_or_guessed(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -119,7 +118,7 @@ class LblFpuAdapterTests(unittest.TestCase):
             root = self.copy_fixture(Path(temporary))
             manifest_path = root / "lbl_fpu_manifest.json"
             manifest = json.loads(manifest_path.read_text())
-            reference = manifest["cases"][0]["mappings"]["primary_airflow_reference"]
+            reference = manifest["cases"][0]["mappings"]["Primary_Air_Flow_Reference"]
             reference["independent"] = True
             reference["derived_from"] = []
             reference["readiness"]["inputs"] = ["primary_cfm"]
@@ -129,8 +128,8 @@ class LblFpuAdapterTests(unittest.TestCase):
 
     def test_primary_reference_and_fan_proof_cannot_reuse_accused_sources(self):
         for mapping_name, accused_column, message in [
-            ("primary_airflow_reference", "primary_cfm", "reference reuses"),
-            ("fan_status", "fan_cmd", "proof reuses"),
+            ("Primary_Air_Flow_Reference", "primary_cfm", "reference reuses"),
+            ("Fan_On_Off_Status__Fan", "fan_cmd", "proof reuses"),
         ]:
             with self.subTest(mapping=mapping_name), tempfile.TemporaryDirectory() as temporary:
                 root = self.copy_fixture(Path(temporary))
@@ -143,8 +142,8 @@ class LblFpuAdapterTests(unittest.TestCase):
 
     def test_expected_models_cannot_reuse_measured_outcomes(self):
         for expected, actual_column, message in [
-            ("fan_airflow_expected", "fan_cfm", "reuses measured fan airflow"),
-            ("rht_delta_t_expected", "coil_out_f", "reuses the measured leaving-temperature"),
+            ("Expected_Fan_Air_Flow", "fan_cfm", "reuses measured fan airflow"),
+            ("Expected_Reheat_Coil_Air_Temperature_Rise", "coil_out_f", "reuses the measured leaving-temperature"),
         ]:
             with self.subTest(mapping=expected), tempfile.TemporaryDirectory() as temporary:
                 root = self.copy_fixture(Path(temporary))
@@ -192,14 +191,14 @@ class LblFpuAdapterTests(unittest.TestCase):
             self.rewrite_csv(csv_path, blank_input)
             adapter = LblFpuAdapter(root)
             loaded = adapter.load_case(adapter.cases[0])
-            inputs = ["fan_status", "fan_airflow", "fan_airflow_expected"]
+            inputs = ["Fan_On_Off_Status__Fan", "Air_Flow_Sensor__Fan", "Expected_Fan_Air_Flow"]
             self.assertEqual(loaded.gate_mask("FPB-0004", inputs), [False, False, True, False, False, False])
             self.assertEqual(loaded.evaluable_segments("FPB-0004", inputs), [[2]])
 
     def test_gate_and_proof_dependencies_cannot_reuse_target_outcomes(self):
         mutations = [
             (
-                lambda case: case["mappings"]["fan_status"].update(derived_from=["fan_airflow"]),
+                lambda case: case["mappings"]["Fan_On_Off_Status__Fan"].update(derived_from=["Air_Flow_Sensor__Fan"]),
                 "proof cannot be derived from fan airflow",
             ),
             (
@@ -224,11 +223,11 @@ class LblFpuAdapterTests(unittest.TestCase):
     def test_distinct_measurement_setpoint_and_coil_locations_are_enforced(self):
         mutations = [
             (
-                lambda case: case["mappings"]["primary_airflow_sp"].update(column="primary_cfm"),
+                lambda case: case["mappings"]["Supply_Air_Flow_Setpoint"].update(column="primary_cfm"),
                 "measurement and setpoint require distinct",
             ),
             (
-                lambda case: case["mappings"]["rht_coil_leaving_temp"].update(column="coil_in_f"),
+                lambda case: case["mappings"]["Reheat_Coil_Leaving_Air_Temperature_Sensor"].update(column="coil_in_f"),
                 "entering and leaving temperatures require distinct",
             ),
         ]
@@ -248,15 +247,15 @@ class LblFpuAdapterTests(unittest.TestCase):
             manifest_path = root / "lbl_fpu_manifest.json"
             manifest = json.loads(manifest_path.read_text())
             series = manifest["cases"][1]
-            series["mappings"]["fan_airflow"]["column"] = "primary_cfm"
-            series["mappings"]["fan_airflow"]["proxy"] = (
+            series["mappings"]["Air_Flow_Sensor__Fan"]["column"] = "primary_cfm"
+            series["mappings"]["Air_Flow_Sensor__Fan"]["proxy"] = (
                 "Topology-proven SFPU series path; primary and fan airflow are the same physical stream."
             )
             manifest_path.write_text(json.dumps(manifest))
             adapter = LblFpuAdapter(root)
             self.assertEqual(
-                adapter.cases[1].mappings["fan_airflow"].column,
-                adapter.cases[1].mappings["primary_airflow"].column,
+                adapter.cases[1].mappings["Air_Flow_Sensor__Fan"].column,
+                adapter.cases[1].mappings["Supply_Air_Flow_Sensor"].column,
             )
 
     def test_additional_independent_host_gate_is_supported(self):
@@ -292,7 +291,7 @@ class LblFpuAdapterTests(unittest.TestCase):
             root = self.copy_fixture(Path(temporary))
             manifest_path = root / "lbl_fpu_manifest.json"
             manifest = json.loads(manifest_path.read_text())
-            manifest["cases"][0]["mappings"]["primary_airflow"]["unit"] = "m3/s"
+            manifest["cases"][0]["mappings"]["Supply_Air_Flow_Sensor"]["unit"] = "m3/s"
             manifest_path.write_text(json.dumps(manifest))
             csv_path = root / "pfpu_fault_free.csv"
 
@@ -381,12 +380,12 @@ class LblFpuAdapterTests(unittest.TestCase):
             root = self.copy_fixture(Path(temporary))
             manifest_path = root / "lbl_fpu_manifest.json"
             manifest = json.loads(manifest_path.read_text())
-            manifest["cases"][0]["mappings"]["fan_status"]["proxy"] = "current threshold, not rotation proof"
+            manifest["cases"][0]["mappings"]["Fan_On_Off_Status__Fan"]["proxy"] = "current threshold, not rotation proof"
             manifest_path.write_text(json.dumps(manifest))
             adapter = LblFpuAdapter(root)
             loaded = adapter.load_case(adapter.cases[0])
-            report = loaded.mapping_report(["fan_status"])
-            self.assertEqual(report["proxies"][0]["point"], "fan_status")
+            report = loaded.mapping_report(["Fan_On_Off_Status__Fan"])
+            self.assertEqual(report["proxies"][0]["point"], "Fan_On_Off_Status__Fan")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 sequence ahu_0015
 derived_from none
-in sat : Real
-in mat : Real
+in Supply_Air_Temperature_Sensor : Real
+in Mixed_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block rise = CDL.Reals.Subtract
 block otherSide = CDL.Reals.LessThreshold(t = 4.1623)
@@ -11,5 +11,5 @@ rise.y -> otherSide.u
 otherSide.y -> riseBig.u
 riseBig.y -> persist.u
 persist.y -> yFault
-sat -> rise.u1
-mat -> rise.u2
+Supply_Air_Temperature_Sensor -> rise.u1
+Mixed_Air_Temperature_Sensor -> rise.u2

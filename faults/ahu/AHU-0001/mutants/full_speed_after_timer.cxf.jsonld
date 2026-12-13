@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0001.dsp"
+          "@id": "urn:open-control-library:bundle:ahu_0001.Supply_Air_Static_Pressure_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0001.dsp_sp"
+          "@id": "urn:open-control-library:bundle:ahu_0001.Supply_Air_Static_Pressure_Setpoint"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0001.sf_speed"
+          "@id": "urn:open-control-library:bundle:ahu_0001.Speed_Sensor__Supply_Fan"
         }
       ],
       "S231:hasOutput": [
@@ -287,7 +287,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0001.dsp",
+      "@id": "urn:open-control-library:bundle:ahu_0001.Supply_Air_Static_Pressure_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -299,7 +299,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0001.dsp_sp",
+      "@id": "urn:open-control-library:bundle:ahu_0001.Supply_Air_Static_Pressure_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -311,7 +311,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0001.sf_speed",
+      "@id": "urn:open-control-library:bundle:ahu_0001.Speed_Sensor__Supply_Fan",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

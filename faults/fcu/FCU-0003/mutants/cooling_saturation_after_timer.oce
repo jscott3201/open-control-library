@@ -1,8 +1,8 @@
 sequence fcu_0003
 derived_from none
-in sat : Real
-in sat_sp : Real
-in clg_vlv_cmd : Real
+in Supply_Air_Temperature_Sensor : Real
+in Supply_Air_Temperature_Setpoint : Real
+in Valve_Position_Command__Cooling_Valve : Real
 out yFault : Boolean
 out yClgFullOk : Boolean
 block spGap = CDL.Reals.Subtract
@@ -16,6 +16,6 @@ clgFull.y -> both.u2
 clgFull.y -> yClgFullOk
 both.y -> yFault
 persist.y -> both.u1
-sat -> spGap.u1
-sat_sp -> spGap.u2
-clg_vlv_cmd -> clgFull.u
+Supply_Air_Temperature_Sensor -> spGap.u1
+Supply_Air_Temperature_Setpoint -> spGap.u2
+Valve_Position_Command__Cooling_Valve -> clgFull.u

@@ -31,10 +31,10 @@ playbooks: [vav-min-flow-reheat]
 operating_states: "occupied, gated in-graph rather than host-side. While occ_scheduled is false — and for exclusion_time after it goes true — both accumulators are forced to zero, which is what CUSUM semantics require and what the source specifies. yArmedOk publishes that state."
 preconditions: "Four host obligations, then the commissioning one. (1) Bind the ACTIVE occupied-mode setpoints the zone loop is tracking, not schedule defaults, and guarantee zone_temp_sp_htg <= zone_temp_sp_clg — crossed setpoints turn the piecewise into nonsense rather than into a wider band (see Deviations). (2) The AHU serving this box must be delivering air at its setpoint; a failed air handler puts every zone on the trunk out of band at once and this rule will blame each box in turn. Suppress while the AHU is down or off schedule. (3) The zone temperature sensor must be trustworthy — a sensor drifting 1 °C produces exactly this signature with the box in perfect health, which is what VAV-0010 (neighbor-comparison drift) is for. (4) Tick on the sample_period grid: both unit delays advance on that clock, and a host ticking faster publishes an un-advanced preview of the accumulator between sample instants. Finally, slack_k, alarm_limit_h and error_sigma are commissioning values, not portable constants — §5.1.5 says so in as many words, and until a site has set them from its own data the verdict means only what the shipped illustrative pair means. yArmedOk is the in-rule evaluability output: false means NO_EVAL, not healthy."
 points:
-  - zone_temp
-  - zone_temp_sp_htg
-  - zone_temp_sp_clg
-  - occ_scheduled
+  - Zone_Air_Temperature_Sensor
+  - Heating_Zone_Air_Temperature_Setpoint
+  - Cooling_Zone_Air_Temperature_Setpoint
+  - Occupied_Mode_Status
 outputs:
   - name: yFault
     description: True while either cumulative sum is strictly above alarm_limit_h — the zone has been outside its occupied deadband, in one direction, for long enough that the accumulated normalized error passed the limit
@@ -84,9 +84,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:535c05c94d8d25ee0324a16be9a7485df3db78b7c8bc9e069bd525383db6387d"
+  content_id: "oce:canon1:b6510110f8c9630009985ea8e4ed3d257a10a2213f0503b4c79ec36f505c5376"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c082c6e48974ba0852fb61d48f87f9ec"
+  spec_id: "spec:fnv1a128:2e78d4080fc838b487c8eaa27cdc15f0"
   mutants: { caught: 4, total: 4 }
 ---
 

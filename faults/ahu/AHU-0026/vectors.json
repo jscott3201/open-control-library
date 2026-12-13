@@ -19,7 +19,7 @@
     {
       "name": "unoccupied_damper_open",
       "description": "Reference vector: fan on, damper 30%, unoccupied; alarms after alarm_delay (900 s)",
-      "inputs": { "sf_status": true, "oa_dmpr_cmd": 30.0, "occ_schedule": false },
+      "inputs": { "Fan_On_Off_Status__Supply_Fan": true, "Damper_Position_Command__Outside_Damper": 30.0, "Occupancy_Command": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
         { "output": "yFault", "from_s": 960, "to_s": 3600, "equals": true }
@@ -28,7 +28,7 @@
     {
       "name": "unoccupied_damper_closed",
       "description": "Reference vector: fan on unoccupied with the OA damper commanded shut — the intended night sequence",
-      "inputs": { "sf_status": true, "oa_dmpr_cmd": 0.0, "occ_schedule": false },
+      "inputs": { "Fan_On_Off_Status__Supply_Fan": true, "Damper_Position_Command__Outside_Damper": 0.0, "Occupancy_Command": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -36,7 +36,7 @@
     {
       "name": "occupied_damper_open",
       "description": "Reference vector: fan on, damper 30%, occupied — minimum OA is required",
-      "inputs": { "sf_status": true, "oa_dmpr_cmd": 30.0, "occ_schedule": true },
+      "inputs": { "Fan_On_Off_Status__Supply_Fan": true, "Damper_Position_Command__Outside_Damper": 30.0, "Occupancy_Command": true },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -44,7 +44,7 @@
     {
       "name": "fan_off_damper_open",
       "description": "With the fan off, the unoccupied fan-running condition is false even though the damper command is open. The vector checks the alarm, not actual outdoor airflow.",
-      "inputs": { "sf_status": false, "oa_dmpr_cmd": 30.0, "occ_schedule": false },
+      "inputs": { "Fan_On_Off_Status__Supply_Fan": false, "Damper_Position_Command__Outside_Damper": 30.0, "Occupancy_Command": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -52,7 +52,7 @@
     {
       "name": "damper_at_threshold",
       "description": "Threshold edge: damper exactly at oa_closed_threshold (5%); the comparison is strict, so leakage-band positions do not alarm",
-      "inputs": { "sf_status": true, "oa_dmpr_cmd": 5.0, "occ_schedule": false },
+      "inputs": { "Fan_On_Off_Status__Supply_Fan": true, "Damper_Position_Command__Outside_Damper": 5.0, "Occupancy_Command": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -60,7 +60,7 @@
     {
       "name": "damper_just_above_threshold",
       "description": "Threshold edge: damper 0.1% above oa_closed_threshold alarms on the same schedule as a wide-open damper",
-      "inputs": { "sf_status": true, "oa_dmpr_cmd": 5.1, "occ_schedule": false },
+      "inputs": { "Fan_On_Off_Status__Supply_Fan": true, "Damper_Position_Command__Outside_Damper": 5.1, "Occupancy_Command": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
         { "output": "yFault", "from_s": 960, "to_s": 3600, "equals": true }
@@ -70,12 +70,12 @@
       "name": "damper_closes_within_alarm_delay",
       "description": "Transient: the unoccupied sequence drives the damper shut at t=600 s, before alarm_delay completes; never alarms",
       "inputs": {
-        "sf_status": true,
-        "oa_dmpr_cmd": [
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "Damper_Position_Command__Outside_Damper": [
           { "t": 0, "value": 30.0 },
           { "t": 600, "value": 0.0 }
         ],
-        "occ_schedule": false
+        "Occupancy_Command": false
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
@@ -85,13 +85,13 @@
       "name": "damper_reopens_restarts_persistence",
       "description": "Transient: damper closes at t=600 s then reopens at t=1200 s; persistence restarts from the reopen, with maturity at 2100 s (clear through 2040 s, true from 2160 s)",
       "inputs": {
-        "sf_status": true,
-        "oa_dmpr_cmd": [
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "Damper_Position_Command__Outside_Damper": [
           { "t": 0, "value": 30.0 },
           { "t": 600, "value": 0.0 },
           { "t": 1200, "value": 30.0 }
         ],
-        "occ_schedule": false
+        "Occupancy_Command": false
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2040, "equals": false },
@@ -102,9 +102,9 @@
       "name": "occupancy_resumes_resets_persistence",
       "description": "Transient: the occupied period starts at t=600 s while the damper is open; the timer resets and never alarms",
       "inputs": {
-        "sf_status": true,
-        "oa_dmpr_cmd": 30.0,
-        "occ_schedule": [
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "Damper_Position_Command__Outside_Damper": 30.0,
+        "Occupancy_Command": [
           { "t": 0, "value": false },
           { "t": 600, "value": true }
         ]

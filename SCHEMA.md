@@ -217,8 +217,8 @@ hyphen written as an underscore: `ahu_0016` for `AHU-0016`, `g36_05_03_zone_stat
 `G36-05-03-ZONE-STATE`. A mutant has the same sequence name as its bundle.
 
 Every bundle is emitted under one namespace, `urn:open-control-library:bundle:`. The engine writes
-each instance as `{namespace}{sequence}.{local}`, so the boundary input `htg_vlv_cmd` of `AHU-0016`
-is `urn:open-control-library:bundle:ahu_0016.htg_vlv_cmd`, and that is the name a host binds.
+each instance as `{namespace}{sequence}.{local}`, so the boundary input `Valve_Position_Command__Heating_Valve` of `AHU-0016`
+is `urn:open-control-library:bundle:ahu_0016.Valve_Position_Command__Heating_Valve`, and that is the name a host binds.
 
 ### The content id
 
@@ -448,7 +448,7 @@ rules this library adds for its own bundles.
 | # | Rule | Check |
 |---|---|---|
 | T-1 | `vectors.json` loads as `oce/vectors/v1` and binds to `graph.cxf.jsonld`. | `oce verify` exits 0 or 1, never 2 |
-| T-2 | An input and an output are named bare, as `graph.oce` declares them, and never by a full path. | not yet checked (L3): the bundle lint |
+| T-2 | An input and an output are named bare, as `graph.oce` declares them, and never by a full path. Fault inputs use the canonical name, never the label. | `tools/lint/fault_bundle.py` for faults; `oce verify` for execution |
 | T-3 | `vectors.json` has no `params` map, at the set level or in a scenario. Every scenario runs the stamped graph with the parameter values `graph.oce` writes. | the bundle lint |
 | T-4 | Every boundary output of the graph is asserted by at least one window of at least one scenario. | the bundle lint |
 | T-5 | The `mutants` list names exactly the files `mutants/<name>.cxf.jsonld` that the bundle holds: no listed path is missing and no file is unlisted. | the bundle lint; a missing file is `oce verify` exit 2 |
@@ -537,7 +537,7 @@ first needs it.
 | `validation` | list | | Records of simulation sweeps; see below |
 
 - **`points`.** Each entry is a bare name that resolves in `points/<equipment>.points.json`, as a
-  concrete point of that dictionary or as one of its aliases. The graph's boundary input keeps that
+  concrete point of that dictionary or one of its explicit imports. The graph's boundary input keeps that
   exact bare name.
 - **`params.<name>.cxf`** is the path of the block parameter the card parameter sets, written
   `<block>.<parameter>` with the block name and the parameter name `graph.oce` uses
@@ -581,7 +581,7 @@ symbols to them explicitly.
 | C-1 | `schema` is `ocl/card/v1`, and the front matter has exactly the keys this section names for the card's kind, with every required key present. | both bundle lints check the identifier; closed key sets are not yet checked. |
 | C-2 | `id` equals the bundle id, and for a fault the folder name. `equipment` is a dictionary key, and for a fault the family folder. | the bundle lint |
 | C-3 | `status`, `method`, `category` and `severity` hold one of the values listed. | `tools/lint/fault_bundle.py` |
-| C-4 | `points` and `outputs` are not empty. Every entry of `points` resolves in the family dictionary. | `tools/lint/fault_bundle.py`, using `tools/point_resolution.py` |
+| C-4 | `points` and `outputs` are not empty. Every bare input resolves uniquely in the family or its imports. | `tools/lint/fault_bundle.py`, using `tools/point_resolution.py` |
 | C-5 | Every entry of `clusters` is an id in `clusters/clusters.json`, and every entry of `playbooks` names a file `playbooks/<slug>.md`. | `tools/lint/fault_bundle.py` |
 | C-6 | `adjudicates.verdict` is one of its two values, `adjudicates.points` is not empty, and each of its points is among the card's own `points`. | `tools/lint/fault_bundle.py` |
 | C-7 | Every path in `params.<name>.cxf` names a parameter that `graph.oce` assigns on that block. | `tools/lint/fault_bundle.py` |
@@ -622,7 +622,7 @@ one.
 |---|---|---|
 | D-1 | `diagram.svg` exists, and the body of the card links it. | the bundle lint |
 | D-2 | Every label of `diagram.svg` fits inside the rectangle that encloses it. | `tools/lint/svg_fitment.py`, for fault and routine diagrams |
-| D-3 | The diagram shows the blocks and connections of `graph.oce`. | reader |
+| D-3 | The diagram shows the blocks and connections of `graph.oce` and displays each fault input’s dictionary `label`. | `tools/lint/fault_bundle.py` checks label presence; reader checks wiring and placement |
 
 ## Routine bundles
 
@@ -669,6 +669,10 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
 {
   "schema": "ocl/points/v1",
   "equipment": "vav",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Variable_Air_Volume_Box"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
@@ -678,6 +682,10 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
       "iri": "http://data.ashrae.org/standard223#",
       "verified_version": "1.0.0-ppr.2.1"
     },
+    "s223_g36": {
+      "iri": "http://data.ashrae.org/standard223/1.0/extensions/g36#",
+      "verified_version": "1.0.0-ppr.2.1"
+    },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
       "verified_version": "QUDT 3.3.0"
@@ -685,23 +693,29 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
       "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "imports": ["points/zone.points.json"],
-  "aliases": [
-    {
-      "name": "zone_temp",
-      "target": "points/zone.points.json#zone_temp"
-    }
+  "imports": [
+    "points/zone.points.json"
   ],
   "points": [
     {
-      "name": "zone_airflow",
+      "name": "Supply_Air_Flow_Sensor",
+      "label": "zone_airflow",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Flow_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "VAV box measured supply airflow",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Supply_Air_Flow_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the VAV box discharge via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -710,49 +724,56 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
         "medium": "Fluid-Air",
         "aspects": []
       },
-      "provisional": false,
-      "notes": "Attach isPointOf the VAV box; hosts convert CFM before binding."
+      "provisional": false
     }
   ]
 }
 ```
 
-There is one dictionary shape. A dictionary that imports nothing has an empty `imports` list and an
-empty `aliases` list.
-
 | # | Rule | Check |
 |---|---|---|
-| P-1 | A dictionary has exactly the top-level keys `schema`, `equipment`, `namespaces`, `imports`, `aliases` and `points`, and optionally `notes`. `schema` is `ocl/points/v1`. | `tools/lint/point_semantics.py`, through `tools/point_resolution.py` |
-| P-2 | A concrete point's canonical identity is `points/<family>.points.json#<name>`. `name` is snake case, with no suffix for a measured value, `_sp` for a setpoint, `_cmd` for a command, `_status` for a status and `_fbk` for a feedback. | `tools/lint/point_semantics.py` checks the record's shape; the suffix convention is `reader` |
-| P-3 | `imports` is a list of unique paths `points/<family>.points.json`, relative to the repository root. An absolute path, a `..` segment, a URL, a file that does not exist, a dictionary's own path and an import cycle are each refused. | `tools/lint/point_semantics.py` |
-| P-4 | `aliases` is a list of closed `{name, target}` objects. A `name` is unique and is not the name of a concrete point of the same dictionary. A `target` is a fully qualified point reference whose dictionary is in `imports` and whose fragment names a concrete point. An alias never targets an alias. | `tools/lint/point_semantics.py` |
-| P-5 | A bare name resolves in one dictionary only: first as a concrete point of that dictionary, then as one of its aliases. No other dictionary is searched. A reference that is malformed, missing or ambiguous is refused. | `tools/lint/point_semantics.py`; `tools/lint/fault_bundle.py` resolves each card's points |
-| P-6 | `namespaces` records the ontology IRIs and the versions the terms were checked against, and equals the values of `routines/ontology/ontology-pins.json`, the one authority for them. | `tools/lint/point_semantics.py` |
-| P-7 | `brick` is a Brick class local name. `s223` is an object `{pattern, property_class, quantitykind, unit, medium, aspects}`, with `enumerationkind` for an enumerated property. A command or a setpoint maps to an actuatable property class, and an actuatable quantity has a quantity kind and a unit. | `tools/lint/point_semantics.py`, for the closed shapes, the direction rule and the reviewed VAV, SYS and zone mappings |
-| P-8 | Every term is reviewed against the evidence the pin record names, never written from memory. `provisional: true` marks an entry with a real ambiguity, and the entry's `notes` say what it is. | reader |
+| P-1 | Required: `schema` (`ocl/points/v1`), `equipment` (family stem), `equipment_class`, `namespaces`, `imports`, `points`. Only `notes` is optional. Require a nonempty dictionary for every listed family. Family anchors follow [§4.1](docs/design/rule-inputs-named-by-brick-class.md#41-family-anchors-and-affected-rules); only sys and zone have null anchors. | `tools/point_resolution.py`, `tools/lint/brick_inputs.py` |
+| P-2 | Identity is `points/<family>.points.json#<name>`. Each record requires `name`, `label`, `class`, `component`, `belonging`, `description`, `kind` (real, int or bool), `unit`, nullable `qudt_unit` and nullable `s223`. Only `role`, `derivation`, `notes` and Boolean `provisional` are optional. | `tools/lint/point_semantics.py` |
+| P-3 | `imports` lists unique root-relative `points/<family>.points.json` paths. Missing files, self-imports and cycles are invalid. | `tools/point_resolution.py` |
+| P-4 | No aliases. Both names and nonempty labels must be unique within the family including direct imports. Labels are for diagrams, equations, playbooks and prose only. | `tools/point_resolution.py`; reader for prose |
+| P-5 | Resolve a bare name to exactly one concrete entry across the family and its direct imports, regardless of order. Return the defining dictionary’s identity. Refuse malformed, ambiguous or absent names. | `tools/point_resolution.py`, `tools/lint/fault_bundle.py` |
+| P-6 | Namespace IRI and version pairs equal `routines/ontology/ontology-pins.json` for brick, oco, s223, quantitykind, unit and optional s223_g36. Verify graph bytes before lookup. | `tools/lint/point_semantics.py`, `tools/lint/ontology.py` |
+| P-7 | `s223` has pattern, property_class, quantitykind, unit, medium, aspects and optional enumerationkind. Mapped physical Command and Setpoint descendants (including self) require actuatable properties: enumerated for bool, quantifiable with matching unit and quantity kind otherwise. AHU and RTU Occupancy_Command are enumerated observable schedule state; HP Mode_Command requires null; VAV Min_Air_Flow_Setpoint_Limit is quantifiable actuatable. Review each Limit individually. | `tools/lint/point_semantics.py` including reviewed VAV, SYS and zone mappings |
+| P-8 | Review 223 terms, derivation prose and actual site bindings. Explain ambiguity in `notes` for provisional mappings. | reader; `tools/lint/ontology.py` checks non-null QUDT units and quantity kinds |
 
-A fault card keeps bare names. The book links each to the concrete point it resolves to and lists
-aliases without copying the target's record.
+### Fault input names and binding
 
-**Role points** are an exception in `points/sys.points.json` only. The cross-equipment
-sensor-health rules bind role names (`sensor_value`, `sensor_value_a`, `sensor_value_b`,
-`equip_active`) where another rule binds a canonical point, because one graph is deployed against
-many real points. A role entry has `brick: null` and `s223: null`. The host's instance
-configuration records each binding, and that record is what resolves the rule's `adjudicates`
-points.
+Use [the assignments in §§3–4](docs/design/rule-inputs-named-by-brick-class.md#3-the-input-name).
+`tools/lint/brick_inputs.py` checks references against the verified graph. Class references
+are closed `{ontology, name}` objects with ontology `brick` or `oco` and the exact local name.
 
-**`derived: true`** marks a point the host computes: an aggregate across zones, or a physical
-transform such as a saturation temperature from a pressure. The entry's `notes` state the
-derivation and its site-specific inputs. A rule consumes a derived point exactly as it consumes a
-physical one, and the derivation never appears in a graph.
+- **N-B1–N-B5.** Use the most specific true Point class. Prefer entering/leaving for water
+  and supply for air. Capitalize new extension class words, never shadow Brick, and reserve
+  measurement suffixes for measured points (reader). Reject aliases, deprecated or unknown
+  classes and wrong ancestry. Extension classes require a direct Brick or extension parent.
+- **N-B6, N-B6a, N-B7, N-B8.** `name` equals the class name optionally followed by `__`
+  and exactly one qualifier. For equipment qualifiers `component` is an Equipment reference
+  plus `relation`: `part`, `own equipment` or `serving equipment` per §4.1; otherwise null.
+  Match the qualifying class or a subclass; a reader checks actual service and ownership.
+  `belonging` is `space` for zone, `site` for unqualified outside temperature in ahu, erv,
+  hp, hw, rtu, sys, tower and vav and tower outside wet bulb, otherwise null. Non-null
+  belonging forbids components and roles.
+- **N-B9–N-B10.** A lower-case snake-case qualifier requires `role: {name, binds}` with
+  matching name, null component and nonempty pairing prose. Apply once per subject. A
+  reader checks §3.4 pairing and the host records the binding used for adjudication.
+- **N-B11.** Count the whole UTF-8 name including qualifier. In the verify job the live
+  semantic lint probes the recorded pinned `oce` directly and passes its observed limit
+  to the validator. Unexpected probe outcomes fail the lint.
 
-`tools/lint/point_semantics.py` reads local files with no network access. For P-7 it requires
-each non-null `brick` to name a declared, non-deprecated Brick class without `brick:aliasOf`
-that is `brick:Point` or reaches it through transitive `rdfs:subClassOf` links.
-It checks non-null `qudt_unit`, `s223.unit` and `s223.quantitykind` against declared,
-non-deprecated QUDT units and quantity kinds. It does not check ASHRAE 223 term existence,
-evaluate topology or SHACL, or certify a building instance.
-The engine executes CXF and does not read a dictionary.
+`derivation` is required exactly for the 39 computed entries. For the 28 extension
+computations, `function` references the declared `oco:derivationFunction` individual,
+`inputs` matches the `oco:inputClass` set exactly and `computation` is null. For the eight
+computed Brick entries and three host-computed roles, `function` is null and `computation`
+describes the host calculation. `inputs` lists distinct Point class references, not dictionary
+keys. Only the AHU local date and the AHU and FCU sequence state enumerations have no point
+inputs. The host selects features and supplies the entry’s unit. The graph carries no tags
+or derivation. `tools/lint/brick_inputs.py` checks structure and ontology agreement; a reader
+checks host input selection against the prose.
 
 ## Registries
 
@@ -1191,7 +1212,7 @@ The pull request that first needs one of them adds it here.
 | K-3 | The manifest has a `license`, is not marked unpublished and has no dependencies of any kind. | `tools/lint/package.py` |
 | K-4 | The `include` list ships root `registry.json` and covers every embedded file and every file of the package, and matches no `.svg` anywhere in the tree. Cargo reads the patterns as gitignore patterns, so a pattern that matches a directory takes every file under it. Each pattern is anchored and has no `**` and no negation, and holds only the characters `A-Z a-z 0-9 . _ / * -`, so that no bracket, brace, escape, `?` or whitespace is read differently by the check than by cargo. `cargo package --list` names exactly the files of the package, the embedded files and the files cargo writes itself (`Cargo.lock`, `Cargo.toml.orig` and, in a git checkout, `.cargo_vcs_info.json`). | `tools/lint/package.py`; `python3 tools/lint/package.py --cargo`, a gate step, for the listing |
 | K-5 | The package builds with no sibling checkout: the listed ids equal the index's fault ids, each bundle is found by id and its dictionary by family, `ENGINE_PIN` equals the file, and every dictionary, the pin record and both vocabularies match the tracked bytes. | `cargo test --locked`, a gate step |
-| K-6 | The package embeds data through `include_bytes!` and `include_str!`, parses none of it and follows no imports. | reader |
+| K-6 | The package embeds data through `include_bytes!` and `include_str!`, parses none of it and follows no imports. Hosts look up each imported dictionary by its filename stem using the same family lookup and apply P-5. | reader |
 | K-7 | A change of bundle layout changes the file names in `tools/lint/package.py` and in the `include` list of `Cargo.toml`, and writes the table again, in the pull request that moves the files. The public functions keep their names. The generator selects `graph.cxf.jsonld` for a converted fault and `rule.cxf.jsonld` for an inherited fault. L3 brings the faults back to one layout. A host tells the two vector forms apart by the vector file's own `schema` value. | reader; K-1 fails until the table is written again, and K-2 and K-4 fail while a name or a pattern is missing |
 
 ## Verification

@@ -1,6 +1,10 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "chw",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Chiller"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
@@ -21,19 +25,28 @@
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
       "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "notes": "Chilled-water plant point dictionary. Owning equipment: brick:Chiller / brick:Chilled_Water_Loop (both verified in Brick 1.4.4). On multi-chiller plants, machine rules require a coherent per-chiller identity; loop-common temperature/setpoint points are valid only where the card explicitly permits them. ASHRAE 223 local names were checked against 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), replacing the former unverified v1.0.0-2026 label. Water-ChilledWater identifies the chilled-water circuit, Fluid-Water intentionally leaves condenser-water composition generic, and Constituent-Refrigerant identifies the refrigerant behind host-derived saturation properties. The reference expresses chiller output in tons; 1 ton = 3.517 kW thermal and conversion belongs at binding, not in the graph.",
+  "notes": "Chilled-water plant point dictionary. Owning equipment: brick:Chiller / brick:Chilled_Water_Loop (both verified in Brick 1.5.0). On multi-chiller plants, machine rules require a coherent per-chiller identity; loop-common temperature/setpoint points are valid only where the card explicitly permits them. ASHRAE 223 local names were checked against 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), replacing the former unverified v1.0.0-2026 label. Water-ChilledWater identifies the chilled-water circuit, Fluid-Water intentionally leaves condenser-water composition generic, and Constituent-Refrigerant identifies the refrigerant behind host-derived saturation properties. The reference expresses chiller output in tons; 1 ton = 3.517 kW thermal and conversion belongs at binding, not in the graph.",
   "imports": [],
-  "aliases": [],
   "points": [
     {
-      "name": "chiller_kw",
+      "name": "Active_Power_Sensor",
+      "label": "chiller_kw",
+      "class": {
+        "ontology": "brick",
+        "name": "Active_Power_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Chiller electrical input power",
       "kind": "real",
       "unit": "kW",
       "qudt_unit": "KiloW",
-      "brick": "Active_Power_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty on the Chiller via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -43,15 +56,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Active_Power_Sensor grep-verified (same mapping as hp elec_power), isPointOf brick:Chiller (verified). Consumed by CHW-0001's kW/ton numerator."
+      "notes": "brick:Active_Power_Sensor checked (same mapping as hp elec_power), isPointOf brick:Chiller (verified). Consumed by CHW-0001's kW/ton numerator."
     },
     {
-      "name": "chiller_tons",
+      "name": "Thermal_Power_Sensor",
+      "label": "chiller_tons",
+      "class": {
+        "ontology": "brick",
+        "name": "Thermal_Power_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Chiller cooling output (thermal)",
       "kind": "real",
       "unit": "tons",
       "qudt_unit": "TON_FG",
-      "brick": "Thermal_Power_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty on the Chiller via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -61,15 +80,21 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "brick:Thermal_Power_Sensor grep-verified, but marked provisional for the unit: the reference (and the kW/ton convention) uses refrigeration tons while most BAS trend kW thermal or derive tons from flow x deltaT. Binding must land on tons (1 ton = 3.517 kW) or CHW-0001's kW/ton and its baseline coefficients are silently wrong together. Often a host-derived point (flow x deltaT x cp)."
+      "notes": "brick:Thermal_Power_Sensor checked, but marked provisional for the unit: the reference (and the kW/ton convention) uses refrigeration tons while most BAS trend kW thermal or derive tons from flow x deltaT. Binding must land on tons (1 ton = 3.517 kW) or CHW-0001's kW/ton and its baseline coefficients are silently wrong together. Often a host-derived point (flow x deltaT x cp)."
     },
     {
-      "name": "chiller_cmd",
+      "name": "Start_Stop_Command",
+      "label": "chiller_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Start_Stop_Command"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Final individual-chiller run command (true = this machine is requested to operate)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Start_Stop_Command",
       "s223": {
         "pattern": "EnumeratedActuatableProperty on the Chiller via hasProperty",
         "property_class": "EnumeratedActuatableProperty",
@@ -80,15 +105,21 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Start_Stop_Command is exact and equipment-agnostic in Brick 1.4.4; attach it via isPointOf to this brick:Chiller. Bind the final stage command downstream of plant enable, lead/lag selection, and ordinary anti-recycle/interlock logic. A plant enable, cooling demand, availability, or fleet request is invalid for CHW-0008. ASHRAE 223 uses a Binary-OnOff EnumeratedActuatableProperty on s223:Chiller."
+      "notes": "brick:Start_Stop_Command is exact and equipment-agnostic in Brick 1.5.0; attach it via isPointOf to this brick:Chiller. Bind the final stage command downstream of plant enable, lead/lag selection, and ordinary anti-recycle/interlock logic. A plant enable, cooling demand, availability, or fleet request is invalid for CHW-0008. ASHRAE 223 uses a Binary-OnOff EnumeratedActuatableProperty on s223:Chiller."
     },
     {
-      "name": "chiller_status",
+      "name": "Run_Status",
+      "label": "chiller_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Run_Status"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Independent individual-chiller run proof (true = this machine is actually operating)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Run_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Chiller via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -99,15 +130,21 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Run_Status is exact in Brick 1.4.4; attach it to this brick:Chiller. Bind proof of capacity-producing operation or compressor run, not availability, enable-ready, alarm-free, an echoed command, or a fleet OR. Define the rule-instance boundary explicitly for modular or multi-circuit equipment. ASHRAE 223 uses a Binary-OnOff EnumeratedObservableProperty on s223:Chiller."
+      "notes": "brick:Run_Status is exact in Brick 1.5.0; attach it to this brick:Chiller. Bind proof of capacity-producing operation or compressor run, not availability, enable-ready, alarm-free, an echoed command, or a fleet OR. Define the rule-instance boundary explicitly for modular or multi-circuit equipment. ASHRAE 223 uses a Binary-OnOff EnumeratedObservableProperty on s223:Chiller."
     },
     {
-      "name": "cwst",
+      "name": "Leaving_Condenser_Water_Temperature_Sensor",
+      "label": "cwst",
+      "class": {
+        "ontology": "brick",
+        "name": "Leaving_Condenser_Water_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Condenser water supply (chiller-leaving) temperature",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Leaving_Condenser_Water_Temperature_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty on the condenser water leaving connection point",
         "property_class": "QuantifiableObservableProperty",
@@ -117,15 +154,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Leaving_Condenser_Water_Temperature_Sensor is exact in Brick 1.4.4. ASHRAE 223 uses Fluid-Water on the connection point; leaving direction is topology in the pattern, not a nonexistent aspect local name. Baseline regressor input for CHW-0001 (condenser lift proxy). LOOP-SIDE WARNING: this is the WARM side (chiller-leaving, chiller-to-tower). A future cooling-tower approach rule needs the COLD side (tower-leaving, tower-to-chiller = entering condenser water) — a different point; do not wire a tower rule here by name alone (internal deep-read finding, 2026-08-18)."
+      "notes": "brick:Leaving_Condenser_Water_Temperature_Sensor is exact in Brick 1.5.0. ASHRAE 223 uses Fluid-Water on the connection point; leaving direction is topology in the pattern, not a nonexistent aspect local name. Baseline regressor input for CHW-0001 (condenser lift proxy). LOOP-SIDE WARNING: this is the WARM side (chiller-leaving, chiller-to-tower). A future cooling-tower approach rule needs the COLD side (tower-leaving, tower-to-chiller = entering condenser water) — a different point; do not wire a tower rule here by name alone (internal deep-read finding, 2026-08-18)."
     },
     {
-      "name": "chwst",
+      "name": "Leaving_Chilled_Water_Temperature_Sensor",
+      "label": "chwst",
+      "class": {
+        "ontology": "brick",
+        "name": "Leaving_Chilled_Water_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Chilled water supply (chiller-leaving) temperature",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Leaving_Chilled_Water_Temperature_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty on the CHW leaving connection point",
         "property_class": "QuantifiableObservableProperty",
@@ -135,15 +178,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Leaving_Chilled_Water_Temperature_Sensor is exact in Brick 1.4.4. ASHRAE 223 uses Water-ChilledWater on the connection point; leaving direction is expressed by topology rather than an aspect. For CHW-0007 prefer the individual chiller evaporator/barrel outlet. A common mixed-header value is acceptable only when the active staged machine(s) genuinely control that same header target; it is not a per-machine proxy by name alone. CHW-0001 may use the fitted model's documented machine/plant boundary; CHW-0004 intentionally uses loop supply."
+      "notes": "brick:Leaving_Chilled_Water_Temperature_Sensor is exact in Brick 1.5.0. ASHRAE 223 uses Water-ChilledWater on the connection point; leaving direction is expressed by topology rather than an aspect. For CHW-0007 prefer the individual chiller evaporator/barrel outlet. A common mixed-header value is acceptable only when the active staged machine(s) genuinely control that same header target; it is not a per-machine proxy by name alone. CHW-0001 may use the fitted model's documented machine/plant boundary; CHW-0004 intentionally uses loop supply."
     },
     {
-      "name": "chwrt",
+      "name": "Entering_Chilled_Water_Temperature_Sensor",
+      "label": "chwrt",
+      "class": {
+        "ontology": "brick",
+        "name": "Entering_Chilled_Water_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Chilled water return (chiller-entering) temperature",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Entering_Chilled_Water_Temperature_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty on the CHW entering connection point",
         "property_class": "QuantifiableObservableProperty",
@@ -153,15 +202,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Entering_Chilled_Water_Temperature_Sensor is exact in Brick 1.4.4 — 'return' at the plant is 'entering' at the chiller. ASHRAE 223 uses Water-ChilledWater on the connection point; entering direction is expressed by topology rather than an aspect. Brick 1.4.4 also carries Chilled_Water_Return_Temperature_Sensor, but the entering-form matches the chiller-owned binding these rules assume. Consumed by CHW-0004."
+      "notes": "brick:Entering_Chilled_Water_Temperature_Sensor is exact in Brick 1.5.0 — 'return' at the plant is 'entering' at the chiller. ASHRAE 223 uses Water-ChilledWater on the connection point; entering direction is expressed by topology rather than an aspect. Brick 1.5.0 also carries Chilled_Water_Return_Temperature_Sensor, but the entering-form matches the chiller-owned binding these rules assume. Consumed by CHW-0004."
     },
     {
-      "name": "chiller_load",
+      "name": "Chiller_Load_Sensor",
+      "label": "chiller_load",
+      "class": {
+        "ontology": "oco",
+        "name": "Chiller_Load_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Chiller load (percent of capacity, from the chiller controller)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": {
         "pattern": "QuantifiableObservableProperty on the Chiller via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -171,15 +226,21 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Brick 1.4.4 has no chiller-percent-load class, so the Brick mapping is null and the 223 pattern is provisional. Typical per-machine sources are the chiller controller's PLR/RLA% or host-derived tons/design_tons. CHW-0001 and CHW-0007 require the same individual machine as their other inputs. CHW-0004 deliberately uses a plant-loaded proxy; CHW-0002 may use an explicitly documented plant range. A fleet maximum is not per-machine load."
+      "notes": "Brick 1.5.0 has no chiller-percent-load class, so use oco:Chiller_Load_Sensor; the 223 pattern is provisional. Typical per-machine sources are the chiller controller's PLR/RLA% or host-derived tons/design_tons. CHW-0001 and CHW-0007 require the same individual machine as their other inputs. CHW-0004 deliberately uses a plant-loaded proxy; CHW-0002 may use an explicitly documented plant range. A fleet maximum is not per-machine load."
     },
     {
-      "name": "chwst_sp",
+      "name": "Leaving_Chilled_Water_Temperature_Setpoint",
+      "label": "chwst_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Leaving_Chilled_Water_Temperature_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Chilled water supply temperature setpoint",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Leaving_Chilled_Water_Temperature_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the CHW loop via hasProperty",
         "property_class": "QuantifiableActuatableProperty",
@@ -191,15 +252,21 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Leaving_Chilled_Water_Temperature_Setpoint is exact in Brick 1.4.4. ASHRAE 223 uses Water-ChilledWater plus the exact Aspect-Setpoint; leaving direction belongs to connection topology. CHW-0002 watches the loop setpoint range. CHW-0007 requires the final active target controlling its bound chwst: prefer the individual chiller's delivered target, or use a common header setpoint only when the staged machines truly control that same mixed-header point. A supervisory request upstream of local reset, demand, or safety limits is not the active target."
+      "notes": "brick:Leaving_Chilled_Water_Temperature_Setpoint is exact in Brick 1.5.0. ASHRAE 223 uses Water-ChilledWater plus the exact Aspect-Setpoint; leaving direction belongs to connection topology. CHW-0002 watches the loop setpoint range. CHW-0007 requires the final active target controlling its bound chwst: prefer the individual chiller's delivered target, or use a common header setpoint only when the staged machines truly control that same mixed-header point. A supervisory request upstream of local reset, demand, or safety limits is not the active target."
     },
     {
-      "name": "dp_sp",
+      "name": "Chilled_Water_Differential_Pressure_Setpoint",
+      "label": "dp_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Chilled_Water_Differential_Pressure_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "CHW loop differential pressure setpoint",
       "kind": "real",
       "unit": "kPa",
       "qudt_unit": "KiloPA",
-      "brick": "Chilled_Water_Differential_Pressure_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the CHW loop via hasProperty",
         "property_class": "QuantifiableActuatableProperty",
@@ -212,15 +279,38 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Chilled_Water_Differential_Pressure_Setpoint is exact in Brick 1.4.4. ASHRAE 223 uses Water-ChilledWater with exact Aspect-Delta and Aspect-Setpoint terms. CHW-0003 compares this setpoint with its sampled reference."
+      "notes": "brick:Chilled_Water_Differential_Pressure_Setpoint is exact in Brick 1.5.0. ASHRAE 223 uses Water-ChilledWater with exact Aspect-Delta and Aspect-Setpoint terms. CHW-0003 compares this setpoint with its sampled reference."
     },
     {
-      "name": "chw_valve_max",
+      "name": "Max_Chilled_Water_Coil_Valve_Position",
+      "label": "chw_valve_max",
+      "class": {
+        "ontology": "oco",
+        "name": "Max_Chilled_Water_Coil_Valve_Position"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "MaximumValue"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Valve_Position_Command"
+          },
+          {
+            "ontology": "brick",
+            "name": "Valve_Position_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Maximum CHW coil valve position across served coils (host-derived)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": {
         "pattern": "Host Function hasOutput QuantifiableProperty; no single physical point",
         "property_class": "QuantifiableProperty",
@@ -232,16 +322,34 @@
         ]
       },
       "provisional": true,
-      "notes": "HOST-DERIVED (zone_reheat_fraction / satisfied_zone_fraction precedent): the reference's chw_valve_positions is a vector across AHU/FCU cooling coils; the rule needs only its max, so the host binds max() over the coil valve commands it serves. ASHRAE 223 PPR2.1 provides Function/hasOutput/QuantifiableProperty and Aspect-Maximum; the exact cross-equipment aggregation pattern remains provisional. CHW-0003's 'no coil starving' conjunct. Engine vector blocks could compute this in-graph once the points contract grows vector bindings (tracked in internal engine-block-inventory research notes).",
-      "derived": true
+      "notes": "HOST-DERIVED (zone_reheat_fraction / satisfied_zone_fraction precedent): the reference's chw_valve_positions is a vector across AHU/FCU cooling coils; the rule needs only its max, so the host binds max() over the coil valve commands it serves. ASHRAE 223 PPR2.1 provides Function/hasOutput/QuantifiableProperty and Aspect-Maximum; the exact cross-equipment aggregation pattern remains provisional. CHW-0003's 'no coil starving' conjunct. Engine vector blocks could compute this in-graph once the points contract grows vector bindings (tracked in internal engine-block-inventory research notes)."
     },
     {
-      "name": "cond_sat_temp",
+      "name": "Condensing_Refrigerant_Saturation_Temperature",
+      "label": "cond_sat_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Condensing_Refrigerant_Saturation_Temperature"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "SaturationTemperatureFromPressure"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Pressure_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Condensing saturation temperature (HOST-DERIVED: discharge/liquid pressure via refrigerant P-T lookup)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": null,
       "s223": {
         "pattern": "Host Function hasOutput QuantifiableProperty derived from refrigerant pressure and a refrigerant-specific P-T relation",
         "property_class": "QuantifiableProperty",
@@ -251,16 +359,38 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Host-derived P-T saturation lookup from measured discharge/liquid pressure (hp dict precedent, duplicated per the lint's own-family resolution rule). ASHRAE 223 PPR2.1 provides Function/hasOutput/QuantifiableProperty and Constituent-Refrigerant, but no exact condensing or derived aspect; that semantic detail remains in the derivation record. Consumed by CHW-0005 condenser-approach-high: approach = cond_sat_temp − cwst. Refrigerant-specific lookup is the host's, documented per binding.",
-      "derived": true
+      "notes": "Host-derived P-T saturation lookup from measured discharge/liquid pressure (hp dict precedent, duplicated per family-specific binding). ASHRAE 223 PPR2.1 provides Function/hasOutput/QuantifiableProperty and Constituent-Refrigerant, but no exact condensing or derived aspect; that semantic detail remains in the derivation record. Consumed by CHW-0005 condenser-approach-high: approach = cond_sat_temp − cwst. Refrigerant-specific lookup is the host's, documented per binding."
     },
     {
-      "name": "evap_sat_temp",
+      "name": "Evaporating_Refrigerant_Saturation_Temperature",
+      "label": "evap_sat_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Evaporating_Refrigerant_Saturation_Temperature"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "EvaporatingSaturationTemperature"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Pressure_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Temperature_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Evaporating saturation temperature (HOST-DERIVED: suction pressure via refrigerant P-T lookup, or coil-surface proxy)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": null,
       "s223": {
         "pattern": "Host Function hasOutput QuantifiableProperty derived from refrigerant pressure and a refrigerant-specific P-T relation",
         "property_class": "QuantifiableProperty",
@@ -270,8 +400,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Mirror of the hp dict entry (duplicated per the lint's own-family resolution rule; same refrigerant P-T host obligation — the lookup is refrigerant-specific and lives at the host). ASHRAE 223 PPR2.1 provides Function/hasOutput/QuantifiableProperty and Constituent-Refrigerant, but no exact evaporating or derived aspect; that semantic detail remains in the derivation record. CHW-0006 evaporator approach = chwst − evap_sat_temp; healthy approach is small and positive, and tube fouling or low charge widens it.",
-      "derived": true
+      "notes": "Mirror of the hp dict entry (duplicated per family-specific binding; same refrigerant P-T host obligation — the lookup is refrigerant-specific and lives at the host). ASHRAE 223 PPR2.1 provides Function/hasOutput/QuantifiableProperty and Constituent-Refrigerant, but no exact evaporating or derived aspect; that semantic detail remains in the derivation record. CHW-0006 evaporator approach = chwst − evap_sat_temp; healthy approach is small and positive, and tube fouling or low charge widens it."
     }
   ]
 }

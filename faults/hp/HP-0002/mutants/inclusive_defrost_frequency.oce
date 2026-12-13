@@ -1,7 +1,7 @@
 sequence hp_0002
 derived_from none
-in defrost_status : Boolean
-in oat : Real
+in Defrost_Status : Boolean
+in Outside_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block dfStart = CDL.Logical.Edge
 block pulseInt = CDL.Conversions.BooleanToInteger
@@ -29,7 +29,7 @@ needless.y -> anyFault.u2
 anyDefect.y -> anyFault.u1
 anyFault.y -> persist.u
 persist.y -> yFault
-defrost_status -> dfStart.u
-defrost_status -> tooLong.u
-defrost_status -> needless.u1
-oat -> mildOat.u
+Defrost_Status -> dfStart.u
+Defrost_Status -> tooLong.u
+Defrost_Status -> needless.u1
+Outside_Air_Temperature_Sensor -> mildOat.u

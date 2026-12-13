@@ -24,7 +24,7 @@ playbooks: []
 operating_states: "all (fan running)"
 preconditions: "Supply fan running — SAT scatter means nothing in a dead air stream. No verdict within long_window (2 h) of engine start: both moving averages divide by elapsed time while their windows fill, so the baseline is not yet established and the ratio test can be satisfied by a warmup artifact — the host reports NO_EVAL for that period. SAT sensor integrity is a precondition, not a conclusion: a sensor that flatlines and then jumps produces this same scatter signature (diagnosis 4), so sensor checks clear first. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - sat
+  - Supply_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while short-window SAT deviation has stayed above oscillation_threshold and above k × the long-window deviation for at least alarm_delay
@@ -70,9 +70,9 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  content_id: "oce:canon1:41929ad6002ca4fd71b8fd8363a1a5fdb9339e5706a1f5e3afe17b51f4951e53"
+  content_id: "oce:canon1:8b8c516e253838e43ad8ad37ba00b7300c5c034d6b6229786b0a9473faa459a4"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:13e60abb94aac9703e2a5100ece2e53d"
+  spec_id: "spec:fnv1a128:897a63fb6ef53dd80d1ca8efb01ab701"
   mutants: { caught: 3, total: 3 }
 ---
 

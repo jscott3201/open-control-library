@@ -1,8 +1,8 @@
 sequence chw_0004
 derived_from none
-in chwrt : Real
-in chwst : Real
-in chiller_load : Real
+in Entering_Chilled_Water_Temperature_Sensor : Real
+in Leaving_Chilled_Water_Temperature_Sensor : Real
+in Chiller_Load_Sensor : Real
 out yFault : Boolean
 out yLoadOk : Boolean
 block deltaT = CDL.Reals.Subtract
@@ -20,6 +20,6 @@ loadOk.y -> gate.u2
 loadOk.y -> yLoadOk
 gate.y -> persist.u
 persist.y -> yFault
-chwrt -> deltaT.u1
-chwst -> deltaT.u2
-chiller_load -> loadOk.u
+Entering_Chilled_Water_Temperature_Sensor -> deltaT.u1
+Leaving_Chilled_Water_Temperature_Sensor -> deltaT.u2
+Chiller_Load_Sensor -> loadOk.u

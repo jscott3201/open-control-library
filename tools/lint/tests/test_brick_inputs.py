@@ -1,4 +1,4 @@
-"""Design §§3–4: exercise proposed fields on fixtures only, before the rename."""
+"""Design §§3–4: class and qualifier refusal fixtures."""
 
 import unittest
 from pathlib import Path
@@ -28,7 +28,7 @@ ROLE = {
     **ZONE,
     "name": "Sensor__primary",
     "class": {"ontology": "brick", "name": "Sensor"},
-    "role": "primary",
+    "role": {"name": "primary", "binds": "Name the pair."},
 }
 
 
@@ -117,7 +117,7 @@ class BrickInputFixtures(unittest.TestCase):
             self.graph, "sys", {**ZONE, "class": signal, "name": signal["name"]}, 64
         )
         for entry, reason in (
-            ({**ROLE, "role": "subject"}, "role does not match"),
+            ({**ROLE, "role": {"name": "subject", "binds": "Name the pair."}}, "role does not match"),
             ({**ROLE, "name": "Sensor", "role": ""}, "lower-case"),
             ({**ROLE, "name": "Sensor__Primary", "role": "Primary"}, "lower-case"),
             ({**ROLE, "component": fan}, "null component"),
@@ -196,7 +196,7 @@ class BrickInputFixtures(unittest.TestCase):
             role = "a" * (limit - len("Sensor__"))
             for suffix in ("", "a", "é"):
                 qualifier = role + suffix if suffix != "é" else role[:-1] + suffix
-                entry = {**ROLE, "name": "Sensor__" + qualifier, "role": qualifier}
+                entry = {**ROLE, "name": "Sensor__" + qualifier, "role": {"name": qualifier, "binds": "Name the pair."}}
                 with self.subTest(limit=limit, suffix=suffix):
                     if suffix:
                         with self.assertRaisesRegex(

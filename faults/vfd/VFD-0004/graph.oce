@@ -1,8 +1,8 @@
 sequence vfd_0004
 derived_from none
-in vfd_speed : Real
-in vfd_process_value : Real
-in vfd_process_sp : Real
+in Motor_Speed_Sensor : Real
+in Sensor__process : Real
+in Setpoint__process : Real
 out yFault : Boolean
 out ySpeedHunting : Boolean
 out yProcessUnstable : Boolean
@@ -67,8 +67,8 @@ processBoth.y -> candidate.u2
 processBoth.y -> yProcessUnstable
 candidate.y -> persist.u
 persist.y -> yFault
-vfd_speed -> muSpeed.u
-vfd_speed -> above.u1
-vfd_speed -> speedDev.u1
-vfd_process_value -> pvErr.u1
-vfd_process_sp -> pvErr.u2
+Motor_Speed_Sensor -> muSpeed.u
+Motor_Speed_Sensor -> above.u1
+Motor_Speed_Sensor -> speedDev.u1
+Sensor__process -> pvErr.u1
+Setpoint__process -> pvErr.u2

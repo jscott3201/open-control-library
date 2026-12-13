@@ -1,8 +1,8 @@
 sequence pmp_0006
 derived_from none
-in pump_status : Boolean
-in pump_kw : Real
-in pump_kw_expected : Real
+in Pump_On_Off_Status : Boolean
+in Active_Power_Sensor : Real
+in Expected_Pump_Power : Real
 out yFault : Boolean
 out yBaselineOk : Boolean
 out yPowerHigh : Boolean
@@ -22,8 +22,8 @@ powerHigh.y -> runningHigh.u2
 powerHigh.y -> yPowerHigh
 runningHigh.y -> persist.u
 persist.y -> yFault
-pump_status -> runningHigh.u1
-pump_kw -> residual.u1
-pump_kw_expected -> baselineOk.u
-pump_kw_expected -> residual.u2
-pump_kw -> allowance.u
+Pump_On_Off_Status -> runningHigh.u1
+Active_Power_Sensor -> residual.u1
+Expected_Pump_Power -> baselineOk.u
+Expected_Pump_Power -> residual.u2
+Active_Power_Sensor -> allowance.u

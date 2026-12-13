@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0002.zone_clg_request"
+          "@id": "urn:open-control-library:bundle:vav_0002.Cooling_Demand_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0002.satisfied_zone_fraction"
+          "@id": "urn:open-control-library:bundle:vav_0002.Satisfied_Zone_Fraction"
         }
       ],
       "S231:hasOutput": [
@@ -301,7 +301,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0002.zone_clg_request",
+      "@id": "urn:open-control-library:bundle:vav_0002.Cooling_Demand_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -313,7 +313,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0002.satisfied_zone_fraction",
+      "@id": "urn:open-control-library:bundle:vav_0002.Satisfied_Zone_Fraction",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

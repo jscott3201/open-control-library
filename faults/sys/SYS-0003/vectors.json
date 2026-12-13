@@ -15,7 +15,7 @@
     {
       "name": "lights_on_during_occupied_hours",
       "description": "The normal case the rule must never touch: lights on, people detected, inside the occupied schedule.",
-      "inputs": { "lighting_status": true, "occ_sensor": true, "occ_scheduled": true },
+      "inputs": { "On_Off_Status__Lighting_Equipment": true, "Occupancy_Sensor": true, "Occupied_Mode_Status": true },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false }
       ]
@@ -23,7 +23,7 @@
     {
       "name": "lights_on_in_an_empty_room_during_scheduled_hours",
       "description": "The schedule conjunct blocking on its own. Lights on and the sensor sees nobody, but the building is inside its occupied schedule — an empty conference room mid-morning is not this fault.",
-      "inputs": { "lighting_status": true, "occ_sensor": false, "occ_scheduled": true },
+      "inputs": { "On_Off_Status__Lighting_Equipment": true, "Occupancy_Sensor": false, "Occupied_Mode_Status": true },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false }
       ]
@@ -31,7 +31,7 @@
     {
       "name": "lights_on_after_hours_with_someone_present",
       "description": "The sensor conjunct blocking on its own. Out of schedule, but the occupancy sensor sees someone — a cleaner or someone working late gets light, not a work order.",
-      "inputs": { "lighting_status": true, "occ_sensor": true, "occ_scheduled": false },
+      "inputs": { "On_Off_Status__Lighting_Equipment": true, "Occupancy_Sensor": true, "Occupied_Mode_Status": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false }
       ]
@@ -39,7 +39,7 @@
     {
       "name": "lights_off_after_hours",
       "description": "The lighting conjunct blocking on its own: nobody there, nothing scheduled, and the circuit is off. Correct operation.",
-      "inputs": { "lighting_status": false, "occ_sensor": false, "occ_scheduled": false },
+      "inputs": { "On_Off_Status__Lighting_Equipment": false, "Occupancy_Sensor": false, "Occupied_Mode_Status": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false }
       ]
@@ -47,7 +47,7 @@
     {
       "name": "lights_on_with_no_occupancy",
       "description": "The reference condition. Circuit energized, sensor unoccupied, outside the schedule; TrueDelay asserts at exactly alarm_delay (1800 s) and holds.",
-      "inputs": { "lighting_status": true, "occ_sensor": false, "occ_scheduled": false },
+      "inputs": { "On_Off_Status__Lighting_Equipment": true, "Occupancy_Sensor": false, "Occupied_Mode_Status": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1800, "to_s": 7200, "equals": true }
@@ -57,12 +57,12 @@
       "name": "lights_switch_off_on_the_alarm_tick",
       "description": "The delay edge from below: the circuit de-energizes at exactly 1800 s, so the condition is false on the tick the delay would have matured and nothing is ever reported.",
       "inputs": {
-        "lighting_status": [
+        "On_Off_Status__Lighting_Equipment": [
           { "t": 0, "value": true },
           { "t": 1800, "value": false }
         ],
-        "occ_sensor": false,
-        "occ_scheduled": false
+        "Occupancy_Sensor": false,
+        "Occupied_Mode_Status": false
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false }
@@ -72,12 +72,12 @@
       "name": "lights_switch_off_one_tick_later",
       "description": "The same edge from above: one tick of alarm at 1800 s, then clear. The realized test is 'on and unoccupied for at least alarm_delay, including the maturity tick'.",
       "inputs": {
-        "lighting_status": [
+        "On_Off_Status__Lighting_Equipment": [
           { "t": 0, "value": true },
           { "t": 1860, "value": false }
         ],
-        "occ_sensor": false,
-        "occ_scheduled": false
+        "Occupancy_Sensor": false,
+        "Occupied_Mode_Status": false
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
@@ -89,13 +89,13 @@
       "name": "occupancy_detected_restarts_the_clock",
       "description": "Continuous means continuous. Someone walks through at 900 s and leaves at 1200 s; the elapsed 900 s is discarded rather than paused, so the alarm lands a full 1800 s after the room goes quiet again.",
       "inputs": {
-        "lighting_status": true,
-        "occ_sensor": [
+        "On_Off_Status__Lighting_Equipment": true,
+        "Occupancy_Sensor": [
           { "t": 0, "value": false },
           { "t": 900, "value": true },
           { "t": 1200, "value": false }
         ],
-        "occ_scheduled": false
+        "Occupied_Mode_Status": false
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2940, "equals": false },
@@ -106,9 +106,9 @@
       "name": "schedule_resumes_then_ends_again",
       "description": "Recovery and re-arm on one timeline: the alarm asserts at 1800 s, the occupied schedule opens at 3000 s and drops it on that tick (TrueDelay delays the rising edge only), and the schedule closing again at 3600 s starts a fresh 1800 s to the second alarm at 5400 s.",
       "inputs": {
-        "lighting_status": true,
-        "occ_sensor": false,
-        "occ_scheduled": [
+        "On_Off_Status__Lighting_Equipment": true,
+        "Occupancy_Sensor": false,
+        "Occupied_Mode_Status": [
           { "t": 0, "value": false },
           { "t": 3000, "value": true },
           { "t": 3600, "value": false }

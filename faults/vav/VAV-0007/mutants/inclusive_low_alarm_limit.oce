@@ -1,8 +1,8 @@
 sequence vav_0007
 derived_from none
-in zone_airflow : Real
-in zone_airflow_sp : Real
-in occ_scheduled : Boolean
+in Supply_Air_Flow_Sensor : Real
+in Supply_Air_Flow_Setpoint : Real
+in Occupied_Mode_Status : Boolean
 out yFault : Boolean
 out yHigh : Boolean
 out yLow : Boolean
@@ -65,6 +65,6 @@ sHigh.y -> yHigh
 tHigh.y -> anyDir.u2
 tHigh.y -> yLow
 anyDir.y -> yFault
-zone_airflow -> err.u1
-zone_airflow_sp -> err.u2
-occ_scheduled -> occGate.u
+Supply_Air_Flow_Sensor -> err.u1
+Supply_Air_Flow_Setpoint -> err.u2
+Occupied_Mode_Status -> occGate.u

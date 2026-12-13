@@ -1,6 +1,6 @@
 sequence pmp_0004
 derived_from none
-in pump_status : Boolean
+in Pump_On_Off_Status : Boolean
 out yFault : Boolean
 block start = CDL.Logical.Edge(pre_u_start = false)
 block pulseInt = CDL.Conversions.BooleanToInteger
@@ -14,4 +14,4 @@ pulseReal.y -> rate.u
 rate.y -> count.u
 count.y -> cntHigh.u
 cntHigh.y -> yFault
-pump_status -> start.u
+Pump_On_Off_Status -> start.u

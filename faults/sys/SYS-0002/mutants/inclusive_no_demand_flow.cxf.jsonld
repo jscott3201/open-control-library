@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:sys_0002.hw_flow"
+          "@id": "urn:open-control-library:bundle:sys_0002.Leaving_Hot_Water_Flow_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:sys_0002.ahu_htg_vlv_max"
+          "@id": "urn:open-control-library:bundle:sys_0002.Max_Heating_Valve_Commanded_Position"
         }
       ],
       "S231:hasOutput": [
@@ -274,7 +274,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0002.hw_flow",
+      "@id": "urn:open-control-library:bundle:sys_0002.Leaving_Hot_Water_Flow_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -286,7 +286,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0002.ahu_htg_vlv_max",
+      "@id": "urn:open-control-library:bundle:sys_0002.Max_Heating_Valve_Commanded_Position",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

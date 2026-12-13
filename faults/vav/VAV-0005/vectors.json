@@ -35,7 +35,7 @@
       "name": "stable_position",
       "description": "A damper parked at 50% for the whole run \u2014 a zone whose load has not moved. The only crossing in the entire trace is an artifact of the statistic: while the window fills, muS runs a hair under the constant input, so `above` is true; at t=1800 s the window is full, muS reads exactly 50.0, the strict comparison goes false and Logical.Change emits one pulse. The count reads 1.0 against a threshold of 10 for one window and ages back to zero at t=3600 s; the small warm-up deviations never qualify the amplitude test. This is the baseline every other scenario departs from.",
       "inputs": {
-        "zone_dmpr_pos": 50.0
+        "Damper_Position_Sensor__Damper": 50.0
       },
       "expect": [
         {
@@ -50,7 +50,7 @@
       "name": "stable_control",
       "description": "Reference vector 1 (3 reversals per 30 min, 5% amplitude). A 20-minute square wave of +/-2.5% about 50% \u2014 a damper following a slow load swing, which is what control is supposed to look like. Two crossings per cycle gives a steady count of exactly 3.0 and mad settles at 2.42; both tests fail and nothing is reported.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 52.5
@@ -138,7 +138,7 @@
       "name": "mild_hunting",
       "description": "Reference vector 2 (8 reversals per 30 min, 8% amplitude). An 8-minute square wave of +/-4% about 50%. The window holds 3.75 cycles, so the rolling count alternates between 7.0 and 8.0 \u2014 the reference's 8 reversals, as close as a symmetric wave can be placed on a 60 s grid \u2014 and mad settles at 4.06. Both tests fail, and either one alone would be enough.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 54.0
@@ -334,7 +334,7 @@
       "name": "severe_hunting",
       "description": "Reference vector 3 (15 reversals per 30 min, 20% amplitude). A 4-minute square wave of +/-10% about 50% \u2014 a proportional gain far too high for the box's damper authority, stroking the actuator every two ticks. The count settles at exactly 15.0 and mad at 9.67 (the 0.33 shortfall from 10 is the mean wobbling by +/-0.67 across the window's 7.5 cycles). Both conditions latch at t=240 s and yFault asserts one alarm_delay later at t=1140 s. Note this is inside the host's warm-up NO_EVAL window, but unlike warmup_burst_asserts the verdict survives the window filling: the fault stays asserted for the rest of the horizon.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 60.0
@@ -716,7 +716,7 @@
       "name": "fast_but_shallow",
       "description": "Count without amplitude: the damper alternates +/-2% every tick, 30 crossings per window \u2014 the fastest this rule can observe at a 60 s tick and three times the threshold. mad is 2.0, under min_oscillation_amplitude, so nothing is reported. A hair of dither on a position feedback is not hunting, and this vector pins that the `And` is load-bearing.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 52.0
@@ -1452,7 +1452,7 @@
       "name": "slow_and_deep",
       "description": "Amplitude without count, the mirror of fast_but_shallow: a 20-minute +/-15% swing gives mad 14.5 \u2014 three times the amplitude threshold \u2014 on a count of exactly 3.0. A damper making large slow moves is tracking a load, not hunting, and the count test blocks the fault.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 65.0
@@ -1540,7 +1540,7 @@
       "name": "amplitude_exactly_at_threshold",
       "description": "Amplitude edge, low side. A tick-rate square wave of +/-5% about 50%: the window holds 15 whole cycles, so muS is exactly 50.0, every deviation is exactly 5.0, and mad reads exactly 5.000000 with no rounding. madHigh is strict, so scatter sitting exactly on min_oscillation_amplitude reads clear even with the count at its 30-crossing ceiling.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 55.0
@@ -2276,7 +2276,7 @@
       "name": "amplitude_just_over_threshold",
       "description": "Amplitude edge, high side: the same wave at +/-5.5%, half a percent past the previous scenario. mad climbs past 5.0 at t=1500 s \u2014 still inside the warm-up, where both averaging stages are working on partial windows \u2014 and yFault asserts one alarm_delay later at t=2400 s; the settled reading is exactly 5.5 once the deviation average has flushed the warm-up at t=3600 s. The pair brackets min_oscillation_amplitude from both sides.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 55.5
@@ -3018,7 +3018,7 @@
       "name": "count_exactly_at_threshold",
       "description": "Count edge, low side. A 6-minute square wave of +/-15% about 50%: five whole cycles per window, so every rolling window holds exactly 10 crossings and xCount lands on exactly 10.000000 (the pulse integral is 600 s of area against an 1800 s window, times a count_scale of 30, all exact in IEEE-754). xHigh is strict, so ten crossings reads clear. mad is 14.7, far above its threshold, so the count test is the only thing blocking the fault.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 65.0
@@ -3274,7 +3274,7 @@
       "name": "count_just_over_threshold",
       "description": "Count edge, high side. A 5-minute asymmetric cycle \u2014 one tick at 90%, four at 45% \u2014 puts 12 crossings in every window at mad 14.4. A symmetric wave cannot place 11 or 12 crossings on a 60 s grid (the available periods jump from 10 crossings at 360 s to 15 at 240 s), so the duty cycle is skewed instead; the mean sits at 54%, above the low value and below the high one, and each cycle still crosses it twice. yFault asserts at t=2760 s.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 90.0
@@ -3584,7 +3584,7 @@
       "name": "hunting_stops_before_delay",
       "description": "Transient: 22 minutes of hard hunting (+/-10%, 4-minute period) starting at t=1800 s, after the windows have filled, then the damper settles. The eleventh crossing lands at t=3120 s and lifts the count over the threshold just as the oscillation ends; the count falls back to exactly 10.0 at t=3720 s as the first crossing ages out of the trailing window. `both` holds for 540 s against a 900 s alarm_delay, so one disturbance rejection does not report.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 50.0
@@ -3652,7 +3652,7 @@
       "name": "recovery_clears",
       "description": "Recovery: the same hunting starts at t=1800 s and runs for 90 minutes before a technician retunes the loop at t=7200 s. yFault asserts at t=4020 s and clears at t=7800 s \u2014 600 s after the last swing, the time five of the fifteen crossings in the window need to age out and bring the count back to exactly 10.0. Neither statistic drops when the hunting stops; both decay across the trailing window, and here the count reaches its threshold first (mad does not fall under 5.0 until t=8040 s).",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 50.0
@@ -3868,7 +3868,7 @@
       "name": "warmup_burst_asserts",
       "description": "The warm-up artifact, and why the host NO_EVAL precondition is load-bearing. Ten minutes of tick-rate +/-20% swinging at engine start produces 8 crossings, and 8 crossings per 30 minutes is the reference's own NO_FAULT vector. But while the window is filling, xRate divides by elapsed time rather than by eval_window, so those 8 crossings read as a count of 24 at t=600 s and stay above 10 until t=1440 s. mad is inflated the same way. Both hold long enough for yFault to assert at t=1140 s; it clears at t=1440 s as the divisor grows, and the settled count after the window fills is 8. alarm_delay (900 s) is half of eval_window (1800 s) and cannot cover this \u2014 only the host gate can.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 70.0
@@ -3940,7 +3940,7 @@
       "name": "the_amplitude_window_includes_all_thirty_minutes",
       "description": "Each thirty-minute cycle has eighteen alternating deviations of magnitude 2 and twelve of 9.5. The mean position is 50 and settled MAD is (18 x 2 + 12 x 9.5) / 30 = 5, exactly the strict limit. Even with a crossing every minute the settled alarm stays clear. Assertions start after both rolling windows have filled.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 52
@@ -4680,7 +4680,7 @@
       "name": "the_eleventh_crossing_starts_the_full_hunting_delay",
       "description": "The damper stays at zero for thirty minutes, then alternates between 96 and 0 each minute. The first crossing is at 1800 s; the eleventh at 2400 s exceeds ten. By then six large high excursions have put MAD above 5. Sustained hunting needs another 900 s: clear at 3240 s, alarming by 3360 s.",
       "inputs": {
-        "zone_dmpr_pos": [
+        "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
             "value": 0

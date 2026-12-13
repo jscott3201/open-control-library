@@ -25,9 +25,9 @@ playbooks: [vfd-pump-faults]
 operating_states: "drive enabled, under remote automatic process control, and not intentionally capacity-limited"
 preconditions: "The final drive enable and active-loop states are host gates; a stopped drive is NO_EVAL, not healthy. The drive must be accepting remote automatic control, with approved hand/bypass, commissioning, smoke/purge, lead/lag transition, and functional-test intervals excluded. VFD-0005 suppresses this rule while automatic control is absent. vfd_speed must be trustworthy normalized feedback; VFD-0001 suppresses this rule during command/feedback tracking failure. The host must exclude intentional torque, current, safety, demand, or equipment-capacity limits. vfd_process_value and vfd_process_sp must be the same loop in the same units, the setpoint must be settled for that loop's time constant, and pv_error_threshold must be configured in those units. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - vfd_speed
-  - vfd_process_value
-  - vfd_process_sp
+  - Motor_Speed_Sensor
+  - Sensor__process
+  - Setpoint__process
 outputs:
   - name: yFault
     description: True while speed is strictly above max_speed minus speed_tolerance and either directional process error has persisted for sustained_duration
@@ -65,9 +65,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:a4baabfc0338d8ec5f466889b3a2f1ed81cc5d1a29325d2560fc4c8c34eae836"
+  content_id: "oce:canon1:8b414c061e57a25600e4a3f70920123e6e833d5ceb824483a9b63698f31782c9"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:158b143bef262d0701e6c1c161956c99"
+  spec_id: "spec:fnv1a128:5d78e89186c52ae15d3e3c9a884e0a13"
   mutants: { caught: 3, total: 3 }
 ---
 

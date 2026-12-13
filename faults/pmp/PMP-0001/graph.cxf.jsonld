@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:pmp_0001.pump_cmd"
+          "@id": "urn:open-control-library:bundle:pmp_0001.Start_Stop_Command"
         },
         {
-          "@id": "urn:open-control-library:bundle:pmp_0001.pump_status"
+          "@id": "urn:open-control-library:bundle:pmp_0001.Pump_On_Off_Status"
         },
         {
-          "@id": "urn:open-control-library:bundle:pmp_0001.pump_flow"
+          "@id": "urn:open-control-library:bundle:pmp_0001.Water_Flow_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -304,7 +304,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:pmp_0001.pump_cmd",
+      "@id": "urn:open-control-library:bundle:pmp_0001.Start_Stop_Command",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -316,7 +316,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:pmp_0001.pump_status",
+      "@id": "urn:open-control-library:bundle:pmp_0001.Pump_On_Off_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -328,7 +328,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:pmp_0001.pump_flow",
+      "@id": "urn:open-control-library:bundle:pmp_0001.Water_Flow_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

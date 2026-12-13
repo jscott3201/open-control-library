@@ -24,14 +24,14 @@ clusters: [CLU-09]
 suppresses: []
 suppressed_by: []
 adjudicates:
-  points: [sensor_value]
+  points: [Sensor__subject]
   verdict: invalid_while_active
 related: [SYS-0009, SYS-0005, AHU-0028, RTU-0003]
 playbooks: [sensor-drift]
 operating_states: "all — a step larger than the measured process can produce is implausible whether the equipment is running, idling, or off, and the rule takes no run-state conjunct (see Deviations)"
 preconditions: "Delivery quality is resolved host-side before this rule runs, and this rule is unusually exposed to it: a value re-served from cache after a comms outage, a gap the host interpolated badly, and a poll interval that slipped all present as a sample-to-sample step that no graph reading one point can tell from a failing transmitter. The reference's ch.4 gap handling runs first and this rule sits on top of it — it is right about the number it was given and says nothing about how the number arrived. sample_period MUST equal the host's tick interval: the rule is written for, pinned at, and only means what it looks like it means at one sample of lookback (see Deviations). history_warmup MUST be set to exactly twice sample_period and re-set with it; it is not an independent tunable. max_step_per_sample is a per-binding number in the bound point's units, and the shipped default is a worked example for sensor_value := sat at a 60 s tick, not a site value — deployed unretuned on a pressure, flow, humidity or CO2 point it is comparing against an arbitrary number. Read yHistoryOk before yFault: while it is false the delay line still holds its y_start seed, and the verdict is NO_EVAL rather than a healthy sensor."
 points:
-  - sensor_value
+  - Sensor__subject
 outputs:
   - name: yFault
     description: True on each tick where the reading moved further from the previous sample than max_step_per_sample, once the startup inhibit has expired. Momentary by construction — a single-sample outlier asserts for two ticks, a level shift for one — and the host owns any dwell it wants on top
@@ -62,9 +62,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:042745ff930bc9dd6998480c6c945bc7825c3b2da6d7c21eeefd5757c3552085"
+  content_id: "oce:canon1:533e8cae907c5f9e004121bfcede7acf2e662f2c074bb7bde51e882352e2350a"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:d40a3b40a333b391deabbb856800d3df"
+  spec_id: "spec:fnv1a128:c5d6a841940da9ed17442012e6156e49"
   mutants: { caught: 3, total: 3 }
 ---
 

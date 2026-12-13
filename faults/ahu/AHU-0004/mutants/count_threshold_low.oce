@@ -1,7 +1,7 @@
 sequence ahu_0004
 derived_from none
 
-in operating_state : Integer
+in Operating_Mode_Status : Integer
 out yFault : Boolean
 
 block chg = CDL.Integers.Change(pre_u_start = 0)
@@ -12,7 +12,7 @@ block count = CDL.Reals.MultiplyByParameter(k = 12)
 block cntHigh = CDL.Reals.GreaterThreshold(t = 6)
 block persist = CDL.Logical.TrueDelay(delayTime = 3600, delayOnInit = true)
 
-operating_state -> chg.u
+Operating_Mode_Status -> chg.u
 chg.y -> pulseInt.u
 pulseInt.y -> pulseReal.u
 pulseReal.y -> rate.u

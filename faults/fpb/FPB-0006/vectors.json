@@ -23,11 +23,11 @@
       "name": "full_heat_meets_expected_rise",
       "description": "Full heat with actual coil rise equal to its valid expected baseline is healthy.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 30.0,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 30.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -60,11 +60,11 @@
       "name": "baseline_zero_is_no_eval",
       "description": "A zero expected delta-T is numerically invalid and safe without Divide.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 20.0,
-        "rht_delta_t_expected": 0.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 20.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 0.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -91,11 +91,11 @@
       "name": "baseline_just_below_minimum",
       "description": "A 2.9 K expected delta-T is just below the adoption-blocking floor and remains NO_EVAL.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 20.0,
-        "rht_delta_t_expected": 2.9,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 20.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 2.9,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -122,11 +122,11 @@
       "name": "baseline_exactly_at_minimum",
       "description": "Exactly 3 K is NO_EVAL under strict Greater.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 20.0,
-        "rht_delta_t_expected": 3.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 20.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 3.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -153,11 +153,11 @@
       "name": "baseline_just_above_minimum",
       "description": "3.1 K is evaluable when actual rise matches it.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 23.1,
-        "rht_delta_t_expected": 3.1,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 23.1,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 3.1,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -184,11 +184,11 @@
       "name": "partial_command_low_rise",
       "description": "Low rise at partial valve command remains diagnostically visible but cannot mature a full-heat degradation fault.",
       "inputs": {
-        "rht_vlv_cmd": 60.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 25.0,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 60.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 25.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -221,11 +221,11 @@
       "name": "command_exactly_at_full_threshold",
       "description": "Exactly 90% is not full heat under the strict comparison.",
       "inputs": {
-        "rht_vlv_cmd": 90.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 25.0,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 90.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 25.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -252,11 +252,11 @@
       "name": "drop_exactly_at_threshold",
       "description": "Actual 7 K against expected 10 K makes residual equal the 3 K allowance and remains clear.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 27.0,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 27.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -289,11 +289,11 @@
       "name": "both_just_beyond_thresholds",
       "description": "Command 90.1% and actual rise 6.9 K put both strict comparisons just beyond their boundaries.",
       "inputs": {
-        "rht_vlv_cmd": 90.1,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 26.9,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 90.1,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 26.9,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -332,11 +332,11 @@
       "name": "zero_actual_rise",
       "description": "Zero actual rise is a strong low-transfer signature under an otherwise valid full-heat baseline.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 20.0,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 20.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -363,11 +363,11 @@
       "name": "negative_actual_rise",
       "description": "A negative measured rise also trips the one-sided low-transfer residual; sensor binding is among the diagnoses.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 18.0,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 18.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -394,11 +394,11 @@
       "name": "fan_off_low_rise",
       "description": "The diagnostic remains visible, but no fan proof means the final verdict stays clear/NO_EVAL.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 20.0,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": false
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 20.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": false
       },
       "expect": [
         {
@@ -419,11 +419,11 @@
       "name": "hot_water_unavailable_raw_signature",
       "description": "Full command with no hot-water availability produces the raw fault; the host must report NO_EVAL rather than diagnose coil degradation.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 20.0,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 20.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -444,9 +444,9 @@
       "name": "violation_ends_one_step_before_persistence",
       "description": "Low transfer clears at 840 s, one step before persistence, and never alarms.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": [
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 24.0
@@ -456,8 +456,8 @@
             "value": 30.0
           }
         ],
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -484,9 +484,9 @@
       "name": "mature_fault_recovers",
       "description": "A mature degradation alarm clears when coil rise recovers to expected.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": [
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 24.0
@@ -496,8 +496,8 @@
             "value": 30.0
           }
         ],
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -536,7 +536,7 @@
       "name": "command_release_resets_timer",
       "description": "Valve command backs below full heat before persistence and resets the candidate.",
       "inputs": {
-        "rht_vlv_cmd": [
+        "Valve_Position_Command__Reheat_Valve": [
           {
             "t": 0,
             "value": 100.0
@@ -546,10 +546,10 @@
             "value": 80.0
           }
         ],
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 24.0,
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 24.0,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -576,9 +576,9 @@
       "name": "two_short_low_transfer_episodes",
       "description": "Separated short degradation episodes cannot accumulate timer age.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": [
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 24.0
@@ -596,8 +596,8 @@
             "value": 30.0
           }
         ],
-        "rht_delta_t_expected": 10.0,
-        "fan_status": true
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -612,10 +612,10 @@
       "name": "expected_baseline_change_resets_candidate",
       "description": "A valid expected-model change removes the residual and resets persistence.",
       "inputs": {
-        "rht_vlv_cmd": 100.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 26.9,
-        "rht_delta_t_expected": [
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 26.9,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": [
           {
             "t": 0,
             "value": 10.0
@@ -625,7 +625,7 @@
             "value": 6.0
           }
         ],
-        "fan_status": true
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -652,11 +652,11 @@
       "name": "a_temperature_drop_cannot_satisfy_the_expected_heat_rise",
       "description": "With full heat requested and the fan proven, a coil leaving temperature 12 K below entering is a signed heat-transfer deficit even though the magnitude exceeds the 10 K expected rise.",
       "inputs": {
-        "rht_vlv_cmd": 100,
-        "rht_coil_entering_temp": 20,
-        "rht_coil_leaving_temp": 8,
-        "rht_delta_t_expected": 10,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 100,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 8,
+        "Expected_Reheat_Coil_Air_Temperature_Rise": 10,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {

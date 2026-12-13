@@ -27,7 +27,7 @@
     {
       "name": "favorable_damper_open",
       "description": "Reference vector: OAT 10 °C against RAT 22 °C with cooling at 40% — economizer is favorable and the damper is at 80%, so free cooling is being used",
-      "inputs": { "oat": 10.0, "rat": 22.0, "clg_vlv_cmd": 40.0, "oa_dmpr_cmd": 80.0 },
+      "inputs": { "Outside_Air_Temperature_Sensor": 10.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 80.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -35,7 +35,7 @@
     {
       "name": "favorable_damper_at_min",
       "description": "Reference vector: same favorable conditions and cooling call, but the damper sits at 15% — mechanical cooling with the economizer shut; the 1800 s maturity is bracketed by clear at 1740 s and alarm at 1860 s",
-      "inputs": { "oat": 10.0, "rat": 22.0, "clg_vlv_cmd": 40.0, "oa_dmpr_cmd": 15.0 },
+      "inputs": { "Outside_Air_Temperature_Sensor": 10.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 15.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1860, "to_s": 3600, "equals": true }
@@ -44,7 +44,7 @@
     {
       "name": "not_favorable",
       "description": "Reference vector: OAT 30 °C is hotter than the 22 °C return air — economizing would add load, so a closed damper is correct",
-      "inputs": { "oat": 30.0, "rat": 22.0, "clg_vlv_cmd": 40.0, "oa_dmpr_cmd": 15.0 },
+      "inputs": { "Outside_Air_Temperature_Sensor": 30.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 15.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -52,7 +52,7 @@
     {
       "name": "no_cooling_call",
       "description": "Reference vector: favorable outdoor air but the cooling valve is closed — no mechanical cooling to displace, so the minimum-position damper is correct",
-      "inputs": { "oat": 10.0, "rat": 22.0, "clg_vlv_cmd": 0.0, "oa_dmpr_cmd": 15.0 },
+      "inputs": { "Outside_Air_Temperature_Sensor": 10.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 0.0, "Damper_Position_Command__Outside_Damper": 15.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -60,7 +60,7 @@
     {
       "name": "damper_exactly_at_threshold",
       "description": "Edge case: damper parked exactly at econ_damper_threshold (25%) under favorable conditions with cooling — the strict `<` keeps it out of the alarm",
-      "inputs": { "oat": 10.0, "rat": 22.0, "clg_vlv_cmd": 40.0, "oa_dmpr_cmd": 25.0 },
+      "inputs": { "Outside_Air_Temperature_Sensor": 10.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 25.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -68,7 +68,7 @@
     {
       "name": "cooling_exactly_at_threshold",
       "description": "Edge case: cooling valve exactly at cooling_enabled_threshold (10%) with the damper at minimum — the strict `>` means the coil does not count as cooling",
-      "inputs": { "oat": 10.0, "rat": 22.0, "clg_vlv_cmd": 10.0, "oa_dmpr_cmd": 15.0 },
+      "inputs": { "Outside_Air_Temperature_Sensor": 10.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 10.0, "Damper_Position_Command__Outside_Damper": 15.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -77,13 +77,13 @@
       "name": "deadband_edge_then_favorable",
       "description": "Edge case: rat − oat sits exactly on temp_deadband (1.0 °C) — no alarm; at t=1200 the return air rises to 22.5 °C, opening the gap to 1.5 °C, and the 3000 s maturity is bracketed by clear at 2940 s and alarm at 3060 s",
       "inputs": {
-        "oat": 21.0,
-        "rat": [
+        "Outside_Air_Temperature_Sensor": 21.0,
+        "Return_Air_Temperature_Sensor": [
           { "t": 0, "value": 22.0 },
           { "t": 1200, "value": 22.5 }
         ],
-        "clg_vlv_cmd": 40.0,
-        "oa_dmpr_cmd": 15.0
+        "Valve_Position_Command__Cooling_Valve": 40.0,
+        "Damper_Position_Command__Outside_Damper": 15.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2940, "equals": false },
@@ -94,10 +94,10 @@
       "name": "damper_opens_before_delay",
       "description": "Transient: the economizer is shut against favorable air with cooling running, but the damper drives to 70% at t=1200 — the condition clears before alarm_delay completes, so no alarm",
       "inputs": {
-        "oat": 10.0,
-        "rat": 22.0,
-        "clg_vlv_cmd": 40.0,
-        "oa_dmpr_cmd": [
+        "Outside_Air_Temperature_Sensor": 10.0,
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Valve_Position_Command__Cooling_Valve": 40.0,
+        "Damper_Position_Command__Outside_Damper": [
           { "t": 0, "value": 15.0 },
           { "t": 1200, "value": 70.0 }
         ]
@@ -110,10 +110,10 @@
       "name": "damper_cycle_resets_persistence",
       "description": "Transient: the damper opens at t=900 and falls back to minimum at t=1200 under an unbroken favorable-plus-cooling condition — persistence restarts from the reclose, so the new maturity is 3000 s (clear through 2940 s, true from 3060 s)",
       "inputs": {
-        "oat": 10.0,
-        "rat": 22.0,
-        "clg_vlv_cmd": 40.0,
-        "oa_dmpr_cmd": [
+        "Outside_Air_Temperature_Sensor": 10.0,
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Valve_Position_Command__Cooling_Valve": 40.0,
+        "Damper_Position_Command__Outside_Damper": [
           { "t": 0, "value": 15.0 },
           { "t": 900, "value": 70.0 },
           { "t": 1200, "value": 15.0 }

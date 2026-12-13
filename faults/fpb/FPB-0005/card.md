@@ -21,13 +21,13 @@ clusters: []
 suppresses: []
 suppressed_by: []
 adjudicates:
-  points: [primary_airflow]
+  points: [Supply_Air_Flow_Sensor]
   verdict: ambiguous
 related: [FPB-0002, FPB-0004]
 playbooks: [fan-powered-terminal-faults, sensor-drift]
 operating_states: "steady FPB primary-air operation with sufficient reference flow and an independent, ready same-stream reference"
 preconditions: "primary_airflow_reference must be independent of primary_airflow, known-good/in-domain, documented, fresh, and time-aligned. Valid sources include a certified redundant sensor, calibrated independent damper/pressure model, or validated upstream branch balance; a calculation that consumes primary_airflow is circular and invalid. Both points must use L/s and the same primary inlet stream/location. Exclude startup, setpoint/damper/static-pressure transitions the reference cannot follow, AHU shutdown, and insufficient steady flow. minimum_reference_airflow is adoption-blocking. yReferenceOk covers numerical positivity only. Because adjudicates.verdict is ambiguous, yFault establishes disagreement but does not by itself authorize automatic invalidation of primary_airflow; deployment must separately certify the reference before directional adjudication."
-points: [primary_airflow, primary_airflow_reference]
+points: [Supply_Air_Flow_Sensor, Primary_Air_Flow_Reference]
 outputs:
   - name: yFault
     description: True after the primary airflow measurement and independent reference remain more than the allowed fraction apart for sustained_duration; the verdict does not prove which value is wrong
@@ -60,9 +60,9 @@ energy_impact:
   runtime_estimation: "QUALITATIVE_ONLY. Disagreement hours measure diagnostic exposure, not energy waste."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
 verified:
-  content_id: "oce:canon1:f234f5b025f20fcd3d2058fd5c0b52455d0fc297293c9a3d33a7cffd99e79b76"
+  content_id: "oce:canon1:2e345d9393cd5683c9e990b31a848484c31f965b14947f758f531f5026fa48a0"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:df7ebef238430ef8b1b900bcd2e1bcff"
+  spec_id: "spec:fnv1a128:5694ba602d51f77e3a193a432a72fb39"
   mutants: { caught: 3, total: 3 }
 ---
 

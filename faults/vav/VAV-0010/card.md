@@ -22,15 +22,15 @@ clusters: [CLU-09]
 suppresses: []
 suppressed_by: []
 adjudicates:
-  points: [zone_temp]
+  points: [Zone_Air_Temperature_Sensor]
   verdict: invalid_while_active
 related: [SYS-0005, SYS-0009, SYS-0010, VAV-0008]
 playbooks: [sensor-drift]
 operating_states: "occupied, host-enforced. Unoccupied setback diverges zones legitimately — different masses recover at different rates — so the comparison means something only while every zone is holding an occupied setpoint. The comparison has no occupancy input; the host gates the verdict while the persistence delay keeps running (contrast the VAV-0007/0008/0009 accumulators, which had to reset in-graph)."
 preconditions: "The median contract does the heavy lifting — read points/vav.points.json zone_temp_neighbor_median before instantiating: the median EXCLUDES this zone (a drifting sensor must not pull its own reference), covers >= ~5 sibling zones on the same AHU, and omits zones whose setpoints legitimately diverge (server rooms, vestibules, unconditioned buffers). drift_threshold must exceed the site's occupied SETPOINT SPREAD plus normal zone-to-zone scatter: zones commanded to different setpoints differ by design, and a threshold inside that spread alarms on the design. Delivery quality is resolved before this rule runs — a held-over stale value reads as divergence, and the rule is right about the number and wrong about the sensor (SYS-0005's caveat, inherited). Per the sensor-health family's standing constraint, no other card may list this rule in its suppresses."
 points:
-  - zone_temp
-  - zone_temp_neighbor_median
+  - Zone_Air_Temperature_Sensor
+  - Median_Neighbor_Zone_Air_Temperature
 outputs:
   - name: yFault
     description: True while this zone's temperature has stayed more than drift_threshold from its neighbor median, in either direction, continuously for persist_time. The verdict names THIS zone's sensor — see adjudicates
@@ -58,9 +58,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:eb32f6c497ee1e00d562a05603eb3bc968dd9f7babe7c35490c9aa397787de15"
+  content_id: "oce:canon1:c4ed5976e469cff088ec1392f841b3071e54ae26ec660835ef59e26e6f2694e5"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:64b3d85a08634c70ee537f4454fc5578"
+  spec_id: "spec:fnv1a128:abc6e99f022dfeef95c17107deacac3e"
   mutants: { caught: 4, total: 4 }
 ---
 

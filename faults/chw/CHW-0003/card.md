@@ -25,8 +25,8 @@ playbooks: [missing-reset]
 operating_states: "CHW distribution running (variable-speed secondary or primary pumps enabled) with coils served"
 preconditions: "dp_sp must be the setpoint the pumps actually control to, on the same loop as the coils feeding chw_valve_max. chw_valve_max is host-derived — the maximum across the CHW coil valves the loop serves — and the aggregate must span every coil on the loop: a maximum taken over a subset can sit at 55% while an unmonitored coil is wide open and starving, which is exactly the case the fault claims to have excluded. When the aggregate is stale, partial, or missing the verdict is NO_EVAL, not healthy; there is no in-rule evaluability output to catch it, because a stale feed is indistinguishable from a genuine low reading at the boundary. Prefer valve position feedback over valve command where both exist — a command reads low on a valve that is stuck open. The rule assumes modulating two-way valves; a loop on two-position valves or with three-way bypasses has no meaningful maximum position and must not be bound at all."
 points:
-  - dp_sp
-  - chw_valve_max
+  - Chilled_Water_Differential_Pressure_Setpoint
+  - Max_Chilled_Water_Coil_Valve_Position
 outputs:
   - name: yFault
     description: True while the CHW loop differential-pressure setpoint has stayed flat over the evaluation window with every served coil valve below high_valve_threshold, for at least alarm_delay
@@ -60,9 +60,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:bd2154ba74b6c2c64aae974013da5bffb9c3fc3cdfef88486309bdebd85cbd50"
+  content_id: "oce:canon1:cbae8bea02fa6c6ea3b8da807cd0e82cc6c6abfa660bce24dc9645e5afa7f4b8"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:b5ed08ec35afaafba949f9b04c68cc37"
+  spec_id: "spec:fnv1a128:06750e305fb08019af758ea178ddbb10"
   mutants: { caught: 6, total: 6 }
 ---
 

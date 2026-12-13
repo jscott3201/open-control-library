@@ -25,8 +25,8 @@ playbooks: [heat-pump-faults]
 operating_states: "heating mode"
 preconditions: "The unit must be in heating mode with the compressor running — the reference's operating state, and outside it defrost_status carries no information this rule can read. The host must report NO_EVAL for the first count_window (1 h) after engine start: while the moving average's window fills, its divisor is elapsed time rather than the window, so the frequency branch reads an extrapolated rate instead of a completed-hour count, and alarm_delay (30 min) is too short to cover that hour on its own. The host tick interval must sit inside the band the count arithmetic and the edge counter jointly allow, and count_scale must be retuned with it (see Deviations). defrost_status must be the unit's own defrost-active flag sampled faster than its shortest cycle; a defrost shorter than one tick is invisible to the counter."
 points:
-  - defrost_status
-  - oat
+  - Defrost_Status
+  - Outside_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the combined defrost-anomaly signal has held continuously for alarm_delay. Too many starts in the trailing hour, a cycle reaching max_defrost_duration, or defrost at mild outdoor temperature can keep that signal true
@@ -70,9 +70,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:413e86876399dbb98ad6de97f594634188a972f4833a8accf934ea5b2a0c1e37"
+  content_id: "oce:canon1:34b2114c8e93d25ed821c8f51986562dbfa04735fc76c3541b49a8adeea1e6ce"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:da371078674a540de3791872c6060b1f"
+  spec_id: "spec:fnv1a128:23bbad34106b63f478fec75aaa4570b9"
   mutants: { caught: 4, total: 4 }
 ---
 

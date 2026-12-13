@@ -25,10 +25,10 @@ playbooks: [vav-min-flow-reheat]
 operating_states: "deadband / satisfied (host-gated)"
 preconditions: "The AHU serving this VAV box is running — with no supply air moving, a reheat valve position means nothing thermally and the zone temperature is drifting on envelope loads rather than on anything the box is doing. The host must bind the ACTIVE occupied-mode heating and cooling setpoints the zone loop is tracking, not schedule defaults: during setback the effective band is wider than the occupied one and reheat inside the occupied band can be legitimate. The zone temperature sensor must be trustworthy — VAV-0010 territory — since a sensor reading high while the space is genuinely cold produces exactly this signature with nothing wrong."
 points:
-  - rht_vlv_cmd
-  - zone_temp
-  - zone_temp_sp_htg
-  - zone_temp_sp_clg
+  - Valve_Position_Command__Reheat_Valve
+  - Zone_Air_Temperature_Sensor
+  - Heating_Zone_Air_Temperature_Setpoint
+  - Cooling_Zone_Air_Temperature_Setpoint
 outputs:
   - name: yFault
     description: True while the reheat valve is open past its threshold with the zone inside the satisfied band, continuously for at least alarm_delay
@@ -57,9 +57,9 @@ emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:35f1de09d6135bd0d88bb0fe6bae358ea6d84333c8b4ad1c6e084e58b4f6f447"
+  content_id: "oce:canon1:d72c9ef494b6b468db1b9c13b1d32513443bc9f07eda860b53b7db2fa7945b7d"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c2123f94ea178f051bc1d582a750aca4"
+  spec_id: "spec:fnv1a128:45340b510bcc8213009dd0025f8af5fe"
   mutants: { caught: 4, total: 4 }
 ---
 

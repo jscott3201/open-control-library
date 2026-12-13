@@ -28,9 +28,9 @@ playbooks: [chiller-efficiency]
 operating_states: "Chiller running and loaded above min_load_for_eval, settled after a start or a capacity step — one instance per machine, each carrying that machine's commissioned clean approach. The rule's yLoadOk covers the load half of that state; running and settled are the host's to enforce."
 preconditions: "chwst and evap_sat_temp must describe the same machine at the same moment, in °C, and chwst must be the COLD water LEAVING the evaporator on its way to the loop. Binding the return (chiller-entering) water instead adds the evaporator range — commonly 5-6 K — to every reading, which can lift a clean barrel's indicated approach above the shipped 10 K band (pinned by chilled_water_return_bound_by_mistake); it is the evaporator-side twin of the mis-binding CHW-0005's cwst note warns about. evap_sat_temp is host-derived: either the saturated suction temperature the chiller controller already publishes, which is the cheaper and safer source, or a P-T lookup the host runs against the machine's own refrigerant. A lookup against the wrong refrigerant biases the approach by whole kelvin in either direction, and the graph cannot see the derivation. clean_approach must be this machine's commissioned clean-evaporator approach measured at a load comparable to the evaluation window, not the shipped 5.0 K, and re-measured after any tube cleaning; until it is, the rule tests the shipped 10 K placeholder rather than a site-specific limit (see Deviations). The shipped band is looser here than on the condenser side: a real evaporator approach is a few kelvin, so the shipped 10 K band can miss degradation on a machine with a much smaller clean approach. Chilled water flow must be at or near design: an approach widened by low flow is a real finding but a different repair, and nothing in the rule separates the two. On a glycol or process machine the band still applies, but its commissioned baseline is that machine's, not a water chiller's. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a clean evaporator."
 points:
-  - chwst
-  - evap_sat_temp
-  - chiller_load
+  - Leaving_Chilled_Water_Temperature_Sensor
+  - Evaporating_Refrigerant_Saturation_Temperature
+  - Chiller_Load_Sensor
 outputs:
   - name: yFault
     description: True while the evaporator approach has stayed above clean_approach × approach_fault_multiple with the chiller loaded above min_load_for_eval, continuously for at least alarm_delay
@@ -66,9 +66,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:6bae0b4a9753d3864b2a31eb1714fe660120f39cb5e6977d25faa93fd1474cee"
+  content_id: "oce:canon1:08ba024db09806e0a2f42ea186d2d6a94175a690c7215f469b58e441d9e9759a"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:9e6ccb8114ba9450bbc9a29cf4c1352e"
+  spec_id: "spec:fnv1a128:574a3030771ae43effb0cf16895d1054"
   mutants: { caught: 3, total: 3 }
 ---
 

@@ -1,7 +1,7 @@
 sequence sys_0009
 derived_from none
-in sensor_value : Real
-in equip_active : Boolean
+in Sensor__subject : Real
+in Status__owning_equipment : Boolean
 out yFault : Boolean
 out yWindowOk : Boolean
 block sensRef = CDL.Discrete.Sampler(samplePeriod = 7200.0)
@@ -18,7 +18,7 @@ stillAndActive.y -> stillHeld.u
 stillHeld.y -> persist.u
 persist.y -> yFault
 windowOk.y -> yWindowOk
-sensor_value -> sensRef.u
-sensor_value -> dev.u1
-equip_active -> stillAndActive.u2
-equip_active -> windowOk.u
+Sensor__subject -> sensRef.u
+Sensor__subject -> dev.u1
+Status__owning_equipment -> stillAndActive.u2
+Status__owning_equipment -> windowOk.u

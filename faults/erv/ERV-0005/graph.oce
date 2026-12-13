@@ -1,8 +1,8 @@
 sequence erv_0005
 derived_from none
-in erv_supply_airflow : Real
-in erv_exhaust_airflow : Real
-in erv_enabled : Boolean
+in Supply_Air_Flow_Sensor : Real
+in Exhaust_Air_Flow_Sensor : Real
+in Enable_Status : Boolean
 out yFault : Boolean
 out yFlowOk : Boolean
 out ySupplyHigh : Boolean
@@ -47,11 +47,11 @@ exhaustArmed.y -> exhaustHeld.u
 supplyHeld.y -> anyHeld.u1
 exhaustHeld.y -> anyHeld.u2
 anyHeld.y -> yFault
-erv_supply_airflow -> absSupply.u
-erv_supply_airflow -> supplyMinusExhaust.u1
-erv_supply_airflow -> exhaustMinusSupply.u2
-erv_exhaust_airflow -> absExhaust.u
-erv_exhaust_airflow -> supplyMinusExhaust.u2
-erv_exhaust_airflow -> exhaustMinusSupply.u1
-erv_enabled -> supplyArmed.u2
-erv_enabled -> exhaustArmed.u2
+Supply_Air_Flow_Sensor -> absSupply.u
+Supply_Air_Flow_Sensor -> supplyMinusExhaust.u1
+Supply_Air_Flow_Sensor -> exhaustMinusSupply.u2
+Exhaust_Air_Flow_Sensor -> absExhaust.u
+Exhaust_Air_Flow_Sensor -> supplyMinusExhaust.u2
+Exhaust_Air_Flow_Sensor -> exhaustMinusSupply.u1
+Enable_Status -> supplyArmed.u2
+Enable_Status -> exhaustArmed.u2

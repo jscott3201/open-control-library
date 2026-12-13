@@ -24,15 +24,15 @@ clusters: [CLU-09]
 suppresses: []
 suppressed_by: []
 adjudicates:
-  points: [sensor_value]
+  points: [Sensor__subject]
   verdict: invalid_while_active
 related: [SYS-0005, SYS-0010, AHU-0028, RTU-0003]
 playbooks: [sensor-drift]
 operating_states: "all — the rule evaluates only while equip_active is true, and yWindowOk reports whether equip_active has stayed true for a complete uninterrupted window"
 preconditions: "Host delivery quality must be resolved before this rule runs, and this is the load-bearing precondition rather than boilerplate: a value the host is re-serving from cache because the subscription died presents to the graph as a perfectly frozen sensor, and the rule will report flatline and be right about the number it was given and wrong about the transmitter. Freshness, PointStatus and gap handling stay where the reference's ch.4 puts them — host-side, ahead of this rule (design doc §2.2). sensor_value must be bound to a live measurement: a setpoint, a configured constant, a schedule output or a host-derived aggregate that only refreshes hourly will all read as flatline and none of them is a sensor. equip_active must be bound to the run status of the equipment whose process actually drives the bound sensor — sf_status for an AHU supply-air temperature, comp_status for a suction line, pump_status for a loop reading. A VAV box has no run status of its own; bind the parent AHU's fan status or zone_airflow > 0 and record which. Both flatline_band and flatline_window are per-binding site configuration in the bound point's units and MUST be set for this instance before the rule is trusted; the shipped defaults are a worked example for a supply-air temperature, not a site value. Where yWindowOk is false the verdict is NO_EVAL, not a healthy sensor."
 points:
-  - sensor_value
-  - equip_active
+  - Sensor__subject
+  - Status__owning_equipment
 outputs:
   - name: yFault
     description: True while the bound sensor has stayed within flatline_band of its window baseline continuously for flatline_window of running time, and has then held that condition for a further alarm_delay. While true, the host treats sensor_value as invalid for every rule bound to this equipment instance that consumes it (see adjudicates)
@@ -63,9 +63,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:c20cbd93e3bfe83f5a6a9b694f1454b3835031d46a22c0bdeb69093c5d9c7767"
+  content_id: "oce:canon1:73a60aa817c1cf452a68abb863ffd548e678c8cf94045891b211e2fb4ac03f41"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:768413eca01fb413537d85b76372c3fc"
+  spec_id: "spec:fnv1a128:c4d9870e05ea3623d55e2ec042554e36"
   mutants: { caught: 6, total: 6 }
 ---
 

@@ -19,7 +19,7 @@
     {
       "name": "healthy_unit_shows_fan_heat_only",
       "description": "With both coils inactive, a 1 °C fan rise is below the 4.1623 °C allowance. Omitting the fan term would leave a 3.1623 °C threshold; this particular healthy input would still pass.",
-      "inputs": { "mat": 18.0, "sat": 19.0 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 18.0, "Supply_Air_Temperature_Sensor": 19.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
@@ -27,7 +27,7 @@
     {
       "name": "rise_exactly_at_threshold",
       "description": "The staged sat − mat equals the stamped, rounded rise threshold of 4.1623 °C. `riseBig` is strict, so equality stays clear.",
-      "inputs": { "mat": 15.8377, "sat": 20.0 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 15.8377, "Supply_Air_Temperature_Sensor": 20.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
@@ -35,7 +35,7 @@
     {
       "name": "rise_just_over_threshold",
       "description": "sat − mat = 4.2623 °C exceeds the strict limit. The 1800 s delay is bracketed: clear through 1500 s, alarming from 2100 s.",
-      "inputs": { "mat": 15.7377, "sat": 20.0 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 15.7377, "Supply_Air_Temperature_Sensor": 20.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -44,7 +44,7 @@
     {
       "name": "heating_valve_leaking_during_free_cooling",
       "description": "OS#2 on a mild morning: the economizer mixes to 16 °C and the air reaches the supply sensor at 23 °C with the heating valve commanded 0%. Take the fan's 1 °C back out and the coil is adding about 6 °C to air the economizer was brought in to cool — hot water flowing through a valve that reports itself shut, which is exactly the leak AHU-0016 is structurally blind to",
-      "inputs": { "mat": 16.0, "sat": 23.0 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 16.0, "Supply_Air_Temperature_Sensor": 23.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -53,7 +53,7 @@
     {
       "name": "mat_sensor_reading_low",
       "description": "Same 6 °C signature in a season when the hot-water plant is locked out and the valve has been verified shut: no coil can be adding heat, and the mixed-air sensor is what is wrong. The rule reports the contradiction; G36 lists both sensor errors ahead of the valve in its diagnosis order for this reason",
-      "inputs": { "mat": 14.0, "sat": 20.0 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 14.0, "Supply_Air_Temperature_Sensor": 20.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -63,8 +63,8 @@
       "name": "transient_clears_before_alarm_delay",
       "description": "Transient: a 7 °C rise persists for 1200 s while hot water standing in a just-closed coil gives up its residual heat, then SAT settles back to mat + fan heat. Anything shorter than alarm_delay never reaches the operator",
       "inputs": {
-        "mat": 16.0,
-        "sat": [
+        "Mixed_Air_Temperature_Sensor": 16.0,
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 23.0 },
           { "t": 1200, "value": 17.0 }
         ]
@@ -77,8 +77,8 @@
       "name": "fault_clears_on_recovery",
       "description": "The sustained 7 °C rise qualifies. The alarm is clear through 1500 s and true from 2100 through 2700 s. Recovery at 3000 s removes the condition; the alarm is checked clear from 3300 s.",
       "inputs": {
-        "mat": 16.0,
-        "sat": [
+        "Mixed_Air_Temperature_Sensor": 16.0,
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 23.0 },
           { "t": 3000, "value": 17.0 }
         ]
@@ -93,8 +93,8 @@
       "name": "oscillating_rise_never_alarms",
       "description": "The rise alternates between 7 and 1 °C every 600 s. A full cycle lasts 1200 s and averages 4.0 °C, below the 4.1623 °C allowance. Each compliant interval resets persistence before 1800 s; this vector does not test a rolling-average rule.",
       "inputs": {
-        "mat": 16.0,
-        "sat": [
+        "Mixed_Air_Temperature_Sensor": 16.0,
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 23.0 },
           { "t": 600, "value": 17.0 },
           { "t": 1200, "value": 23.0 },

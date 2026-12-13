@@ -26,9 +26,9 @@ playbooks: [exhaust-fan-schedule-misalignment]
 operating_states: "all — the rule judges alignment between the two fans in every hour, and the occupied qualifier applies to condition 2 only"
 preconditions: "One instance per exhaust-fan/AHU pair, and the pairing is a site claim the graph cannot check: sf_status must be the supply fan that pressurizes the space this exhaust fan draws from. A toilet exhaust bound to the wrong air handler on a multi-AHU floor reports misalignment forever, correctly by its own arithmetic and about nothing. Fans that are legitimately independent of any AHU — continuous code-required exhaust, elevator machine rooms, dedicated process exhaust, garage CO-driven fans — are excluded by not instantiating the rule against them, since no conjunct in the graph can exempt them. Both statuses should be proven run status (current switch, differential pressure, VFD run feedback) rather than start commands: diagnosis 5 is a fan running on a VFD fault, which a command point cannot see. occ_scheduled is host-evaluated for the space the pair serves. Where a site runs its exhaust on purpose during unoccupied hours (night flush, a scheduled purge), that intent is invisible here and condition 1 will report it — SYS-0004 carries demand_override_active for exactly that case and this rule has no equivalent input, because the reference gives it none."
 points:
-  - ef_status
-  - sf_status
-  - occ_scheduled
+  - Fan_On_Off_Status__Exhaust_Fan
+  - Fan_On_Off_Status__Supply_Fan
+  - Occupied_Mode_Status
 outputs:
   - name: yFault
     description: True while either misalignment condition has been sustained for misalignment_duration and then held a further alarm_delay
@@ -58,9 +58,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:50b6fc2491bf4d03b085748b46b4bba1d883684b80f927c287bb553e10531466"
+  content_id: "oce:canon1:a0f8cb6abc52af5291a13f686854a902fb49f25515d4847733e0f6745c11a6c9"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:f0107c95b46d7edde12d7aac6eafd503"
+  spec_id: "spec:fnv1a128:e28ed646d62c38e50d7a65c8995dcdf2"
   mutants: { caught: 4, total: 4 }
 ---
 

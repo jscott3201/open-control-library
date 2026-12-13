@@ -1,6 +1,10 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "ahu",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Air_Handling_Unit"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
@@ -21,19 +25,28 @@
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
       "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "notes": "Brick terms were checked against Brick 1.4.4. ASHRAE 223 terms were checked against the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1), including its G36 extension and, where noted, the guideline36-2021-A-9 reference model (github.com/open223/models.open223.info). This artifact is a compatibility baseline, not the final published standard. provisional=true marks mappings with genuine ambiguity or unattested patterns; every s223 entry additionally awaits confirmation against the formal ASHRAE 223 standard text, which we do not yet hold.",
+  "notes": "Brick terms were checked against Brick 1.5.0. ASHRAE 223 terms were checked against the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1), including its G36 extension and, where noted, the guideline36-2021-A-9 reference model (github.com/open223/models.open223.info). This artifact is a compatibility baseline, not the final published standard. provisional=true marks mappings with genuine ambiguity or unattested patterns; every s223 entry additionally awaits confirmation against the formal ASHRAE 223 standard text, which we do not yet hold.",
   "imports": [],
-  "aliases": [],
   "points": [
     {
-      "name": "sat",
+      "name": "Supply_Air_Temperature_Sensor",
+      "label": "sat",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Supply (discharge) air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Supply_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -45,15 +58,21 @@
         ]
       },
       "provisional": false,
-      "notes": "Brick Discharge_Air_Temperature_Sensor is brick:aliasOf this class. 223P pattern verbatim from reference instance MultipleZoneAhu-sa-temp; medium comes from hasMedium on the owning ConnectionPoint."
+      "notes": "223P pattern verbatim from reference instance MultipleZoneAhu-sa-temp; medium comes from hasMedium on the owning ConnectionPoint."
     },
     {
-      "name": "sat_sp",
+      "name": "Supply_Air_Temperature_Setpoint",
+      "label": "sat_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Temperature_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Supply air temperature setpoint",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Supply_Air_Temperature_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty linked from the observed property via hasSetpoint",
         "property_class": "QuantifiableActuatableProperty",
@@ -68,12 +87,18 @@
       "notes": "Aspect-Setpoint is inferred by the SHACL rule on QuantifiablePropertyShape when hasSetpoint targets the property; asserting it explicitly is safe but redundant under a reasoner."
     },
     {
-      "name": "mat",
+      "name": "Mixed_Air_Temperature_Sensor",
+      "label": "mat",
+      "class": {
+        "ontology": "brick",
+        "name": "Mixed_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Mixed air temperature (after OA and RA mix)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Mixed_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty located topologically downstream of the OA/RA mixing junction via hasObservationLocation",
         "property_class": "QuantifiableObservableProperty",
@@ -86,12 +111,18 @@
       "notes": "223P has no mixed-air role or aspect (EnumerationKind-Role has 21 members, none mixed-air); the reference model disambiguates purely by observation location. A property-only export loses the 'mixed' semantics — topology must accompany it."
     },
     {
-      "name": "oat",
+      "name": "Outside_Air_Temperature_Sensor",
+      "label": "oat",
+      "class": {
+        "ontology": "brick",
+        "name": "Outside_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": "site",
       "description": "Outdoor air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Outside_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the outdoor-air intake",
         "property_class": "QuantifiableObservableProperty",
@@ -106,12 +137,18 @@
       "notes": "Brick spelling is Outside_ (Outdoor_Air_Temperature_Sensor does not exist). Role-OutdoorAirIntake is 223P's only outdoor role; used by reference instance oa-temp."
     },
     {
-      "name": "rat",
+      "name": "Return_Air_Temperature_Sensor",
+      "label": "rat",
+      "class": {
+        "ontology": "brick",
+        "name": "Return_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Return air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Return_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -126,12 +163,22 @@
       "notes": "Verbatim from reference instance MultipleZoneAhu-ra-temp."
     },
     {
-      "name": "htg_vlv_cmd",
+      "name": "Valve_Position_Command__Heating_Valve",
+      "label": "htg_vlv_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Valve_Position_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Heating_Valve",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Heating coil valve command (0 = closed, 100 = full open)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Valve_Position_Command",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the hot-water Valve via hasProperty; Actuator actuatedByProperty this command and actuates the valve",
         "property_class": "QuantifiableActuatableProperty",
@@ -146,12 +193,22 @@
       "notes": "Brick has no Heating_Valve_Command; attach Valve_Position_Command via isPointOf to a brick:Heating_Valve / Hot_Water_Valve (coil carries s223 hasRole Role-Heating). Provisional only for the class choice: brick:Heating_Command is the alternative if the point is abstract heating demand rather than physical valve position. 223P side verified at g36:HotWaterValveOrShape1; Binary-Position as an aspect on an analog command is counterintuitive but attested."
     },
     {
-      "name": "clg_vlv_cmd",
+      "name": "Valve_Position_Command__Cooling_Valve",
+      "label": "clg_vlv_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Valve_Position_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Cooling_Valve",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Cooling coil valve command (0 = closed, 100 = full open)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Valve_Position_Command",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the chilled-water Valve via hasProperty",
         "property_class": "QuantifiableActuatableProperty",
@@ -166,12 +223,22 @@
       "notes": "Attach via isPointOf to brick:Cooling_Valve / Chilled_Water_Valve (coil: s223 hasRole Role-Cooling). Same class-choice caveat as htg_vlv_cmd (brick:Cooling_Command for abstract demand). 223P verified at g36:ChilledWaterValveOrShape1 and instance MultipleZoneAhu-clg-coil-valve-command."
     },
     {
-      "name": "oa_dmpr_cmd",
+      "name": "Damper_Position_Command__Outside_Damper",
+      "label": "oa_dmpr_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Damper_Position_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Outside_Damper",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Outdoor air damper command (0 = closed, 100 = full open)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Damper_Position_Command",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the Damper via hasProperty; Actuator actuates the damper",
         "property_class": "QuantifiableActuatableProperty",
@@ -186,12 +253,22 @@
       "notes": "Attach via isPointOf to brick:Outside_Damper or Economizer_Damper. In the 223P reference model the damper equipment carries hasRole Role-Economizer (Role-OutdoorAirIntake for a non-economizer minimum-OA damper). Verified at g36:DamperOrShape1 and instance MultipleZoneAhu-economizer-oa-damper-command."
     },
     {
-      "name": "sf_status",
+      "name": "Fan_On_Off_Status__Supply_Fan",
+      "label": "sf_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Fan_On_Off_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Supply_Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Supply fan run status",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Fan_On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Fan via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -205,12 +282,22 @@
       "notes": "Attach via isPointOf to brick:Supply_Fan. Deliberately not brick:Run_Status — its inherited definition routes equipment run status to the On/Off branch. 223P: hasEnumerationKind Binary-OnOff (OnOff-On/OnOff-Off), verified at instance MultipleZoneAhu-sa-fan-start-status; fan carries hasRole Role-Supply."
     },
     {
-      "name": "sf_speed",
+      "name": "Speed_Sensor__Supply_Fan",
+      "label": "sf_speed",
+      "class": {
+        "ontology": "brick",
+        "name": "Speed_Sensor"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Supply_Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Supply fan speed (VFD feedback)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Speed_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty on the Fan via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -223,12 +310,18 @@
       "notes": "Brick unit conflict: Speed_Status is deprecated (1.4.0) in favor of Speed_Sensor, but brick:Speed's applicable units exclude PERCENT, so a %-valued instance fails unit validation; brick:Fan_Speed_Sensor does not exist. Use Fan_Speed_Command if the tag is a commanded-speed readback. 223P side is exact (reference instance MultipleZoneAhu-sa-fan-speed-status: DimensionlessRatio/PERCENT)."
     },
     {
-      "name": "dsp",
+      "name": "Supply_Air_Static_Pressure_Sensor",
+      "label": "dsp",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Static_Pressure_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Duct static pressure (measured in supply duct)",
       "kind": "real",
       "unit": "Pa",
       "qudt_unit": "PA",
-      "brick": "Supply_Air_Static_Pressure_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty on the supply duct Connection/ConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -243,12 +336,18 @@
       "notes": "Brick Discharge_Air_Static_Pressure_Sensor is an alias. 223P quantitykind is contested: the reference model asserts plain quantitykind:Pressure, while s223:GaugePressureSensor's SHACL shape (GaugePressure + isDeltaQuantity true) arguably describes duct static better. Following the reference model; confirm against the formal standard text."
     },
     {
-      "name": "dsp_sp",
+      "name": "Supply_Air_Static_Pressure_Setpoint",
+      "label": "dsp_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Static_Pressure_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Duct static pressure setpoint",
       "kind": "real",
       "unit": "Pa",
       "qudt_unit": "PA",
-      "brick": "Supply_Air_Static_Pressure_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the supply duct ConnectionPoint, linked via hasSetpoint from dsp",
         "property_class": "QuantifiableActuatableProperty",
@@ -263,12 +362,18 @@
       "notes": "Judgment call vs brick:Duct_Air_Static_Pressure_Setpoint (literally closer name but disconnected from the Supply/Discharge alias pair); chose the Supply form for interoperability. Same Aspect-Setpoint inference caveat as sat_sp."
     },
     {
-      "name": "occ_schedule",
+      "name": "Occupancy_Command",
+      "label": "occ_schedule",
+      "class": {
+        "ontology": "brick",
+        "name": "Occupancy_Command"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Occupancy schedule state (true = scheduled occupied)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Occupancy_Command",
       "s223": {
         "pattern": "EnumeratedObservableProperty (EnumeratedActuatableProperty if the schedule writes to the controller) on the Zone or AHU",
         "property_class": "EnumeratedObservableProperty",
@@ -282,24 +387,48 @@
       "notes": "Neither ontology has a schedule concept. Brick three-way choice by point direction: Occupancy_Command (schedule output driving the unit — our reading), Occupied_Mode_Status (mode read-back), Occupancy_Status (physical room occupancy — wrong here). 223P occupancy enumeration verified from the g36:Zone SHACL shape (Occupied-True/Occupied-False)."
     },
     {
-      "name": "zone_dmpr_pos_max",
+      "name": "Max_Zone_Damper_Position",
+      "label": "zone_dmpr_pos_max",
+      "class": {
+        "ontology": "oco",
+        "name": "Max_Zone_Damper_Position"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "MaximumValue"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Damper_Position_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Highest zone damper position across all zones served by this AHU (host-derived aggregate of zone damper feedback)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "derived": true,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Aggregate point, not a physical sensor: the host computes max() over the zone damper positions. Semantic tags belong on the underlying per-zone points: the VAV dictionary now defines zone_dmpr_pos (points/vav.points.json), and this host-derived maximum remains untagged by design as an aggregate."
     },
     {
-      "name": "override_active",
+      "name": "Overridden_Status",
+      "label": "override_active",
+      "class": {
+        "ontology": "brick",
+        "name": "Overridden_Status"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Manual override active flag",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Overridden_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty with hasEnumerationKind Binary-Logical on the overridden Equipment",
         "property_class": "EnumeratedObservableProperty",
@@ -315,94 +444,248 @@
       "notes": "Brick exact (Overridden_Status; Override_Command is the write side). 223P has no override vocabulary at all — this pattern is assembled from verified primitives (Binary-Logical + Aspect-OperatingMode) but unattested in the standard or reference models. Highest-priority item for the formal 223 text review."
     },
     {
-      "name": "actuator_cmd",
+      "name": "Position_Command__subject",
+      "label": "actuator_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Position_Command"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "subject",
+        "binds": "AHU-0020: Both command and position `brick:isPointOf` the same actuator."
+      },
       "description": "Actuator command for the bound valve or damper (0 = closed, 100 = full open) — template point, one instance bound per monitored actuator",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Template point (HVAC FDD Reference AHU-0020): the rule instantiates once per actuated device, binding this to the device's own command point (oa_dmpr_cmd, htg_vlv_cmd, ...). Semantic tags live on the bound instance (e.g. Brick Damper_Position_Command vs Valve_Position_Command), so the template itself carries none by design."
     },
     {
-      "name": "actuator_pos",
+      "name": "Position_Sensor__subject",
+      "label": "actuator_pos",
+      "class": {
+        "ontology": "brick",
+        "name": "Position_Sensor"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "subject",
+        "binds": "AHU-0020: Both command and position `brick:isPointOf` the same actuator."
+      },
       "description": "Actuator position feedback for the bound valve or damper (0 = closed, 100 = full open) — template point, paired with actuator_cmd",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Template point paired with actuator_cmd; binds the measured position feedback of the same device. Semantic tags live on the bound instance (e.g. Brick Damper_Position_Sensor vs Valve_Position_Sensor), so the template itself carries none by design. No role suffix: position is a measured quantity per the dictionary's suffix convention."
     },
     {
-      "name": "zone_reheat_fraction",
+      "name": "Zone_Reheat_Fraction",
+      "label": "zone_reheat_fraction",
+      "class": {
+        "ontology": "oco",
+        "name": "Zone_Reheat_Fraction"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "FractionAboveThreshold"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Valve_Position_Command"
+          }
+        ],
+        "computation": null
+      },
       "description": "Fraction of zones served by this AHU with active reheat (host-derived: zones whose reheat valve command exceeds the host's reheat-active threshold, over total zones reporting)",
       "kind": "real",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "derived": true,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Aggregate point like zone_dmpr_pos_max: the host computes the fraction over per-zone reheat valve commands (reference point rht_vlv_cmd_all, AHU-0019). Value range 0-1. Semantic tags belong on the underlying per-zone points: the VAV dictionary defines rht_vlv_cmd in points/vav.points.json. The reheat-active counting threshold (typically >5%) is host configuration, not part of this dictionary."
     },
     {
-      "name": "local_day",
+      "name": "SoftwareSignal__local_day",
+      "label": "local_day",
+      "class": {
+        "ontology": "oco",
+        "name": "SoftwareSignal"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "local_day",
+        "binds": "AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively."
+      },
+      "derivation": {
+        "function": null,
+        "inputs": [],
+        "computation": "Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse."
+      },
       "description": "Local civil date as an integer ordinal, increasing by one per calendar day",
       "kind": "int",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "derived": true,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse."
     },
     {
-      "name": "sample_ok",
+      "name": "SoftwareSignal__sample_ok",
+      "label": "sample_ok",
+      "class": {
+        "ontology": "oco",
+        "name": "SoftwareSignal"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "sample_ok",
+        "binds": "AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively."
+      },
+      "derivation": {
+        "function": null,
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Supply_Air_Temperature_Setpoint"
+          },
+          {
+            "ontology": "brick",
+            "name": "Supply_Air_Static_Pressure_Setpoint"
+          },
+          {
+            "ontology": "brick",
+            "name": "Fan_On_Off_Status"
+          },
+          {
+            "ontology": "brick",
+            "name": "Speed_Sensor"
+          }
+        ],
+        "computation": "Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point."
+      },
       "description": "Whether the current daily reset detector may accept its setpoint observation for this sample slot",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "derived": true,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point."
     },
     {
-      "name": "expected_mode",
+      "name": "Expected_Operating_Mode",
+      "label": "expected_mode",
+      "class": {
+        "ontology": "oco",
+        "name": "Expected_Operating_Mode"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "ExpectedOperatingMode"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Cooling_Zone_Air_Temperature_Setpoint"
+          },
+          {
+            "ontology": "brick",
+            "name": "Heating_Zone_Air_Temperature_Setpoint"
+          },
+          {
+            "ontology": "brick",
+            "name": "Occupancy_Command"
+          },
+          {
+            "ontology": "brick",
+            "name": "Outside_Air_Temperature_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Target_Zone_Air_Temperature_Setpoint"
+          },
+          {
+            "ontology": "brick",
+            "name": "Zone_Air_Temperature_Sensor"
+          },
+          {
+            "ontology": "oco",
+            "name": "SoftwareSignal"
+          }
+        ],
+        "computation": null
+      },
       "description": "Expected AHU operating mode for current conditions (host-derived: determine_g36_mode over oat, zone demands, and the occupancy schedule, per G36 Section 5.16). Integer encoding defined by this library: 1 = HEATING, 2 = ECONOMIZER, 3 = MECHANICAL_COOLING_MIN_OA",
       "kind": "int",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "derived": true,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "First integer point in the dictionary (AHU-0029). The mode enumeration is this library's convention for the derived point, ordered cold-to-hot along the G36 supply-air sequence; neither ontology defines these composite AHU modes, and G36 Section 5.16 states the sequence without numbering it. Hosts map their own mode enum (or compute the mode from scratch) when binding; the three code constants are exposed as rule parameters so a host with a different enum can rebind without editing the graph. Semantic grounding deferred with the other derived aggregates."
     },
     {
-      "name": "operating_state",
-      "description": "Current AHU operating state as reported by the control sequence (host-derived integer). Recommended binding: G36 Section 5.16.14's operating-state index OS#1-OS#5; any stable enumeration works, because the only in-library consumer (AHU-0004) counts transitions and never interprets specific values",
+      "name": "Operating_Mode_Status",
+      "label": "operating_state",
+      "class": {
+        "ontology": "brick",
+        "name": "Operating_Mode_Status"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": null,
+        "inputs": [],
+        "computation": "Read the stable AHU sequence state enumeration; only transitions are consumed."
+      },
+      "description": "Current AHU operating state reported by the sequence",
       "kind": "int",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "derived": true,
-      "brick": null,
       "s223": null,
       "provisional": true,
-      "notes": "Distinct from expected_mode: that point is what the mode SHOULD be given conditions (AHU-0029 compares actuators against it); this one is what the sequence says the state IS (AHU-0004 counts how often it changes). Hosts typically read it from the BAS mode/state enum or derive it per G36 Section 5.16.14. Value-level semantics are deliberately unspecified here since only transitions are consumed; a host must simply keep the encoding stable, as any re-mapping mid-stream registers as a spurious transition."
+      "notes": "Read the stable AHU sequence state enumeration; only transitions are consumed."
     },
     {
-      "name": "zone_dmpr_fraction_open",
+      "name": "Zone_Damper_Open_Fraction",
+      "label": "zone_dmpr_fraction_open",
+      "class": {
+        "ontology": "oco",
+        "name": "Zone_Damper_Open_Fraction"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "FractionAboveThreshold"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Damper_Position_Command"
+          }
+        ],
+        "computation": null
+      },
       "description": "Fraction of served zones whose damper command exceeds a high-open threshold",
       "kind": "real",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "brick": null,
       "s223": {
         "pattern": "QuantifiableObservableProperty, host-computed aggregate",
         "property_class": "QuantifiableObservableProperty",
@@ -413,16 +696,34 @@
           "derived"
         ]
       },
-      "derived": true,
       "notes": "Aggregate point (zone_reheat_fraction precedent): the host computes the fraction of zones whose damper command exceeds the high-open counting threshold (PNNL-27338 §2.3 uses 90%; host configuration, not dictionary). Value range 0-1. Consumed by AHU-0035 as the cooling-starvation population signal."
     },
     {
-      "name": "zone_dmpr_high_avg",
+      "name": "Zone_Damper_Command_Top_Half_Average",
+      "label": "zone_dmpr_high_avg",
+      "class": {
+        "ontology": "oco",
+        "name": "Zone_Damper_Command_Top_Half_Average"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "TopHalfAverage"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Damper_Position_Command"
+          }
+        ],
+        "computation": null
+      },
       "description": "Average damper command over the top half of served zones (dampers sorted descending)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": {
         "pattern": "QuantifiableObservableProperty, host-computed aggregate",
         "property_class": "QuantifiableObservableProperty",
@@ -433,16 +734,34 @@
           "derived"
         ]
       },
-      "derived": true,
       "notes": "Aggregate point: sort every served zone's damper command, average the top half. PNNL-27338 §2.6's population-percentile signal — TOGETHER with zone_dmpr_low_avg it distinguishes a starved trunk (both halves elevated) from a few busy zones (top only). Consumed by AHU-0036; the host documents the zone population like zone_reheat_fraction."
     },
     {
-      "name": "zone_dmpr_low_avg",
+      "name": "Zone_Damper_Command_Bottom_Half_Average",
+      "label": "zone_dmpr_low_avg",
+      "class": {
+        "ontology": "oco",
+        "name": "Zone_Damper_Command_Bottom_Half_Average"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "BottomHalfAverage"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Damper_Position_Command"
+          }
+        ],
+        "computation": null
+      },
       "description": "Average damper command over the bottom half of served zones (dampers sorted descending)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": {
         "pattern": "QuantifiableObservableProperty, host-computed aggregate",
         "property_class": "QuantifiableObservableProperty",
@@ -453,16 +772,38 @@
           "derived"
         ]
       },
-      "derived": true,
       "notes": "Aggregate point, the bottom-half mate of zone_dmpr_high_avg (one sorted pass yields both). Consumed by AHU-0036."
     },
     {
-      "name": "clg_vlv_baseline",
+      "name": "Cooling_Coil_Valve_Command_Baseline",
+      "label": "clg_vlv_baseline",
+      "class": {
+        "ontology": "oco",
+        "name": "Cooling_Coil_Valve_Command_Baseline"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "SiteFittedBaseline"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Outside_Air_Temperature_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Supply_Air_Temperature_Setpoint"
+          }
+        ],
+        "computation": null
+      },
       "description": "Expected cooling-coil valve command for the current operating condition (host-fitted baseline)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": {
         "pattern": "QuantifiableObservableProperty, host-computed",
         "property_class": "QuantifiableObservableProperty",
@@ -473,16 +814,25 @@
           "derived"
         ]
       },
-      "derived": true,
       "notes": "HOST-DERIVED virtual point (cond_split_baseline precedent): the commissioning-period valve command fitted against the load condition (OAT band and supply setpoint), published for the CURRENT condition each tick. The fit window must be known-clean — a baseline fitted on a fouled coil learns the fouling as normal (the SYS-0006 training caveat). Consumed by AHU-0038: under temperature control a fouling coil holds its heat duty by opening the valve, so the hydraulic excess — not the temperatures — is the observable."
     },
     {
-      "name": "sf_cmd",
+      "name": "Start_Stop_Command__Supply_Fan",
+      "label": "sf_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Start_Stop_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Supply_Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Supply fan run command (true = commanded on)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Start_Stop_Command",
       "s223": {
         "pattern": "EnumeratedActuatableProperty on the supply Fan via hasProperty",
         "property_class": "EnumeratedActuatableProperty",
@@ -493,7 +843,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Start_Stop_Command attached via isPointOf to brick:Supply_Fan (pump_cmd precedent — the class is equipment-agnostic and grep-verified in Brick 1.4.4). The command HALF of the sf_status pair; AHU-0039 proof-of-operation compares the two. On VFD-driven fans bind the run enable, not the speed reference (sf_speed carries that)."
+      "notes": "brick:Start_Stop_Command attached via isPointOf to brick:Supply_Fan (pump_cmd precedent — the class is equipment-agnostic and checked in Brick 1.5.0). The command HALF of the sf_status pair; AHU-0039 proof-of-operation compares the two. On VFD-driven fans bind the run enable, not the speed reference (sf_speed carries that)."
     }
   ]
 }

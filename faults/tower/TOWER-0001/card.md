@@ -27,9 +27,9 @@ playbooks: [cooling-tower-performance]
 operating_states: "Cooling season, tower rejecting heat: condenser water pumps running and the fan cell(s) serving the sensed water commanded on. The at-capacity half of that state is in-rule (tower_fan_speed); the tower-on half is host-enforced, and a tower that has just started needs its loop to turn over before approach means anything."
 preconditions: "tower_leaving_temp must be the COLD water leaving the tower basin, the water that goes on to enter the chiller condenser — which is why the dictionary grounds it as brick:Entering_Condenser_Water_Temperature_Sensor. Bind the warm return instead (tower_entering_temp, or the chw dictionary's cwst, the same physical stream) and approach reads several degrees high forever: a permanently faulted tower that looks like a working rule. oa_wetbulb is the weak input. Almost no site has a wet-bulb sensor, so it is a host psychrometric derivation from dry-bulb, humidity and station pressure — a multivariable calculation, least accurate near saturation, which is exactly when a tower matters most. Its error passes into approach one-for-one against a 5 K band, so the host must document the routine and its accuracy, and must not resample stale humidity into a live derivation. tower_fan_speed must be a real variable-speed feedback for the cell(s) whose water is being measured: a single- or two-speed fan reads 100% whenever it runs, the gate then admits every part-load hour, and the rule degenerates into the un-gated form the simulation study rejects. On a multi-cell tower sensed only at the common headers, all cells must be staged together and the speed bound must be the least-loaded cell's — one cell off or ramping makes the header approach a mixture that belongs to no tower. approach_high_band must be set from this tower's commissioned design approach before any verdict means anything; the shipped 5.0 K is a placeholder (see Deviations). Finally, check what the fans are chasing: a condenser-water setpoint below wet-bulb plus design approach pins the fans at capacity against a target no tower can reach, and this rule fires correctly on a tower that is not degraded. Evaluability of the wet-bulb input is signalled in-rule by yWetBulbOk; when it is false the verdict is NO_EVAL, not a healthy tower."
 points:
-  - tower_leaving_temp
-  - oa_wetbulb
-  - tower_fan_speed
+  - Entering_Condenser_Water_Temperature_Sensor
+  - Outside_Air_Wet_Bulb_Temperature_Sensor
+  - Motor_Speed_Sensor__Cooling_Tower_Fan
 outputs:
   - name: yFault
     description: True while the tower's approach has stayed above approach_high_band with the fan above fan_capacity_threshold, continuously for at least alarm_delay
@@ -60,9 +60,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:bbfc9d4cde983cd4dfe6373becee6be5a47b127d2e0d05542a2c752845f2211d"
+  content_id: "oce:canon1:a7f57a1f76cf162d7ef9f02083557eacf8fee82144094b3144af3255f4f32ba5"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:9db5bf9bc552a5e2f9a92eecef805e47"
+  spec_id: "spec:fnv1a128:a1275e31d4a1266358083463127b69df"
   mutants: { caught: 3, total: 3 }
 ---
 

@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0026.sf_status"
+          "@id": "urn:open-control-library:bundle:ahu_0026.Fan_On_Off_Status__Supply_Fan"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0026.occ_schedule"
+          "@id": "urn:open-control-library:bundle:ahu_0026.Occupancy_Command"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0026.oa_dmpr_cmd"
+          "@id": "urn:open-control-library:bundle:ahu_0026.Damper_Position_Command__Outside_Damper"
         }
       ],
       "S231:hasOutput": [
@@ -271,7 +271,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0026.sf_status",
+      "@id": "urn:open-control-library:bundle:ahu_0026.Fan_On_Off_Status__Supply_Fan",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -283,7 +283,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0026.occ_schedule",
+      "@id": "urn:open-control-library:bundle:ahu_0026.Occupancy_Command",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -295,7 +295,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0026.oa_dmpr_cmd",
+      "@id": "urn:open-control-library:bundle:ahu_0026.Damper_Position_Command__Outside_Damper",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

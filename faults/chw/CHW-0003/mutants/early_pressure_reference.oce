@@ -1,7 +1,7 @@
 sequence chw_0003
 derived_from none
-in dp_sp : Real
-in chw_valve_max : Real
+in Chilled_Water_Differential_Pressure_Setpoint : Real
+in Max_Chilled_Water_Coil_Valve_Position : Real
 out yFault : Boolean
 block spRef = CDL.Discrete.Sampler(samplePeriod = 258900.0)
 block spDev = CDL.Reals.Subtract
@@ -21,6 +21,6 @@ vlvLow.y -> vlvLowHeld.u
 vlvLowHeld.y -> flatAndLow.u2
 flatAndLow.y -> persist.u
 persist.y -> yFault
-dp_sp -> spRef.u
-dp_sp -> spDev.u1
-chw_valve_max -> vlvLow.u
+Chilled_Water_Differential_Pressure_Setpoint -> spRef.u
+Chilled_Water_Differential_Pressure_Setpoint -> spDev.u1
+Max_Chilled_Water_Coil_Valve_Position -> vlvLow.u

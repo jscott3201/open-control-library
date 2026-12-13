@@ -1,9 +1,9 @@
 sequence rtu_0003
 derived_from none
-in sat : Real
-in mat : Real
-in comp_status : Boolean
-in htg_status : Boolean
+in Supply_Air_Temperature_Sensor : Real
+in Mixed_Air_Temperature_Sensor : Real
+in On_Off_Status__Compressor : Boolean
+in Heating_Start_Stop_Status__Rooftop_Unit_Heater : Boolean
 out yFault : Boolean
 block devSM = CDL.Reals.Subtract
 block devMS = CDL.Reals.Subtract
@@ -38,11 +38,11 @@ htgViol.y -> anyViol.u2
 idleOrCool.y -> anyViol.u1
 anyViol.y -> persist.u
 persist.y -> yFault
-sat -> devSM.u1
-sat -> devMS.u2
-mat -> devSM.u2
-mat -> devMS.u1
-comp_status -> notComp.u
-comp_status -> coolViol.u1
-htg_status -> notHtg.u
-htg_status -> htgViol.u1
+Supply_Air_Temperature_Sensor -> devSM.u1
+Supply_Air_Temperature_Sensor -> devMS.u2
+Mixed_Air_Temperature_Sensor -> devSM.u2
+Mixed_Air_Temperature_Sensor -> devMS.u1
+On_Off_Status__Compressor -> notComp.u
+On_Off_Status__Compressor -> coolViol.u1
+Heating_Start_Stop_Status__Rooftop_Unit_Heater -> notHtg.u
+Heating_Start_Stop_Status__Rooftop_Unit_Heater -> htgViol.u1

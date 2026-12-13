@@ -1,7 +1,7 @@
 sequence vav_0001
 derived_from none
-in zone_airflow_sp_min : Real
-in rht_vlv_cmd : Real
+in Min_Air_Flow_Setpoint_Limit : Real
+in Valve_Position_Command__Reheat_Valve : Real
 out yFault : Boolean
 block ventReq = CDL.Reals.Sources.Constant(k = 70.0)
 block scaled = CDL.Reals.MultiplyByParameter(k = 1.5)
@@ -15,5 +15,5 @@ spHigh.y -> both.u1
 rhtOn.y -> both.u2
 both.y -> persist.u
 persist.y -> yFault
-zone_airflow_sp_min -> spHigh.u1
-rht_vlv_cmd -> rhtOn.u
+Min_Air_Flow_Setpoint_Limit -> spHigh.u1
+Valve_Position_Command__Reheat_Valve -> rhtOn.u

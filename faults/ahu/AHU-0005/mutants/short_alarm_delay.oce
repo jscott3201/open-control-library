@@ -1,7 +1,7 @@
 sequence ahu_0005
 derived_from none
-in mat : Real
-in sat : Real
+in Mixed_Air_Temperature_Sensor : Real
+in Supply_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block gap = CDL.Reals.Subtract
 block gapBig = CDL.Reals.GreaterThreshold(t = 3.0)
@@ -9,5 +9,5 @@ block persist = CDL.Logical.TrueDelay(delayTime = 1500.0, delayOnInit = true)
 gap.y -> gapBig.u
 gapBig.y -> persist.u
 persist.y -> yFault
-mat -> gap.u1
-sat -> gap.u2
+Mixed_Air_Temperature_Sensor -> gap.u1
+Supply_Air_Temperature_Sensor -> gap.u2

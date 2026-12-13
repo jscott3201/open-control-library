@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hw_0011.boiler_firing_rate"
+          "@id": "urn:open-control-library:bundle:hw_0011.Firing_Rate_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:hw_0011.hws_temp"
+          "@id": "urn:open-control-library:bundle:hw_0011.Leaving_Hot_Water_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:hw_0011.hws_temp_sp"
+          "@id": "urn:open-control-library:bundle:hw_0011.Leaving_Hot_Water_Temperature_Setpoint"
         }
       ],
       "S231:hasOutput": [
@@ -1372,7 +1372,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0011.boiler_firing_rate",
+      "@id": "urn:open-control-library:bundle:hw_0011.Firing_Rate_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -1390,7 +1390,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0011.hws_temp",
+      "@id": "urn:open-control-library:bundle:hw_0011.Leaving_Hot_Water_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -1402,7 +1402,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0011.hws_temp_sp",
+      "@id": "urn:open-control-library:bundle:hw_0011.Leaving_Hot_Water_Temperature_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

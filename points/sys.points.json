@@ -1,6 +1,7 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "sys",
+  "equipment_class": null,
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
@@ -17,93 +18,166 @@
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
       "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
   "imports": [
     "points/zone.points.json"
   ],
-  "aliases": [
-    {
-      "name": "occ_sensor",
-      "target": "points/zone.points.json#occ_sensor"
-    }
-  ],
-  "notes": "System-level / cross-equipment point dictionary. The sensor-health rules (SYS-0005/SYS-0009/SYS-0010) bind ROLE POINTS, not canonical equipment points — the documented exception to the canonical-name convention (SCHEMA.md points contract; decided 2026-08-17, internal sensor-health design note §3). The reference's own SYS-0005 card does the same ('varies by application'). The host's instance configuration records which real point each role is bound to; that same record drives the adjudicates NO_EVAL fan-out. Role entries carry brick/s223 null — the semantics belong to whatever the role is bound to. The reference ch.16 waste/schedule rules (SYS-0001..SYS-0004, SYS-0007, SYS-0008) bind CANONICAL cross-equipment points (grounded below); SYS-0006 binds the physical_sensor/virtual_value role pair. Points that also exist in equipment dictionaries remain duplicated here when their ownership is contextual (oat, sf_status, rht_vlv_cmd). occ_sensor is a compatibility alias to the canonical zone point.",
+  "notes": "Cross-equipment rules bind roles per instance. Record each actual point and use that binding for adjudication. Resolve space points through the zone import. Equipment ownership is contextual; see role.binds and the family relations.",
   "points": [
     {
-      "name": "sensor_value",
+      "name": "Sensor__subject",
+      "label": "sensor_value",
+      "class": {
+        "ontology": "brick",
+        "name": "Sensor"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "subject",
+        "binds": "SYS-0009: Sensor and active status `brick:isPointOf` the same owning equipment."
+      },
       "description": "ROLE: the single sensor under adjudication (flatline/spike rules)",
       "kind": "real",
       "unit": "varies",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Role point: bound per instance to any real-valued sensor (temperature, pressure, flow...). Thresholds on the rules that consume it are in the BOUND point's units and MUST be retuned per binding — a 0.1 degC flatline band is nonsense for a Pa sensor. Binding record doubles as the adjudicates target."
     },
     {
-      "name": "sensor_value_a",
+      "name": "Sensor__primary",
+      "label": "sensor_value_a",
+      "class": {
+        "ontology": "brick",
+        "name": "Sensor"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "primary",
+        "binds": "SYS-0005: Name the redundant pair, common units and conditions under which both see the same quantity."
+      },
       "description": "ROLE: primary sensor of a redundancy pair (SYS-0005)",
       "kind": "real",
       "unit": "varies",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Role point; the reference's own required-points table for SYS-0005 lists sensor_a/sensor_b with 'varies by application'. Pair members must share quantity kind and units at binding."
     },
     {
-      "name": "sensor_value_b",
+      "name": "Sensor__redundant",
+      "label": "sensor_value_b",
+      "class": {
+        "ontology": "brick",
+        "name": "Sensor"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "redundant",
+        "binds": "SYS-0005: Name the redundant pair, common units and conditions under which both see the same quantity."
+      },
       "description": "ROLE: reference sensor of a redundancy pair (SYS-0005)",
       "kind": "real",
       "unit": "varies",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Role point; see sensor_value_a. The pair rule's verdict is `ambiguous` — it cannot name which member drifted."
     },
     {
-      "name": "equip_active",
+      "name": "Status__owning_equipment",
+      "label": "equip_active",
+      "class": {
+        "ontology": "brick",
+        "name": "Status"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "owning_equipment",
+        "binds": "SYS-0009: Sensor and active status `brick:isPointOf` the same owning equipment."
+      },
       "description": "ROLE: owning equipment is running/active (gates flatline evaluation)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Role point: bound to the owning equipment's run/enable status (sf_status, pump_status, boiler_status...). A flat signal on idle equipment is normal; flatline only accuses the sensor while the process should be moving."
     },
     {
-      "name": "physical_sensor",
+      "name": "Sensor__physical",
+      "label": "physical_sensor",
+      "class": {
+        "ontology": "brick",
+        "name": "Sensor"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "physical",
+        "binds": "SYS-0006: Name the physical sensor and its independent virtual estimate."
+      },
       "description": "ROLE: the physical sensor cross-checked against a virtual-sensor prediction (SYS-0006)",
       "kind": "real",
       "unit": "varies",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Role point; the reference's required-points table lists physical_sensor plus 3+ correlated features. Thresholds (bias/noise) are in the BOUND point's units — the reference's defaults are for temperature bindings and MUST be retuned for other quantity kinds. Binding record doubles as the adjudicates target."
     },
     {
-      "name": "virtual_value",
+      "name": "Sensor__virtual",
+      "label": "virtual_value",
+      "class": {
+        "ontology": "brick",
+        "name": "Sensor"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "virtual",
+        "binds": "SYS-0006: Name the physical sensor and its independent virtual estimate."
+      },
+      "derivation": {
+        "function": null,
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Point"
+          }
+        ],
+        "computation": "Evaluate the host regression on three or more correlated point features at each tick. Select independent features and record their classes in the deployment manifest."
+      },
       "description": "ROLE: host-computed virtual-sensor prediction of the bound physical_sensor (SYS-0006)",
       "kind": "real",
       "unit": "varies",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
-      "derived": true,
       "provisional": true,
       "notes": "Host-derived role point: the host evaluates a regression model (reference: Ridge trained over a learning period on 3+ correlated features) each tick and exposes the prediction as this point. The graph computes only the residual statistics — model training/inference is host-side, per the host-fitted baseline convention (SCHEMA.md; HP-0001/VAV-0001 precedent)."
     },
     {
-      "name": "chw_flow",
+      "name": "Leaving_Chilled_Water_Flow_Sensor",
+      "label": "chw_flow",
+      "class": {
+        "ontology": "brick",
+        "name": "Leaving_Chilled_Water_Flow_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Chilled water plant supply flow",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Leaving_Chilled_Water_Flow_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty on the CHW supply segment",
         "property_class": "QuantifiableObservableProperty",
@@ -114,12 +188,18 @@
       }
     },
     {
-      "name": "hw_flow",
+      "name": "Leaving_Hot_Water_Flow_Sensor",
+      "label": "hw_flow",
+      "class": {
+        "ontology": "brick",
+        "name": "Leaving_Hot_Water_Flow_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Hot water plant supply flow",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Leaving_Hot_Water_Flow_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty on the HW supply segment",
         "property_class": "QuantifiableObservableProperty",
@@ -130,59 +210,124 @@
       }
     },
     {
-      "name": "ahu_clg_vlv_max",
+      "name": "Max_Cooling_Valve_Commanded_Position",
+      "label": "ahu_clg_vlv_max",
+      "class": {
+        "ontology": "oco",
+        "name": "Max_Cooling_Valve_Commanded_Position"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "MaximumValue"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Valve_Position_Command"
+          }
+        ],
+        "computation": null
+      },
       "description": "Maximum cooling-coil valve command across all AHUs served by the CHW plant",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": {
         "pattern": "host-derived aggregate; no single physical point",
         "property_class": "QuantifiableObservableProperty",
         "quantitykind": "DimensionlessRatio",
         "unit": "PERCENT",
         "medium": null,
-        "aspects": ["aggregate-max"]
+        "aspects": [
+          "aggregate-max"
+        ]
       },
-      "derived": true,
       "notes": "Host computes max(clg_vlv_cmd) over the served-AHU set each tick (chw_valve_max precedent, points/chw.points.json). The reference's all-valves-closed condition is equivalently max(valves) below the closed threshold — one aggregate point instead of a variable-width vector, which the graph cannot express."
     },
     {
-      "name": "ahu_htg_vlv_max",
+      "name": "Max_Heating_Valve_Commanded_Position",
+      "label": "ahu_htg_vlv_max",
+      "class": {
+        "ontology": "oco",
+        "name": "Max_Heating_Valve_Commanded_Position"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "MaximumValue"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Valve_Position_Command"
+          }
+        ],
+        "computation": null
+      },
       "description": "Maximum heating-coil valve command across all AHUs/zones served by the HW plant",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": {
         "pattern": "host-derived aggregate; no single physical point",
         "property_class": "QuantifiableObservableProperty",
         "quantitykind": "DimensionlessRatio",
         "unit": "PERCENT",
         "medium": null,
-        "aspects": ["aggregate-max"]
+        "aspects": [
+          "aggregate-max"
+        ]
       },
-      "derived": true,
       "notes": "HW mirror of ahu_clg_vlv_max; include reheat valves in the served set where the HW plant feeds zone reheat."
     },
     {
-      "name": "occ_scheduled",
+      "name": "Occupied_Mode_Status",
+      "label": "occ_scheduled",
+      "class": {
+        "ontology": "brick",
+        "name": "Occupied_Mode_Status"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": null,
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Occupancy_Command"
+          }
+        ],
+        "computation": "Evaluate the occupancy schedule at the current local time."
+      },
       "description": "TRUE while current time falls inside the occupied schedule (host-evaluated)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
-      "derived": true,
       "notes": "The reference's in_occupied_schedule(current_time, occ_schedule) is a calendar function; the graph has no clock, so the host evaluates the schedule and exposes the boolean. Same treatment as AHU-0018's occupancy gate."
     },
     {
-      "name": "lighting_status",
+      "name": "On_Off_Status__Lighting_Equipment",
+      "label": "lighting_status",
+      "class": {
+        "ontology": "brick",
+        "name": "On_Off_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Lighting_Equipment",
+        "relation": "own equipment"
+      },
+      "belonging": null,
       "description": "Lighting circuit on/off status",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the lighting Equipment via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -192,15 +337,25 @@
         "aspects": [],
         "enumerationkind": "Binary-OnOff"
       },
-      "notes": "Brick 1.4.4 has no lighting-specific run status class; On_Off_Status on the lighting equipment/zone is the closest grounding."
+      "notes": "Brick 1.5.0 has no lighting-specific run status class; On_Off_Status on the lighting equipment/zone is the closest grounding."
     },
     {
-      "name": "ef_status",
+      "name": "Fan_On_Off_Status__Exhaust_Fan",
+      "label": "ef_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Fan_On_Off_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Exhaust_Fan",
+        "relation": "own equipment"
+      },
+      "belonging": null,
       "description": "Exhaust fan run status",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Fan_On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Exhaust Fan via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -210,15 +365,25 @@
         "aspects": [],
         "enumerationkind": "Binary-OnOff"
       },
-      "notes": "Brick 1.4.4 has no exhaust-specific fan status point class (only Exhaust_Fan equipment + enable/disable commands); Fan_On_Off_Status on the Exhaust_Fan equipment is the grounding, matching sf_status convention."
+      "notes": "Brick 1.5.0 has no exhaust-specific fan status point class (only Exhaust_Fan equipment + enable/disable commands); Fan_On_Off_Status on the Exhaust_Fan equipment is the grounding, matching sf_status convention."
     },
     {
-      "name": "sf_status",
+      "name": "Fan_On_Off_Status__Supply_Fan",
+      "label": "sf_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Fan_On_Off_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Supply_Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Supply fan run status of the paired AHU (SYS-0008)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Fan_On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Fan via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -231,22 +396,38 @@
       "notes": "Duplicate of points/ahu.points.json sf_status — SYS-0008 is a cross-equipment rule instantiated per exhaust-fan/AHU pair."
     },
     {
-      "name": "demand_override_active",
+      "name": "Demand_Override_Status",
+      "label": "demand_override_active",
+      "class": {
+        "ontology": "oco",
+        "name": "Demand_Override_Status"
+      },
+      "component": null,
+      "belonging": null,
       "description": "TRUE while a demand-based exhaust override (e.g. kitchen hood, restroom call) legitimately holds the fan on",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
-      "notes": "BAS override flag; no Brick 1.4.4 point class models an override status. Host exposes the controller's override/demand flag directly."
+      "notes": "Demand-specific subtype of Overridden_Status. Host exposes the controller's override/demand flag directly."
     },
     {
-      "name": "rht_vlv_cmd",
+      "name": "Valve_Position_Command__Reheat_Valve",
+      "label": "rht_vlv_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Valve_Position_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Reheat_Valve",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Zone reheat valve command (SYS-0007, instantiated per zone)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Valve_Position_Command",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the reheat Valve via hasProperty; Actuator actuates the valve",
         "property_class": "QuantifiableActuatableProperty",
@@ -260,12 +441,18 @@
       "notes": "Duplicate of points/vav.points.json rht_vlv_cmd — the reference files SYS-0007 under SYS but scopes it to VAV/FCU zones; bind per zone."
     },
     {
-      "name": "oat",
+      "name": "Outside_Air_Temperature_Sensor",
+      "label": "oat",
+      "class": {
+        "ontology": "brick",
+        "name": "Outside_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": "site",
       "description": "Outdoor air temperature",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Outside_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the outdoor-air intake",
         "property_class": "QuantifiableObservableProperty",

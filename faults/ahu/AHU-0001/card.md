@@ -24,9 +24,9 @@ playbooks: []
 operating_states: "OS 1–5 (all)"
 preconditions: "Supply fan running — with the fan off both the pressure reading and the speed feedback are meaningless. The unit must be a multi-zone VAV AHU under duct static pressure control; a constant-volume unit has no dsp_sp to compare against. The speed feedback must be a real VFD readback rather than the commanded speed echoed back, since a defeated or bypassed drive reports 100% while the fan turns at line speed or not at all. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - dsp
-  - dsp_sp
-  - sf_speed
+  - Supply_Air_Static_Pressure_Sensor
+  - Supply_Air_Static_Pressure_Setpoint
+  - Speed_Sensor__Supply_Fan
 outputs:
   - name: yFault
     description: True while duct static pressure has stayed more than dsp_error_threshold below its setpoint with the fan above speed_full_threshold, for at least alarm_delay
@@ -55,9 +55,9 @@ emissions:
   scope: "N/A"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:b8041cc9c900e7c6156d3f3a4107a3ef001c71e9d1a4e1d4931f5a9bddf311ba"
+  content_id: "oce:canon1:cfe96e491861f12abeff1851f22aaa623253738253a0218de75d8a8f18518711"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:8dc90f0b8d4cc056a6a80f34620d0de8"
+  spec_id: "spec:fnv1a128:7b08df28c57065ed7c6d3f53286a7c34"
   mutants: { caught: 4, total: 4 }
 ---
 

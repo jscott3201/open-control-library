@@ -26,9 +26,9 @@ playbooks: [fcu-faults]
 operating_states: "OS#2 (no active coils) — host-gated"
 preconditions: "The fan must be running. `rat` and `sat` are a coil entering and leaving temperature only while air is crossing the coil; on a cycling-fan FCU the discharge sensor sits in stagnant air over a coil full of chilled water between cycles and reads several degrees cold, which is this fault's exact signature and none of its meaning. This graph does not consume the dictionary's canonical `fan_cmd` or `fan_status`, so the host must gate it on trusted fan proof; an FCU-0006 fail-to-start makes this verdict NO_EVAL (`fan_off_standing_water_reads_as_a_leak` pins the consequence). Suspend evaluation for a settling window after the cooling valve closes — a coil surrendering the chilled water standing in it shows the same drop for several minutes. The heating coil should also be off: a heating call warms the discharge and can only hide this fault, never fabricate it, so the masking is a miss rather than a false alarm, but a host that wants OS#2 as the reference scopes it should gate on `htg_vlv_cmd` too, which this rule does not read. Both sensors must be in the airstream and trustworthy: a `rat` bound to a wall-mounted space sensor, a discharge sensor in a plenum shared with another unit, or a cabinet drawing ducted outdoor air upstream of the coil all break the binding with no other symptom, and the outdoor-air case biases this rule toward false alarms in winter. Nothing in this rule cross-checks either sensor. When any gate is unmet the verdict is NO_EVAL, not healthy — as it is whenever the in-rule output yCmdOk reads false."
 points:
-  - clg_vlv_cmd
-  - sat
-  - rat
+  - Valve_Position_Command__Cooling_Valve
+  - Supply_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the valve has been commanded shut and sat has stayed more than inactive_coil_threshold below rat, continuously for at least alarm_delay
@@ -59,9 +59,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:53daddae9b0b7f8dfbeeab436a777035cceb46e402071e675298ff477481d886"
+  content_id: "oce:canon1:7a6ee5f18ff9e4f5273f4f7ffe495b4c084a528b5a9b882af9daf8f945279c76"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:635f339ab7d6a453f4fce8eec07368e6"
+  spec_id: "spec:fnv1a128:54335b715f6880fbb8babfa4cca66db6"
   mutants: { caught: 3, total: 3 }
 ---
 

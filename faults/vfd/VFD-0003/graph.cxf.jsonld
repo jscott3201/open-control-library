@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vfd_0003.vfd_speed"
+          "@id": "urn:open-control-library:bundle:vfd_0003.Motor_Speed_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:vfd_0003.vfd_process_value"
+          "@id": "urn:open-control-library:bundle:vfd_0003.Sensor__process"
         },
         {
-          "@id": "urn:open-control-library:bundle:vfd_0003.vfd_process_sp"
+          "@id": "urn:open-control-library:bundle:vfd_0003.Setpoint__process"
         }
       ],
       "S231:hasOutput": [
@@ -563,7 +563,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vfd_0003.vfd_speed",
+      "@id": "urn:open-control-library:bundle:vfd_0003.Motor_Speed_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -575,7 +575,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vfd_0003.vfd_process_value",
+      "@id": "urn:open-control-library:bundle:vfd_0003.Sensor__process",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -590,7 +590,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vfd_0003.vfd_process_sp",
+      "@id": "urn:open-control-library:bundle:vfd_0003.Setpoint__process",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

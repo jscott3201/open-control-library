@@ -25,8 +25,8 @@ playbooks: [stuck-actuator]
 operating_states: all
 preconditions: "Both the command and the position feedback must be available and bound to the same physical device — a feedback point wired to a different actuator than the command produces a permanent false alarm. When the feedback point is absent, stale, or its device pairing is unverified, the verdict is NO_EVAL, not healthy."
 points:
-  - actuator_cmd
-  - actuator_pos
+  - Position_Command__subject
+  - Position_Sensor__subject
 outputs:
   - name: yFault
     description: True while command and position feedback have differed by more than position_error_threshold continuously for stuck_duration plus alarm_delay
@@ -55,9 +55,9 @@ emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:1d6c6c6a6c633378baca07ed959a327ea877f7a8b4e094b85253028a3fc39059"
+  content_id: "oce:canon1:2ac8c039baf526bf59b6c620995d0fe54452b401efd96d13066e7458cbac22b3"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:6fde10669d002b90e3562fd7c1df97f6"
+  spec_id: "spec:fnv1a128:abc3670c747f9aef6d8a23f5be185759"
   mutants: { caught: 4, total: 4 }
 ---
 

@@ -24,7 +24,7 @@ related: [FPB-0001, FPB-0003, FPB-0004, FPB-0005, VAV-0004, AHU-0001, AHU-0024, 
 playbooks: [fan-powered-terminal-faults]
 operating_states: "enabled series or parallel FPB in a settled occupied/ventilation/control state where active primary airflow tracking is expected"
 preconditions: "primary_airflow must be the AHU-fed primary inlet stream, excluding induced/plenum fan flow; primary_airflow_sp must be the settled final active target, not a design minimum/maximum. The upstream AHU fan and sufficient static pressure must be available. Validate airflow units, calibration and K-factor, controller pressure-independence, and data freshness. Exclude AHU shutdown, startup, setpoint ramps, balancing, overrides, and maintenance. minimum_airflow_sp is adoption-blocking and must be commissioned. ySetpointOk covers only the numerical setpoint floor; any other unmet host obligation is NO_EVAL, not healthy."
-points: [primary_airflow, primary_airflow_sp]
+points: [Supply_Air_Flow_Sensor, Supply_Air_Flow_Setpoint]
 outputs:
   - name: yFault
     description: True after primary airflow remains more than the allowed fraction above or below its active setpoint for sustained_duration
@@ -57,9 +57,9 @@ energy_impact:
   runtime_estimation: "QUALITATIVE_ONLY. Flow error-hours do not establish avoidable energy without pressure, load, thermal state, and a causal diagnosis."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
 verified:
-  content_id: "oce:canon1:b6efbd30d576095757cd0a25309a42e8dc15180f938223e516b874ae49b27493"
+  content_id: "oce:canon1:e5394d47774c63a2bc646b49d3628bb4cdf9d723c9e719545813786604ab31dc"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:b6b6bc84ad516f25c43551d118b19f22"
+  spec_id: "spec:fnv1a128:62376065dce0fc31d46747a47ec7488e"
   mutants: { caught: 3, total: 3 }
 ---
 

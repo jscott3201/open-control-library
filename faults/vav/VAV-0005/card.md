@@ -25,7 +25,7 @@ playbooks: []
 operating_states: "all (fan running)"
 preconditions: "Supply fan running — a damper in a dead air stream does not oscillate, and a box parked at a fixed position during unoccupied hours produces no crossings either way. Damper position feedback (or, failing that, the position command) available as a live analog signal; a point that only updates on change-of-value with a wide deadband will hide the oscillation entirely. The host must report NO_EVAL for the first eval_window (30 min) after engine start: while the three moving averages fill, each divides by elapsed time rather than by the window, so the crossing count reads as an extrapolated pace and the amplitude as a partial average. This gate is load-bearing, not a formality — alarm_delay (15 min) is half of eval_window, so delayOnInit cannot cover the warm-up and a short burst at startup can reach a verdict (`warmup_burst_asserts` pins it). Host tick interval must be short enough to observe more than ten crossings in 1800 s (dt < 180 s) with count_scale set to match; 60 s is recommended (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - zone_dmpr_pos
+  - Damper_Position_Sensor__Damper
 outputs:
   - name: yFault
     description: True while the damper has crossed its own rolling mean more than max_reversals_per_window times per eval_window, with a mean absolute deviation above min_oscillation_amplitude, for at least alarm_delay
@@ -69,9 +69,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:b11c08de0c6fc0ddf323b216817dc878c6c365f6f07cc4699fab4f75e4fd8e9e"
+  content_id: "oce:canon1:7effe96a6c7a1d370bbb23135498123764ea63ca01abc0a934b71a371534feb6"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:50338810432b5720464fdd237298a363"
+  spec_id: "spec:fnv1a128:1fa6c402058c6b1c8f6b30a01efb5b1d"
   mutants: { caught: 6, total: 6 }
 ---
 

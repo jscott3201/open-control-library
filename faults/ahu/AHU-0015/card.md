@@ -26,8 +26,8 @@ playbooks: [stuck-actuator]
 operating_states: "OS#2-#4 (heating coil commanded off) — host-gated"
 preconditions: "Supply fan running, and the unit in one of the three states where G36 requires the heating coil to be off (Table 5.16.14.2): OS#2 free cooling (HC = 0, CC = 0, minimum < OA damper < 100%), OS#3 mechanical plus economizer cooling (HC = 0, CC > 0, OA damper = 100%), or OS#4 mechanical cooling on minimum OA (HC = 0, CC > 0, OA damper at minimum). In OS#1 the coil is commanded to heat and a rise across it is the intended result, not a fault. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, and whenever the AHU is not operating (G36 §5.16.14.11) — a coil coasting down still shows its rise, and a preheat coil in freeze protection shows one on purpose. This binding reads the coil through MAT and SAT, so a unit with no MAT sensor cannot run the rule as shipped: install dedicated coil sensors and rebind, or omit. Silence the rule while AHU-0028 is active: a MAT outside the OAT/RAT envelope is not a coil entering temperature. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - sat
-  - mat
+  - Supply_Air_Temperature_Sensor
+  - Mixed_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while sat has stayed more than coil_rise_threshold above mat for at least alarm_delay
@@ -58,9 +58,9 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  content_id: "oce:canon1:2b630b8b8ae21a18b4a3915a7bd31ff819df6390e69a9f1f68aa7ed54f7c1a9f"
+  content_id: "oce:canon1:7cee885802c6d04c5cca9e8290a025da3225a23522f4d0979914ff4ac87db244"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:093378faf461f8e9d41c59f4b343e9f2"
+  spec_id: "spec:fnv1a128:037b9164ffc48fcf0c327d9d667e699c"
   mutants: { caught: 3, total: 3 }
 ---
 

@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hp_0002.defrost_status"
+          "@id": "urn:open-control-library:bundle:hp_0002.Defrost_Status"
         },
         {
-          "@id": "urn:open-control-library:bundle:hp_0002.oat"
+          "@id": "urn:open-control-library:bundle:hp_0002.Outside_Air_Temperature_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -641,7 +641,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0002.defrost_status",
+      "@id": "urn:open-control-library:bundle:hp_0002.Defrost_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -659,7 +659,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0002.oat",
+      "@id": "urn:open-control-library:bundle:hp_0002.Outside_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

@@ -23,11 +23,11 @@
       "name": "cooling_mode",
       "description": "Concurrent heat in the cooling code is diagnostically visible but outside the heating-mode candidate.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 6.0,
-        "mode_command": 2,
-        "defrost_status": false,
-        "comp_status": true
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 2,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -60,11 +60,11 @@
       "name": "heating_below_lockout",
       "description": "Auxiliary support below the configured lockout is permitted by this rule.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 4.9,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": true
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 4.9,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -97,11 +97,11 @@
       "name": "heating_above_lockout_without_auxiliary",
       "description": "Compressor heating above lockout is healthy when the auxiliary source is inactive.",
       "inputs": {
-        "aux_heat_status": false,
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": true
+        "Heating_Start_Stop_Status__Auxiliary_Heater": false,
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -134,11 +134,11 @@
       "name": "auxiliary_above_lockout_compressor_off",
       "description": "Auxiliary heat without compressor proof may be emergency operation and is not this concurrent-energy signature.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": false
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": false
       },
       "expect": [
         {
@@ -171,11 +171,11 @@
       "name": "concurrent_heat_above_lockout_sustained",
       "description": "The complete avoidable-energy signature matures only after persistence.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": true
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -214,11 +214,11 @@
       "name": "concurrent_heat_during_defrost",
       "description": "Defrost explicitly removes the alarm candidate while leaving diagnostic subconditions visible.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": true,
-        "comp_status": true
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": true,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -251,11 +251,11 @@
       "name": "exact_oat_lockout_is_clear",
       "description": "The exact configured OAT threshold is clear under strict greater-than semantics.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 5.0,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": true
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 5.0,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -288,11 +288,11 @@
       "name": "unsupported_mode_code",
       "description": "An unmapped integer mode cannot accidentally satisfy the heating-mode gate.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 6.0,
-        "mode_command": 0,
-        "defrost_status": false,
-        "comp_status": true
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 0,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -325,7 +325,7 @@
       "name": "auxiliary_stage_ends_one_step_before_persistence",
       "description": "An auxiliary stage ending one evaluator step before 300 s never matures.",
       "inputs": {
-        "aux_heat_status": [
+        "Heating_Start_Stop_Status__Auxiliary_Heater": [
           {
             "t": 0,
             "value": true
@@ -335,10 +335,10 @@
             "value": false
           }
         ],
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": true
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -365,7 +365,7 @@
       "name": "mature_fault_recovers_when_auxiliary_clears",
       "description": "A mature alarm clears immediately when the auxiliary source stops producing heat.",
       "inputs": {
-        "aux_heat_status": [
+        "Heating_Start_Stop_Status__Auxiliary_Heater": [
           {
             "t": 0,
             "value": true
@@ -375,10 +375,10 @@
             "value": false
           }
         ],
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": true
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -417,7 +417,7 @@
       "name": "two_short_auxiliary_episodes_reset",
       "description": "Two short stages separated by a reset do not accumulate timer age.",
       "inputs": {
-        "aux_heat_status": [
+        "Heating_Start_Stop_Status__Auxiliary_Heater": [
           {
             "t": 0,
             "value": true
@@ -435,10 +435,10 @@
             "value": false
           }
         ],
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": true
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -453,11 +453,11 @@
       "name": "initialization_violation_serves_full_delay",
       "description": "delayOnInit prevents an immediate alarm when evaluation starts inside the complete signature.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": true
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -496,10 +496,10 @@
       "name": "defrost_interval_resets_candidate",
       "description": "A defrost interval between two auxiliary stages resets persistence even though the other subconditions remain true.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": [
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": [
           {
             "t": 0,
             "value": false
@@ -517,7 +517,7 @@
             "value": true
           }
         ],
-        "comp_status": true
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -532,11 +532,11 @@
       "name": "emergency_or_recovery_raw_case",
       "description": "The raw graph alarms on sustained concurrent recovery/emergency heat; the host must exclude an authorized mode.",
       "inputs": {
-        "aux_heat_status": true,
-        "oat": 6.0,
-        "mode_command": 1,
-        "defrost_status": false,
-        "comp_status": true
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Outside_Air_Temperature_Sensor": 6.0,
+        "Mode_Command": 1,
+        "Defrost_Status": false,
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         {
@@ -575,11 +575,11 @@
       "name": "permitted_overlap_does_not_age_lockout_alarm",
       "description": "The compressor and auxiliary source run together in heating outside defrost. OAT rises from 4 to 6 °C at 360 s. Only time above the 5 °C lockout counts toward the 300 s persistence; the earlier permitted overlap gives no credit.",
       "inputs": {
-        "comp_status": true,
-        "aux_heat_status": true,
-        "defrost_status": false,
-        "mode_command": 1,
-        "oat": [
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Auxiliary_Heater": true,
+        "Defrost_Status": false,
+        "Mode_Command": 1,
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 4.0

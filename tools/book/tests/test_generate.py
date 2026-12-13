@@ -34,18 +34,18 @@ class PointBookGenerationTests(unittest.TestCase):
             fault_id, fault_dir, frontmatter, body, {fault_id}, self.corpus
         )
 
-    def test_fault_pages_link_aliases_to_zone_and_local_points_to_family(self):
+    def test_fault_pages_link_imports_to_zone_and_local_points_to_family(self):
         vav = self.render("VAV-0003")
-        for name in ("zone_temp", "zone_temp_sp_htg", "zone_temp_sp_clg"):
+        for name in ("Zone_Air_Temperature_Sensor", "Heating_Zone_Air_Temperature_Setpoint", "Cooling_Zone_Air_Temperature_Setpoint"):
             self.assertIn(f"[`{name}`](../../points/zone.md#{name})", vav)
-        self.assertIn("[`rht_vlv_cmd`](../../points/vav.md#rht_vlv_cmd)", vav)
+        self.assertIn("[`Valve_Position_Command__Reheat_Valve`](../../points/vav.md#Valve_Position_Command__Reheat_Valve)", vav)
 
         system = self.render("SYS-0003")
-        self.assertIn("[`occ_sensor`](../../points/zone.md#occ_sensor)", system)
+        self.assertIn("[`Occupancy_Sensor`](../../points/zone.md#Occupancy_Sensor)", system)
         self.assertIn(
-            "[`lighting_status`](../../points/sys.md#lighting_status)", system
+            "[`On_Off_Status__Lighting_Equipment`](../../points/sys.md#On_Off_Status__Lighting_Equipment)", system
         )
-        self.assertIn("[`occ_scheduled`](../../points/sys.md#occ_scheduled)", system)
+        self.assertIn("[`Occupied_Mode_Status`](../../points/sys.md#Occupied_Mode_Status)", system)
 
     def test_converted_fault_page_shows_the_receipt_stamp(self):
         page = self.render("AHU-0016")
@@ -54,7 +54,7 @@ class PointBookGenerationTests(unittest.TestCase):
         self.assertIn("3/3 mutants caught", page)
         self.assertIn("vectors `spec:fnv1a128:", page)
 
-    def test_point_pages_render_alias_links_without_duplicate_anchors(self):
+    def test_point_pages_render_import_links_without_duplicate_anchors(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             destination = Path(temporary_directory) / "points"
             pages = generate.build_points(self.corpus, destination)
@@ -63,19 +63,19 @@ class PointBookGenerationTests(unittest.TestCase):
             system = (destination / "sys.md").read_text(encoding="utf-8")
             zone = (destination / "zone.md").read_text(encoding="utf-8")
 
-        self.assertIn("## Compatibility aliases", vav)
+        self.assertIn("## Imported points", vav)
         self.assertIn(
-            "[`zone_temp`](zone.md#zone_temp) → `points/zone.points.json#zone_temp`",
+            "[`Zone_Air_Temperature_Sensor`](zone.md#Zone_Air_Temperature_Sensor) → `points/zone.points.json#Zone_Air_Temperature_Sensor`",
             vav,
         )
-        self.assertNotIn("\n## zone_temp {#zone_temp}\n", vav)
-        self.assertIn("\n## zone_airflow {#zone_airflow}\n", vav)
+        self.assertNotIn("\n## Zone_Air_Temperature_Sensor {#Zone_Air_Temperature_Sensor}\n", vav)
+        self.assertIn("\n## Supply_Air_Flow_Sensor {#Supply_Air_Flow_Sensor}\n", vav)
         self.assertIn(
-            "[`occ_sensor`](zone.md#occ_sensor) → `points/zone.points.json#occ_sensor`",
+            "[`Occupancy_Sensor`](zone.md#Occupancy_Sensor) → `points/zone.points.json#Occupancy_Sensor`",
             system,
         )
-        self.assertNotIn("\n## occ_sensor {#occ_sensor}\n", system)
-        for name in ("zone_temp", "zone_temp_sp_htg", "zone_temp_sp_clg", "occ_sensor"):
+        self.assertNotIn("\n## Occupancy_Sensor {#Occupancy_Sensor}\n", system)
+        for name in ("Zone_Air_Temperature_Sensor", "Heating_Zone_Air_Temperature_Setpoint", "Cooling_Zone_Air_Temperature_Setpoint", "Occupancy_Sensor"):
             self.assertIn(f"\n## {name} {{#{name}}}\n", zone)
 
 

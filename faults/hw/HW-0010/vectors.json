@@ -27,10 +27,10 @@
       "name": "inactive_plant_with_error",
       "description": "A stopped plant is outside the rule's operating premise even with a large temperature error.",
       "inputs": {
-        "hws_temp": 50.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": false,
-        "hw_pump_status": false
+        "Leaving_Hot_Water_Temperature_Sensor": 50.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": false,
+        "Pump_On_Off_Status__Hot_Water_Pump": false
       },
       "expect": [
         {
@@ -57,10 +57,10 @@
       "name": "active_on_setpoint",
       "description": "A firing boiler and running pump holding the active target are healthy.",
       "inputs": {
-        "hws_temp": 60.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Sensor": 60.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -87,10 +87,10 @@
       "name": "too_cold_at_initialization",
       "description": "A standing cold-side violation exposes direction immediately: yFault is clear one tick before 900 s, asserts exactly at 900 s, and remains true after the initialization-safe delay.",
       "inputs": {
-        "hws_temp": 57.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Sensor": 57.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -129,10 +129,10 @@
       "name": "too_hot_at_initialization",
       "description": "The mirror hot-side violation uses the same continuous persistence.",
       "inputs": {
-        "hws_temp": 63.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Sensor": 63.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -165,10 +165,10 @@
       "name": "hot_error_exact_boundary_clear",
       "description": "Exactly +2 K is clear under the strict comparator.",
       "inputs": {
-        "hws_temp": 62.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Sensor": 62.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -195,10 +195,10 @@
       "name": "hot_error_just_beyond_boundary",
       "description": "One hundredth kelvin above the hot boundary follows the full delay.",
       "inputs": {
-        "hws_temp": 62.01,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Sensor": 62.01,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -225,10 +225,10 @@
       "name": "cold_error_exact_boundary_clear",
       "description": "Exactly -2 K is clear under the mirrored strict comparator.",
       "inputs": {
-        "hws_temp": 58.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Sensor": 58.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -255,10 +255,10 @@
       "name": "cold_error_just_beyond_boundary",
       "description": "One hundredth kelvin past the cold boundary follows the full delay.",
       "inputs": {
-        "hws_temp": 57.99,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Sensor": 57.99,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -285,10 +285,10 @@
       "name": "boiler_only_is_inactive",
       "description": "Boiler firing without established distribution-pump proof gates off both directions.",
       "inputs": {
-        "hws_temp": 50.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": false
+        "Leaving_Hot_Water_Temperature_Sensor": 50.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": false
       },
       "expect": [
         {
@@ -315,10 +315,10 @@
       "name": "pump_only_is_inactive",
       "description": "Pump circulation without a firing heat source is not tracking evidence for this rule.",
       "inputs": {
-        "hws_temp": 50.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": false,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Sensor": 50.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": false,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -345,7 +345,7 @@
       "name": "violation_ends_one_tick_before_persistence",
       "description": "The cold error returns to the band one evaluator step before 900 s and never matures.",
       "inputs": {
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 57.0
@@ -355,9 +355,9 @@
             "value": 60.0
           }
         ],
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -372,7 +372,7 @@
       "name": "mature_alarm_recovers",
       "description": "A mature hot-side alarm and its diagnostic clear immediately after temperature recovers.",
       "inputs": {
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 63.0
@@ -382,9 +382,9 @@
             "value": 60.0
           }
         ],
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -411,7 +411,7 @@
       "name": "two_short_episodes_do_not_accumulate",
       "description": "Two cold episodes separated by an in-band interval each start a fresh timer.",
       "inputs": {
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 57.0
@@ -429,9 +429,9 @@
             "value": 60.0
           }
         ],
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -446,10 +446,10 @@
       "name": "pump_proof_drop_resets_timer",
       "description": "Loss and restoration of pump proof gives the continuing temperature error a fresh 900-second clock.",
       "inputs": {
-        "hws_temp": 57.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": [
+        "Leaving_Hot_Water_Temperature_Sensor": 57.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": [
           {
             "t": 0,
             "value": true
@@ -483,9 +483,9 @@
       "name": "boiler_proof_drop_resets_timer",
       "description": "A firing-status interruption independently resets persistence.",
       "inputs": {
-        "hws_temp": 63.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": [
+        "Leaving_Hot_Water_Temperature_Sensor": 63.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": [
           {
             "t": 0,
             "value": true
@@ -499,7 +499,7 @@
             "value": true
           }
         ],
-        "hw_pump_status": true
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -520,7 +520,7 @@
       "name": "direct_direction_handoff_preserves_timer",
       "description": "A sampled hot-to-cold handoff never re-enters the band, so the shared out-of-band timer continues while diagnostics swap.",
       "inputs": {
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 63.0
@@ -530,9 +530,9 @@
             "value": 57.0
           }
         ],
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -565,7 +565,7 @@
       "name": "setpoint_step_settles_before_delay",
       "description": "A reset step creates raw cold error, but temperature catches the new target before persistence.",
       "inputs": {
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -575,7 +575,7 @@
             "value": 64.0
           }
         ],
-        "hws_temp_sp": [
+        "Leaving_Hot_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 60.0
@@ -585,8 +585,8 @@
             "value": 64.0
           }
         ],
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -601,7 +601,7 @@
       "name": "temperature_threshold_chatter_resets_delay",
       "description": "Alternating just inside and outside the hot boundary never accumulates continuous persistence.",
       "inputs": {
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 62.01
@@ -627,9 +627,9 @@
             "value": 61.99
           }
         ],
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {
@@ -644,10 +644,10 @@
       "name": "common_header_binding_is_host_excluded",
       "description": "The graph alarms on a coherent raw tuple even if this header is not the firing boiler's controlled target; topology proof is a mandatory host gate.",
       "inputs": {
-        "hws_temp": 55.0,
-        "hws_temp_sp": 60.0,
-        "boiler_status": true,
-        "hw_pump_status": true
+        "Leaving_Hot_Water_Temperature_Sensor": 55.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0,
+        "Run_Status": true,
+        "Pump_On_Off_Status__Hot_Water_Pump": true
       },
       "expect": [
         {

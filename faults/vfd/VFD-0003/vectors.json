@@ -23,9 +23,9 @@
       "name": "healthy_mid_speed_satisfied",
       "description": "At 60% speed with PV one loop unit above setpoint, neither saturation nor process-error direction is active.",
       "inputs": {
-        "vfd_speed": 60.0,
-        "vfd_process_value": 101.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 60.0,
+        "Sensor__process": 101.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -52,9 +52,9 @@
       "name": "maximum_speed_satisfied",
       "description": "The drive can sit at 100% without fault when the controlled process is within its configured error band.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": 105.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": 105.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -81,9 +81,9 @@
       "name": "maximum_speed_process_high",
       "description": "At 100% speed with PV 15 loop units above setpoint, the high diagnostic is immediate and the combined fault waits 15 minutes.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": 115.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": 115.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -116,9 +116,9 @@
       "name": "maximum_speed_process_low",
       "description": "The symmetric direction: PV 15 loop units below setpoint activates only yProcessLow and reaches the same persisted fault.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": 85.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": 85.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -151,9 +151,9 @@
       "name": "speed_exactly_at_ceiling",
       "description": "max_speed - speed_tolerance is 97%; the graph uses strict greater-than, so exactly 97% is not at maximum even though the raw high-error diagnostic is true.",
       "inputs": {
-        "vfd_speed": 97.0,
-        "vfd_process_value": 115.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 97.0,
+        "Sensor__process": 115.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -180,9 +180,9 @@
       "name": "speed_just_beyond_ceiling",
       "description": "At 97.1% the speed term passes; a 10.1-unit PV miss brackets both assembled strict boundaries from the faulting side.",
       "inputs": {
-        "vfd_speed": 97.1,
-        "vfd_process_value": 110.1,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 97.1,
+        "Sensor__process": 110.1,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -215,9 +215,9 @@
       "name": "pv_error_exactly_at_threshold_high",
       "description": "A positive error of exactly 10.0 loop units is not high under the strict comparator, even at 100% speed.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": 110.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": 110.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -244,9 +244,9 @@
       "name": "pv_error_exactly_at_threshold_low",
       "description": "The negative-error boundary is symmetric: PV exactly 10.0 units below setpoint does not activate yProcessLow.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": 90.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": 90.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -273,8 +273,8 @@
       "name": "violation_shorter_than_duration",
       "description": "A 14-minute high-process episode ends one sample before the 15-minute persistence can mature and never alarms.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": [
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": [
           {
             "t": 0,
             "value": 115.0
@@ -284,7 +284,7 @@
             "value": 100.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -305,7 +305,7 @@
       "name": "speed_release_resets_timer",
       "description": "Six hundred seconds at maximum, one sample below the ceiling, then a fresh violation proves the conjunction timer resets rather than accumulating disjoint episodes.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 100.0
@@ -319,8 +319,8 @@
             "value": 100.0
           }
         ],
-        "vfd_process_value": 115.0,
-        "vfd_process_sp": 100.0
+        "Sensor__process": 115.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -341,8 +341,8 @@
       "name": "process_recovery_resets_timer",
       "description": "The same reset through the process branch: a one-sample return inside the allowance band discards elapsed persistence before the miss returns.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": [
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": [
           {
             "t": 0,
             "value": 85.0
@@ -356,7 +356,7 @@
             "value": 85.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -377,9 +377,9 @@
       "name": "initialization_violation_waits",
       "description": "A violation present at engine initialization waits the full delay because persist.delayOnInit is true.",
       "inputs": {
-        "vfd_speed": 98.0,
-        "vfd_process_value": 80.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 98.0,
+        "Sensor__process": 80.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -400,9 +400,9 @@
       "name": "stopped_drive_raw_behavior_host_gated",
       "description": "With the drive stopped, the raw process-low diagnostic remains true but the high-speed term is false. The required enabled/auto/active-loop exclusion is host-side.",
       "inputs": {
-        "vfd_speed": 0.0,
-        "vfd_process_value": 80.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 0.0,
+        "Sensor__process": 80.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -429,8 +429,8 @@
       "name": "mid_speed_raw_direction_switch",
       "description": "At 50% speed the fault remains false while the raw process diagnostic switches from high to low at t=1800 s, proving the secondary outputs are not saturation-gated.",
       "inputs": {
-        "vfd_speed": 50.0,
-        "vfd_process_value": [
+        "Motor_Speed_Sensor": 50.0,
+        "Sensor__process": [
           {
             "t": 0,
             "value": 115.0
@@ -440,7 +440,7 @@
             "value": 85.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -479,9 +479,9 @@
       "name": "both_just_beyond_low_boundaries",
       "description": "The low-error mirror brackets both strict thresholds from the active side: speed 97.1% and PV 10.1 units below setpoint.",
       "inputs": {
-        "vfd_speed": 97.1,
-        "vfd_process_value": 89.9,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 97.1,
+        "Sensor__process": 89.9,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -514,8 +514,8 @@
       "name": "violation_ends_at_delay_boundary",
       "description": "The candidate releases at the staged 900-second boundary before that tick is evaluated. No assertion is made on the boundary tick, and no fault appears.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": [
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": [
           {
             "t": 0,
             "value": 115.0
@@ -525,7 +525,7 @@
             "value": 100.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -546,8 +546,8 @@
       "name": "two_short_opposite_direction_episodes",
       "description": "A short high-error episode and a separate low-error episode are divided by recovery. Direction changes do not let the shared persistence timer accumulate disjoint intervals.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": [
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": [
           {
             "t": 0,
             "value": 115.0
@@ -565,7 +565,7 @@
             "value": 100.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -580,8 +580,8 @@
       "name": "recovery_after_alarm",
       "description": "A matured high-direction fault clears immediately when PV returns to setpoint at t=1800 s.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": [
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": [
           {
             "t": 0,
             "value": 115.0
@@ -591,7 +591,7 @@
             "value": 100.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -618,7 +618,7 @@
       "name": "speed_threshold_chatter_resets_delay",
       "description": "Speed alternates on opposite sides of the 97% ceiling every minute while PV remains high. The candidate repeatedly resets and never survives 900 seconds.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 97.1
@@ -860,8 +860,8 @@
             "value": 96.9
           }
         ],
-        "vfd_process_value": 115.0,
-        "vfd_process_sp": 100.0
+        "Sensor__process": 115.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -876,8 +876,8 @@
       "name": "process_threshold_chatter_resets_delay",
       "description": "PV alternates just inside and outside the high-error threshold every minute at maximum speed; the strict candidate never persists long enough to fault.",
       "inputs": {
-        "vfd_speed": 100.0,
-        "vfd_process_value": [
+        "Motor_Speed_Sensor": 100.0,
+        "Sensor__process": [
           {
             "t": 0,
             "value": 110.1
@@ -1119,7 +1119,7 @@
             "value": 109.9
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {

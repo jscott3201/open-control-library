@@ -25,9 +25,9 @@ playbooks: [heat-pump-faults]
 operating_states: "heating or cooling, evaluated separately — one rule instance per mode, each carrying that mode's fitted line"
 preconditions: "The compressor must have run for min_runtime_for_eval (15 min) at its current capacity before the quotient means anything; a unit still pulling down after a start, or coming out of a defrost cycle, reads degraded on physics rather than on fault. The host owns the baseline: it runs the learning_period_days (14 d) regression of COP against oat for THIS mode, confirms R² > 0.6, and writes the result into cop_baseline_slope and cop_baseline_intercept with set_param. Until it has done so the rule is comparing against the shipped placeholders and means nothing (see Deviations). oat must also lie inside the range the line was fitted over — the graph extrapolates the line forever and says nothing about where the fit stops being physical. thermal_power is almost always a host-computed virtual point; its provenance is part of the R² precondition, not separate from it. Compressor evaluability is signalled in-rule by yPowerOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
-  - thermal_power
-  - elec_power
-  - oat
+  - Thermal_Power_Sensor
+  - Active_Power_Sensor__Compressor
+  - Outside_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the measured COP has stayed below cop_ratio_threshold × the fitted baseline for the current outdoor temperature, continuously for at least alarm_delay
@@ -68,9 +68,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:c9f82ec06d7e6f1e991baec1e82997e740648cbbdf4075a0e06c4dd31aa27d59"
+  content_id: "oce:canon1:5e74129855e2110393c039d14d34a694c367615feaecb9d9659e97f49fa1000d"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:b4b6903df488f17b4fcab614368638e6"
+  spec_id: "spec:fnv1a128:ac64ea8a424b1c2ff76272a0d2a5ecd0"
   mutants: { caught: 3, total: 3 }
 ---
 

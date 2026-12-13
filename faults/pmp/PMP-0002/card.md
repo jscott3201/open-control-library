@@ -24,9 +24,9 @@ playbooks: [vfd-pump-faults]
 operating_states: "pump proven running"
 preconditions: "pump_dp must be the differential pressure ACROSS THIS PUMP — discharge minus suction — and the point dictionary marks it provisional for exactly this reason. A loop or decoupler DP bound here breaks the rule rather than degrading it: depending on where the taps sit, a deadhead can read high, unchanged, or low, and in the last case the rule is silent forever on the fault it exists to find. Confirm the tap location at binding review. deadhead_dp_threshold must then be set from this pump's curve and deadhead_flow_threshold from this loop's design flow; both shipped values are placeholders (see Deviations), and the DP one is the more dangerous of the two because the reference's 150%-of-design multiplier is above the shutoff head of many pumps. All three points must belong to the same pump; on a headered set a common loop flow meter or a header DP tap bound to each pump makes the rule read one machine's hydraulics onto another. The pump must be proven running by rotation — a current switch or drive feedback — and when pump_status is false this rule has no verdict at all: the host reports NO_EVAL, not healthy. There is no in-rule evaluability output (see Deviations), so that gate is the host's to enforce."
 points:
-  - pump_status
-  - pump_dp
-  - pump_flow
+  - Pump_On_Off_Status
+  - Water_Differential_Pressure_Sensor
+  - Water_Flow_Sensor
 outputs:
   - name: yFault
     description: True while the pump has been proven running with its differential pressure above deadhead_dp_threshold and its flow below deadhead_flow_threshold, continuously for at least alarm_delay
@@ -55,9 +55,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:6d708340597eeb96fe1cfd62cb0752d106e3d6f9af71d2560629a7d10977217b"
+  content_id: "oce:canon1:36c1488628c815d38f293f88e16a4ed7dd98ec089c0e0314a5d2fbc6bb9eb220"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:2cc63aa9aaa8af718b0fdf98e329bf45"
+  spec_id: "spec:fnv1a128:78916130ed71d118e6816241ffdac319"
   mutants: { caught: 3, total: 3 }
 ---
 

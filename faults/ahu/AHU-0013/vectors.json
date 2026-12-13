@@ -23,7 +23,7 @@
     {
       "name": "coil_modulating_on_setpoint",
       "description": "Ordinary mechanical cooling: SAT is on its 13 °C setpoint with the valve at 65%. The loop has reserve in both directions, which is what a healthy cooling coil looks like",
-      "inputs": { "sat": 13.0, "sat_sp": 13.0, "clg_vlv_cmd": 65.0 },
+      "inputs": { "Supply_Air_Temperature_Sensor": 13.0, "Supply_Air_Temperature_Setpoint": 13.0, "Valve_Position_Command__Cooling_Valve": 65.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
@@ -31,7 +31,7 @@
     {
       "name": "valve_wide_open_holding_setpoint",
       "description": "The valve is at 100% and SAT is 0.5 °C high — a coil sized close to its design point on a design day. Half a degree is inside eSAT, so this is a unit at capacity, not a unit that has lost capacity",
-      "inputs": { "sat": 13.5, "sat_sp": 13.0, "clg_vlv_cmd": 100.0 },
+      "inputs": { "Supply_Air_Temperature_Sensor": 13.5, "Supply_Air_Temperature_Setpoint": 13.0, "Valve_Position_Command__Cooling_Valve": 100.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
@@ -39,7 +39,7 @@
     {
       "name": "sat_error_exactly_at_threshold",
       "description": "Threshold edge: SAT − SATSP = 1.0 °C exactly, the whole eSAT allowance, with the valve at 100%. `spMiss` is a strict `>`, so an error sitting precisely on the sensor allowance reads healthy",
-      "inputs": { "sat": 14.0, "sat_sp": 13.0, "clg_vlv_cmd": 100.0 },
+      "inputs": { "Supply_Air_Temperature_Sensor": 14.0, "Supply_Air_Temperature_Setpoint": 13.0, "Valve_Position_Command__Cooling_Valve": 100.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
@@ -47,7 +47,7 @@
     {
       "name": "sat_error_just_over_threshold",
       "description": "Threshold edge, other side: 1.1 °C above setpoint at 100% valve clears the strict comparison, and the alarm asserts one alarm_delay (1800 s) later",
-      "inputs": { "sat": 14.1, "sat_sp": 13.0, "clg_vlv_cmd": 100.0 },
+      "inputs": { "Supply_Air_Temperature_Sensor": 14.1, "Supply_Air_Temperature_Setpoint": 13.0, "Valve_Position_Command__Cooling_Valve": 100.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -56,7 +56,7 @@
     {
       "name": "valve_exactly_at_full_threshold",
       "description": "Threshold edge: a 5 °C setpoint miss with the valve parked on exactly 99.0%. `clgFull` is a strict `>`, so a command sitting on cc_full_threshold does not count as saturated and the rule stays silent",
-      "inputs": { "sat": 18.0, "sat_sp": 13.0, "clg_vlv_cmd": 99.0 },
+      "inputs": { "Supply_Air_Temperature_Sensor": 18.0, "Supply_Air_Temperature_Setpoint": 13.0, "Valve_Position_Command__Cooling_Valve": 99.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
@@ -64,7 +64,7 @@
     {
       "name": "valve_just_over_full_threshold",
       "description": "Threshold edge, other side: the same 5 °C miss with the valve at 99.5% clears the strict comparison and alarms after alarm_delay",
-      "inputs": { "sat": 18.0, "sat_sp": 13.0, "clg_vlv_cmd": 99.5 },
+      "inputs": { "Supply_Air_Temperature_Sensor": 18.0, "Supply_Air_Temperature_Setpoint": 13.0, "Valve_Position_Command__Cooling_Valve": 99.5 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -73,7 +73,7 @@
     {
       "name": "coil_saturated_and_missing_setpoint",
       "description": "The valve is wide open and SAT is stuck 5 °C above setpoint — the control loop has asked for everything and the temperature has not moved. Chilled water too warm, a fouled or undersized coil, or a valve that reports open and is not: capacity, supply, or sensor, never tuning",
-      "inputs": { "sat": 18.0, "sat_sp": 13.0, "clg_vlv_cmd": 100.0 },
+      "inputs": { "Supply_Air_Temperature_Sensor": 18.0, "Supply_Air_Temperature_Setpoint": 13.0, "Valve_Position_Command__Cooling_Valve": 100.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -83,12 +83,12 @@
       "name": "morning_pulldown_clears_before_delay",
       "description": "Transient: the valve pins at 100% and SAT runs 5 °C high while the coil pulls the building down after a warm night, reaching setpoint at t = 1200. A pulldown is shorter than alarm_delay, so nothing alarms",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 18.0 },
           { "t": 1200, "value": 13.2 }
         ],
-        "sat_sp": 13.0,
-        "clg_vlv_cmd": 100.0
+        "Supply_Air_Temperature_Setpoint": 13.0,
+        "Valve_Position_Command__Cooling_Valve": 100.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
@@ -98,12 +98,12 @@
       "name": "fault_clears_when_chilled_water_returns",
       "description": "A saturated valve missing setpoint alarms at 1800 s; the chiller comes back at t = 3000 and SAT reaches setpoint. `TrueDelay` has no off-delay, so the alarm drops on that tick",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 18.0 },
           { "t": 3000, "value": 13.0 }
         ],
-        "sat_sp": 13.0,
-        "clg_vlv_cmd": 100.0
+        "Supply_Air_Temperature_Setpoint": 13.0,
+        "Valve_Position_Command__Cooling_Valve": 100.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
@@ -115,9 +115,9 @@
       "name": "valve_backs_off_before_delay",
       "description": "Transient: SAT stays 5 °C high but the valve modulates back to 85% at t = 1200. A loop with reserve left is a loop still working, so persistence restarts and no alarm follows — the saturation half is what makes the setpoint miss evidence of a defect",
       "inputs": {
-        "sat": 18.0,
-        "sat_sp": 13.0,
-        "clg_vlv_cmd": [
+        "Supply_Air_Temperature_Sensor": 18.0,
+        "Supply_Air_Temperature_Setpoint": 13.0,
+        "Valve_Position_Command__Cooling_Valve": [
           { "t": 0, "value": 100.0 },
           { "t": 1200, "value": 85.0 }
         ]
@@ -130,9 +130,9 @@
       "name": "supply_excess_before_full_cooling_does_not_age_the_alarm",
       "description": "Supply air stays 8 K above target. The cooling command goes from 64% to 100% at 2400 s. The full-command excess has lasted 1500 s at 3900 and 2100 s at 4500.",
       "inputs": {
-        "sat": 24,
-        "sat_sp": 16,
-        "clg_vlv_cmd": [
+        "Supply_Air_Temperature_Sensor": 24,
+        "Supply_Air_Temperature_Setpoint": 16,
+        "Valve_Position_Command__Cooling_Valve": [
           {
             "t": 0,
             "value": 64

@@ -29,8 +29,8 @@ playbooks: [proof-of-operation, vfd-pump-faults]
 operating_states: "all — both directions are meaningful in every state, and the unoccupied hours are where the unexpected-run direction earns its keep"
 preconditions: "Both points must belong to the same pump and both must be fresh, and the freshness obligation is sharper here than on any other pump card because the shipped windows are G36's controller-native 15 s and 60 s. The rule is a pure agreement test between two booleans and has no way to tell a real mismatch from a stale one: a held-over last value, a lapsed COV subscription, or a poll interval longer than the proof time manufactures a fault out of nothing, and a 15 s window against a 60 s poll cycle does so on every start. Both proof times must therefore exceed the host's worst-case delivery latency for these two points — that is the whole of the delivery-quality obligation, and it is why the rule publishes no evaluability flag (see Deviations). pump_status must prove ROTATION or WORK: a current switch set above the motor's no-load current, a differential-pressure switch across the pump, or the drive's own run feedback. A starter auxiliary contact wired from the same relay the command drives makes this rule structurally blind — status echoes command, the two never disagree, and neither direction can ever assert. A current switch set below no-load current is the same failure in one direction only: a sheared coupling or an uncoupled motor reads as proven running. pump_cmd must be the output actually delivered to the starter, not a scheduler's intent upstream of BAS overrides; bound upstream, a legitimate operator override reads as an unexpected run. On a lead/lag set the changeover dwell must fit inside both proof times, and on a headered set the two points must not be crossed between pumps — the binding error that puts the lead pump's status against the lag pump's command produces both faults at once on two healthy machines."
 points:
-  - pump_cmd
-  - pump_status
+  - Start_Stop_Command
+  - Pump_On_Off_Status
 outputs:
   - name: yFault
     description: True while either direction has been proven — the OR of the two flags below, taken after their delays. The directions are mutually exclusive by construction, so a live yFault always has exactly one flag under it
@@ -58,9 +58,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:624c31d9209f111354fb02ba8664c0543452e482188334d3532d5c5b56577d7e"
+  content_id: "oce:canon1:930bdd38f6dd6445e9ce160df7cd3188a167233fe62cfecc2b78201d38e719e4"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:b264f1d32b4a64524c971a6fa32cb768"
+  spec_id: "spec:fnv1a128:32c5805464f65a0e823fd512936afbee"
   mutants: { caught: 2, total: 2 }
 ---
 

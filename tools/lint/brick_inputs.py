@@ -1,9 +1,9 @@
-"""Slice 3 dictionary checks. Only fixtures call these until the input rename."""
+"""Validate canonical inputs against the closed Brick and extension graphs."""
 
 import re
 
 from rdflib import URIRef
-from rdflib.namespace import OWL, RDFS
+from rdflib.namespace import OWL, RDF, RDFS
 
 from tools.lint.ontology import BRICK, OCO, term_error
 
@@ -38,6 +38,11 @@ RELATIONS = {
 def require_class(graph, record, parent, field):
     if not isinstance(record, dict) or record.get("ontology") not in ("brick", "oco"):
         raise ValueError(f"{field}: expected brick or oco")
+    fields = {"ontology", "name"}
+    if field == "component":
+        fields.add("relation")
+    if set(record) != fields:
+        raise ValueError(f"{field}: unexpected class reference fields")
     namespace = NAMESPACES[record["ontology"]]
     name = record.get("name")
     if not isinstance(name, str) or not name or "__" in name:
@@ -63,7 +68,8 @@ def validate_input(graph, family, entry, limit):
     name = entry.get("name")
     if not isinstance(name, str) or not name:
         raise ValueError("missing name")
-    check_length(name, limit)
+    if limit is not None:
+        check_length(name, limit)
     base, separator, qualifier = name.partition("__")
     if not base or (separator and not qualifier) or "__" in qualifier:
         raise ValueError("invalid qualified name")
@@ -88,7 +94,14 @@ def validate_input(graph, family, entry, limit):
             r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", qualifier
         ):
             raise ValueError("role requires a lower-case qualifier and null component")
-        if entry["role"] != qualifier:
+        role = entry["role"]
+        if (
+            not isinstance(role, dict)
+            or set(role) != {"name", "binds"}
+            or not prose(role["binds"])
+        ):
+            raise ValueError("role requires name and nonempty binds")
+        if role["name"] != qualifier:
             raise ValueError("role does not match qualifier")
     elif component is None:
         if qualifier:
@@ -99,3 +112,66 @@ def validate_input(graph, family, entry, limit):
             raise ValueError("component does not match qualifier")
         if component.get("relation") != RELATIONS.get((family, term), "part"):
             raise ValueError("incorrect component relation")
+
+
+def prose(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+SITE = {
+    (f, "Outside_Air_Temperature_Sensor")
+    for f in ["ahu", "erv", "hp", "hw", "rtu", "sys", "tower", "vav"]
+}
+SITE.add(("tower", "Outside_Air_Wet_Bulb_Temperature_Sensor"))
+NO_INPUTS = {
+    ("ahu", "SoftwareSignal__local_day"),
+    ("ahu", "Operating_Mode_Status"),
+    ("fcu", "Operating_Mode_Status"),
+}
+HOST = NO_INPUTS | {
+    ("ahu", "SoftwareSignal__sample_ok"),
+    ("sys", "Sensor__virtual"),
+    ("sys", "Occupied_Mode_Status"),
+    ("vav", "Occupied_Mode_Status"),
+    ("tower", "Outside_Air_Wet_Bulb_Temperature_Sensor"),
+    *((f, "Thermal_Power_Sensor") for f in ("hp", "hw", "hx")),
+}
+
+
+def validate_binding(graph, family, entry):
+    key = family, entry["name"]
+    expected = "space" if family == "zone" else "site" if key in SITE else None
+    if entry.get("belonging") != expected or (
+        expected and (entry["component"] is not None or "role" in entry)
+    ):
+        raise ValueError("incorrect belonging or incompatible component/role")
+    ref = entry["class"]
+    term = NAMESPACES[ref["ontology"]][ref["name"]]
+    functions = set(graph.objects(term, OCO.derivationFunction))
+    if not functions and key not in HOST:
+        if "derivation" in entry:
+            raise ValueError("unexpected derivation")
+        return
+    d = entry.get("derivation")
+    if not isinstance(d, dict) or set(d) != {"function", "inputs", "computation"}:
+        raise ValueError("derivation requires function, inputs and computation")
+    if not isinstance(d["inputs"], list):
+        raise ValueError("derivation inputs must be an array")  # noqa: TRY004 -- dictionary refusal
+    inputs = {require_class(graph, v, BRICK.Point, "input") for v in d["inputs"]}
+    if len(inputs) != len(d["inputs"]) or (not inputs) != (key in NO_INPUTS):
+        raise ValueError("incorrect empty or duplicate derivation inputs")
+    if functions:
+        fn = d["function"]
+        if (
+            not isinstance(fn, dict)
+            or set(fn) != {"ontology", "name"}
+            or fn["ontology"] != "oco"
+            or not prose(fn["name"])
+            or functions != {OCO[fn["name"]]}
+            or (OCO[fn["name"]], RDF.type, OCO.DerivationFunction) not in graph
+            or inputs != set(graph.objects(term, OCO.inputClass))
+            or d["computation"] is not None
+        ):
+            raise ValueError("derivation differs from verified extension")
+    elif d["function"] is not None or not prose(d["computation"]):
+        raise ValueError("host derivation requires null function and computation prose")

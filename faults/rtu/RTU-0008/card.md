@@ -29,10 +29,10 @@ playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor running and settled — one instance per refrigerant circuit. Cooling-only packaged equipment, so there is no mode split and no defrost state to exclude; a unit in economizer free cooling has its compressors off and is covered by the compressor gate."
 preconditions: "The compressor must be running and must have held its current stage for at least 15 min (host precondition). With the compressor off all four temperatures equalise and both differences collapse to zero; after a start or a stage change superheat overshoots for minutes while the metering device catches up, and on a multi-stage unit the whole refrigerant-side operating point moves (RTU-0007's stage-change precondition, same reason). Short-cycling units may never present a settled window at all — that silence is RTU-0001's finding, not a healthy charge. evap_sat_temp and cond_sat_temp are host-derived P-T lookups and each lookup MUST be configured for the refrigerant actually in the machine: a wrong refrigerant biases both differences at once and in opposite directions, which is this rule's exact fault pattern. The suction and liquid probes must have good pipe contact and be insulated from ambient air — on a rooftop an unshaded, uninsulated liquid-line probe reads solar gain and fabricates collapsed subcooling. Head-pressure control must be at its normal control point; a unit deliberately flooding the condenser on a cool day moves subcooling by design. Read yTxvSaturated as diagnostic context, NOT as an evaluability gate: this rule has no in-graph NO_EVAL test and false never means healthy (see Deviations)."
 points:
-  - suction_temp
-  - evap_sat_temp
-  - cond_sat_temp
-  - liquid_temp
+  - Suction_Line_Refrigerant_Temperature_Sensor
+  - Evaporating_Refrigerant_Saturation_Temperature
+  - Condensing_Refrigerant_Saturation_Temperature
+  - Liquid_Line_Refrigerant_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while suction superheat has stayed above superheat_high_band and liquid subcooling below subcooling_low_band, both continuously for at least alarm_delay
@@ -68,9 +68,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:e0a66269d39138e826f1f1f4d5d6b5c20717c92aa520c78f664b143e7600304a"
+  content_id: "oce:canon1:8162374153d78de522c1a943222563f3b4d669598a74543929f6c1e3e8cb5e0f"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:e8e82ab7c63432ca510e95362ef2ca3c"
+  spec_id: "spec:fnv1a128:2c8b0638809d232c5444298449b3313a"
   mutants: { caught: 3, total: 3 }
 ---
 

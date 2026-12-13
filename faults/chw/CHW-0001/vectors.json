@@ -23,11 +23,11 @@
       "name": "healthy_chiller_at_baseline",
       "description": "The shipped-placeholder baseline evaluated at its own conditions: 50% load, 30 °C condenser water, 6 °C chilled water gives an expected 0.585 kW/ton and an allowance of 0.6435. The machine draws 299.52 kW for 512 tons — exactly 0.585 kW/ton — and is silent. All numbers are placeholder-relative; a host that has fitted its own coefficients gets a different line.",
       "inputs": {
-        "chiller_kw": 299.52,
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 299.52,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -39,11 +39,11 @@
       "name": "degraded_chiller_alarms_at_60_min",
       "description": "358.4 kW for 512 tons is 0.70 kW/ton against a 0.6435 allowance — roughly the 0.1 kW/ton the reference calls 15% excess. delayOnInit holds the condition from the first tick, so the alarm lands at exactly alarm_delay.",
       "inputs": {
-        "chiller_kw": 358.4,
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 358.4,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -56,11 +56,11 @@
       "name": "measured_exactly_at_the_allowance",
       "description": "Boundary, bit-exact: 329.472 / 512 is the same double the graph computes for 1.1 × expected, because the divisor is a power of two and the numerator is that allowance scaled by it. Reals.Greater is strict, so a chiller sitting exactly on the allowance reads healthy.",
       "inputs": {
-        "chiller_kw": 329.472,
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 329.472,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -72,11 +72,11 @@
       "name": "measured_just_above_the_allowance",
       "description": "Boundary from above: 329.984 kW is 0.001 kW/ton past the allowance and alarms on the normal schedule.",
       "inputs": {
-        "chiller_kw": 329.984,
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 329.984,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -89,11 +89,11 @@
       "name": "measured_just_below_the_allowance",
       "description": "Boundary from below: 328.96 kW is 0.001 kW/ton short of the allowance and never alarms.",
       "inputs": {
-        "chiller_kw": 328.96,
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 328.96,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -105,11 +105,11 @@
       "name": "same_kw_per_ton_is_a_fault_on_cool_condenser_water",
       "description": "337.92 kW / 512 tons = 0.66 kW/ton at 30 °C condenser water, where the allowance is 0.6435. Fault. The companion scenario feeds the identical power and tonnage at 35 °C and reads healthy — the verdict is decided by the regressors, not by the quotient.",
       "inputs": {
-        "chiller_kw": 337.92,
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 337.92,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -122,11 +122,11 @@
       "name": "same_kw_per_ton_is_healthy_on_warm_condenser_water",
       "description": "The same 0.66 kW/ton at 35 °C condenser water, where the placeholder line expects 0.635 and allows 0.6985. Silent. Five degrees of condenser lift is worth 0.05 kW/ton on this line, which is half the reference's own 0.1 kW/ton degradation yardstick.",
       "inputs": {
-        "chiller_kw": 337.92,
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 35.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 337.92,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 35.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -138,11 +138,11 @@
       "name": "raised_chwst_tightens_the_allowance",
       "description": "The third regressor, and the one whose placeholder coefficient is negative: at a 10 °C chilled water supply temperature the machine has less lift to do, so the line expects 0.525 and allows 0.5775. 307.2 kW / 512 tons = 0.60 kW/ton is a fault here.",
       "inputs": {
-        "chiller_kw": 307.2,
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 10.0
+        "Active_Power_Sensor": 307.2,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 10.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -155,11 +155,11 @@
       "name": "same_kw_per_ton_is_healthy_at_a_colder_chwst",
       "description": "The companion: the identical 0.60 kW/ton at a 6 °C supply temperature, where the allowance is 0.6435. Silent. A plant that has raised its CHWST for the reset savings this chapter's CHW-0002 is about is held to a tighter efficiency line by this rule, which is the physics and not an interaction between the two rules.",
       "inputs": {
-        "chiller_kw": 307.2,
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 307.2,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -171,11 +171,11 @@
       "name": "low_load_is_not_evaluated",
       "description": "The reference's min_chiller_load gate: 20% load with a grossly degraded 0.70 kW/ton. yLoadOk is false, so the verdict is NO_EVAL rather than healthy — a lightly loaded chiller is inefficient on physics, and the reference declines to call that a fault.",
       "inputs": {
-        "chiller_kw": 358.4,
-        "chiller_tons": 512.0,
-        "chiller_load": 20.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 358.4,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 20.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -187,11 +187,11 @@
       "name": "load_exactly_at_the_evaluability_floor",
       "description": "Boundary: load is exactly min_chiller_load (30%). Reals.GreaterThreshold is strict, so exactly-at-the-floor is NO_EVAL.",
       "inputs": {
-        "chiller_kw": 358.4,
-        "chiller_tons": 512.0,
-        "chiller_load": 30.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 358.4,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 30.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -203,11 +203,11 @@
       "name": "load_just_below_the_evaluability_floor",
       "description": "29.9% load: still NO_EVAL, with the same degraded quotient.",
       "inputs": {
-        "chiller_kw": 358.4,
-        "chiller_tons": 512.0,
-        "chiller_load": 29.9,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 358.4,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 29.9,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -219,11 +219,11 @@
       "name": "load_just_above_the_evaluability_floor",
       "description": "30.1% load: evaluable. The load regressor moves the expected line with it (0.5353 expected, 0.5888 allowed at these conditions), and 0.70 kW/ton clears that too, so the alarm lands at exactly alarm_delay.",
       "inputs": {
-        "chiller_kw": 358.4,
-        "chiller_tons": 512.0,
-        "chiller_load": 30.1,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 358.4,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 30.1,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -236,11 +236,11 @@
       "name": "zero_tons_holds_the_quotient_down",
       "description": "The divide guard doing its job: a tonnage signal that has gone to zero while the meter still reads 299.52 kW. The quotient is +inf and the comparison against the allowance is true, so without yTonsOk gating the AND chain this would be a permanent alarm on a dead sensor. yTonsOk is false and yFault stays down.",
       "inputs": {
-        "chiller_kw": 299.52,
-        "chiller_tons": 0.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 299.52,
+        "Thermal_Power_Sensor": 0.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -252,11 +252,11 @@
       "name": "tons_exactly_at_the_divide_floor",
       "description": "Boundary on the guard: tonnage exactly at min_chiller_tons (10 tons). Strict GreaterThreshold again, so exactly-at-the-floor is NO_EVAL.",
       "inputs": {
-        "chiller_kw": 299.52,
-        "chiller_tons": 10.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 299.52,
+        "Thermal_Power_Sensor": 10.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -268,11 +268,11 @@
       "name": "tons_just_above_the_divide_floor_still_alarms",
       "description": "The guard's documented limit: 10.1 tons against 20 kW is 1.98 kW/ton, three times any plausible allowance, and the rule alarms. The floor only guards the neighbourhood of zero — a tonnage signal that has collapsed to a small non-zero value produces a believable-looking division and a false alarm. Set min_chiller_tons from the machine's real minimum output, not from zero.",
       "inputs": {
-        "chiller_kw": 20.0,
-        "chiller_tons": 10.1,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Active_Power_Sensor": 20.0,
+        "Thermal_Power_Sensor": 10.1,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -285,14 +285,14 @@
       "name": "degradation_starts_mid_run",
       "description": "A healthy machine loses efficiency at t = 1800 s — a condenser tube bundle fouling far faster than it would in life, standing in for the slow version. The alarm lands at exactly 5400 s: mid-run rising edges carry the same T + delayTime arithmetic as the init case.",
       "inputs": {
-        "chiller_kw": [
+        "Active_Power_Sensor": [
           { "t": 0, "value": 299.52 },
           { "t": 1800, "value": 358.4 }
         ],
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5340, "equals": false },
@@ -305,14 +305,14 @@
       "name": "degradation_clears_after_service",
       "description": "Recovery: the alarm asserts at 3600 s and the tubes are cleaned at t = 5400 s. TrueDelay passes the falling edge with no delay, so yFault drops on that tick and the accumulated time is discarded.",
       "inputs": {
-        "chiller_kw": [
+        "Active_Power_Sensor": [
           { "t": 0, "value": 358.4 },
           { "t": 5400, "value": 299.52 }
         ],
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -326,14 +326,14 @@
       "name": "tons_signal_drops_after_alarm",
       "description": "The evaluability release, and the reason to read both outputs: an alarming chiller loses its tonnage signal at t = 5400 s. yFault falls on that tick exactly as it does in degradation_clears_after_service, and only yTonsOk distinguishes a cleaned condenser from a dead flow meter.",
       "inputs": {
-        "chiller_kw": 358.4,
-        "chiller_tons": [
+        "Active_Power_Sensor": 358.4,
+        "Thermal_Power_Sensor": [
           { "t": 0, "value": 512.0 },
           { "t": 5400, "value": 0.0 }
         ],
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -348,14 +348,14 @@
       "name": "load_drops_after_alarm",
       "description": "The other evaluability release: an alarming chiller unloads to 20% at t = 5400 s with its power and tonnage unchanged. yFault and yLoadOk fall on the same tick, and the falling edge of yFault alone is indistinguishable from a repair.",
       "inputs": {
-        "chiller_kw": 358.4,
-        "chiller_tons": 512.0,
-        "chiller_load": [
+        "Active_Power_Sensor": 358.4,
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": [
           { "t": 0, "value": 50.0 },
           { "t": 5400, "value": 20.0 }
         ],
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -370,7 +370,7 @@
       "name": "intermittent_degradation_never_alarms",
       "description": "Power alternating between 0.70 and 0.585 kW/ton every 1200 s — a machine hunting between compressor stages, or a tonnage calculation that jumps with flow noise. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging, and a chiller spending half its hours above the line is a real finding this rule cannot make.",
       "inputs": {
-        "chiller_kw": [
+        "Active_Power_Sensor": [
           { "t": 0, "value": 358.4 },
           { "t": 1200, "value": 299.52 },
           { "t": 2400, "value": 358.4 },
@@ -378,10 +378,10 @@
           { "t": 4800, "value": 358.4 },
           { "t": 6000, "value": 299.52 }
         ],
-        "chiller_tons": 512.0,
-        "chiller_load": 50.0,
-        "cwst": 30.0,
-        "chwst": 6.0
+        "Thermal_Power_Sensor": 512.0,
+        "Chiller_Load_Sensor": 50.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 30.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 6.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -393,8 +393,8 @@
       "name": "unqualified_tonnage_does_not_age_degradation",
       "description": "At fixed load and water temperatures, kW/ton exceeds the allowance both before and after the tonnage rises from 8 to 16. Only the second interval is above the 10-ton floor. Its full 3600 s starts at 1200 s.",
       "inputs": {
-        "chiller_kw": 32.0,
-        "chiller_tons": [
+        "Active_Power_Sensor": 32.0,
+        "Thermal_Power_Sensor": [
           {
             "t": 0,
             "value": 8.0
@@ -404,9 +404,9 @@
             "value": 16.0
           }
         ],
-        "chiller_load": 64.0,
-        "cwst": 32.0,
-        "chwst": 8.0
+        "Chiller_Load_Sensor": 64.0,
+        "Leaving_Condenser_Water_Temperature_Sensor": 32.0,
+        "Leaving_Chilled_Water_Temperature_Sensor": 8.0
       },
       "expect": [
         {

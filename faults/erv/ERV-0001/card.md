@@ -26,10 +26,10 @@ playbooks: [erv-effectiveness]
 operating_states: "ERV enabled with both supply and exhaust fans running"
 preconditions: "Both fans must be running. The graph consumes erv_enabled and holds the alarm down while it is false, but an enable command is not proof that air is moving: a unit enabled with a failed exhaust fan reads as low effectiveness, correctly in arithmetic and wrongly in diagnosis, and the ERV dictionary carries no fan-status point to separate the two. The host must also not evaluate during frost protection — a unit in preheat, wheel-speed reduction, or bypass is recovering less on purpose, and erv_frost_prot (ERV-0002's point) is the flag to gate on. All three temperature sensors must be trustworthy and correctly positioned: entering upstream of the recovery device, leaving downstream of it and upstream of any coil, exhaust on the building side. A leaving-air sensor mounted after the preheat coil measures the coil, not the wheel. Temperature-difference evaluability is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
-  - erv_oa_entering_temp
-  - erv_oa_leaving_temp
-  - erv_exhaust_temp
-  - erv_enabled
+  - Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit
+  - Recovery_Leaving_Outside_Air_Temperature_Sensor
+  - Exhaust_Air_Temperature_Sensor
+  - Enable_Status
 outputs:
   - name: yFault
     description: True while the measured sensible effectiveness has stayed more than effectiveness_threshold below baseline_effectiveness for at least alarm_delay, with the ERV enabled and the temperature difference large enough to evaluate
@@ -65,9 +65,9 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:20b0934ead8b4a79cf104bcae9ec40557bbc973ac34e723b2409a4a2d99bc7e4"
+  content_id: "oce:canon1:e94355e5ee23e55450e709d63e982b8740d63acd10f48afe98e11ca7f1e05c91"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:8de7a117eea3370563db3ffe9c8dd743"
+  spec_id: "spec:fnv1a128:ee0dd3c83ec94981e2cff37e665d9768"
   mutants: { caught: 3, total: 3 }
 ---
 

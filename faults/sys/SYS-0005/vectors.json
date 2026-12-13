@@ -27,8 +27,8 @@
       "name": "pair_agrees",
       "description": "Both members of the pair read the same air within their combined accuracy: 15.0 against 14.6 is a 0.4-unit spread, well inside drift_threshold. Silent for three hours.",
       "inputs": {
-        "sensor_value_a": 15.0,
-        "sensor_value_b": 14.6
+        "Sensor__primary": 15.0,
+        "Sensor__redundant": 14.6
       },
       "expect": [
         {
@@ -43,8 +43,8 @@
       "name": "member_a_reads_high",
       "description": "sensor_value_a sits 4.0 units above sensor_value_b. The divergence clears the threshold on the first tick, sustained matures at 3600 s and persist at 5400 s.",
       "inputs": {
-        "sensor_value_a": 19.0,
-        "sensor_value_b": 15.0
+        "Sensor__primary": 19.0,
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -65,8 +65,8 @@
       "name": "member_b_reads_high",
       "description": "The mirror of member_a_reads_high, and the vector-level statement of verdict: ambiguous. sensor_value_b is now the high one and every output tick is byte-identical to the previous scenario \u2014 Abs discards the sign, so the rule cannot name which member drifted and does not pretend to.",
       "inputs": {
-        "sensor_value_a": 15.0,
-        "sensor_value_b": 19.0
+        "Sensor__primary": 15.0,
+        "Sensor__redundant": 19.0
       },
       "expect": [
         {
@@ -87,8 +87,8 @@
       "name": "divergence_exactly_at_the_threshold",
       "description": "Boundary: 17.0 against 15.0 is a divergence of exactly drift_threshold (2.0). Reals.GreaterThreshold is strict and CDL Reals has no GreaterEqual, so exactly on the line reads healthy.",
       "inputs": {
-        "sensor_value_a": 17.0,
-        "sensor_value_b": 15.0
+        "Sensor__primary": 17.0,
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -103,8 +103,8 @@
       "name": "divergence_just_below_the_threshold",
       "description": "The same line from below: 1.9 units apart, never reported.",
       "inputs": {
-        "sensor_value_a": 16.9,
-        "sensor_value_b": 15.0
+        "Sensor__primary": 16.9,
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -119,8 +119,8 @@
       "name": "divergence_just_above_the_threshold",
       "description": "The same line from above: 2.1 units apart, alarm at 5400 s.",
       "inputs": {
-        "sensor_value_a": 17.1,
-        "sensor_value_b": 15.0
+        "Sensor__primary": 17.1,
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -141,8 +141,8 @@
       "name": "both_members_drift_together",
       "description": "The blind spot, pinned rather than left to be discovered on site: both sensors read 25.0 while the air they share is at 15. A common-mode error \u2014 one calibration batch, one supply voltage, one wrong scaling constant \u2014 cancels in the subtraction and this rule is silent through all of it.",
       "inputs": {
-        "sensor_value_a": 25.0,
-        "sensor_value_b": 25.0
+        "Sensor__primary": 25.0,
+        "Sensor__redundant": 25.0
       },
       "expect": [
         {
@@ -157,7 +157,7 @@
       "name": "slow_drift_crosses_the_threshold",
       "description": "The reason the shape exists. sensor_value_a walks away from its partner over 90 minutes \u2014 15.0, 16.0, 17.5, 19.0 \u2014 and crosses drift_threshold at t=3600 s, so the alarm lands at 9000 s. Neither a flatline test nor a spike test can see this: the signal is never still and never fast.",
       "inputs": {
-        "sensor_value_a": [
+        "Sensor__primary": [
           {
             "t": 0,
             "value": 15.0
@@ -175,7 +175,7 @@
             "value": 19.0
           }
         ],
-        "sensor_value_b": 15.0
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -196,7 +196,7 @@
       "name": "divergence_shorter_than_both_delays",
       "description": "A 75-minute divergence: long enough to mature sustained (60 min) and 15 of the further 30 minutes persist needs. No alarm. With the reference's drift_duration alone \u2014 one combined delay instead of the chain \u2014 this fires at 3600 s, which is what makes it the regression test for the two-delay structure.",
       "inputs": {
-        "sensor_value_a": [
+        "Sensor__primary": [
           {
             "t": 0,
             "value": 19.0
@@ -206,7 +206,7 @@
             "value": 15.0
           }
         ],
-        "sensor_value_b": 15.0
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -221,7 +221,7 @@
       "name": "divergence_clears_on_the_maturity_tick",
       "description": "The delay edge from below: the pair reconverges at exactly 5400 s. TrueDelay asserts at T + delayTime and the falling edge passes through both delays with no lag, so the two land on the same tick and the fault is never reported.",
       "inputs": {
-        "sensor_value_a": [
+        "Sensor__primary": [
           {
             "t": 0,
             "value": 19.0
@@ -231,7 +231,7 @@
             "value": 15.0
           }
         ],
-        "sensor_value_b": 15.0
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -246,7 +246,7 @@
       "name": "divergence_clears_one_tick_later",
       "description": "The same edge from above: reconvergence one tick later leaves exactly one tick of alarm at 5400 s. The realized test is therefore 'diverged for at least drift_duration + alarm_delay, including the maturity tick'.",
       "inputs": {
-        "sensor_value_a": [
+        "Sensor__primary": [
           {
             "t": 0,
             "value": 19.0
@@ -256,7 +256,7 @@
             "value": 15.0
           }
         ],
-        "sensor_value_b": 15.0
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -283,7 +283,7 @@
       "name": "divergence_dips_and_restarts_the_clock",
       "description": "Continuous means continuous. The pair converges for ten minutes at t=1800 s, which discards the elapsed time rather than pausing it, and the alarm lands a full 5400 s after the second crossing at 2400 s.",
       "inputs": {
-        "sensor_value_a": [
+        "Sensor__primary": [
           {
             "t": 0,
             "value": 19.0
@@ -297,7 +297,7 @@
             "value": 19.0
           }
         ],
-        "sensor_value_b": 15.0
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -318,7 +318,7 @@
       "name": "pair_reconverges_after_alarm",
       "description": "Recovery: the alarm asserts at 5400 s and someone applies a BAS offset at 7200 s, bringing the members within 0.2 units. Both delays drop on that tick \u2014 TrueDelay delays the rising edge only.",
       "inputs": {
-        "sensor_value_a": [
+        "Sensor__primary": [
           {
             "t": 0,
             "value": 19.0
@@ -328,7 +328,7 @@
             "value": 15.2
           }
         ],
-        "sensor_value_b": 15.0
+        "Sensor__redundant": 15.0
       },
       "expect": [
         {
@@ -355,8 +355,8 @@
       "name": "percent_binding_at_the_shipped_default",
       "description": "The units warning made executable. Two humidity transmitters bound as the pair, 44.0 %RH against 40.0 %RH: the graph has no units, so the shipped 2.0 temperature placeholder alarms on a 4-point spread the reference's own 5% default would have cleared. A binding that does not retune drift_threshold gets a rule it did not ask for.",
       "inputs": {
-        "sensor_value_a": 44.0,
-        "sensor_value_b": 40.0
+        "Sensor__primary": 44.0,
+        "Sensor__redundant": 40.0
       },
       "expect": [
         {

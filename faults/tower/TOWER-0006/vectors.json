@@ -23,10 +23,10 @@
       "name": "warm_ambient_heater_off",
       "description": "A warm wet tower with no heater request is healthy.",
       "inputs": {
-        "oat": 10.0,
-        "tower_basin_temp": 10.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 10.0,
+        "Collection_Basin_Water_Temperature_Sensor": 10.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -47,10 +47,10 @@
       "name": "freeze_exposure_safe_basin",
       "description": "Exposure alone is diagnostic context and does not alarm while basin temperature is safe.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -77,10 +77,10 @@
       "name": "heater_mismatch_at_initialization",
       "description": "A standing heater command/proof mismatch serves the full electrical proof delay.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": true,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": true,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -113,10 +113,10 @@
       "name": "low_basin_at_initialization",
       "description": "A cold basin during exposure serves the complete initialization-safe thermal delay.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -149,10 +149,10 @@
       "name": "oat_exact_boundary_clear",
       "description": "Exactly 2 C is outside the strict freeze-exposure condition.",
       "inputs": {
-        "oat": 2.0,
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 2.0,
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -173,10 +173,10 @@
       "name": "oat_just_below_boundary",
       "description": "One test increment below 2 C enters freeze exposure.",
       "inputs": {
-        "oat": 1.99,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 1.99,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -197,10 +197,10 @@
       "name": "basin_exact_boundary_clear",
       "description": "Exactly 4 C is outside the strict low-basin condition.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 4.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 4.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -215,10 +215,10 @@
       "name": "basin_just_below_boundary",
       "description": "One test increment below the site-configured minimum matures the thermal branch.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 3.99,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 3.99,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -239,10 +239,10 @@
       "name": "heater_mismatch_ends_one_tick_before_proof",
       "description": "Independent proof arriving at 60 seconds prevents the 120-second timer from maturing.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": true,
-        "tower_basin_heater_status": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": true,
+        "On_Off_Status__Collection_Basin_Water_Heater": [
           {
             "t": 0,
             "value": false
@@ -266,10 +266,10 @@
       "name": "mature_heater_alarm_recovers",
       "description": "A mature electrical proof alarm clears immediately when independent proof arrives.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": true,
-        "tower_basin_heater_status": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": true,
+        "On_Off_Status__Collection_Basin_Water_Heater": [
           {
             "t": 0,
             "value": false
@@ -305,8 +305,8 @@
       "name": "low_condition_ends_one_tick_before_thermal_proof",
       "description": "A 1740-second cold-basin episode clears one evaluator tick before maturity.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 3.0
@@ -316,8 +316,8 @@
             "value": 6.0
           }
         ],
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -332,8 +332,8 @@
       "name": "mature_low_basin_alarm_recovers",
       "description": "An already-mature thermal alarm clears when representative basin temperature recovers.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 3.0
@@ -343,8 +343,8 @@
             "value": 6.0
           }
         ],
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -371,7 +371,7 @@
       "name": "exposure_ends_before_thermal_duration",
       "description": "Outdoor exposure ending at 1740 seconds resets the thermal candidate.",
       "inputs": {
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 0.0
@@ -381,9 +381,9 @@
             "value": 5.0
           }
         ],
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -398,8 +398,8 @@
       "name": "basin_recovers_before_thermal_duration",
       "description": "Representative basin recovery before the duration prevents a protective alarm.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 3.0
@@ -409,8 +409,8 @@
             "value": 6.0
           }
         ],
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -425,10 +425,10 @@
       "name": "heater_proven_but_basin_stays_low",
       "description": "Electrical heater proof cannot mask a basin that remains thermally unsafe.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": true,
-        "tower_basin_heater_status": true
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": true,
+        "On_Off_Status__Collection_Basin_Water_Heater": true
       },
       "expect": [
         {
@@ -455,10 +455,10 @@
       "name": "uncommanded_heater_status_is_uncovered_hazard",
       "description": "Command false and status true is intentionally silent in this graph but may be an uncontrolled-heater hazard; route it through the OEM/site safety workflow.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": true
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": true
       },
       "expect": [
         {
@@ -479,10 +479,10 @@
       "name": "low_basin_without_exposure_clear",
       "description": "A low reading without configured outdoor exposure does not enter the thermal protection lane.",
       "inputs": {
-        "oat": 5.0,
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 5.0,
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -503,10 +503,10 @@
       "name": "both_branches_mature_independently",
       "description": "Electrical proof and low-basin protection can both mature without masking one another.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": true,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": true,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -533,9 +533,9 @@
       "name": "heater_command_chatter_never_matures",
       "description": "Short command/proof mismatches cannot accumulate across healthy intervals.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": [
           {
             "t": 0,
             "value": true
@@ -553,7 +553,7 @@
             "value": false
           }
         ],
-        "tower_basin_heater_status": false
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -568,8 +568,8 @@
       "name": "two_short_low_basin_episodes_do_not_accumulate",
       "description": "Separated thermal episodes each require a complete 1800-second duration.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 3.0
@@ -587,8 +587,8 @@
             "value": 6.0
           }
         ],
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -603,10 +603,10 @@
       "name": "heater_status_chatter_never_matures",
       "description": "Independent proof repeatedly restores agreement before the electrical timer can mature.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": true,
-        "tower_basin_heater_status": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": true,
+        "On_Off_Status__Collection_Basin_Water_Heater": [
           {
             "t": 0,
             "value": false
@@ -638,7 +638,7 @@
       "name": "oat_threshold_chatter_resets_thermal_lane",
       "description": "Outdoor temperature alternating across the strict exposure threshold prevents continuous thermal maturity.",
       "inputs": {
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 1.99
@@ -656,9 +656,9 @@
             "value": 2.0
           }
         ],
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -673,8 +673,8 @@
       "name": "basin_threshold_chatter_resets_thermal_lane",
       "description": "Basin temperature alternating across the strict configured minimum prevents continuous maturity.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 3.99
@@ -692,8 +692,8 @@
             "value": 4.0
           }
         ],
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -708,10 +708,10 @@
       "name": "electrical_to_thermal_branch_handoff",
       "description": "Heater proof clears a mature electrical alarm, then the independently pending cold-basin lane matures later.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": true,
-        "tower_basin_heater_status": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": true,
+        "On_Off_Status__Collection_Basin_Water_Heater": [
           {
             "t": 0,
             "value": false
@@ -759,7 +759,7 @@
       "name": "mature_exposure_alarm_recovers",
       "description": "A mature low-basin alarm clears when outdoor exposure ends even if the basin reading remains low.",
       "inputs": {
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 0.0
@@ -769,9 +769,9 @@
             "value": 5.0
           }
         ],
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -804,9 +804,9 @@
       "name": "mature_heater_alarm_clears_on_command_withdrawal",
       "description": "The electrical lane clears when its final heater request is withdrawn.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": [
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": [
           {
             "t": 0,
             "value": true
@@ -816,7 +816,7 @@
             "value": false
           }
         ],
-        "tower_basin_heater_status": false
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -843,10 +843,10 @@
       "name": "drained_tower_raw_false_positive",
       "description": "A meaningless low basin reading on an intentionally drained tower matures the raw thermal graph; applicability gating must report NO_EVAL.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 0.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 0.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {
@@ -867,10 +867,10 @@
       "name": "heater_command_echo_raw_blind_spot",
       "description": "An echoed command presented as status keeps the electrical graph clear without proving current or heat; independent proof is mandatory.",
       "inputs": {
-        "oat": 0.0,
-        "tower_basin_temp": 6.0,
-        "tower_basin_heater_cmd": true,
-        "tower_basin_heater_status": true
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Collection_Basin_Water_Temperature_Sensor": 6.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": true,
+        "On_Off_Status__Collection_Basin_Water_Heater": true
       },
       "expect": [
         {
@@ -891,7 +891,7 @@
       "name": "cold_basin_time_before_exposure_does_not_count",
       "description": "The basin is already below 4 °C when outdoor temperature first falls below 2 °C at 2100 s. Only exposed time counts toward the 1800 s thermal delay; the heater command stays off.",
       "inputs": {
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 5.0
@@ -901,9 +901,9 @@
             "value": 0.0
           }
         ],
-        "tower_basin_temp": 3.0,
-        "tower_basin_heater_cmd": false,
-        "tower_basin_heater_status": false
+        "Collection_Basin_Water_Temperature_Sensor": 3.0,
+        "Start_Stop_Command__Collection_Basin_Water_Heater": false,
+        "On_Off_Status__Collection_Basin_Water_Heater": false
       },
       "expect": [
         {

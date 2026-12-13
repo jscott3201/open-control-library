@@ -25,9 +25,9 @@ playbooks: [after-hours-operation]
 operating_states: all
 preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy."
 points:
-  - sf_status
-  - occ_schedule
-  - oa_dmpr_cmd
+  - Fan_On_Off_Status__Supply_Fan
+  - Occupancy_Command
+  - Damper_Position_Command__Outside_Damper
 outputs:
   - name: yFault
     description: True while the supply fan has run unoccupied with the OA damper commanded above oa_closed_threshold for at least alarm_delay
@@ -51,9 +51,9 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:90cbf40e0442a486bbd849652509ae456807ee39a695e081572710fc7b3802ef"
+  content_id: "oce:canon1:85b105863644c9145e3bcf6f873df0cd1f53523a7baec000a2a5f1b08bace5f4"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:22206bdbfb5c4638229b4c177e749621"
+  spec_id: "spec:fnv1a128:87316609fd0e75f396729eccc457015b"
   mutants: { caught: 3, total: 3 }
 ---
 

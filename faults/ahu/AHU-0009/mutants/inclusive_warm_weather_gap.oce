@@ -1,7 +1,7 @@
 sequence ahu_0009
 derived_from none
-in oat : Real
-in sat_sp : Real
+in Outside_Air_Temperature_Sensor : Real
+in Supply_Air_Temperature_Setpoint : Real
 out yFault : Boolean
 block gap = CDL.Reals.Subtract
 block gapBigBelowLimit = CDL.Reals.LessThreshold(t = 1.0)
@@ -11,5 +11,5 @@ gap.y -> gapBigBelowLimit.u
 gapBigBelowLimit.y -> gapBig.u
 gapBig.y -> persist.u
 persist.y -> yFault
-oat -> gap.u1
-sat_sp -> gap.u2
+Outside_Air_Temperature_Sensor -> gap.u1
+Supply_Air_Temperature_Setpoint -> gap.u2

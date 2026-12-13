@@ -25,8 +25,8 @@ playbooks: [vav-min-flow-reheat, zone-heating-warm-weather]
 operating_states: "all. There is no occupied gate and no mode gate, because the reference specifies none and because the fault is defined by the weather rather than by the schedule: a zone reheating at 26 degC outdoors is waste at 03:00 as surely as at 15:00, and a night-setback heating cycle at that outdoor temperature is itself the finding."
 preconditions: "Instantiated PER ZONE. `rht_vlv_cmd` is one VAV box's or one FCU's reheat command, not a building aggregate, and the deployment runs one instance per zone (the reference files this rule under SYS and scopes it to VAV and FCU equipment). `rht_vlv_cmd` must be the modulating command in percent of travel; a two-position coil that reports only on/off should be bound as 0/100 and the threshold left where it is, and a coil whose command is in some other unit needs `reheat_active_threshold` retuned to it. `oat` must be a fresh, shaded site outdoor air temperature: this rule's standing false positive is a sun-baked wall sensor reading 23 degC on a 17 degC afternoon, and the sensor-health rules (SYS-0005/SYS-0009/SYS-0010) are what adjudicate that before the finding is believed. Where a zone has a legitimate reason to heat above the lockout — a freezer anteroom, a pool hall, a humidity-controlled space with reheat downstream of a dehumidification coil — the binding is wrong rather than the rule, and that zone should not be instantiated."
 points:
-  - rht_vlv_cmd
-  - oat
+  - Valve_Position_Command__Reheat_Valve
+  - Outside_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while this zone's reheat command has stayed above reheat_active_threshold with outdoor air above zone_heating_lockout_temp, continuously for alarm_delay
@@ -55,9 +55,9 @@ emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:adaa5710cff4eba5ff90151771461c4b4a02f83af245917edfa0e63355b3faa3"
+  content_id: "oce:canon1:c7545bf4d3712619a00879e39f0850c3d2cb98b2fbab30877d211a9a00183927"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:fbee90015f5298d11d4d3f31d8882f13"
+  spec_id: "spec:fnv1a128:aab5cc2254acf3ac0bd1f2962842bd27"
   mutants: { caught: 3, total: 3 }
 ---
 

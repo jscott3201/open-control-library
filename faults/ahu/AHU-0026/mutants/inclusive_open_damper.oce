@@ -1,8 +1,8 @@
 sequence ahu_0026
 derived_from none
-in sf_status : Boolean
-in occ_schedule : Boolean
-in oa_dmpr_cmd : Real
+in Fan_On_Off_Status__Supply_Fan : Boolean
+in Occupancy_Command : Boolean
+in Damper_Position_Command__Outside_Damper : Real
 out yFault : Boolean
 block notOcc = CDL.Logical.Not
 block otherSide = CDL.Reals.LessThreshold(t = 5.0)
@@ -15,7 +15,7 @@ dmprOpen.y -> unjustified.u2
 unoccRun.y -> unjustified.u1
 unjustified.y -> persist.u
 persist.y -> yFault
-sf_status -> unoccRun.u1
-occ_schedule -> notOcc.u
-oa_dmpr_cmd -> otherSide.u
+Fan_On_Off_Status__Supply_Fan -> unoccRun.u1
+Occupancy_Command -> notOcc.u
+Damper_Position_Command__Outside_Damper -> otherSide.u
 otherSide.y -> dmprOpen.u

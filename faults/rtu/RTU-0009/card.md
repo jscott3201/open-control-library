@@ -30,8 +30,8 @@ playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor running and settled — the packaged-unit analogue of the source's tested mode. One instance per refrigerant circuit; a two-circuit rooftop needs two, each with its own probes and its own band."
 preconditions: "The host gates this rule end to end and there is no in-rule evaluability output: silence outside the gates is NO_EVAL by frontmatter, not a healthy charge. comp_status must have been true continuously for at least 10 min — subcooling on the source's rig took roughly 5-8 min to settle after a start — and the host must hold evaluation off across a compressor STAGE change, which comp_status does not report: unloading leaves the condenser holding more liquid than the running stage needs. Evaluation must also be suspended while low-ambient head-pressure control is active — cycled or slowed condenser fans, or a flooded-condenser valve, hold liquid in the coil on purpose and produce this rule's exact signature on a correctly charged unit. No point in this dictionary reports that state, so the gate can only be host-side. cond_sat_temp is host-derived through a refrigerant P-T lookup and the lookup must match the refrigerant actually in the machine; on rooftops replaced since the A2L transition that is often no longer the R-410A a site template assumes, and the wrong table offsets every subcooling reading by a near-constant the rule cannot distinguish from charge. liquid_temp must be sensed between the condenser outlet and the metering device, insulated from the condenser discharge airstream it sits in. subcooling_high_band must be commissioned against this unit's own known-good subcooling before any verdict means anything (see Deviations)."
 points:
-  - cond_sat_temp
-  - liquid_temp
+  - Condensing_Refrigerant_Saturation_Temperature
+  - Liquid_Line_Refrigerant_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while liquid subcooling (cond_sat_temp − liquid_temp) has stayed above subcooling_high_band continuously for at least alarm_delay
@@ -55,9 +55,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:64a6de69421c9d249d1d430ef794a5b8a4a596b50f08faf5aec7de9423b9244d"
+  content_id: "oce:canon1:f00865cda802dd5360e42f71a86aa5a163adaead918292c7e455ca9fc5711995"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:73fd87f256d251c4dd385080c71446c3"
+  spec_id: "spec:fnv1a128:7dc7a7ecf0a0af332f0bfa3d5c763701"
   mutants: { caught: 3, total: 3 }
 ---
 

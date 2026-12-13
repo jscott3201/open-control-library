@@ -27,9 +27,9 @@ playbooks: [cooling-tower-performance]
 operating_states: "Condenser loop rejecting heat — a chiller loaded, condenser water circulating, and the tower enabled with its fan above min_fan_speed_for_eval. yFanOk covers the fan half of that state; the chiller-loaded half is the host's to enforce, and the rule is wrong without it (see Deviations)."
 preconditions: "tower_entering_temp and tower_leaving_temp must describe the same tower cell (or the same common header) at the same moment, and the loop-side binding must follow points/tower.points.json: LEAVING is the cold basin outlet that feeds the chiller condenser, ENTERING is the warm chiller-leaving water. Bound the other way round the rule reports a permanent fault on a healthy tower (pinned by loop_side_semantics_inverted). Condenser water flow is not a point of this rule and cannot be: range = heat rejected / (flow x cp), so a flow increase collapses range with no tower degradation whatever — a second condenser pump staged on, a VFD forced to 100%, a balancing valve opened. A finding therefore names the pair {flow, heat rejected}, never the tower alone, and the cooling-tower playbook's step 1.3 checks flow first. The loop must actually be rejecting heat: a tower circulating with the chiller off equalises entering and leaving and alarms permanently, so gate host-side on chiller or condenser-pump status. Bind tower_fan_speed from VFD FEEDBACK where the point exists — where only the command is available, a fan tripped, in hand, or locked out reads a healthy speed while moving no air, and the host must add tower_fan_status to the gate. On a multi-cell tower bind per cell where the cells are sensed individually; common-header temperatures mix a starved cell with a working one and dilute the range of both. Both temperatures must be in °C (the rule converts nothing), and range_low_band must be commissioned from this tower's own full-load range before any verdict means anything — the shipped 1.0 K is a placeholder (see Deviations). Evaluability is signalled in-rule by yFanOk; when it is false the verdict is NO_EVAL, not a healthy tower."
 points:
-  - tower_entering_temp
-  - tower_leaving_temp
-  - tower_fan_speed
+  - Leaving_Condenser_Water_Temperature_Sensor
+  - Entering_Condenser_Water_Temperature_Sensor
+  - Motor_Speed_Sensor__Cooling_Tower_Fan
 outputs:
   - name: yFault
     description: True while the tower range has stayed below range_low_band with the fan above min_fan_speed_for_eval, continuously for at least alarm_delay
@@ -60,9 +60,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:52e999eaaed24ef01dfe0551c5cda6f80a5e40cee462ae01a3bdaef3916ade85"
+  content_id: "oce:canon1:9da0c173e7edb3f452ac0e38544a629d827db2da8b5dd3e7361c368353370107"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:271a5554784f0b91ae4d9d7c467dc529"
+  spec_id: "spec:fnv1a128:eeaf00cddf83bdfa5f251ef44e8cd301"
   mutants: { caught: 3, total: 3 }
 ---
 

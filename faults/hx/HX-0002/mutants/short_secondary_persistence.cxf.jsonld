@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hx_0002.exchange_cmd"
+          "@id": "urn:open-control-library:bundle:hx_0002.Enable_Command"
         },
         {
-          "@id": "urn:open-control-library:bundle:hx_0002.primary_flow"
+          "@id": "urn:open-control-library:bundle:hx_0002.Primary_Water_Flow_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:hx_0002.secondary_flow"
+          "@id": "urn:open-control-library:bundle:hx_0002.Secondary_Water_Flow_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -408,7 +408,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hx_0002.exchange_cmd",
+      "@id": "urn:open-control-library:bundle:hx_0002.Enable_Command",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -423,7 +423,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hx_0002.primary_flow",
+      "@id": "urn:open-control-library:bundle:hx_0002.Primary_Water_Flow_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -435,7 +435,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hx_0002.secondary_flow",
+      "@id": "urn:open-control-library:bundle:hx_0002.Secondary_Water_Flow_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

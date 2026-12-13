@@ -1,6 +1,6 @@
 sequence fcu_0001
 derived_from none
-in operating_state : Integer
+in Operating_Mode_Status : Integer
 out yFault : Boolean
 out yWindowFull : Boolean
 block chg = CDL.Integers.Change(pre_u_start = 0)
@@ -26,4 +26,4 @@ windowFull.y -> gate.u2
 windowFull.y -> yWindowFull
 gate.y -> persist.u
 persist.y -> yFault
-operating_state -> chg.u
+Operating_Mode_Status -> chg.u

@@ -26,9 +26,9 @@ playbooks: [hot-water-plant-faults]
 operating_states: "boiler firing and settled at its current fire — one rule instance per boiler, each carrying that boiler's fitted line"
 preconditions: "fuel_power and thermal_power must be computed on the same heating-value convention the baseline was fitted on. The point dictionary's warning on fuel_power is the one that bites hardest here: fuel input derived from flow × HHV and fuel input derived from flow × LHV differ by roughly 10% for natural gas, so an efficiency computed one way against a line fitted the other way is off by roughly eight efficiency points near 80% efficiency, more than the five-point threshold. Pick one convention per site, record it, and refit if it ever changes. The host owns the baseline: it runs the learning_period_days (14 d) regression of efficiency against boiler_firing_rate for THIS boiler and writes the result into eff_baseline_slope and eff_baseline_intercept with set_param. Until it has, the rule is comparing against shipped placeholders and means nothing (see Deviations). boiler_firing_rate must also lie inside the range the line was fitted over — the graph extrapolates forever and knows nothing about where the fit stops being physical. thermal_power is almost always a host-computed virtual point (HW flow × ΔT × cp); its provenance is part of the baseline's validity, not separate from it, and a flow meter that reads 5% high moves an 80% measured efficiency up by four percentage points. The boiler must be firing and settled: the minutes after a light-off are spent heating the vessel rather than the water, and they read as degraded on physics. Evaluability is signalled in-rule by yFuelOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
-  - thermal_power
-  - fuel_power
-  - boiler_firing_rate
+  - Thermal_Power_Sensor
+  - Fuel_Input_Power
+  - Firing_Rate_Sensor
 outputs:
   - name: yFault
     description: True while the measured efficiency has stayed more than efficiency_threshold below the fitted baseline for the current firing rate, continuously for at least alarm_delay
@@ -69,9 +69,9 @@ emissions:
   scope: "1"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:de2e4427ae4a686d7d4be802d4b1871fd4c5b609572186f90cefb2d935799108"
+  content_id: "oce:canon1:ed1cc2ccf66edf9cf6b5263de612b8d17c620c57f34e1f440773e2a20122114b"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:0e1c926488834acd141e6cb641c672ab"
+  spec_id: "spec:fnv1a128:83f783a20ad649df0652372c6c1a6152"
   mutants: { caught: 3, total: 3 }
 ---
 

@@ -1,10 +1,10 @@
 sequence rtu_0006
 derived_from none
-in oat : Real
-in rat : Real
-in mat : Real
-in sf_status : Boolean
-in occ_schedule : Boolean
+in Outside_Air_Temperature_Sensor : Real
+in Return_Air_Temperature_Sensor : Real
+in Mixed_Air_Temperature_Sensor : Real
+in Fan_On_Off_Status__Supply_Fan : Boolean
+in Occupancy_Command : Boolean
 out yFault : Boolean
 out yTempDeltaOk : Boolean
 block matRat = CDL.Reals.Subtract
@@ -33,9 +33,9 @@ deficitBig.y -> and2.u1
 and2.y -> gate.u1
 gate.y -> persist.u
 and1.y -> yFault
-oat -> oatRat.u1
-rat -> matRat.u2
-rat -> oatRat.u2
-mat -> matRat.u1
-sf_status -> and2.u2
-occ_schedule -> and1.u2
+Outside_Air_Temperature_Sensor -> oatRat.u1
+Return_Air_Temperature_Sensor -> matRat.u2
+Return_Air_Temperature_Sensor -> oatRat.u2
+Mixed_Air_Temperature_Sensor -> matRat.u1
+Fan_On_Off_Status__Supply_Fan -> and2.u2
+Occupancy_Command -> and1.u2

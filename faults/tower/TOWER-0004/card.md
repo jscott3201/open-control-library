@@ -25,8 +25,8 @@ playbooks: [cooling-tower-performance]
 operating_states: "all states in which the final individual fan/cell command and an independent proof of that same fan's operation are authoritative"
 preconditions: "Bind tower_fan_cmd after cell staging, free-convection logic, minimum on/off timing, vibration lockout, and ordinary safeties; a plant tower-enable request is not a per-fan final command. Bind tower_fan_status to independent electrical, airflow, rotation, or auxiliary-contact proof for the same fan, never to an echoed command or an OR of the tower fleet. Evaluate one rule instance per independently commanded fan/cell. Normalize multi-speed stages to Boolean only when any-commanded-stage and any-proven-stage preserve real transitions. Inputs must be fresh and time-aligned, and both timers must exceed normal delivery latency and the real mechanical sequence. Exclude maintenance, local/manual operation, exercise tests, approved coast-down, vibration or OEM safety actions, and any state in which another controller owns the fan; otherwise report NO_EVAL."
 points:
-  - tower_fan_cmd
-  - tower_fan_status
+  - Start_Stop_Command__Cooling_Tower_Fan
+  - Fan_On_Off_Status__Cooling_Tower_Fan
 outputs:
   - name: yFault
     description: True while either independent command/status mismatch has matured through its own proof timer
@@ -54,9 +54,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:98a8b511b5ff78b91487d1a7e691586e82ce974f319fb33992e1a2e659d32a6d"
+  content_id: "oce:canon1:9a0b02fe6222cf845a2bd94e9e86ef06fd930e0ca2333db1a442d5bc84768497"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:66953ba6686c6654db3efc0aeafcf81f"
+  spec_id: "spec:fnv1a128:d3b2f8a783f7cdfa3bde638335a687de"
   mutants: { caught: 2, total: 2 }
 ---
 

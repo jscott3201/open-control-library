@@ -23,8 +23,8 @@
       "name": "tracking_normally",
       "description": "Measured primary airflow equals its active target.",
       "inputs": {
-        "primary_airflow": 100.0,
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Sensor": 100.0,
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {
@@ -57,8 +57,8 @@
       "name": "sustained_low_flow",
       "description": "A 20.1% deficit drives only the low diagnostic and matures after the 600 s persistence margin.",
       "inputs": {
-        "primary_airflow": 79.9,
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Sensor": 79.9,
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {
@@ -97,8 +97,8 @@
       "name": "sustained_high_flow",
       "description": "A 20.1% excess drives only the high diagnostic and matures independently.",
       "inputs": {
-        "primary_airflow": 120.1,
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Sensor": 120.1,
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {
@@ -137,8 +137,8 @@
       "name": "low_error_exactly_at_threshold",
       "description": "At exactly 80 L/s against 100 L/s, residual equals allowance and the strict comparison is clear.",
       "inputs": {
-        "primary_airflow": 80.0,
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Sensor": 80.0,
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {
@@ -171,8 +171,8 @@
       "name": "high_error_exactly_at_threshold",
       "description": "At exactly 120 L/s against 100 L/s, residual equals allowance and the strict comparison is clear.",
       "inputs": {
-        "primary_airflow": 120.0,
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Sensor": 120.0,
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {
@@ -205,8 +205,8 @@
       "name": "setpoint_below_minimum",
       "description": "A 49.9 L/s target is below the evaluability floor; all diagnostic and fault outputs stay false.",
       "inputs": {
-        "primary_airflow": 0.0,
-        "primary_airflow_sp": 49.9
+        "Supply_Air_Flow_Sensor": 0.0,
+        "Supply_Air_Flow_Setpoint": 49.9
       },
       "expect": [
         {
@@ -239,8 +239,8 @@
       "name": "setpoint_exactly_at_minimum",
       "description": "The strict floor leaves exactly 50 L/s non-evaluable.",
       "inputs": {
-        "primary_airflow": 0.0,
-        "primary_airflow_sp": 50.0
+        "Supply_Air_Flow_Sensor": 0.0,
+        "Supply_Air_Flow_Setpoint": 50.0
       },
       "expect": [
         {
@@ -273,8 +273,8 @@
       "name": "setpoint_just_above_minimum",
       "description": "A 50.1 L/s setpoint is above the 50 L/s floor and is evaluable when measured flow tracks it.",
       "inputs": {
-        "primary_airflow": 50.1,
-        "primary_airflow_sp": 50.1
+        "Supply_Air_Flow_Sensor": 50.1,
+        "Supply_Air_Flow_Setpoint": 50.1
       },
       "expect": [
         {
@@ -307,8 +307,8 @@
       "name": "zero_setpoint_zero_flow",
       "description": "The zero/zero case cannot divide because this graph has no Divide block; the floor reports NO_EVAL.",
       "inputs": {
-        "primary_airflow": 0.0,
-        "primary_airflow_sp": 0.0
+        "Supply_Air_Flow_Sensor": 0.0,
+        "Supply_Air_Flow_Setpoint": 0.0
       },
       "expect": [
         {
@@ -341,7 +341,7 @@
       "name": "violation_ends_one_step_before_persistence",
       "description": "A deficit clears at 540 s, one evaluator step before 600 s, and never matures.",
       "inputs": {
-        "primary_airflow": [
+        "Supply_Air_Flow_Sensor": [
           {
             "t": 0,
             "value": 70.0
@@ -351,7 +351,7 @@
             "value": 100.0
           }
         ],
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {
@@ -384,7 +384,7 @@
       "name": "mature_low_fault_recovers",
       "description": "A mature low-flow alarm clears immediately when measured flow returns to target.",
       "inputs": {
-        "primary_airflow": [
+        "Supply_Air_Flow_Sensor": [
           {
             "t": 0,
             "value": 70.0
@@ -394,7 +394,7 @@
             "value": 100.0
           }
         ],
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {
@@ -439,7 +439,7 @@
       "name": "two_short_episodes_reset",
       "description": "Two four-minute deficits separated by compliant tracking cannot accumulate age.",
       "inputs": {
-        "primary_airflow": [
+        "Supply_Air_Flow_Sensor": [
           {
             "t": 0,
             "value": 70.0
@@ -457,7 +457,7 @@
             "value": 100.0
           }
         ],
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {
@@ -472,7 +472,7 @@
       "name": "sampled_direction_handoff_preserves_age",
       "description": "A direct sampled low-to-high handoff stays continuously outside the band, so the shared persistence timer keeps its age while direction flags swap.",
       "inputs": {
-        "primary_airflow": [
+        "Supply_Air_Flow_Sensor": [
           {
             "t": 0,
             "value": 70.0
@@ -482,7 +482,7 @@
             "value": 130.0
           }
         ],
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {
@@ -527,8 +527,8 @@
       "name": "active_setpoint_ramp_raw_transient",
       "description": "An unexcluded setpoint step creates a short raw deficit; the host must wait for the active target and controller to settle.",
       "inputs": {
-        "primary_airflow": 60.0,
-        "primary_airflow_sp": [
+        "Supply_Air_Flow_Sensor": 60.0,
+        "Supply_Air_Flow_Setpoint": [
           {
             "t": 0,
             "value": 60.0
@@ -556,8 +556,8 @@
       "name": "upstream_ahu_off_raw_false_positive",
       "description": "With an active target left behind while the AHU is off, the raw graph alarms; the host must report NO_EVAL for unavailable upstream fan/static pressure.",
       "inputs": {
-        "primary_airflow": 0.0,
-        "primary_airflow_sp": 100.0
+        "Supply_Air_Flow_Sensor": 0.0,
+        "Supply_Air_Flow_Setpoint": 100.0
       },
       "expect": [
         {

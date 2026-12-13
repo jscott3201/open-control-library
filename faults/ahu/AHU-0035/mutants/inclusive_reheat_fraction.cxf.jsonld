@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0035.zone_dmpr_fraction_open"
+          "@id": "urn:open-control-library:bundle:ahu_0035.Zone_Damper_Open_Fraction"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0035.zone_reheat_fraction"
+          "@id": "urn:open-control-library:bundle:ahu_0035.Zone_Reheat_Fraction"
         }
       ],
       "S231:hasOutput": [
@@ -274,7 +274,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0035.zone_dmpr_fraction_open",
+      "@id": "urn:open-control-library:bundle:ahu_0035.Zone_Damper_Open_Fraction",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -286,7 +286,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0035.zone_reheat_fraction",
+      "@id": "urn:open-control-library:bundle:ahu_0035.Zone_Reheat_Fraction",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

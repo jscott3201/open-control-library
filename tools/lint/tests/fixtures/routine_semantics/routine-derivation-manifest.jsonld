@@ -90,7 +90,7 @@
       "source_id": "urn:open-control-library:source:north-zone-temperature",
       "source": {
         "kind": "canonical-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_air_temperature",
+        "canonical_point_ref": "points/synthetic.points.json#Zone_Air_Temperature_Sensor",
         "value_kind": "real",
         "qudt_unit": "unit:DEG_C",
         "member_id": "north-zone"
@@ -103,7 +103,7 @@
       "source_id": "urn:open-control-library:source:south-zone-temperature",
       "source": {
         "kind": "canonical-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_air_temperature",
+        "canonical_point_ref": "points/synthetic.points.json#Zone_Air_Temperature_Sensor",
         "value_kind": "real",
         "qudt_unit": "unit:DEG_C",
         "member_id": "south-zone"
@@ -116,7 +116,7 @@
       "source_id": "urn:open-control-library:source:service-zone-temperature",
       "source": {
         "kind": "canonical-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_air_temperature",
+        "canonical_point_ref": "points/synthetic.points.json#Zone_Air_Temperature_Sensor",
         "value_kind": "real",
         "qudt_unit": "unit:DEG_C",
         "member_id": "service-zone"

@@ -1,7 +1,7 @@
 sequence pmp_0003
 derived_from none
-in pump_cmd : Boolean
-in pump_status : Boolean
+in Start_Stop_Command : Boolean
+in Pump_On_Off_Status : Boolean
 out yFault : Boolean
 out yFailToStart : Boolean
 out yUnexpectedRun : Boolean
@@ -21,7 +21,7 @@ runCond.y -> stopProof.u
 stopProof.y -> anyDir.u1
 stopProof.y -> yUnexpectedRun
 anyDir.y -> yFault
-pump_cmd -> failCond.u1
-pump_cmd -> notCmd.u
-pump_status -> runCond.u2
-pump_status -> notSts.u
+Start_Stop_Command -> failCond.u1
+Start_Stop_Command -> notCmd.u
+Pump_On_Off_Status -> runCond.u2
+Pump_On_Off_Status -> notSts.u

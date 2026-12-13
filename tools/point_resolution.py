@@ -7,14 +7,13 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-
 POINTS_ROOT = Path("points")
 POINT_SCHEMA = "ocl/points/v1"
 TOP_LEVEL_REQUIRED_KEYS = frozenset(
-    ("schema", "equipment", "namespaces", "imports", "aliases", "points")
+    ("schema", "equipment", "namespaces", "imports", "equipment_class", "points")
 )
 TOP_LEVEL_OPTIONAL_KEYS = frozenset(("notes",))
-ALIAS_KEYS = frozenset(("name", "target"))
+POINT_NAME = r"[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*(?:__(?:[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*|[a-z][a-z0-9]*(?:_[a-z0-9]+)*))?"
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
 DICTIONARY_PATH_RE = re.compile(
@@ -22,7 +21,7 @@ DICTIONARY_PATH_RE = re.compile(
 )
 POINT_REF_RE = re.compile(
     r"^(points/[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.points\.json)"
-    r"#([a-z][a-z0-9]*(?:_[a-z0-9]+)*)$"
+    rf"#({POINT_NAME})$"
 )
 
 
@@ -117,12 +116,7 @@ class PointDictionary:
     path: str
     document: dict
     imports: tuple[str, ...]
-    aliases: tuple[tuple[str, str], ...]
     points: dict[str, dict]
-
-    def alias_target(self, name):
-        return dict(self.aliases).get(name)
-
 
 @dataclass(frozen=True)
 class PointCorpus:
@@ -141,17 +135,16 @@ class PointCorpus:
         path = Path(dictionary_path).as_posix()
         if DICTIONARY_PATH_RE.fullmatch(path) is None:
             raise PointResolutionError(f"malformed dictionary path {path!r}")
-        if not _valid_name(name):
+        if not isinstance(name, str) or not re.fullmatch(POINT_NAME, name):
             raise PointResolutionError(f"malformed bare point name {name!r}")
         dictionary = self.dictionaries.get(path)
         if dictionary is None:
             raise PointResolutionError(f"point dictionary {path!r} is missing")
-        if name in dictionary.points:
-            return ResolvedPoint(path, name, dictionary.points[name])
-        target = dictionary.alias_target(name)
-        if target is not None:
-            return self._resolve_alias(path, name, target)
-        raise PointResolutionError(f"{path} has no local point or alias {name!r}")
+        for source in (path, *dictionary.imports):
+            points = self.dictionaries[source].points
+            if name in points:
+                return ResolvedPoint(source, name, points[name])
+        raise PointResolutionError(f"{path} has no local or imported point {name!r}")
 
     def resolve_ref(self, ref):
         self.require_valid()
@@ -162,21 +155,6 @@ class PointCorpus:
             raise PointResolutionError(f"malformed point reference {ref!r}")
         path, name = match.groups()
         return self.resolve_bare(path, name)
-
-    def _resolve_alias(self, source_path, alias_name, target):
-        match = POINT_REF_RE.fullmatch(target)
-        if match is None:
-            raise PointResolutionError(
-                f"{source_path} alias {alias_name!r} has malformed target {target!r}"
-            )
-        target_path, target_name = match.groups()
-        dictionary = self.dictionaries.get(target_path)
-        if dictionary is None or target_name not in dictionary.points:
-            raise PointResolutionError(
-                f"{source_path} alias {alias_name!r} does not target a concrete point"
-            )
-        return ResolvedPoint(target_path, target_name, dictionary.points[target_name])
-
 
 def _dictionary_identity(value, path, errors):
     label = path.as_posix()
@@ -206,9 +184,9 @@ def _local_points(value, path, errors):
             errors.append(f"{point_label}: must be an object")
             continue
         name = point.get("name")
-        if not _valid_name(name):
+        if not isinstance(name, str) or not re.fullmatch(POINT_NAME, name):
             errors.append(
-                f"{point_label}.name: must be a lower-case snake_case identifier"
+                f"{point_label}.name: invalid class or qualified name"
             )
             continue
         if name in first_indices:
@@ -248,48 +226,6 @@ def _imports(value, path, errors):
             errors.append(f"{import_label}: self-import is forbidden")
             continue
         valid.append(target)
-    return tuple(valid)
-
-
-def _aliases(value, path, local_points, errors):
-    label = path.as_posix()
-    aliases = value.get("aliases")
-    if not isinstance(aliases, list):
-        errors.append(f"{label}: aliases must be an array")
-        return ()
-    valid = []
-    first_indices = {}
-    for index, alias in enumerate(aliases):
-        alias_label = f"{label}: aliases[{index}]"
-        if not isinstance(alias, dict):
-            errors.append(f"{alias_label}: must be an object")
-            continue
-        _check_keys(alias, ALIAS_KEYS, frozenset(), alias_label, errors)
-        name = alias.get("name")
-        target = alias.get("target")
-        name_valid = _valid_name(name)
-        if not name_valid:
-            errors.append(
-                f"{alias_label}.name: must be a lower-case snake_case identifier"
-            )
-        elif name in first_indices:
-            errors.append(
-                f"{alias_label}.name: duplicate {name!r}; first used at index "
-                f"{first_indices[name]}"
-            )
-            name_valid = False
-        else:
-            first_indices[name] = index
-            if name in local_points:
-                errors.append(f"{alias_label}.name: collides with local point {name!r}")
-                name_valid = False
-        target_valid = isinstance(target, str) and POINT_REF_RE.fullmatch(target) is not None
-        if not target_valid:
-            errors.append(
-                f"{alias_label}.target: must be points/<family>.points.json#<name>"
-            )
-        if name_valid and target_valid:
-            valid.append((name, target))
     return tuple(valid)
 
 
@@ -352,9 +288,8 @@ def load_point_corpus(repo_root):
         _dictionary_identity(value, path, errors)
         points = _local_points(value, path, errors)
         imports = _imports(value, path, errors)
-        aliases = _aliases(value, path, points, errors)
         dictionaries[path_string] = PointDictionary(
-            path_string, value, imports, aliases, points
+            path_string, value, imports, points
         )
 
     for path in sorted(dictionaries):
@@ -362,32 +297,19 @@ def load_point_corpus(repo_root):
         for index, target in enumerate(dictionary.imports):
             if target not in dictionaries:
                 errors.append(f"{path}: imports[{index}]: target {target!r} is missing")
-        imported = set(dictionary.imports)
-        for index, (name, target) in enumerate(dictionary.aliases):
-            match = POINT_REF_RE.fullmatch(target)
-            if match is None:
-                continue
-            target_path, target_name = match.groups()
-            alias_label = f"{path}: aliases[{index}]"
-            if target_path not in imported:
-                errors.append(
-                    f"{alias_label}.target: target path {target_path!r} is not in imports"
-                )
-                continue
-            target_dictionary = dictionaries.get(target_path)
-            if target_dictionary is None:
-                errors.append(
-                    f"{alias_label}.target: target dictionary {target_path!r} is missing"
-                )
-                continue
-            if target_name in dict(target_dictionary.aliases):
-                errors.append(
-                    f"{alias_label}.target: alias-to-alias target {target!r} is forbidden"
-                )
-            elif target_name not in target_dictionary.points:
-                errors.append(
-                    f"{alias_label}.target: concrete point {target!r} is missing"
-                )
+        for field in ("name", "label"):
+            seen = set()
+            for source in (path, *dictionary.imports):
+                if source not in dictionaries:
+                    continue
+                for point in dictionaries[source].points.values():
+                    key = point.get(field)
+                    if not isinstance(key, str) or not key.strip():
+                        errors.append(f"{source}: missing or empty {field}")
+                    elif key in seen:
+                        errors.append(f"{path}: ambiguous {field} {key!r}")
+                    else:
+                        seen.add(key)
 
     errors.extend(_cycle_errors(dictionaries))
     return PointCorpus(paths, documents, dictionaries, tuple(sorted(errors)))

@@ -47,7 +47,7 @@
       "name": "flat_day_faults_at_close_only",
       "description": "Constant sat_sp=13.0 with every sample valid for one full local day: NO_EVAL on every tick except the 00:00 close tick, where the completed day (288 accepted, range 0) is a fault. The close tick's own sat_sp=17.0 with sample_ok=false starts no range",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -57,7 +57,7 @@
             "value": 739632
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -67,7 +67,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -121,7 +121,7 @@
       "name": "resetting_day_healthy_at_close",
       "description": "Reset working: sat_sp steps 17.0→13.0 mid-day (range 4.0), all samples valid — the completed day is healthy at the close tick and NO_EVAL everywhere else",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -131,7 +131,7 @@
             "value": 739632
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -141,7 +141,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 17.0
@@ -183,7 +183,7 @@
       "name": "first_sample_extreme_then_range_and_count_reset_three_days",
       "description": "Only the first sample of day 0 is low: the day is not flat. Day 1 stays high and faults, showing day 0's low did not carry over. Day 2 opens high then drops, so it is not flat either.",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -201,7 +201,7 @@
             "value": 739634
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -211,7 +211,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -293,7 +293,7 @@
       "name": "low_and_high_excursions_each_matter",
       "description": "Day 0 is constant lo except a high excursion on the last tick (23:55); day 1 is constant hi except a low excursion on its last tick. Each excursion alone widens that day's range past the threshold — healthy both days — so neither extremum may be dropped",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -307,7 +307,7 @@
             "value": 739633
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -317,7 +317,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -375,7 +375,7 @@
       "name": "count_resets_between_days",
       "description": "Day 0 has exactly 10 accepted samples (fault). Day 1 has exactly 9 accepted samples at a different level — NO_EVAL at its close, proving the count reset (a carried count would reach 19 and wrongly evaluate). Day 2 has 10 accepted samples spanning lo→hi — healthy",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -393,7 +393,7 @@
             "value": 739634
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -419,7 +419,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -489,7 +489,7 @@
       "name": "nine_valid_samples_no_eval_fan_off_extremes_excluded",
       "description": "Only the first 9 ticks are valid (at lo); the remaining 279 ticks are fan-off/invalid with sat_sp=100.0. Nine accepted samples cannot close a day: NO_EVAL at 00:00, and the invalid extremes must not widen anything",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -499,7 +499,7 @@
             "value": 739632
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -509,7 +509,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -539,7 +539,7 @@
       "name": "ten_valid_samples_fan_off_extremes_excluded",
       "description": "Exactly the first 10 ticks are valid at lo; all later ticks are fan-off/invalid at sat_sp=100.0. Ten accepted samples close the day: range 0 over accepted samples only — fault, proving invalid extremes neither widen nor flatten",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -549,7 +549,7 @@
             "value": 739632
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -559,7 +559,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -613,7 +613,7 @@
       "name": "empty_prior_day_no_eval_then_recovers",
       "description": "Day 0 full and flat (fault). Day 1 is wholly empty — sample_ok=false on every tick at sat_sp=100.0 — so its close is NO_EVAL, never healthy. Day 2 is full and flat again: fault, proving recovery after an empty day resets cleanly",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -631,7 +631,7 @@
             "value": 739634
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -649,7 +649,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -731,19 +731,19 @@
       "name": "rollback_discards_sufficient_day_then_recovers",
       "description": "A backward date change discards a full day at 13 °C without publishing it. The rolled-back date has nine accepted samples at 17 °C, so even its adjacent close is insufficient. The next date has ten at 17 °C: range 0 K, fault at its close only.",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           { "t": 0, "value": 739631 },
           { "t": 86400, "value": 739630 },
           { "t": 172800, "value": 739631 },
           { "t": 259200, "value": 739632 }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           { "t": 0, "value": true },
           { "t": 89100, "value": false },
           { "t": 172800, "value": true },
           { "t": 175800, "value": false }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           { "t": 0, "value": 13.0 },
           { "t": 86400, "value": 17.0 }
         ]
@@ -761,7 +761,7 @@
       "name": "skipped_date_no_eval_then_recovers",
       "description": "Day D is full and flat, but the next tick supplied is ordinal D+2 — a skipped date, d=2, not the adjacent D+1: NO_EVAL and the stale day is discarded rather than evaluated late. The D+2 day itself is full and flat and faults at its own adjacent close",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -775,7 +775,7 @@
             "value": 739634
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -785,7 +785,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -835,7 +835,7 @@
       "name": "threshold_edges_three_consecutive_days_zero_anchor",
       "description": "Three zero-anchored days, each with the extreme on the last tick (23:55) only. Day 0 range is exactly the threshold (1.1111111111111112): fault (≤). Day 1 range is one float below (1.111111111111111): fault. Day 2 range is one float above (1.1111111111111114): healthy. Consecutive closes also prove extrema reset between days",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -853,7 +853,7 @@
             "value": 739634
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -863,7 +863,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 0.0
@@ -973,7 +973,7 @@
       "name": "midnight_attribution_2355_0000_0005",
       "description": "Day 0 is flat lo through 23:55 (its last tick, t=86100). The 00:00 close tick carries sat_sp=99.0 with sample_ok=true: it must NOT enter day 0's range (day 0 faults) and MUST be day 1's first accepted sample — day 1 then has exactly 10 accepted samples (00:00, 00:05, and eight more), all at 99.0, and faults at its close. Counting the close tick into the wrong day breaks one of the two verdicts",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -987,7 +987,7 @@
             "value": 739633
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -997,7 +997,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -1079,9 +1079,9 @@
       "name": "excursions_on_both_sides_of_first_sample",
       "description": "Ten accepted samples start at 14 °C, dip to 13.2 °C and rise to 14.8 °C. Neither excursion alone exceeds 10/9 K from the first sample, but the full span does: evaluable, not flat.",
       "inputs": {
-        "local_day": [{ "t": 0, "value": 739631 }, { "t": 86400, "value": 739632 }],
-        "sample_ok": [{ "t": 0, "value": true }, { "t": 3000, "value": false }],
-        "sat_sp": [{ "t": 0, "value": 14.0 }, { "t": 300, "value": 13.2 }, { "t": 2700, "value": 14.8 }]
+        "SoftwareSignal__local_day": [{ "t": 0, "value": 739631 }, { "t": 86400, "value": 739632 }],
+        "SoftwareSignal__sample_ok": [{ "t": 0, "value": true }, { "t": 3000, "value": false }],
+        "Supply_Air_Temperature_Setpoint": [{ "t": 0, "value": 14.0 }, { "t": 300, "value": 13.2 }, { "t": 2700, "value": 14.8 }]
       },
       "expect": [
         { "output": "yDayOk", "from_s": 0, "to_s": 86100, "equals": false },
@@ -1094,7 +1094,7 @@
       "name": "nonmonotone_signed_range",
       "description": "Day 0 spans −5 to +5 °C and returns to its first value: not flat. On day 1, opposite-signed extrema are exactly 10/9 K apart, so equality counts as flat.",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739631
@@ -1108,7 +1108,7 @@
             "value": 739633
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -1118,7 +1118,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 5.0
@@ -1200,7 +1200,7 @@
       "name": "dst_spring_forward_23h_day",
       "description": "Host-supplied civil dates: 2026-03-08 in America/New_York is a 23-hour local day (276 five-minute ticks), closing at t=82800 when local_day advances to 2026-03-09. Flat and fully valid: fault at that close tick only",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739683
@@ -1210,7 +1210,7 @@
             "value": 739684
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -1220,7 +1220,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
@@ -1270,7 +1270,7 @@
       "name": "dst_fall_back_25h_day",
       "description": "Host-supplied civil dates: 2026-11-01 in America/New_York is a 25-hour local day (300 five-minute ticks, the repeated hour sharing one ordinal), closing at t=90000 when local_day advances to 2026-11-02. Flat and fully valid: fault at that close tick only",
       "inputs": {
-        "local_day": [
+        "SoftwareSignal__local_day": [
           {
             "t": 0,
             "value": 739921
@@ -1280,7 +1280,7 @@
             "value": 739922
           }
         ],
-        "sample_ok": [
+        "SoftwareSignal__sample_ok": [
           {
             "t": 0,
             "value": true
@@ -1290,7 +1290,7 @@
             "value": false
           }
         ],
-        "sat_sp": [
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 13.0
