@@ -7,7 +7,7 @@ it cannot establish what was commanded.
 
 ## Bind one air handler
 
-Find AHU-0016 in the [fault index](../../registry.json). Read the card's
+Find AHU-0016 in the [fault index](https://jscott3201.github.io/open-control-library/registry.html). Read the card's
 preconditions, inputs and deviations before using its severity. This is a
 library rule (`g36: null`), not a numbered Guideline 36 fault.
 
@@ -23,7 +23,9 @@ Both use the Brick class `Valve_Position_Command`. The suffix identifies
 which valve is **part of this AHU**. Check the point list and sequence: both
 entries are provisional because a generic heating or cooling demand may never
 reach that valve. Neither the trend name nor a class match proves the binding.
-Record the actual point IDs and scale; don't multiply an existing percent by 100.
+Record the actual point IDs and scale. **The host converts units before
+sending values to the graph.** Multiply these fractions by 100; leave an
+existing percent unchanged. The engine does not infer the trend's scale.
 Use the full input names above, not the shorter labels `htg_vlv_cmd` and
 `clg_vlv_cmd`. For an engine host, see [how names are qualified](../../SCHEMA.md#the-sequence-name-and-the-namespace).
 

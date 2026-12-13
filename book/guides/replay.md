@@ -52,8 +52,10 @@ Expect exit 0 and a silent `cmp`: the new receipt matches byte for byte.
 In `body.totals`, **7 scenarios** pass, **217 frames** execute and
 **216 instants** are checked. `body.mutants` records **3 caught**, none
 surviving. A mutant is a deliberately incorrect graph. Raising the heating
-threshold to 25% or cooling to 35% misses `both_open`; removing persistence
-alarms even on `transient_overlap`.
+threshold to 25% or cooling to 35% misses `both_open`. Look for
+`mutants/no_persistence.cxf.jsonld` in `body.mutants.entries`: its first
+failure is in `both_open` at **0 seconds**. It returns `true` immediately
+when the expectation is `false`.
 
 If `verify` exits 1, inspect failed comparisons, missing comparisons or a
 surviving mutant. Exit 2 means no verdict: check the paths and input files.

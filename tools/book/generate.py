@@ -406,13 +406,15 @@ def read_fault_aliases(root: Path) -> dict:
     return aliases
 
 
-def build_guides(registry):
+RELEASED_REGISTRY = "https://jscott3201.github.io/open-control-library/registry.html"
+
+
+def build_guides(registry, playbooks, source: Path, destination: Path):
     """Keep links browsable in Git and resolve them to the book's generated pages."""
-    destination = SRC / "guides"
     destination.mkdir()
     targets = {
         "SCHEMA.md": "schema.md",
-        "registry.json": "registry.md",
+        **{f"playbooks/{stem}.md": f"playbooks/{stem}.md" for stem, _ in playbooks},
         "routines/README.md": "routines/index.md",
     }
     for row in registry["bundles"]:
@@ -427,12 +429,21 @@ def build_guides(registry):
 
     chapters = []
     for name in ("bindings.md", "replay.md", "routines.md"):
-        text = (REPO / "book/guides" / name).read_text(encoding="utf-8")
-        text = re.sub(
-            r"\]\(\.\./\.\./([^#)]+)", lambda m: "](../" + targets.get(m[1], m[1]), text
-        )
+        text = (source / name).read_text(encoding="utf-8")
+        heading = text.partition("\n")[0]
+        if not heading.startswith("# ") or not heading[2:].strip():
+            raise ValueError(f"{name}: expected a nonempty H1 on the first line")
+
+        def resolve(match, guide=name):
+            path = match[1]
+            if path not in targets:
+                raise ValueError(f"{guide}: unmapped guide link ../../{path}")
+            return "](../" + targets[path]
+
+        text = re.sub(r"\]\(\.\./\.\./([^#)]*)", resolve, text)
+        text = text.replace(f"]({RELEASED_REGISTRY})", "](../registry.md)")
         (destination / name).write_text(text, encoding="utf-8")
-        chapters.append(f"- [{text.splitlines()[0].removeprefix('# ')}](guides/{name})")
+        chapters.append(f"- [{heading[2:].strip()}](guides/{name})")
     return chapters
 
 
@@ -459,7 +470,13 @@ def main():
             copy_svg(asset_svg, asset_svg)
     intro = (REPO / "README.md").read_text(encoding="utf-8")
     intro = intro.replace("](book/guides/", "](guides/")
-    intro = intro.replace("](registry.json)", "](registry.md)")
+    intro = re.sub(
+        r"<!-- repository-only -->.*?<!-- /repository-only -->\n",
+        "",
+        intro,
+        flags=re.DOTALL,
+    )
+    intro = intro.replace(f"]({RELEASED_REGISTRY})", "](registry.md)")
     intro = intro.replace("](SCHEMA.md", "](schema.md")
     intro = intro.replace("](routines/README.md", "](routines/index.md")
     handoff = (REPO / "Handoff.md").read_text(encoding="utf-8")
@@ -467,11 +484,12 @@ def main():
     handoff = handoff.replace("](routines/g36/PASS1-REVIEW.md)", "](routine-review.md)")
     (SRC / "handoff.md").write_text(handoff, encoding="utf-8")
     shutil.copyfile(REPO / "routines/g36/PASS1-REVIEW.md", SRC / "routine-review.md")
-    # License files are not book pages; point at the repository.
-    for lic in ("LICENSE-APACHE", "LICENSE-MIT"):
+    # Contributor and license files live in the repository, not the book.
+    for path in ("AGENTS.md", "book/README.md", "LICENSE-APACHE", "LICENSE-MIT"):
         intro = intro.replace(
-            f"]({lic})",
-            f"](https://github.com/jscott3201/open-control-library/blob/main/{lic})")
+            f"]({path}",
+            f"](https://github.com/jscott3201/open-control-library/blob/main/{path}",
+        )
     intro += (
         "\n---\n\n*This book is generated from the repository by "
         "`tools/book/generate.py`; the files above are the source of truth.*\n"
@@ -536,7 +554,7 @@ def main():
         "# Summary\n",
         "[Introduction](index.md)\n",
         "# Worked examples\n",
-        *build_guides(registry),
+        *build_guides(registry, playbooks, REPO / "book/guides", SRC / "guides"),
         "\n# Control Routines\n",
         "- [Reference catalog](routines/index.md)",
     ]

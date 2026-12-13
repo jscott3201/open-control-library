@@ -49,8 +49,13 @@ After [building the pinned tool](replay.md), run from the library root:
 )
 ```
 
-Expect 8 passing zone scenarios and 13 passing airflow scenarios, each set
-catching one mutant. The host still needs coherent, valid inputs and
+The loop stops on the first failure. On success it exits 0 and prints two
+receipts, each with `passed: true` and `body.status: "pass"`. Look at
+`body.totals.scenarios.pass` for **8** zone scenarios and **13** airflow
+scenarios, in that order. Each receipt shows `body.mutants.caught` and
+`body.mutants.total` both equal to 1.
+
+The host still needs coherent, valid inputs and
 upstream ventilation logic. A missing limit is not a zero. Neither routine
 provides damper control or safety interlocks. Both remain `reference` with
 no deployment entry. The [catalog](../../routines/README.md) separates
