@@ -88,7 +88,7 @@
       "binding": {
         "@type": "ocl:PhysicalPointBinding",
         "kind": "physical-or-bms-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_air_temperature",
+        "canonical_point_ref": "points/synthetic.points.json#Zone_Air_Temperature_Sensor",
         "brick_mapping": {
           "brick_class": "brick:Zone_Air_Temperature_Sensor"
         },
@@ -116,7 +116,7 @@
       "binding": {
         "@type": "ocl:PhysicalPointBinding",
         "kind": "physical-or-bms-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_cooling_setpoint",
+        "canonical_point_ref": "points/synthetic.points.json#Cooling_Zone_Air_Temperature_Setpoint",
         "brick_mapping": {
           "brick_class": "brick:Zone_Air_Cooling_Temperature_Setpoint"
         },

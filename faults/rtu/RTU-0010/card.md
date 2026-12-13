@@ -25,8 +25,8 @@ playbooks: [proof-of-operation]
 operating_states: "all states in which the final RTU supply-fan command and independent proof for that same fan are authoritative"
 preconditions: "Bind sf_cmd to the final supply-fan command after smoke, freeze, heat-exchanger, post-heat fan-delay, and safety logic; unit enable is valid only when it demonstrably is that final command. A commanded post-heat run must keep sf_cmd true. Bind sf_status to independent electrical, airflow, speed, rotation, or auxiliary-contact proof for the same fan. Exclude purge, smoke control, ventilation override, service, local hand mode, and any fan-delay state omitted from sf_cmd. The 120 s stop timer must exceed normal mechanical coast and proof dropout, not conceal an upstream command. Inputs must be fresh and aligned; unmet obligations are NO_EVAL, not healthy."
 points:
-  - sf_cmd
-  - sf_status
+  - Start_Stop_Command__Supply_Fan
+  - Fan_On_Off_Status__Supply_Fan
 outputs:
   - name: yFault
     description: True while either final command/status mismatch has matured through its own proof timer
@@ -54,9 +54,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:f51158e525ed648421bd6158a49c3bd1ac0a64286a2cdf17bd42269accb8fe07"
+  content_id: "oce:canon1:d10580e405afc25ae7ce37eabcfd1d3ee6ab8d3fef95dd97e8e826ac525d65f6"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:e6cdb6c3d93cd84ce0c725e9bfd46584"
+  spec_id: "spec:fnv1a128:e2c968039142f83654ee20f02efd638e"
   mutants: { caught: 3, total: 3 }
 ---
 

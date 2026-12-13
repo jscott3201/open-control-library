@@ -1,6 +1,6 @@
 sequence tower_0003
 derived_from none
-in tower_fan_status : Boolean
+in Fan_On_Off_Status__Cooling_Tower_Fan : Boolean
 out yFault : Boolean
 block off = CDL.Logical.Not
 block start = CDL.Logical.Edge(pre_u_start = false)
@@ -17,5 +17,5 @@ rate.y -> count.u
 count.y -> cntHigh.u
 cntHigh.y -> persist.u
 persist.y -> yFault
-tower_fan_status -> off.u
+Fan_On_Off_Status__Cooling_Tower_Fan -> off.u
 off.y -> start.u

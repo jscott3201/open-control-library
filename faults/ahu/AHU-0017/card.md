@@ -26,10 +26,10 @@ playbooks: [economizer-failure]
 operating_states: "OS 4 (mechanical cooling)"
 preconditions: "Supply fan running. The outdoor/return comparison must be evaluable: |oat - rat| >= TMIN (PNNL-27338 uses 5 °F for its outdoor-air-fraction work), since two sensors reading within their combined error of each other cannot establish which air is cooler. Hosts also gate on OAT sensor quality — a control sensor biased high can lock out free cooling while an independent, valid OAT input still shows favorable conditions (diagnosis 4). When either gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - oat
-  - rat
-  - clg_vlv_cmd
-  - oa_dmpr_cmd
+  - Outside_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
+  - Valve_Position_Command__Cooling_Valve
+  - Damper_Position_Command__Outside_Damper
 outputs:
   - name: yFault
     description: True while outdoor conditions have favored economizing, mechanical cooling has run, and the OA damper has stayed below econ_damper_threshold, all continuously for at least alarm_delay
@@ -84,9 +84,9 @@ validation:
     scenarios: 32
     failures: 0
 verified:
-  content_id: "oce:canon1:2f7d94574dc8d91b0246576cc3b6c15c3b7d14f73bc62c09d8ab214a0424d323"
+  content_id: "oce:canon1:6ac525f36ee7ed68a8c9d25d38f772b7e02f580ac898d0c4ee48669cb699bc67"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:53f4ab87dc7064b5473ca02b49ed3c0c"
+  spec_id: "spec:fnv1a128:81421c6442a262a5c7ec7e4dc2704361"
   mutants: { caught: 5, total: 5 }
 ---
 

@@ -8,7 +8,7 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0004.operating_state"
+          "@id": "urn:open-control-library:bundle:ahu_0004.Operating_Mode_Status"
         }
       ],
       "S231:hasOutput": [
@@ -382,7 +382,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0004.operating_state",
+      "@id": "urn:open-control-library:bundle:ahu_0004.Operating_Mode_Status",
       "@type": "S231:IntegerInput",
       "S231:isOfDataType": {
         "@id": "S231:Integer"

@@ -25,11 +25,11 @@ playbooks: [chiller-efficiency]
 operating_states: "chiller running and loaded above min_chiller_load, past the start transient — one rule instance per chiller, each carrying that machine's fitted coefficients"
 preconditions: "The host owns the baseline. It runs the learning_period_days (30 d) Ridge regression of kW/ton against load, CWST and CHWST for THIS machine, confirms the fit is good enough to hold the plant to, and writes the four coefficients in with set_param; until it has, the rule is comparing against the shipped placeholders and means nothing (see Deviations). chiller_tons MUST be bound in refrigeration tons — the point dictionary flags this as its main hazard, because kW/ton and the fitted coefficients go wrong together and silently if the host feeds kW thermal instead. On most plants chiller_tons is a host-computed virtual point (flow × delta-T × cp), so its provenance is part of the baseline precondition rather than separate from it: a tons figure derived from a drifting flow meter moves the quotient and the fit together. The chiller must also have settled after a start or a capacity step before the quotient means anything; a machine still pulling down reads degraded on physics. The regressors must lie inside the range the fit was taken over — the graph extrapolates the plane forever and knows nothing about where the fit stops being physical. Evaluability is signalled in-rule by two outputs: yLoadOk (the reference's min_chiller_load gate) and yTonsOk (the divide guard). When either is false the verdict is NO_EVAL, not healthy."
 points:
-  - chiller_kw
-  - chiller_tons
-  - chiller_load
-  - cwst
-  - chwst
+  - Active_Power_Sensor
+  - Thermal_Power_Sensor
+  - Chiller_Load_Sensor
+  - Leaving_Condenser_Water_Temperature_Sensor
+  - Leaving_Chilled_Water_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the measured kW/ton has stayed above degradation_ratio_threshold × the fitted baseline for the current load and water temperatures, continuously for at least alarm_delay
@@ -87,9 +87,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:b0ef7e724367e6cadf4b2ca45c07cc5f34f0014086f09a0e7c0d830c93d10821"
+  content_id: "oce:canon1:9c4da43ec615915e2641b2e6b46f072aab925dad996b09f1f2f352d4be88de11"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:f8986bb42c980743ebf983e266bac07d"
+  spec_id: "spec:fnv1a128:f25bd048eef2514ecd5c46026635196b"
   mutants: { caught: 3, total: 3 }
 ---
 

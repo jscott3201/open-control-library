@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0037.oat"
+          "@id": "urn:open-control-library:bundle:ahu_0037.Outside_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0037.rat"
+          "@id": "urn:open-control-library:bundle:ahu_0037.Return_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0037.oa_dmpr_cmd"
+          "@id": "urn:open-control-library:bundle:ahu_0037.Damper_Position_Command__Outside_Damper"
         }
       ],
       "S231:hasOutput": [
@@ -409,7 +409,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0037.oat",
+      "@id": "urn:open-control-library:bundle:ahu_0037.Outside_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -421,7 +421,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0037.rat",
+      "@id": "urn:open-control-library:bundle:ahu_0037.Return_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -433,7 +433,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0037.oa_dmpr_cmd",
+      "@id": "urn:open-control-library:bundle:ahu_0037.Damper_Position_Command__Outside_Damper",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

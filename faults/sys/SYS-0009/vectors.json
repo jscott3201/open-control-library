@@ -35,8 +35,8 @@
       "name": "frozen_sensor_with_equipment_running",
       "description": "The plain fault: the reading never moves while the equipment runs. The alarm lands at 8100 s = flatline_window + alarm_delay measured from t = 0, and that arrival time is itself the pin for Discrete.Sampler emitting the LIVE input on its first tick. A UnitDelay-style y_start = 0 artifact would have made the first baseline 0.0, held stillBand false until the t = 7200 s re-arm, and pushed the alarm out to 15300 s.",
       "inputs": {
-        "sensor_value": 14.0,
-        "equip_active": true
+        "Sensor__subject": 14.0,
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -69,8 +69,8 @@
       "name": "flat_signal_on_idle_equipment_is_not_a_fault",
       "description": "The gate's whole purpose: an identical frozen reading on stopped equipment is normal, not a sensor fault. yWindowOk never rises, so the host reads NO_EVAL rather than a healthy sensor.",
       "inputs": {
-        "sensor_value": 14.0,
-        "equip_active": false
+        "Sensor__subject": 14.0,
+        "Status__owning_equipment": false
       },
       "expect": [
         {
@@ -91,8 +91,8 @@
       "name": "equipment_stop_restarts_the_window",
       "description": "The gate sits inside the dwell, so the window is a window of RUNNING time: a 600 s stop at 5400 s discards the elapsed 5400 s rather than pausing it. The clock restarts at 6000 s, stillHeld matures at 13200 s and the alarm lands at 14100 s.",
       "inputs": {
-        "sensor_value": 14.0,
-        "equip_active": [
+        "Sensor__subject": 14.0,
+        "Status__owning_equipment": [
           {
             "t": 0,
             "value": true
@@ -138,7 +138,7 @@
       "name": "wobble_inside_the_band_still_asserts",
       "description": "The band is not decorative. A reading stepping 0.15 units either side of its baseline - quantisation and transmitter noise, not process movement - still reads as flatline and alarms on the same 8100 s schedule as a bit-frozen signal. The wobble period divides flatline_window, so every re-arm lands on the low value and the baseline is stable across windows.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 14.0
@@ -192,7 +192,7 @@
             "value": 14.0
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -225,7 +225,7 @@
       "name": "band_edge_exactly_on_the_line",
       "description": "stillBand is a strict Reals.LessThreshold: a deviation of exactly flatline_band reads as MOVING, so the rule stays silent. Both values are dyadic, so 14.25 - 14.0 is exactly 0.25 in IEEE-754 and the comparison really does sit on the line rather than near it.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 14.0
@@ -279,7 +279,7 @@
             "value": 14.0
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -306,7 +306,7 @@
       "name": "band_edge_a_hair_under",
       "description": "0.001 below the line: 14.249 against a 14.0 baseline is inside the band, so the same waveform that stayed silent at exactly 0.25 now alarms at 8100 s.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 14.0
@@ -360,7 +360,7 @@
             "value": 14.0
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -393,7 +393,7 @@
       "name": "band_edge_a_hair_over",
       "description": "0.001 above the line: 14.251 clears the band, stillBand drops on every high half-cycle and the dwell never completes.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 14.0
@@ -447,7 +447,7 @@
             "value": 14.0
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -474,7 +474,7 @@
       "name": "healthy_sensor_tracking_the_process",
       "description": "The ordinary healthy case - a reading swinging 2.0 units as the process moves under control. Never silent for a full window, never alarms, and silence is an evaluable verdict only after the uninterrupted running window; the initial false yWindowOk means NO_EVAL.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 14.0
@@ -528,7 +528,7 @@
             "value": 14.0
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -555,7 +555,7 @@
       "name": "signal_moves_on_the_maturity_tick",
       "description": "Delay edge from below: the reading is frozen from t = 0 and jumps 6.0 units at exactly 8100 s, the tick persist matures on. The input is false when the timer comes due, so a full window plus alarm_delay of stillness is never reported.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 14.0
@@ -565,7 +565,7 @@
             "value": 20.0
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -592,7 +592,7 @@
       "name": "signal_moves_one_tick_after_maturity",
       "description": "Delay edge from above: the same freeze held 300 s longer asserts at exactly 8100 s and clears at 8400 s. The pair makes the T + delayTime boundary observable rather than assumed. After the jump the rule is blind until the next re-arm at 14400 s re-baselines onto 20.0, and the fresh dwell cannot mature before the horizon.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 14.0
@@ -602,7 +602,7 @@
             "value": 20.0
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -641,7 +641,7 @@
       "name": "slow_drift_reads_as_flatline",
       "description": "A documented limit, pinned rather than left for a site to find: a reading climbing 0.05 units every 1800 s never travels more than 0.15 from its baseline inside one window, so the rule calls it flatline and alarms at 8100 s. SYS-0009 cannot separate a frozen transmitter from one moving slower than flatline_band per flatline_window; both are sensor findings, and naming which is the redundancy-pair rule's job.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 14.0
@@ -695,7 +695,7 @@
             "value": 14.6
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -728,7 +728,7 @@
       "name": "rearm_stillness_never_matures",
       "description": "The Sampler re-arm artifact: at every sample instant the block emits the live input, so the deviation is exactly zero and stillBand reads true no matter how hard the signal is moving. Here the reading climbs 6.0 units every 1800 s and still shows a burst of apparent stillness after each re-arm; the burst is bounded by the sample grid, the dwell needs a full window, and yFault never rises.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 14.0
@@ -782,7 +782,7 @@
             "value": 86.0
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -809,8 +809,8 @@
       "name": "equipment_stops_on_the_window_tick",
       "description": "Window delay edge from below, on the evaluability output: the equipment stops at exactly 7200 s, the tick windowOk matures on. The input is false when the timer comes due, so the rule never claims to have had a complete window of running time.",
       "inputs": {
-        "sensor_value": 14.0,
-        "equip_active": [
+        "Sensor__subject": 14.0,
+        "Status__owning_equipment": [
           {
             "t": 0,
             "value": true
@@ -840,8 +840,8 @@
       "name": "equipment_stops_one_tick_after_the_window_tick",
       "description": "Window delay edge from above: the same run held 300 s longer sets yWindowOk for exactly one tick at 7200 s. yFault stays false because persist still owed 900 s when the gate dropped, which also pins that a true yFault implies a true yWindowOk and never the reverse.",
       "inputs": {
-        "sensor_value": 14.0,
-        "equip_active": [
+        "Sensor__subject": 14.0,
+        "Status__owning_equipment": [
           {
             "t": 0,
             "value": true
@@ -883,7 +883,7 @@
       "name": "the_window_reference_includes_its_boundary_reading",
       "description": "The active sensor changes from 16 to 18 exactly at the two-hour sample. The fresh baseline is 18, so the sampled deviation stays zero and the running stillness is uninterrupted. The stillness window qualifies at 7200 s, followed by 900 s of alarm persistence: clear at 7800 s, alarming by 8400 s.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 16
@@ -893,7 +893,7 @@
             "value": 18
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {
@@ -926,7 +926,7 @@
       "name": "downward_motion_restarts_the_stillness_window",
       "description": "A running sensor drops from 16 to 15 at 3600 s. Its 1-unit deviation exceeds the 0.25 band in magnitude, so the old stillness time is lost. It returns to 16 at 4200 s. A fresh 7200 s window and 900 s delay leave the alarm clear at 12000 s and mature by 12600 s; equipment evaluability has not restarted.",
       "inputs": {
-        "sensor_value": [
+        "Sensor__subject": [
           {
             "t": 0,
             "value": 16
@@ -940,7 +940,7 @@
             "value": 16
           }
         ],
-        "equip_active": true
+        "Status__owning_equipment": true
       },
       "expect": [
         {

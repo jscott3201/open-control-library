@@ -1,6 +1,6 @@
 sequence sys_0010
 derived_from none
-in sensor_value : Real
+in Sensor__subject : Real
 out yFault : Boolean
 out yHistoryOk : Boolean
 block prev = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
@@ -18,5 +18,5 @@ always.y -> historyOk.u
 historyOk.y -> gate.u2
 historyOk.y -> yHistoryOk
 gate.y -> yFault
-sensor_value -> prev.u
-sensor_value -> step.u1
+Sensor__subject -> prev.u
+Sensor__subject -> step.u1

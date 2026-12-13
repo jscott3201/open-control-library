@@ -1,8 +1,8 @@
 sequence pmp_0002
 derived_from none
-in pump_status : Boolean
-in pump_dp : Real
-in pump_flow : Real
+in Pump_On_Off_Status : Boolean
+in Water_Differential_Pressure_Sensor : Real
+in Water_Flow_Sensor : Real
 out yFault : Boolean
 block belowLimit = CDL.Reals.LessThreshold(t = 300.0)
 block dpHigh = CDL.Logical.Not
@@ -15,7 +15,7 @@ lowFlow.y -> hydraulic.u2
 hydraulic.y -> gate.u2
 gate.y -> persist.u
 persist.y -> yFault
-pump_status -> gate.u1
-pump_dp -> belowLimit.u
+Pump_On_Off_Status -> gate.u1
+Water_Differential_Pressure_Sensor -> belowLimit.u
 belowLimit.y -> dpHigh.u
-pump_flow -> lowFlow.u
+Water_Flow_Sensor -> lowFlow.u

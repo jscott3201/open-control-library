@@ -1,6 +1,10 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "rtu",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Rooftop_Unit"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
@@ -21,19 +25,28 @@
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
       "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "notes": "RTU (packaged rooftop unit) point dictionary. Shared air-side points carry their Brick classes and 223P patterns from the AHU dictionary (see per-point notes); the owning equipment class is brick:Rooftop_Unit / brick:RTU (both verified in Brick 1.4.4). RTU-specific points (comp_status, comp_stage, htg_status) are grep-verified against Brick 1.4.4 but have no reference-model instance check, hence provisional. ASHRAE 223 mappings are pinned to the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release. That artifact imports QUDT 3.1.8; the quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.1.4 artifacts.",
+  "notes": "RTU (packaged rooftop unit) point dictionary. Shared air-side points carry their Brick classes and 223P patterns from the AHU dictionary (see per-point notes); the owning equipment class is brick:Rooftop_Unit / brick:RTU (both verified in Brick 1.5.0). RTU-specific points (comp_status, comp_stage, htg_status) are checked against Brick 1.5.0 but have no reference-model instance check, hence provisional. ASHRAE 223 mappings are pinned to the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release. That artifact imports QUDT 3.1.8; the quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.3.0 artifacts.",
   "imports": [],
-  "aliases": [],
   "points": [
     {
-      "name": "sat",
+      "name": "Supply_Air_Temperature_Sensor",
+      "label": "sat",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Supply (discharge) air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Supply_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -45,15 +58,21 @@
         ]
       },
       "provisional": false,
-      "notes": "Brick Discharge_Air_Temperature_Sensor is brick:aliasOf this class. 223P pattern verbatim from reference instance MultipleZoneAhu-sa-temp; medium comes from hasMedium on the owning ConnectionPoint. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.4.4) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
+      "notes": "223P pattern verbatim from reference instance MultipleZoneAhu-sa-temp; medium comes from hasMedium on the owning ConnectionPoint. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.5.0) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
     },
     {
-      "name": "sat_sp",
+      "name": "Supply_Air_Temperature_Setpoint",
+      "label": "sat_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Temperature_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Active supply (discharge) air temperature setpoint used by this RTU",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Supply_Air_Temperature_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty linked from the observed supply-air temperature property via hasSetpoint",
         "property_class": "QuantifiableActuatableProperty",
@@ -65,15 +84,21 @@
         ]
       },
       "provisional": false,
-      "notes": "Supply_Air_Temperature_Setpoint is exact in Brick 1.4.4. PPR2.1 QuantifiableActuatableProperty, Temperature, DEG_C, Fluid-Air, Aspect-Setpoint, and hasSetpoint are exact and follow the public G36 supply-air-temperature setpoint pattern. Bind the final active mode-specific RTU target; an occupied default or cooling-only constant is invalid during heating."
+      "notes": "Supply_Air_Temperature_Setpoint is exact in Brick 1.5.0. PPR2.1 QuantifiableActuatableProperty, Temperature, DEG_C, Fluid-Air, Aspect-Setpoint, and hasSetpoint are exact and follow the public G36 supply-air-temperature setpoint pattern. Bind the final active mode-specific RTU target; an occupied default or cooling-only constant is invalid during heating."
     },
     {
-      "name": "mat",
+      "name": "Mixed_Air_Temperature_Sensor",
+      "label": "mat",
+      "class": {
+        "ontology": "brick",
+        "name": "Mixed_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Mixed air temperature (after OA and RA mix)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Mixed_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty located topologically downstream of the OA/RA mixing junction via hasObservationLocation",
         "property_class": "QuantifiableObservableProperty",
@@ -83,15 +108,21 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "223P has no mixed-air role or aspect (EnumerationKind-Role has 21 members, none mixed-air); the reference model disambiguates purely by observation location. A property-only export loses the 'mixed' semantics — topology must accompany it. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.4.4) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
+      "notes": "223P has no mixed-air role or aspect (EnumerationKind-Role has 21 members, none mixed-air); the reference model disambiguates purely by observation location. A property-only export loses the 'mixed' semantics — topology must accompany it. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.5.0) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
     },
     {
-      "name": "oat",
+      "name": "Outside_Air_Temperature_Sensor",
+      "label": "oat",
+      "class": {
+        "ontology": "brick",
+        "name": "Outside_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Outdoor air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Outside_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the outdoor-air intake",
         "property_class": "QuantifiableObservableProperty",
@@ -103,15 +134,21 @@
         ]
       },
       "provisional": false,
-      "notes": "Brick spelling is Outside_ (Outdoor_Air_Temperature_Sensor does not exist). Role-OutdoorAirIntake is 223P's only outdoor role; used by reference instance oa-temp. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.4.4) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
+      "notes": "Bind the unit's onboard ambient sensor for the condenser split (RTU-0007). A shared sensor is acceptable only if it represents the coil inlet. Brick spelling is Outside_ (Outdoor_Air_Temperature_Sensor does not exist). Role-OutdoorAirIntake is 223P's only outdoor role; used by reference instance oa-temp. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.5.0) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
     },
     {
-      "name": "rat",
+      "name": "Return_Air_Temperature_Sensor",
+      "label": "rat",
+      "class": {
+        "ontology": "brick",
+        "name": "Return_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Return air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Return_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -123,15 +160,25 @@
         ]
       },
       "provisional": false,
-      "notes": "Verbatim from reference instance MultipleZoneAhu-ra-temp. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.4.4) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
+      "notes": "Verbatim from reference instance MultipleZoneAhu-ra-temp. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.5.0) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
     },
     {
-      "name": "oa_dmpr_cmd",
+      "name": "Damper_Position_Command__Outside_Damper",
+      "label": "oa_dmpr_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Damper_Position_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Outside_Damper",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Outdoor air damper command (0 = closed, 100 = full open)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Damper_Position_Command",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the Damper via hasProperty; Actuator actuates the damper",
         "property_class": "QuantifiableActuatableProperty",
@@ -143,15 +190,25 @@
         ]
       },
       "provisional": false,
-      "notes": "Attach via isPointOf to brick:Outside_Damper or Economizer_Damper. In the 223P reference model the damper equipment carries hasRole Role-Economizer (Role-OutdoorAirIntake for a non-economizer minimum-OA damper). Verified at g36:DamperOrShape1 and instance MultipleZoneAhu-economizer-oa-damper-command. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.4.4) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
+      "notes": "Attach via isPointOf to brick:Outside_Damper or Economizer_Damper. In the 223P reference model the damper equipment carries hasRole Role-Economizer (Role-OutdoorAirIntake for a non-economizer minimum-OA damper). Verified at g36:DamperOrShape1 and instance MultipleZoneAhu-economizer-oa-damper-command. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.5.0) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
     },
     {
-      "name": "sf_cmd",
+      "name": "Start_Stop_Command__Supply_Fan",
+      "label": "sf_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Start_Stop_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Supply_Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Final command requesting operation of this RTU supply fan",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Start_Stop_Command",
       "s223": {
         "pattern": "EnumeratedActuatableProperty on the supply Fan via hasProperty",
         "property_class": "EnumeratedActuatableProperty",
@@ -165,12 +222,22 @@
       "notes": "Attach brick:Start_Stop_Command to brick:Supply_Fan. PPR2.1 g36:Fan and the public MultipleZoneAhu supply-fan instance attest the Binary-OnOff actuatable property; the fan carries Role-Supply. Unit enable is invalid unless demonstrably identical to the final fan output."
     },
     {
-      "name": "sf_status",
+      "name": "Fan_On_Off_Status__Supply_Fan",
+      "label": "sf_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Fan_On_Off_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Supply_Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Independent run proof for this RTU supply fan",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Fan_On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Fan via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -181,15 +248,21 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "Attach via isPointOf to brick:Supply_Fan. Deliberately not brick:Run_Status — its inherited definition routes equipment run status to the On/Off branch. 223P: hasEnumerationKind Binary-OnOff (OnOff-On/OnOff-Off), verified at instance MultipleZoneAhu-sa-fan-start-status; fan carries hasRole Role-Supply. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.4.4) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance. RTU-0010 requires this proof to describe the same physical supply fan as sf_cmd; command echo is invalid."
+      "notes": "Attach via isPointOf to brick:Supply_Fan. Deliberately not brick:Run_Status — its inherited definition routes equipment run status to the On/Off branch. 223P: hasEnumerationKind Binary-OnOff (OnOff-On/OnOff-Off), verified at instance MultipleZoneAhu-sa-fan-start-status; fan carries hasRole Role-Supply. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.5.0) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance. RTU-0010 requires this proof to describe the same physical supply fan as sf_cmd; command echo is invalid."
     },
     {
-      "name": "occ_schedule",
+      "name": "Occupancy_Command",
+      "label": "occ_schedule",
+      "class": {
+        "ontology": "brick",
+        "name": "Occupancy_Command"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Occupancy schedule state (true = scheduled occupied)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Occupancy_Command",
       "s223": {
         "pattern": "EnumeratedObservableProperty (EnumeratedActuatableProperty if the schedule writes to the controller) on the Zone or AHU",
         "property_class": "EnumeratedObservableProperty",
@@ -200,15 +273,25 @@
         "enumerationkind": "Occupancy-Occupied"
       },
       "provisional": true,
-      "notes": "Neither ontology has a schedule concept. Brick three-way choice by point direction: Occupancy_Command (schedule output driving the unit — our reading), Occupied_Mode_Status (mode read-back), Occupancy_Status (physical room occupancy — wrong here). 223P occupancy enumeration verified from the g36:Zone SHACL shape (Occupied-True/Occupied-False). [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.4.4) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
+      "notes": "Neither ontology has a schedule concept. Brick three-way choice by point direction: Occupancy_Command (schedule output driving the unit — our reading), Occupied_Mode_Status (mode read-back), Occupancy_Status (physical room occupancy — wrong here). 223P occupancy enumeration verified from the g36:Zone SHACL shape (Occupied-True/Occupied-False). [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.5.0) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
     },
     {
-      "name": "comp_status",
+      "name": "On_Off_Status__Compressor",
+      "label": "comp_status",
+      "class": {
+        "ontology": "brick",
+        "name": "On_Off_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Compressor",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Independent run proof for the bound RTU compressor or compressor scope",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Compressor via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -219,26 +302,46 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": true,
-      "notes": "Brick 1.4.4 On_Off_Status and Compressor are exact generic classes; PPR2.1 EnumeratedObservableProperty and Binary-OnOff are exact, but no public compressor-property instance was found, so the attachment remains provisional. Default to one compressor/circuit for RTU-0001. An any-running OR is allowed for rules that explicitly need aggregate operation, but it must be documented and hides starts or failures while another compressor remains on."
+      "notes": "Brick 1.5.0 On_Off_Status and Compressor are exact generic classes; PPR2.1 EnumeratedObservableProperty and Binary-OnOff are exact, but no public compressor-property instance was found, so the attachment remains provisional. Default to one compressor/circuit for RTU-0001. An any-running OR is allowed for rules that explicitly need aggregate operation, but it must be documented and hides starts or failures while another compressor remains on."
     },
     {
-      "name": "comp_stage",
+      "name": "Stages_Status__Compressor",
+      "label": "comp_stage",
+      "class": {
+        "ontology": "brick",
+        "name": "Stages_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Compressor",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Active compressor stage (0 = off, 1..N = stage index)",
       "kind": "int",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "brick": "Stages_Status",
       "s223": null,
       "provisional": true,
-      "notes": "brick:Stages_Status is verified in Brick 1.4.4 ('Indicates which stage a control loop or equipment is in') - an exact fit. Second integer point in the library (after operating_state); stage 0 means no compressor running. RTU-0002 selects one of four stage-specific clean-coil baselines. Only positive commissioned rows are evaluable; the shipped rows are 8 K and 12 K for stages 1 and 2, with stages 3 and 4 unmapped. Stage 0 and codes outside the table are not evaluable. No standard PPR2.1 EnumerationKind defines this site-specific integer stage encoding, so the s223 mapping is null until a deployment supplies a custom enumeration."
+      "notes": "brick:Stages_Status is verified in Brick 1.5.0 ('Indicates which stage a control loop or equipment is in') - an exact fit. Second integer point in the library (after operating_state); stage 0 means no compressor running. RTU-0002 selects one of four stage-specific clean-coil baselines. Only positive commissioned rows are evaluable; the shipped rows are 8 K and 12 K for stages 1 and 2, with stages 3 and 4 unmapped. Stage 0 and codes outside the table are not evaluable. No standard PPR2.1 EnumerationKind defines this site-specific integer stage encoding, so the s223 mapping is null until a deployment supplies a custom enumeration."
     },
     {
-      "name": "htg_status",
+      "name": "Heating_Start_Stop_Status__Rooftop_Unit_Heater",
+      "label": "htg_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Heating_Start_Stop_Status"
+      },
+      "component": {
+        "ontology": "oco",
+        "name": "Rooftop_Unit_Heater",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Heating stage run status (true = gas/electric heat or heating coil active)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Heating_Start_Stop_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the heating element (burner, electric heater, or coil) via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -249,15 +352,21 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": true,
-      "notes": "brick:Heating_Start_Stop_Status verified in Brick 1.4.4 (subclass of Start_Stop_Status). Alternative for sites tagging the element itself: generic On_Off_Status isPointOf the burner/heater equipment. For staged gas heat bind the OR of stage statuses - RTU-0003 only asks whether ANY heat is active."
+      "notes": "brick:Heating_Start_Stop_Status verified in Brick 1.5.0 (subclass of Start_Stop_Status). Alternative for sites tagging the element itself: generic On_Off_Status isPointOf the burner/heater equipment. For staged gas heat bind the OR of stage statuses - RTU-0003 only asks whether ANY heat is active."
     },
     {
-      "name": "cond_leaving_temp",
+      "name": "Condenser_Leaving_Air_Temperature_Sensor",
+      "label": "cond_leaving_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Condenser_Leaving_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Condenser leaving air temperature (air discharged off the condenser coil)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": null,
       "s223": {
         "pattern": "Sensor observes a QuantifiableObservableProperty at the condenser-air OutletConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -267,15 +376,42 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "No exact Brick 1.4.4 class found for condenser LEAVING air (brick: null, refrigerant-side precedent from the hp dict). This sensor is not assumed present on a packaged RTU (the original deferral reason for RTU-0007); no fleet-availability rate is claimed. Where absent, a strap-on or discharge-plenum probe retrofit is required before binding. Condenser split = cond_leaving_temp − oat."
+      "notes": "Bind the extension class on the condenser air outlet. This sensor is not assumed present on a packaged RTU (the original deferral reason for RTU-0007); no fleet-availability rate is claimed. Where absent, a strap-on or discharge-plenum probe retrofit is required before binding. Condenser split = cond_leaving_temp − oat."
     },
     {
-      "name": "cond_split_baseline",
+      "name": "Condenser_Air_Temperature_Split_Baseline",
+      "label": "cond_split_baseline",
+      "class": {
+        "ontology": "oco",
+        "name": "Condenser_Air_Temperature_Split_Baseline"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "SiteFittedBaseline"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "On_Off_Status"
+          },
+          {
+            "ontology": "brick",
+            "name": "Outside_Air_Temperature_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Stages_Status"
+          }
+        ],
+        "computation": null
+      },
       "description": "Expected condenser air-temperature split for the current compressor stage and OAT (host-fitted baseline)",
       "kind": "real",
       "unit": "K",
       "qudt_unit": "K",
-      "brick": null,
       "s223": {
         "pattern": "Host baseline Function hasOutput a QuantifiableProperty",
         "property_class": "QuantifiableProperty",
@@ -284,17 +420,22 @@
         "medium": null,
         "aspects": []
       },
-      "derived": true,
       "notes": "HOST-DERIVED virtual point (evap_sat_temp / zone_reheat_fraction precedent): the reference's baseline_condenser_split(comp_stage, oat) — a per-stage curve against OAT fitted from known-clean operation. The host documents the fit window and guarantees the published value is strictly positive (RTU-0007 divides by it). This is the two-variable baseline that originally deferred the fault; publishing the fit as an ordinary point resolves it.",
       "provisional": true
     },
     {
-      "name": "suction_temp",
+      "name": "Suction_Line_Refrigerant_Temperature_Sensor",
+      "label": "suction_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Suction_Line_Refrigerant_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Compressor suction line refrigerant temperature (surface-mount acceptable)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": null,
       "s223": {
         "pattern": "Sensor observes a QuantifiableObservableProperty at the Compressor suction ConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -304,15 +445,21 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Mirror of the hp dict entry (duplicated per the lint's own-family resolution rule; same derivation/placement obligations). Consumed by the RTU-0008/0009 charge pair — superheat = suction_temp − evap_sat_temp, subcooling = cond_sat_temp − liquid_temp. Original hp note: No Brick 1.4.4 suction-temperature class (only Refrigerant_Level_Sensor exists refrigerant-side); null mapping per defrost_status precedent. Superheat = suction_temp - evap_sat_temp."
+      "notes": "Mirror of the hp dict entry (duplicated per family-specific binding; same derivation/placement obligations). Consumed by the RTU-0008/0009 charge pair — superheat = suction_temp − evap_sat_temp, subcooling = cond_sat_temp − liquid_temp. Original hp note: Use the extension sensor on the suction line. Superheat = suction_temp - evap_sat_temp."
     },
     {
-      "name": "liquid_temp",
+      "name": "Liquid_Line_Refrigerant_Temperature_Sensor",
+      "label": "liquid_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Liquid_Line_Refrigerant_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Liquid line refrigerant temperature (surface-mount acceptable)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": null,
       "s223": {
         "pattern": "Sensor observes a QuantifiableObservableProperty at the condenser liquid-line outlet ConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -322,15 +469,38 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Mirror of the hp dict entry (duplicated per the lint's own-family resolution rule; same derivation/placement obligations). Consumed by the RTU-0008/0009 charge pair — superheat = suction_temp − evap_sat_temp, subcooling = cond_sat_temp − liquid_temp. Original hp note: No Brick 1.4.4 class; null mapping. Subcooling = cond_sat_temp - liquid_temp."
+      "notes": "Mirror of the hp dict entry (duplicated per family-specific binding; same derivation/placement obligations). Consumed by the RTU-0008/0009 charge pair — superheat = suction_temp − evap_sat_temp, subcooling = cond_sat_temp − liquid_temp. Original hp note: Use the extension sensor on the liquid line. Subcooling = cond_sat_temp - liquid_temp."
     },
     {
-      "name": "evap_sat_temp",
+      "name": "Evaporating_Refrigerant_Saturation_Temperature",
+      "label": "evap_sat_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Evaporating_Refrigerant_Saturation_Temperature"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "EvaporatingSaturationTemperature"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Pressure_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Temperature_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Evaporating saturation temperature (HOST-DERIVED: suction pressure via refrigerant P-T lookup, or coil-surface proxy)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": null,
       "s223": {
         "pattern": "Function hasOutput a QuantifiableProperty derived from refrigerant pressure and a refrigerant-specific pressure-temperature relation",
         "property_class": "QuantifiableProperty",
@@ -340,16 +510,34 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Mirror of the hp dict entry (duplicated per the lint's own-family resolution rule; same derivation/placement obligations). Consumed by the RTU-0008/0009 charge pair — superheat = suction_temp − evap_sat_temp, subcooling = cond_sat_temp − liquid_temp. Original hp note: HOST-DERIVED virtual point (zone_reheat_fraction/chw_valve_max precedent): the P-T relationship is refrigerant-specific and lives at the host, never in a rule graph. Derivation MUST match the site's refrigerant.",
-      "derived": true
+      "notes": "Mirror of the hp dict entry (duplicated per family-specific binding; same derivation/placement obligations). Consumed by the RTU-0008/0009 charge pair — superheat = suction_temp − evap_sat_temp, subcooling = cond_sat_temp − liquid_temp. Original hp note: HOST-DERIVED virtual point (zone_reheat_fraction/chw_valve_max precedent): the P-T relationship is refrigerant-specific and lives at the host, never in a rule graph. Derivation MUST match the site's refrigerant."
     },
     {
-      "name": "cond_sat_temp",
+      "name": "Condensing_Refrigerant_Saturation_Temperature",
+      "label": "cond_sat_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Condensing_Refrigerant_Saturation_Temperature"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "SaturationTemperatureFromPressure"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Pressure_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Condensing saturation temperature (HOST-DERIVED: discharge/liquid pressure via refrigerant P-T lookup)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": null,
       "s223": {
         "pattern": "Function hasOutput a QuantifiableProperty derived from refrigerant pressure and a refrigerant-specific pressure-temperature relation",
         "property_class": "QuantifiableProperty",
@@ -359,8 +547,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Mirror of the hp dict entry (duplicated per the lint's own-family resolution rule; same derivation/placement obligations). Consumed by the RTU-0008/0009 charge pair — superheat = suction_temp − evap_sat_temp, subcooling = cond_sat_temp − liquid_temp. Original hp note: HOST-DERIVED virtual point, same convention and refrigerant caveat as evap_sat_temp.",
-      "derived": true
+      "notes": "Mirror of the hp dict entry (duplicated per family-specific binding; same derivation/placement obligations). Consumed by the RTU-0008/0009 charge pair — superheat = suction_temp − evap_sat_temp, subcooling = cond_sat_temp − liquid_temp. Original hp note: HOST-DERIVED virtual point, same convention and refrigerant caveat as evap_sat_temp."
     }
   ]
 }

@@ -1,9 +1,9 @@
 sequence vav_0009
 derived_from none
-in vav_dat : Real
-in sat : Real
-in rht_vlv_cmd : Real
-in occ_scheduled : Boolean
+in Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box : Real
+in Supply_Air_Temperature_Sensor__Air_Handling_Unit : Real
+in Valve_Position_Command__Reheat_Valve : Real
+in Occupied_Mode_Status : Boolean
 out yFault : Boolean
 out yHigh : Boolean
 out yLow : Boolean
@@ -72,7 +72,7 @@ sHigh.y -> yHigh
 tHigh.y -> anyDir.u2
 tHigh.y -> yLow
 anyDir.y -> yFault
-vav_dat -> err.u1
-sat -> err.u2
-rht_vlv_cmd -> rhtOff.u
-occ_scheduled -> occGate.u
+Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box -> err.u1
+Supply_Air_Temperature_Sensor__Air_Handling_Unit -> err.u2
+Valve_Position_Command__Reheat_Valve -> rhtOff.u
+Occupied_Mode_Status -> occGate.u

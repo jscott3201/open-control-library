@@ -34,13 +34,13 @@ changes in the same PR into their own fragments.
 
 - **Breaking (identity):** a rule's `verified.content_id` changes (PR #172,
   daily reset graphs). This wins over **Rule behaviour:** for the same edit.
-- **Breaking (format):** incompatible `registry.json`, card, vector or receipt
+- **Breaking (format):** incompatible point dictionary, `registry.json`, card, vector or receipt
   schema changes (PR #188), or Cargo data package breaks (`Cargo.toml`,
   `src/lib.rs`; PR #179). Update readers.
 - **Breaking (dictionary):** rename or remove a canonical point in
   `points/*.points.json` or a term in `routines/ontology/ocl-vocabulary.ttl`.
   Forgejo PR #75 removed `occ_sensor` as a canonical SYS entry (it kept
-  an alias). The Brick rename in issue #123 will require remapping bindings.
+  an alias). The Brick rename (GitHub #198) requires remapping bindings.
 - **Rule behaviour:** behaviour or host contracts change with unchanged IDs
   (PR #175, eligibility contracts), including semantic shifts at a pin advance.
 - **Engine pin:** `ENGINE_PIN` advances (PR #181). If IDs move, add a separate

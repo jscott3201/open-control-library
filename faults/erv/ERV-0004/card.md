@@ -26,8 +26,8 @@ playbooks: [proof-of-operation, erv-effectiveness]
 operating_states: "all operating states of an active recovery device; both mismatch directions remain meaningful whenever the final command and independent proof are available"
 preconditions: "Applicable only to an active recovery component with a final run command and independent physical proof: a rotary wheel drive, runaround-loop pump, or equivalent. Passive fixed-plate cores are excluded. Both points must belong to the same component, be fresh, and arrive faster than the configured proof windows. Bind erv_recovery_cmd after frost, bypass, smoke, safety, automatic wheel-jog/exercise, and local sequence logic; an upstream ERV enable is not the same command. If jog is not represented in the final command, exclude its intervals host-side. erv_recovery_status must prove rotation/work (wheel speed/rotation switch, pump current/flow, or equivalent), not echo the command relay. Configure start_proof_time above the slowest legitimate acceleration and delivery delay and stop_proof_time above wheel coast-down. Exclude maintenance and local/hand testing at the host."
 points:
-  - erv_recovery_cmd
-  - erv_recovery_status
+  - Start_Stop_Command__Energy_Recovery_Device
+  - On_Off_Status__Energy_Recovery_Device
 outputs:
   - name: yFault
     description: True while either independently timed command/status mismatch direction is active
@@ -55,9 +55,9 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:d123c1852b61f810857a41c829d92a9131ff4bc03159437b91d884de6184f229"
+  content_id: "oce:canon1:07679dffde76b9f69762029d648ba1e1cd7f9b2e93da515421500dcb727cf06d"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:0f82ca71b0bee3d89f641832952d376b"
+  spec_id: "spec:fnv1a128:b8c3bda1bbed7806cf98445613252ee1"
   mutants: { caught: 2, total: 2 }
 ---
 

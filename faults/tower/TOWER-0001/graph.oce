@@ -1,8 +1,8 @@
 sequence tower_0001
 derived_from none
-in tower_leaving_temp : Real
-in oa_wetbulb : Real
-in tower_fan_speed : Real
+in Entering_Condenser_Water_Temperature_Sensor : Real
+in Outside_Air_Wet_Bulb_Temperature_Sensor : Real
+in Motor_Speed_Sensor__Cooling_Tower_Fan : Real
 out yFault : Boolean
 out yWetBulbOk : Boolean
 block approach = CDL.Reals.Subtract
@@ -18,6 +18,6 @@ wbOk.y -> yWetBulbOk
 fanMax.y -> gate.u2
 gate.y -> persist.u
 persist.y -> yFault
-tower_leaving_temp -> approach.u1
-oa_wetbulb -> approach.u2
-tower_fan_speed -> fanMax.u
+Entering_Condenser_Water_Temperature_Sensor -> approach.u1
+Outside_Air_Wet_Bulb_Temperature_Sensor -> approach.u2
+Motor_Speed_Sensor__Cooling_Tower_Fan -> fanMax.u

@@ -67,20 +67,26 @@ class FaultBundleTests(unittest.TestCase):
                     lint_fault(self.bundle, "verified", self.corpus)
 
     def test_card_point_must_resolve_in_its_family_dictionary(self):
-        self.write_card_fields(points=["unknown_point"])
+        self.write_card_fields(points=["Unknown_Point"])
         with self.assertRaisesRegex(
-            ValueError, "ahu.points.json has no local point or alias 'unknown_point'"
+            ValueError, "ahu.points.json has no local or imported point 'Unknown_Point'"
         ):
             lint_fault(self.bundle, "verified", self.corpus)
 
     def test_vector_input_must_use_the_bare_card_point(self):
         vectors = json.loads(self.vectors.read_bytes())
         inputs = vectors["scenarios"][0]["inputs"]
-        inputs["ahu_0016.htg_vlv_cmd"] = inputs.pop("htg_vlv_cmd")
+        inputs["ahu_0016.Valve_Position_Command__Heating_Valve"] = inputs.pop("Valve_Position_Command__Heating_Valve")
         self.vectors.write_text(json.dumps(vectors))
         with self.assertRaisesRegex(
-            ValueError, "normal_heating.*ahu_0016.htg_vlv_cmd.*T-2"
+            ValueError, "normal_heating.*ahu_0016.Valve_Position_Command__Heating_Valve.*T-2"
         ):
+            lint_fault(self.bundle, "verified", self.corpus)
+
+    def test_diagram_must_show_the_display_label(self):
+        svg = self.bundle / "diagram.svg"
+        svg.write_text(svg.read_text().replace("htg_vlv_cmd", "wrong_label"))
+        with self.assertRaisesRegex(ValueError, "missing input label"):
             lint_fault(self.bundle, "verified", self.corpus)
 
     def test_duplicate_scenario_name_is_refused(self):
@@ -95,13 +101,13 @@ class FaultBundleTests(unittest.TestCase):
     def test_adjudicates_only_its_own_points_with_a_known_verdict(self):
         for verdict in ("ambiguous", "invalid_while_active"):
             self.write_card_fields(
-                adjudicates={"verdict": verdict, "points": ["clg_vlv_cmd"]}
+                adjudicates={"verdict": verdict, "points": ["Valve_Position_Command__Cooling_Valve"]}
             )
             lint_fault(self.bundle, "verified", self.corpus)
         for verdict, points in (
-            ("other", ["htg_vlv_cmd"]),
+            ("other", ["Valve_Position_Command__Heating_Valve"]),
             ("ambiguous", []),
-            ("ambiguous", ["clg_vlv_cmd", "sat"]),
+            ("ambiguous", ["Valve_Position_Command__Cooling_Valve", "Supply_Air_Temperature_Sensor"]),
         ):
             with self.subTest(verdict=verdict, points=points):
                 self.write_card_fields(

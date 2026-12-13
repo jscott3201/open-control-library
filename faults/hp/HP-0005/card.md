@@ -27,8 +27,8 @@ playbooks: [heat-pump-faults]
 operating_states: "compressor running in steady cooling — the source's tested mode; heating is an authored extension needing its own instance, band and liquid-line sensor (see Deviations)"
 preconditions: "The host gates this rule end to end and there is no in-rule evaluability output: silence outside the gates is NO_EVAL by frontmatter, not a healthy charge. comp_status must have been true continuously for at least 10 min — subcooling on the source's rig took roughly 5-8 min to settle after a start, and a pulling-down circuit reads whatever its transient says. defrost_status must be false, and the host must hold evaluation off for a recovery period after a cycle ends: a reversal drives both temperatures through excursions that have nothing to do with charge. cond_sat_temp is host-derived through a refrigerant P-T lookup, so the lookup must match the refrigerant actually in the machine — the wrong one offsets every subcooling reading by a near-constant the rule cannot distinguish from charge. liquid_temp must be sensed between the condenser outlet and the metering device for the mode being evaluated, with proper pipe contact and insulation. subcooling_high_band must be commissioned against this unit's own target subcooling before any verdict means anything (see Deviations)."
 points:
-  - cond_sat_temp
-  - liquid_temp
+  - Condensing_Refrigerant_Saturation_Temperature
+  - Liquid_Line_Refrigerant_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while liquid subcooling (cond_sat_temp − liquid_temp) has stayed above subcooling_high_band continuously for at least alarm_delay
@@ -52,9 +52,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:1af6429f69d62d58a908a066bf76859e990fb12ef86cde9c33c3a93e04bd61eb"
+  content_id: "oce:canon1:05f0d15638ecd12b935b40be8eacad8a7181305eea7f5fd65f2d7be524c2e774"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:5556439572b0afb58d51955dcb1583d6"
+  spec_id: "spec:fnv1a128:44be48e9b635af99ea287935e6e3deca"
   mutants: { caught: 3, total: 3 }
 ---
 

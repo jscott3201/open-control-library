@@ -39,7 +39,7 @@
       "name": "reset_working",
       "description": "CHWST_SP swings 2.5 degC with load; flatness dwell resets every half day, no fault",
       "inputs": {
-        "chwst_sp": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 6.5
@@ -117,7 +117,7 @@
             "value": 6.5
           }
         ],
-        "chiller_load": [
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 30.0
@@ -215,8 +215,8 @@
       "name": "fixed_setpoint",
       "description": "CHWST_SP pinned at 6.5 degC while load swings 30-80%; fault asserts at exactly evaluation_window (7 d) + alarm_delay (24 h) = 691200 s, pinned from both sides",
       "inputs": {
-        "chwst_sp": 6.5,
-        "chiller_load": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": 6.5,
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 30.0
@@ -320,8 +320,8 @@
       "name": "flat_load_no_eval",
       "description": "NO_EVAL: setpoint flat but load never moves; yLoadVaried drops at exactly evaluation_window and yFault never fires",
       "inputs": {
-        "chwst_sp": 6.5,
-        "chiller_load": 55.0
+        "Leaving_Chilled_Water_Temperature_Setpoint": 6.5,
+        "Chiller_Load_Sensor": 55.0
       },
       "expect": [
         {
@@ -348,7 +348,7 @@
       "name": "sp_at_flat_tolerance",
       "description": "Setpoint deviates from its baseline by exactly sp_flat_tolerance (0.75 degC): strict < makes that not flat, so no fault",
       "inputs": {
-        "chwst_sp": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 6.5
@@ -426,7 +426,7 @@
             "value": 6.5
           }
         ],
-        "chiller_load": [
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 30.0
@@ -524,7 +524,7 @@
       "name": "sp_within_flat_tolerance",
       "description": "Setpoint jitter of 0.625 degC stays inside sp_flat_tolerance, so it still counts as flat; fault at 691200 s",
       "inputs": {
-        "chwst_sp": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 6.5
@@ -602,7 +602,7 @@
             "value": 6.5
           }
         ],
-        "chiller_load": [
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 30.0
@@ -700,8 +700,8 @@
       "name": "load_at_variation_tolerance",
       "description": "Load deviates from its baseline by exactly load_variation_tolerance (10%): strict < makes that varied, so the rule stays evaluable and the flat setpoint alarms",
       "inputs": {
-        "chwst_sp": 6.5,
-        "chiller_load": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": 6.5,
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 50.0
@@ -805,8 +805,8 @@
       "name": "load_within_variation_tolerance",
       "description": "Load moves only 9.5% about its baseline, inside load_variation_tolerance: NO_EVAL at exactly evaluation_window, and the simultaneous setpoint-flat edge cannot race it into a fault",
       "inputs": {
-        "chwst_sp": 6.5,
-        "chiller_load": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": 6.5,
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 50.0
@@ -910,7 +910,7 @@
       "name": "sp_goes_flat_mid_run",
       "description": "Reset stops working 12 h into the run: dwell starts at 43200 s, so the alarm lands at exactly 43200 + 604800 + 86400 = 734400 s",
       "inputs": {
-        "chwst_sp": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 6.5
@@ -924,7 +924,7 @@
             "value": 6.5
           }
         ],
-        "chiller_load": [
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 30.0
@@ -1028,7 +1028,7 @@
       "name": "reset_resumes",
       "description": "Setpoint flat for 4 days, then reset activity resumes before the window completes; dwell resets and never alarms",
       "inputs": {
-        "chwst_sp": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 6.5
@@ -1078,7 +1078,7 @@
             "value": 9.0
           }
         ],
-        "chiller_load": [
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 30.0
@@ -1170,7 +1170,7 @@
       "name": "weekly_setpoint_reference_includes_the_boundary_sample",
       "description": "The first change from 6 to 8 degrees occurs on the weekly sampling tick. The old setpoint matched the old reference; the new setpoint matches the new reference. Load has varied, so the uninterrupted flat-setpoint week launches the 24 h alarm delay.",
       "inputs": {
-        "chwst_sp": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 6.0
@@ -1180,7 +1180,7 @@
             "value": 8.0
           }
         ],
-        "chiller_load": [
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 32.0
@@ -1210,8 +1210,8 @@
       "name": "weekly_load_reference_includes_the_boundary_sample",
       "description": "Load is constant at 32% until it becomes 64% on the weekly sample. Load matches its contemporaneous held reference in both weeks. The flat-load dwell finishes after one uninterrupted week, so the diagnostic withdraws permission to evaluate.",
       "inputs": {
-        "chwst_sp": 8.0,
-        "chiller_load": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": 8.0,
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 32.0
@@ -1247,8 +1247,8 @@
       "name": "a_drop_in_load_keeps_flat_setpoint_evaluable",
       "description": "At one day load drops from 64% to 32%, a 32-point departure from its weekly baseline. The load cannot complete a flat week before the second weekly sample; after that sample there are only two days left. The constant setpoint's seven-day dwell and 24 h alarm delay both complete.",
       "inputs": {
-        "chwst_sp": 8.0,
-        "chiller_load": [
+        "Leaving_Chilled_Water_Temperature_Setpoint": 8.0,
+        "Chiller_Load_Sensor": [
           {
             "t": 0,
             "value": 64.0

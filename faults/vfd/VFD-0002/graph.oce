@@ -1,8 +1,8 @@
 sequence vfd_0002
 derived_from none
-in vfd_speed : Real
-in vfd_process_value : Real
-in vfd_process_sp : Real
+in Motor_Speed_Sensor : Real
+in Sensor__process : Real
+in Setpoint__process : Real
 out yFault : Boolean
 block minSpd = CDL.Reals.Sources.Constant(k = 20.0)
 block tol = CDL.Reals.Sources.Constant(k = 3.0)
@@ -22,6 +22,6 @@ absErr.y -> pvOff.u
 pvOff.y -> both.u2
 both.y -> persist.u
 persist.y -> yFault
-vfd_speed -> atMin.u1
-vfd_process_value -> err.u1
-vfd_process_sp -> err.u2
+Motor_Speed_Sensor -> atMin.u1
+Sensor__process -> err.u1
+Setpoint__process -> err.u2

@@ -27,9 +27,9 @@ playbooks: [erv-effectiveness]
 operating_states: "ERV enabled and expected to recover energy, with both air streams moving and the installed frost sequence capable of releasing under warm conditions"
 preconditions: "erv_frost_prot must be the actual active state of the installed frost sequence, not a frost-enable permissive, alarm, or low-temperature advisory. release_oat must be commissioned from that unit's own release logic and must remain above ERV-0002's engagement threshold; the shipped +5 °C is only an executable starting point. OAT must be valid and representative of the ERV intake. The host must verify both air streams are moving and exclude manual frost tests, commissioning, smoke/purge modes, maintenance overrides, and technology-specific recovery modes that legitimately retain frost protection above the configured line. A unit with no frost sequence or no observable active state is not deployable for this rule."
 points:
-  - oat
-  - erv_frost_prot
-  - erv_enabled
+  - Outside_Air_Temperature_Sensor
+  - Frost_Protection_Status
+  - Enable_Status
 outputs:
   - name: yFault
     description: True while the enabled ERV has reported frost protection active above release_oat continuously for sustained_duration
@@ -53,9 +53,9 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:497acbe39602bbf409a791f2c162bf213ca4be58b3f48065ca820c067f50b46b"
+  content_id: "oce:canon1:9f4050830b1af769ab3392240395f0d109c5a7ed46b18b8a29801ebd796acf83"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:29b5c3326eef0ea1c62265145a5b77b9"
+  spec_id: "spec:fnv1a128:767778e84efc9f5b5fcae47dc1561a95"
   mutants: { caught: 3, total: 3 }
 ---
 

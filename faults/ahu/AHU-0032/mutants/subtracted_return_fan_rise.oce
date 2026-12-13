@@ -1,7 +1,7 @@
 sequence ahu_0032
 derived_from none
-in sat : Real
-in rat : Real
+in Supply_Air_Temperature_Sensor : Real
+in Return_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block gap = CDL.Reals.Subtract
 block excess = CDL.Reals.AddParameter(p = -1.1)
@@ -11,5 +11,5 @@ gap.y -> excess.u
 excess.y -> tooWarm.u
 tooWarm.y -> persist.u
 persist.y -> yFault
-sat -> gap.u1
-rat -> gap.u2
+Supply_Air_Temperature_Sensor -> gap.u1
+Return_Air_Temperature_Sensor -> gap.u2

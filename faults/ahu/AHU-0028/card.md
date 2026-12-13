@@ -27,9 +27,9 @@ playbooks: [sensor-drift]
 operating_states: "all (supply fan running)"
 preconditions: "Supply fan running and the dampers commanded to a mixing state. The host must not evaluate during coil freeze-protection or within 2 min of an economizer mode transition, when MAT lags the mixture it is supposed to report. When the fan is off or damper state is unknown, the verdict is NO_EVAL, not healthy."
 points:
-  - oat
-  - rat
-  - mat
+  - Outside_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
+  - Mixed_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while MAT has stayed outside the min(oat, rat)–max(oat, rat) envelope by more than sensor_tolerance for at least alarm_delay
@@ -67,9 +67,9 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  content_id: "oce:canon1:7661ebe1baa165cac2640eb8c1fc942bd9a061e5dcfb7b8f037969c63219fbf7"
+  content_id: "oce:canon1:48cb93180ea9e65f8e6b8d257bdedcbdc75146ff82f78cec338be617b5ac1199"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:d18ad406defd5ba7847697d261240c3b"
+  spec_id: "spec:fnv1a128:7afafe6d2c625a8d1c5b3f056c8ab9a3"
   mutants: { caught: 4, total: 4 }
 ---
 

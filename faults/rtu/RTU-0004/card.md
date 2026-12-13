@@ -27,9 +27,9 @@ playbooks: [economizer-failure]
 operating_states: "cooling call active"
 preconditions: "comp_status gates both branches inside the graph, so the rule is already silent with no mechanical cooling running; a false yFault under a stopped compressor is no verdict, not a healthy economizer. Everything above that stays host-side: mode transitions, morning warm-up, and any period when the damper is under manual override or a commissioning test. The OAT sensor must be trustworthy — a sensor reading high produces branch 1's signature with the economizer control working exactly as designed (diagnosis 4), which is why RTU-0003 (PNNL's AFDD0 sensor-consistency check) suppresses this rule while it is active. Damper position is taken from the command, not a feedback signal: a unit whose actuator ignores the command reports the command's story here and is caught by RTU-0003 or by the playbook's step 3. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - oat
-  - oa_dmpr_cmd
-  - comp_status
+  - Outside_Air_Temperature_Sensor
+  - Damper_Position_Command__Outside_Damper
+  - On_Off_Status__Compressor
 outputs:
   - name: yFault
     description: True while either economizer fault condition — damper at minimum while free cooling is available, or damper open while the economizer should be locked out — has held continuously with the compressor running for at least alarm_delay
@@ -63,9 +63,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:8d1af35c26418d491357213956ddfc7569403514349e9762f3688c6a7b92fc6a"
+  content_id: "oce:canon1:0af4ca963b30d24c1873a29483a809ba5374d91af0b31e137462a0dcf62bee00"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:a847c590f8a1a7a1f4a92625e5a6fb19"
+  spec_id: "spec:fnv1a128:789e4c281751ce6d3dbe91cc8cf4654f"
   mutants: { caught: 4, total: 4 }
 ---
 

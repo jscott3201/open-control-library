@@ -1,8 +1,8 @@
 sequence vfd_0003
 derived_from none
-in vfd_speed : Real
-in vfd_process_value : Real
-in vfd_process_sp : Real
+in Motor_Speed_Sensor : Real
+in Sensor__process : Real
+in Setpoint__process : Real
 out yFault : Boolean
 out yProcessHigh : Boolean
 out yProcessLow : Boolean
@@ -32,8 +32,8 @@ processLow.y -> yProcessLow
 anyError.y -> candidate.u2
 candidate.y -> persist.u
 persist.y -> yFault
-vfd_speed -> atMax.u1
-vfd_process_value -> errHigh.u1
-vfd_process_value -> errLow.u2
-vfd_process_sp -> errHigh.u2
-vfd_process_sp -> errLow.u1
+Motor_Speed_Sensor -> atMax.u1
+Sensor__process -> errHigh.u1
+Sensor__process -> errLow.u2
+Setpoint__process -> errHigh.u2
+Setpoint__process -> errLow.u1

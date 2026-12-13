@@ -1,7 +1,7 @@
 sequence vav_0004
 derived_from none
-in zone_airflow : Real
-in zone_airflow_sp : Real
+in Supply_Air_Flow_Sensor : Real
+in Supply_Air_Flow_Setpoint : Real
 out yFault : Boolean
 out ySetpointOk : Boolean
 block err = CDL.Reals.Subtract
@@ -21,7 +21,7 @@ spOk.y -> ySetpointOk
 gate.y -> track.u
 track.y -> persist.u
 persist.y -> yFault
-zone_airflow -> err.u1
-zone_airflow_sp -> err.u2
-zone_airflow_sp -> ratio.u2
-zone_airflow_sp -> spOk.u
+Supply_Air_Flow_Sensor -> err.u1
+Supply_Air_Flow_Setpoint -> err.u2
+Supply_Air_Flow_Setpoint -> ratio.u2
+Supply_Air_Flow_Setpoint -> spOk.u

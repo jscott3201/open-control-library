@@ -24,7 +24,7 @@
       "name": "healthy_noise_below_slack",
       "description": "Flow error swinging to +/-7 L/s on a 200 L/s setpoint — 2.97 sigma, just inside the k = 3 slack. Neither accumulator ever leaves zero, so no amount of elapsed time produces an alarm. This is the whole point of the slack parameter.",
       "inputs": {
-        "zone_airflow": [
+        "Supply_Air_Flow_Sensor": [
           { "t": 0, "value": 207.0 },
           { "t": 600, "value": 193.0 },
           { "t": 1800, "value": 206.0 },
@@ -33,8 +33,8 @@
           { "t": 7200, "value": 193.0 },
           { "t": 9000, "value": 206.5 }
         ],
-        "zone_airflow_sp": 200.0,
-        "occ_scheduled": true
+        "Supply_Air_Flow_Setpoint": 200.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 10800, "equals": false },
@@ -47,9 +47,9 @@
       "name": "sustained_over_delivery_alarms",
       "description": "A steady +14.16 L/s (6 sigma) over-delivery on a 200 L/s setpoint — 7% of setpoint, well inside VAV-0004's 30% tracking band, so no threshold rule sees it. S climbs 3 per sample from the moment the gate opens and passes h = 20 on its seventh accumulating sample.",
       "inputs": {
-        "zone_airflow": 214.16,
-        "zone_airflow_sp": 200.0,
-        "occ_scheduled": true
+        "Supply_Air_Flow_Sensor": 214.16,
+        "Supply_Air_Flow_Setpoint": 200.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3840, "equals": false },
@@ -62,9 +62,9 @@
       "name": "sustained_under_delivery_alarms",
       "description": "The mirror case: a steady -14.16 L/s under-delivery drives T, not S, so the direction flags separate a box delivering too much air from one starving its zone.",
       "inputs": {
-        "zone_airflow": 185.84,
-        "zone_airflow_sp": 200.0,
-        "occ_scheduled": true
+        "Supply_Air_Flow_Sensor": 185.84,
+        "Supply_Air_Flow_Setpoint": 200.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3840, "equals": false },
@@ -77,9 +77,9 @@
       "name": "occupancy_reset_clears_accumulation",
       "description": "Same 6 sigma bias as sustained_over_delivery_alarms, which alone alarms at 3960 s. The last armed tick at 3840 s has S near 15 (five increments); occupancy drops at 3900 s. The accumulator is forced to zero, and when occupancy returns at 4200 s the rule serves the first hour again before restarting from zero — so the alarm arrives at 8160 s instead.",
       "inputs": {
-        "zone_airflow": 214.16,
-        "zone_airflow_sp": 200.0,
-        "occ_scheduled": [
+        "Supply_Air_Flow_Sensor": 214.16,
+        "Supply_Air_Flow_Setpoint": 200.0,
+        "Occupied_Mode_Status": [
           { "t": 0, "value": true },
           { "t": 3900, "value": false },
           { "t": 4200, "value": true }
@@ -96,9 +96,9 @@
       "name": "first_hour_excluded",
       "description": "A 20 sigma flow error present from load. One sample past the gate would carry S to 34, yet nothing asserts for the whole first hour — the exclusion window is honoured against an error large enough to alarm immediately.",
       "inputs": {
-        "zone_airflow": 247.2,
-        "zone_airflow_sp": 200.0,
-        "occ_scheduled": true
+        "Supply_Air_Flow_Sensor": 247.2,
+        "Supply_Air_Flow_Setpoint": 200.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -111,9 +111,9 @@
       "name": "alarm_limit_bracketed",
       "description": "A +9.44 L/s (4 sigma) bias adds approximately 1 to S per sample, walking the accumulator across h one unit at a time: clear near S = 19 (4680 s), alarming near S = 21 (4800 s). This fixture brackets the limit without asserting 4740 s; the separate equality fixtures reach 20 exactly.",
       "inputs": {
-        "zone_airflow": 209.44,
-        "zone_airflow_sp": 200.0,
-        "occ_scheduled": true
+        "Supply_Air_Flow_Sensor": 209.44,
+        "Supply_Air_Flow_Setpoint": 200.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 4680, "equals": false },
@@ -124,12 +124,12 @@
       "name": "alarm_drains_after_error_clears",
       "description": "The bias is corrected at 5400 s with S at 87. The alarm does not drop with it: S falls by k = 3 per sample and the rule stays asserted for a further 23 minutes. CUSUM has memory, and a host watching the falling edge is watching the accumulator drain, not the box misbehaving.",
       "inputs": {
-        "zone_airflow": [
+        "Supply_Air_Flow_Sensor": [
           { "t": 0, "value": 214.16 },
           { "t": 5400, "value": 200.0 }
         ],
-        "zone_airflow_sp": 200.0,
-        "occ_scheduled": true
+        "Supply_Air_Flow_Setpoint": 200.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 4080, "to_s": 6660, "equals": true },
@@ -140,9 +140,9 @@
       "name": "unoccupied_stays_silent",
       "description": "The same 20 sigma error with the box unoccupied all day. Nothing accumulates and nothing asserts — and a false yFault here means NO_EVAL, which yOccupiedOk is what tells the host.",
       "inputs": {
-        "zone_airflow": 247.2,
-        "zone_airflow_sp": 200.0,
-        "occ_scheduled": false
+        "Supply_Air_Flow_Sensor": 247.2,
+        "Supply_Air_Flow_Setpoint": 200.0,
+        "Occupied_Mode_Status": false
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 10800, "equals": false },
@@ -155,9 +155,9 @@
       "name": "a_high_flow_sum_equal_to_twenty_stays_clear",
       "description": "After the occupancy exclusion, two one-minute errors of magnitude 29.5 L/s and eight of 7.375 L/s normalize to magnitudes 12.5 and 3.125. Subtracting slack 3 gives a sum of 2 x 9.5 + 8 x 0.125 = 20 at 4740 s. Equality is clear, and restoring flow at 4800 s drains the sum.",
       "inputs": {
-        "zone_airflow_sp": 128,
-        "occ_scheduled": true,
-        "zone_airflow": [
+        "Supply_Air_Flow_Setpoint": 128,
+        "Occupied_Mode_Status": true,
+        "Supply_Air_Flow_Sensor": [
           {
             "t": 0,
             "value": 128
@@ -201,9 +201,9 @@
       "name": "a_low_flow_sum_equal_to_twenty_stays_clear",
       "description": "After the occupancy exclusion, two one-minute errors of magnitude 29.5 L/s and eight of 7.375 L/s normalize to magnitudes 12.5 and 3.125. Subtracting slack 3 gives a sum of 2 x 9.5 + 8 x 0.125 = 20 at 4740 s. Equality is clear, and restoring flow at 4800 s drains the sum.",
       "inputs": {
-        "zone_airflow_sp": 128,
-        "occ_scheduled": true,
-        "zone_airflow": [
+        "Supply_Air_Flow_Setpoint": 128,
+        "Occupied_Mode_Status": true,
+        "Supply_Air_Flow_Sensor": [
           {
             "t": 0,
             "value": 128

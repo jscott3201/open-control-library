@@ -19,7 +19,7 @@
     {
       "name": "heating_state_with_the_cooling_coil_off",
       "description": "In OS#1 the cooling coil is off; 18 °C mixed air and 19 °C supply air give a net 1 °C rise. The vector does not separate fan heat from heating-coil output. The measured drop is −1 °C, so it stays clear.",
-      "inputs": { "mat": 18.0, "sat": 19.0 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 18.0, "Supply_Air_Temperature_Sensor": 19.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
@@ -27,7 +27,7 @@
     {
       "name": "drop_exactly_at_threshold",
       "description": "The staged mat − sat equals the stamped, rounded drop threshold of 4.1623 °C. `dropBig` is strict, so equality stays clear.",
-      "inputs": { "mat": 20.0, "sat": 15.8377 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 20.0, "Supply_Air_Temperature_Sensor": 15.8377 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
@@ -35,7 +35,7 @@
     {
       "name": "drop_just_over_threshold",
       "description": "mat − sat = 4.2623 °C exceeds the strict limit. The 1800 s delay is bracketed: clear through 1500 s, alarming from 2100 s.",
-      "inputs": { "mat": 20.0, "sat": 15.7377 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 20.0, "Supply_Air_Temperature_Sensor": 15.7377 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -44,7 +44,7 @@
     {
       "name": "chilled_water_valve_leaking_during_heating",
       "description": "OS#1 with the cooling valve commanded 0%: a 20 °C mixture arrives at the supply sensor at 12 °C. Adding the fan's own 1 °C rise back, the coil is pulling roughly 9 °C out of air the heating coil is simultaneously paying to warm. AHU-0016 cannot see this — the cooling command reads zero and the water is flowing anyway",
-      "inputs": { "mat": 20.0, "sat": 12.0 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 20.0, "Supply_Air_Temperature_Sensor": 12.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -53,7 +53,7 @@
     {
       "name": "sat_sensor_reading_low",
       "description": "Same 6 °C signature with the chilled-water plant off for the season and the valve verified shut: nothing is removing heat, and the supply sensor is what is wrong. The rule reports the contradiction and cannot say which of the two sensors is lying — G36 lists both sensor errors ahead of the valve in its diagnosis order",
-      "inputs": { "mat": 21.0, "sat": 15.0 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 21.0, "Supply_Air_Temperature_Sensor": 15.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -62,7 +62,7 @@
     {
       "name": "modest_drop_below_shipped_default",
       "description": "A real but small leak: measured mat − sat = 3.5 °C, which after adding the fan's 1 °C rise back is a true coil drop of about 4.5 °C. The shipped 4.1623 °C threshold is measured against mat − sat, so it demands a true drop of ~5.16 °C and stays silent here. A site that retunes to sqrt(10) − 1 ≈ 2.1623 (accounting for the fan rise in the measured drop) catches this leak; the shipped default is deliberately the quieter one",
-      "inputs": { "mat": 20.0, "sat": 16.5 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 20.0, "Supply_Air_Temperature_Sensor": 16.5 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
@@ -71,8 +71,8 @@
       "name": "transient_clears_before_alarm_delay",
       "description": "Transient: an 8 °C drop persists for 1200 s while chilled water still standing in a just-closed coil warms up, then SAT returns to mat + fan heat. Anything shorter than alarm_delay never reaches the operator",
       "inputs": {
-        "mat": 20.0,
-        "sat": [
+        "Mixed_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 12.0 },
           { "t": 1200, "value": 19.0 }
         ]
@@ -85,8 +85,8 @@
       "name": "fault_clears_on_recovery",
       "description": "The sustained 8 °C drop qualifies. The alarm is clear through 1500 s and true from 2100 through 2700 s. Recovery at 3000 s removes the condition; the alarm is checked clear from 3300 s.",
       "inputs": {
-        "mat": 20.0,
-        "sat": [
+        "Mixed_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 12.0 },
           { "t": 3000, "value": 19.0 }
         ]
@@ -101,8 +101,8 @@
       "name": "oscillating_drop_never_alarms",
       "description": "The drop alternates between 8 and −1 °C every 600 s. A full cycle lasts 1200 s and averages 3.5 °C, below the 4.1623 °C allowance. Each compliant interval resets persistence before 1800 s; this vector does not test a rolling-average rule.",
       "inputs": {
-        "mat": 20.0,
-        "sat": [
+        "Mixed_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 12.0 },
           { "t": 600, "value": 21.0 },
           { "t": 1200, "value": 12.0 },

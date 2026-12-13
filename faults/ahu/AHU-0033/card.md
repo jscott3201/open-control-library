@@ -28,8 +28,8 @@ playbooks: [sat-tracking-tuning]
 operating_states: "Occupied, in one of the four defined AHU modes — heating, cooling with outdoor air, mechanical cooling on 100% outdoor air, mechanical cooling at minimum outdoor air (APAR Modes 1-4, this library's OS#1-#4) — host-gated. The unknown-mode case is excluded; see Deviations."
 preconditions: "Supply fan running and the unit occupied — a supply temperature describes nothing in still air, and an unoccupied unit is not chasing a setpoint. The unit must be in one of the four defined occupied modes, which APAR derives from the coil-valve and damper commands exactly the way this library derives its operating states, and the host must suspend evaluation for the usual ModeDelay (30 min) after any mode or operating-state change, plus through morning warmup and cooldown. That gate matters more here than on AHU-0007 or AHU-0013: this rule carries no actuator conjunct, so nothing inside it distinguishes a unit still stroking toward a new mode from a unit that cannot hold setpoint. `sat_sp` must be the setpoint the sequence is actively holding, reset included; bind a design constant against a unit that follows a reset schedule and the rule reports a fault every hour of every day. SAT sensor integrity is a precondition, not a conclusion — a sensor reading 2 K off produces a permanent tracking error at a perfectly tuned loop, and this rule reads no second signal that could tell the two apart, so clear whatever sensor-health rule the host runs on `sat` before believing the verdict. The rule discards the sign of the miss; a host that wants the direction reads `sat` and `sat_sp` alongside the verdict. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - sat
-  - sat_sp
+  - Supply_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Setpoint
 outputs:
   - name: yFault
     description: True while |sat − sat_sp| has stayed above sat_error_threshold for at least alarm_delay. The only output — nothing in this rule is unevaluable from its own two inputs, so there is no evaluability flag and a host must not read one into it
@@ -61,9 +61,9 @@ validation:
     failures: 8
     notes: "winter-only: fleet publishes one constant cooling-oriented SAT setpoint, so heating-season tracking error is real per the rule but the setpoint no longer means the active mode's target; per-mode setpoint binding required at deployment"
 verified:
-  content_id: "oce:canon1:eef4006c8711d8ce37a657870c5afa625c7f2ec1dffcb5e6b67ca3bd706d4b8b"
+  content_id: "oce:canon1:24569c61fa46e15e2c7136f36adaf31e1831227fd7747a52ae4b60d04d25bca7"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:5bb221754e049d69815095e9a76299ff"
+  spec_id: "spec:fnv1a128:092559e2047617d52d9c64ce7dd805a9"
   mutants: { caught: 3, total: 3 }
 ---
 

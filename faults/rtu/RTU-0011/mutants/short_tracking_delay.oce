@@ -1,10 +1,10 @@
 sequence rtu_0011
 derived_from none
-in sat : Real
-in sat_sp : Real
-in sf_status : Boolean
-in comp_status : Boolean
-in htg_status : Boolean
+in Supply_Air_Temperature_Sensor : Real
+in Supply_Air_Temperature_Setpoint : Real
+in Fan_On_Off_Status__Supply_Fan : Boolean
+in On_Off_Status__Compressor : Boolean
+in Heating_Start_Stop_Status__Rooftop_Unit_Heater : Boolean
 out yFault : Boolean
 out yTooWarm : Boolean
 out yTooCold : Boolean
@@ -37,8 +37,8 @@ tooWarm.y -> yTooWarm
 tooCold.y -> yTooCold
 candidate.y -> persist.u
 persist.y -> yFault
-sat -> temperatureError.u1
-sat_sp -> temperatureError.u2
-sf_status -> fanConditioning.u1
-comp_status -> conditioningActive.u1
-htg_status -> conditioningActive.u2
+Supply_Air_Temperature_Sensor -> temperatureError.u1
+Supply_Air_Temperature_Setpoint -> temperatureError.u2
+Fan_On_Off_Status__Supply_Fan -> fanConditioning.u1
+On_Off_Status__Compressor -> conditioningActive.u1
+Heating_Start_Stop_Status__Rooftop_Unit_Heater -> conditioningActive.u2

@@ -1,9 +1,9 @@
 sequence rtu_0008
 derived_from none
-in suction_temp : Real
-in evap_sat_temp : Real
-in cond_sat_temp : Real
-in liquid_temp : Real
+in Suction_Line_Refrigerant_Temperature_Sensor : Real
+in Evaporating_Refrigerant_Saturation_Temperature : Real
+in Condensing_Refrigerant_Saturation_Temperature : Real
+in Liquid_Line_Refrigerant_Temperature_Sensor : Real
 out yFault : Boolean
 out yTxvSaturated : Boolean
 block superheat = CDL.Reals.Subtract
@@ -21,7 +21,7 @@ txvSat.y -> both.u2
 txvSat.y -> yTxvSaturated
 both.y -> persist.u
 persist.y -> yFault
-suction_temp -> superheat.u1
-evap_sat_temp -> superheat.u2
-cond_sat_temp -> subcool.u1
-liquid_temp -> subcool.u2
+Suction_Line_Refrigerant_Temperature_Sensor -> superheat.u1
+Evaporating_Refrigerant_Saturation_Temperature -> superheat.u2
+Condensing_Refrigerant_Saturation_Temperature -> subcool.u1
+Liquid_Line_Refrigerant_Temperature_Sensor -> subcool.u2

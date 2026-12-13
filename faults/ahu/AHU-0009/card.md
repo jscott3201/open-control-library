@@ -25,8 +25,8 @@ playbooks: [economizer-failure]
 operating_states: "OS#2 (free cooling, modulating OA) — host-gated"
 preconditions: "Evaluate only in G36 OS#2, which Table 5.16.14.2 defines by actuator signature: heating coil = 0, cooling coil = 0, minimum OA position < OA damper < 100%. Per §5.16.14.11 the host suspends evaluation while the AHU is not operating and for ModeDelay (30 min) after a mode change in any zone group the AHU serves; per §5.16.14.12 fault conditions not applicable to the current OS are not evaluated at all. Verdicts outside OS#2, and verdicts inside a transition window, are NO_EVAL — never healthy. `sat_sp` must be the setpoint the economizer is controlling to (G36's SATsp for heating-coil and economizer control), not the cooling-coil setpoint SATsp-C. The 1.0 °C default threshold assumes a local OAT sensor at the unit; a site on a global OAT sensor must retune it before trusting the verdict."
 points:
-  - oat
-  - sat_sp
+  - Outside_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Setpoint
 outputs:
   - name: yFault
     description: True while outdoor air has stayed more than oat_excess_threshold above the supply air setpoint continuously for at least alarm_delay
@@ -57,9 +57,9 @@ validation:
     scenarios: 33
     failures: 0
 verified:
-  content_id: "oce:canon1:99220de5c13f3f1c338533fa8dbd0c75bd917d3779ffebb34206c1ba4f032758"
+  content_id: "oce:canon1:3589b46eb20ccecdc5664298cc2a87b3d35fa1ca4177922d73d7f5e3d575c8dc"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:068caad0c5d9cb86769752c16cb7e197"
+  spec_id: "spec:fnv1a128:d51c6703b35ed531549ed6de96b318f5"
   mutants: { caught: 3, total: 3 }
 ---
 

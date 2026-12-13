@@ -25,10 +25,10 @@ playbooks: [cooling-tower-performance]
 operating_states: "Tower cell enabled for normal mechanical heat rejection with an active setpoint, proven fan operation, and normal automatic isolation/bypass control"
 preconditions: "Bind tower_leaving_temp to the cold water leaving this tower/cell and tower_leaving_temp_sp to the active target for that same stream; the latter is commonly named condenser-water supply or entering-chiller setpoint. Parallel cells may share a common setpoint only when that target truly applies to each cell and per-cell outlet sensing exists. Fan status and speed must describe the same cell: status is independent run proof, while speed is preferably feedback. A verified command proxy is allowed only with a documented limitation and must not be used where local control, current limiting, or drive overrides can separate command from delivered airflow. Configure minimum_fan_speed from the same-cell feedback/power relationship and effective drive minimum before adoption; the shipped 30% is NO_PORTABLE_DEFAULT. Points must be fresh and time-aligned. Exclude waterside economizer/free cooling, thermal-storage charging, emergency heat rejection, mandated low-condenser-water modes, startup/shutdown transients, drain-down, manual/local operation, and abnormal isolation or bypass states. Sensor calibration and topology must be valid; otherwise report NO_EVAL."
 points:
-  - tower_leaving_temp
-  - tower_leaving_temp_sp
-  - tower_fan_status
-  - tower_fan_speed
+  - Entering_Condenser_Water_Temperature_Sensor
+  - Entering_Condenser_Water_Temperature_Setpoint
+  - Fan_On_Off_Status__Cooling_Tower_Fan
+  - Motor_Speed_Sensor__Cooling_Tower_Fan
 outputs:
   - name: yFault
     description: True after material overcooling and proven loaded fan operation persist continuously for sustained_duration
@@ -69,9 +69,9 @@ validation:
     failures: 0
     notes: "7,610 loaded/settled evaluated ticks across 16 windows after an 1800 s lead; per-object outlet temperature is compared with the shared condenser-loop target, positive fan electricity is run proof, and Air Flow Rate Ratio x100 is an effective-airflow proxy rather than mechanical VFD feedback. January had zero evaluable loaded windows and is not counted"
 verified:
-  content_id: "oce:canon1:bf73a4dfbb0825e56caeab668666a231b918745d1d4c8578d8aaeec89708230f"
+  content_id: "oce:canon1:b4ce45ecdea81c40a0a92a81daa4925ff8bfd655a024156556daf1b8e08c54a5"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:ecd859a317b88337bafdb0741a163c7e"
+  spec_id: "spec:fnv1a128:76aca55fb039e1c3772a72acbddb629f"
   mutants: { caught: 3, total: 3 }
 ---
 

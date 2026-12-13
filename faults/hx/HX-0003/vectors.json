@@ -23,8 +23,8 @@
       "name": "closed_valve_no_transfer",
       "description": "A closed command with no measured transfer is healthy.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": 0.0
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": 0.0
       },
       "expect": [
         {
@@ -51,8 +51,8 @@
       "name": "open_valve_with_transfer",
       "description": "Expected exchange with an open valve does not accuse the valve even though transfer is present.",
       "inputs": {
-        "control_valve_cmd": 100.0,
-        "heat_transfer_rate": 20.0
+        "Valve_Position_Command__Isolation_Valve": 100.0,
+        "Thermal_Power_Sensor": 20.0
       },
       "expect": [
         {
@@ -79,8 +79,8 @@
       "name": "closed_positive_transfer",
       "description": "Sustained primary-to-secondary heat transfer while closed matures a fault.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": 5.1
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": 5.1
       },
       "expect": [
         {
@@ -113,8 +113,8 @@
       "name": "closed_negative_transfer",
       "description": "Cooling-direction transfer is equally unintended; Abs makes the signature symmetric.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": -5.1
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": -5.1
       },
       "expect": [
         {
@@ -147,8 +147,8 @@
       "name": "command_exactly_at_closed_limit",
       "description": "Exactly 5% is not closed under strict Less.",
       "inputs": {
-        "control_valve_cmd": 5.0,
-        "heat_transfer_rate": 20.0
+        "Valve_Position_Command__Isolation_Valve": 5.0,
+        "Thermal_Power_Sensor": 20.0
       },
       "expect": [
         {
@@ -175,8 +175,8 @@
       "name": "command_just_below_closed_limit",
       "description": "A 4.9% final command counts as closed and can mature the transfer finding.",
       "inputs": {
-        "control_valve_cmd": 4.9,
-        "heat_transfer_rate": 5.1
+        "Valve_Position_Command__Isolation_Valve": 4.9,
+        "Thermal_Power_Sensor": 5.1
       },
       "expect": [
         {
@@ -209,8 +209,8 @@
       "name": "transfer_exactly_at_limit",
       "description": "Exactly 5.0 kW is clear under strict Greater.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": 5.0
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": 5.0
       },
       "expect": [
         {
@@ -237,8 +237,8 @@
       "name": "negative_transfer_exactly_at_limit",
       "description": "The mirrored -5.0 kW boundary is also clear after Abs.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": -5.0
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": -5.0
       },
       "expect": [
         {
@@ -265,8 +265,8 @@
       "name": "transfer_just_above_limit",
       "description": "5.1 kW is one test increment beyond the executable placeholder.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": 5.1
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": 5.1
       },
       "expect": [
         {
@@ -299,8 +299,8 @@
       "name": "thermal_soak_ends_one_step_before_delay",
       "description": "A residual transfer episode that ends at 840 s never matures; the host soak exclusion remains independently required.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": [
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": [
           {
             "t": 0,
             "value": 8.0
@@ -342,8 +342,8 @@
       "name": "mature_transfer_alarm_recovers",
       "description": "A mature alarm clears immediately when transfer falls below the limit.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": [
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": [
           {
             "t": 0,
             "value": 8.0
@@ -397,8 +397,8 @@
       "name": "two_short_transfer_episodes_reset",
       "description": "Two short residual-transfer episodes separated by zero transfer do not accumulate.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": [
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": [
           {
             "t": 0,
             "value": 8.0
@@ -460,8 +460,8 @@
       "name": "initial_transfer_obeys_delay",
       "description": "A closed-and-transferring condition present at initialization waits for delayOnInit.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": 8.0
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": 8.0
       },
       "expect": [
         {
@@ -494,8 +494,8 @@
       "name": "natural_circulation_is_valid_finding",
       "description": "Sustained thermosiphon transfer while the isolation command is closed is a real unintended path, even if the control valve itself later proves seated.",
       "inputs": {
-        "control_valve_cmd": 0.0,
-        "heat_transfer_rate": -8.0
+        "Valve_Position_Command__Isolation_Valve": 0.0,
+        "Thermal_Power_Sensor": -8.0
       },
       "expect": [
         {

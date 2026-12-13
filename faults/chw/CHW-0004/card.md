@@ -25,9 +25,9 @@ playbooks: [low-delta-t]
 operating_states: "chilled water plant producing, with the chiller loaded above min_load_for_eval — yLoadOk checks load; the host confirms that the plant is producing"
 preconditions: "chwst, chwrt and chiller_load must describe the same hydraulic loop at the same moment. On a primary/secondary plant that is the precondition most often violated: the chiller's own entering/leaving temperatures see primary flow and read a healthy delta-T while the secondary loop that actually serves the coils is short-circuiting through the decoupler, which is the fault. Bind the temperatures where the coils are — the secondary supply and return headers on a decoupled plant, the chiller connections on a variable-primary one — and bind chiller_load from the same plant. Both temperatures must be in °C (the rule converts nothing) and design_delta_t must be this loop's design value, not the shipped 5.6 °C, before any verdict means anything. The two sensors must also be in the right places: nothing in the rule can tell a swapped supply/return pair from a genuine low delta-T (see Deviations), and a supply sensor reading high biases delta-T low in exactly the direction that alarms. Sensor calibration is worth confirming before a first deployment, because a 0.5 K offset on a 2.8 K trip line is 18% of the decision. Evaluability is signalled in-rule by yLoadOk: when it is false the verdict is NO_EVAL, not a healthy plant."
 points:
-  - chwst
-  - chwrt
-  - chiller_load
+  - Leaving_Chilled_Water_Temperature_Sensor
+  - Entering_Chilled_Water_Temperature_Sensor
+  - Chiller_Load_Sensor
 outputs:
   - name: yFault
     description: True while the chilled water delta-T has stayed below design_delta_t × low_dt_fraction with the chiller loaded above min_load_for_eval, continuously for at least alarm_delay
@@ -71,9 +71,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; gated only where chiller load exceeded 40%. The January rerun had no evaluable loaded window and is not counted; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
 verified:
-  content_id: "oce:canon1:1e76a9ce5382df9bf5d4b70419f831d5ae2d26355789f35ec3bad223b81a1650"
+  content_id: "oce:canon1:94f97727ff7a489d2cf63ccf6b0dc1354b08cae89f6aeb0004372800910a1ae5"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:581a06beda4946cee04d412e38ce08a5"
+  spec_id: "spec:fnv1a128:980d9accda133dc3d92c16cdd8a46725"
   mutants: { caught: 3, total: 3 }
 ---
 

@@ -22,15 +22,15 @@ clusters: [CLU-09]
 suppresses: []
 suppressed_by: []
 adjudicates:
-  points: [physical_sensor]
+  points: [Sensor__physical]
   verdict: invalid_while_active
 related: [SYS-0005, SYS-0009, SYS-0010, AHU-0028, RTU-0003]
 playbooks: [sensor-drift]
 operating_states: "all, within the operating envelope the virtual sensor was trained on. The graph has no gate and evaluates whenever the host publishes a prediction, so the envelope is the host's to enforce: a Ridge model fitted over a summer learning period is extrapolating in January, and its extrapolation error arrives here as a residual indistinguishable from sensor drift. Where the host cannot vouch for the prediction it should stop publishing virtual_value rather than publish a guess."
-preconditions: "physical_sensor and virtual_value are a ROLE PAIR, not canonical names: the host's instance configuration records which real point physical_sensor is bound to, and that record is what resolves this card's adjudicates target. Both thresholds are in the BOUND point's units — the reference's 1.5 and 3.0 are its temperature defaults and MUST be retuned for any other quantity kind. Four host obligations decide whether this rule means anything. (1) The model must never take the accused sensor as one of its own features: a model that uses physical_sensor as a feature can reproduce its error and hide drift in the residual. (2) The learning period must be known-good. A model trained while the sensor was already 2 K high can absorb that offset. Further drift away from the fitted baseline can still produce a detectable residual. (3) Model health is a separate question with a separate rule: the reference's META-FC-050 (statistical model confidence degradation) is what says the Ridge fit has stopped tracking, and a host running it should read a degraded model as NO_EVAL here rather than as sensor drift. (4) Delivery quality is resolved before this rule runs, not by it — a value held over from a dead subscription reads as a residual, and the rule is right about the number it was given and wrong about the sensor (design doc §2.2). Recommended: report NO_EVAL for the first `window` after load, where both statistics are computed over a partial window; the graph will still produce a verdict there, and `bias_present_at_load` pins what that verdict looks like."
+preconditions: "physical_sensor and virtual_value label Sensor__physical and Sensor__virtual: the host's instance configuration records which real point physical_sensor is bound to, and that record is what resolves this card's adjudicates target. Both thresholds are in the BOUND point's units — the reference's 1.5 and 3.0 are its temperature defaults and MUST be retuned for any other quantity kind. Four host obligations decide whether this rule means anything. (1) The model must never take the accused sensor as one of its own features: a model that uses physical_sensor as a feature can reproduce its error and hide drift in the residual. (2) The learning period must be known-good. A model trained while the sensor was already 2 K high can absorb that offset. Further drift away from the fitted baseline can still produce a detectable residual. (3) Model health is a separate question with a separate rule: the reference's META-FC-050 (statistical model confidence degradation) is what says the Ridge fit has stopped tracking, and a host running it should read a degraded model as NO_EVAL here rather than as sensor drift. (4) Delivery quality is resolved before this rule runs, not by it — a value held over from a dead subscription reads as a residual, and the rule is right about the number it was given and wrong about the sensor (design doc §2.2). Recommended: report NO_EVAL for the first `window` after load, where both statistics are computed over a partial window; the graph will still produce a verdict there, and `bias_present_at_load` pins what that verdict looks like."
 points:
-  - physical_sensor
-  - virtual_value
+  - Sensor__physical
+  - Sensor__virtual
 outputs:
   - name: yFault
     description: True once the residual has broken either the bias band or the noise band continuously for alarm_delay. While true, the host treats physical_sensor as invalid for every rule bound to this equipment instance that consumes it (see adjudicates), weighed against diagnosis 4
@@ -68,9 +68,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:97f524d16a4eee89a4acd5d7569895c27ff65a5fa94144fefc94250c67b3be16"
+  content_id: "oce:canon1:7e28cf9a93acd5f32dc872b194d31536afa514d0a4342bcbe678f9f1471e1ee8"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:ab3135676ab91b056ba51e8d8b4b41c6"
+  spec_id: "spec:fnv1a128:a103620e91be355d42efc2bcf6963ed4"
   mutants: { caught: 5, total: 5 }
 ---
 
@@ -241,9 +241,9 @@ emits nothing. The quantity is entirely cascade, which is why
   can flicker during a transient without the alarm moving, and a false `yBias`
   never means NO_EVAL — this rule has no evaluability output, because its
   evaluability question (is the model still fit?) lives outside the graph.
-- **Role points, and the thresholds are in the bound point's units.** Same
-  documented exception as SYS-0005 and SYS-0009 (SCHEMA.md points contract):
-  one graph deploys against many real points, so the host's instance
+- **Thresholds are in the bound point's units.** As in SYS-0005 and SYS-0009,
+  the canonical names identify roles. One graph deploys against many real
+  points, so the host's instance
   configuration records each binding. Both published thresholds are the
   reference's temperature numbers; a humidity or pressure binding left at 1.5
   and 3.0 is comparing against a band nobody chose.

@@ -25,9 +25,9 @@ playbooks: [vfd-pump-faults]
 operating_states: "pump commanded on and proven running, past the start transient — the rule's own yRunOk is that state"
 preconditions: "pump_cmd, pump_status, and pump_flow must belong to the same pump. On a headered set that is the precondition most likely to be violated: sites commonly trend one loop flow meter and bind it to every pump on the header, and a lag pump that is running and delivering nothing then reads the lead pump's flow and is never detected. Bind the pump's own flow element, or accept that the rule only sees a whole-header failure. pump_flow must be in L/s (the rule converts nothing) and no_flow_threshold must have been set from this loop's design flow — the shipped 1.0 L/s is a placeholder, not a site value (see Deviations). The flow measurement itself is uncorroborated: nothing in this rule cross-checks the meter, and the reference's own diagnosis 5 is that the meter is what failed. Run status should be proof of rotation (a current switch or the drive's own run feedback), not a repeat of the command from a relay; a status point wired back from the start contactor makes the two conjuncts one conjunct. Evaluability is signalled in-rule by yRunOk: when it is false the verdict is NO_EVAL, not healthy, and that covers an idle pump, either kind of command/status mismatch, and the first flow_check_delay seconds of every start."
 points:
-  - pump_cmd
-  - pump_status
-  - pump_flow
+  - Start_Stop_Command
+  - Pump_On_Off_Status
+  - Water_Flow_Sensor
 outputs:
   - name: yFault
     description: True when pump_cmd and pump_status have both been true for flow_check_delay and remain true with flow below no_flow_threshold for a further alarm_delay
@@ -58,9 +58,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:14e62bd6c2152c709778b21f1b26359ecb2a8b654b42400d13a2681052f38045"
+  content_id: "oce:canon1:06f6d0784ae55a409ae38424dd7c99e4c03b3389bc49c457782b4344c20f9eb3"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:9a9a0e9efd3ee5f6f28307796034f422"
+  spec_id: "spec:fnv1a128:658394b4f24e8c0ab40c68ee9aeee440"
   mutants: { caught: 3, total: 3 }
 ---
 

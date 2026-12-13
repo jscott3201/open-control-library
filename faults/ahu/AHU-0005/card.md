@@ -25,8 +25,8 @@ playbooks: [simultaneous-hc]
 operating_states: "OS#1 (heating) — host-gated"
 preconditions: "The unit must have a MAT sensor; G36 omits FC#5 where there is none. Evaluate only in OS#1, whose actuator signature per G36 Table 5.16.14.2 is heating coil > 0, cooling coil = 0, OA damper at minimum position — outside it a SAT below MAT is the intended result of cooling, not a fault. Supply fan running, since neither MAT nor SAT means anything in still air. Suspend evaluation for ModeDelay (30 min) after any operating-state change, while the coils and damper are still stroking and the sensors still report the previous state's mixture. Silence this rule while AHU-0028 is active: MAT is an input here and FC-062 is its integrity gate. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - mat
-  - sat
+  - Mixed_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while SAT has stayed more than mat_sat_gap_threshold below MAT for at least alarm_delay
@@ -57,9 +57,9 @@ validation:
     scenarios: 19
     failures: 0
 verified:
-  content_id: "oce:canon1:74b1cdf23f5b5860fe1d09ff60ae33f9cf42d5b5de0d354946c823f8ef64a7af"
+  content_id: "oce:canon1:5741b58c1b13ce503f2c41c22224f6c20a15880cbc79b02bca6d9a679b9f1210"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:4cb9ce19c833a2c395871196e0ff185c"
+  spec_id: "spec:fnv1a128:edaa0f502f805363162d3907fd0df4a0"
   mutants: { caught: 3, total: 3 }
 ---
 

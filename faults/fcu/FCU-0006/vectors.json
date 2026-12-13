@@ -19,8 +19,8 @@
       "name": "agreement_stopped",
       "description": "Command and independent proof agree off; every direction remains clear.",
       "inputs": {
-        "fan_cmd": false,
-        "fan_status": false
+        "Start_Stop_Command__Fan": false,
+        "Fan_On_Off_Status__Fan": false
       },
       "expect": [
         {
@@ -47,8 +47,8 @@
       "name": "agreement_running",
       "description": "Command and independent proof agree on; every direction remains clear.",
       "inputs": {
-        "fan_cmd": true,
-        "fan_status": true
+        "Start_Stop_Command__Fan": true,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -75,8 +75,8 @@
       "name": "fail_to_start_at_initialization",
       "description": "A standing commanded-on/unproved mismatch is clear one tick before 60 s, asserts exactly at 60 s, and remains true after the initialization-safe start timer.",
       "inputs": {
-        "fan_cmd": true,
-        "fan_status": false
+        "Start_Stop_Command__Fan": true,
+        "Fan_On_Off_Status__Fan": false
       },
       "expect": [
         {
@@ -115,8 +115,8 @@
       "name": "unexpected_run_at_initialization",
       "description": "A standing command-off/proven-on mismatch is clear one tick before 60 s, asserts exactly at 60 s, and remains true after the initialization-safe stop timer.",
       "inputs": {
-        "fan_cmd": false,
-        "fan_status": true
+        "Start_Stop_Command__Fan": false,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -155,7 +155,7 @@
       "name": "normal_delayed_start_and_stop",
       "description": "Status proves one tick inside both configured allowances, so ordinary start and stop latency never alarms.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": false
@@ -169,7 +169,7 @@
             "value": false
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false
@@ -209,7 +209,7 @@
       "name": "start_mismatch_ends_one_tick_before_proof",
       "description": "A start mismatch beginning at 300 s clears at 350 s, one 10 s evaluator step before maturity, and never alarms.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": false
@@ -219,7 +219,7 @@
             "value": true
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false
@@ -255,7 +255,7 @@
       "name": "start_mismatch_ends_at_proof_boundary",
       "description": "The start mismatch clears exactly 60 s after it begins. Agreement on the maturity tick wins and no alarm is asserted.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": false
@@ -265,7 +265,7 @@
             "value": true
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false
@@ -301,7 +301,7 @@
       "name": "stop_mismatch_ends_one_tick_before_proof",
       "description": "A stop mismatch beginning at 300 s clears at 350 s, one 10 s evaluator step before maturity, and never alarms.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": true
@@ -311,7 +311,7 @@
             "value": false
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": true
@@ -347,7 +347,7 @@
       "name": "stop_mismatch_ends_at_proof_boundary",
       "description": "The stop mismatch clears exactly 60 s after it begins. Agreement on the maturity tick wins and no alarm is asserted.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": true
@@ -357,7 +357,7 @@
             "value": false
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": true
@@ -393,7 +393,7 @@
       "name": "mature_start_alarm_recovers",
       "description": "A fail-to-start persists past its proof time, then clears immediately when independent proof arrives.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": false
@@ -403,7 +403,7 @@
             "value": true
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false
@@ -463,7 +463,7 @@
       "name": "mature_stop_alarm_recovers",
       "description": "An unexpected run persists past its proof time, then clears immediately when proof drops.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": true
@@ -473,7 +473,7 @@
             "value": false
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": true
@@ -533,7 +533,7 @@
       "name": "pending_direction_reversal_starts_fresh_lane",
       "description": "Command and status swap while fail-to-start is pending. The old lane resets and the unexpected-run lane must serve its complete independent timer.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": true
@@ -543,7 +543,7 @@
             "value": false
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false
@@ -591,7 +591,7 @@
       "name": "mature_direction_reversal_hands_off",
       "description": "A mature fail-to-start reverses directly into unexpected-run. The old flag clears on the reversal tick, yFault has a real gap, and the opposite lane serves a fresh complete stop timer.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": true
@@ -601,7 +601,7 @@
             "value": false
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false
@@ -661,7 +661,7 @@
       "name": "two_short_start_mismatches_do_not_accumulate",
       "description": "Two commanded-on/unproved episodes are separated by agreement; elapsed time cannot transfer across the reset.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": false
@@ -683,7 +683,7 @@
             "value": false
           }
         ],
-        "fan_status": false
+        "Fan_On_Off_Status__Fan": false
       },
       "expect": [
         {
@@ -710,8 +710,8 @@
       "name": "two_short_stop_mismatches_do_not_accumulate",
       "description": "Two proven-on/uncommanded episodes are separated by agreement; elapsed time cannot transfer across the reset.",
       "inputs": {
-        "fan_cmd": false,
-        "fan_status": [
+        "Start_Stop_Command__Fan": false,
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false
@@ -759,7 +759,7 @@
       "name": "command_chatter_never_matures",
       "description": "The final command chatters faster than either proof window while status is off; no continuous mismatch matures.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": false
@@ -789,7 +789,7 @@
             "value": false
           }
         ],
-        "fan_status": false
+        "Fan_On_Off_Status__Fan": false
       },
       "expect": [
         {
@@ -816,8 +816,8 @@
       "name": "status_chatter_never_matures",
       "description": "Independent proof chatters against a held-on command; every unproved interval clears before the start timer.",
       "inputs": {
-        "fan_cmd": true,
-        "fan_status": [
+        "Start_Stop_Command__Fan": true,
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": true
@@ -873,8 +873,8 @@
       "name": "unexpected_run_chatter_never_matures",
       "description": "Independent proof chatters on against a held-off command; every unexpected-run interval clears before the stop timer.",
       "inputs": {
-        "fan_cmd": false,
-        "fan_status": [
+        "Start_Stop_Command__Fan": false,
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false
@@ -930,8 +930,8 @@
       "name": "upstream_enable_raw_false_positive",
       "description": "An upstream enable held true while downstream logic correctly withholds operation produces a raw fail-to-start alarm; this pins why only the final command is a valid binding.",
       "inputs": {
-        "fan_cmd": true,
-        "fan_status": false
+        "Start_Stop_Command__Fan": true,
+        "Fan_On_Off_Status__Fan": false
       },
       "expect": [
         {
@@ -970,7 +970,7 @@
       "name": "command_echo_raw_blind_spot",
       "description": "A status echo follows the command while the device is mechanically stopped. The pair agrees and the graph stays silent, pinning why proof must be independent.",
       "inputs": {
-        "fan_cmd": [
+        "Start_Stop_Command__Fan": [
           {
             "t": 0,
             "value": false
@@ -980,7 +980,7 @@
             "value": true
           }
         ],
-        "fan_status": [
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false
@@ -1016,8 +1016,8 @@
       "name": "manual_local_run_is_host_excluded",
       "description": "A locally commanded device is proven on while the BAS final command is off. The raw unexpected-run alarm is correct; approved service or hand operation is host NO_EVAL.",
       "inputs": {
-        "fan_cmd": false,
-        "fan_status": true
+        "Start_Stop_Command__Fan": false,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -1056,8 +1056,8 @@
       "name": "wrong_speed_stage_is_boolean_blind_spot",
       "description": "An ECM is commanded to high speed but independent Boolean proof reports only that it runs at some speed. Both booleans agree, so a failed requested stage is outside this operation-only rule.",
       "inputs": {
-        "fan_cmd": true,
-        "fan_status": true
+        "Start_Stop_Command__Fan": true,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -1084,8 +1084,8 @@
       "name": "passive_unit_is_not_applicable",
       "description": "A passive fan coil has no honest final fan command or proof. Synthetic disagreement would alarm raw, demonstrating why the host must not instantiate this rule on convection-only units.",
       "inputs": {
-        "fan_cmd": true,
-        "fan_status": false
+        "Start_Stop_Command__Fan": true,
+        "Fan_On_Off_Status__Fan": false
       },
       "expect": [
         {

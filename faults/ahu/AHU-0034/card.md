@@ -28,10 +28,10 @@ playbooks: [economizer-failure]
 operating_states: "OS#3 (mechanical cooling with 100% outdoor air) — host-gated. The actuator half of that signature, a modulating cooling coil with the OA damper open, is also tested in-rule by clgOn and dmprHigh; the mode determination itself is the host's."
 preconditions: "Supply fan running, and the unit must have a return-air path — a 100%-outdoor-air or makeup-air unit has no changeover to miss and reads as a permanent fault. The outdoor/return comparison must be evaluable: |oat - rat| >= TMIN (APAR's own ∆Tmin is 5.6 °C / 10 °F, §4.2.3 p. 11; AHU-0017 cites PNNL-27338's 5 °F for the same gate), since two sensors reading within their combined error of each other cannot establish which air is warmer. Hosts also gate on OAT sensor quality — a sensor reading low produces this fault's signature with the economizer control working correctly (diagnosis 3). When either gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - oat
-  - rat
-  - clg_vlv_cmd
-  - oa_dmpr_cmd
+  - Outside_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
+  - Valve_Position_Command__Cooling_Valve
+  - Damper_Position_Command__Outside_Damper
 outputs:
   - name: yFault
     description: True while outdoor conditions have been past changeover, mechanical cooling has run, and the OA damper command has stayed above econ_damper_high_threshold, all continuously for at least alarm_delay
@@ -86,9 +86,9 @@ validation:
     scenarios: 26
     failures: 0
 verified:
-  content_id: "oce:canon1:d50366122d3014e7c6fbcbd22098c06d04070fc5f71dd3f52d12c700d7ca3c41"
+  content_id: "oce:canon1:ef6ca8d64f4dd950bd733584825c9f42bd1e6be69985a8de3135ef7c9a4e4f40"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:3d2f45df33ada4036064d82f24c2f6cc"
+  spec_id: "spec:fnv1a128:06b02695faad97d5b4ce3c8f727abff7"
   mutants: { caught: 5, total: 5 }
 ---
 

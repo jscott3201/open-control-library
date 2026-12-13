@@ -1,8 +1,8 @@
 sequence ahu_0024
 derived_from none
-in local_day : Integer
-in sample_ok : Boolean
-in dsp_sp : Real
+in SoftwareSignal__local_day : Integer
+in SoftwareSignal__sample_ok : Boolean
+in Supply_Air_Static_Pressure_Setpoint : Real
 out yDayOk : Boolean
 out yFault : Boolean
 block zero = CDL.Reals.Sources.Constant(k = 0.0)
@@ -33,7 +33,7 @@ block rangeThreshold = CDL.Reals.LessThreshold(t = 62.2722275)
 block evaluable = CDL.Logical.And
 block fault = CDL.Logical.And
 block sufficient = CDL.Reals.GreaterThreshold(t = 9.0)
-local_day -> dayNumber.u
+SoftwareSignal__local_day -> dayNumber.u
 dayNumber.y -> slotLate.u
 slotLate.y -> priorDay.u
 slotLate.y -> dayStep.u1
@@ -50,26 +50,26 @@ changedDay.y -> carriedCount.u2
 priorCount.y -> carriedCount.u3
 carriedCount.y -> oneMore.u
 oneMore.y -> nextCount.u1
-sample_ok -> nextCount.u2
+SoftwareSignal__sample_ok -> nextCount.u2
 carriedCount.y -> nextCount.u3
 carriedCount.y -> haveSamples.u
 nextLow.y -> priorLow.u
 priorLow.y -> withLow.u1
-dsp_sp -> withLow.u2
+Supply_Air_Static_Pressure_Setpoint -> withLow.u2
 withLow.y -> seedLow.u1
 haveSamples.y -> seedLow.u2
-dsp_sp -> seedLow.u3
+Supply_Air_Static_Pressure_Setpoint -> seedLow.u3
 seedLow.y -> nextLow.u1
-sample_ok -> nextLow.u2
+SoftwareSignal__sample_ok -> nextLow.u2
 priorLow.y -> nextLow.u3
 nextHigh.y -> priorHigh.u
 priorHigh.y -> withHigh.u1
-dsp_sp -> withHigh.u2
+Supply_Air_Static_Pressure_Setpoint -> withHigh.u2
 withHigh.y -> seedHigh.u1
 haveSamples.y -> seedHigh.u2
-dsp_sp -> seedHigh.u3
+Supply_Air_Static_Pressure_Setpoint -> seedHigh.u3
 seedHigh.y -> nextHigh.u1
-sample_ok -> nextHigh.u2
+SoftwareSignal__sample_ok -> nextHigh.u2
 priorHigh.y -> nextHigh.u3
 priorHigh.y -> range.u1
 priorLow.y -> range.u2

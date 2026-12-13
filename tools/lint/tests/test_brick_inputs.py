@@ -1,4 +1,4 @@
-"""Design §§3–4: exercise proposed fields on fixtures only, before the rename."""
+"""Design §§3–4: class and qualifier refusal fixtures."""
 
 import unittest
 from pathlib import Path
@@ -7,7 +7,7 @@ from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS
 
 from tools.lint import ontology
-from tools.lint.brick_inputs import validate_input
+from tools.lint.brick_inputs import validate_binding, validate_input
 
 ROOT = Path(__file__).resolve().parents[3]
 ERV = {"ontology": "oco", "name": "Energy_Recovery_Ventilation_Unit"}
@@ -28,7 +28,7 @@ ROLE = {
     **ZONE,
     "name": "Sensor__primary",
     "class": {"ontology": "brick", "name": "Sensor"},
-    "role": "primary",
+    "role": {"name": "primary", "binds": "Name the pair."},
 }
 
 
@@ -40,6 +40,70 @@ class BrickInputFixtures(unittest.TestCase):
         if not graphs:
             raise ValueError(errors)
         cls.graph = graphs[0]
+
+    def test_space_excludes_components_and_roles(self):
+        for entry in (INLET, ROLE):
+            with (
+                self.subTest(name=entry["name"]),
+                self.assertRaisesRegex(ValueError, "incompatible component/role"),
+            ):
+                validate_binding(self.graph, "zone", {**entry, "belonging": "space"})
+
+    def test_zone_requires_space(self):
+        with self.assertRaisesRegex(ValueError, "incorrect belonging"):
+            validate_binding(self.graph, "zone", {**ZONE, "belonging": None})
+
+    def test_outside_temperature_is_not_automatically_site_wide(self):
+        for family in ("chw", "rtu", "hp"):
+            with (
+                self.subTest(family=family),
+                self.assertRaisesRegex(ValueError, "incorrect belonging"),
+            ):
+                validate_binding(self.graph, family, {**ZONE, "belonging": "site"})
+
+    def test_legacy_role_string_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "role requires name"):
+            validate_input(self.graph, "sys", {**ROLE, "role": "primary"}, None)
+
+    def test_role_is_closed(self):
+        role = {**ROLE["role"], "extra": True}
+        with self.assertRaisesRegex(ValueError, "role requires name"):
+            validate_input(self.graph, "sys", {**ROLE, "role": role}, None)
+
+    def test_function_must_match_and_be_typed(self):
+        oco = ontology.OCO
+        name = "Max_Zone_Damper_Position"
+        entry = {
+            "name": name,
+            "class": {"ontology": "oco", "name": name},
+            "component": None,
+            "belonging": None,
+            "derivation": {
+                "function": {"ontology": "oco", "name": "TopHalfAverage"},
+                "inputs": [{"ontology": "brick", "name": "Damper_Position_Sensor"}],
+                "computation": None,
+            },
+        }
+        self.assertIn(
+            (oco.TopHalfAverage, RDF.type, oco.DerivationFunction), self.graph
+        )
+        with (
+            self.subTest("wrong function"),
+            self.assertRaisesRegex(ValueError, "verified extension"),
+        ):
+            validate_binding(self.graph, "ahu", entry)
+
+        entry["derivation"]["function"]["name"] = "MaximumValue"
+        validate_binding(self.graph, "ahu", entry)
+        untyped = Graph()
+        for triple in self.graph:
+            if triple != (oco.MaximumValue, RDF.type, oco.DerivationFunction):
+                untyped.add(triple)
+        with (
+            self.subTest("missing type"),
+            self.assertRaisesRegex(ValueError, "verified extension"),
+        ):
+            validate_binding(untyped, "ahu", entry)
 
     def test_class_and_qualified_form(self):
         validate_input(self.graph, "erv", INLET, 64)
@@ -117,7 +181,7 @@ class BrickInputFixtures(unittest.TestCase):
             self.graph, "sys", {**ZONE, "class": signal, "name": signal["name"]}, 64
         )
         for entry, reason in (
-            ({**ROLE, "role": "subject"}, "role does not match"),
+            ({**ROLE, "role": {"name": "subject", "binds": "Name the pair."}}, "role does not match"),
             ({**ROLE, "name": "Sensor", "role": ""}, "lower-case"),
             ({**ROLE, "name": "Sensor__Primary", "role": "Primary"}, "lower-case"),
             ({**ROLE, "component": fan}, "null component"),
@@ -196,7 +260,7 @@ class BrickInputFixtures(unittest.TestCase):
             role = "a" * (limit - len("Sensor__"))
             for suffix in ("", "a", "é"):
                 qualifier = role + suffix if suffix != "é" else role[:-1] + suffix
-                entry = {**ROLE, "name": "Sensor__" + qualifier, "role": qualifier}
+                entry = {**ROLE, "name": "Sensor__" + qualifier, "role": {"name": qualifier, "binds": "Name the pair."}}
                 with self.subTest(limit=limit, suffix=suffix):
                     if suffix:
                         with self.assertRaisesRegex(

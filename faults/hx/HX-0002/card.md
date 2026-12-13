@@ -24,9 +24,9 @@ playbooks: [hydronic-heat-exchanger-faults]
 operating_states: "A controlled liquid-to-liquid HX in a final automatic state that presently expects both individual branches to flow"
 preconditions: "exchange_cmd must be the final downstream both-flow expectation after temperature feasibility, pump/valve ownership, anti-cycle, local/HAND, freeze, pressure, minimum-flow, and other normal sequence logic. Availability, an upstream plant enable, or a supervisory status that permits zero flow is invalid. Both meters must be individual branches on the same HX, fresh, nonnegative in the declared inlet-to-outlet direction, and correctly converted to L/s; common-header, fleet, or duplicated flow is invalid. Configure each threshold above meter zero/noise but below the minimum legitimate established flow, and configure alarm_delay above the slowest permitted start/transport latency. Passive/uncontrolled exchangers and sequences that intentionally flow one side only while armed are NO_EVAL. Exclude maintenance, flushing, fill/purge, drain-down, exercise, and sensor invalidity."
 points:
-  - exchange_cmd
-  - primary_flow
-  - secondary_flow
+  - Enable_Command
+  - Primary_Water_Flow_Sensor
+  - Secondary_Water_Flow_Sensor
 outputs:
   - name: yFault
     description: True while either side-specific missing-flow diagnostic has matured
@@ -59,9 +59,9 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_ONLY
 verified:
-  content_id: "oce:canon1:9ae507cfd84b8478e15171ebf068a87b98a02093f236a9677952cda82d3c4916"
+  content_id: "oce:canon1:f94b64514177feea2bda30d73043bc0da6f49561807db40a7a3258627afce641"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:da18d804076eadb1904ef6b3b0ca9240"
+  spec_id: "spec:fnv1a128:c9c75fb68d3a7154db48075214c7dec6"
   mutants: { caught: 3, total: 3 }
 ---
 

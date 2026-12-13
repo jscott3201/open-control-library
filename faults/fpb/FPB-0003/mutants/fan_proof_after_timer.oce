@@ -1,9 +1,9 @@
 sequence fpb_0003
 derived_from none
-in rht_vlv_cmd : Real
-in rht_coil_entering_temp : Real
-in rht_coil_leaving_temp : Real
-in fan_status : Boolean
+in Valve_Position_Command__Reheat_Valve : Real
+in Reheat_Coil_Entering_Air_Temperature_Sensor : Real
+in Reheat_Coil_Leaving_Air_Temperature_Sensor : Real
+in Fan_On_Off_Status__Fan : Boolean
 out yFault : Boolean
 out yValveClosed : Boolean
 out yTemperatureRise : Boolean
@@ -21,7 +21,7 @@ riseHigh.y -> yTemperatureRise
 fanValve.y -> yFault
 candidate.y -> persist.u
 persist.y -> fanValve.u2
-rht_vlv_cmd -> valveClosed.u
-rht_coil_entering_temp -> temperatureRise.u2
-rht_coil_leaving_temp -> temperatureRise.u1
-fan_status -> fanValve.u1
+Valve_Position_Command__Reheat_Valve -> valveClosed.u
+Reheat_Coil_Entering_Air_Temperature_Sensor -> temperatureRise.u2
+Reheat_Coil_Leaving_Air_Temperature_Sensor -> temperatureRise.u1
+Fan_On_Off_Status__Fan -> fanValve.u1

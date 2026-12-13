@@ -22,6 +22,9 @@ POINT_FILES = tuple(
 
 class PointSemanticLintTests(unittest.TestCase):
     def setUp(self):
+        probe = mock.patch("tools.lint.input_limit.probe_limit", return_value=128)
+        self.probe = probe.start()
+        self.addCleanup(probe.stop)
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary_directory.name)
         for relative_path in (PIN_PATH, ontology.EXTENSION, *ontology.SOURCES, *POINT_FILES):
@@ -90,11 +93,14 @@ class PointSemanticLintTests(unittest.TestCase):
         ):
             with self.subTest(field=field, term=term):
                 document = self.read_json(path)
-                point = self.point(document, "chw_flow")
+                point = self.point(document, "Leaving_Chilled_Water_Flow_Sensor")
                 target = point["s223"] if field.startswith("s223.") else point
-                target[field.split(".")[-1]] = term
+                if field == "brick":
+                    point["class"]["name"] = term
+                else:
+                    target[field.split(".")[-1]] = term
                 self.write_json(path, document)
-                self.assert_error(f".{field}: {reason} term {term!r}")
+                self.assert_error(f".class: {reason} {term}" if field == "brick" else f".{field}: {reason} term {term!r}")
                 self.restore(path)
 
     def test_tampered_graphs_are_refused_before_parsing(self):
@@ -129,17 +135,25 @@ class PointSemanticLintTests(unittest.TestCase):
             "mappings OK\n",
         )
 
-    def test_inventory_is_globbed_without_global_point_name_uniqueness(self):
+    def test_missing_or_empty_family_is_refused(self):
+        path = "points/hx.points.json"
+        self.mutate(path, lambda d: d.update(points=[]))
+        self.assert_error("empty point dictionary")
+        (self.root / path).unlink()
+        self.assert_error("missing required dictionary for hx")
+
+    def test_unknown_family_has_no_reviewed_anchor(self):
         copied = self.read_json("points/ahu.points.json")
         copied["equipment"] = "copy"
         self.write_json("points/copy.points.json", copied)
-        self.assertEqual(point_semantics.validate(self.root), [])
+        self.assert_error("missing family or equipment_class")
 
+    def test_live_length_comes_from_probe(self):
+        self.probe.return_value = 63
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            result = point_semantics.main(self.root)
-        self.assertEqual(result, 0)
-        self.assertIn(f"{len(POINT_FILES) + 1} dictionaries", output.getvalue())
+            self.assertEqual(point_semantics.main(self.root), 1)
+        self.assertIn("name exceeds 63 bytes", output.getvalue())
 
     def test_json_loader_rejects_malformed_duplicate_nonfinite_and_non_utf8_input(self):
         relative_path = "points/ahu.points.json"
@@ -227,16 +241,16 @@ class PointSemanticLintTests(unittest.TestCase):
             document["points"][1]["name"] = document["points"][0]["name"]
 
         self.mutate(relative_path, duplicate)
-        self.assert_error("points[1].name: duplicate 'sat'; first used at index 0")
+        self.assert_error("points[1].name: duplicate 'Supply_Air_Temperature_Sensor'; first used at index 0")
 
     def test_point_records_require_existing_v1_fields_and_types(self):
         relative_path = "points/ahu.points.json"
 
-        self.mutate_point(relative_path, "sat", lambda point: point.pop("description"))
+        self.mutate_point(relative_path, "Supply_Air_Temperature_Sensor", lambda point: point.pop("description"))
         self.assert_error("points[0]: missing required key 'description'")
         self.restore(relative_path)
 
-        self.mutate_point(relative_path, "sat", lambda point: point.update(extra=True))
+        self.mutate_point(relative_path, "Supply_Air_Temperature_Sensor", lambda point: point.update(extra=True))
         self.assert_error("points[0]: unexpected key 'extra'")
         self.restore(relative_path)
 
@@ -244,23 +258,30 @@ class PointSemanticLintTests(unittest.TestCase):
             with self.subTest(bad_kind=bad_kind):
                 self.mutate_point(
                     relative_path,
-                    "sat",
+                    "Supply_Air_Temperature_Sensor",
                     lambda point, value=bad_kind: point.update(kind=value),
                 )
                 self.assert_error("points[0].kind: must be 'real', 'int', or 'bool'")
                 self.restore(relative_path)
 
-        self.mutate_point(relative_path, "sat", lambda point: point.update(derived="yes"))
-        self.assert_error("points[0].derived: must be a boolean")
+        self.mutate_point(relative_path, "Supply_Air_Temperature_Sensor", lambda point: point.update(derived="yes"))
+        self.assert_error("points[0]: unexpected key 'derived'")
         self.restore(relative_path)
 
-        self.mutate(relative_path, lambda value: value["points"].__setitem__(0, "sat"))
+        self.mutate(relative_path, lambda value: value["points"].__setitem__(0, "Supply_Air_Temperature_Sensor"))
         self.assert_error("points[0]: must be an object")
 
     def test_namespace_iris_and_version_echoes_follow_the_local_pin(self):
         relative_path = "points/ahu.points.json"
         cases = (
             ("brick", "iri", "wrong", "namespaces.brick.iri: must equal ontology pin"),
+            ("oco", "iri", "wrong", "namespaces.oco.iri: must equal ontology pin"),
+            (
+                "oco",
+                "verified_version",
+                "stale",
+                "namespaces.oco.verified_version: must equal ontology pin echo",
+            ),
             (
                 "s223",
                 "verified_version",
@@ -305,7 +326,7 @@ class PointSemanticLintTests(unittest.TestCase):
         relative_path = "points/sys.points.json"
         self.mutate_point(
             relative_path,
-            "lighting_status",
+            "On_Off_Status__Lighting_Equipment",
             lambda point: point["s223"].update(property_class="EnumeratedProperty"),
         )
         self.assert_error("s223.property_class: EnumeratedProperty is forbidden")
@@ -313,7 +334,7 @@ class PointSemanticLintTests(unittest.TestCase):
 
         self.mutate_point(
             relative_path,
-            "lighting_status",
+            "On_Off_Status__Lighting_Equipment",
             lambda point: point["s223"].update(property_class=[]),
         )
         self.assert_error("s223.property_class: must be one of")
@@ -321,56 +342,100 @@ class PointSemanticLintTests(unittest.TestCase):
 
         self.mutate_point(
             relative_path,
-            "lighting_status",
+            "On_Off_Status__Lighting_Equipment",
             lambda point: point["s223"].update(property_class="EnumerableProperty"),
         )
         self.assertEqual(point_semantics.validate(self.root), [])
 
-    def test_command_and_setpoint_tokens_require_matching_actuatable_classes(self):
+    def test_command_and_setpoint_ancestors_require_matching_actuatable_classes(self):
         relative_path = "points/ahu.points.json"
         self.mutate_point(
             relative_path,
-            "htg_vlv_cmd",
+            "Valve_Position_Command__Heating_Valve",
             lambda point: point["s223"].update(
                 property_class="QuantifiableObservableProperty"
             ),
         )
-        self.assert_error("'htg_vlv_cmd' must use QuantifiableActuatableProperty")
+        self.assert_error("'Valve_Position_Command__Heating_Valve' must use QuantifiableActuatableProperty")
         self.restore(relative_path)
 
         self.mutate_point(
             relative_path,
-            "sat_sp",
+            "Supply_Air_Temperature_Setpoint",
             lambda point: point["s223"].update(
                 property_class="QuantifiableObservableProperty"
             ),
         )
-        self.assert_error("'sat_sp' must use QuantifiableActuatableProperty")
+        self.assert_error("'Supply_Air_Temperature_Setpoint' must use QuantifiableActuatableProperty")
         self.restore(relative_path)
 
         self.assertEqual(point_semantics.validate(self.root), [])
         self.assertEqual(
-            self.point(self.read_json(relative_path), "sf_speed")["s223"]["property_class"],
+            self.point(self.read_json(relative_path), "Speed_Sensor__Supply_Fan")["s223"]["property_class"],
             "QuantifiableObservableProperty",
         )
 
     def test_null_roles_and_derived_records_are_exempt_from_direction_inference(self):
         self.assertIsNone(
-            self.point(self.read_json("points/ahu.points.json"), "actuator_cmd")["s223"]
-        )
-        self.mutate_point(
-            "points/ahu.points.json",
-            "clg_vlv_baseline",
-            lambda point: point.update(name="derived_cmd"),
+            self.point(self.read_json("points/ahu.points.json"), "Position_Command__subject")["s223"]
         )
         self.assertEqual(point_semantics.validate(self.root), [])
+
+    def test_binding_and_derivation_refusals(self):
+        aggregate = "Max_Zone_Damper_Position"
+        day = "SoftwareSignal__local_day"
+        sample = "SoftwareSignal__sample_ok"
+        sensor = {"ontology": "brick", "name": "Sensor"}
+        for name, change, message in (
+            (day, lambda p: p["role"].update(binds=" "), "nonempty binds"),
+            (day, lambda p: p.update(belonging="site"), "incorrect belonging"),
+            ("Outside_Air_Temperature_Sensor", lambda p: p.update(belonging=None), "incorrect belonging"),
+            ("Supply_Air_Temperature_Sensor", lambda p: p.update(derivation={}), "unexpected derivation"),
+            (day, lambda p: p["class"].update(extra=True), "unexpected class reference"),
+            (aggregate, lambda p: p.pop("derivation"), "derivation requires"),
+            (aggregate, lambda p: p["derivation"].update(function=None), "verified extension"),
+            (aggregate, lambda p: p["derivation"].update(inputs=[sensor]), "verified extension"),
+            (aggregate, lambda p: p["derivation"].update(computation="guess"), "verified extension"),
+            (day, lambda p: p["derivation"].update(inputs=[sensor]), "incorrect empty"),
+            (day, lambda p: p["derivation"].update(function=sensor), "host derivation"),
+            (day, lambda p: p["derivation"].update(computation=""), "host derivation"),
+            (sample, lambda p: p["derivation"].update(inputs=[]), "incorrect empty"),
+            (sample, lambda p: p["derivation"].update(inputs=None), "must be an array"),
+            (sample, lambda p: p["derivation"].update(inputs=[sensor, sensor]), "duplicate derivation"),
+            (sample, lambda p: p["derivation"].update(inputs=[dict(sensor, name="Fan")]), "not a brick:Point"),
+        ):
+            with self.subTest(name=name, message=message):
+                path = "points/ahu.points.json"
+                self.mutate_point(path, name, change)
+                self.assert_error(message)
+                self.restore(path)
+
+    def test_unreviewed_limit_is_refused(self):
+        path = "points/ahu.points.json"
+        def change(point):
+            point["name"] = point["class"]["name"] = "Min_Air_Flow_Setpoint_Limit"
+
+        self.mutate_point(path, "Supply_Air_Temperature_Setpoint", change)
+        self.assert_error("limit requires reviewed direction")
+
+    def test_direction_exceptions_are_entry_specific(self):
+        for family, name, error in (
+            ("ahu", "Occupancy_Command", "must use EnumeratedObservable"),
+            ("rtu", "Occupancy_Command", "must use EnumeratedObservable"),
+            ("hp", "Mode_Command", "requires null s223"),
+            ("vav", "Min_Air_Flow_Setpoint_Limit", "must use QuantifiableActuatable"),
+        ):
+            path = f"points/{family}.points.json"
+            self.mutate_point(path, name, lambda p: p.update(s223={}))
+            self.assert_error(error)
+            self.restore(path)
 
     def test_quantifiable_actuatable_mappings_require_quantity_and_matching_units(self):
         relative_path = "points/ahu.points.json"
 
         self.mutate_point(
             relative_path,
-            "htg_vlv_cmd",
+            "Valve_Position_Command__Heating_Valve",
             lambda point: point["s223"].update(quantitykind=None),
         )
         self.assert_error(
@@ -380,7 +445,7 @@ class PointSemanticLintTests(unittest.TestCase):
 
         self.mutate_point(
             relative_path,
-            "htg_vlv_cmd",
+            "Valve_Position_Command__Heating_Valve",
             lambda point: point["s223"].update(unit=None),
         )
         self.assert_error("QuantifiableActuatableProperty requires a nonempty unit")
@@ -388,7 +453,7 @@ class PointSemanticLintTests(unittest.TestCase):
 
         self.mutate_point(
             relative_path,
-            "htg_vlv_cmd",
+            "Valve_Position_Command__Heating_Valve",
             lambda point: point["s223"].update(unit="DEG_C"),
         )
         self.assert_error("s223.unit: must equal the point qudt_unit")

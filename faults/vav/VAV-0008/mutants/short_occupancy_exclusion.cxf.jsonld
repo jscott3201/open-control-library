@@ -8,16 +8,16 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0008.zone_temp"
+          "@id": "urn:open-control-library:bundle:vav_0008.Zone_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0008.zone_temp_sp_clg"
+          "@id": "urn:open-control-library:bundle:vav_0008.Cooling_Zone_Air_Temperature_Setpoint"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0008.zone_temp_sp_htg"
+          "@id": "urn:open-control-library:bundle:vav_0008.Heating_Zone_Air_Temperature_Setpoint"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0008.occ_scheduled"
+          "@id": "urn:open-control-library:bundle:vav_0008.Occupied_Mode_Status"
         }
       ],
       "S231:hasOutput": [
@@ -1315,7 +1315,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0008.zone_temp",
+      "@id": "urn:open-control-library:bundle:vav_0008.Zone_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -1330,7 +1330,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0008.zone_temp_sp_clg",
+      "@id": "urn:open-control-library:bundle:vav_0008.Cooling_Zone_Air_Temperature_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -1342,7 +1342,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0008.zone_temp_sp_htg",
+      "@id": "urn:open-control-library:bundle:vav_0008.Heating_Zone_Air_Temperature_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -1354,7 +1354,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0008.occ_scheduled",
+      "@id": "urn:open-control-library:bundle:vav_0008.Occupied_Mode_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

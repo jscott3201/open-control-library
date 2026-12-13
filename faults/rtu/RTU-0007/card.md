@@ -30,10 +30,10 @@ playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor running and settled — one instance per unit, each carrying that unit's own fit. The rule's yRuntimeOk covers the settling half of that state in-graph."
 preconditions: "cond_leaving_temp must read the air LEAVING the condenser coil, not the air entering it: entering-air is outdoor air, so a probe on the wrong side of the coil reduces the split to sensor error and the rule goes permanently silent. Most packaged units carry no such sensor at all — a strap-on or discharge-plenum probe is the usual retrofit, and its radiation shielding matters, because an unshaded probe in the condenser discharge reads the sun as fouling. cond_split_baseline must be this unit's own fit against its own stage and OAT, refreshed after any coil cleaning or fan replacement, and the host must publish it strictly positive: the graph divides by it with no guard (see Deviations). oat sits on both sides of the test — it makes the split and it selects the baseline — so a biased outdoor-air sensor moves both and the graph cannot see it; shield and calibrate it before trusting a marginal finding. The host must additionally hold evaluation off across a compressor STAGE change: comp_status does not move when a unit stages 1 to 2, so yRuntimeOk stays armed while the published baseline switches instantly and the physical split takes minutes to follow. Condenser fan speed must be at its normal control point for the conditions — a head-pressure control that is deliberately slowing the fan on a cool day widens the split by design, and that is not this fault. Evaluability is signalled in-rule by yRuntimeOk; when it is false the verdict is NO_EVAL, not a clean coil."
 points:
-  - cond_leaving_temp
-  - oat
-  - cond_split_baseline
-  - comp_status
+  - Condenser_Leaving_Air_Temperature_Sensor
+  - Outside_Air_Temperature_Sensor
+  - Condenser_Air_Temperature_Split_Baseline
+  - On_Off_Status__Compressor
 outputs:
   - name: yFault
     description: True while the condenser split has exceeded the host's published baseline by more than fouling_threshold, on a compressor that has been running continuously for at least min_compressor_runtime
@@ -59,9 +59,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:edafa252b433d2c80faa48072405b7677701282693fe3876f7f7da64408999b2"
+  content_id: "oce:canon1:b85b772e3547085c5125a87ffa6b95451832b86e28cd2f982a1f3a9123f1b353"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:998f8bcf58b0390d3d3664313243c9d7"
+  spec_id: "spec:fnv1a128:10d6e43bdb47e33b385a8cfde08f53a5"
   mutants: { caught: 3, total: 3 }
 ---
 

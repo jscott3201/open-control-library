@@ -26,8 +26,8 @@ playbooks: [stuck-actuator]
 operating_states: "OS#1-#2 (cooling coil commanded off) — host-gated"
 preconditions: "Supply fan running, and the unit in one of the two states where G36 requires the cooling coil to be off: OS#1 heating (Table 5.16.14.2: HC > 0, CC = 0, OA damper at minimum) or OS#2 free cooling (HC = 0, CC = 0, minimum < OA damper < 100%). In OS#3 and OS#4 the coil is commanded to cool and a drop across it is the intended result, not a fault. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, and whenever the AHU is not operating (G36 §5.16.14.11) — a coil coasting down still shows its drop. This binding reads the coil through MAT and SAT, so a unit with no MAT sensor cannot run the rule as shipped: install dedicated coil sensors and rebind, or omit. Silence the rule while AHU-0028 is active: a MAT outside the OAT/RAT envelope is not a coil entering temperature. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - mat
-  - sat
+  - Mixed_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while mat has stayed more than coil_drop_threshold above sat for at least alarm_delay
@@ -58,9 +58,9 @@ validation:
     scenarios: 33
     failures: 0
 verified:
-  content_id: "oce:canon1:6d1f0669dc776bdb313766fc24a1b7d2d1e85836d8beb8507ae4fe86fafbe578"
+  content_id: "oce:canon1:814644648991b0206944960a725f4744e0ffff2aed4e8fd3f2eadbeb3023464f"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:cb6f8c3d7e38a52ee47e9b9359f1efeb"
+  spec_id: "spec:fnv1a128:9c9bb64a5312ef63b22044036c49cb0b"
   mutants: { caught: 3, total: 3 }
 ---
 

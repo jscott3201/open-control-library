@@ -209,12 +209,11 @@ def term_error(graph, term, kind, parent=None):
 
 
 def check_terms(graphs, point, label, errors):
-    classes, qudt = graphs
+    _, qudt = graphs
     mapping = point.get("s223")
     if not isinstance(mapping, dict):
         mapping = {}
     for field, name, graph, namespace, kind in (
-        ("brick", point.get("brick"), classes, BRICK, OWL.Class),
         ("qudt_unit", point.get("qudt_unit"), qudt, UNIT, QUDT.Unit),
         ("s223.unit", mapping.get("unit"), qudt, UNIT, QUDT.Unit),
         (
@@ -228,9 +227,7 @@ def check_terms(graphs, point, label, errors):
         if not isinstance(name, str):
             continue
         term = URIRef(str(namespace) + name)
-        reason = term_error(
-            graph, term, kind, BRICK.Point if namespace == BRICK else None
-        )
+        reason = term_error(graph, term, kind)
         if reason:
             errors.append(f"{label}.{field}: {reason} term {name!r}")
 

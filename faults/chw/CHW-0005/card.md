@@ -29,9 +29,9 @@ playbooks: [cooling-tower-performance, chiller-efficiency]
 operating_states: "Chiller running and loaded above min_load_for_eval, settled after a start or a capacity step — one instance per machine, each carrying that machine's commissioned clean approach. The rule's yLoadOk covers the load half of that state; running and settled are the host's to enforce."
 preconditions: "cond_sat_temp and cwst must describe the same machine at the same moment, in °C, and cwst must be the WARM water leaving the condenser on its way to the tower. The point dictionary flags this as the entry's main hazard: trade usage often calls the cold tower-leaving water 'CW supply', and binding that instead adds the condenser range — commonly 3-5 K — to every reading, which can lift a clean machine's indicated approach above the shipped 10 K band (pinned by entering_condenser_water_bound_by_mistake). cond_sat_temp is host-derived: either the saturated condensing temperature the chiller controller already publishes, which is the cheaper and safer source, or a P-T lookup the host runs against the machine's own refrigerant. A lookup against the wrong refrigerant biases the approach by whole kelvin in either direction, and the graph cannot see the derivation. clean_approach must be this machine's commissioned clean-condenser approach measured at a load comparable to the evaluation window, not the shipped 5.0 K, and re-measured after any tube cleaning; until it is, the rule tests the shipped 10 K placeholder rather than a site-specific limit (see Deviations). Sensor calibration decides marginal findings — a 0.5 K offset on the shipped 10 K line is 5% of the decision, and much more of it once a site commissions a tighter band. Condenser water flow must be at or near design: an approach widened by low flow is a real finding but a different repair, and nothing in the rule separates the two. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a clean condenser."
 points:
-  - cond_sat_temp
-  - cwst
-  - chiller_load
+  - Condensing_Refrigerant_Saturation_Temperature
+  - Leaving_Condenser_Water_Temperature_Sensor
+  - Chiller_Load_Sensor
 outputs:
   - name: yFault
     description: True while the condenser approach has stayed above clean_approach × approach_fault_multiple with the chiller loaded above min_load_for_eval, continuously for at least alarm_delay
@@ -67,9 +67,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:13307d46cccf0db864db7535c6cede9521cbcafb833b02a0d2ad68943ab4b460"
+  content_id: "oce:canon1:f328e729bdea13e7cc489d2615c20232094e33ba1cd92a86031471b070a3d7b9"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:2c38ad48ed940572d5028930f4c5a8a5"
+  spec_id: "spec:fnv1a128:6e5db905ff376cbb1207dd1cca8194b1"
   mutants: { caught: 3, total: 3 }
 ---
 

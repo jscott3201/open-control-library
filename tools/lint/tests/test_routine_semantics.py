@@ -225,6 +225,14 @@ class RoutineSemanticTests(unittest.TestCase):
                 if path.parent.name == "other":
                     path.parent.rmdir()
 
+    def test_canonical_point_ref_uses_the_dictionary_grammar(self):
+        schema = self.read_json("routines/schemas/routine-semantic-profile.schema.json")
+        pattern = schema["$defs"]["canonicalPointRef"]["pattern"]
+        for name in ("Zone_Air_Temperature_Sensor", "Sensor__subject", "Speed_Sensor__Supply_Fan"):
+            self.assertRegex(f"points/synthetic.points.json#{name}", pattern)
+        for name in ("zone_air_temperature", "Sensor__", "Sensor__role__Fan", "Sensor__badRole"):
+            self.assertNotRegex(f"points/synthetic.points.json#{name}", pattern)
+
     def test_schema_refs_are_local_and_resolvable(self):
         schema_path = "routines/schemas/routine-semantic-profile.schema.json"
         original = (self.root / schema_path).read_bytes()

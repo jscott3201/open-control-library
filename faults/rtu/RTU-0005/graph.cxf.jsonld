@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:rtu_0005.oat"
+          "@id": "urn:open-control-library:bundle:rtu_0005.Outside_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0005.rat"
+          "@id": "urn:open-control-library:bundle:rtu_0005.Return_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0005.mat"
+          "@id": "urn:open-control-library:bundle:rtu_0005.Mixed_Air_Temperature_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -510,7 +510,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0005.oat",
+      "@id": "urn:open-control-library:bundle:rtu_0005.Outside_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -522,7 +522,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0005.rat",
+      "@id": "urn:open-control-library:bundle:rtu_0005.Return_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -537,7 +537,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0005.mat",
+      "@id": "urn:open-control-library:bundle:rtu_0005.Mixed_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

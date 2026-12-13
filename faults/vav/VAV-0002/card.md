@@ -25,8 +25,8 @@ playbooks: []
 operating_states: "Cooling modes"
 preconditions: "AHU running and serving multiple zones — a reset loop with two or three boxes on it has no majority to be rogue against. satisfied_zone_fraction must be fresh and computed over the zones on this AHU's reset loop; when the aggregate is stale, or covers too few zones for a fraction to mean anything, the verdict is NO_EVAL rather than healthy. The zone's own request must be reaching the AHU reset logic: a box whose requests never arrive cannot be driving anything, and its saturated request is a comms finding instead."
 points:
-  - zone_clg_request
-  - satisfied_zone_fraction
+  - Cooling_Demand_Sensor
+  - Satisfied_Zone_Fraction
 outputs:
   - name: yFault
     description: True once this zone's cooling request has been saturated with more than satisfied_threshold of sibling zones satisfied, continuously for rogue_duration plus alarm_delay
@@ -60,9 +60,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:6e2578f541c9cc0e59b073bd6b09b06c9cc915849cec628943e261e8a1a19a5b"
+  content_id: "oce:canon1:be2f6cfeb3816e0b0d987ee60dc63e1d0f8f829b1e48e9161aef58f2293b2d32"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:15139aaef55ef8fef6dec204ae05a3eb"
+  spec_id: "spec:fnv1a128:78cf9f1325a89dc40ca841161fa27553"
   mutants: { caught: 4, total: 4 }
 ---
 

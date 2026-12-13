@@ -1,7 +1,7 @@
 sequence fcu_0006
 derived_from none
-in fan_cmd : Boolean
-in fan_status : Boolean
+in Start_Stop_Command__Fan : Boolean
+in Fan_On_Off_Status__Fan : Boolean
 out yFault : Boolean
 out yFailToStart : Boolean
 out yUnexpectedRun : Boolean
@@ -21,7 +21,7 @@ unexpectedCandidate.y -> stopProof.u
 stopProof.y -> anyFault.u2
 stopProof.y -> yUnexpectedRun
 anyFault.y -> yFault
-fan_cmd -> failCandidate.u1
-fan_cmd -> notCommand.u
-fan_status -> notStatus.u
-fan_status -> unexpectedCandidate.u2
+Start_Stop_Command__Fan -> failCandidate.u1
+Start_Stop_Command__Fan -> notCommand.u
+Fan_On_Off_Status__Fan -> notStatus.u
+Fan_On_Off_Status__Fan -> unexpectedCandidate.u2

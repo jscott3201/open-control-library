@@ -1,9 +1,9 @@
 sequence vav_0008
 derived_from none
-in zone_temp : Real
-in zone_temp_sp_clg : Real
-in zone_temp_sp_htg : Real
-in occ_scheduled : Boolean
+in Zone_Air_Temperature_Sensor : Real
+in Cooling_Zone_Air_Temperature_Setpoint : Real
+in Heating_Zone_Air_Temperature_Setpoint : Real
+in Occupied_Mode_Status : Boolean
 out yFault : Boolean
 out yHigh : Boolean
 out yLow : Boolean
@@ -76,8 +76,8 @@ belowLimit.y -> tAlarm.u
 tAlarm.y -> anyAlarm.u2
 tAlarm.y -> yLow
 anyAlarm.y -> yFault
-zone_temp -> errClg.u1
-zone_temp -> errHtg.u1
-zone_temp_sp_clg -> errClg.u2
-zone_temp_sp_htg -> errHtg.u2
-occ_scheduled -> occArmed.u
+Zone_Air_Temperature_Sensor -> errClg.u1
+Zone_Air_Temperature_Sensor -> errHtg.u1
+Cooling_Zone_Air_Temperature_Setpoint -> errClg.u2
+Heating_Zone_Air_Temperature_Setpoint -> errHtg.u2
+Occupied_Mode_Status -> occArmed.u

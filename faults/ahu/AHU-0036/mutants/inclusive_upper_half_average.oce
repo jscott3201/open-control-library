@@ -1,8 +1,8 @@
 sequence ahu_0036
 derived_from none
-in zone_dmpr_high_avg : Real
-in zone_dmpr_low_avg : Real
-in sf_status : Boolean
+in Zone_Damper_Command_Top_Half_Average : Real
+in Zone_Damper_Command_Bottom_Half_Average : Real
+in Fan_On_Off_Status__Supply_Fan : Boolean
 out yFault : Boolean
 block otherSide = CDL.Reals.LessThreshold(t = 90.0)
 block highOpen = CDL.Logical.Not
@@ -15,7 +15,7 @@ lowOpen.y -> starved.u2
 starved.y -> gated.u1
 gated.y -> persist.u
 persist.y -> yFault
-zone_dmpr_high_avg -> otherSide.u
+Zone_Damper_Command_Top_Half_Average -> otherSide.u
 otherSide.y -> highOpen.u
-zone_dmpr_low_avg -> lowOpen.u
-sf_status -> gated.u2
+Zone_Damper_Command_Bottom_Half_Average -> lowOpen.u
+Fan_On_Off_Status__Supply_Fan -> gated.u2

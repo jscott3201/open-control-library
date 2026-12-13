@@ -25,8 +25,8 @@ playbooks: [proof-of-operation, heat-pump-faults]
 operating_states: "all states in which a final per-compressor command and independent proof for that same compressor or circuit are authoritative"
 preconditions: "Bind comp_cmd downstream of anti-short-cycle delay, safety lockouts, staging, demand response, and OEM permissives; an upstream heating/cooling demand is not a final compressor command. Bind comp_status to actual compressor electrical, inverter, pressure, or auxiliary proof, not demand or command echo. Instantiate per compressor/circuit where possible. An OR command/status pair proves only that some compressor runs and cannot detect a failed lag compressor while the lead remains on. Exclude defrost transitions, pump-down, crankcase or oil-management sequences, emergency heat, service, and manufacturer restart delays not represented in the final command. Inputs must be fresh and aligned; unmet obligations are NO_EVAL, not healthy."
 points:
-  - comp_cmd
-  - comp_status
+  - Start_Stop_Command__Compressor
+  - On_Off_Status__Compressor
 outputs:
   - name: yFault
     description: True while either final command/status mismatch has matured through its own proof timer
@@ -54,9 +54,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:21714d82c64a542b7686c649bae38b9cbcbd8bed00c1509e7419c0b3fb9b6335"
+  content_id: "oce:canon1:c827e387a8130c2c221deb943bd4131f0bd595cb97eb9663a256197d3753e974"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:6aaeb847e56effa0335e4987faaca36b"
+  spec_id: "spec:fnv1a128:0bbb87b59c651001fd80ddf4b19dcccc"
   mutants: { caught: 2, total: 2 }
 ---
 

@@ -1,7 +1,7 @@
 sequence erv_0004
 derived_from none
-in erv_recovery_cmd : Boolean
-in erv_recovery_status : Boolean
+in Start_Stop_Command__Energy_Recovery_Device : Boolean
+in On_Off_Status__Energy_Recovery_Device : Boolean
 out yFault : Boolean
 out yFailToStart : Boolean
 out yUnexpectedRun : Boolean
@@ -21,7 +21,7 @@ startHeld.y -> yFailToStart
 stopMismatch.y -> anyProofFail.u2
 stopHeld.y -> yUnexpectedRun
 anyProofFail.y -> yFault
-erv_recovery_cmd -> startMismatch.u1
-erv_recovery_cmd -> notCmd.u
-erv_recovery_status -> stopMismatch.u1
-erv_recovery_status -> notStatus.u
+Start_Stop_Command__Energy_Recovery_Device -> startMismatch.u1
+Start_Stop_Command__Energy_Recovery_Device -> notCmd.u
+On_Off_Status__Energy_Recovery_Device -> stopMismatch.u1
+On_Off_Status__Energy_Recovery_Device -> notStatus.u

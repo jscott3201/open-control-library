@@ -8,16 +8,16 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.rht_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:vav_0003.Valve_Position_Command__Reheat_Valve"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.zone_temp"
+          "@id": "urn:open-control-library:bundle:vav_0003.Zone_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.zone_temp_sp_htg"
+          "@id": "urn:open-control-library:bundle:vav_0003.Heating_Zone_Air_Temperature_Setpoint"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.zone_temp_sp_clg"
+          "@id": "urn:open-control-library:bundle:vav_0003.Cooling_Zone_Air_Temperature_Setpoint"
         }
       ],
       "S231:hasOutput": [
@@ -470,7 +470,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0003.rht_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:vav_0003.Valve_Position_Command__Reheat_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -482,7 +482,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0003.zone_temp",
+      "@id": "urn:open-control-library:bundle:vav_0003.Zone_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -497,7 +497,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0003.zone_temp_sp_htg",
+      "@id": "urn:open-control-library:bundle:vav_0003.Heating_Zone_Air_Temperature_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -509,7 +509,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0003.zone_temp_sp_clg",
+      "@id": "urn:open-control-library:bundle:vav_0003.Cooling_Zone_Air_Temperature_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

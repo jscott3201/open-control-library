@@ -25,7 +25,7 @@ playbooks: [hot-water-plant-faults]
 operating_states: "heating season / HW plant enabled"
 preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start. While the moving average's window fills, its divisor is elapsed time plus 0.001 s rather than the full window, so the count reports an extrapolated pace instead of a completed-hour tally, and alarm_delay (15 min) is far too short to cover the hour on its own — `warmup_pace_asserts_on_two_starts` shows a verdict reached at 1200 s on the strength of two starts. The plant must be enabled and in heating season: a boiler idle because nothing is calling for heat produces zero starts, and reporting that as healthy cycling is the opposite of information. boiler_status must be the burner's FIRING (flame) status, not the boiler's enable status — an enable that stays true across an entire morning hides every burner cycle inside it, which is the point dictionary's warning on this point. Bind it per boiler: on a multi-boiler plant the OR of the statuses never falls while any boiler is firing, so every lag-boiler start is invisible and each boiler's own cycling is undercounted. Use a regular tick shorter than 360 s to resolve the first excessive cadence, with count_scale retuned to match (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - boiler_status
+  - Run_Status
 outputs:
   - name: yFault
     description: True while the number of boiler starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay
@@ -59,9 +59,9 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:bb50bec4fd52be0122394920077b3efaab798ff7c16fb7850308926da542db5f"
+  content_id: "oce:canon1:3a13b6a81ff39cf9e3b09bb0ca18e0b1a4043d1e89e1744ad9f5aa2b30eca3e7"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:ae674502003424f6c81ba09048ca33a7"
+  spec_id: "spec:fnv1a128:77a7a77de35a693a7d8e5baf1819d2c5"
   mutants: { caught: 4, total: 4 }
 ---
 

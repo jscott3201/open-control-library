@@ -1,8 +1,8 @@
 sequence vav_0006
 derived_from none
-in rht_vlv_cmd : Real
-in oat : Real
-in zone_dmpr_pos : Real
+in Valve_Position_Command__Reheat_Valve : Real
+in Outside_Air_Temperature_Sensor : Real
+in Damper_Position_Sensor__Damper : Real
 out yFault : Boolean
 block rhtOn = CDL.Reals.GreaterThreshold(t = 10.0)
 block warmOut = CDL.Reals.GreaterThreshold(t = 18.0)
@@ -18,6 +18,6 @@ and1.y -> hold.u
 hold.y -> and2.u1
 and2.y -> persist.u
 persist.y -> yFault
-rht_vlv_cmd -> rhtOn.u
-oat -> warmOut.u
-zone_dmpr_pos -> dmprMin.u
+Valve_Position_Command__Reheat_Valve -> rhtOn.u
+Outside_Air_Temperature_Sensor -> warmOut.u
+Damper_Position_Sensor__Damper -> dmprMin.u

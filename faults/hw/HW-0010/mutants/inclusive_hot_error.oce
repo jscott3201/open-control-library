@@ -1,9 +1,9 @@
 sequence hw_0010
 derived_from none
-in hws_temp : Real
-in hws_temp_sp : Real
-in boiler_status : Boolean
-in hw_pump_status : Boolean
+in Leaving_Hot_Water_Temperature_Sensor : Real
+in Leaving_Hot_Water_Temperature_Setpoint : Real
+in Run_Status : Boolean
+in Pump_On_Off_Status__Hot_Water_Pump : Boolean
 out yFault : Boolean
 out yTooCold : Boolean
 out yTooHot : Boolean
@@ -31,7 +31,7 @@ coldActive.y -> outOfBand.u2
 coldActive.y -> yTooCold
 outOfBand.y -> persist.u
 persist.y -> yFault
-hws_temp -> temperatureError.u1
-hws_temp_sp -> temperatureError.u2
-boiler_status -> plantActive.u1
-hw_pump_status -> plantActive.u2
+Leaving_Hot_Water_Temperature_Sensor -> temperatureError.u1
+Leaving_Hot_Water_Temperature_Setpoint -> temperatureError.u2
+Run_Status -> plantActive.u1
+Pump_On_Off_Status__Hot_Water_Pump -> plantActive.u2

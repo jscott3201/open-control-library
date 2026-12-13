@@ -20,25 +20,25 @@
       "timestamp_column": "timestamp",
       "startup_lead_s": 120,
       "mappings": {
-          "fan_cmd": {"column": "fan_cmd", "unit": "bool", "true_values": ["1"], "false_values": ["0"], "inventory_evidence": "Original synthetic fixture field; not source data."},
-          "fan_status": {"column": "fan_proof", "unit": "bool", "true_values": ["1"], "false_values": ["0"], "inventory_evidence": "Original synthetic fixture field; independent of fan_cmd.", "independent": true, "independence_evidence": "Separate original fixture proof field with no fan_cmd dependency.", "derived_from": []},
-          "primary_airflow": {"column": "primary_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; primary inlet stream."},
-          "primary_airflow_sp": {"column": "primary_sp_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; active primary target."},
-          "rht_vlv_cmd": {"column": "valve_fraction", "unit": "fraction", "inventory_evidence": "Original synthetic fixture field; final valve command."},
-          "rht_coil_entering_temp": {"column": "coil_in_f", "unit": "degF", "inventory_evidence": "Original synthetic fixture field; coil-local inlet."},
-          "rht_coil_leaving_temp": {"column": "coil_out_f", "unit": "degF", "inventory_evidence": "Original synthetic fixture field; coil-local outlet."},
-          "fan_airflow": {"column": "fan_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; subtype-correct fan path."},
-          "fan_airflow_expected": {
+          "Start_Stop_Command__Fan": {"column": "fan_cmd", "unit": "bool", "true_values": ["1"], "false_values": ["0"], "inventory_evidence": "Original synthetic fixture field; not source data."},
+          "Fan_On_Off_Status__Fan": {"column": "fan_proof", "unit": "bool", "true_values": ["1"], "false_values": ["0"], "inventory_evidence": "Original synthetic fixture field; independent of Start_Stop_Command__Fan.", "independent": true, "independence_evidence": "Separate original fixture proof field with no Start_Stop_Command__Fan dependency.", "derived_from": []},
+          "Supply_Air_Flow_Sensor": {"column": "primary_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; primary inlet stream."},
+          "Supply_Air_Flow_Setpoint": {"column": "primary_sp_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; active primary target."},
+          "Valve_Position_Command__Reheat_Valve": {"column": "valve_fraction", "unit": "fraction", "inventory_evidence": "Original synthetic fixture field; final valve command."},
+          "Reheat_Coil_Entering_Air_Temperature_Sensor": {"column": "coil_in_f", "unit": "degF", "inventory_evidence": "Original synthetic fixture field; coil-local inlet."},
+          "Reheat_Coil_Leaving_Air_Temperature_Sensor": {"column": "coil_out_f", "unit": "degF", "inventory_evidence": "Original synthetic fixture field; coil-local outlet."},
+          "Air_Flow_Sensor__Fan": {"column": "fan_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; subtype-correct fan path."},
+          "Expected_Fan_Air_Flow": {
             "column": "fan_expected_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture known-good expected flow.",
-            "readiness": {"method": "fixture constant lookup", "version": "fixture-v1", "inputs": ["subtype", "fan_cmd"], "known_good_basis": "invented healthy fixture values", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
+            "readiness": {"method": "fixture constant lookup", "version": "fixture-v1", "inputs": ["subtype", "Start_Stop_Command__Fan"], "known_good_basis": "invented healthy fixture values", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
           },
-          "primary_airflow_reference": {
+          "Primary_Air_Flow_Reference": {
             "column": "primary_ref_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture independent reference.", "independent": true, "independence_evidence": "Separate original fixture truth field with no primary_cfm dependency.", "derived_from": [],
             "readiness": {"method": "independent fixture truth channel", "version": "fixture-v1", "inputs": [], "known_good_basis": "original independent fixture channel", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
           },
-          "rht_delta_t_expected": {
+          "Expected_Reheat_Coil_Air_Temperature_Rise": {
             "column": "expected_dt_f", "unit": "delta_degF", "inventory_evidence": "Original synthetic fixture known-good expected coil rise.",
-            "readiness": {"method": "fixture constant lookup", "version": "fixture-v1", "inputs": ["fan_airflow", "valve_fraction"], "known_good_basis": "invented healthy fixture values", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
+            "readiness": {"method": "fixture constant lookup", "version": "fixture-v1", "inputs": ["Air_Flow_Sensor__Fan", "valve_fraction"], "known_good_basis": "invented healthy fixture values", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
           }
         },
       "gates": {
@@ -64,25 +64,25 @@
       "timestamp_column": "timestamp",
       "startup_lead_s": 0,
       "mappings": {
-          "fan_cmd": {"column": "fan_cmd", "unit": "bool", "true_values": ["1"], "false_values": ["0"], "inventory_evidence": "Original synthetic fixture field; not source data."},
-          "fan_status": {"column": "fan_proof", "unit": "bool", "true_values": ["1"], "false_values": ["0"], "inventory_evidence": "Original synthetic fixture field; independent of fan_cmd.", "independent": true, "independence_evidence": "Separate original fixture proof field with no fan_cmd dependency.", "derived_from": []},
-          "primary_airflow": {"column": "primary_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; primary inlet stream."},
-          "primary_airflow_sp": {"column": "primary_sp_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; active primary target."},
-          "rht_vlv_cmd": {"column": "valve_fraction", "unit": "fraction", "inventory_evidence": "Original synthetic fixture field; final valve command."},
-          "rht_coil_entering_temp": {"column": "coil_in_f", "unit": "degF", "inventory_evidence": "Original synthetic fixture field; coil-local inlet."},
-          "rht_coil_leaving_temp": {"column": "coil_out_f", "unit": "degF", "inventory_evidence": "Original synthetic fixture field; coil-local outlet."},
-          "fan_airflow": {"column": "fan_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; subtype-correct fan path."},
-          "fan_airflow_expected": {
+          "Start_Stop_Command__Fan": {"column": "fan_cmd", "unit": "bool", "true_values": ["1"], "false_values": ["0"], "inventory_evidence": "Original synthetic fixture field; not source data."},
+          "Fan_On_Off_Status__Fan": {"column": "fan_proof", "unit": "bool", "true_values": ["1"], "false_values": ["0"], "inventory_evidence": "Original synthetic fixture field; independent of Start_Stop_Command__Fan.", "independent": true, "independence_evidence": "Separate original fixture proof field with no Start_Stop_Command__Fan dependency.", "derived_from": []},
+          "Supply_Air_Flow_Sensor": {"column": "primary_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; primary inlet stream."},
+          "Supply_Air_Flow_Setpoint": {"column": "primary_sp_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; active primary target."},
+          "Valve_Position_Command__Reheat_Valve": {"column": "valve_fraction", "unit": "fraction", "inventory_evidence": "Original synthetic fixture field; final valve command."},
+          "Reheat_Coil_Entering_Air_Temperature_Sensor": {"column": "coil_in_f", "unit": "degF", "inventory_evidence": "Original synthetic fixture field; coil-local inlet."},
+          "Reheat_Coil_Leaving_Air_Temperature_Sensor": {"column": "coil_out_f", "unit": "degF", "inventory_evidence": "Original synthetic fixture field; coil-local outlet."},
+          "Air_Flow_Sensor__Fan": {"column": "fan_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture field; subtype-correct fan path."},
+          "Expected_Fan_Air_Flow": {
             "column": "fan_expected_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture known-good expected flow.",
-            "readiness": {"method": "fixture constant lookup", "version": "fixture-v1", "inputs": ["subtype", "fan_cmd"], "known_good_basis": "invented healthy fixture values", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
+            "readiness": {"method": "fixture constant lookup", "version": "fixture-v1", "inputs": ["subtype", "Start_Stop_Command__Fan"], "known_good_basis": "invented healthy fixture values", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
           },
-          "primary_airflow_reference": {
+          "Primary_Air_Flow_Reference": {
             "column": "primary_ref_cfm", "unit": "cfm", "inventory_evidence": "Original synthetic fixture independent reference.", "independent": true, "independence_evidence": "Separate original fixture truth field with no primary_cfm dependency.", "derived_from": [],
             "readiness": {"method": "independent fixture truth channel", "version": "fixture-v1", "inputs": [], "known_good_basis": "original independent fixture channel", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
           },
-          "rht_delta_t_expected": {
+          "Expected_Reheat_Coil_Air_Temperature_Rise": {
             "column": "expected_dt_f", "unit": "delta_degF", "inventory_evidence": "Original synthetic fixture known-good expected coil rise.",
-            "readiness": {"method": "fixture constant lookup", "version": "fixture-v1", "inputs": ["fan_airflow", "valve_fraction"], "known_good_basis": "invented healthy fixture values", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
+            "readiness": {"method": "fixture constant lookup", "version": "fixture-v1", "inputs": ["Air_Flow_Sensor__Fan", "valve_fraction"], "known_good_basis": "invented healthy fixture values", "validation_error": "fixture-only; no empirical claim", "update_policy": "frozen"}
           }
         },
       "gates": {

@@ -1,7 +1,7 @@
 sequence vav_0002
 derived_from none
-in zone_clg_request : Real
-in satisfied_zone_fraction : Real
+in Cooling_Demand_Sensor : Real
+in Satisfied_Zone_Fraction : Real
 out yFault : Boolean
 block belowRequest = CDL.Reals.LessThreshold(t = 99.0)
 block reqMax = CDL.Logical.Not
@@ -14,6 +14,6 @@ mostHappy.y -> both.u2
 both.y -> rogue.u
 rogue.y -> persist.u
 persist.y -> yFault
-zone_clg_request -> belowRequest.u
+Cooling_Demand_Sensor -> belowRequest.u
 belowRequest.y -> reqMax.u
-satisfied_zone_fraction -> mostHappy.u
+Satisfied_Zone_Fraction -> mostHappy.u

@@ -29,8 +29,8 @@ playbooks: [hot-water-plant-faults, proof-of-operation]
 operating_states: "all — the rule watches the enable itself, so there is no plant state in which it has nothing to say. The one state it must not be evaluated in is an enabled boiler that has stopped firing because it is satisfied (see preconditions)."
 preconditions: "Four bindings and one gate. (1) boiler_cmd must be the enable the BAS actually writes to THIS boiler: a lead/lag sequencer's internal stage command changes state with no DO behind it, and a plant enable broadcast to several boilers makes an idle lag boiler look commanded without firing. (2) boiler_status must be the burner's FIRING (flame) status, HW-0001's contract. A status echoed back from the enable relay makes the two conjuncts one conjunct and the rule can never fire — PMP-0001's warning, and it bites harder here because the enable and the flame are separated by a whole burner-management sequence. (3) One instance per boiler, both points from the same boiler; the OR across a multi-boiler plant destroys the measurement exactly as it does in HW-0001. (4) start_proof_time must clear this burner's published light-off sequence including any listed recycle attempt (see Deviations). THE GATE: an enabled boiler that is satisfied stops firing while its enable stays true — its own operating control cycles the burner underneath the BAS. Every satisfied interval longer than start_proof_time then reads as a failure to start. The host must suspend yFailToStart while the boiler is enabled and satisfied (leaving water at or above its own setpoint, or the plant staged with no call), or bind an enable that already means *should be firing now*. G36 makes the same carve-out for chillers by evaluating status only at the first start; a two-point graph cannot see a first start, so the gate is host-side. Delivery quality is also host-side: a status held at its last value through a comms outage reads as a fault in whichever direction the stale value points, and the rule cannot tell that from the real thing."
 points:
-  - boiler_cmd
-  - boiler_status
+  - Start_Stop_Command
+  - Run_Status
 outputs:
   - name: yFault
     description: True while either direction has been asserting — the boiler has failed to prove firing, or is firing unbidden. The two directions are mutually exclusive, so yFault names one of them and the flags say which
@@ -58,9 +58,9 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:f1da3c75776d467a5ae7472ac1e6df2ac25e1104b070c95604e600d7d853b693"
+  content_id: "oce:canon1:fa4c9157732596dbcce3582b5253f643029ff1d3b59c502be4e38b31b0ee790f"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:535fa7c97bcc28bade9a6766d6bd89f0"
+  spec_id: "spec:fnv1a128:000b86c6ba990c52524540341ac3c942"
   mutants: { caught: 3, total: 3 }
 ---
 

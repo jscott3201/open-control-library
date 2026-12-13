@@ -24,11 +24,11 @@ suppressed_by: []
 related: [AHU-0018, SYS-0003, SYS-0008]
 playbooks: [exhaust-fan-schedule-misalignment, after-hours-operation]
 operating_states: "all — the conjunction is self-gating on unoccupied hours with no override"
-preconditions: "demand_override_active must aggregate EVERY legitimate hold on this fan before the rule is trusted: kitchen hood interlock, restroom or locker-room call, fume-hood or lab makeup, DCV purge, night flush, post-occupancy runout. The dictionary entry is a bare BAS flag with no Brick class behind it, so nothing checks that the host wired them all in, and each one missed is a nightly false positive with a real reason behind it. Fans that must run continuously by code — general lab exhaust, elevator machine rooms, battery and chemical storage — are not instances of this rule at all, and are excluded by not binding them rather than by anything the graph does. ef_status should be proven run status (current switch, differential pressure, VFD run feedback), not the start command, since diagnosis 3 is a relay that closed without being told to. occ_scheduled is host-evaluated from the schedule that governs THIS fan; where the exhaust fan follows its own schedule rather than the AHU's, that is the one to feed, and unknown or stale schedule provenance is NO_EVAL rather than unoccupied."
+preconditions: "demand_override_active must aggregate EVERY legitimate hold on this fan before the rule is trusted: kitchen hood interlock, restroom or locker-room call, fume-hood or lab makeup, DCV purge, night flush, post-occupancy runout. The graph receives only the aggregate Demand_Override_Status, so it cannot check that the host wired them all in, and each one missed is a nightly false positive with a real reason behind it. Fans that must run continuously by code — general lab exhaust, elevator machine rooms, battery and chemical storage — are not instances of this rule at all, and are excluded by not binding them rather than by anything the graph does. ef_status should be proven run status (current switch, differential pressure, VFD run feedback), not the start command, since diagnosis 3 is a relay that closed without being told to. occ_scheduled is host-evaluated from the schedule that governs THIS fan; where the exhaust fan follows its own schedule rather than the AHU's, that is the one to feed, and unknown or stale schedule provenance is NO_EVAL rather than unoccupied."
 points:
-  - ef_status
-  - occ_scheduled
-  - demand_override_active
+  - Fan_On_Off_Status__Exhaust_Fan
+  - Occupied_Mode_Status
+  - Demand_Override_Status
 outputs:
   - name: yFault
     description: True while the exhaust fan has been proven running outside the occupied schedule with no demand override active, continuously for alarm_delay
@@ -47,9 +47,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:5494b2dbc7b5e5ffaaf24f33d387f29f3b5a50d96b7f1918f4f4db700a3559db"
+  content_id: "oce:canon1:2afb1e9dd7a7151cda08a1ec40b0462ed9a1e025ada7989256c30a49fe2d2ba6"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:409b6ffeb2e6b67188394b266258daf5"
+  spec_id: "spec:fnv1a128:755c892c98c87a71744d0effb622d273"
   mutants: { caught: 2, total: 2 }
 ---
 
@@ -139,13 +139,12 @@ air is heated by a fuel-fired plant; the reference assigns the whole card Scope
   function over a calendar. The block graph has no clock, so the host evaluates
   the schedule and feeds the boolean, exactly as AHU-0018 does;
   `points/sys.points.json` records it as a derived point.
-- **The point is named `occ_scheduled` here and `occ_schedule` in
-  `points/ahu.points.json`.** One concept, two spellings across dictionaries.
-  Cards bind by exact name within their own family so nothing breaks, but it is
-  worth resolving library-wide.
-- **`demand_override_active` is a bare BAS flag with no ontology behind it.**
-  The dictionary entry carries `brick: null, s223: null` because Brick 1.4.4
-  models no override status. The consequence lands in `preconditions` rather
+- **Schedule command and read-back.** AHU-0018 uses `Occupancy_Command`
+  (`occ_schedule`) to drive the unit. Here `Occupied_Mode_Status`
+  (`occ_scheduled`) reports whether the schedule calls for occupancy.
+- **`demand_override_active` labels `oco:Demand_Override_Status`.** The class
+  describes the aggregate, but only the host can check that every hold is wired.
+  That responsibility lands in `preconditions` rather
   than in the graph: the rule treats "no override" as "no justification," and a
   site that has not wired every legitimate hold into that one boolean gets
   nightly false positives it will learn to ignore.

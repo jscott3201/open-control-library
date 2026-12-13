@@ -23,7 +23,7 @@
       "name": "agreement_in_both_states_is_silent",
       "description": "Command and status agree through a full on-period and the stop at t = 900 lands on both points in the same tick. Neither direction ever sees a mismatch.",
       "inputs": {
-        "sf_cmd": [
+        "Start_Stop_Command__Supply_Fan": [
           {
             "t": 0,
             "value": true
@@ -33,7 +33,7 @@
             "value": false
           }
         ],
-        "sf_status": [
+        "Fan_On_Off_Status__Supply_Fan": [
           {
             "t": 0,
             "value": true
@@ -69,7 +69,7 @@
       "name": "fail_to_start_asserts_at_start_proof_time",
       "description": "Commanded on at t = 300 and the status never comes. The start branch matures exactly at start_proof_time: false through 310, true from 315 \u2014 G36 \u00a75.16.13.2's 15 s window, transcribed.",
       "inputs": {
-        "sf_cmd": [
+        "Start_Stop_Command__Supply_Fan": [
           {
             "t": 0,
             "value": false
@@ -79,7 +79,7 @@
             "value": true
           }
         ],
-        "sf_status": false
+        "Fan_On_Off_Status__Supply_Fan": false
       },
       "expect": [
         {
@@ -112,8 +112,8 @@
       "name": "unexpected_run_asserts_at_stop_proof_time",
       "description": "The mirror: status rises at t = 300 with the command held off \u2014 HAND at the starter or a welded contactor. The stop branch matures at the same 15 s.",
       "inputs": {
-        "sf_cmd": false,
-        "sf_status": [
+        "Start_Stop_Command__Supply_Fan": false,
+        "Fan_On_Off_Status__Supply_Fan": [
           {
             "t": 0,
             "value": false
@@ -155,7 +155,7 @@
       "name": "healthy_start_proves_inside_the_window",
       "description": "Status follows the command 10 s later \u2014 a clean DI on a fast starter. The mismatch dies before the 15 s window matures and nothing asserts.",
       "inputs": {
-        "sf_cmd": [
+        "Start_Stop_Command__Supply_Fan": [
           {
             "t": 0,
             "value": false
@@ -165,7 +165,7 @@
             "value": true
           }
         ],
-        "sf_status": [
+        "Fan_On_Off_Status__Supply_Fan": [
           {
             "t": 0,
             "value": false
@@ -195,7 +195,7 @@
       "name": "healthy_stop_coasts_down_inside_the_window",
       "description": "Command drops at t = 300 and the status follows 10 s later as the wheel spins down past the device's threshold. Silent.",
       "inputs": {
-        "sf_cmd": [
+        "Start_Stop_Command__Supply_Fan": [
           {
             "t": 0,
             "value": true
@@ -205,7 +205,7 @@
             "value": false
           }
         ],
-        "sf_status": [
+        "Fan_On_Off_Status__Supply_Fan": [
           {
             "t": 0,
             "value": true
@@ -235,7 +235,7 @@
       "name": "command_flip_inside_the_window_restarts_the_timer",
       "description": "The command pulses off for one tick mid-proof and returns. TrueDelay starts over on the false gap: the alarm that would have landed at 315 lands at 335 instead.",
       "inputs": {
-        "sf_cmd": [
+        "Start_Stop_Command__Supply_Fan": [
           {
             "t": 0,
             "value": false
@@ -253,7 +253,7 @@
             "value": true
           }
         ],
-        "sf_status": false
+        "Fan_On_Off_Status__Supply_Fan": false
       },
       "expect": [
         {
@@ -274,7 +274,7 @@
       "name": "direction_flip_never_asserts_both",
       "description": "A standing fail-to-start becomes an unexpected run at t = 600 when command and status swap in one tick. The flags hand over with a real 15 s gap in yFault between them; both are never true together \u2014 the negated command term makes it structural.",
       "inputs": {
-        "sf_cmd": [
+        "Start_Stop_Command__Supply_Fan": [
           {
             "t": 0,
             "value": true
@@ -284,7 +284,7 @@
             "value": false
           }
         ],
-        "sf_status": [
+        "Fan_On_Off_Status__Supply_Fan": [
           {
             "t": 0,
             "value": false
@@ -344,8 +344,8 @@
       "name": "restart_into_an_unexpected_run_serves_the_full_window",
       "description": "The rule loads with status already on and command off \u2014 a controller restart into a fan someone left in HAND. delayOnInit = true serves the full window from init: false through 10, true from 15.",
       "inputs": {
-        "sf_cmd": false,
-        "sf_status": true
+        "Start_Stop_Command__Supply_Fan": false,
+        "Fan_On_Off_Status__Supply_Fan": true
       },
       "expect": [
         {
@@ -366,8 +366,8 @@
       "name": "status_chatter_never_matures",
       "description": "A current switch chattering on 10 s half-periods against a held-on command. No mismatch survives 15 s continuously, so nothing asserts \u2014 deliberately the opposite of Logical.Proof's both-outputs-latch behavior on this trace.",
       "inputs": {
-        "sf_cmd": true,
-        "sf_status": [
+        "Start_Stop_Command__Supply_Fan": true,
+        "Fan_On_Off_Status__Supply_Fan": [
           {
             "t": 0,
             "value": false
@@ -427,7 +427,7 @@
       "name": "slow_status_device_alarms_at_the_shipped_default",
       "description": "A belt-drive fan on a 45 s accel ramp against the transcribed 15 s window: the start alarm fires at 315 and self-clears at 345 when the status finally latches. The shipped default manufactures this transient on every start of a slow device \u2014 the params say raise start_proof_time past the ramp; this vector pins what happens if nobody does.",
       "inputs": {
-        "sf_cmd": [
+        "Start_Stop_Command__Supply_Fan": [
           {
             "t": 0,
             "value": false
@@ -437,7 +437,7 @@
             "value": true
           }
         ],
-        "sf_status": [
+        "Fan_On_Off_Status__Supply_Fan": [
           {
             "t": 0,
             "value": false

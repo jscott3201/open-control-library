@@ -23,9 +23,9 @@
       "name": "disabled_with_no_flow",
       "description": "A disabled exchanger is healthy even though both raw flows are below their floors.",
       "inputs": {
-        "exchange_cmd": false,
-        "primary_flow": 0.0,
-        "secondary_flow": 0.0
+        "Enable_Command": false,
+        "Primary_Water_Flow_Sensor": 0.0,
+        "Secondary_Water_Flow_Sensor": 0.0
       },
       "expect": [
         {
@@ -52,9 +52,9 @@
       "name": "disabled_with_both_flows",
       "description": "Command off with both branch flows established completes the Boolean matrix and remains clear; passive circulation is outside this rule's commanded-active premise.",
       "inputs": {
-        "exchange_cmd": false,
-        "primary_flow": 10.0,
-        "secondary_flow": 10.0
+        "Enable_Command": false,
+        "Primary_Water_Flow_Sensor": 10.0,
+        "Secondary_Water_Flow_Sensor": 10.0
       },
       "expect": [
         {
@@ -81,9 +81,9 @@
       "name": "disabled_with_primary_flow_only",
       "description": "Command off with primary flow established and secondary flow missing completes the Boolean matrix and remains clear.",
       "inputs": {
-        "exchange_cmd": false,
-        "primary_flow": 10.0,
-        "secondary_flow": 0.0
+        "Enable_Command": false,
+        "Primary_Water_Flow_Sensor": 10.0,
+        "Secondary_Water_Flow_Sensor": 0.0
       },
       "expect": [
         {
@@ -110,9 +110,9 @@
       "name": "disabled_with_secondary_flow_only",
       "description": "Command off with primary flow missing and secondary flow established completes the Boolean matrix and remains clear.",
       "inputs": {
-        "exchange_cmd": false,
-        "primary_flow": 0.0,
-        "secondary_flow": 10.0
+        "Enable_Command": false,
+        "Primary_Water_Flow_Sensor": 0.0,
+        "Secondary_Water_Flow_Sensor": 10.0
       },
       "expect": [
         {
@@ -139,9 +139,9 @@
       "name": "active_with_both_flows",
       "description": "Both individual branches deliver flow while exchange is commanded active.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": 10.0,
-        "secondary_flow": 9.5
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": 10.0,
+        "Secondary_Water_Flow_Sensor": 9.5
       },
       "expect": [
         {
@@ -168,9 +168,9 @@
       "name": "primary_flow_missing",
       "description": "Only the primary lane matures when its branch remains below the configured floor.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": 0.0,
-        "secondary_flow": 10.0
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": 0.0,
+        "Secondary_Water_Flow_Sensor": 10.0
       },
       "expect": [
         {
@@ -209,9 +209,9 @@
       "name": "secondary_flow_missing",
       "description": "Only the secondary lane matures when its branch remains below the configured floor.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": 10.0,
-        "secondary_flow": 0.0
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": 10.0,
+        "Secondary_Water_Flow_Sensor": 0.0
       },
       "expect": [
         {
@@ -250,9 +250,9 @@
       "name": "both_sides_missing",
       "description": "A valid final exchange command with neither branch flowing matures both diagnostic lanes.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": 0.0,
-        "secondary_flow": 0.0
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": 0.0,
+        "Secondary_Water_Flow_Sensor": 0.0
       },
       "expect": [
         {
@@ -297,9 +297,9 @@
       "name": "flows_exactly_at_threshold",
       "description": "Exactly 1.0 L/s is safe under strict Less on both lanes.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": 1.0,
-        "secondary_flow": 1.0
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": 1.0,
+        "Secondary_Water_Flow_Sensor": 1.0
       },
       "expect": [
         {
@@ -326,9 +326,9 @@
       "name": "primary_just_below_threshold",
       "description": "Primary flow at 0.9 L/s is one test increment below the threshold.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": 0.9,
-        "secondary_flow": 10.0
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": 0.9,
+        "Secondary_Water_Flow_Sensor": 10.0
       },
       "expect": [
         {
@@ -367,9 +367,9 @@
       "name": "secondary_just_below_threshold",
       "description": "Secondary flow at 0.9 L/s is one test increment below the threshold.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": 10.0,
-        "secondary_flow": 0.9
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": 10.0,
+        "Secondary_Water_Flow_Sensor": 0.9
       },
       "expect": [
         {
@@ -408,8 +408,8 @@
       "name": "primary_violation_ends_one_step_before_delay",
       "description": "The primary candidate ends at 840 s and never matures.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": [
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 0.0
@@ -419,7 +419,7 @@
             "value": 10.0
           }
         ],
-        "secondary_flow": 10.0
+        "Secondary_Water_Flow_Sensor": 10.0
       },
       "expect": [
         {
@@ -446,8 +446,8 @@
       "name": "mature_primary_alarm_recovers",
       "description": "A mature primary missing-flow alarm clears immediately on restored branch flow.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": [
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 0.0
@@ -457,7 +457,7 @@
             "value": 10.0
           }
         ],
-        "secondary_flow": 10.0
+        "Secondary_Water_Flow_Sensor": 10.0
       },
       "expect": [
         {
@@ -508,8 +508,8 @@
       "name": "two_short_primary_dropouts_reset",
       "description": "Two short primary-flow dropouts separated by recovery do not accumulate elapsed time.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": [
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 0.0
@@ -527,7 +527,7 @@
             "value": 10.0
           }
         ],
-        "secondary_flow": 10.0
+        "Secondary_Water_Flow_Sensor": 10.0
       },
       "expect": [
         {
@@ -554,8 +554,8 @@
       "name": "missing_side_reversal_resets_timer",
       "description": "A primary miss recovers as a secondary miss begins; independent timers create a clear gap rather than inheriting the primary elapsed time.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": [
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 0.0
@@ -565,7 +565,7 @@
             "value": 10.0
           }
         ],
-        "secondary_flow": [
+        "Secondary_Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 10.0
@@ -637,9 +637,9 @@
       "name": "initial_primary_miss_obeys_delay",
       "description": "A primary miss present at initialization still waits for persistence.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": 0.0,
-        "secondary_flow": 10.0
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": 0.0,
+        "Secondary_Water_Flow_Sensor": 10.0
       },
       "expect": [
         {
@@ -678,9 +678,9 @@
       "name": "upstream_enable_misbound_raw_false_positive",
       "description": "An upstream enable held true while a healthy controller intentionally requests no flow will alarm; this pins why exchange_cmd must be the final both-flow expectation.",
       "inputs": {
-        "exchange_cmd": true,
-        "primary_flow": 0.0,
-        "secondary_flow": 0.0
+        "Enable_Command": true,
+        "Primary_Water_Flow_Sensor": 0.0,
+        "Secondary_Water_Flow_Sensor": 0.0
       },
       "expect": [
         {
@@ -725,7 +725,7 @@
       "name": "secondary_missing_timer_starts_when_exchange_is_enabled",
       "description": "Secondary flow is absent for 20 minutes before exchange is enabled. Only the subsequent commanded interval counts toward the 15-minute delay; primary flow stays established.",
       "inputs": {
-        "exchange_cmd": [
+        "Enable_Command": [
           {
             "t": 0,
             "value": false
@@ -735,8 +735,8 @@
             "value": true
           }
         ],
-        "primary_flow": 10.0,
-        "secondary_flow": 0.0
+        "Primary_Water_Flow_Sensor": 10.0,
+        "Secondary_Water_Flow_Sensor": 0.0
       },
       "expect": [
         {

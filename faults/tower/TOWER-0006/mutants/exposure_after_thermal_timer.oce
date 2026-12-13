@@ -1,9 +1,9 @@
 sequence tower_0006
 derived_from none
-in oat : Real
-in tower_basin_temp : Real
-in tower_basin_heater_cmd : Boolean
-in tower_basin_heater_status : Boolean
+in Outside_Air_Temperature_Sensor : Real
+in Collection_Basin_Water_Temperature_Sensor : Real
+in Start_Stop_Command__Collection_Basin_Water_Heater : Boolean
+in On_Off_Status__Collection_Basin_Water_Heater : Boolean
 out yFault : Boolean
 out yHeaterFailToRun : Boolean
 out yLowBasinTemp : Boolean
@@ -27,7 +27,7 @@ heaterMismatch.y -> heaterProof.u
 heaterProof.y -> anyFault.u1
 heaterProof.y -> yHeaterFailToRun
 anyFault.y -> yFault
-oat -> freezeExposure.u
-tower_basin_temp -> basinLow.u
-tower_basin_heater_cmd -> heaterMismatch.u1
-tower_basin_heater_status -> notHeaterStatus.u
+Outside_Air_Temperature_Sensor -> freezeExposure.u
+Collection_Basin_Water_Temperature_Sensor -> basinLow.u
+Start_Stop_Command__Collection_Basin_Water_Heater -> heaterMismatch.u1
+On_Off_Status__Collection_Basin_Water_Heater -> notHeaterStatus.u

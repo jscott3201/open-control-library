@@ -25,8 +25,8 @@ playbooks: [missing-reset]
 operating_states: "Chiller plant enabled and producing chilled water for the bulk of the evaluation window"
 preconditions: "chwst_sp and chiller_load must belong to the same plant: bind the setpoint the chillers actually track (the plant controller's active CHWST setpoint, not a schedule table entry) and a load signal from the same loop. On a multi-chiller plant, bind the lead chiller or a plant-level load — a lagging machine's own load percentage is pinned by staging, not by the building, and reads flat while the plant swings. The plant must be running for most of the window: a chiller off for days holds both signals still, and only yLoadVaried stands between that and a false alarm. Evaluability is signalled in-rule by yLoadVaried: when it is false the verdict is NO_EVAL, not healthy. The host must also confirm the setpoint point is not simply unwritten — a BAS that trends the reset output only while the reset is enabled will show a flat last-known value that no plant is following."
 points:
-  - chwst_sp
-  - chiller_load
+  - Leaving_Chilled_Water_Temperature_Setpoint
+  - Chiller_Load_Sensor
 outputs:
   - name: yFault
     description: True while the CHWST setpoint has stayed flat over the evaluation window despite sufficient chiller-load variation, for at least alarm_delay
@@ -62,9 +62,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:b1e50b881558eee1cb552572220ff9769bcbf2c8c18698fbb4fcd52e29f3dc56"
+  content_id: "oce:canon1:708995634fef37d861324d786719aa84d2042f720713fd41fb5fd1c1d80ccfbd"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:a856b5d0b3ac536d57e1b7293a9f0f49"
+  spec_id: "spec:fnv1a128:d59a0fadd1354bd9c0224199db8f105f"
   mutants: { caught: 7, total: 7 }
 ---
 

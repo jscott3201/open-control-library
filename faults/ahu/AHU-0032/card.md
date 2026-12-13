@@ -27,8 +27,8 @@ playbooks: [sensor-drift, simultaneous-hc]
 operating_states: "APAR Modes 2-4, equivalently G36 OS#2-#4 (any cooling-side state) — host-gated"
 preconditions: "Supply fan running, the unit occupied, and the unit in a cooling-side state identified the way APAR identifies it — from the actuator signals alone: heating valve closed and either the OA damper modulating between minimum and full with both coils off (Mode 2 / OS#2), or the cooling valve open with the OA damper at 100% (Mode 3 / OS#3) or at minimum (Mode 4 / OS#4). Suspend evaluation for a mode-transition window (30 min, G36's ModeDelay) after any change of mode or operating state, while the actuators are still stroking. `rat` must be the air actually coming back from the zones this AHU serves: a single return sensor on a multi-zone unit reads a flow-weighted mixture and this rule inherits that averaging, and a sensor sitting in a ceiling plenum reads roof and lighting heat rather than the space, which biases the comparison toward silence. `return_fan_rise` must match the installation, not the shipped 1.1 °C — set it to 0 on a unit with no return fan and on any unit whose return-air sensor is upstream of the return fan, since in both cases there is no fan heat in the reading to credit back. Both temperatures must be in °C; the rule converts nothing. Unlike its MAT-based cousins this rule needs no mixed-air sensor and is not disturbed by a faulted one, so AHU-0028 does not silence it. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - sat
-  - rat
+  - Supply_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while supply air has stayed more than epsilon_t above the return-air temperature corrected for return_fan_rise, continuously for at least alarm_delay. The rule's only output — it has no evaluability flag, because it has no in-rule gate; every condition under which the verdict is NO_EVAL is a host precondition
@@ -64,9 +64,9 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  content_id: "oce:canon1:2f4465296e88772cc899b950f389b9e15c661c276a0566f7baa1c1758c33bb9c"
+  content_id: "oce:canon1:fb6690229d05c157a16bad837c679ab6c0df668d7f9e720855f668f1129ece77"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:31f3a50537b62383fee812acae13a938"
+  spec_id: "spec:fnv1a128:f6ac7f5214bf593b2e86e02e7c5c9734"
   mutants: { caught: 3, total: 3 }
 ---
 

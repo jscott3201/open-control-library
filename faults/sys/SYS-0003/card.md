@@ -26,9 +26,9 @@ playbooks: [after-hours-operation]
 operating_states: "all — the conjunction is self-gating, since two of its three terms are the unoccupied test"
 preconditions: "The occupancy sensor and the lighting circuit must cover the same space. This is a per-instance binding claim the graph cannot check, and getting it wrong is the rule's main false-positive path: a corridor PIR paired with an open-plan circuit reports a fault every time the corridor empties. occ_scheduled is host-evaluated from the lighting schedule for THAT space, not the AHU's — a building whose HVAC and lighting schedules differ needs the lighting one here, and schedule provenance that is stale or unknown is NO_EVAL rather than unoccupied. lighting_status should be a proven circuit status (current sensor, relay auxiliary contact, panel feedback) and not the command: a command point makes this rule an audit of the BAS's intent, which is exactly the thing diagnosis 1 says has already failed. Occupancy-sensor timeout is the host's to reconcile — a sensor whose timeout is long relative to alarm_delay delays the finding, and one that drops a stationary occupant produces a fault that is true given the data and wrong about the building."
 points:
-  - lighting_status
-  - occ_sensor
-  - occ_scheduled
+  - On_Off_Status__Lighting_Equipment
+  - Occupancy_Sensor
+  - Occupied_Mode_Status
 outputs:
   - name: yFault
     description: True while the lighting circuit has been energized with the occupancy sensor unoccupied and the schedule closed, continuously for alarm_delay
@@ -47,9 +47,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:943f77d227debf4471c809d0831d297c7e41f6caaec1c6946fe070c51eec2b2a"
+  content_id: "oce:canon1:a87c223773af9f20b061deb7582b2c2e1d8d9592953413d03e322e04fbbfd8da"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:be9258735066d17d4b09a429c131ded5"
+  spec_id: "spec:fnv1a128:5ab700a75b53ef54d9de987868992b1b"
   mutants: { caught: 2, total: 2 }
 ---
 
@@ -137,10 +137,9 @@ Use the grid's marginal rate for the hours when the lights actually run.
   function over a calendar; the block graph has no clock, so the host evaluates
   the schedule (time zone, holidays, exceptions) and feeds the boolean, as
   AHU-0018 does. `points/sys.points.json` records it as a derived point.
-- **The point is named `occ_scheduled` here and `occ_schedule` in
-  `points/ahu.points.json`.** One concept, two spellings. Cards bind by exact
-  name within their own family dictionary so nothing breaks, but it is worth
-  resolving library-wide.
+- **Schedule command and read-back.** AHU-0018 uses `Occupancy_Command`
+  (`occ_schedule`) to drive the unit. Here `Occupied_Mode_Status`
+  (`occ_scheduled`) reports whether the schedule calls for occupancy.
 - **One delay, not two.** This card's reference entry lists a single tunable,
   `AlarmDelay = 30 min`, so there is one `TrueDelay` and time-to-alarm is 30
   minutes flat. AHU-0018 carries a `grace_period` because its own entry gives

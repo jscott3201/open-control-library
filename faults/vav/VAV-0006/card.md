@@ -25,9 +25,9 @@ playbooks: [vav-min-flow-reheat]
 operating_states: "Occupied cooling season. Outside the cooling season the rule reads false because the question is meaningless, not because the box is healthy — the host reports NO_EVAL there, from the same OAT the rule consumes."
 preconditions: "Supply fan running and the box under occupied control; a night-setback reheat cycle is not this fault. `oat` must be the site outdoor air temperature, fresh and shaded — a sun-baked wall sensor reads warm enough to put the building in a cooling season the weather is not in. `zone_dmpr_pos` should be position feedback where the box provides it; on command-only boxes the damper term reads intent rather than blade position, and a blade stuck open under a minimum-flow command will read as this fault."
 points:
-  - rht_vlv_cmd
-  - oat
-  - zone_dmpr_pos
+  - Valve_Position_Command__Reheat_Valve
+  - Outside_Air_Temperature_Sensor
+  - Damper_Position_Sensor__Damper
 outputs:
   - name: yFault
     description: True once the reheat valve has stayed above reheat_active_threshold with the damper below damper_at_minimum_margin and OAT above cooling_season_oat, continuously for eval_duration plus alarm_delay
@@ -66,9 +66,9 @@ emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:32022732df933de0bbdd4fcd6a24a0e25f55bde9382b614e9d50bfd55caf9333"
+  content_id: "oce:canon1:c2d8f07846d30350c022790853952f17123a7c4369b31b1cb07769d8399fece3"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:32837f7f9fdb628329570b9b403365c9"
+  spec_id: "spec:fnv1a128:eaea187de49ad428bdb3f9b5f020b937"
   mutants: { caught: 4, total: 4 }
 ---
 

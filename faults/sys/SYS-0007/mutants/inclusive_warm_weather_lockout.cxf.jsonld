@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:sys_0007.rht_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:sys_0007.Valve_Position_Command__Reheat_Valve"
         },
         {
-          "@id": "urn:open-control-library:bundle:sys_0007.oat"
+          "@id": "urn:open-control-library:bundle:sys_0007.Outside_Air_Temperature_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -274,7 +274,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0007.rht_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:sys_0007.Valve_Position_Command__Reheat_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -286,7 +286,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0007.oat",
+      "@id": "urn:open-control-library:bundle:sys_0007.Outside_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

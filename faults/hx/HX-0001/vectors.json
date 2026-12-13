@@ -23,8 +23,8 @@
       "name": "healthy_heating_effectiveness",
       "description": "A commissioned heating point inside its expected-effectiveness allowance is healthy; direction is resolved before this sign-independent graph.",
       "inputs": {
-        "effectiveness": 0.75,
-        "effectiveness_expected": 0.8
+        "Heat_Exchanger_Effectiveness": 0.75,
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -45,8 +45,8 @@
       "name": "healthy_cooling_effectiveness",
       "description": "Cooling service uses the same effectiveness comparison after the host reconciles negative signed heat transfer into a positive effectiveness.",
       "inputs": {
-        "effectiveness": 0.72,
-        "effectiveness_expected": 0.8
+        "Heat_Exchanger_Effectiveness": 0.72,
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -67,8 +67,8 @@
       "name": "sustained_effectiveness_degradation",
       "description": "A 0.15 shortfall exceeds the 0.125 executable placeholder and matures with a one-step assertion margin.",
       "inputs": {
-        "effectiveness": 0.65,
-        "effectiveness_expected": 0.8
+        "Heat_Exchanger_Effectiveness": 0.65,
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -95,8 +95,8 @@
       "name": "shortfall_exactly_at_threshold",
       "description": "Binary-exact 0.75 - 0.625 equals 0.125 and remains clear under strict Greater.",
       "inputs": {
-        "effectiveness": 0.625,
-        "effectiveness_expected": 0.75
+        "Heat_Exchanger_Effectiveness": 0.625,
+        "Expected_Heat_Exchanger_Effectiveness": 0.75
       },
       "expect": [
         {
@@ -117,8 +117,8 @@
       "name": "shortfall_just_below_threshold",
       "description": "A binary-exact 0.1240234375 shortfall is just inside the strict 0.125 allowance and remains clear.",
       "inputs": {
-        "effectiveness": 0.6259765625,
-        "effectiveness_expected": 0.75
+        "Heat_Exchanger_Effectiveness": 0.6259765625,
+        "Expected_Heat_Exchanger_Effectiveness": 0.75
       },
       "expect": [
         {
@@ -139,8 +139,8 @@
       "name": "shortfall_just_above_threshold",
       "description": "A 0.126 shortfall is just beyond the executable threshold.",
       "inputs": {
-        "effectiveness": 0.624,
-        "effectiveness_expected": 0.75
+        "Heat_Exchanger_Effectiveness": 0.624,
+        "Expected_Heat_Exchanger_Effectiveness": 0.75
       },
       "expect": [
         {
@@ -167,8 +167,8 @@
       "name": "actual_above_expected",
       "description": "A negative shortfall is not degradation.",
       "inputs": {
-        "effectiveness": 0.85,
-        "effectiveness_expected": 0.8
+        "Heat_Exchanger_Effectiveness": 0.85,
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -189,7 +189,7 @@
       "name": "violation_ends_one_step_before_delay",
       "description": "The candidate clears at 840 s, one evaluator step before 900 s, and never alarms.",
       "inputs": {
-        "effectiveness": [
+        "Heat_Exchanger_Effectiveness": [
           {
             "t": 0,
             "value": 0.6
@@ -199,7 +199,7 @@
             "value": 0.8
           }
         ],
-        "effectiveness_expected": 0.8
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -226,7 +226,7 @@
       "name": "mature_alarm_recovers",
       "description": "A mature degradation clears immediately when effectiveness recovers.",
       "inputs": {
-        "effectiveness": [
+        "Heat_Exchanger_Effectiveness": [
           {
             "t": 0,
             "value": 0.6
@@ -236,7 +236,7 @@
             "value": 0.8
           }
         ],
-        "effectiveness_expected": 0.8
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -275,7 +275,7 @@
       "name": "two_short_violations_reset",
       "description": "Two sub-delay degradations separated by a healthy interval cannot accumulate.",
       "inputs": {
-        "effectiveness": [
+        "Heat_Exchanger_Effectiveness": [
           {
             "t": 0,
             "value": 0.6
@@ -293,7 +293,7 @@
             "value": 0.8
           }
         ],
-        "effectiveness_expected": 0.8
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -332,8 +332,8 @@
       "name": "initialization_violation_obeys_delay",
       "description": "A violation present on the first tick is held by delayOnInit.",
       "inputs": {
-        "effectiveness": 0.5,
-        "effectiveness_expected": 0.8
+        "Heat_Exchanger_Effectiveness": 0.5,
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -360,8 +360,8 @@
       "name": "zero_expected_is_raw_host_no_eval",
       "description": "A zero expected value is invalid host evidence; the raw graph stays clear and does not divide by it.",
       "inputs": {
-        "effectiveness": 0.0,
-        "effectiveness_expected": 0.0
+        "Heat_Exchanger_Effectiveness": 0.0,
+        "Expected_Heat_Exchanger_Effectiveness": 0.0
       },
       "expect": [
         {
@@ -382,8 +382,8 @@
       "name": "out_of_domain_expected_is_host_gate",
       "description": "The raw graph can compare any finite scalars; an out-of-domain baseline must be NO_EVAL at the host, not silently normalized in CXF.",
       "inputs": {
-        "effectiveness": 0.4,
-        "effectiveness_expected": 0.8
+        "Heat_Exchanger_Effectiveness": 0.4,
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -410,8 +410,8 @@
       "name": "expected_model_not_ready_is_host_gate",
       "description": "The raw graph has no readiness input and would alarm on these scalars; a baseline that is not frozen, fresh, and ready must be NO_EVAL at the host.",
       "inputs": {
-        "effectiveness": 0.4,
-        "effectiveness_expected": 0.8
+        "Heat_Exchanger_Effectiveness": 0.4,
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -438,8 +438,8 @@
       "name": "unbalanced_side_heat_rates_are_host_gate",
       "description": "The raw graph cannot inspect the two side heat rates and would alarm on these derived scalars; a failed side-energy-balance check must prevent publication and force host NO_EVAL.",
       "inputs": {
-        "effectiveness": 0.4,
-        "effectiveness_expected": 0.8
+        "Heat_Exchanger_Effectiveness": 0.4,
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -466,8 +466,8 @@
       "name": "invalid_thermal_denominator_is_host_gate",
       "description": "Zero flow or insufficient entering-temperature separation is not represented by these raw scalar ports; the host must withhold effectiveness and report NO_EVAL before the graph, which never divides.",
       "inputs": {
-        "effectiveness": 0.4,
-        "effectiveness_expected": 0.8
+        "Heat_Exchanger_Effectiveness": 0.4,
+        "Expected_Heat_Exchanger_Effectiveness": 0.8
       },
       "expect": [
         {
@@ -494,8 +494,8 @@
       "name": "effectiveness_above_expected_by_more_than_allowance_stays_clear",
       "description": "Actual effectiveness exceeds expected by 0.25: the allowance applies only to a shortfall, so neither output asserts.",
       "inputs": {
-        "effectiveness": 0.875,
-        "effectiveness_expected": 0.625
+        "Heat_Exchanger_Effectiveness": 0.875,
+        "Expected_Heat_Exchanger_Effectiveness": 0.625
       },
       "expect": [
         {

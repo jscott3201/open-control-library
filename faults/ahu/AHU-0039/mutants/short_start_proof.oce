@@ -1,7 +1,7 @@
 sequence ahu_0039
 derived_from none
-in sf_cmd : Boolean
-in sf_status : Boolean
+in Start_Stop_Command__Supply_Fan : Boolean
+in Fan_On_Off_Status__Supply_Fan : Boolean
 out yFault : Boolean
 out yFailToStart : Boolean
 out yUnexpectedRun : Boolean
@@ -21,7 +21,7 @@ startHeld.y -> yFailToStart
 stopHeld.y -> anyProofFail.u2
 stopHeld.y -> yUnexpectedRun
 anyProofFail.y -> yFault
-sf_cmd -> startMismatch.u1
-sf_cmd -> notCmd.u
-sf_status -> stopMismatch.u1
-sf_status -> notStatus.u
+Start_Stop_Command__Supply_Fan -> startMismatch.u1
+Start_Stop_Command__Supply_Fan -> notCmd.u
+Fan_On_Off_Status__Supply_Fan -> stopMismatch.u1
+Fan_On_Off_Status__Supply_Fan -> notStatus.u

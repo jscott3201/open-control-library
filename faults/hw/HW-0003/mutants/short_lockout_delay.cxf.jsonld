@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hw_0003.boiler_status"
+          "@id": "urn:open-control-library:bundle:hw_0003.Run_Status"
         },
         {
-          "@id": "urn:open-control-library:bundle:hw_0003.hw_pump_status"
+          "@id": "urn:open-control-library:bundle:hw_0003.Pump_On_Off_Status__Hot_Water_Pump"
         },
         {
-          "@id": "urn:open-control-library:bundle:hw_0003.oat"
+          "@id": "urn:open-control-library:bundle:hw_0003.Outside_Air_Temperature_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -235,7 +235,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0003.boiler_status",
+      "@id": "urn:open-control-library:bundle:hw_0003.Run_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -247,7 +247,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0003.hw_pump_status",
+      "@id": "urn:open-control-library:bundle:hw_0003.Pump_On_Off_Status__Hot_Water_Pump",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -259,7 +259,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0003.oat",
+      "@id": "urn:open-control-library:bundle:hw_0003.Outside_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

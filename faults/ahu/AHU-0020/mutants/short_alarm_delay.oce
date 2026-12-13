@@ -1,7 +1,7 @@
 sequence ahu_0020
 derived_from none
-in actuator_cmd : Real
-in actuator_pos : Real
+in Position_Command__subject : Real
+in Position_Sensor__subject : Real
 out yFault : Boolean
 block err = CDL.Reals.Subtract
 block absErr = CDL.Reals.Abs
@@ -13,5 +13,5 @@ absErr.y -> errBig.u
 errBig.y -> stuck.u
 stuck.y -> persist.u
 persist.y -> yFault
-actuator_cmd -> err.u1
-actuator_pos -> err.u2
+Position_Command__subject -> err.u1
+Position_Sensor__subject -> err.u2

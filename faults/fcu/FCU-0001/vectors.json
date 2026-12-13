@@ -31,7 +31,7 @@
       "name": "stable_state",
       "description": "The unit holds one operating state for the whole run. operating_state equals chg.pre_u_start, so Integers.Change never pulses and the rolling count sits at zero. yWindowFull is pinned on both sides of its only edge: false through 3420 s, true from exactly 3600 s, which is the tick the moving average's divisor becomes count_window rather than elapsed time",
       "inputs": {
-        "operating_state": 0
+        "Operating_Mode_Status": 0
       },
       "expect": [
         {
@@ -58,7 +58,7 @@
       "name": "startup_pulse_is_inert",
       "description": "operating_state is a constant 3, which differs from chg.pre_u_start (0), so Integers.Change emits a spurious pulse on tick 0. It costs nothing: MovingAverage integrates u.dt and dt is zero on the first tick, so the pulse encloses no area and count stays at 0.0 for the whole run",
       "inputs": {
-        "operating_state": 3
+        "Operating_Mode_Status": 3
       },
       "expect": [
         {
@@ -73,7 +73,7 @@
       "name": "four_transitions_per_hour",
       "description": "The unit walks OS 1-2-3-4-1 every 900 s: four transitions an hour, ordinary for a zone tracking load. count holds at exactly 4.0 once the window has filled and yFault never rises",
       "inputs": {
-        "operating_state": [
+        "Operating_Mode_Status": [
           {
             "t": 0,
             "value": 1
@@ -189,7 +189,7 @@
       "name": "seven_per_hour_stays_clear",
       "description": "Boundary, low side. Seven transitions on consecutive ticks at the top of every hour, so every completed trailing hour holds exactly seven. count lands on exactly 7.0 and os_max is a strict '>', so seven an hour reads clear forever. During warm-up the extrapolated pace reaches 20/h in the initial run of changes, then falls while the state holds. yWindowFull stays false until the first full hour",
       "inputs": {
-        "operating_state": [
+        "Operating_Mode_Status": [
           {
             "t": 0,
             "value": 2
@@ -389,7 +389,7 @@
       "name": "eight_per_hour_trips",
       "description": "Boundary, high side. The same shape with eight transitions an hour: count sits on exactly 8.0 from the first completed window. gate rises at 3600 s (the tick yWindowFull matures, cntHigh already being true) and yFault follows one alarm_delay later at exactly 7200 s - the earliest instant this rule can assert anything",
       "inputs": {
-        "operating_state": [
+        "Operating_Mode_Status": [
           {
             "t": 0,
             "value": 2
@@ -607,7 +607,7 @@
       "name": "sustained_thrash_at_nyquist_ceiling",
       "description": "operating_state alternates on every tick - 20 transitions an hour at the 180 s tick, which is exactly the change-counter ceiling count_window/dt. count reads 20.0 and cannot read higher however fast the real unit cycles; the rule still trips at 7200 s, the same instant as the eight-per-hour case, because the alarm path is limited by the window and the delay rather than by how far above os_max the count sits",
       "inputs": {
-        "operating_state": [
+        "Operating_Mode_Status": [
           {
             "t": 0,
             "value": 2
@@ -1113,7 +1113,7 @@
       "name": "warmup_burst_masked_by_window_gate",
       "description": "Startup artifact: nine transitions inside the first half hour read as a 20/hr pace while the moving average is still dividing by elapsed time. cntHigh is true from the second tick, but yWindowFull is false until 3600 s so gate stays down. At 3600 s the completed window genuinely holds nine transitions and gate rises - then the burst ages out and the count falls to 7.0 by 3960 s, so gate was true at two ticks out of the 3600 s alarm_delay and nothing is ever reported",
       "inputs": {
-        "operating_state": [
+        "Operating_Mode_Status": [
           {
             "t": 0,
             "value": 1
@@ -1181,7 +1181,7 @@
       "name": "thrash_stops_before_delay",
       "description": "Transient: fourteen transitions from 3600 s to 5940 s, then the unit settles. count crosses os_max at 4860 s and decays back through 7.0 at 8280 s as the pulses leave the trailing hour, so the gate was true on [4860, 8280) s: 3420 s, one 180 s tick short of alarm_delay. The last true sample is at 8100 s and yFault never rises",
       "inputs": {
-        "operating_state": [
+        "Operating_Mode_Status": [
           {
             "t": 0,
             "value": 1
@@ -1257,7 +1257,7 @@
       "name": "burst_ages_out_of_window",
       "description": "A two-hour thrash (3600 s to 10800 s) is long enough: gate rises at 4860 s and yFault asserts at 8460 s. When the thrash stops the count does not drop at once - it decays as pulses leave the trailing hour, reaching 7.0 at 13140 s, and the alarm clears on that tick because TrueDelay has no off-delay",
       "inputs": {
-        "operating_state": [
+        "Operating_Mode_Status": [
           {
             "t": 0,
             "value": 1

@@ -1,6 +1,10 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "hw",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Boiler"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
@@ -21,19 +25,28 @@
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
       "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "notes": "Hot-water and boiler-plant point dictionary. Owning equipment is brick:Boiler (brick:Natural_Gas_Boiler for the gas-fired subclass); multi-boiler machine rules bind one coherent boiler and plant rules define their configured fleet and header explicitly. ASHRAE 223 mappings were checked against 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release. That artifact imports QUDT 3.1.8; the quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.1.4 artifacts. The legacy reference covers HW-0001..0003; later loop and regulation rules are library-authored expansions.",
+  "notes": "Hot-water and boiler-plant point dictionary. Owning equipment is brick:Boiler (brick:Natural_Gas_Boiler for the gas-fired subclass); multi-boiler machine rules bind one coherent boiler and plant rules define their configured fleet and header explicitly. ASHRAE 223 mappings were checked against 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release. That artifact imports QUDT 3.1.8; the quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.3.0 artifacts. The legacy reference covers HW-0001..0003; later loop and regulation rules are library-authored expansions.",
   "imports": [],
-  "aliases": [],
   "points": [
     {
-      "name": "boiler_status",
+      "name": "Run_Status",
+      "label": "boiler_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Run_Status"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Boiler firing status (true = firing)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Run_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Boiler via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -44,15 +57,39 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Run_Status grep-verified, isPointOf brick:Boiler (verified). Reference Haystack markers: boiler, run. 'Firing' vs 'enabled' matters for HW-0001's start counting: bind the FIRING/flame status where available — an enable status hides burner cycling and undercounts starts (comp_status OR-undercount precedent). Consumed by HW-0001 (edge counting) and HW-0003 (lockout)."
+      "notes": "brick:Run_Status checked, isPointOf brick:Boiler (verified). Reference Haystack markers: boiler, run. 'Firing' vs 'enabled' matters for HW-0001's start counting: bind the FIRING/flame status where available — an enable status hides burner cycling and undercounts starts (comp_status OR-undercount precedent). Consumed by HW-0001 (edge counting) and HW-0003 (lockout)."
     },
     {
-      "name": "thermal_power",
+      "name": "Thermal_Power_Sensor",
+      "label": "thermal_power",
+      "class": {
+        "ontology": "brick",
+        "name": "Thermal_Power_Sensor"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": null,
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Hot_Water_Flow_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Leaving_Hot_Water_Temperature_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Entering_Hot_Water_Temperature_Sensor"
+          }
+        ],
+        "computation": "HOST-DERIVED for this canonical contract: aligned HW flow x leaving/entering delta-T x density x specific heat, with sign and unit conventions recorded. PPR2.1 provides Function/hasOutput/QuantifiableProperty but no exact derived-useful-heat aspect. A physical BTU meter is an alternative source, but its observable sensor model is distinct from this calculation. HW-0002 efficiency numerator."
+      },
       "description": "Boiler useful thermal output (host-derived from aligned flow and water temperatures)",
       "kind": "real",
       "unit": "kW",
       "qudt_unit": "KiloW",
-      "brick": null,
       "s223": {
         "pattern": "Host Function hasOutput a QuantifiableProperty for useful boiler HeatFlowRate",
         "property_class": "QuantifiableProperty",
@@ -62,16 +99,34 @@
         "aspects": []
       },
       "provisional": true,
-      "derived": true,
       "notes": "HOST-DERIVED for this canonical contract: aligned HW flow x leaving/entering delta-T x density x specific heat, with sign and unit conventions recorded. PPR2.1 provides Function/hasOutput/QuantifiableProperty but no exact derived-useful-heat aspect. A physical BTU meter is an alternative source, but its observable sensor model is distinct from this calculation. HW-0002 efficiency numerator."
     },
     {
-      "name": "fuel_power",
+      "name": "Fuel_Input_Power",
+      "label": "fuel_power",
+      "class": {
+        "ontology": "oco",
+        "name": "Fuel_Input_Power"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "FuelInputPower"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Natural_Gas_Flow_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Boiler fuel input power (fuel flow x heating value)",
       "kind": "real",
       "unit": "kW",
       "qudt_unit": "KiloW",
-      "brick": null,
       "s223": {
         "pattern": "Host Function hasOutput a QuantifiableProperty for fuel input Power derived from fuel flow and heating value",
         "property_class": "QuantifiableProperty",
@@ -81,16 +136,21 @@
         "aspects": []
       },
       "provisional": true,
-      "derived": true,
-      "notes": "HOST-DERIVED from fuel flow x HHV or LHV; pick one declared convention and keep it consistent with the fitted baseline. Brick 1.4.4 has gas usage/flow sensors but no exact fuel-input-power point. Fluid-NaturalGas is the verified PPR2.1 medium. HW-0002 efficiency denominator and divide guard."
+      "notes": "HOST-DERIVED from fuel flow x HHV or LHV; pick one declared convention and keep it consistent with the fitted baseline. Brick 1.5.0 has gas usage/flow sensors but no exact fuel-input-power point. Fluid-NaturalGas is the verified PPR2.1 medium. HW-0002 efficiency denominator and divide guard."
     },
     {
-      "name": "boiler_firing_rate",
+      "name": "Firing_Rate_Sensor",
+      "label": "boiler_firing_rate",
+      "class": {
+        "ontology": "oco",
+        "name": "Firing_Rate_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Boiler firing rate (percent of maximum fire)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": null,
       "s223": {
         "pattern": "QuantifiableObservableProperty on the Boiler via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -100,15 +160,25 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "No exact Brick 1.4.4 percent-firing-rate class. Bind actual normalized burner modulation feedback when available; a command is a disclosed proxy, not the same observable property. A plant aggregate must be capacity-weighted (total applicable input divided by total applicable rated input), never a simple average across unequal boilers. Consumed by HW-0002 and HW-0011."
+      "notes": "No exact Brick 1.5.0 percent-firing-rate class. Bind actual normalized burner modulation feedback when available; a command is a disclosed proxy, not the same observable property. A plant aggregate must be capacity-weighted (total applicable input divided by total applicable rated input), never a simple average across unequal boilers. Consumed by HW-0002 and HW-0011."
     },
     {
-      "name": "hw_pump_status",
+      "name": "Pump_On_Off_Status__Hot_Water_Pump",
+      "label": "hw_pump_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Pump_On_Off_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Hot_Water_Pump",
+        "relation": "serving equipment"
+      },
+      "belonging": null,
       "description": "HW pump run status (true = running)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Pump_On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Pump via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -119,15 +189,21 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Pump_On_Off_Status grep-verified (carried from pmp pump_status). Second branch of HW-0003's lockout OR — pumps circulating above lockout waste energy even with the boiler off."
+      "notes": "brick:Pump_On_Off_Status checked (carried from pmp pump_status). Second branch of HW-0003's lockout OR — pumps circulating above lockout waste energy even with the boiler off."
     },
     {
-      "name": "oat",
+      "name": "Outside_Air_Temperature_Sensor",
+      "label": "oat",
+      "class": {
+        "ontology": "brick",
+        "name": "Outside_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": "site",
       "description": "Outdoor air temperature",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Outside_Air_Temperature_Sensor",
       "s223": {
         "pattern": "TemperatureSensor observes a QuantifiableObservableProperty in an OutdoorPhysicalSpace representative of the plant",
         "property_class": "QuantifiableObservableProperty",
@@ -137,15 +213,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "Carried from the ahu/erv dictionaries (brick:Outside_Air_Temperature_Sensor, grep-verified there). HW-0003's lockout comparator; its diagnosis list includes an OAT sensor reading low — pair with sensor-health rules when phase 3 opens."
+      "notes": "Carried from the ahu/erv dictionaries (brick:Outside_Air_Temperature_Sensor, checked there). HW-0003's lockout comparator; its diagnosis list includes an OAT sensor reading low — pair with sensor-health rules when phase 3 opens."
     },
     {
-      "name": "hws_temp",
+      "name": "Leaving_Hot_Water_Temperature_Sensor",
+      "label": "hws_temp",
+      "class": {
+        "ontology": "brick",
+        "name": "Leaving_Hot_Water_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Hot water supply temperature (loop supply / boiler leaving)",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Leaving_Hot_Water_Temperature_Sensor",
       "s223": {
         "pattern": "TemperatureSensor observes a QuantifiableObservableProperty at the hot-water plant or boiler outlet ConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -155,15 +237,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Leaving_Hot_Water_Temperature_Sensor is the active Brick 1.4.4 class; the former supply form is deprecated. PPR2.1 expresses leaving/supply direction through outlet topology, not a free-text aspect. Bind the same controlled header or boiler outlet required by the consuming card."
+      "notes": "brick:Leaving_Hot_Water_Temperature_Sensor is the active Brick 1.5.0 class; the former supply form is deprecated. PPR2.1 expresses leaving/supply direction through outlet topology, not a free-text aspect. Bind the same controlled header or boiler outlet required by the consuming card."
     },
     {
-      "name": "hwr_temp",
+      "name": "Entering_Hot_Water_Temperature_Sensor",
+      "label": "hwr_temp",
+      "class": {
+        "ontology": "brick",
+        "name": "Entering_Hot_Water_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Hot water return temperature",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Entering_Hot_Water_Temperature_Sensor",
       "s223": {
         "pattern": "TemperatureSensor observes a QuantifiableObservableProperty at the hot-water plant or boiler inlet ConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -173,15 +261,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Entering_Hot_Water_Temperature_Sensor is the active Brick 1.4.4 class; the former return form is deprecated. PPR2.1 expresses entering/return direction through inlet topology. HW-0004 delta-T subtrahend."
+      "notes": "brick:Entering_Hot_Water_Temperature_Sensor is the active Brick 1.5.0 class; the former return form is deprecated. PPR2.1 expresses entering/return direction through inlet topology. HW-0004 delta-T subtrahend."
     },
     {
-      "name": "hws_temp_sp",
+      "name": "Leaving_Hot_Water_Temperature_Setpoint",
+      "label": "hws_temp_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Leaving_Hot_Water_Temperature_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Hot water supply temperature setpoint",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Leaving_Hot_Water_Temperature_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty with Aspect-Setpoint controlling the hot-water plant or boiler outlet ConnectionPoint",
         "property_class": "QuantifiableActuatableProperty",
@@ -193,15 +287,21 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Leaving_Hot_Water_Temperature_Setpoint is exact in Brick 1.4.4. PPR2.1 uses Water-HotWater plus Aspect-Setpoint; outlet direction is topology. Bind the final active target controlling the same hws_temp location, not an upstream reset request."
+      "notes": "brick:Leaving_Hot_Water_Temperature_Setpoint is exact in Brick 1.5.0. PPR2.1 uses Water-HotWater plus Aspect-Setpoint; outlet direction is topology. Bind the final active target controlling the same hws_temp location, not an upstream reset request."
     },
     {
-      "name": "hw_dp",
+      "name": "Hot_Water_Differential_Pressure_Sensor",
+      "label": "hw_dp",
+      "class": {
+        "ontology": "brick",
+        "name": "Hot_Water_Differential_Pressure_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "HW loop differential pressure",
       "kind": "real",
       "unit": "kPa",
       "qudt_unit": "KiloPA",
-      "brick": "Hot_Water_Differential_Pressure_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty for hot-water loop pressure with Aspect-Delta",
         "property_class": "QuantifiableObservableProperty",
@@ -213,15 +313,21 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Hot_Water_Differential_Pressure_Sensor grep-verified. Context point for the DP rules; HW-0005's primary evidence is pump speed, not DP itself."
+      "notes": "brick:Hot_Water_Differential_Pressure_Sensor checked. Context point for the DP rules; HW-0005's primary evidence is pump speed, not DP itself."
     },
     {
-      "name": "hw_dp_sp",
+      "name": "Hot_Water_Differential_Pressure_Setpoint",
+      "label": "hw_dp_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Hot_Water_Differential_Pressure_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "HW loop differential pressure setpoint",
       "kind": "real",
       "unit": "kPa",
       "qudt_unit": "KiloPA",
-      "brick": "Hot_Water_Differential_Pressure_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty for hot-water loop pressure with Aspect-Delta and Aspect-Setpoint",
         "property_class": "QuantifiableActuatableProperty",
@@ -234,15 +340,25 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Hot_Water_Differential_Pressure_Setpoint grep-verified. HW-0006 compares this setpoint with its sampled reference, as CHW-0003 does for chilled water."
+      "notes": "brick:Hot_Water_Differential_Pressure_Setpoint checked. HW-0006 compares this setpoint with its sampled reference, as CHW-0003 does for chilled water."
     },
     {
-      "name": "hw_pump_vfd_speed",
+      "name": "Motor_Speed_Sensor__Hot_Water_Pump",
+      "label": "hw_pump_vfd_speed",
+      "class": {
+        "ontology": "brick",
+        "name": "Motor_Speed_Sensor"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Hot_Water_Pump",
+        "relation": "serving equipment"
+      },
+      "belonging": null,
       "description": "HW pump VFD speed feedback (0-100%)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Motor_Speed_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty on the equipment via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -252,15 +368,21 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "PPR2.1 supports an observable DimensionlessRatio/PERCENT property on the pump motor or VFD. Brick 1.4.4 has Motor_Speed_Sensor, but its inherited physical Speed unit list does not include PERCENT, so the normalized-percent mapping is provisional. Bind actual feedback where possible; command or EnergyPlus flow fraction is a documented proxy."
+      "notes": "PPR2.1 supports an observable DimensionlessRatio/PERCENT property on the pump motor or VFD. Brick 1.5.0 has Motor_Speed_Sensor, but its inherited physical Speed unit list does not include PERCENT, so the normalized-percent mapping is provisional. Bind actual feedback where possible; command or EnergyPlus flow fraction is a documented proxy."
     },
     {
-      "name": "boiler_cmd",
+      "name": "Start_Stop_Command",
+      "label": "boiler_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Start_Stop_Command"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Boiler enable command (true = commanded to fire)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Start_Stop_Command",
       "s223": {
         "pattern": "EnumeratedActuatableProperty on the Boiler via hasProperty",
         "property_class": "EnumeratedActuatableProperty",
@@ -274,12 +396,31 @@
       "notes": "brick:Start_Stop_Command attached via isPointOf to brick:Boiler (pump_cmd precedent). The command HALF of the boiler_status pair; HW-0009 proof-of-operation compares the two. Bind the plant-level enable the BAS actually writes — a lead/lag sequencer's internal stage command is upstream of what this point means."
     },
     {
-      "name": "boiler_stage_count",
+      "name": "Active_Boiler_Stage_Count",
+      "label": "boiler_stage_count",
+      "class": {
+        "ontology": "oco",
+        "name": "Active_Boiler_Stage_Count"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "ActiveMemberCount"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Run_Status"
+          }
+        ],
+        "computation": null
+      },
       "description": "Number of staging units in the configured boiler fleet currently proven firing",
       "kind": "int",
       "unit": "1",
       "qudt_unit": "NUM",
-      "brick": null,
       "s223": {
         "pattern": "Host aggregation represented as a Function whose hasOutput is a QuantifiableProperty for Count in NUM",
         "property_class": "QuantifiableProperty",
@@ -288,17 +429,35 @@
         "medium": null,
         "aspects": []
       },
-      "derived": true,
       "provisional": true,
       "notes": "HOST-DERIVED sum of valid per-unit firing statuses, not enable or availability states. Record fleet membership, status freshness, aggregation timestamp, and whether a staging unit is a whole boiler or modular burner section. Do not mix unlike stage units in one scalar count."
     },
     {
-      "name": "hw_plant_load_fraction",
+      "name": "Hot_Water_Plant_Load_Fraction",
+      "label": "hw_plant_load_fraction",
+      "class": {
+        "ontology": "oco",
+        "name": "Hot_Water_Plant_Load_Fraction"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "PlantLoadFraction"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Thermal_Power_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Current useful hot-water plant heating load divided by the commissioned capacity of the configured eligible staging fleet",
       "kind": "real",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "brick": null,
       "s223": {
         "pattern": "Host calculation represented as a Function whose hasOutput is a QuantifiableProperty for DimensionlessRatio in UNITLESS",
         "property_class": "QuantifiableProperty",
@@ -307,7 +466,6 @@
         "medium": null,
         "aspects": []
       },
-      "derived": true,
       "provisional": true,
       "notes": "HOST-DERIVED 0..1 ratio. Record the thermal-load derivation, numerator averaging, capacity source/version, eligible-fleet membership, and denominator-change policy. The capacity basis must remain stable through one evaluation window; if membership or denominator changes, restart evaluation or report NO_EVAL."
     }

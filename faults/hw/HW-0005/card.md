@@ -26,8 +26,8 @@ playbooks: [hot-water-plant-faults]
 operating_states: "Heating distribution enabled with variable-speed pumps under differential-pressure control, in weather above mild_weather_oat — the rule's own yMildWeather is that second half"
 preconditions: "hw_pump_vfd_speed must be a speed feedback from the distribution pumps that serve the heating loop, and it must fall to zero when the pump stops. A drive that latches its last commanded speed while stopped, or a point bound to the speed command rather than the feedback, fabricates this fault on an idle plant; bind the feedback, or gate host-side on hw_pump_status. On a multi-pump loop bind the lead drive or a host-computed maximum across the running drives — an average across a lead/standby pair halves the reading and hides the fault. The loop must be variable-flow under DP control for the inference to hold at all: a constant-speed pump reads full speed forever and alarms every mild day, and a three-way-valve loop has no DP control to mis-set. oat must be a trustworthy outdoor reading on the same site; a sensor in afternoon sun reads high and manufactures evaluability, one shaded or over-damped reads low and hides the fault for weeks. The plant must not be circulating for a domestic hot water or process load: a DHW recirculation pump running through July is not a DP setpoint fault, and nothing in two points tells them apart — exclude the rule, bind a pump that does not serve DHW, or accept summer noise, the same decision HW-0003 forces. Evaluability is signalled in-rule by yMildWeather; when it is false the verdict is NO_EVAL, not a healthy loop."
 points:
-  - hw_pump_vfd_speed
-  - oat
+  - Motor_Speed_Sensor__Hot_Water_Pump
+  - Outside_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the HW distribution pumps have run above high_pump_speed with outdoor air above mild_weather_oat, continuously for at least alarm_delay
@@ -66,9 +66,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; hw_pump_vfd_speed is a flow-fraction proxy (affinity-law approximation)"
 verified:
-  content_id: "oce:canon1:a721391f9a03ac010a35d68e229f228916ff1374cea934be5014afa00cbebc80"
+  content_id: "oce:canon1:6423251f80f1853d5a91e199f92fbd2a0f7cf5eef84d244c2c28f992a30a13d8"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:39fc07e5c109518ab4b4022a86758414"
+  spec_id: "spec:fnv1a128:93ebd8f2c8b2764507362d49f6f8950a"
   mutants: { caught: 3, total: 3 }
 ---
 

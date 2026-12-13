@@ -24,8 +24,8 @@ playbooks: [heat-pump-faults]
 operating_states: "heating and cooling, compressor running (host-gated)"
 preconditions: "The compressor must be running. A heat pump idling on its indoor fan drifts its discharge toward room temperature, which reads as too warm for cooling and too cold for heating at the same time, so an unrunning unit must not be evaluated. The host must map its own mode enum onto heating_mode_code and cooling_mode_code and must report NO_EVAL — not healthy — for every other mode it can command (off, auto, emergency heat, dehumidify): the graph is structurally silent on codes it does not carry. Defrost is the sharp case: during a defrost cycle the unit deliberately runs the reversing valve in cooling while mode_command still reads HEATING, so the host should gate this rule on defrost_status. The rule survives a normal defrost only because alarm_delay outlasts it — see Deviations. sat must be trustworthy; nothing in this rule cross-checks it, and a discharge sensor reading 15 °C low fabricates a heating-mode fault on a healthy unit."
 points:
-  - mode_command
-  - sat
+  - Mode_Command
+  - Supply_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the discharge temperature has contradicted a settled mode command continuously for at least alarm_delay
@@ -69,9 +69,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:b0115e3d41fe95d27b2e1fdba05f3c471644f35ad5a297730a6d123bdca4e1b3"
+  content_id: "oce:canon1:8eede482d7055e27bae3a13f4fa4d0aff3f694a74338ea797d50a7a51a719d23"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:e23089248646078328edcf7d2b620854"
+  spec_id: "spec:fnv1a128:b95aea87a1fd719bd915ae4e13caab1c"
   mutants: { caught: 4, total: 4 }
 ---
 

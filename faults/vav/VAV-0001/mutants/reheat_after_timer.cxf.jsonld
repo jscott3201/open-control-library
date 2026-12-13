@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0001.zone_airflow_sp_min"
+          "@id": "urn:open-control-library:bundle:vav_0001.Min_Air_Flow_Setpoint_Limit"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0001.rht_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:vav_0001.Valve_Position_Command__Reheat_Valve"
         }
       ],
       "S231:hasOutput": [
@@ -324,7 +324,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0001.zone_airflow_sp_min",
+      "@id": "urn:open-control-library:bundle:vav_0001.Min_Air_Flow_Setpoint_Limit",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -336,7 +336,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0001.rht_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:vav_0001.Valve_Position_Command__Reheat_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

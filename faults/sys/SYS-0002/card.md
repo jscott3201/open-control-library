@@ -26,8 +26,8 @@ playbooks: [unnecessary-plant-operation, stuck-actuator, hot-water-plant-faults]
 operating_states: all
 preconditions: "ahu_htg_vlv_max must span every heating load the loop serves. On a HW plant that usually means more than the air handlers: zone reheat valves, perimeter radiation, cabinet and unit heaters, and any preheat coil are all real demand, and a maximum taken over the AHU coils alone reads 0% while a hundred reheat valves modulate. That is the aggregate most likely to be built wrong, because the reheat valves live on zone controllers rather than on the plant. A plant that also makes domestic hot water must not be bound to this rule as it stands: a boiler holding 60 °C for service water circulates with every space-heating valve shut, and nothing in two points separates that from waste — bind a heating-only loop, gate host-side on the DHW load, or exclude the rule, the same decision HW-0003 and HW-0007 force. Loops that circulate on purpose with no call for heat are the other exclusion: freeze protection in an unconditioned space, a glycol run-around loop, and the pump exercise cycles some plants run weekly are all sequence working as designed, and the host owns those windows because the graph cannot see them. no_demand_flow_threshold ships as a placeholder in L/s and MUST be fitted to roughly 10% of the loop's design flow before any verdict means anything (see Deviations); a HW loop moves far less water than a CHW loop of the same capacity, because it runs a design delta-T two to three times larger, so the CHW-derived shipped value is too high for most heating loops rather than too low. hw_flow must be in L/s — the rule converts nothing — and must read a true zero on a dead loop: a meter with a standing zero offset holds the flow conjunct true forever and turns this into a permanent alarm on a plant that is off. The loop must be variable-flow on modulating two-way valves; a three-way-valve loop circulates near design flow with every coil diverted to its bypass, and the rule fires continuously and means nothing on it. When the aggregate is stale, partial, or missing the verdict is NO_EVAL, not healthy: there is no in-rule evaluability output, since a stale feed and a genuinely shut valve are the same number at the boundary."
 points:
-  - hw_flow
-  - ahu_htg_vlv_max
+  - Leaving_Hot_Water_Flow_Sensor
+  - Max_Heating_Valve_Commanded_Position
 outputs:
   - name: yFault
     description: True while the HW distribution loop has carried more than no_demand_flow_threshold with every served heating valve commanded below valve_closed_threshold, continuously for at least alarm_delay
@@ -56,9 +56,9 @@ emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:8d89f5402c3ef78a3ca9f710e736c5883268aa599fc5f9f9469ea4d9bd5f9f51"
+  content_id: "oce:canon1:0ebf3a2134acf34743c8a7b1a94ca12d4dc3524cd039d1d00d9d764de99505d6"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c89978f509b966552fb81ba5e6209dd1"
+  spec_id: "spec:fnv1a128:e33527816deca62af1d7e047aa54b638"
   mutants: { caught: 3, total: 3 }
 ---
 

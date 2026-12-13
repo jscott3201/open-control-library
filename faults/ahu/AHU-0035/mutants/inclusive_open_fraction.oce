@@ -1,7 +1,7 @@
 sequence ahu_0035
 derived_from none
-in zone_dmpr_fraction_open : Real
-in zone_reheat_fraction : Real
+in Zone_Damper_Open_Fraction : Real
+in Zone_Reheat_Fraction : Real
 out yFault : Boolean
 block otherSide = CDL.Reals.LessThreshold(t = 0.6)
 block dmprHigh = CDL.Logical.Not
@@ -12,6 +12,6 @@ dmprHigh.y -> both.u1
 rhtLow.y -> both.u2
 both.y -> persist.u
 persist.y -> yFault
-zone_dmpr_fraction_open -> otherSide.u
+Zone_Damper_Open_Fraction -> otherSide.u
 otherSide.y -> dmprHigh.u
-zone_reheat_fraction -> rhtLow.u
+Zone_Reheat_Fraction -> rhtLow.u

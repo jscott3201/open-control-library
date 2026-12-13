@@ -8,7 +8,7 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0005.zone_dmpr_pos"
+          "@id": "urn:open-control-library:bundle:vav_0005.Damper_Position_Sensor__Damper"
         }
       ],
       "S231:hasOutput": [
@@ -659,7 +659,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0005.zone_dmpr_pos",
+      "@id": "urn:open-control-library:bundle:vav_0005.Damper_Position_Sensor__Damper",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

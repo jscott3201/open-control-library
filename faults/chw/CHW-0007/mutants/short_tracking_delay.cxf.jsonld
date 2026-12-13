@@ -8,16 +8,16 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:chw_0007.chwst"
+          "@id": "urn:open-control-library:bundle:chw_0007.Leaving_Chilled_Water_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:chw_0007.chwst_sp"
+          "@id": "urn:open-control-library:bundle:chw_0007.Leaving_Chilled_Water_Temperature_Setpoint"
         },
         {
-          "@id": "urn:open-control-library:bundle:chw_0007.chiller_status"
+          "@id": "urn:open-control-library:bundle:chw_0007.Run_Status"
         },
         {
-          "@id": "urn:open-control-library:bundle:chw_0007.chiller_load"
+          "@id": "urn:open-control-library:bundle:chw_0007.Chiller_Load_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -605,7 +605,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0007.chwst",
+      "@id": "urn:open-control-library:bundle:chw_0007.Leaving_Chilled_Water_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -617,7 +617,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0007.chwst_sp",
+      "@id": "urn:open-control-library:bundle:chw_0007.Leaving_Chilled_Water_Temperature_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -629,7 +629,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0007.chiller_status",
+      "@id": "urn:open-control-library:bundle:chw_0007.Run_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -641,7 +641,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0007.chiller_load",
+      "@id": "urn:open-control-library:bundle:chw_0007.Chiller_Load_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

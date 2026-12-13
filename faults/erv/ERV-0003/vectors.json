@@ -23,9 +23,9 @@
       "name": "disabled_unit_holds_the_alarm_down",
       "description": "The raw graph receives a warm OAT and an active frost flag, but erv_enabled is false. This pins the in-graph enable gate; maintenance and test exclusions remain host-side.",
       "inputs": {
-        "oat": 10.0,
-        "erv_frost_prot": true,
-        "erv_enabled": false
+        "Outside_Air_Temperature_Sensor": 10.0,
+        "Frost_Protection_Status": true,
+        "Enable_Status": false
       },
       "expect": [
         {
@@ -40,9 +40,9 @@
       "name": "frost_protection_below_release_is_healthy",
       "description": "Protection is active at 0 C, below the adopted +5 C release line, so the sequence may legitimately remain in frost mode.",
       "inputs": {
-        "oat": 0.0,
-        "erv_frost_prot": true,
-        "erv_enabled": true
+        "Outside_Air_Temperature_Sensor": 0.0,
+        "Frost_Protection_Status": true,
+        "Enable_Status": true
       },
       "expect": [
         {
@@ -57,9 +57,9 @@
       "name": "oat_exactly_at_release_is_healthy",
       "description": "GreaterThreshold is strict: OAT exactly at release_oat does not start persistence.",
       "inputs": {
-        "oat": 5.0,
-        "erv_frost_prot": true,
-        "erv_enabled": true
+        "Outside_Air_Temperature_Sensor": 5.0,
+        "Frost_Protection_Status": true,
+        "Enable_Status": true
       },
       "expect": [
         {
@@ -74,9 +74,9 @@
       "name": "warm_frost_mode_asserts_after_the_delay",
       "description": "OAT is just above the release line from initialization. The assertions leave one 30 s step unbound at the 900 s timer edge, as required by the vector contract.",
       "inputs": {
-        "oat": 5.1,
-        "erv_frost_prot": true,
-        "erv_enabled": true
+        "Outside_Air_Temperature_Sensor": 5.1,
+        "Frost_Protection_Status": true,
+        "Enable_Status": true
       },
       "expect": [
         {
@@ -97,7 +97,7 @@
       "name": "warm_excursion_just_short_of_delay_stays_clear",
       "description": "The warm interval lasts 870 s on the 30 s grid, one sample short of persistence, then OAT returns to the safe side.",
       "inputs": {
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 0.0
@@ -111,8 +111,8 @@
             "value": 5.0
           }
         ],
-        "erv_frost_prot": true,
-        "erv_enabled": true
+        "Frost_Protection_Status": true,
+        "Enable_Status": true
       },
       "expect": [
         {
@@ -127,7 +127,7 @@
       "name": "warm_excursion_asserts_after_crossing",
       "description": "The candidate begins at t=300. The true assertion starts one 30 s step after the 900 s timer edge.",
       "inputs": {
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 0.0
@@ -137,8 +137,8 @@
             "value": 5.1
           }
         ],
-        "erv_frost_prot": true,
-        "erv_enabled": true
+        "Frost_Protection_Status": true,
+        "Enable_Status": true
       },
       "expect": [
         {
@@ -159,8 +159,8 @@
       "name": "frost_flag_clear_restarts_persistence",
       "description": "The frost flag clears for 300 s during a warm spell, resetting the clock; the true assertion begins one step after the second interval's timer edge.",
       "inputs": {
-        "oat": 10.0,
-        "erv_frost_prot": [
+        "Outside_Air_Temperature_Sensor": 10.0,
+        "Frost_Protection_Status": [
           {
             "t": 0,
             "value": false
@@ -178,7 +178,7 @@
             "value": true
           }
         ],
-        "erv_enabled": true
+        "Enable_Status": true
       },
       "expect": [
         {
@@ -199,7 +199,7 @@
       "name": "repeated_short_warm_excursions_do_not_accumulate",
       "description": "Three 300 s warm excursions are separated by boundary crossings. TrueDelay discards rather than accumulates their time.",
       "inputs": {
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 0.0
@@ -229,8 +229,8 @@
             "value": 0.0
           }
         ],
-        "erv_frost_prot": true,
-        "erv_enabled": true
+        "Frost_Protection_Status": true,
+        "Enable_Status": true
       },
       "expect": [
         {
@@ -245,8 +245,8 @@
       "name": "sequence_release_clears_an_active_alarm",
       "description": "A standing warm-weather alarm clears on the same tick the frost sequence releases.",
       "inputs": {
-        "oat": 10.0,
-        "erv_frost_prot": [
+        "Outside_Air_Temperature_Sensor": 10.0,
+        "Frost_Protection_Status": [
           {
             "t": 0,
             "value": true
@@ -256,7 +256,7 @@
             "value": false
           }
         ],
-        "erv_enabled": true
+        "Enable_Status": true
       },
       "expect": [
         {
@@ -283,12 +283,12 @@
       "name": "oat_returns_to_release_one_step_before_maturity",
       "description": "OAT clears at t=870, one 30 s step before the 900 s timer edge, so the alarm never matures.",
       "inputs": {
-        "oat": [
+        "Outside_Air_Temperature_Sensor": [
           { "t": 0, "value": 5.1 },
           { "t": 870, "value": 5.0 }
         ],
-        "erv_frost_prot": true,
-        "erv_enabled": true
+        "Frost_Protection_Status": true,
+        "Enable_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2400, "equals": false }
@@ -298,12 +298,12 @@
       "name": "frost_releases_two_steps_after_maturity",
       "description": "The violation remains active two steps beyond the 900 s edge. Assertions skip the boundary tick, prove the alarm one step later, and prove immediate recovery at t=960.",
       "inputs": {
-        "oat": 5.1,
-        "erv_frost_prot": [
+        "Outside_Air_Temperature_Sensor": 5.1,
+        "Frost_Protection_Status": [
           { "t": 0, "value": true },
           { "t": 960, "value": false }
         ],
-        "erv_enabled": true
+        "Enable_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 870, "equals": false },

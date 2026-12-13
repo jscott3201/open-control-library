@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:chw_0002.chwst_sp"
+          "@id": "urn:open-control-library:bundle:chw_0002.Leaving_Chilled_Water_Temperature_Setpoint"
         },
         {
-          "@id": "urn:open-control-library:bundle:chw_0002.chiller_load"
+          "@id": "urn:open-control-library:bundle:chw_0002.Chiller_Load_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -710,7 +710,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0002.chwst_sp",
+      "@id": "urn:open-control-library:bundle:chw_0002.Leaving_Chilled_Water_Temperature_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -725,7 +725,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0002.chiller_load",
+      "@id": "urn:open-control-library:bundle:chw_0002.Chiller_Load_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

@@ -25,10 +25,10 @@ playbooks: [chiller-efficiency]
 operating_states: "normal automatic chiller operation after startup, with the individual machine proven running and loaded above minimum_load"
 preconditions: "chwst and chwst_sp must describe the same controllable leaving-water target. Prefer this chiller's evaporator outlet temperature and the final active setpoint used by its controller. A common-header measurement/setpoint is acceptable only when the deployment proves the staged machine(s) truly control that same mixed-header target; it is not interchangeable with an individual barrel outlet by assumption. chiller_status and chiller_load must belong to the same machine, not a fleet OR/max. Flow and minimum-flow permissives must be established. Exclude startup pull-down, setpoint/reset ramps, staging transfers, pump/valve transients, ice-making, and manufacturer current/lift/surge/freeze/demand limits. Temperature points must be healthy, fresh, aligned, and in degC. yLoadOk is numerical evaluability only: false means NO_EVAL; true does not prove any of the host obligations. A stopped chiller is also NO_EVAL even though yLoadOk can remain true."
 points:
-  - chwst
-  - chwst_sp
-  - chiller_status
-  - chiller_load
+  - Leaving_Chilled_Water_Temperature_Sensor
+  - Leaving_Chilled_Water_Temperature_Setpoint
+  - Run_Status
+  - Chiller_Load_Sensor
 outputs:
   - name: yFault
     description: True while a running, meaningfully loaded chiller has remained outside either side of the active CHWST band for sustained_duration
@@ -71,9 +71,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive per-machine electricity is the run-status proxy, PLR is per-machine load, and direct evaporator outlet temperature is compared with the shared target. Expectations begin 1800 s after the same machine runs above 20%; January had no evaluable window and is not counted"
 verified:
-  content_id: "oce:canon1:7e343c3010ec96340fe59c9af3c2aacf048451b60c7f235a63615f5a0e060593"
+  content_id: "oce:canon1:9f4c8fdc4454b9c1ff5fa349d010699dd649ca4fbdbe20910a6bc0785103703a"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:905b46c4577eaf91ba5d28f57c6fa598"
+  spec_id: "spec:fnv1a128:3374e3807c58723bcb80fbb26aea6c50"
   mutants: { caught: 4, total: 4 }
 ---
 

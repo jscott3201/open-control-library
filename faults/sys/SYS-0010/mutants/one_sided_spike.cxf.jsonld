@@ -8,7 +8,7 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:sys_0010.sensor_value"
+          "@id": "urn:open-control-library:bundle:sys_0010.Sensor__subject"
         }
       ],
       "S231:hasOutput": [
@@ -324,7 +324,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0010.sensor_value",
+      "@id": "urn:open-control-library:bundle:sys_0010.Sensor__subject",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

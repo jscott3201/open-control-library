@@ -25,7 +25,7 @@ playbooks: [rtu-compressor-refrigerant]
 operating_states: "all active modes (any cooling or heating call)"
 preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start: while the moving average's window fills, its divisor is elapsed time plus 0.001 s, so the output is an extrapolated rate rather than a completed-hour count. Unlike AHU-0004 this gate is load-bearing — alarm_delay (15 min) is shorter than count_window, so delayOnInit does not cover the warm-up window and two starts inside the first few minutes can reach a verdict (`warmup_rate_asserts` pins it). The unit must be enabled and calling for cooling or heating: a compressor idle because there is no load produces zero starts, and reporting that as healthy cycling is the opposite of information. comp_status must be bound per compressor — on a two-compressor unit the OR of both statuses hides every start that happens while the other circuit is already running, and undercounts the cycling of each. Use a regular tick shorter than 300 s with count_scale set to match; the vectors exercise 60 s (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - comp_status
+  - On_Off_Status__Compressor
 outputs:
   - name: yFault
     description: True while the number of compressor starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay
@@ -64,9 +64,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:bb4c603f5e1667c905a3d8bb2924555c612a2bb80fee807150d568a4af73a9bc"
+  content_id: "oce:canon1:51293e1aaff3320af4b0c5e345e006b61d021af421b3c79bfb86ef80ebe714cd"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:4dd7aee4778b85b4809f8341ea8f2015"
+  spec_id: "spec:fnv1a128:104144ba1ac7f89e471233e7a86635c9"
   mutants: { caught: 4, total: 4 }
 ---
 

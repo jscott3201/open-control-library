@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hw_0002.thermal_power"
+          "@id": "urn:open-control-library:bundle:hw_0002.Thermal_Power_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:hw_0002.fuel_power"
+          "@id": "urn:open-control-library:bundle:hw_0002.Fuel_Input_Power"
         },
         {
-          "@id": "urn:open-control-library:bundle:hw_0002.boiler_firing_rate"
+          "@id": "urn:open-control-library:bundle:hw_0002.Firing_Rate_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -479,7 +479,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0002.thermal_power",
+      "@id": "urn:open-control-library:bundle:hw_0002.Thermal_Power_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -491,7 +491,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0002.fuel_power",
+      "@id": "urn:open-control-library:bundle:hw_0002.Fuel_Input_Power",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -506,7 +506,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0002.boiler_firing_rate",
+      "@id": "urn:open-control-library:bundle:hw_0002.Firing_Rate_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

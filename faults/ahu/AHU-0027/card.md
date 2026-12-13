@@ -25,7 +25,7 @@ playbooks: [after-hours-operation]
 operating_states: all
 preconditions: "override_active is mapped from the BAS — a BACnet priority-array occupancy at priorities 1-8, or the vendor's operator-override flag — on a control point that matters. The host must ensure the flag reflects operator or manual overrides only; automation modes (optimal start, demand response, smoke control) writing at their own priorities are not overrides and must not raise it."
 points:
-  - override_active
+  - Overridden_Status
 outputs:
   - name: yFault
     description: True once override_active has been held continuously for max_override_duration plus alarm_delay
@@ -49,9 +49,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:d6b0a2d798e190f0c73103ab60b1613f5485bca443b49ea47b09cec2d9b1fea3"
+  content_id: "oce:canon1:b59ff6eaf589c61989040464a0ab4c30909d60eae255415421a3a4e251722dd2"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:dbd46affa852d948fb9a395d933cfcac"
+  spec_id: "spec:fnv1a128:bda5753ee7739f140d4b21505d759168"
   mutants: { caught: 3, total: 3 }
 ---
 

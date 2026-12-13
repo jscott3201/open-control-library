@@ -23,7 +23,7 @@
       "name": "no_starts",
       "description": "A stopped machine produces no rising edges.",
       "inputs": {
-        "chiller_status": false
+        "Run_Status": false
       },
       "expect": [
         {
@@ -38,7 +38,7 @@
       "name": "first_sample_true_is_inert",
       "description": "Status true at engine initialization creates zero edge area and no counted start.",
       "inputs": {
-        "chiller_status": true
+        "Run_Status": true
       },
       "expect": [
         {
@@ -53,7 +53,7 @@
       "name": "one_normal_start",
       "description": "One start after a completed warm-up window stays below the three-start allowance.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -81,7 +81,7 @@
       "name": "exactly_three_starts_clear",
       "description": "The strict comparison leaves exactly the commissioned allowance clear.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -125,7 +125,7 @@
       "name": "half_open_window_boundary_clear",
       "description": "The fourth start arrives exactly one window after the first; that oldest pulse has left and only three remain.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -177,7 +177,7 @@
       "name": "four_starts_fault",
       "description": "One observed start over the allowance raises the raw rolling-count verdict.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -241,7 +241,7 @@
       "name": "oldest_start_ages_out",
       "description": "After four starts raise the verdict, it clears when the oldest contributing pulse leaves the trailing hour.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -299,7 +299,7 @@
       "name": "status_chatter_counts_rising_edges",
       "description": "Eight status transitions are four starts, not eight; proof chatter is indistinguishable from real cycling to this graph.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -351,7 +351,7 @@
       "name": "warmup_single_start_asserts_raw",
       "description": "Partial-window extrapolation makes one early start look faster than three per hour; the host must report NO_EVAL for the first full window.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -385,7 +385,7 @@
       "name": "warmup_four_starts_assert_raw",
       "description": "A burst during history warm-up raises the raw graph but remains host-NO_EVAL until one full window is available.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -443,7 +443,7 @@
       "name": "reload_running_loses_prior_history",
       "description": "A fresh engine loaded while a chiller is already running cannot reconstruct starts that happened before reload.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": true
@@ -471,7 +471,7 @@
       "name": "subtick_cycle_aliases_clear",
       "description": "A complete off-on-off cycle between evaluator ticks is invisible, pinning the sampling obligation.",
       "inputs": {
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false

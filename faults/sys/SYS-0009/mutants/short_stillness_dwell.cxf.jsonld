@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:sys_0009.sensor_value"
+          "@id": "urn:open-control-library:bundle:sys_0009.Sensor__subject"
         },
         {
-          "@id": "urn:open-control-library:bundle:sys_0009.equip_active"
+          "@id": "urn:open-control-library:bundle:sys_0009.Status__owning_equipment"
         }
       ],
       "S231:hasOutput": [
@@ -449,7 +449,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0009.sensor_value",
+      "@id": "urn:open-control-library:bundle:sys_0009.Sensor__subject",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -464,7 +464,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0009.equip_active",
+      "@id": "urn:open-control-library:bundle:sys_0009.Status__owning_equipment",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

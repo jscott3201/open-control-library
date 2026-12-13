@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0024.local_day"
+          "@id": "urn:open-control-library:bundle:ahu_0024.SoftwareSignal__local_day"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0024.sample_ok"
+          "@id": "urn:open-control-library:bundle:ahu_0024.SoftwareSignal__sample_ok"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0024.dsp_sp"
+          "@id": "urn:open-control-library:bundle:ahu_0024.Supply_Air_Static_Pressure_Setpoint"
         }
       ],
       "S231:hasOutput": [
@@ -1361,7 +1361,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0024.local_day",
+      "@id": "urn:open-control-library:bundle:ahu_0024.SoftwareSignal__local_day",
       "@type": "S231:IntegerInput",
       "S231:isOfDataType": {
         "@id": "S231:Integer"
@@ -1373,7 +1373,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0024.sample_ok",
+      "@id": "urn:open-control-library:bundle:ahu_0024.SoftwareSignal__sample_ok",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -1391,7 +1391,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0024.dsp_sp",
+      "@id": "urn:open-control-library:bundle:ahu_0024.Supply_Air_Static_Pressure_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

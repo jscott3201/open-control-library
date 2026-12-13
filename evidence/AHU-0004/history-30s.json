@@ -10,7 +10,7 @@
       "name": "dense_burst_history_beyond_64_no_retune",
       "description": "80 consecutive transition pulses at 30 s intervals followed by a hold. Keep the stamped scale 12: the one-hour mean times 12 is 8.0 at 3600 s, above seven long enough to mature at 3630 s, and 7.0 at 3900 s. A buffer retaining only 64 checkpoints loses the early pulses before maturity.",
       "inputs": {
-        "operating_state": [
+        "Operating_Mode_Status": [
           { "t": 0, "value": 1 },
           { "t": 30, "value": 2 },
           { "t": 60, "value": 1 },

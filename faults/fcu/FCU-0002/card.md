@@ -25,9 +25,9 @@ playbooks: [fcu-faults]
 operating_states: "OS 1 (Heating) — host-gated"
 preconditions: "Evaluate only in OS#1, the heating state: in deadband or cooling the discharge is meant to sit below any heating setpoint, and the rule would be comparing against a number nothing is chasing. The fan must be running and delivering air, since a discharge temperature means nothing in a still coil — an FCU whose fan has failed while its loop pins the valve open can produce exactly this signature, with a downstream sensor drifting toward duct ambient, and that is a fan fault, not a coil fault. Suspend evaluation for a mode delay after any change of operating state, while the valve is stroking and the coil is still charging; G36 uses 30 min for an AHU and an FCU coil settles faster, but the graph carries no such timer. sat_sp must be the discharge setpoint the unit is actively controlling to, not a design constant, or the comparison is against a fiction. sat must be trustworthy; nothing in this rule cross-checks it, and a discharge sensor reading 6 °C low fabricates this fault on a healthy unit every heating hour. Coil saturation is signalled in-rule by yHtgFullOk: when it is false the rule is making no claim, and the verdict is NO_EVAL rather than healthy."
 points:
-  - sat
-  - sat_sp
-  - htg_vlv_cmd
+  - Supply_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Setpoint
+  - Valve_Position_Command__Heating_Valve
 outputs:
   - name: yFault
     description: True while sat has stayed more than epsilon_sat below sat_sp with the heating valve commanded above hc_full_threshold, for at least alarm_delay
@@ -58,9 +58,9 @@ emissions:
   scope: "1"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:c7513810e22c6fd2191f7bbe81f298a4222df6562cf9341e2235788a6972bc88"
+  content_id: "oce:canon1:d86280c787d6e3dfb4105f84c5c10784c9454dc3abac1486fe4f42d8ea2b45d2"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:f907ab74753633f75789a0ee821d531d"
+  spec_id: "spec:fnv1a128:0c2d6c2f763022abc6f4758e60fbdbb9"
   mutants: { caught: 3, total: 3 }
 ---
 

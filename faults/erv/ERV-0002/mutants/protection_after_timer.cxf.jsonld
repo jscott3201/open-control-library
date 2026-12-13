@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:erv_0002.oat"
+          "@id": "urn:open-control-library:bundle:erv_0002.Outside_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:erv_0002.erv_frost_prot"
+          "@id": "urn:open-control-library:bundle:erv_0002.Frost_Protection_Status"
         },
         {
-          "@id": "urn:open-control-library:bundle:erv_0002.erv_enabled"
+          "@id": "urn:open-control-library:bundle:erv_0002.Enable_Status"
         }
       ],
       "S231:hasOutput": [
@@ -271,7 +271,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:erv_0002.oat",
+      "@id": "urn:open-control-library:bundle:erv_0002.Outside_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -283,7 +283,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:erv_0002.erv_frost_prot",
+      "@id": "urn:open-control-library:bundle:erv_0002.Frost_Protection_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -295,7 +295,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:erv_0002.erv_enabled",
+      "@id": "urn:open-control-library:bundle:erv_0002.Enable_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

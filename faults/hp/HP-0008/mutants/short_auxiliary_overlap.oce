@@ -1,10 +1,10 @@
 sequence hp_0008
 derived_from none
-in aux_heat_status : Boolean
-in oat : Real
-in mode_command : Integer
-in defrost_status : Boolean
-in comp_status : Boolean
+in Heating_Start_Stop_Status__Auxiliary_Heater : Boolean
+in Outside_Air_Temperature_Sensor : Real
+in Mode_Command : Integer
+in Defrost_Status : Boolean
+in On_Off_Status__Compressor : Boolean
 out yFault : Boolean
 out yHeatingMode : Boolean
 out yAboveLockout : Boolean
@@ -30,8 +30,8 @@ heatAbove.y -> candidate.u1
 eligibleHeat.y -> candidate.u2
 candidate.y -> persist.u
 persist.y -> yFault
-aux_heat_status -> concurrentHeat.u1
-oat -> aboveLockout.u
-mode_command -> isHeating.u1
-defrost_status -> notDefrost.u
-comp_status -> concurrentHeat.u2
+Heating_Start_Stop_Status__Auxiliary_Heater -> concurrentHeat.u1
+Outside_Air_Temperature_Sensor -> aboveLockout.u
+Mode_Command -> isHeating.u1
+Defrost_Status -> notDefrost.u
+On_Off_Status__Compressor -> concurrentHeat.u2

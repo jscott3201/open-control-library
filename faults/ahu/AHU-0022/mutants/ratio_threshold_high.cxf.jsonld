@@ -8,7 +8,7 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0022.sat"
+          "@id": "urn:open-control-library:bundle:ahu_0022.Supply_Air_Temperature_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -656,7 +656,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0022.sat",
+      "@id": "urn:open-control-library:bundle:ahu_0022.Supply_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

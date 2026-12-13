@@ -25,11 +25,11 @@ playbooks: [heat-pump-faults]
 operating_states: "normal automatic heat-pump heating when the configured strategy prohibits auxiliary heat above its site-specific lockout while the compressor runs"
 preconditions: "aux_heat_status must independently prove active heat production by an explicitly classified auxiliary electric, gas, or other source; do not bind demand, command echo, availability, crankcase heat, base-pan heat, or defrost heat. The 5 degC placeholder is adoption-blocking: replace it with the installed balance/lockout strategy for climate, tariff, and equipment. mode_command code 1 must mean heating; comp_status must prove the same applicable compressor scope. OAT must be valid and representative. Exclude defrost, emergency heat, compressor failure/lockout, demand response, commissioning, and explicit high-capacity recovery. On dual-fuel equipment instantiate only when simultaneous compressor/fuel operation above the configured switchover is prohibited. Unmet obligations are NO_EVAL, not healthy."
 points:
-  - aux_heat_status
-  - oat
-  - mode_command
-  - defrost_status
-  - comp_status
+  - Heating_Start_Stop_Status__Auxiliary_Heater
+  - Outside_Air_Temperature_Sensor
+  - Mode_Command
+  - Defrost_Status
+  - On_Off_Status__Compressor
 outputs:
   - name: yFault
     description: "True after heating mode, above-lockout OAT, concurrent auxiliary/compressor proof, and no defrost persist for sustained_duration"
@@ -64,9 +64,9 @@ emissions:
   scope: "1/2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:8eb256411b99b593b3f821e4d39f65b754b2066582af0e5b2a630b66296a9768"
+  content_id: "oce:canon1:4651baf41ee57032e7c95a812d21b3931fdcb187d0d1490b4b87d2938dcf0b4b"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c7c55466f3e0201349aad29ad1162713"
+  spec_id: "spec:fnv1a128:75c0f224255d245aceccc8f69f0b0de7"
   mutants: { caught: 3, total: 3 }
 ---
 

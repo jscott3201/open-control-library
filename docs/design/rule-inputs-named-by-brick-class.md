@@ -207,7 +207,7 @@ These are all nine two-role rules. “None” means name the pair by hand at dep
 | AHU-0023, AHU-0024 | None. Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively. |
 | SYS-0005 | None. Name the redundant pair, common units and conditions under which both see the same quantity. |
 | SYS-0006 | None. Name the physical sensor and its independent virtual estimate. |
-| SYS-0009 | Sensor and active status `brick:isPointOf` the same owning equipment. |
+| SYS-0009 | Sensor and active status belong to the same equipment, a part of it, or the equipment serving it. |
 | VFD-0002, VFD-0003, VFD-0004 | None. Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop. |
 
 ### 3.5 Extension classes
@@ -309,7 +309,7 @@ fuel-neutral; the manifest names the fuel and heating-value convention. Five fit
 
 ## 4. What becomes of the point dictionaries
 
-**Proposed.** Keep one dictionary per family at revision 1. A point's unit belongs to the entry,
+**Settled.** Keep one dictionary per family at revision 1. A point's unit belongs to the entry,
 not the class: `Thermal_Power_Sensor` can mean kW in one family and tons in another.
 [Items 2, 5, 6 and 8](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7646346302)
 require the relationship, lint-checked family `equipment_class`, derivation inputs and coverage.
@@ -323,6 +323,21 @@ require the relationship, lint-checked family `equipment_class`, derivation inpu
 | `role` | Exactly for role inputs: the role and what the host binds. `component` is null. |
 | `derivation` | Replaces `derived` for all 39 computations. Record the function and inputs, or the host computation for a role as in section 3.4, allowing zero point inputs for `local_day`. An input can name a class without a dictionary entry. Use the extension's function declarations for section 3.5. |
 | `notes` | Correct stale pins and references. Keep the description, units, 223 pattern and provisional flag where still true. |
+
+**[Lead decision (GitHub #198)](https://github.com/jscott3201/open-control-library/issues/198#issuecomment-7676874358).**
+Class references are closed `{ontology, name}` objects. Require `belonging` on every entry:
+`space` on the four zone points, `site` on the six unqualified outdoor temperatures
+(ahu, erv, hw, sys, tower, vav) and tower outdoor wet bulb, otherwise null.
+[Amendment](https://github.com/jscott3201/open-control-library/issues/198#issuecomment-7677312568):
+RTU and HP outdoor temperatures belong to the unit; a shared sensor must represent the coil inlet.
+Non-null belonging excludes components and roles. A role is `{name, binds}`: the qualifier
+and nonempty deployment prose including the pairing in §3.4.
+
+A derivation is `{function, inputs, computation}`. For §3.5's 28 entries use the exact
+`oco:derivationFunction` reference and `oco:inputClass` set, with null computation.
+For §3.2's eight computed Brick points and §3.4's three computed roles, use null function,
+nonempty computation prose and the corresponding input class references. Empty arrays apply
+only to the local date and the AHU and FCU state enumerations read directly from the sequence.
 
 **Settled** by [Q4–Q6 and the diagram ruling](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7260228886).
 Drop same-name aliases. `sys` and `vav` already import `zone`. An import suffices for the

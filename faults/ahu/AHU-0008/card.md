@@ -26,8 +26,8 @@ playbooks: [sensor-drift]
 operating_states: "OS#2 (free cooling, modulating OA) — host-gated"
 preconditions: "The unit must have a MAT sensor; G36 omits FC#8 where there is none. Evaluate only in OS#2, which G36 Table 5.16.14.2 defines by actuator signature: heating coil = 0, cooling coil = 0, minimum OA position < OA damper < 100%. Outside that state a coil is legitimately working and SAT is supposed to differ from MAT, so the equation means nothing. Supply fan running, since neither temperature describes a stream that is not moving. Per §5.16.14.11 the host suspends evaluation while the AHU is off and for ModeDelay (30 min) after a mode change in any zone group the AHU serves, while the coils and damper are still stroking. Silence this rule while AHU-0028 is active: MAT is an input here and FC-062 is its integrity gate. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - sat
-  - mat
+  - Supply_Air_Temperature_Sensor
+  - Mixed_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while |sat − fan_rise − mat| has stayed above combined_error for at least alarm_delay
@@ -63,9 +63,9 @@ validation:
     scenarios: 33
     failures: 0
 verified:
-  content_id: "oce:canon1:ad851eb652f3ac338292dc4faeab1efcfa0868989ff11126c431d1499d369b05"
+  content_id: "oce:canon1:c67a6024faea82a0345054efb0139db29eb68c41a50b85248fc9db235dc1d4f6"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:3c3ccc9102c244f076ac81fe009a7ac1"
+  spec_id: "spec:fnv1a128:6638f2f58653586e16a59480ad51c7fb"
   mutants: { caught: 3, total: 3 }
 ---
 

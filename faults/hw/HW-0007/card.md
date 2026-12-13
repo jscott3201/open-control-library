@@ -28,8 +28,8 @@ playbooks: [hot-water-plant-faults]
 operating_states: "Heating plant enabled with the distribution loop circulating above min_pump_speed_for_eval — the rule's own yLoopOk is that state"
 preconditions: "hws_temp and hw_pump_vfd_speed must describe the same loop. On a primary/secondary or injection-mixed plant that is the precondition most often violated: the boiler's own leaving-water temperature is high by design and says nothing about what the building gets, so bind hws_temp on the system side of the decoupler or mixing valve, and bind the speed from the distribution pump that serves it rather than a boiler primary circulator. On a lead/lag distribution pair, bind the lead pump's speed or a host-computed plant speed; two pumps at 30% each are not one pump at 30%, and the graph cannot tell them apart. The loop must be variable-speed: a constant-volume distribution pump has no speed signal worth reading and this rule does not apply to it. Before first deployment, check high_hws_temp_threshold against the plant's design supply temperature and the low end of whatever reset schedule exists — 54.4 °C is PNNL's number for a typical hydronic system and it is below the design water temperature of an old cast-iron radiator plant, which will read faulted at every mild hour until someone decides whether the emitters can actually accept cooler water. Sites with combined heating/DHW plants must exclude the rule or gate it host-side, exactly as HW-0003 requires: a boiler holding 60 °C for service water is not a heating fault. Evaluability is signalled in-rule by yLoopOk: when it is false the verdict is NO_EVAL, not a plant making appropriate water."
 points:
-  - hw_pump_vfd_speed
-  - hws_temp
+  - Motor_Speed_Sensor__Hot_Water_Pump
+  - Leaving_Hot_Water_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the HW distribution pump has stayed below low_load_speed_threshold with supply water above high_hws_temp_threshold and the loop circulating, continuously for alarm_delay
@@ -65,9 +65,9 @@ emissions:
   scope: "1"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:84da62fdda48acdb3e6489eb891cf5e230a752a74d90604d3896edf951ce877b"
+  content_id: "oce:canon1:44f73258190a565ebcf459e25072f1e9add67e8d62634e8bddfabd8f03c02c67"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:174590c5506bbd7a88939ab04a7edbfc"
+  spec_id: "spec:fnv1a128:6b9b63e6c8286e2a642271a6dec8322c"
   mutants: { caught: 3, total: 3 }
 ---
 

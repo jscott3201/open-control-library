@@ -23,9 +23,9 @@
       "name": "normal_delta_t",
       "description": "A heating loop doing its job: 70 degC supply, 58 degC return, pumps at 60%. The 12 K delta-T is above design, the rule is evaluated and silent.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": 58.0,
-        "hw_pump_vfd_speed": 60.0
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": 58.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 60.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -36,9 +36,9 @@
       "name": "low_delta_t",
       "description": "The fault: 70 degC supply, 66 degC return, pumps at 60%. A 4 K delta-T against a 5.5 K trip line, and the alarm lands at exactly alarm_delay because delayOnInit holds the condition from the first tick. Return water this warm also costs a condensing boiler its condensing mode.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": 66.0,
-        "hw_pump_vfd_speed": 60.0
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": 66.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 60.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -50,9 +50,9 @@
       "name": "quiet_loop_is_not_evaluated",
       "description": "NO_EVAL: a 1 K delta-T with the pumps at 20%. Almost no water is moving, so almost no heat is being picked up and the delta-T says nothing about the distribution system. yLoadOk = false is what the host reads instead of a verdict.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": 69.0,
-        "hw_pump_vfd_speed": 20.0
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": 69.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 20.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -63,9 +63,9 @@
       "name": "delta_t_exactly_at_the_threshold",
       "description": "Boundary, bit-exact: 65.5 - 60.0 is exactly 5.5, and 11.0 x 0.5 is the same double (both operands and the product have trailing zero mantissa bits, and halving is exact). Reals.Less is strict, so a loop sitting exactly on the trip line reads healthy.",
       "inputs": {
-        "hws_temp": 65.5,
-        "hwr_temp": 60.0,
-        "hw_pump_vfd_speed": 60.0
+        "Leaving_Hot_Water_Temperature_Sensor": 65.5,
+        "Entering_Hot_Water_Temperature_Sensor": 60.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 60.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -76,9 +76,9 @@
       "name": "delta_t_just_below_the_threshold",
       "description": "Boundary from below: 65.49 - 60.0 clears the strict comparison by 10 mK and alarms on the normal schedule.",
       "inputs": {
-        "hws_temp": 65.49,
-        "hwr_temp": 60.0,
-        "hw_pump_vfd_speed": 60.0
+        "Leaving_Hot_Water_Temperature_Sensor": 65.49,
+        "Entering_Hot_Water_Temperature_Sensor": 60.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 60.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -90,9 +90,9 @@
       "name": "delta_t_just_above_the_threshold",
       "description": "Boundary from above: 65.51 - 60.0 is above the trip line and never alarms, however marginal the loop's performance is.",
       "inputs": {
-        "hws_temp": 65.51,
-        "hwr_temp": 60.0,
-        "hw_pump_vfd_speed": 60.0
+        "Leaving_Hot_Water_Temperature_Sensor": 65.51,
+        "Entering_Hot_Water_Temperature_Sensor": 60.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 60.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -103,9 +103,9 @@
       "name": "pump_speed_exactly_at_the_evaluability_floor",
       "description": "Boundary on the other conjunct: pump speed exactly at min_pump_speed_for_eval (35%) with a collapsed 4 K delta-T. Reals.GreaterThreshold is strict, so exactly-at-the-floor is NO_EVAL and the rule stays silent.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": 66.0,
-        "hw_pump_vfd_speed": 35.0
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": 66.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 35.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -116,9 +116,9 @@
       "name": "pump_speed_just_below_the_evaluability_floor",
       "description": "34.9% speed with the same collapsed delta-T: still NO_EVAL.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": 66.0,
-        "hw_pump_vfd_speed": 34.9
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": 66.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 34.9
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -129,9 +129,9 @@
       "name": "pump_speed_just_above_the_evaluability_floor",
       "description": "35.1% speed with the same collapsed delta-T: evaluable, and the alarm lands at exactly alarm_delay. Pump speed is 35.1% here and 34.9% in the preceding scenario.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": 66.0,
-        "hw_pump_vfd_speed": 35.1
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": 66.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 35.1
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -143,12 +143,12 @@
       "name": "delta_t_collapses_mid_run",
       "description": "A loop running at a healthy 12 K delta-T loses it at t = 1800 s - a zone valve failing open, or a bypass opening as the building unloads. The alarm lands at exactly 5400 s: the mid-run rising edge carries the same T + delayTime arithmetic as the init case.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": [
           { "t": 0, "value": 58.0 },
           { "t": 1800, "value": 66.0 }
         ],
-        "hw_pump_vfd_speed": 60.0
+        "Motor_Speed_Sensor__Hot_Water_Pump": 60.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5340, "equals": false },
@@ -160,12 +160,12 @@
       "name": "delta_t_recovers_after_alarm",
       "description": "Recovery: the alarm asserts at 3600 s and the return temperature drops back at t = 5400 s. TrueDelay passes the falling edge with no delay, so yFault clears on that tick.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": [
           { "t": 0, "value": 66.0 },
           { "t": 5400, "value": 58.0 }
         ],
-        "hw_pump_vfd_speed": 60.0
+        "Motor_Speed_Sensor__Hot_Water_Pump": 60.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -178,9 +178,9 @@
       "name": "pumps_slow_after_alarm",
       "description": "The evaluability release: an alarming loop drops to 20% pump speed at t = 5400 s with the low delta-T unchanged. yFault and yLoadOk fall on the same tick, and only the pair tells the host that the loop went quiet rather than that the delta-T recovered.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": 66.0,
-        "hw_pump_vfd_speed": [
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": 66.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": [
           { "t": 0, "value": 60.0 },
           { "t": 5400, "value": 20.0 }
         ]
@@ -197,8 +197,8 @@
       "name": "intermittent_low_delta_never_alarms",
       "description": "Delta-T alternating between 4 K and 12 K every 1200 s - a hunting mixing valve, or zones opening and closing against each other. No single episode reaches alarm_delay, so nothing fires. Persistence is not averaging: a loop spending half its day at 4 K is a real finding this rule cannot make.",
       "inputs": {
-        "hws_temp": 70.0,
-        "hwr_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": 70.0,
+        "Entering_Hot_Water_Temperature_Sensor": [
           { "t": 0, "value": 66.0 },
           { "t": 1200, "value": 58.0 },
           { "t": 2400, "value": 66.0 },
@@ -206,7 +206,7 @@
           { "t": 4800, "value": 66.0 },
           { "t": 6000, "value": 58.0 }
         ],
-        "hw_pump_vfd_speed": 60.0
+        "Motor_Speed_Sensor__Hot_Water_Pump": 60.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 7200, "equals": false },
@@ -217,9 +217,9 @@
       "name": "supply_and_return_sensors_swapped",
       "description": "Blind spot, pinned: the two temperature sensors are wired backwards (supply reads 60 degC, return 70 degC), so delta-T reads -10 K. Nothing in the graph knows a negative heating delta-T is impossible, and the rule reports the strongest possible low-delta-T fault on a loop that may be running perfectly.",
       "inputs": {
-        "hws_temp": 60.0,
-        "hwr_temp": 70.0,
-        "hw_pump_vfd_speed": 60.0
+        "Leaving_Hot_Water_Temperature_Sensor": 60.0,
+        "Entering_Hot_Water_Temperature_Sensor": 70.0,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 60.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },
@@ -231,9 +231,9 @@
       "name": "loop_circulating_with_no_heat_input",
       "description": "The second blind spot, pinned: pumps at 70% around a loop the boilers are not heating, so supply and return equalise at 45 degC and delta-T reads 0.5 K. The rule alarms, and the finding is wrong - there is no distribution defect, there is no heat. This is the case operating_states excludes and HW-0003 detects.",
       "inputs": {
-        "hws_temp": 45.0,
-        "hwr_temp": 44.5,
-        "hw_pump_vfd_speed": 70.0
+        "Leaving_Hot_Water_Temperature_Sensor": 45.0,
+        "Entering_Hot_Water_Temperature_Sensor": 44.5,
+        "Motor_Speed_Sensor__Hot_Water_Pump": 70.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3540, "equals": false },

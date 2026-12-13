@@ -25,8 +25,8 @@ playbooks: [vav-min-flow-reheat]
 operating_states: "heating and deadband (host-gated)"
 preconditions: "The AHU serving this VAV box is running and the zone is in occupied mode. Both are host-enforced: an unoccupied box sitting at a high programmed minimum costs nothing while no air is moving, and the ventilation requirement this rule compares against is an occupied-mode quantity. The host must also confirm that zone_airflow_sp_min carries the box's configured minimum in L/s — the number the damper loop clamps to, not the active setpoint and not a design value in CFM — and that ventilation_requirement has been set for this specific zone (see Deviations; the shipped default is a placeholder from the reference's own test vectors, not a site value)."
 points:
-  - zone_airflow_sp_min
-  - rht_vlv_cmd
+  - Min_Air_Flow_Setpoint_Limit
+  - Valve_Position_Command__Reheat_Valve
 outputs:
   - name: yFault
     description: True while the programmed minimum exceeds the scaled ventilation requirement with reheat active, continuously for at least alarm_delay
@@ -60,9 +60,9 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:6dc895dbd8048ff3288f9bbe2750ed3dc7a24afa7d841f57d46d4458b556fb81"
+  content_id: "oce:canon1:f1cafd11a1603c35dbedbbae87f04c9458bcc58dac396a133071fa19255f1a17"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:0cf3cc4776d7ed9395ace256d64a0103"
+  spec_id: "spec:fnv1a128:d8abc3f95bd828777f8603d0dbd02af3"
   mutants: { caught: 3, total: 3 }
 ---
 

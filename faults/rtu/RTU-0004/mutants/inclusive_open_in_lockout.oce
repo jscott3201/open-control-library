@@ -1,8 +1,8 @@
 sequence rtu_0004
 derived_from none
-in oat : Real
-in oa_dmpr_cmd : Real
-in comp_status : Boolean
+in Outside_Air_Temperature_Sensor : Real
+in Damper_Position_Command__Outside_Damper : Real
+in On_Off_Status__Compressor : Boolean
 out yFault : Boolean
 block oatLow = CDL.Reals.LessThreshold(t = 21.0)
 block oatHigh = CDL.Reals.GreaterThreshold(t = 22.0)
@@ -25,10 +25,10 @@ lockClg.y -> stuckOpen.u1
 stuckOpen.y -> either.u2
 either.y -> persist.u
 persist.y -> yFault
-oat -> oatLow.u
-oat -> oatHigh.u
-oa_dmpr_cmd -> dmprLow.u
-oa_dmpr_cmd -> belowMargin.u
+Outside_Air_Temperature_Sensor -> oatLow.u
+Outside_Air_Temperature_Sensor -> oatHigh.u
+Damper_Position_Command__Outside_Damper -> dmprLow.u
+Damper_Position_Command__Outside_Damper -> belowMargin.u
 belowMargin.y -> dmprHigh.u
-comp_status -> favClg.u2
-comp_status -> lockClg.u2
+On_Off_Status__Compressor -> favClg.u2
+On_Off_Status__Compressor -> lockClg.u2

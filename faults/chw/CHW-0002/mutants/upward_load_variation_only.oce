@@ -1,7 +1,7 @@
 sequence chw_0002
 derived_from none
-in chwst_sp : Real
-in chiller_load : Real
+in Leaving_Chilled_Water_Temperature_Setpoint : Real
+in Chiller_Load_Sensor : Real
 out yFault : Boolean
 out yLoadVaried : Boolean
 block spRef = CDL.Discrete.Sampler(samplePeriod = 604800.0)
@@ -29,7 +29,7 @@ loadVaried.y -> flatAndEval.u2
 loadVaried.y -> yLoadVaried
 flatAndEval.y -> persist.u
 persist.y -> yFault
-chwst_sp -> spRef.u
-chwst_sp -> spDev.u1
-chiller_load -> loadRef.u
-chiller_load -> loadDev.u1
+Leaving_Chilled_Water_Temperature_Setpoint -> spRef.u
+Leaving_Chilled_Water_Temperature_Setpoint -> spDev.u1
+Chiller_Load_Sensor -> loadRef.u
+Chiller_Load_Sensor -> loadDev.u1

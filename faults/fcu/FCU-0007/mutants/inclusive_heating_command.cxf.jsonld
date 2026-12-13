@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:fcu_0007.htg_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:fcu_0007.Valve_Position_Command__Heating_Valve"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0007.clg_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:fcu_0007.Valve_Position_Command__Cooling_Valve"
         }
       ],
       "S231:hasOutput": [
@@ -286,7 +286,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:fcu_0007.htg_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:fcu_0007.Valve_Position_Command__Heating_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -298,7 +298,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:fcu_0007.clg_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:fcu_0007.Valve_Position_Command__Cooling_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

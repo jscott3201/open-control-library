@@ -24,8 +24,8 @@ playbooks: [simultaneous-hc, fcu-faults]
 operating_states: "normal automatic FCU heating or cooling when simultaneous cooling-plus-reheat is not an intended humidity-control sequence"
 preconditions: "htg_vlv_cmd and clg_vlv_cmd must be physical 0-100% valve commands for heating and cooling coils on the same FCU, with known scaling and fail positions. Exclude valve exercise, freeze protection, commissioning tests, and intentional dehumidification/cooling-plus-reheat. If simultaneous conditioning is a designed mode, provide a host mode gate or do not instantiate this rule. Inputs must be fresh and aligned; unmet obligations are NO_EVAL, not healthy."
 points:
-  - htg_vlv_cmd
-  - clg_vlv_cmd
+  - Valve_Position_Command__Heating_Valve
+  - Valve_Position_Command__Cooling_Valve
 outputs:
   - name: yFault
     description: "True after both same-FCU valve commands remain strictly above their active thresholds for sustained_duration"
@@ -58,9 +58,9 @@ emissions:
   scope: "1/2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:9b0ba47294e5f99408392e2dbafd2268c504da5c9560fffa5bdbfd531965eea3"
+  content_id: "oce:canon1:1191cdde6a56f2ee9a90aaa6caec7642c3dbd0f9aaa294579ede04f9b8977601"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:cafda497d4add42024f001190bba6bf9"
+  spec_id: "spec:fnv1a128:a3c9637789b065a809ee11bc16409545"
   mutants: { caught: 3, total: 3 }
 ---
 

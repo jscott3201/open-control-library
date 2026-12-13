@@ -1,8 +1,8 @@
 sequence chw_0005
 derived_from none
-in cond_sat_temp : Real
-in cwst : Real
-in chiller_load : Real
+in Condensing_Refrigerant_Saturation_Temperature : Real
+in Leaving_Condenser_Water_Temperature_Sensor : Real
+in Chiller_Load_Sensor : Real
 out yFault : Boolean
 out yLoadOk : Boolean
 block approach = CDL.Reals.Subtract
@@ -20,6 +20,6 @@ loadOk.y -> gate.u2
 loadOk.y -> yLoadOk
 gate.y -> persist.u
 persist.y -> yFault
-cond_sat_temp -> approach.u1
-cwst -> approach.u2
-chiller_load -> loadOk.u
+Condensing_Refrigerant_Saturation_Temperature -> approach.u1
+Leaving_Condenser_Water_Temperature_Sensor -> approach.u2
+Chiller_Load_Sensor -> loadOk.u

@@ -25,8 +25,8 @@ playbooks: [hot-water-plant-faults]
 operating_states: "normal automatic boiler staging after fleet, availability, load basis, minimum-time, and stage-transition state have settled"
 preconditions: "boiler_stage_count must count proven firing staging units in one configured eligible fleet, not enabled or available units. A unit may be a whole boiler or a comparable modular burner section, but unlike units must not be mixed in one scalar count. hw_plant_load_fraction must be useful plant heating load divided by one commissioned eligible-fleet capacity basis, remain in 0..1, and keep that denominator stable through the evaluation window. If fleet membership or capacity basis changes, restart evaluation or report NO_EVAL. The threshold and allowed count require site commissioning against sizes, turndown, minimum flow, venting, emissions, redundancy, and minimum on/off policy; the shipped numbers are adoption-blocking placeholders. Exclude warm-up, freeze protection, emergency redundancy, exercise, maintenance, rotation, recent starts/stops, stage overlap, and intentional safety/application limits. OAT alone is not a valid load proxy. Freshness, alignment, finite values, and derivation provenance remain host obligations."
 points:
-  - boiler_stage_count
-  - hw_plant_load_fraction
+  - Active_Boiler_Stage_Count
+  - Hot_Water_Plant_Load_Fraction
 outputs:
   - name: yFault
     description: True after a valid low-load plant operates above the commissioned allowed firing-stage count continuously for sustained_duration
@@ -66,9 +66,9 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:841b8e73e9e301254ad45bf296ee3ad54a8416336da40086d9dd7dc691e10ebf"
+  content_id: "oce:canon1:0b72c1a734e545ecb09e70b4bb67f449212e2a181531862b600e3d2b4d0cc796"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:37b57356414e808e5f0e44983bd73957"
+  spec_id: "spec:fnv1a128:66bcebed4d543873e386894c5d599d1b"
   mutants: { caught: 3, total: 3 }
 ---
 

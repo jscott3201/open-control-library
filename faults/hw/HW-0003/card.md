@@ -24,9 +24,9 @@ playbooks: [hot-water-plant-faults]
 operating_states: all
 preconditions: "oat must be a trustworthy outdoor reading. The reference's own diagnosis 5 is an OAT sensor reading low, and this rule cannot tell that from a correctly-programmed lockout — a sensor in afternoon sun or above a warm roof fails the other way and hides the fault instead. Cross-check against a nearby weather station or a second outdoor sensor before dispatching on a fleet of these. The plant must not be serving a domestic hot water load: diagnosis 4 is DHW demand legitimately keeping a boiler firing in July, and nothing in three points distinguishes a boiler making 60 °C service water from a boiler heating an empty building. Sites with combined heating/DHW plants must exclude this rule, gate it on the DHW valve position host-side, or accept that the summer months are noise. boiler_status and hw_pump_status must belong to the same plant as oat; on a multi-boiler plant either may legitimately be bound to the OR across boilers, which is the one place in this library where that aggregation is correct (contrast HW-0001, where it destroys the measurement). Both status points should be proof of operation — a current switch or a flow proof — rather than the command echoed back from a relay."
 points:
-  - boiler_status
-  - hw_pump_status
-  - oat
+  - Run_Status
+  - Pump_On_Off_Status__Hot_Water_Pump
+  - Outside_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the boiler or the HW pump has been running with the outdoor air temperature above heating_plant_lockout_temp, continuously for lockout_check_duration
@@ -58,9 +58,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
 verified:
-  content_id: "oce:canon1:60e7d0685a040569aceaa7b41010513c5d859bcc00697ab621e3957c823c5094"
+  content_id: "oce:canon1:30ede332ca90c2dab2fe6f7d1eda7247aaf9fd0415b25d7acd0df9354e78149b"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:ed06125267f5ade3fa63f30fbb3b514e"
+  spec_id: "spec:fnv1a128:33da010e715f9073eb345ca4b6cd4dac"
   mutants: { caught: 3, total: 3 }
 ---
 

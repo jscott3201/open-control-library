@@ -1,9 +1,9 @@
 sequence erv_0001
 derived_from none
-in erv_oa_leaving_temp : Real
-in erv_oa_entering_temp : Real
-in erv_exhaust_temp : Real
-in erv_enabled : Boolean
+in Recovery_Leaving_Outside_Air_Temperature_Sensor : Real
+in Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit : Real
+in Exhaust_Air_Temperature_Sensor : Real
+in Enable_Status : Boolean
 out yFault : Boolean
 out yTempDeltaOk : Boolean
 block rise = CDL.Reals.Subtract
@@ -28,8 +28,8 @@ deltaOk.y -> yTempDeltaOk
 gate.y -> armed.u1
 armed.y -> persist.u
 persist.y -> yFault
-erv_oa_leaving_temp -> rise.u1
-erv_oa_entering_temp -> rise.u2
-erv_oa_entering_temp -> avail.u2
-erv_exhaust_temp -> avail.u1
-erv_enabled -> armed.u2
+Recovery_Leaving_Outside_Air_Temperature_Sensor -> rise.u1
+Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit -> rise.u2
+Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit -> avail.u2
+Exhaust_Air_Temperature_Sensor -> avail.u1
+Enable_Status -> armed.u2

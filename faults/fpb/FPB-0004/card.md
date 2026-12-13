@@ -24,7 +24,7 @@ related: [FPB-0001, FPB-0002, FPB-0005, FPB-0006]
 playbooks: [fan-powered-terminal-faults]
 operating_states: "stable automatic PFPU or SFPU fan operation with proven fan status and a ready same-path expected-airflow model"
 preconditions: "fan_airflow_expected is host-fitted on a known-good period, frozen/versioned, fresh, and in-domain for the current fan command/speed, pressure, subtype, damper/topology, and operating state. Actual and expected must represent the same fan path: PFPU fan/plenum branch; SFPU series-fan path. fan_status must prove the same fan. Exclude startup, speed/mode/damper transitions, smoke operation, maintenance, local control, and invalid airflow sensing. minimum_expected_airflow is adoption-blocking. yBaselineOk proves only numerical positivity; other unmet obligations are NO_EVAL, not healthy."
-points: [fan_status, fan_airflow, fan_airflow_expected]
+points: [Fan_On_Off_Status__Fan, Air_Flow_Sensor__Fan, Expected_Fan_Air_Flow]
 outputs:
   - name: yFault
     description: True after proven fan operation and a valid expected baseline remain more than the allowed airflow fraction above actual delivery for sustained_duration
@@ -55,9 +55,9 @@ energy_impact:
   runtime_estimation: "PROXY_ESTIMATION only: integrate positive expected-minus-actual fan-path airflow over evaluable fault hours. Do not convert to kWh without pressure/power and a causal model."
 emissions: {scope: "2", method: QUALITATIVE_EMISSIONS}
 verified:
-  content_id: "oce:canon1:d9b833de7c22ff58423441e9c679a1a9a6fd199c6c6a079f2b81704c1507f3a0"
+  content_id: "oce:canon1:c570c9a093721e8531b2c6dd7530a0092515c7debf80e91035037b57b4f28a31"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:8d43d4cbd766f0a0948567a36fd8a1a5"
+  spec_id: "spec:fnv1a128:6e8228d7e5a329ba8551dbf72714de1d"
   mutants: { caught: 3, total: 3 }
 ---
 

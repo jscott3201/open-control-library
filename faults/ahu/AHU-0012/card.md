@@ -25,8 +25,8 @@ playbooks: [simultaneous-hc]
 operating_states: "OS#2-#4 (any cooling-side state) — host-gated"
 preconditions: "Supply fan running, and the unit in one of the cooling-side operating states G36 defines by actuator signature: OS#2 (HC = 0, CC = 0, minimum < OA damper < 100%), OS#3 (HC = 0, CC > 0, OA damper = 100%), or OS#4 (HC = 0, CC > 0, OA damper at minimum). Omit the rule on a unit with no MAT sensor — G36 marks FC#12 `omit if no MAT sensor`, and a MAT inferred from a mixing model rather than measured makes the comparison circular. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, while actuators are still stroking to their new positions. Silence the rule while AHU-0028 is active: a MAT outside the OAT/RAT envelope is not a number to compare anything against. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - sat
-  - mat
+  - Supply_Air_Temperature_Sensor
+  - Mixed_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while SAT has stayed more than sat_mat_gap_threshold above MAT for at least alarm_delay
@@ -57,9 +57,9 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  content_id: "oce:canon1:6cb07a319d5b34d561bab8e2c453be393ce941cd5cce64bc23a081f2256902ed"
+  content_id: "oce:canon1:c4a706fefbb028a36e5df7ec570b1d99bbb877b83fac88e0451c90b1c3ed3f1e"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:f74c4a28cf2256617c06e555860c88d0"
+  spec_id: "spec:fnv1a128:7c0420c49cd4ced8bf7af3e9c85ef492"
   mutants: { caught: 3, total: 3 }
 ---
 
