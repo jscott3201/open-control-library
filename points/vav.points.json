@@ -34,7 +34,7 @@
   "imports": [
     "points/zone.points.json"
   ],
-  "notes": "VAV terminal unit point dictionary. Zone-level points checked against Brick 1.5.0 (equipment anchor: brick:Variable_Air_Volume_Box_With_Reheat); 223P patterns follow the AHU dictionary's property-class conventions but no VAV reference-model instance has been checked, so 223P attachments are pattern guidance. satisfied_zone_fraction is host-derived (see zone_reheat_fraction precedent). Airflow unit is L/s throughout; hosts on CFM convert at binding.",
+  "notes": "VAV terminal unit point dictionary. Zone-level points checked against Brick 1.5.0 (equipment anchor: brick:Variable_Air_Volume_Box); 223P patterns follow the AHU dictionary's property-class conventions but no VAV reference-model instance has been checked, so 223P attachments are pattern guidance. satisfied_zone_fraction is host-derived (see zone_reheat_fraction precedent). Airflow unit is L/s throughout; hosts on CFM convert at binding.",
   "points": [
     {
       "name": "Supply_Air_Flow_Sensor",
@@ -337,14 +337,14 @@
             "name": "Occupancy_Command"
           }
         ],
-        "computation": "Evaluate the occupancy schedule at the current local time."
+        "computation": "Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time."
       },
-      "description": "TRUE while current time falls inside the occupied schedule (host-evaluated)",
+      "description": "TRUE while current time falls inside the occupied schedule",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
       "s223": null,
-      "notes": "Duplicate of sys dict occ_scheduled (same host-evaluated schedule boolean). CUSUM rules reset their accumulators in-graph while unoccupied (Switch to zero), per NIST/PIER 2001 §5.1.3: errors are computed only during occupied periods and CUSUMs reset to zero outside them."
+      "notes": "As in SYS, use scheduled occupancy, not detected occupancy. CUSUM rules reset their accumulators in-graph while unoccupied, per NIST/PIER 2001 §5.1.3."
     },
     {
       "name": "Median_Neighbor_Zone_Air_Temperature",

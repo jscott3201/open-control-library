@@ -40,7 +40,7 @@
       "belonging": null,
       "role": {
         "name": "subject",
-        "binds": "SYS-0009: Sensor and active status `brick:isPointOf` the same owning equipment."
+        "binds": "SYS-0009: Sensor and active status belong to the same equipment, a part of it, or the equipment serving it. SYS-0010: Bind the live sensor being checked for spikes."
       },
       "description": "ROLE: the single sensor under adjudication (flatline/spike rules)",
       "kind": "real",
@@ -103,7 +103,7 @@
       "belonging": null,
       "role": {
         "name": "owning_equipment",
-        "binds": "SYS-0009: Sensor and active status `brick:isPointOf` the same owning equipment."
+        "binds": "SYS-0009: Sensor and active status belong to the same equipment, a part of it, or the equipment serving it."
       },
       "description": "ROLE: owning equipment is running/active (gates flatline evaluation)",
       "kind": "bool",
@@ -111,7 +111,7 @@
       "qudt_unit": null,
       "s223": null,
       "provisional": true,
-      "notes": "Role point: bound to the owning equipment's run/enable status (sf_status, pump_status, boiler_status...). A flat signal on idle equipment is normal; flatline only accuses the sensor while the process should be moving."
+      "notes": "Bind the run status that drives the process, such as the supply fan, compressor or parent AHU fan for a VAV. A flat signal on idle equipment is normal."
     },
     {
       "name": "Sensor__physical",
@@ -155,7 +155,7 @@
             "name": "Point"
           }
         ],
-        "computation": "Evaluate the host regression on three or more correlated point features at each tick. Select independent features and record their classes in the deployment manifest."
+        "computation": "Predict the bound physical sensor at each tick with a regression trained over a learning period on three or more correlated features. Select independent features and record their classes in the deployment manifest."
       },
       "description": "ROLE: host-computed virtual-sensor prediction of the bound physical_sensor (SYS-0006)",
       "kind": "real",
@@ -302,14 +302,14 @@
             "name": "Occupancy_Command"
           }
         ],
-        "computation": "Evaluate the occupancy schedule at the current local time."
+        "computation": "Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time."
       },
-      "description": "TRUE while current time falls inside the occupied schedule (host-evaluated)",
+      "description": "TRUE while current time falls inside the occupied schedule",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
       "s223": null,
-      "notes": "The reference's in_occupied_schedule(current_time, occ_schedule) is a calendar function; the graph has no clock, so the host evaluates the schedule and exposes the boolean. Same treatment as AHU-0018's occupancy gate."
+      "notes": "The graph has no calendar. Account for time zone, holidays and schedule exceptions."
     },
     {
       "name": "On_Off_Status__Lighting_Equipment",

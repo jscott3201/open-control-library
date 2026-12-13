@@ -180,9 +180,10 @@ transcribes that assignment rather than splitting it.
   evaluability gate will get this exactly backwards.
 - **`occ_scheduled` replaces the reference's `occ_schedule` schedule object.**
   The block graph has no clock or calendar, so the host evaluates the schedule
-  and feeds the boolean, as AHU-0018 does. The same concept is spelled
-  `occ_schedule` in `points/ahu.points.json` — one concept, two dictionary names,
-  worth resolving library-wide.
+  and feeds the boolean.
+- **Schedule command and read-back.** AHU-0018 uses `Occupancy_Command`
+  (`occ_schedule`) to drive the unit. Here `Occupied_Mode_Status`
+  (`occ_scheduled`) reports whether the schedule calls for occupancy.
 - **The asymmetry between the two conditions is the reference's, transcribed.**
   Condition 1 has no occupancy qualifier and condition 2 does, so exhaust running
   with the supply fan off is a fault at 03:00 while the mirror case is not. The

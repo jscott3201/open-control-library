@@ -207,7 +207,7 @@ These are all nine two-role rules. “None” means name the pair by hand at dep
 | AHU-0023, AHU-0024 | None. Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively. |
 | SYS-0005 | None. Name the redundant pair, common units and conditions under which both see the same quantity. |
 | SYS-0006 | None. Name the physical sensor and its independent virtual estimate. |
-| SYS-0009 | Sensor and active status `brick:isPointOf` the same owning equipment. |
+| SYS-0009 | Sensor and active status belong to the same equipment, a part of it, or the equipment serving it. |
 | VFD-0002, VFD-0003, VFD-0004 | None. Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop. |
 
 ### 3.5 Extension classes
@@ -326,8 +326,10 @@ require the relationship, lint-checked family `equipment_class`, derivation inpu
 
 **[Lead decision (GitHub #198)](https://github.com/jscott3201/open-control-library/issues/198#issuecomment-7676874358).**
 Class references are closed `{ontology, name}` objects. Require `belonging` on every entry:
-`space` on the four zone points, `site` on the eight unqualified outdoor temperatures
-(ahu, erv, hp, hw, rtu, sys, tower, vav) and tower outdoor wet bulb, otherwise null.
+`space` on the four zone points, `site` on the six unqualified outdoor temperatures
+(ahu, erv, hw, sys, tower, vav) and tower outdoor wet bulb, otherwise null.
+[Amendment](https://github.com/jscott3201/open-control-library/issues/198#issuecomment-7677312568):
+RTU and HP outdoor temperatures belong to the unit; a shared sensor must represent the coil inlet.
 Non-null belonging excludes components and roles. A role is `{name, binds}`: the qualifier
 and nonempty deployment prose including the pairing in §3.4.
 

@@ -31,7 +31,7 @@
       "verified_version": "0.1.0"
     }
   },
-  "notes": "Cooling-tower point dictionary. LOOP-SIDE SEMANTICS: water leaving the tower is the COLD stream that enters the chiller condenser, so tower_leaving_temp and its active target ground as Entering_Condenser_Water points; tower_entering_temp is the WARM chiller-leaving return. Bind per tower/cell when outlets and fans are individually sensed; common-header points are valid only where a card explicitly permits them. ASHRAE 223 local names were checked against public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release, replacing the former unverified v1.0.0-2026 label. That artifact imports QUDT 3.1.8; quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.3.0 artifacts. Connection direction and tower/basin location belong in topology/patterns, not invented aspects. Brick 1.5.0 was checked against Brick.ttl SHA-256 f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9.",
+  "notes": "Cooling-tower point dictionary. **Entering and leaving refer to the chiller condenser, not the tower:** water leaving the tower is the COLD stream that enters the chiller condenser, so tower_leaving_temp and its active target ground as Entering_Condenser_Water points; tower_entering_temp is the WARM chiller-leaving return. Bind per tower/cell when outlets and fans are individually sensed; common-header points are valid only where a card explicitly permits them. ASHRAE 223 local names were checked against public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release, replacing the former unverified v1.0.0-2026 label. That artifact imports QUDT 3.1.8; quantity-kind and unit local names here were independently checked against the repository-declared QUDT 3.3.0 artifacts. Connection direction and tower/basin location belong in topology/patterns, not invented aspects. Brick 1.5.0 was checked against Brick.ttl SHA-256 f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9.",
   "imports": [],
   "points": [
     {
@@ -107,9 +107,9 @@
             "name": "Pressure_Sensor"
           }
         ],
-        "computation": "Compute outdoor wet bulb from dry bulb, relative humidity and station pressure. Document freshness and accuracy near saturation."
+        "computation": "Compute outdoor wet bulb from dry bulb, relative humidity and station pressure, or bind a physical wet-bulb sensor directly."
       },
-      "description": "Outdoor air wet-bulb temperature (normally host-derived psychrometric)",
+      "description": "Outdoor air wet-bulb temperature, normally host-derived or measured directly",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
@@ -122,7 +122,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Compute outdoor wet bulb from dry bulb, relative humidity and station pressure. Document freshness and accuracy near saturation."
+      "notes": "Usually a multivariable psychrometric result from dry-bulb, RH and station pressure. The host must document the routine, inputs, freshness and accuracy near saturation. EnergyPlus supplies a native outdoor wet-bulb output."
     },
     {
       "name": "Motor_Speed_Sensor__Cooling_Tower_Fan",

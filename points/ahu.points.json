@@ -650,15 +650,15 @@
       "derivation": {
         "function": null,
         "inputs": [],
-        "computation": "Read the stable AHU sequence state enumeration; only transitions are consumed."
+        "computation": "Read the BAS mode/state enumeration directly or derive it per G36 Section 5.16.14 (OS#1–OS#5). The direct binding requires no input points, so the input list is empty."
       },
-      "description": "Current AHU operating state reported by the sequence",
+      "description": "Current AHU operating state reported by the control sequence. Recommended binding: G36 Section 5.16.14 (OS#1–OS#5). Any stable enumeration works because AHU-0004 counts transitions and never interprets specific values.",
       "kind": "int",
       "unit": "1",
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": true,
-      "notes": "Read the stable AHU sequence state enumeration; only transitions are consumed."
+      "notes": "This is what the sequence says the state is, not what `Expected_Operating_Mode` predicts it should be. Keep the encoding stable: any re-mapping mid-stream registers as a spurious transition."
     },
     {
       "name": "Zone_Damper_Open_Fraction",

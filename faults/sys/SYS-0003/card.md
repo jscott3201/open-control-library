@@ -137,10 +137,9 @@ Use the grid's marginal rate for the hours when the lights actually run.
   function over a calendar; the block graph has no clock, so the host evaluates
   the schedule (time zone, holidays, exceptions) and feeds the boolean, as
   AHU-0018 does. `points/sys.points.json` records it as a derived point.
-- **The point is named `occ_scheduled` here and `occ_schedule` in
-  `points/ahu.points.json`.** One concept, two spellings. Cards bind by exact
-  name within their own family dictionary so nothing breaks, but it is worth
-  resolving library-wide.
+- **Schedule command and read-back.** AHU-0018 uses `Occupancy_Command`
+  (`occ_schedule`) to drive the unit. Here `Occupied_Mode_Status`
+  (`occ_scheduled`) reports whether the schedule calls for occupancy.
 - **One delay, not two.** This card's reference entry lists a single tunable,
   `AlarmDelay = 30 min`, so there is one `TrueDelay` and time-to-alarm is 30
   minutes flat. AHU-0018 carries a `grace_period` because its own entry gives

@@ -14,9 +14,9 @@ import math
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from itertools import pairwise
 from pathlib import Path
 from typing import Any
+
 
 REPO = Path(__file__).resolve().parents[3]
 MANIFEST_NAME = "lbl_fpu_manifest.json"
@@ -763,7 +763,7 @@ class LblFpuAdapter:
         if not rows:
             raise DatasetError(f"case {case.case_id}: no rows remain after date filtering")
 
-        deltas = [int((right - left).total_seconds()) for left, right in pairwise(timestamps)]
+        deltas = [int((right - left).total_seconds()) for left, right in zip(timestamps, timestamps[1:])]
         duplicates = sum(delta == 0 for delta in deltas)
         out_of_order = sum(delta < 0 for delta in deltas)
         missing_intervals = [

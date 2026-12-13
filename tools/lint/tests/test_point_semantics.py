@@ -275,6 +275,13 @@ class PointSemanticLintTests(unittest.TestCase):
         relative_path = "points/ahu.points.json"
         cases = (
             ("brick", "iri", "wrong", "namespaces.brick.iri: must equal ontology pin"),
+            ("oco", "iri", "wrong", "namespaces.oco.iri: must equal ontology pin"),
+            (
+                "oco",
+                "verified_version",
+                "stale",
+                "namespaces.oco.verified_version: must equal ontology pin echo",
+            ),
             (
                 "s223",
                 "verified_version",

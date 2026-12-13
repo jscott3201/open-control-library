@@ -41,7 +41,7 @@ class PointBookGenerationTests(unittest.TestCase):
         self.assertIn("[`Valve_Position_Command__Reheat_Valve`](../../points/vav.md#Valve_Position_Command__Reheat_Valve)", vav)
 
         system = self.render("SYS-0003")
-        self.assertIn("[`Occupancy_Sensor`](../../points/zone.md#Occupancy_Sensor)", system)
+        self.assertIn("[`Occupancy_Sensor`](../../points/zone.md#Occupancy_Sensor) (`occ_sensor`)", system)
         self.assertIn(
             "[`On_Off_Status__Lighting_Equipment`](../../points/sys.md#On_Off_Status__Lighting_Equipment)", system
         )
@@ -59,6 +59,11 @@ class PointBookGenerationTests(unittest.TestCase):
             destination = Path(temporary_directory) / "points"
             pages = generate.build_points(self.corpus, destination)
             self.assertEqual(len(pages), 15)
+            ahu = (destination / "ahu.md").read_text(encoding="utf-8")
+            self.assertIn("**Computation:** `oco:MaximumValue`", ahu)
+            self.assertIn("**Input classes:** `brick:Damper_Position_Sensor`", ahu)
+            tower = (destination / "tower.md").read_text(encoding="utf-8")
+            self.assertIn("Entering and leaving refer to the chiller condenser", tower)
             vav = (destination / "vav.md").read_text(encoding="utf-8")
             system = (destination / "sys.md").read_text(encoding="utf-8")
             zone = (destination / "zone.md").read_text(encoding="utf-8")

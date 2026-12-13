@@ -9,6 +9,7 @@ from pathlib import Path
 
 from tools.dataset_harness.adapters.lbl_fpu import DatasetError, LblFpuAdapter
 
+
 FIXTURE = Path(__file__).parent / "fixtures" / "lbl_fpu_tiny"
 
 

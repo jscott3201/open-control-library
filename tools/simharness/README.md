@@ -233,7 +233,7 @@ for the full week** — the envelope pair (002/003), SAT families
 Two findings:
 
 1. **AHU-0006 and AHU-0021 fire together during hot afternoons** (e.g.
-   day 2 ~11:20, implied OA fraction (Mixed_Air_Temperature_Sensor−Return_Air_Temperature_Sensor)/(oat−Return_Air_Temperature_Sensor) ≈ 66% at
+   day 2 ~11:20, implied OA fraction (mat−rat)/(oat−rat) ≈ 66% at
    OAT 30.6 °C, economizer locked out). Root cause is real, not an
    artifact: `Controller:MechanicalVentilation` holds ventilation *flow*
    while VAV turndown shrinks total flow, so OA *fraction* balloons.

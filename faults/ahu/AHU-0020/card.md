@@ -141,12 +141,10 @@ against this rule. Avoided-emissions basis: MOER.
   0", and an unbound point held at 0 against a 50% command alarms in 35 minutes.
   The host must confirm both points are present, fresh, and bound to the same
   device before interpreting `yFault`.
-- `actuator_cmd` and `actuator_pos` are the dictionary's first template entries,
-  bound per device by the host rather than forked into per-device rule variants
-  that would triple the card count. Their entries carry no Brick or 223P class
-  because the class differs per instance (`Damper_Position_Command` on one,
-  `Valve_Position_Command` on another); the cost is that the CXF document alone
-  does not say which device it watches — the host binding does.
+- `actuator_cmd` and `actuator_pos` label `Position_Command__subject` and
+  `Position_Sensor__subject`. Bind both to the same actuator. The host selects
+  the device-specific classes (for example, `Damper_Position_Command` or
+  `Valve_Position_Command`); the graph alone cannot identify the device.
 - `stuck_duration` and `alarm_delay` stay separate timers rather than one 2100 s
   `TrueDelay`, because the reference tunes them separately and they answer
   different questions: when an actuator counts as stuck, versus how much

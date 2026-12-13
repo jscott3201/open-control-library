@@ -82,8 +82,9 @@ layer sits over APAR precisely because a satisfied equipment rule cannot
 separate coil fouling from a temperature-sensor bias after the fact, and the
 cheaper answer is to detect the sensor case directly and drop it from the
 candidate set first. It is library-authored — the HVAC FDD Reference specifies
-no flatline rule in any chapter — and it binds **role points**, whose real
-identities live in the host's instance configuration.
+no flatline rule in any chapter. `Sensor__subject` and `Status__owning_equipment`
+are canonical role names. The host records the actual sensor and the status of
+its equipment, a part of it or the equipment serving it.
 
 **The `adjudicates` contract.** While `yFault` is active, `sensor_value` is
 invalid: the host must return NO_EVAL for every rule on this equipment instance
@@ -190,7 +191,7 @@ heating fault or an electric cooling one, and the rule does not know which.
   This keeps the layering acyclic and is the one way a deployment can make the
   card lie: fed a value held over from a dead subscription, the rule reports
   flatline — right about the number it was given, wrong about the transmitter.
-- **`adjudicates: {points: [sensor_value], verdict: invalid_while_active}`.**
+- **`adjudicates: {points: [Sensor__subject], verdict: invalid_while_active}`.**
   The verdict names one sensor rather than SYS-0005's pair. `equip_active` is
   not adjudicated: the rule says nothing about whether the run status is telling
   the truth. The fan-out is deliberately not enumerated, so it stays complete as

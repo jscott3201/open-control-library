@@ -118,7 +118,7 @@
         "name": "Outside_Air_Temperature_Sensor"
       },
       "component": null,
-      "belonging": "site",
+      "belonging": null,
       "description": "Outdoor air temperature",
       "kind": "real",
       "unit": "°C",
@@ -134,7 +134,7 @@
         ]
       },
       "provisional": false,
-      "notes": "Brick spelling is Outside_ (Outdoor_Air_Temperature_Sensor does not exist). Role-OutdoorAirIntake is 223P's only outdoor role; used by reference instance oa-temp. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.5.0) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
+      "notes": "Bind the unit's onboard ambient sensor for the condenser split (RTU-0007). A shared sensor is acceptable only if it represents the coil inlet. Brick spelling is Outside_ (Outdoor_Air_Temperature_Sensor does not exist). Role-OutdoorAirIntake is 223P's only outdoor role; used by reference instance oa-temp. [RTU dictionary] Brick point class and 223P property pattern are equipment-independent and carried from the AHU dictionary, where instance-level verification was done against the AHU reference model; here the owning equipment is brick:Rooftop_Unit (alias RTU, verified in Brick 1.5.0) and no packaged-unit reference instance has been checked, so treat the 223P attachment as pattern guidance."
     },
     {
       "name": "Return_Air_Temperature_Sensor",

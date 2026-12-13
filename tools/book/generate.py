@@ -129,6 +129,7 @@ def render_fault_page(
             canonical_family = Path(resolved.path).name.removesuffix(".points.json")
             links.append(
                 f"[`{point}`](../../points/{canonical_family}.md#{resolved.name})"
+                f" (`{resolved.record['label']}`)"
             )
         linked = ", ".join(links)
         out.append(f"**Points:** {linked}\n")
@@ -246,9 +247,13 @@ def build_points(point_corpus, dest=None):
             if p.get("belonging"):
                 out.append(f"- **Belongs to:** {p['belonging']}")
             if dfn := p.get("derivation"):
-                out.append(f"- **Computation:** {dfn['computation'] or dfn['function']['name']}")
+                function = dfn["function"]
+                computation = f"`oco:{function['name']}`" if function else dfn["computation"]
+                out.append(f"- **Computation:** {computation}")
                 if dfn['inputs']:
-                    out.append("- **Input classes:** " + ", ".join(i['name'] for i in dfn['inputs']))
+                    out.append("- **Input classes:** " + ", ".join(
+                        f"`{i['ontology']}:{i['name']}`" for i in dfn["inputs"]
+                    ))
             s223 = p.get("s223")
             if s223 and s223.get("pattern"):
                 out.append(f"- **223P:** {s223['pattern']}")

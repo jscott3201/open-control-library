@@ -120,7 +120,7 @@ def prose(value):
 
 SITE = {
     (f, "Outside_Air_Temperature_Sensor")
-    for f in ["ahu", "erv", "hp", "hw", "rtu", "sys", "tower", "vav"]
+    for f in ["ahu", "erv", "hw", "sys", "tower", "vav"]
 }
 SITE.add(("tower", "Outside_Air_Wet_Bulb_Temperature_Sensor"))
 NO_INPUTS = {

@@ -193,12 +193,13 @@ class UngatedWindowTests(unittest.TestCase):
         # One sample short of the margin, and a single sample: both used to
         # get the inverted window (3600, last sample).
         for n, last in ((12, 3300), (2, 300), (1, 0)):
-            with self.subTest(samples=n), self.assertRaisesRegex(
-                    ValueError,
-                    rf"run too short for an ungated rule: {n} sample\(s\) at 300s "
-                    rf"end at {last}s, before the 3600s lead margin is over, so the "
-                    rf"window 3600\.\.{last}s would hold no tick and compare nothing"):
-                harness.plant_gate_windows(None, {}, n)
+            with self.subTest(samples=n):
+                with self.assertRaisesRegex(
+                        ValueError,
+                        rf"run too short for an ungated rule: {n} sample\(s\) at 300s "
+                        rf"end at {last}s, before the 3600s lead margin is over, so the "
+                        rf"window 3600\.\.{last}s would hold no tick and compare nothing"):
+                    harness.plant_gate_windows(None, {}, n)
 
     def test_gated_rule_on_a_short_run_still_has_no_window_and_no_refusal(self):
         pts = {"Chiller_Load_Sensor": [50.0] * 12}

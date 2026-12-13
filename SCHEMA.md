@@ -732,7 +732,7 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
 
 | # | Rule | Check |
 |---|---|---|
-| P-1 | Required: `schema` (`ocl/points/v1`), `equipment` (family stem), `equipment_class`, `namespaces`, `imports`, `points`. Only `notes` is optional. Require a nonempty dictionary for every listed family. Family anchors follow [§4.1](docs/design/rule-inputs-named-by-brick-class.md#41-family-anchors-and-affected-rules); only sys and zone have null anchors. | `tools/point_resolution.py`, `tools/lint/brick_inputs.py` |
+| P-1 | Required: `schema` (`ocl/points/v1`), `equipment` (family stem), `equipment_class`, `namespaces`, `imports`, `points`. Only `notes` is optional. Require a nonempty dictionary for every listed family. Family anchors follow [§4.1](https://github.com/jscott3201/open-control-library/blob/development/docs/design/rule-inputs-named-by-brick-class.md#41-family-anchors-and-affected-rules); only sys and zone have null anchors. | `tools/point_resolution.py`, `tools/lint/brick_inputs.py` |
 | P-2 | Identity is `points/<family>.points.json#<name>`. Each record requires `name`, `label`, `class`, `component`, `belonging`, `description`, `kind` (real, int or bool), `unit`, nullable `qudt_unit` and nullable `s223`. Only `role`, `derivation`, `notes` and Boolean `provisional` are optional. | `tools/lint/point_semantics.py` |
 | P-3 | `imports` lists unique root-relative `points/<family>.points.json` paths. Missing files, self-imports and cycles are invalid. | `tools/point_resolution.py` |
 | P-4 | No aliases. Both names and nonempty labels must be unique within the family including direct imports. Labels are for diagrams, equations, playbooks and prose only. | `tools/point_resolution.py`; reader for prose |
@@ -743,7 +743,7 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
 
 ### Fault input names and binding
 
-Use [the assignments in §§3–4](docs/design/rule-inputs-named-by-brick-class.md#3-the-input-name).
+Use [the assignments in §§3–4](https://github.com/jscott3201/open-control-library/blob/development/docs/design/rule-inputs-named-by-brick-class.md#3-the-input-name).
 `tools/lint/brick_inputs.py` checks references against the verified graph. Class references
 are closed `{ontology, name}` objects with ontology `brick` or `oco` and the exact local name.
 
@@ -756,7 +756,9 @@ are closed `{ontology, name}` objects with ontology `brick` or `oco` and the exa
   plus `relation`: `part`, `own equipment` or `serving equipment` per §4.1; otherwise null.
   Match the qualifying class or a subclass; a reader checks actual service and ownership.
   `belonging` is `space` for zone, `site` for unqualified outside temperature in ahu, erv,
-  hp, hw, rtu, sys, tower and vav and tower outside wet bulb, otherwise null. Non-null
+  hw, sys, tower and vav plus tower outside wet bulb (seven site entries), otherwise null.
+  RTU and HP outdoor temperatures use the unit sensor (`null`); a shared reading must
+  represent the coil inlet. Non-null
   belonging forbids components and roles.
 - **N-B9–N-B10.** A lower-case snake-case qualifier requires `role: {name, binds}` with
   matching name, null component and nonempty pairing prose. Apply once per subject. A

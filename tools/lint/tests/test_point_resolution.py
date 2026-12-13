@@ -126,6 +126,19 @@ class PointResolutionTests(unittest.TestCase):
                 "https://example.com/points/zone.points.json#Zone_Air_Temperature_Sensor"
             )
 
+    def test_two_imports_cannot_supply_the_same_point_in_either_order(self):
+        paths = ["points/ahu.points.json", "points/erv.points.json"]
+        for order in (paths, paths[::-1]):
+            with self.subTest(order=order):
+                self.mutate(
+                    "points/chw.points.json",
+                    lambda d, imports=order: d.update(imports=imports),
+                )
+                self.assert_invalid(
+                    "points/chw.points.json: ambiguous name 'Outside_Air_Temperature_Sensor'"
+                )
+                self.assert_invalid("points/chw.points.json: ambiguous label 'oat'")
+
     def test_resolution_is_repeatable_and_offline(self):
         with (
             mock.patch.object(

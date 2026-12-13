@@ -34,17 +34,8 @@ apply to any conclusion drawn from proxied points.
 """
 
 from __future__ import annotations
-
-import argparse
-import csv
-import json
-import os
-import re
-import shutil
-import subprocess
-import sys
+import argparse, csv, json, os, re, shutil, subprocess, sys
 from datetime import datetime, timedelta
-from itertools import pairwise
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -98,7 +89,7 @@ def validate_csv_timeline(csv_path: Path, begin, end) -> dict:
         if hour == 24:
             stamp += timedelta(days=1)
         stamps.append(stamp)
-    deltas = [int((b - a).total_seconds()) for a, b in pairwise(stamps)]
+    deltas = [int((b - a).total_seconds()) for a, b in zip(stamps, stamps[1:])]
     bad = [(i + 1, d) for i, d in enumerate(deltas) if d != STEP_S]
     if bad:
         i, delta = bad[0]
@@ -243,7 +234,7 @@ def run_energyplus(epjson: Path, epw: Path, outdir: Path) -> Path:
         sys.exit("set ENERGYPLUS_PATH to the EnergyPlus install dir")
     exe = Path(ep) / "energyplus"
     r = subprocess.run([str(exe), "-w", str(epw), "-d", str(outdir), "-r",
-                        str(epjson)], check=False, capture_output=True, text=True)
+                        str(epjson)], capture_output=True, text=True)
     csv_out = outdir / "eplusout.csv"
     if not csv_out.is_file():
         sys.exit(f"EnergyPlus produced no CSV; tail of stderr:\n{r.stderr[-2000:]}"
@@ -335,7 +326,7 @@ def rule_os_set(rid: str, card: Path):
     if rid in OS_OVERRIDE:
         return OS_OVERRIDE[rid]
     fm = card.read_text().split("---", 2)[1]
-    m = re.search(r'^operating_states:\s*(.+)$', fm, re.MULTILINE)
+    m = re.search(r'^operating_states:\s*(.+)$', fm, re.M)
     got = parse_operating_states(m.group(1)) if m else None
     if got is None:
         sys.exit(f"{rid}: operating_states unparseable ({m.group(1)[:60] if m else 'missing'}) — "
@@ -383,7 +374,7 @@ def derive_os(pts: dict) -> list:
 
 def card_points(card: Path) -> list[str]:
     fm = card.read_text().split("---", 2)[1]
-    m = re.search(r"^points:\n((?:\s+-\s+\S+\n)+)", fm, re.MULTILINE)
+    m = re.search(r"^points:\n((?:\s+-\s+\S+\n)+)", fm, re.M)
     return re.findall(r"-\s+(\S+)", m.group(1)) if m else []
 
 
@@ -460,7 +451,7 @@ def emit_and_replay(building: str, loops_pts: dict, rules: dict, out: Path):
                                "Host precondition (fan running) applied as expect "
                                f"windows with a {GATE_LEAD_S}s lead margin; any "
                                "FAIL is a false positive to explain.",
-                "inputs": {p: to_steps(pts[p]) for p in r["points"]},
+                "inputs": {p: to_steps(pts[p]) for p in r["points"]},  # noqa
                 "expect": [{"output": "yFault", "from_s": a, "to_s": b,
                             "equals": False} for a, b in wins],
             }
@@ -513,6 +504,7 @@ def plant_nodes(b: dict) -> dict:
     """CHW + HW loop node/equipment map (DOE prototype shapes)."""
     out = {}
     for name, pl in b.get("PlantLoop", {}).items():
+        fluid = pl.get("fluid_type", "Water")
         entry = {"out_node": pl["plant_side_outlet_node_name"],
                  "in_node": pl["plant_side_inlet_node_name"],
                  "sp_node": pl.get("loop_temperature_setpoint_node_name")}
@@ -733,7 +725,10 @@ def plant_gate_windows(key: str | None, pts: dict, n: int) -> list:
     elif key == "chiller_loaded20":
         ok = [s and load > 20.0 for s, load in
               zip(pts["Run_Status"], pts["Chiller_Load_Sensor"])]
-    elif key == "hw_on" or key == "hw_tracking":
+    elif key == "hw_on":
+        ok = [boiler and pump for boiler, pump in
+              zip(pts["Run_Status"], pts["Pump_On_Off_Status__Hot_Water_Pump"])]
+    elif key == "hw_tracking":
         ok = [boiler and pump for boiler, pump in
               zip(pts["Run_Status"], pts["Pump_On_Off_Status__Hot_Water_Pump"])]
     else:
@@ -920,7 +915,7 @@ def main():
     src = bdir / "building.epjson"
     if not src.is_file():
         src = next(bdir.glob("*.epJSON"))
-    b = json.loads(src.read_text())
+    b = json.load(open(src))
     epw = next(bdir.glob("*.epw"))
     begin = tuple(int(x) for x in args.begin.split("-"))
     end = tuple(int(x) for x in args.end.split("-"))
@@ -947,6 +942,7 @@ def main():
             rng = [round(e - l, 3) for e, l, o in
                    zip(tp["Leaving_Condenser_Water_Temperature_Sensor"], tp["Entering_Condenser_Water_Temperature_Sensor"], on) if o]
             if appr:
+                import statistics as st
                 def pct(v, q):
                     v = sorted(v); return round(v[min(len(v) - 1, int(q * len(v)))], 2)
                 stats = {"ticks_tower_on": len(appr),

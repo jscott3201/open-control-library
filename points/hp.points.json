@@ -53,9 +53,17 @@
           {
             "ontology": "brick",
             "name": "Air_Temperature_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Water_Flow_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Water_Temperature_Sensor"
           }
         ],
-        "computation": "Canonical host-derived useful heating or cooling output (for example airflow x cp x temperature difference), represented as a Function output. Record derivation, mode sign convention, averaging, and sensor provenance. A physical thermal meter is a separate observable binding."
+        "computation": "Compute useful heating or cooling output from air-side or water-side mass flow, specific heat and temperature difference. Record the flow conversion, mode sign convention, averaging and sensor provenance. A physical thermal meter is a separate observable binding."
       },
       "description": "Delivered thermal output (heating or cooling), kW",
       "kind": "real",
@@ -70,7 +78,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Canonical host-derived useful heating or cooling output (for example airflow x cp x temperature difference), represented as a Function output. Record derivation, mode sign convention, averaging, and sensor provenance. A physical thermal meter is a separate observable binding."
+      "notes": "Compute useful heating or cooling output from air-side or water-side mass flow, specific heat and temperature difference. Record the flow conversion, mode sign convention, averaging and sensor provenance. A physical thermal meter is a separate observable binding."
     },
     {
       "name": "Active_Power_Sensor__Compressor",
@@ -108,7 +116,7 @@
         "name": "Outside_Air_Temperature_Sensor"
       },
       "component": null,
-      "belonging": "site",
+      "belonging": null,
       "description": "Outdoor air temperature",
       "kind": "real",
       "unit": "°C",
@@ -124,7 +132,7 @@
         ]
       },
       "provisional": false,
-      "notes": "Brick spelling is Outside_ (Outdoor_Air_Temperature_Sensor does not exist). Role-OutdoorAirIntake is 223P's only outdoor role; used by reference instance oa-temp. [HP dictionary] Brick class and 223P pattern carried over (equipment-independent); used by the COP baseline (regression axis) and defrost sanity test."
+      "notes": "Bind the unit's onboard ambient sensor for the unit-level reference (HP-0001, HP-0002 and HP-0008). A shared sensor is acceptable only if it represents the coil inlet. Brick spelling is Outside_ (Outdoor_Air_Temperature_Sensor does not exist). Role-OutdoorAirIntake is 223P's only outdoor role; used by reference instance oa-temp. [HP dictionary] Brick class and 223P pattern carried over (equipment-independent); used by the COP baseline (regression axis) and defrost sanity test."
     },
     {
       "name": "Supply_Air_Temperature_Sensor",
