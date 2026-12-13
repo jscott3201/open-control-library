@@ -14,10 +14,10 @@
       "maxLength": 256,
       "pattern": "^points/[a-z][a-z0-9-]*\\.points\\.json#[a-z][a-z0-9]*(_[a-z0-9]+)*$"
     },
-    "oclClass": {
+    "ocoClass": {
       "type": "string",
       "maxLength": 128,
-      "pattern": "^ocl:[A-Z][A-Za-z0-9]*$"
+      "pattern": "^oco:[A-Z][A-Za-z0-9_]*$"
     },
     "valueKind": {
       "enum": ["real", "integer", "boolean", "enumeration"]
@@ -31,6 +31,7 @@
         "qk": "http://qudt.org/vocab/quantitykind/",
         "unit": "http://qudt.org/vocab/unit/",
         "ocl": "urn:open-control-library:ontology:",
+        "oco": "https://w3id.org/open-control/brick#",
         "schema": "ocl:artifactVersion",
         "canonical_id": "ocl:canonicalRoutineId",
         "revision": "ocl:canonicalRoutineRevision",
@@ -223,7 +224,7 @@
         "@type": {"const": "ocl:SoftwareSignalBinding"},
         "kind": {"const": "software-signal"},
         "local_class": {
-          "$ref": "#/$defs/oclClass"
+          "$ref": "#/$defs/ocoClass"
         }
       }
     },
@@ -241,7 +242,7 @@
         "@type": {"const": "ocl:DerivedSignalBinding"},
         "kind": {"const": "derived-signal"},
         "local_class": {
-          "$ref": "#/$defs/oclClass"
+          "$ref": "#/$defs/ocoClass"
         },
         "output_id": {
           "$ref": "https://open-control-library.example/schemas/routine-common-v1.json#/$defs/localId"

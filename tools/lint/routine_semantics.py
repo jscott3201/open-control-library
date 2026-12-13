@@ -44,7 +44,8 @@ FIXTURE_SCHEMAS = {
     PROFILE_FIXTURE: routine_schemas.SEMANTIC_PROFILE_ID,
     DERIVATION_FIXTURE: routine_schemas.DERIVATION_MANIFEST_ID,
 }
-LOCAL_NAMESPACE = "urn:open-control-library:ontology:"
+LOCAL_NAMESPACE = EXPECTED_PINS["local"]["namespace"]
+NAMESPACES = {"ocl": LOCAL_NAMESPACE, "oco": EXPECTED_PINS["oco"]["namespace"]}
 SHAPE_NAMESPACE = "urn:open-control-library:shacl:routine:"
 SH = Namespace("http://www.w3.org/ns/shacl#")
 XSD_NAMESPACE = "http://www.w3.org/2001/XMLSchema#"
@@ -163,6 +164,9 @@ def _check_context_coverage(schemas_by_id, errors):
         if isinstance(schema, dict):
             property_names.update(_schema_property_names(schema))
     label = "routines/schemas/routine-semantic-profile.schema.json"
+    for prefix, namespace in NAMESPACES.items():
+        if context.get(prefix) != namespace:
+            errors.append(f"{label}: semanticContext must map {prefix} to {namespace}")
     for name in sorted(property_names - set(context)):
         errors.append(
             f"{label}: semanticContext has no JSON-LD mapping for schema property {name!r}"
@@ -189,9 +193,17 @@ def _parse_vocabulary(raw, errors):
     return graph
 
 
+def _parse_extension(repo_root, errors):
+    raw = verified_bytes(repo_root / EXTENSION, EXPECTED_PINS["oco"], errors)
+    if raw is None:
+        return None
+    return Graph().parse(data=raw, format="nt")
+
+
 def _shape_term_label(term):
     namespaces = (
         (LOCAL_NAMESPACE, "ocl:"),
+        (NAMESPACES["oco"], "oco:"),
         (SHAPE_NAMESPACE, "shape:"),
         (str(SH), "sh:"),
         (str(RDF), "rdf:"),
@@ -205,7 +217,7 @@ def _shape_term_label(term):
 
 
 def _parse_shapes(raw, vocabulary, errors):
-    if raw is None or vocabulary is None:
+    if raw is None or None in vocabulary.values():
         return None
     label = SHAPE_PATH.as_posix()
     start = len(errors)
@@ -230,22 +242,19 @@ def _parse_shapes(raw, vocabulary, errors):
         )
 
     owned_types = frozenset((OWL.Class, OWL.ObjectProperty, OWL.DatatypeProperty))
-    declared = {
-        subject
-        for subject, _, object_type in vocabulary.triples((None, RDF.type, None))
-        if object_type in owned_types
-    }
-    for term in sorted(
-        (
-            term
-            for term in used_terms
-            if str(term).startswith(LOCAL_NAMESPACE) and term not in declared
-        ),
-        key=str,
-    ):
-        errors.append(
-            f"{label}: OCL term {_shape_term_label(term)} is absent from the governed vocabulary"
-        )
+    for prefix, namespace in NAMESPACES.items():
+        declared = {
+            subject
+            for subject, _, object_type in vocabulary[prefix].triples(
+                (None, RDF.type, None)
+            )
+            if object_type in owned_types
+        }
+        for term in sorted(used_terms - declared, key=str):
+            if str(term).startswith(namespace):
+                errors.append(
+                    f"{label}: {prefix.upper()} term {_shape_term_label(term)} is absent from the governed vocabulary"
+                )
 
     for shape_type in (SH.NodeShape, SH.PropertyShape):
         for subject in sorted(graph.subjects(RDF.type, shape_type), key=str):
@@ -339,12 +348,18 @@ def _validate_shacl_graph(data_graph, shapes_graph, label, errors):
         errors.extend(diagnostics)
 
 
-def _check_local_class(value, label, graph, errors):
-    if not isinstance(value, str) or not value.startswith("ocl:") or graph is None:
+def _check_local_class(value, label, vocabulary, errors):
+    if not isinstance(value, str):
         return
-    term = URIRef(LOCAL_NAMESPACE + value.removeprefix("ocl:"))
+    prefix, _, name = value.partition(":")
+    graph = vocabulary.get(prefix)
+    if graph is None:
+        return
+    term = URIRef(NAMESPACES[prefix] + name)
     if (term, RDF.type, OWL.Class) not in graph:
-        errors.append(f"{label}: local class {value!r} is absent from the local vocabulary")
+        errors.append(
+            f"{label}: class {value!r} is absent from the {prefix} vocabulary"
+        )
 
 
 def _duplicates(rows, field, label, errors):
@@ -717,7 +732,6 @@ def validate(repo_root=REPO_ROOT):
     if pins is not None:
         compare_pins(pins, EXPECTED_PINS, PIN_PATH.as_posix(), errors)
 
-    verified_bytes(repo_root / EXTENSION, EXPECTED_PINS["oco"], errors)
     vocabulary_raw = _read_utf8_bytes(repo_root, VOCABULARY_PATH, errors)
     if vocabulary_raw is not None:
         actual_hash = hashlib.sha256(vocabulary_raw).hexdigest()
@@ -727,7 +741,10 @@ def validate(repo_root=REPO_ROOT):
                 f"{VOCABULARY_PATH.as_posix()}: SHA-256 must be {expected_hash}, "
                 f"found {actual_hash}"
             )
-    vocabulary = _parse_vocabulary(vocabulary_raw, errors)
+    vocabulary = {
+        "ocl": _parse_vocabulary(vocabulary_raw, errors),
+        "oco": _parse_extension(repo_root, errors),
+    }
 
     shapes_raw = _read_utf8_bytes(repo_root, SHAPE_PATH, errors)
     shapes = _parse_shapes(shapes_raw, vocabulary, errors)

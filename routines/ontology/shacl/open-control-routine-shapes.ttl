@@ -1,4 +1,5 @@
 @prefix ocl: <urn:open-control-library:ontology:> .
+@prefix oco: <https://w3id.org/open-control/brick#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix shape: <urn:open-control-library:shacl:routine:> .
@@ -499,7 +500,7 @@ shape:ManifestResetProperty a sh:PropertyShape ;
   sh:message "Manifest resetBehavior must match one governed branch." .
 
 shape:AlgorithmShape a sh:NodeShape ;
-  sh:class ocl:DerivationFunction ;
+  sh:class oco:DerivationFunction ;
   sh:nodeKind sh:IRI ;
   sh:closed true ;
   sh:ignoredProperties ( rdf:type ) ;
@@ -525,7 +526,7 @@ shape:OutputTypeProperty a sh:PropertyShape ;
   sh:path rdf:type ;
   sh:minCount 1 ;
   sh:maxCount 1 ;
-  sh:in ( ocl:DerivedSignal ocl:DerivedAggregate ) ;
+  sh:in ( oco:DerivedSignal oco:DerivedAggregate ) ;
   sh:message "Derivation output type must be DerivedSignal or DerivedAggregate." .
 
 shape:OutputIdProperty a sh:PropertyShape ;

@@ -87,7 +87,10 @@ class RoutineSemanticTests(unittest.TestCase):
         )
         shapes = routine_semantics._parse_shapes(
             (self.root / routine_semantics.SHAPE_PATH).read_bytes(),
-            vocabulary,
+            {
+                "ocl": vocabulary,
+                "oco": routine_semantics._parse_extension(self.root, errors),
+            },
             errors,
         )
         self.assertEqual(errors, [])
@@ -354,7 +357,7 @@ class RoutineSemanticTests(unittest.TestCase):
                 source={
                     "kind": "software-signal",
                     "signal_id": signal_id,
-                    "local_class": "ocl:SoftwareSignal",
+                    "local_class": "oco:SoftwareSignal",
                     "value_kind": "real",
                     "qudt_unit": "unit:DEG_C",
                     "member_id": "north-zone",
@@ -368,6 +371,33 @@ class RoutineSemanticTests(unittest.TestCase):
         source = graph.value(input_id, OCL.source)
         self.assertIsNotNone(source)
         self.assertIn((source, OCL.signalId, URIRef(signal_id)), graph)
+
+    def test_signal_classes_must_be_declared_by_the_extension(self):
+        profile = self.read_json(PROFILE_PATH)
+        binding = next(
+            role["binding"]
+            for role in profile["connector_roles"]
+            if role["binding"]["kind"] == "derived-signal"
+        )
+        binding["local_class"] = "oco:Max_Zone_Damper_Position"
+        self.write_json(PROFILE_PATH, profile)
+        self.assertEqual(routine_semantics.validate(self.root), [])
+        for term in (
+            "ocl:DerivedAggregate",
+            "oco:Unknown_Class",
+            "oco:ActiveMemberCount",
+        ):
+            with self.subTest(term=term):
+                binding["local_class"] = term
+                self.write_json(PROFILE_PATH, profile)
+                self.assert_error(f"class {term!r} is absent")
+
+    def test_shape_extension_terms_require_a_declaration(self):
+        path = self.root / routine_semantics.SHAPE_PATH
+        path.write_text(
+            path.read_text().replace("oco:DerivedSignal", "oco:Unknown_Class")
+        )
+        self.assert_error("OCO term oco:Unknown_Class is absent")
 
     def test_ontology_pin_constants_and_local_vocabulary_hash_are_enforced(self):
         pin_path = "routines/ontology/ontology-pins.json"

@@ -41,7 +41,7 @@
     "namespace": "urn:open-control-library:ontology:",
     "version": "0.1.0-draft",
     "path": "routines/ontology/ocl-vocabulary.ttl",
-    "sha256": "fcc79e8a100bee5fb96ae73472ea7887aeec5ea013e7cbc6f800068aa4451f0b"
+    "sha256": "85d21a1cb0243c384aaac3addca26f0c9c5964b0bbe38a4d0612526754e2c367"
   },
   "oco": {
     "namespace": "https://w3id.org/open-control/brick#",
