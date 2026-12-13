@@ -21,6 +21,65 @@ class FaultAliasTests(unittest.TestCase):
                 generate.read_fault_aliases(root)
 
 
+class GuideBookGenerationTests(unittest.TestCase):
+    def render(self, bindings):
+        with tempfile.TemporaryDirectory() as td:
+            source = Path(td)
+            destination = source / "output"
+            (source / "bindings.md").write_text(bindings)
+            (source / "replay.md").write_text("# Replay\n")
+            (source / "routines.md").write_text("# Routines\n")
+            registry = {
+                "bundles": [
+                    {"kind": "fault", "path": "faults/ahu/AHU-0016"},
+                    {
+                        "kind": "routine",
+                        "path": "routines/g36/zones/thermal/zone-state",
+                        "id": "G36-05-03-ZONE-STATE",
+                    },
+                ]
+            }
+            chapters = generate.build_guides(
+                registry, [("simultaneous-hc", "Overlap")], source, destination
+            )
+            return chapters, (destination / "bindings.md").read_text()
+
+    def test_guide_links_resolve_to_chapters_and_keep_fragments(self):
+        chapters, page = self.render(
+            "# Bind a point\n"
+            "[Fault](../../faults/ahu/AHU-0016/card.md)\n"
+            "[Zone](../../routines/g36/zones/thermal/zone-state/card.md)\n"
+            "[Signals](../../points/ahu.points.json)\n"
+            "[Overlap](../../playbooks/simultaneous-hc.md)\n"
+            "[Schema](../../SCHEMA.md#identity)\n"
+            "[Index](https://jscott3201.github.io/open-control-library/registry.html)\n"
+            "[Next](replay.md)\n"
+        )
+        self.assertIn("- [Bind a point](guides/bindings.md)", chapters)
+        self.assertIn("[Fault](../faults/ahu/AHU-0016.md)", page)
+        self.assertIn("[Zone](../routines/G36-05-03-ZONE-STATE/index.md)", page)
+        self.assertIn("[Signals](../points/ahu.md)", page)
+        self.assertIn("[Overlap](../playbooks/simultaneous-hc.md)", page)
+        self.assertIn("[Schema](../schema.md#identity)", page)
+        self.assertIn("[Index](../registry.md)", page)
+        self.assertIn("[Next](replay.md)", page)
+
+    def test_unmapped_repository_links_name_the_guide_and_target(self):
+        for path in ("playbooks/unknown.md", "faults/ahu/missing/card.md"):
+            with self.subTest(path=path), self.assertRaises(ValueError) as error:
+                self.render(f"# Bindings\n[Missing](../../{path}#details)")
+            self.assertIn("bindings.md", str(error.exception))
+            self.assertIn(path, str(error.exception))
+
+    def test_guide_needs_a_first_line_title_for_the_sidebar(self):
+        for text in ("", "#   \n", "## Subtitle", "\n# Title", "Title"):
+            with (
+                self.subTest(text=text),
+                self.assertRaisesRegex(ValueError, "bindings.md: .*H1"),
+            ):
+                self.render(text)
+
+
 class PointBookGenerationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

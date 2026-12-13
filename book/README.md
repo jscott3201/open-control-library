@@ -6,6 +6,10 @@ playbooks, clusters, point dictionaries, and SCHEMA.md are the source of
 truth, and `tools/book/generate.py` derives `book/src/` from them at build
 time (`book/src/` and `book/book/` are gitignored).
 
+Edit worked examples in `book/guides/`. Use repository-relative links from
+each page; `build_guides` maps them to the generated chapters. Register new
+guides there in reading order. Each opening heading supplies its sidebar title.
+
 ## Local preview
 
 ```sh
