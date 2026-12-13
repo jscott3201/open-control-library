@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1750 430" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2270 1010" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" role="img" aria-labelledby="title desc">
+  <title id="title">AHU-0023 block graph</title>
+  <desc id="desc">Completed-day SAT setpoint range detector on a host 300 second tick. State held in UnitDelay (300 s) priorDay, priorCount, priorLow and priorHigh is the previous tick. dayStep = IntegerToReal(local_day) minus priorDay; yesterday is true only when dayStep is greater than 0 and less than 1.5, an exactly plus-one day change. On any day change carriedCount resets to 0, otherwise it carries priorCount; nextCount adds one only on sample_ok ticks. priorLow and priorHigh accumulate min and max of accepted sat_sp, seeded by the first accepted sample of a day (haveSamples, carriedCount greater than 0) and masked when sample_ok is false. At the single close tick, outputs read the prior (completed-day) state: yDayOk = priorCount greater than 9 and yesterday; range = priorHigh minus priorLow; flat when range is at most 10/9 kelvin; yFault = yDayOk and flat. The next state resets accumulation for the new day on the same tick. If yDayOk is false there is no verdict. At a valid close, yFault false is a clear.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8590"/>
@@ -6,96 +8,272 @@
   </defs>
 
   <!-- boundary inputs -->
-  <rect x="12" y="80" width="120" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
-  <text x="72" y="99" text-anchor="middle" fill="#1e3a8a">sat_sp</text>
-  <rect x="12" y="300" width="120" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
-  <text x="72" y="319" text-anchor="middle" fill="#1e3a8a">oat</text>
-
-  <!-- sp chain -->
-  <rect x="170" y="40" width="160" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="250" y="60" text-anchor="middle" fill="#24292f" font-weight="bold">spRef</text>
-  <text x="250" y="78" text-anchor="middle" fill="#57606a" font-size="11">Sampler · 7 d</text>
-
-  <rect x="390" y="80" width="130" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="455" y="100" text-anchor="middle" fill="#24292f" font-weight="bold">spDev</text>
-  <text x="455" y="118" text-anchor="middle" fill="#57606a" font-size="11">Subtract</text>
-
-  <rect x="560" y="80" width="90" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="605" y="100" text-anchor="middle" fill="#24292f" font-weight="bold">spAbs</text>
-  <text x="605" y="118" text-anchor="middle" fill="#57606a" font-size="11">Abs</text>
-
-  <rect x="690" y="80" width="170" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="775" y="100" text-anchor="middle" fill="#24292f" font-weight="bold">spFlat</text>
-  <text x="775" y="118" text-anchor="middle" fill="#57606a" font-size="11">LessThreshold · 1 °C</text>
-
-  <rect x="900" y="80" width="170" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="985" y="100" text-anchor="middle" fill="#24292f" font-weight="bold">spFlatHeld</text>
-  <text x="985" y="118" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 7 d</text>
-
-  <!-- oat chain -->
-  <rect x="170" y="260" width="160" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="250" y="280" text-anchor="middle" fill="#24292f" font-weight="bold">oatRef</text>
-  <text x="250" y="298" text-anchor="middle" fill="#57606a" font-size="11">Sampler · 7 d</text>
-
-  <rect x="390" y="300" width="130" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="455" y="320" text-anchor="middle" fill="#24292f" font-weight="bold">oatDev</text>
-  <text x="455" y="338" text-anchor="middle" fill="#57606a" font-size="11">Subtract</text>
-
-  <rect x="560" y="300" width="90" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="605" y="320" text-anchor="middle" fill="#24292f" font-weight="bold">oatAbs</text>
-  <text x="605" y="338" text-anchor="middle" fill="#57606a" font-size="11">Abs</text>
-
-  <rect x="690" y="300" width="170" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="775" y="320" text-anchor="middle" fill="#24292f" font-weight="bold">oatFlat</text>
-  <text x="775" y="338" text-anchor="middle" fill="#57606a" font-size="11">LessThreshold · 4 °C</text>
-
-  <rect x="900" y="300" width="170" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="985" y="320" text-anchor="middle" fill="#24292f" font-weight="bold">oatFlatHeld</text>
-  <text x="985" y="338" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 7 d</text>
-
-  <rect x="1110" y="300" width="90" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1155" y="320" text-anchor="middle" fill="#24292f" font-weight="bold">oatVaried</text>
-  <text x="1155" y="338" text-anchor="middle" fill="#57606a" font-size="11">Not</text>
-
-  <!-- conjunction + persistence -->
-  <rect x="1250" y="150" width="140" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1320" y="170" text-anchor="middle" fill="#24292f" font-weight="bold">flatAndEval</text>
-  <text x="1320" y="188" text-anchor="middle" fill="#57606a" font-size="11">And</text>
-
-  <rect x="1440" y="150" width="160" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1520" y="170" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
-  <text x="1520" y="188" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 24 h</text>
-
-  <!-- boundary outputs -->
-  <rect x="1630" y="160" width="90" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
-  <text x="1675" y="179" text-anchor="middle" fill="#7f1d1d">yFault</text>
-  <rect x="1250" y="380" width="140" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
-  <text x="1320" y="399" text-anchor="middle" fill="#78350f">yOatVaried</text>
-
-  <!-- wires -->
-  <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
-    <path d="M 132 95 H 150 V 65 H 168"/>
-    <path d="M 132 95 H 370 V 93 H 388"/>
-    <path d="M 330 65 H 370 V 117 H 388"/>
-    <path d="M 520 105 H 558"/>
-    <path d="M 650 105 H 688"/>
-    <path d="M 860 105 H 898"/>
-    <path d="M 1070 105 H 1210 V 168 H 1248"/>
-
-    <path d="M 132 315 H 150 V 285 H 168"/>
-    <path d="M 132 315 H 370 V 313 H 388"/>
-    <path d="M 330 285 H 370 V 337 H 388"/>
-    <path d="M 520 325 H 558"/>
-    <path d="M 650 325 H 688"/>
-    <path d="M 860 325 H 898"/>
-    <path d="M 1070 325 H 1108"/>
-    <path d="M 1200 325 H 1220 V 182 H 1248"/>
-    <path d="M 1200 325 H 1220 V 395 H 1248"/>
-
-    <path d="M 1390 175 H 1438"/>
-    <path d="M 1600 175 H 1628"/>
+  <g>
+    <rect x="12" y="40" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="82" y="59" text-anchor="middle" fill="#1e3a8a">local_day</text>
+    <rect x="12" y="290" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="82" y="309" text-anchor="middle" fill="#1e3a8a">sample_ok</text>
+    <rect x="12" y="490" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="82" y="509" text-anchor="middle" fill="#1e3a8a">sat_sp</text>
   </g>
 
-  <!-- annotation -->
-  <text x="1155" y="378" fill="#7d8590" font-size="11">false ⇒ NO_EVAL</text>
+  <!-- day tracking and close condition -->
+  <g>
+    <rect x="210" y="40" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="310" y="60" text-anchor="middle" fill="#24292f" font-weight="bold">dayNumber</text>
+    <text x="310" y="78" text-anchor="middle" fill="#57606a" font-size="10">Conversions.IntegerToReal</text>
+
+    <rect x="470" y="40" width="210" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="575" y="60" text-anchor="middle" fill="#24292f" font-weight="bold">priorDay</text>
+    <text x="575" y="78" text-anchor="middle" fill="#57606a" font-size="10">Discrete.UnitDelay · 300 s</text>
+
+    <rect x="740" y="40" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="840" y="60" text-anchor="middle" fill="#24292f" font-weight="bold">dayStep</text>
+    <text x="840" y="78" text-anchor="middle" fill="#57606a" font-size="10">Reals.Subtract · u1−u2</text>
+
+    <rect x="1000" y="40" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1115" y="60" text-anchor="middle" fill="#24292f" font-weight="bold">newDay</text>
+    <text x="1115" y="78" text-anchor="middle" fill="#57606a" font-size="10">GreaterThreshold · t = 0</text>
+
+    <rect x="1000" y="118" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1115" y="138" text-anchor="middle" fill="#24292f" font-weight="bold">adjacent</text>
+    <text x="1115" y="156" text-anchor="middle" fill="#57606a" font-size="10">LessThreshold · t = 1.5</text>
+
+    <rect x="740" y="118" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="840" y="138" text-anchor="middle" fill="#24292f" font-weight="bold">magnitude</text>
+    <text x="840" y="156" text-anchor="middle" fill="#57606a" font-size="10">Reals.Abs</text>
+
+    <rect x="1000" y="196" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1115" y="216" text-anchor="middle" fill="#24292f" font-weight="bold">changedDay</text>
+    <text x="1115" y="234" text-anchor="middle" fill="#57606a" font-size="10">GreaterThreshold · t = 0</text>
+
+    <rect x="1300" y="79" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1400" y="99" text-anchor="middle" fill="#24292f" font-weight="bold">yesterday</text>
+    <text x="1400" y="117" text-anchor="middle" fill="#57606a" font-size="10">Logical.And</text>
+  </g>
+  <text x="210" y="108" fill="#57606a" font-size="11">dayStep = dayNumber − priorDay · newDay: dayStep &gt; 0 · adjacent: dayStep &lt; 1.5 · yesterday = newDay ∧ adjacent ⇔ exactly +1 day (close tick)</text>
+
+  <!-- accepted-sample count state -->
+  <g>
+    <rect x="210" y="285" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="310" y="305" text-anchor="middle" fill="#24292f" font-weight="bold">priorCount</text>
+    <text x="310" y="323" text-anchor="middle" fill="#57606a" font-size="10">Discrete.UnitDelay · 300 s</text>
+
+    <rect x="210" y="375" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="310" y="395" text-anchor="middle" fill="#24292f" font-weight="bold">zero</text>
+    <text x="310" y="413" text-anchor="middle" fill="#57606a" font-size="10">Sources.Constant · k = 0.0</text>
+
+    <rect x="470" y="305" width="260" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="600" y="325" text-anchor="middle" fill="#24292f" font-weight="bold">carriedCount</text>
+    <text x="600" y="343" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+
+    <rect x="790" y="240" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="890" y="260" text-anchor="middle" fill="#24292f" font-weight="bold">oneMore</text>
+    <text x="890" y="278" text-anchor="middle" fill="#57606a" font-size="10">AddParameter · p = 1.0</text>
+
+    <rect x="790" y="345" width="260" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="920" y="365" text-anchor="middle" fill="#24292f" font-weight="bold">nextCount</text>
+    <text x="920" y="383" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+
+    <rect x="1110" y="285" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1225" y="305" text-anchor="middle" fill="#24292f" font-weight="bold">haveSamples</text>
+    <text x="1225" y="323" text-anchor="middle" fill="#57606a" font-size="10">GreaterThreshold · t = 0</text>
+
+    <rect x="1110" y="410" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1225" y="430" text-anchor="middle" fill="#24292f" font-weight="bold">sufficient</text>
+    <text x="1225" y="448" text-anchor="middle" fill="#57606a" font-size="10">GreaterThreshold · t = 9.0</text>
+  </g>
+  <text x="210" y="469" fill="#57606a" font-size="11">carriedCount = changedDay ? zero : priorCount · nextCount = sample_ok ? carriedCount+1 : carriedCount · haveSamples = carriedCount &gt; 0 (t = 0 defaults) · sufficient: priorCount &gt; 9 (≥10 accepted)</text>
+
+  <!-- accepted sat_sp extrema state -->
+  <g>
+    <rect x="210" y="475" width="210" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="315" y="495" text-anchor="middle" fill="#24292f" font-weight="bold">priorLow</text>
+    <text x="315" y="513" text-anchor="middle" fill="#57606a" font-size="10">Discrete.UnitDelay · 300 s</text>
+
+    <rect x="470" y="505" width="210" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="575" y="525" text-anchor="middle" fill="#24292f" font-weight="bold">withLow</text>
+    <text x="575" y="543" text-anchor="middle" fill="#57606a" font-size="10">Reals.Min</text>
+
+    <rect x="790" y="535" width="220" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="900" y="555" text-anchor="middle" fill="#24292f" font-weight="bold">seedLow</text>
+    <text x="900" y="573" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+
+    <rect x="1070" y="565" width="260" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1200" y="585" text-anchor="middle" fill="#24292f" font-weight="bold">nextLow</text>
+    <text x="1200" y="603" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+
+    <rect x="210" y="685" width="210" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="315" y="705" text-anchor="middle" fill="#24292f" font-weight="bold">priorHigh</text>
+    <text x="315" y="723" text-anchor="middle" fill="#57606a" font-size="10">Discrete.UnitDelay · 300 s</text>
+
+    <rect x="470" y="715" width="210" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="575" y="735" text-anchor="middle" fill="#24292f" font-weight="bold">withHigh</text>
+    <text x="575" y="753" text-anchor="middle" fill="#57606a" font-size="10">Reals.Max</text>
+
+    <rect x="790" y="745" width="220" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="900" y="765" text-anchor="middle" fill="#24292f" font-weight="bold">seedHigh</text>
+    <text x="900" y="783" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+
+    <rect x="1070" y="775" width="260" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1200" y="795" text-anchor="middle" fill="#24292f" font-weight="bold">nextHigh</text>
+    <text x="1200" y="813" text-anchor="middle" fill="#57606a" font-size="10">Reals.Switch</text>
+  </g>
+  <text x="210" y="668" fill="#57606a" font-size="11">withLow = min(priorLow, sat_sp) · seedLow = haveSamples ? withLow : sat_sp · nextLow = sample_ok ? seedLow : priorLow — masked ticks contribute no sample</text>
+  <text x="210" y="872" fill="#57606a" font-size="11">withHigh = max(priorHigh, sat_sp) · seedHigh = haveSamples ? withHigh : sat_sp · nextHigh = sample_ok ? seedHigh : priorHigh — any local_day change resets carriedCount (extrema re-seed on first accepted sample)</text>
+
+  <!-- completed-day range and verdict -->
+  <g>
+    <rect x="470" y="880" width="200" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="570" y="900" text-anchor="middle" fill="#24292f" font-weight="bold">range</text>
+    <text x="570" y="918" text-anchor="middle" fill="#57606a" font-size="10">Reals.Subtract · u1−u2</text>
+
+    <rect x="730" y="880" width="300" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="880" y="900" text-anchor="middle" fill="#24292f" font-weight="bold">rangeThreshold</text>
+    <text x="880" y="918" text-anchor="middle" fill="#57606a" font-size="10">GreaterThreshold · t = 1.1111111111111112 K</text>
+
+    <rect x="1090" y="880" width="170" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1175" y="900" text-anchor="middle" fill="#24292f" font-weight="bold">flat</text>
+    <text x="1175" y="918" text-anchor="middle" fill="#57606a" font-size="10">Logical.Not</text>
+
+    <rect x="1570" y="180" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1685" y="200" text-anchor="middle" fill="#24292f" font-weight="bold">evaluable</text>
+    <text x="1685" y="218" text-anchor="middle" fill="#57606a" font-size="10">Logical.And</text>
+
+    <rect x="1880" y="280" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1995" y="300" text-anchor="middle" fill="#24292f" font-weight="bold">fault</text>
+    <text x="1995" y="318" text-anchor="middle" fill="#57606a" font-size="10">Logical.And</text>
+  </g>
+
+  <!-- boundary outputs -->
+  <rect x="2150" y="289" width="90" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="2195" y="308" text-anchor="middle" fill="#7f1d1d">yFault</text>
+  <rect x="1880" y="189" width="140" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
+  <text x="1950" y="208" text-anchor="middle" fill="#78350f">yDayOk</text>
+
+  <!-- feedforward wires -->
+  <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M 152 55 H 206"/>
+    <path d="M 410 64 H 466"/>
+    <path d="M 445 64 V 25 H 710 V 52 H 736"/>
+    <path d="M 680 64 H 710 V 76 H 736"/>
+    <path d="M 940 64 H 996"/>
+    <path d="M 975 64 V 142 H 996"/>
+    <path d="M 962 64 V 175 H 710 V 142 H 736"/>
+    <path d="M 940 142 H 950 V 220 H 996"/>
+    <path d="M 1230 64 H 1265 V 91 H 1296"/>
+    <path d="M 1230 142 H 1265 V 115 H 1296"/>
+    <path d="M 1230 220 H 1250 V 186 H 460 V 329 H 466"/>
+
+    <path d="M 410 309 H 445 V 341 H 466"/>
+    <path d="M 410 399 H 455 V 317 H 466"/>
+    <path d="M 730 329 H 760 V 264 H 786"/>
+    <path d="M 760 299 H 1085 V 309 H 1106"/>
+    <path d="M 760 329 V 383 H 786"/>
+    <path d="M 990 264 H 1020 V 311 H 775 V 357 H 786"/>
+    <path d="M 435 309 V 455 H 1093 V 434 H 1106"/>
+    <path d="M 1340 309 H 1390 V 635 H 765 V 559 H 786"/>
+    <path d="M 1390 635 V 845 H 765 V 769 H 786"/>
+    <path d="M 1340 434 H 1490 V 216 H 1566"/>
+
+    <path d="M 420 499 H 445 V 517 H 466"/>
+    <path d="M 445 499 V 603 H 1066"/>
+    <path d="M 680 529 H 712 V 547 H 786"/>
+    <path d="M 1010 559 H 1040 V 577 H 1066"/>
+    <path d="M 420 709 H 445 V 727 H 466"/>
+    <path d="M 445 709 V 813 H 1066"/>
+    <path d="M 680 739 H 712 V 757 H 786"/>
+    <path d="M 1010 769 H 1040 V 787 H 1066"/>
+
+    <path d="M 435 499 V 916 H 466"/>
+    <path d="M 420 709 H 450 V 892 H 466"/>
+    <path d="M 670 904 H 726"/>
+    <path d="M 1030 904 H 1086"/>
+    <path d="M 1260 904 H 1820 V 316 H 1876"/>
+    <path d="M 1500 103 H 1525 V 192 H 1566"/>
+    <path d="M 1800 204 H 1876"/>
+    <path d="M 1840 204 V 292 H 1876"/>
+    <path d="M 2110 304 H 2146"/>
+  </g>
+
+  <!-- sample_ok fan-out trunk -->
+  <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M 152 305 H 175 V 369 H 786"/>
+    <path d="M 175 305 V 589 H 1066"/>
+    <path d="M 175 305 V 799 H 1066"/>
+  </g>
+  <circle cx="175" cy="369" r="3" fill="#7d8590"/>
+  <circle cx="175" cy="589" r="3" fill="#7d8590"/>
+  <circle cx="175" cy="799" r="3" fill="#7d8590"/>
+
+  <!-- sat_sp fan-out trunk -->
+  <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M 152 505 H 160 V 541 H 466"/>
+    <path d="M 160 505 V 573 H 786"/>
+    <path d="M 160 505 V 751 H 466"/>
+    <path d="M 160 505 V 783 H 786"/>
+  </g>
+  <circle cx="160" cy="541" r="3" fill="#7d8590"/>
+  <circle cx="160" cy="573" r="3" fill="#7d8590"/>
+  <circle cx="160" cy="751" r="3" fill="#7d8590"/>
+  <circle cx="160" cy="783" r="3" fill="#7d8590"/>
+
+  <!-- feedback: next state returns to prior UnitDelay inputs -->
+  <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M 1050 369 H 1080 V 435 H 185 V 309 H 206"/>
+    <path d="M 1330 589 H 1360 V 645 H 185 V 499 H 206"/>
+    <path d="M 1330 799 H 1360 V 855 H 185 V 709 H 206"/>
+  </g>
+  <circle cx="445" cy="64" r="3" fill="#7d8590"/>
+  <circle cx="962" cy="64" r="3" fill="#7d8590"/>
+  <circle cx="975" cy="64" r="3" fill="#7d8590"/>
+  <circle cx="435" cy="309" r="3" fill="#7d8590"/>
+  <circle cx="435" cy="499" r="3" fill="#7d8590"/>
+  <circle cx="445" cy="499" r="3" fill="#7d8590"/>
+  <circle cx="445" cy="709" r="3" fill="#7d8590"/>
+  <circle cx="760" cy="329" r="3" fill="#7d8590"/>
+  <circle cx="760" cy="299" r="3" fill="#7d8590"/>
+  <circle cx="1390" cy="635" r="3" fill="#7d8590"/>
+  <circle cx="1840" cy="204" r="3" fill="#7d8590"/>
+  <text x="1570" y="400" fill="#57606a" font-size="11">Dots mark joins; crossing wires without a dot are separate.</text>
+
+  <!-- port labels -->
+  <g fill="#7d8590" font-size="10">
+    <text x="736" y="55" text-anchor="end">u1</text>
+    <text x="736" y="79" text-anchor="end">u2</text>
+    <text x="1296" y="94" text-anchor="end">u1</text>
+    <text x="1296" y="118" text-anchor="end">u2</text>
+    <text x="466" y="320" text-anchor="end">u1</text>
+    <text x="466" y="332" text-anchor="end">u2</text>
+    <text x="466" y="344" text-anchor="end">u3</text>
+    <text x="786" y="360" text-anchor="end">u1</text>
+    <text x="786" y="372" text-anchor="end">u2</text>
+    <text x="786" y="386" text-anchor="end">u3</text>
+    <text x="466" y="520" text-anchor="end">u1</text>
+    <text x="466" y="544" text-anchor="end">u2</text>
+    <text x="786" y="550" text-anchor="end">u1</text>
+    <text x="786" y="562" text-anchor="end">u2</text>
+    <text x="786" y="576" text-anchor="end">u3</text>
+    <text x="1066" y="580" text-anchor="end">u1</text>
+    <text x="1066" y="592" text-anchor="end">u2</text>
+    <text x="1066" y="606" text-anchor="end">u3</text>
+    <text x="466" y="730" text-anchor="end">u1</text>
+    <text x="466" y="754" text-anchor="end">u2</text>
+    <text x="786" y="760" text-anchor="end">u1</text>
+    <text x="786" y="772" text-anchor="end">u2</text>
+    <text x="786" y="786" text-anchor="end">u3</text>
+    <text x="1066" y="790" text-anchor="end">u1</text>
+    <text x="1066" y="802" text-anchor="end">u2</text>
+    <text x="1066" y="816" text-anchor="end">u3</text>
+    <text x="466" y="895" text-anchor="end">u1</text>
+    <text x="466" y="919" text-anchor="end">u2</text>
+    <text x="1564" y="212" text-anchor="end">u1</text>
+    <text x="1564" y="188" text-anchor="end">u2</text>
+    <text x="1874" y="288" text-anchor="end">u1</text>
+    <text x="1874" y="312" text-anchor="end">u2</text>
+  </g>
+
+  <!-- output timing annotation -->
+  <text x="470" y="965" fill="#57606a" font-size="11">close tick (one 300 s tick): outputs read prior* completed-day state — yDayOk = sufficient ∧ yesterday · range = priorHigh − priorLow · flat = range ≤ 10/9 K (equality flat)</text>
+  <text x="470" y="987" fill="#57606a" font-size="11">yDayOk false = NO_EVAL · at a valid close, yFault false = clear · the close tick starts the next day's accumulation</text>
 </svg>

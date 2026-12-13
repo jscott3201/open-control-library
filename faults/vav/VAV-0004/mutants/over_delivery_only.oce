@@ -1,0 +1,25 @@
+sequence vav_0004
+derived_from none
+in zone_airflow : Real
+in zone_airflow_sp : Real
+out yFault : Boolean
+out ySetpointOk : Boolean
+block err = CDL.Reals.Subtract
+block ratio = CDL.Reals.Divide
+block ratioHigh = CDL.Reals.GreaterThreshold(t = 0.3)
+block spOk = CDL.Reals.GreaterThreshold(t = 50.0)
+block gate = CDL.Logical.And
+block track = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+err.y -> ratio.u1
+ratio.y -> ratioHigh.u
+ratioHigh.y -> gate.u1
+spOk.y -> gate.u2
+spOk.y -> ySetpointOk
+gate.y -> track.u
+track.y -> persist.u
+persist.y -> yFault
+zone_airflow -> err.u1
+zone_airflow_sp -> err.u2
+zone_airflow_sp -> ratio.u2
+zone_airflow_sp -> spOk.u

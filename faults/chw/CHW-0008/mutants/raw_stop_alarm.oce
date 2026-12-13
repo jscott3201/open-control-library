@@ -1,0 +1,27 @@
+sequence chw_0008
+derived_from none
+in chiller_cmd : Boolean
+in chiller_status : Boolean
+out yFault : Boolean
+out yFailToStart : Boolean
+out yUnexpectedRun : Boolean
+block notSts = CDL.Logical.Not
+block failCond = CDL.Logical.And
+block startProof = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+block notCmd = CDL.Logical.Not
+block runCond = CDL.Logical.And
+block stopProof = CDL.Logical.TrueDelay(delayTime = 120.0, delayOnInit = true)
+block anyDir = CDL.Logical.Or
+notSts.y -> failCond.u2
+failCond.y -> startProof.u
+startProof.y -> anyDir.u2
+startProof.y -> yFailToStart
+notCmd.y -> runCond.u1
+runCond.y -> stopProof.u
+runCond.y -> anyDir.u1
+stopProof.y -> yUnexpectedRun
+anyDir.y -> yFault
+chiller_cmd -> failCond.u1
+chiller_cmd -> notCmd.u
+chiller_status -> runCond.u2
+chiller_status -> notSts.u

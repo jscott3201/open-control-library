@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: FCU-0002
 name: SAT too low in full heating
 equipment: fcu
@@ -56,9 +58,10 @@ emissions:
   scope: "1"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:59e930986b1feb94a2708f0b1cb1f1e1"
-  date: 2026-11-09
+  content_id: "oce:canon1:c7513810e22c6fd2191f7bbe81f298a4222df6562cf9341e2235788a6972bc88"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:f907ab74753633f75789a0ee821d531d"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -84,7 +87,7 @@ yFault     = ((sat_sp − sat) > epsilon_sat AND yHtgFullOk)
              sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![FCU-0002 block graph](diagram.svg)
 
@@ -100,7 +103,7 @@ shortfall of exactly 1.0 °C is not a fault and a valve reporting exactly 99.0% 
 not full, which matters on quantized valve commands (see Deviations). `persist`
 requires 30 continuous minutes, riding out a morning recovery from night
 setback; recovery is immediate because `TrueDelay` has no off-delay, and
-`delayOnInit = true` holds the window across a restart.
+`delayOnInit = true` requires the full delay again on restart.
 
 ## Possible Diagnoses
 
@@ -212,11 +215,32 @@ Order the service by scope. Step 2.2 of the
 the hot water supply temperature adequate? — and it belongs first because it is
 free, remote, and explains the correlated case: if every FCU on a riser reports
 at once, no coil is fouled, a reset schedule is. If one unit reports and its
-neighbours do not, step 3.1 is the visit — bleed the coil, then clean it, then
-verify the valve actually strokes. Diagnosis 4 sits outside that order, and the
+neighbours do not, step 3.1 covers bleeding and cleaning the coil.
+For Diagnosis 3, also verify that the valve actually strokes. Diagnosis 4 sits outside that order, and the
 cheapest way to rule it in is to compare the discharge reading against return
 air with the valve closed.
 
 Expect FCU-0005 on the same units in the opposite season: a heating valve worn
 enough not to seat is a valve that will also fail to open fully, and the same
 seat that leaks in July starves the coil in January.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+heating-role setpoint binding; fan-failure confound; settling after mode
+change.
+
+**Evidence.** sat_sp is the discharge setpoint actively controlled to in
+heating (OS#1) — not a design constant; record its source. Fan must be proven
+delivering air: a failed fan with the valve pinned open produces this exact
+signature and is a fan fault, not a coil fault.
+
+**State.** Mode delay after any operating-state change (the card notes G36's 30
+min AHU value; the FCU site value is commissioned, the graph carries no timer):
+withhold and restart persistence. Invalid samples are not fed and break
+continuity (timers restart on recovery); rebinding starts a new instance.
+
+**Verdict.** Outside heating OS#1, fan unproven, or sat health uncleared →
+NO_EVAL.

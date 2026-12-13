@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: VFD-0005
 name: VFD not in remote automatic control
 equipment: vfd
@@ -48,9 +50,10 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:a947f42d0ecc74fcad7c622f071d65fe"
-  date: 2026-11-09
+  content_id: "oce:canon1:d539355ea0bc102f5f3693e61e5f200339b8fa85b30019060c4a3b872e2015fc"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:8dbc56773f2cac8524706eb4c2e567af"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description
@@ -75,7 +78,7 @@ yFault   = TrueDelay(yNotAuto OR yBypass, mode_settle_time)
 The CXF uses an equivalent factored candidate, `vfd_enable_cmd AND (not_auto OR
 vfd_bypass_status)`, so the final enable has one meaning throughout.
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VFD-0005 block graph](diagram.svg)
 

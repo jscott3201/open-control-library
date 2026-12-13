@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HP-0008
 name: Auxiliary heat active above lockout with compressor running
 equipment: hp
@@ -62,9 +64,10 @@ emissions:
   scope: "1/2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:8917cda230eb3df1fff05a46442b7cf9"
-  date: 2026-11-09
+  content_id: "oce:canon1:8eb256411b99b593b3f821e4d39f65b754b2066582af0e5b2a630b66296a9768"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:c7c55466f3e0201349aad29ad1162713"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

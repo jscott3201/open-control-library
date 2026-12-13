@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: FCU-0003
 name: SAT too high in full cooling
 equipment: fcu
@@ -57,9 +59,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:f33110926b9fc6d206913b6ce4dea351"
-  date: 2026-11-09
+  content_id: "oce:canon1:18ea474c542373b3375050da3b519bb4cd95774496451fcaccfdf82a397e03c9"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:73175b85ae71e56f45943f9e57d3dac4"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -87,7 +90,7 @@ yFault = (sp_gap > sat_error_threshold) AND yClgFullOk,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![FCU-0003 block graph](diagram.svg)
 
@@ -97,10 +100,10 @@ half that gives the miss its meaning — a discharge above setpoint at a part-op
 valve is a control loop doing its job, and only a loop that has run out of coil
 is evidence of a defect. It feeds `both` and also leaves the block as
 `yClgFullOk`, so a host can tell the two silences apart: silence with
-`yClgFullOk` true is a coil keeping up, silence with it false is a loop that
-still has valve left to give, about which this rule has nothing to say. Both
-comparisons are strict, so a miss sitting exactly on 1.0 °C and a command parked
-exactly on 99.0% both read healthy — the second matters on quantized commands
+`yClgFullOk` true means no sustained miss has been detected; with it false,
+the valve is not at full command and the host reports NO_EVAL. Both
+comparisons are strict, so a miss of exactly 1.0 °C at full command reads clear;
+a command of exactly 99.0% means NO_EVAL, which matters on quantized commands
 (see Deviations). `persist` requires 30 continuous minutes, which separates a
 failed coil from a morning pulldown or a room coming out of setback;
 `delayOnInit = true` puts the alarm at exactly 1800 s from a miss already
@@ -218,10 +221,10 @@ same unit.
   library's standing choice: a violation already present at load waits out the
   full 30 minutes instead of alarming on the first tick after a restart.
 - **Frontmatter `clusters`, `suppresses` and `suppressed_by` are empty.** The
-  cluster set defines no FCU cluster and this card does not edit it. The
-  relationships to FCU-0002 (the mirror), FCU-0004 (a cooling leak, which
-  makes the discharge colder and so cannot explain this fault) and FCU-0005 (a
-  heating leak, which can) are carried by `related` and the shared playbook.
+  cluster set defines no FCU cluster and this card does not edit it. This card's
+  `related` list includes FCU-0002 (the mirror) and FCU-0004 (a cooling leak,
+  which makes the discharge colder and cannot explain this fault). A heating
+  leak can: FCU-0005 links back to this card and shares its playbook.
 
 ## Notes
 
@@ -238,8 +241,28 @@ afternoon. Omit the rule on such a unit rather than bind it; that is the common
 case on older fan coils.
 
 The [fcu-faults](../../../playbooks/fcu-faults.md) playbook orders the service,
-and its step 1.2 has the right instruction: rule out the plant first, because a
+and its step 1.4 has the right instruction: rule out the plant first, because a
 CHW riser running warm produces this fault simultaneously on every fan coil it
 serves, and the fleet-wide pattern is the cheapest discriminator available. A
 single unit alarming alone points at the coil, the valve, or the fan on that
 unit; step 3.1 covers the coil work.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+zone-control units with no discharge setpoint (omit); command vs feedback;
+settling.
+
+**Evidence.** sat_sp must be a discharge setpoint the sequence actually holds:
+many FCUs control to zone temperature with no discharge setpoint — on such a
+unit omit this rule rather than synthesizing one. clg_vlv_cmd is the issued
+command, not feedback (disagreement is a stuck-actuator finding).
+
+**State.** Settling after mode change, occupancy transition, or valve-sequence
+changeover withholds and restarts persistence. Invalid samples are not fed and
+break continuity (timers restart on recovery); rebinding starts a new instance.
+
+**Verdict.** Fan stopped (stagnant discharge air mimics lost capacity), wrong
+synthesized setpoint, or unknown state → NO_EVAL.

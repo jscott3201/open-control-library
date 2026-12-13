@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0035
 name: Supply air temperature too high for the zone population
 equipment: ahu
@@ -14,7 +16,7 @@ source:
   - "PNNL-27338 §2.3 (High SAT AIRCx) — the two-conjunct zone-population test and its published thresholds: percent_damper_threshold 60%, percent_reheat_threshold 25%, zone_high_damper_threshold 90%, reheat_on_threshold 10%, data_window 15 min"
   - "PNNL-27338 §2.3.1 — the auto-correction bounds (SAT setpoint lowered by sat_retuning = 1 °F per cycle, floored at min_sat_stpt = 50 °F), carried here as retuning guidance rather than graph"
   - "PNNL-25985 EEM-05 (SAT reset) — the savings basis shared with AHU-0019 and AHU-0023"
-  - "Sibling precedent: AHU-0019, the cold half of the same PNNL SAT AIRCx pair — graph shape, occupied gating, and the fraction-unit convention are mirrored from it; AHU-0024 for a host-derived zone aggregate as a boundary point"
+  - "Sibling precedent: AHU-0019, the cold half of the same PNNL SAT AIRCx pair — graph shape, occupied gating, and the fraction-unit convention are mirrored from it; AHU-0031 for a host-derived zone aggregate as a boundary point"
   - "Library extension: the HVAC FDD Reference v1.0 ch.9 carries no high-SAT population rule — see faults/ahu/README.md"
 g36: null
 clusters: [CLU-02]
@@ -23,7 +25,7 @@ suppressed_by: []
 related: [AHU-0019, AHU-0012, AHU-0013, AHU-0023]
 playbooks: [missing-reset]
 operating_states: "Occupied (OS 2, 3, 4) with the supply fan running — host-gated. PNNL-27338 §2.3 states the test for a running fan; dampers parked at an unoccupied position carry no cooling demand to read."
-preconditions: "AHU serving multiple zones, and both fractions aggregated by the host over the SAME zone population from the same scan — a damper fraction counted over all boxes against a reheat fraction counted over only the reheat-capable ones compares two different denominators and biases the rule toward firing. When the zone data is missing, stale, or covers too few zones for either fraction to mean anything, the verdict is NO_EVAL, not healthy. Written for single-duct VAV AHUs whose heating happens at the terminal box (PNNL-27338 §2.3): on a unit with its own heating coil, zone reheat is no longer the whole heating story and the second conjunct loses its meaning. Hosts should also suspend evaluation through morning pull-down, which produces this exact population signature while the building is still catching up."
+preconditions: "AHU serving multiple zones, and both fractions aggregated by the host over the SAME zone population from the same scan — a damper fraction counted over all boxes against a reheat fraction counted over only the reheat-capable ones compares two different denominators and can change the verdict. When the zone data is missing, stale, or covers too few zones for either fraction to mean anything, the verdict is NO_EVAL, not healthy. Written for single-duct VAV AHUs whose heating happens at the terminal box (PNNL-27338 §2.3): on a unit with its own heating coil, zone reheat is no longer the whole heating story and the second conjunct loses its meaning. Hosts should also suspend evaluation through morning pull-down, which produces this exact population signature while the building is still catching up."
 points:
   - zone_dmpr_fraction_open
   - zone_reheat_fraction
@@ -55,9 +57,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:e915d6c24ba9e0afb73391fb57df7b3f"
-  date: 2026-11-09
+  content_id: "oce:canon1:3d20235353b6da699e502a8c4886a1040dcaa9917f19ceb894455aaa39d93f85"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:60b5b47346c10c886a3e16e9148c82f3"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -81,12 +84,11 @@ yFault = zone_dmpr_fraction_open > damper_fraction_threshold
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0035 block graph](diagram.svg)
 
-Two threshold tests feed one conjunction and one timer, the mirror of AHU-0019
-with both comparisons reversed. Note what this rule does *not* read: no supply
+Two threshold tests feed one conjunction and one timer, a structure shared with AHU-0019. That rule compares the SAT setpoint and reheat fraction; this one compares the open-damper and reheat fractions. Note what this rule does *not* read: no supply
 air temperature and no setpoint. PNNL-27338 §2.3 infers "too high" entirely from
 the zone population, which means the rule fires just as readily on a unit that
 cannot make a correct setpoint as on one whose setpoint is set wrong — AHU-0013
@@ -158,9 +160,7 @@ operating emissions rate (MOER).
   the two cards symmetric and the rule wrong: a unit whose setpoint is correct and
   whose coil has failed is exactly the case this population test is good at.
 - **Both fractions are 0–1, not percent.** The source states 60% and 25%; the
-  points compared against carry unit `1`. Hosts feeding 0–100 never fire the
-  damper conjunct and always fire the reheat one — that is, the rule goes
-  permanently silent rather than noisy, which is the worse failure.
+  points compared against carry unit `1`. If percentages are supplied unscaled, a damper fraction entered as 45 exceeds 0.60 and reheat entered as 10 exceeds 0.25. This can hide a fault when reheat is nonzero or create a false one when reheat is zero.
 - **Per-zone counting thresholds stay in host configuration.** The 90% damper and
   10% reheat thresholds define `zone_dmpr_fraction_open` and
   `zone_reheat_fraction` in `points/ahu.points.json`, not this rule; library v1
@@ -187,5 +187,26 @@ playbook already carries both PNNL heuristics, this one included, and the fix is
 the same trim-and-respond programming AHU-0023 asks for — from the other end of
 the reset band. Run the pair. AHU-0019 firing on the same unit at a different
 hour is not a contradiction; it is a reset whose band is wrong in both
-directions, and CLU-02's trigger is the rule to fix. Membership in CLU-02 is
-declared here and belongs in `clusters/clusters.json` alongside AHU-0019.
+directions, and CLU-02's trigger is the rule to fix. CLU-02 lists this card alongside AHU-0019 in `clusters/clusters.json`.
+
+### Host requirements
+
+Evaluate a single-duct VAV AHU with terminal heating only, occupied in OS 2,
+3 or 4 with the supply fan running, outside morning pull-down. Record the
+served zones, per-zone damper-command and reheat-valve-command counting
+thresholds, freshness and minimum reporting count. Compute both 0–1 fractions
+from the same eligible zones on the same scan; do not narrow the reheat
+denominator to the reheat-capable boxes.
+
+Keep persistence across eligible scans while the high-damper fraction stays
+above its graph threshold and the reheat fraction stays below its threshold.
+A change in either numerator is not a reset; a false conjunct clears the
+timer. Unknown or excluded operating conditions, missing, stale, thin or
+mismatched aggregates, or absent commissioning criteria yield NO_EVAL and
+break continuity. Restart on recovery or when the population definition,
+counting criteria or bindings change.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+changing numerators through alarm maturity, one fraction crossing its limit,
+mismatched scans or denominators, pull-down and eligible recovery. The stamp
+covers graph replay only.

@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0031
 name: Supply fan operating at excessive static pressure
 equipment: ahu
@@ -8,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0031"
@@ -22,7 +24,7 @@ suppressed_by: []
 related: [AHU-0024, AHU-0001, FPB-0002]
 playbooks: [missing-reset]
 operating_states: "Occupied, fan running"
-preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max, as AHU-0024. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy."
+preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy."
 points:
   - dsp
   - dsp_sp
@@ -49,16 +51,17 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU fan energy
-  savings_range: 5-30% of fan energy (fan power scales with the cube of pressure; PNNL-25985 EEM-12)
+  savings_range: "No generic savings range claimed; the cited 5–30% of fan energy is a population estimate for excessive-static-pressure correction, not a prediction for this site (see runtime_estimation)"
   climate_sensitivity: neutral
-  runtime_estimation: "excess_fan_kw = ahu_fan_design_kw × [1 − (needed_dsp/actual_dsp)³]"
+  runtime_estimation: "Preferred: matched measured fan kW for a setpoint change — metered fan power before/after at comparable airflow, zone-damper demand and staging; the excess is the measured difference. No estimate from pressure alone, and no pressure-ratio cube: affinity relates power to speed along a FIXED system curve at homologous operating points (same damper positions/system resistance, flow proportional to speed, site-calibrated fan model). Lowering the setpoint changes damper positions and hence resistance, so a speed cube across that change — or across changed staging — is not valid; the optional bounded form excess_fan_kw ≈ measured_fan_kw × [1 − (needed_speed/actual_speed)³] applies only within one fixed system curve with measured speeds and metered power, never at simultaneously-fixed flow across a resistance change."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:7137eb21f1dba596056b75ab058fd631"
-  date: 2026-11-09
+  content_id: "oce:canon1:52ac8f86ab01b79f219f4d1b2b847220b4435310031120ecd90982a11965f4d9"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:57dd5a003ff40c60d0eb4d901efeffa9"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -66,10 +69,8 @@ verified:
 The fan holds duct static pressure at the top of its band while every zone
 damper sits well below fully open. Together those facts say the setpoint is
 higher than the system needs: the dampers are throttling away pressure the fan
-spent energy producing, and the excess leaves as noise, leakage, and heat. Fan
-power scales with the cube of pressure, so a setpoint 20% above what the worst
-zone needs costs roughly half again the fan energy — and trimming it back
-returns that energy immediately at no capital cost. DSP reset is absent in 74%
+spent energy producing, and the excess leaves as noise, leakage, and heat. Trimming an excessive setpoint can reduce fan energy. The pressure and damper
+readings alone do not say how much power a 20% setpoint change would save. DSP reset is absent in 74%
 of buildings (PNNL 151-building study); this is the CLU-02 member that catches
 the resulting operating symptom.
 
@@ -82,7 +83,7 @@ yFault = dsp > dsp_sp × high_sp_fraction
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0031 block graph](diagram.svg)
 
@@ -96,7 +97,7 @@ are a reset already working. `gated` adds the fan-running condition, since `dsp`
 and `dsp_sp` mean nothing with the fan off and a stale reading would otherwise
 alarm overnight. `persist` requires 30 minutes of continuous violation, riding
 out morning start-up and the settling period after a setpoint change;
-`delayOnInit = true` holds that window across a controller restart.
+`delayOnInit = true` requires the full delay for a condition already true at initialization.
 
 ## Possible Diagnoses
 
@@ -112,30 +113,41 @@ out morning start-up and the settling period after a setpoint change;
    nothing to respond to and parks at maximum
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-12). Excess fan
-power follows the cube law: `excess_fan_kw = ahu_fan_design_kw × [1 −
-(needed_dsp/actual_dsp)³]`, where `needed_dsp` is the pressure at which the
-most-open zone reaches its damper target. Savings run 5–30% of fan energy
-depending on how far above the true requirement the setpoint sits — the wide
-range is the cube law, not measurement uncertainty. Climate-neutral.
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
+reads duct static pressure and damper commands; it measures no fan speed
+and no power. Preferred estimate for reducing an excessive setpoint is
+matched measured fan kW — metered power before/after at comparable airflow,
+damper demand and staging. Cubing a pressure ratio is dimensionally the
+wrong law (affinity relates power to speed), and cubing speeds across the
+setpoint change itself is also invalid: the change moves zone dampers,
+hence system resistance, away from the fixed system curve (homologous
+operating points, flow proportional to speed, site-calibrated fan model)
+where the affinity cube holds. Within one unchanged system curve, with
+measured speeds at that curve's operating points and metered power,
+`measured_fan_kw × [1 − (needed_speed/actual_speed)³]` bounds the excess;
+otherwise meter. The reference's 5–30% of fan energy is a population
+estimate for this correction class, not a site prediction. Climate-neutral.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 300–2,000 kg CO₂e/yr (excess
-fan energy). Fan waste runs through the whole occupied period, so it lands
-across the daytime grid mix rather than concentrating in any one hour.
-Avoided-emissions basis: marginal operating emissions rate (MOER).
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+Excess fan energy is purchased electricity: convert only the matched
+measured kWh difference for the setpoint change (metered fan power
+before/after at comparable airflow/damper demand/staging) at the marginal
+operating emissions rate (MOER) for the occupied hours. A speed-cube
+illustration along an unchanged system curve at homologous points is a
+separate fan-model exercise, not an estimate across the setpoint change,
+and converts to no emissions figure here.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The previous `(needed_dsp/actual_dsp)³` pressure-ratio cube is replaced: affinity relates power to speed, not pressure (was PROXY/HIGH with an annual kg range); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM. For a setpoint change the estimate is matched measured fan kW only; a speed cube survives solely as a separate illustration along an unchanged system curve at homologous operating points under a site-calibrated fan model, never as an estimate across the change (which moves dampers/resistance and possibly staging).
 
 - The reference's `dsp >= dsp_sp × high_sp_fraction` becomes a strict `>`:
   CDL has no `Reals.GreaterEqual`, the exact-equality case has measure zero on
   a measured pressure signal, and the strict form errs toward silence.
 - The reference takes `max()` over a per-zone damper array; library v1 avoids
   array boundary points, so the host aggregates and feeds the scalar
-  `zone_dmpr_pos_max` — the same point AHU-0024 consumes, flagged `derived`
-  in the point dictionary.
+  `zone_dmpr_pos_max`, flagged `derived` in the point dictionary.
 - The fan-running condition is in the block graph rather than the
   preconditions: the library gates operating state host-side, but the reference
   states `sf_status = ON` as part of its detection logic and `sf_status` is a
@@ -150,14 +162,33 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Notes
 
-This rule and AHU-0024 are the DSP half of CLU-02 from opposite sides. FC-058
-watches the setpoint sit flat for three days and concludes the reset is absent;
+This rule and AHU-0024 are the DSP half of CLU-02 from opposite sides. AHU-0024 checks the completed day's setpoint range;
 this rule does not care whether a reset exists, only that the fan is pushing
-pressure nobody is asking for. A misconfigured but active reset leaves FC-058
-quiet and fires this rule — diagnosis 2. Both share the `missing-reset` playbook
+pressure nobody is asking for. A misconfigured but active reset can leave AHU-0024 quiet while this rule alarms — diagnosis 2. Both share the `missing-reset` playbook
 and the same $0 fix per G36 §5.16.1.
 
 Before touching the setpoint, check for a rogue zone (playbook step 1.2).
 Healthy operation puts most zone dampers in the 50–75% band; all near 0% with
 pressure at maximum is this rule's signature, and all near 100% is the opposite
 fault (AHU-0001, insufficient static pressure).
+
+### Host requirements
+
+Bind measured `dsp`, its active `dsp_sp`, independent supply-fan run proof
+(`sf_status`) and the full served-zone list for this multi-zone AHU.
+`zone_dmpr_pos_max` requires fresh damper position feedback from every zone
+on that list. If even one position is missing or stale under the commissioned
+freshness limit, report NO_EVAL and restart persistence on complete data.
+Do not use the maximum of the remaining boxes. Removing a served zone is an
+explicit rebinding and starts a new instance.
+
+Publish `yFault` only while occupied, with the fan proven running and valid
+pressure and damper inputs. Otherwise report NO_EVAL. A known fan stop clears
+the graph timer; loss of eligibility or invalid data breaks continuity.
+Successive complete scans keep the timer while the graph conjunction holds,
+even when a different zone supplies the maximum.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+change of most-open zone versus stale feedback from that zone, recovery
+versus rebinding, and fan proof versus command echo. The stamp covers graph
+replay only.

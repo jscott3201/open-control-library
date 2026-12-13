@@ -74,12 +74,12 @@
     {
       "id": "CLU-06",
       "name": "Chilled Water Plant Inefficiency",
+      "description": "Low distribution delta-T (CHW-0004), high condenser approach (CHW-0005) and high evaporator approach (CHW-0006) can each accompany the kW/ton loss detected by CHW-0001. If one condition explains the loss, its repair should clear both alarms at comparable load. Measure delta-T and the two approaches separately; a high approach alone does not prove fouling. CHW-0002 and CHW-0003 detect missing temperature and pressure reset sequences. Repairing chiller efficiency does not restore either sequence.",
       "trigger": "CHW-0001",
       "members": [
-        "CHW-0002",
-        "CHW-0003",
         "CHW-0004",
-        "CHW-0005"
+        "CHW-0005",
+        "CHW-0006"
       ],
       "playbook": "chiller-efficiency",
       "prevalence": null,

@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: RTU-0005
 name: Excess outdoor air intake
 equipment: rtu
@@ -62,9 +64,10 @@ emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:403a34cdcdb48f2f6c7f4827a80b4ab9"
-  date: 2026-11-09
+  content_id: "oce:canon1:513f2eb9b1e3f994fb7c4c457580064eb646cbb866350e2060c96f26ae070d01"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:f54f44651bb47c7386960fc03642fc46"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -91,7 +94,7 @@ yFault       = (oaf − design_min_oa_fraction > oa_excess_margin) AND yTempDelt
                sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0005 block graph](diagram.svg)
 
@@ -110,8 +113,7 @@ difference of exactly `min_delta` is not evaluable. The quotient is signed
 consistently on both sides of the year — winter makes both differences negative,
 summer both positive — so no seasonal branch is needed. `persist` requires 30
 continuous minutes, riding out a damper stroke and the mixing transient after a
-stage change; recovery is immediate, and `delayOnInit = true` holds the window
-across a restart.
+stage change; recovery is immediate, and `delayOnInit = true` requires a fresh 30 minutes if excess is present at initialization.
 
 ## Possible Diagnoses
 
@@ -197,3 +199,28 @@ is mechanical (the [economizer-failure](../../../playbooks/economizer-failure.md
 playbook's on-site steps). Check the minimum position setpoint first — the most
 common cause is a number dialled up during a ventilation complaint, and that is
 a $0 fix.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+lockout-state source; suppressor states (RTU-bound AHU-0028).
+
+**Evidence.** RTU-bound oat/rat/mat identities; commissioned design-minimum
+fraction; inferred fraction, not measured flow (see AHU-0021).
+
+**State.** Economizer-locked-out state comes from the unit mode/lockout source,
+independently of the temperatures; legitimate economizing withholds and
+restarts. Eligibility loss (gate, invalid/stale samples, suppression) withholds
+the verdict and discards persistence; the full delay re-runs on resumption.
+Rebinding starts a new instance; state is never carried across. Suppressor:
+only an AHU-0028 instance bound to this unit's own oat/rat/mat at its stamped
+content id, gates met and inputs fresh, may suppress; while it asserts the
+outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A missing,
+stale, draft, or differently-stamped suppressor has no authority: verdict
+NO_EVAL (suppressor unavailable), never OK and never a valid suppression. On
+its fresh recovery this rule restarts persistence; pre-suppression ticks never
+count.
+
+**Verdict.** yTempDeltaOk false → NO_EVAL.

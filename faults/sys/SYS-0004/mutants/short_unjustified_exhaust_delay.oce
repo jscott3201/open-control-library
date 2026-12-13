@@ -1,0 +1,19 @@
+sequence sys_0004
+derived_from none
+in ef_status : Boolean
+in occ_scheduled : Boolean
+in demand_override_active : Boolean
+out yFault : Boolean
+block notSched = CDL.Logical.Not
+block notOvr = CDL.Logical.Not
+block fanUnocc = CDL.Logical.And
+block noJustification = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 840.0, delayOnInit = true)
+notSched.y -> fanUnocc.u2
+notOvr.y -> noJustification.u2
+fanUnocc.y -> noJustification.u1
+noJustification.y -> persist.u
+persist.y -> yFault
+ef_status -> fanUnocc.u1
+occ_scheduled -> notSched.u
+demand_override_active -> notOvr.u

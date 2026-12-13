@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HW-0007
 name: HW supply temperature too high at low load
 equipment: hw
@@ -15,7 +17,7 @@ source:
   - "PNNL-27338 §4.5.2 (pp. 4.16-4.17) — the missing HWS reset this fault is usually the water-side symptom of; HW-0008 is its detector"
   - "PNNL-27338 §1.2, §2.1 — the data_window / no_required_data / max_dx_time gating this library expresses as preconditions and evaluability outputs"
   - "PNNL-27338 (Katipamula et al. 2018) — adapted via an internal paraphrased deep-read digest, not distributed (HW candidate #6)"
-  - "Library-authored extension: faults/hw/README.md index (name, severity, method); the HVAC FDD Reference v1.0 ch.14 specifies only HW-0001..052 and does not contain this rule"
+  - "Library-authored extension: faults/hw/README.md index (name, severity, method); the HVAC FDD Reference v1.0 ch.14 specifies only HW-0001 through HW-0003 and does not contain this rule"
   - "Sibling-rule precedent: CHW-0004 (evaluability floor + hour of persistence), HW-0003 (threshold + TrueDelay on a hot water plant), VFD-0001 (min_cmd_for_eval / yCmdOk)"
 g36: null
 clusters: []
@@ -56,16 +58,17 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Boiler fuel and distribution standing losses
-  savings_range: "1-3% of site energy for HW supply-temperature reset and DP reset together (playbooks/hot-water-plant-faults.md, from PNNL-27338's hot-water measure set); the split between the two is not published"
+  savings_range: "No generic savings range claimed. The former combined 1–3% of site energy figure for supply-temperature and DP reset together is removed: its source and attribution were unconfirmed."
   climate_sensitivity: heating-dominant (worst in the swing seasons and the mild hours of the heating season, which is where most of the heating hours are)
   runtime_estimation: "No closed-form estimator. The waste is the sum of two terms the rule does not measure: distribution standing loss, which scales with the difference between water and surroundings along every metre of pipe, and the boiler's own efficiency penalty for running hotter than the load requires — largest on a condensing boiler held out of condensing range by a return temperature that follows the supply. A host with fuel_power (HW-0002's point) can bound the first term by trending fuel input across the flagged hours, when useful delivered heat is small by construction"
 emissions:
   scope: "1"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:47d67bb2538aa6a4e4d0fcfb95b2726e"
-  date: 2026-11-09
+  content_id: "oce:canon1:84da62fdda48acdb3e6489eb891cf5e230a752a74d90604d3896edf951ce877b"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:174590c5506bbd7a88939ab04a7edbfc"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -87,6 +90,8 @@ and both published thresholds come from PNNL-27338 §4.4.2.
 
 ## Detection Logic
 
+`condition_ends_one_tick_later` asserts the exact 3600 s expiry tick.
+
 ```
 yLoopOk = hw_pump_vfd_speed > min_pump_speed_for_eval   (false ⇒ host reports NO_EVAL)
 
@@ -96,7 +101,7 @@ yFault  = yLoopOk
           sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0007 block graph](diagram.svg)
 
@@ -117,8 +122,7 @@ that both come out as `yFault = false`.
 Persistence is continuous, not accumulated: a pickup that takes the pumps to 40%
 for ten minutes discards the elapsed time rather than pausing it. The alarm
 falls on the tick the condition ends, with no release delay, and `TrueDelay`
-asserts at exactly `T + delayTime`, so the realized test is "held for strictly
-more than `alarm_delay`" at tick resolution.
+asserts at exactly `T + delayTime`, so the realized test is "held for at least `alarm_delay`, including the maturity tick" at tick resolution.
 
 ## Possible Diagnoses
 
@@ -143,16 +147,17 @@ diagnosis list, and the reference has no HW-0007 card to transcribe.
    the reason the threshold is site configuration rather than law
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The hot water playbook
-puts HW supply-temperature reset and DP reset together at 1–3% of site energy
-from PNNL-27338's measure set, with no published split and no estimator that
-converts a flagged hour to kilowatts. The mechanism is definite: standing loss
-scales with how much hotter the water is than its surroundings, and the
-boiler-side term is small on a non-condensing machine and large on a condensing
-one. Confidence is MEDIUM because of the threshold rather than the measurement —
-the rule does not know the plant's design supply temperature, and 54.4 °C at low
-load is a finding on modern coils and Tuesday on a 1950s radiator system.
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. No generic savings
+percentage is claimed (the former combined 1–3% figure is removed as
+unconfirmed), and this rule cannot convert a flagged hour to kilowatts. The
+mechanism is definite: standing loss scales with how much hotter the water is
+than its surroundings, and the boiler-side term is small on a non-condensing
+machine and large on a condensing one, but neither term is measured by the
+two signals this rule reads. A host estimate needs metered fuel trending
+across flagged hours against a documented counterfactual at comparable load.
+Confidence is MEDIUM because of the threshold rather than the measurement —
+the rule does not know the plant's design supply temperature, and 54.4 °C at
+low load is a finding on modern coils and Tuesday on a 1950s radiator system.
 Heating-dominant, weighted to the mild hours where most heating hours live.
 
 ## Emissions Impact
@@ -169,7 +174,7 @@ factor is applied here; the host multiplies whatever fuel figure it can bound
 ## Deviations
 
 - **This rule is a library extension, not a transcription.** Ch.14 specifies
-  HW-0001, 051 and 052 and publishes no card, tunables table or vectors for
+  HW-0001, HW-0002 and HW-0003 and publishes no card, tunables table or vectors for
   anything resembling this one. The detection logic and both published
   thresholds are paraphrased from PNNL-27338 §4.4.2 (Katipamula et al. 2018);
   `name`, `severity: 3` and `method: rule` are `faults/hw/README.md`'s.
@@ -207,8 +212,7 @@ factor is applied here; the host multiplies whatever fuel figure it can bound
   produces — the two agree; they differ on intermittency, and this one is
   stricter, so a loop alternating 20 minutes hot-and-loafing with 20 minutes busy
   never alarms though its window average might trip. CHW-0004 made the same
-  trade. `Reals.MovingAverage` is not the alternative: its fixed 64-checkpoint
-  ring needs a tick of at least window/63 before it silently drops samples.
+    trade. A moving average would test an average rather than continuous evidence.
 - **Pump speed alone is the load proxy; no OAT conjunct.** PNNL's neighbouring
   high-DP measure (§4.2.2, this library's HW-0005) crosses pump speed with
   mild outdoor air and §4.4.2 deliberately does not — the pump speed *is* the
@@ -220,7 +224,7 @@ factor is applied here; the host multiplies whatever fuel figure it can bound
   running plant should make.
 - **Strict comparisons on all three thresholds.** CDL `Reals` has no `LessEqual`
   or `GreaterEqual` in any case, so a pump at exactly 35.0%, water at exactly
-  54.4 °C and a pump at exactly 10.0% all fall on the no-fault, no-eval side.
+  54.4 °C and a pump at exactly 10.0% all leave the fault clear; only the 10.0% circulation floor makes `yLoopOk` false here.
   Equality is measure-zero in continuous data and perfectly reachable in a BAS
   that scales drive feedback to whole percent, so each boundary carries an
   on-the-line vector plus one a tenth of a unit either side. Both the vector and
@@ -235,9 +239,8 @@ factor is applied here; the host multiplies whatever fuel figure it can bound
   bottoms out at 65 °C fires this rule and not HW-0008, and a flat setpoint
   parked at 50 °C fires HW-0008 and never trips 54.4 °C here — and suppression
   is a two-card contract. They are `related` and belong in one visit.
-- **`related` spans the family and is asserted here first.**
-  `faults/hw/README.md`'s Relationships section documents HW-0001/HW-0002/HW-0003 only
-  and is another writer's. One entry needs its sign stated: HW-0004 (low loop
+- **Related rules.** The family index discusses the original three rules and
+  HW-0010 through HW-0012. One relationship needs its sign stated: HW-0004 (low loop
   delta-T) can point the opposite way, since hotter supply water at a given
   return temperature *raises* delta-T, so a plant showing both has two causes
   rather than one.
@@ -246,12 +249,9 @@ factor is applied here; the host multiplies whatever fuel figure it can bound
   this card's structural analog one system over. But the cluster is AHU-scoped
   today, membership is `clusters/clusters.json`'s to declare, and the natural
   HW-side trigger is HW-0008 rather than this rule.
-- **`playbooks: [hot-water-plant-faults]`.** Its Applies-To row names only
-  HW-0001/HW-0002/HW-0003 — the index owner's line to extend — but Step 1 already
-  carries this fault's remedy in full, including the OAT-based reset schedule,
-  because it was written from the same PNNL measure set. `missing-reset` is the
-  near miss: its procedure is SAT and DSP plots throughout, and the card that
-  should claim it on the hot water side is HW-0008.
+- The `hot-water-plant-faults` playbook lists HW-0007. Step 3 checks the
+  distribution-side HWS binding, intended reset endpoints and operating state
+  before any temperature adjustment.
 - **Blind spots, in the order they will bite.** A constant-volume loop has no
   speed signal and the rule does not apply — bind nothing rather than binding a
   run status scaled to 100. A loop whose DP setpoint never resets holds its pumps

@@ -1,0 +1,411 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 10800,
+      "step_s": 60
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 4,
+      "entries": [
+        {
+          "content_id": "oce:canon1:6e91cefad963723d133c0b277d4f6b414d96d7a0b71e0268003b02a845c39008",
+          "digest": "fnv1a128:0337895fa91864f726dfb55f75d16f93",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0005.yFault",
+            "t": 5400.0
+          },
+          "path": "mutants/inclusive_pair_difference.cxf.jsonld",
+          "scenario": "divergence_exactly_at_the_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:01dd617f9209d7c4e53ffb594260723ee9bf3d0acf81e88f9237cfa8526ce337",
+          "digest": "fnv1a128:32a7aef27c18f49a3c8a043b5fc1cf79",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0005.yFault",
+            "t": 5340.0
+          },
+          "path": "mutants/short_pair_dwell.cxf.jsonld",
+          "scenario": "member_a_reads_high",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:763ff088a5725e88190795c8d8de6df3f838c947472b83f583525bbe069af154",
+          "digest": "fnv1a128:698a499b256bcfad947c6e226a35fa6d",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:sys_0005.yFault",
+            "t": 5340.0
+          },
+          "path": "mutants/short_pair_alarm_delay.cxf.jsonld",
+          "scenario": "member_a_reads_high",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:becc4fd2c45e29b7e960bbf1b831e371c259421ba61f960578ea5343158d3ebf",
+          "digest": "fnv1a128:940f3b66071adb8bbcc87c3cff8d136c",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:sys_0005.yFault",
+            "t": 5400.0
+          },
+          "path": "mutants/one_sided_pair_difference.cxf.jsonld",
+          "scenario": "member_b_reads_high",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 4
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "pair_agrees",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "member_a_reads_high",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "member_b_reads_high",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "divergence_exactly_at_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "divergence_just_below_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "divergence_just_above_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "both_members_drift_together",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "slow_drift_crosses_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "divergence_shorter_than_both_delays",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "divergence_clears_on_the_maturity_tick",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "divergence_clears_one_tick_later",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "divergence_dips_and_restarts_the_clock",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "pair_reconverges_after_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "percent_binding_at_the_shipped_default",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 2534,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 2534,
+        "failed": 0,
+        "masked": 0,
+        "passed": 2534
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 14,
+        "total": 14
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:9f5700432a8f26c77ee4fb90a18e5ef11b250fa2af1ec460a514f81ec6092d49",
+  "engine_version": "0.9.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:1486acf2d18683496e5008438737d395",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:ccbd2e965c292a161ad26013f3aaf5fc",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

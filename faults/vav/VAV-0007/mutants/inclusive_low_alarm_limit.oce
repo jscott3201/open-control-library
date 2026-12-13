@@ -1,0 +1,70 @@
+sequence vav_0007
+derived_from none
+in zone_airflow : Real
+in zone_airflow_sp : Real
+in occ_scheduled : Boolean
+out yFault : Boolean
+out yHigh : Boolean
+out yLow : Boolean
+out yOccupiedOk : Boolean
+block err = CDL.Reals.Subtract
+block meanC = CDL.Reals.Sources.Constant(k = 0.0)
+block dev = CDL.Reals.Subtract
+block sigmaC = CDL.Reals.Sources.Constant(k = 2.36)
+block z = CDL.Reals.Divide
+block zeroC = CDL.Reals.Sources.Constant(k = 0.0)
+block negZ = CDL.Reals.Subtract
+block kC = CDL.Reals.Sources.Constant(k = 3.0)
+block sSlack = CDL.Reals.Subtract
+block tSlack = CDL.Reals.Subtract
+block sPrev = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block tPrev = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block sSum = CDL.Reals.Add
+block tSum = CDL.Reals.Add
+block sMax = CDL.Reals.Max
+block tMax = CDL.Reals.Max
+block occGate = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+block sReset = CDL.Reals.Switch
+block tReset = CDL.Reals.Switch
+block sHigh = CDL.Reals.GreaterThreshold(t = 20.0)
+block belowLimit = CDL.Reals.LessThreshold(t = 20.0)
+block tHigh = CDL.Logical.Not
+block anyDir = CDL.Logical.Or
+err.y -> dev.u1
+meanC.y -> dev.u2
+dev.y -> z.u1
+sigmaC.y -> z.u2
+z.y -> sSlack.u1
+z.y -> negZ.u2
+zeroC.y -> negZ.u1
+zeroC.y -> sMax.u2
+zeroC.y -> tMax.u2
+zeroC.y -> sReset.u3
+zeroC.y -> tReset.u3
+negZ.y -> tSlack.u1
+kC.y -> sSlack.u2
+kC.y -> tSlack.u2
+sSlack.y -> sSum.u1
+tSlack.y -> tSum.u1
+sPrev.y -> sSum.u2
+tPrev.y -> tSum.u2
+sSum.y -> sMax.u1
+tSum.y -> tMax.u1
+sMax.y -> sReset.u1
+tMax.y -> tReset.u1
+occGate.y -> sReset.u2
+occGate.y -> tReset.u2
+occGate.y -> yOccupiedOk
+sReset.y -> sPrev.u
+sReset.y -> sHigh.u
+tReset.y -> tPrev.u
+tReset.y -> belowLimit.u
+belowLimit.y -> tHigh.u
+sHigh.y -> anyDir.u1
+sHigh.y -> yHigh
+tHigh.y -> anyDir.u2
+tHigh.y -> yLow
+anyDir.y -> yFault
+zone_airflow -> err.u1
+zone_airflow_sp -> err.u2
+occ_scheduled -> occGate.u

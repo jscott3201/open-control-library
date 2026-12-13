@@ -6,15 +6,13 @@ control content that runs on the
 Guideline 36 routine reference bundles, point dictionaries, remediation playbooks and fault
 clusters. Every rule is a CDL block graph shipped as CXF JSON-LD with executable vectors, and a
 rule is `verified` only when the engine at the commit in `ENGINE_PIN` replays every vector green.
-`SCHEMA.md` is the bundle contract the corpus is being converted to (L2 and L3, issues #107 and
-#108): the authoring text form is the source, the CXF is emitted by the pinned `oce` tool, and
-`verified` also requires that every mutant is caught.
+`SCHEMA.md` defines the bundle contract: the authoring text form is the source,
+the CXF is emitted by the pinned `oce` tool, and `verified` also requires that every mutant is caught.
 
 What it is not: it is not the engine, and it does not grow engine-shaped tooling. Code that loads,
-replays, compiles or authors control graphs belongs in the engine repository. The verifier and
-routine compiler under `tools/` are inherited and are scheduled for removal once the pinned `oce`
-tool replaces them (tracking issue #105). Nothing here is a deployable controller: the routine
-bundles are reference parts of a sequence.
+replays, compiles or authors control graphs belongs in the engine repository. The gate builds `oce`
+at `ENGINE_PIN`. Nothing here is a deployable controller: the routine bundles are reference parts
+of a sequence.
 
 `CLAUDE.md` is a symlink to this file.
 
@@ -31,7 +29,7 @@ Read in this order, every session, before the first change:
 3. [`Handoff.md`](Handoff.md), "Boundaries to preserve": what the routine bundles are and are not.
 4. The GitHub issue you are assigned, then its milestone's tracking issue (the issue labelled
    `tracking` lists the order and the hard dependencies).
-5. [`CHANGELOG.md`](CHANGELOG.md), for how changes are recorded and cited.
+5. [Changelog fragments](changelog.d/README.md), for how changes are recorded and cited.
 
 Decisions recorded in an issue or the tracking issue are settled. Do not re-litigate one inside a
 pull request: comment on the issue and keep building.
@@ -49,10 +47,12 @@ contract. An issue labelled `blocked` waits on another; read the body. An issue 
 for a review comment.
 
 **Branch.** From `development`: `<area>/<what-it-does>` (`ci/github-gate-model`,
-`tools/verifier-complete-frames`). Never a milestone, step or issue number as the name.
+`tools/check-card-parameters`). Never a milestone, step or issue number as the name.
 
-**Build.** One pull request per issue unless the issue says otherwise. Keep the diff to the issue's
-scope; a fix you notice elsewhere is a new issue, not a drive-by.
+**Build.** One pull request may close several issues when they are related, or grouped around the
+same feature or the same files: the body says `Closes #A`, `Closes #B`, with one changelog
+fragment per change. Keep the diff to the scope of the issues it closes; a fix you notice elsewhere is
+a new issue, not a drive-by.
 
 **Prove.** Fetch the pinned sources once (`bash .github/scripts/pinned-sources.sh fetch`), then
 run `bash .agents/gate.sh full` first-hand on the final head and **paste the tail of the real
@@ -61,11 +61,15 @@ of a gate is a claim about a gate. A fix round re-runs it; the tail in the descr
 names the head commit that is being merged.
 
 **Pull request.** Title `type(scope): what it does` in the imperative (`fix(verify): …`, `ci: …`,
-`docs(schema): …`). Body: `Closes #N`, what changed and why in two paragraphs, the gate tail, the
-`CHANGELOG.md` entry you added, and the documents you updated. Every change to a rule, a vector, a
-format, a tool or a published claim gets a `CHANGELOG.md` entry **in the same pull request**,
-listed by rule id where a rule changed and cited `(GitHub #N)`. A fix round pushes to the **same
-branch**; never a second pull request for the same work.
+`docs(schema): …`). Body: `Closes #N` for each issue it closes, what changed and why in two
+paragraphs, the gate tail, the fragment you added, and the documents you updated.
+Every change to a rule, a vector, a format, a tool or a published claim gets a
+`changelog.d/<issue>-<slug>.md` fragment **in the same pull request**, citing `(#N)`.
+Name changed rules by ID. For bulk changes split the IDs by equipment family across
+fragments, or give the count and an absolute link to the issue's rule table. Every
+breaking marker needs a `-migration.md` fragment. Leave `CHANGELOG.md` to release
+preparation. A fix round pushes to the **same branch**; never a second pull request
+for the same work.
 
 **Merge.** `CI OK` is the one required status. Confirm that it **reported** green, not merely that
 nothing is red: a pull request with no checks looks like one with no failing checks. Also check
@@ -74,7 +78,16 @@ Squash-merge into `development` once `CI OK` is green on a branch that is up to 
 `development`. The merge starts `release-gate.yml` on the merge commit; a red run there is fixed
 forward or reverted before the next change merges.
 
-**Release.** A release is a pull request from `development` into `main` through
+### Release
+
+On a preparation branch from current `development` with full history, set `version=X.Y.Z`
+without the `v`. Review `python3 scripts/changelog.py preview` and the commit links.
+Run `python3 scripts/changelog.py assemble --version "$version"` (add `--output FILE`
+for a rehearsal). Write `### Release highlights` by hand immediately below the new
+`## [X.Y.Z] - YYYY-MM-DD` heading, before the generated sections. Stage `CHANGELOG.md`
+and the fragment deletions, run the full gate and merge the preparation PR into `development`.
+
+A release is a pull request from `development` into `main` through
 `release-gate.yml`, tagged `vX.Y.Z` on `main`; the book publishes from `main`. `main` requires
 `CI OK` on a branch that is up to date with it, so a release pull request can merge only while
 `main` is an ancestor of `development`. Check before opening one:
@@ -86,6 +99,16 @@ into `development`, and merge it with a **merge commit, not a squash**. A squash
 content and leaves `main`'s commit outside `development`'s history, so the check keeps failing. It
 is the one pull request into `development` that is not squash-merged.
 
+On the release commit, check for remaining fragments before tagging. Use the generated
+title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
+
+```bash
+python3 scripts/changelog.py check --no-fragments
+python3 scripts/release/changelog_notes.py --version "$version" --title
+python3 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
+  --full-url "https://github.com/jscott3201/open-control-library/blob/v$version/CHANGELOG.md"
+```
+
 ---
 
 ## Standing rules for every pull request
@@ -94,7 +117,10 @@ is the one pull request into `development` that is not squash-merged.
    vector to make it pass. A new scenario may be added, and is named in the pull request.
 2. **Rule logic changes only under an issue that says so.** Blocks, classes, parameters, wiring and
    thresholds of a fault rule or a routine graph are behaviour. A content id that changes is a
-   rule change and is listed in `CHANGELOG.md` by rule id.
+   rule change. Use `**Breaking (identity):**` instead of `**Rule behaviour:**` for
+   that edit, separately from any `**Engine pin:**` advance. Use `**Rule behaviour:**`
+   only for behaviour or host-contract changes with unchanged IDs. Vector or mutant
+   additions proving unchanged behaviour need no marker. See the [marker rules](changelog.d/README.md#markers).
 3. **Routine `status` stays `reference`, and `routines/generated-registry.json` stays empty.** Do
    not promote a reference bundle, rename a graph to imply deployment, or treat the empty
    deployment check as an execution test.
@@ -118,7 +144,7 @@ is the one pull request into `development` that is not squash-merged.
    Modelica Buildings commits, the Python requirements the gate names, by version, the crates in
    each `Cargo.lock`, mdBook by checksum and every action by commit. These are not: the Python
    packages those requirements pull in, the Python patch release (CI asks for `3.12`) and the
-   runner image (`ubuntu-latest`). The dataset fixture the gate replays,
+   runner image (`ubuntu-latest`). The retained dataset harness fixture,
    `tools/dataset_harness/tests/fixtures/lbl_fpu_tiny`, is synthetic data written here in the
    shape of the public LBNL fan-powered-unit dataset; it holds no source records. A new outside
    spec, harness, fixture or dataset comes in only under an issue that names its source, its
@@ -161,9 +187,8 @@ green local run is not a green CI.
 `bash .github/scripts/pinned-sources.sh fetch` fetches that exact commit into the sibling
 directory `../open-control`, and the Modelica Buildings commits named in
 `routines/g36/SOURCE_RELEASE_PIN` and `SOURCE_DEVELOPMENT_PIN` into `../modelica-buildings-release`
-and `../modelica-buildings-development`. CI runs the same script. `tools/verify` builds against
-the engine checkout as a path dependency, and its build script refuses a checkout whose `HEAD`
-differs from the pin or whose tracked files are modified. The Rust toolchain is the channel named
+and `../modelica-buildings-development`. CI runs the same script, checks the pins and tracked
+worktree state, then builds `oce` from the pinned engine source. The Rust toolchain is the channel named
 in that checkout's `rust-toolchain.toml`, in CI and in the gate script, so the pin selects the
 compiler too. Nothing is downloaded as a built artifact: the engine publishes no release objects
 and nothing to crates.io.
@@ -205,16 +230,17 @@ that shadows a command all pass.
 | Path | Purpose |
 | --- | --- |
 | `SCHEMA.md` | The bundle contract and every other file format. |
-| `faults/<family>/<ID>/` | One fault bundle per folder. Until L2 and L3 convert it to the layout in `SCHEMA.md`: `card.md`, `rule.cxf.jsonld`, `vectors.json`, `diagram.svg`. `faults/registry.json` maps them. |
+| `faults/<family>/<ID>/` | One fault bundle per folder, with authoring source, emitted CXF, card, vectors, mutants, receipt and diagram. The generated root `registry.json` maps faults and routines. |
 | `routines/` | The routine catalog: two Guideline 36 reference bundles, schemas, the source inventory and its pins. |
 | `points/`, `playbooks/`, `clusters/` | Point dictionaries, remediation playbooks, fault clusters. |
-| `tools/` | The inherited verifier and routine compiler, the lints, the dataset harness and the book generator. |
+| `tools/` | The lints, verification loop, offline harnesses and book generator. |
 | `book/` | mdBook configuration; `book/src/` and `book/book/` are generated and untracked. |
 | `ENGINE_PIN` | The engine commit every `verified` stamp refers to. |
+| `Cargo.toml`, `build.rs`, `src/` | The data package: the fault bundles as a Cargo package for a host to pin (`SCHEMA.md`, "The data package"). `src/bundles.rs` is generated by `python3 tools/lint/package.py --write`. It is data only and is not engine-shaped code. |
 | `.agents/gate.sh` | The gate. |
 | `.github/scripts/` | The workflow rules check, the `CI OK` result check, the tracked-file scan, the pinned-sources script and their fixtures. |
 
 GitHub is the host: branches, pull requests, issues, milestones and CI live there; use `gh`. Pull
 requests merged on the retired Forgejo host share numbers with GitHub's, so cite a pull request or
-issue on GitHub as `(GitHub #N)`. Old `CHANGELOG.md` entries that cite Forgejo are history and stay
-as written.
+issue on GitHub as `(GitHub #N)` outside changelog fragments. Fragments use `(#N)`.
+Released `CHANGELOG.md` sections stay as written.

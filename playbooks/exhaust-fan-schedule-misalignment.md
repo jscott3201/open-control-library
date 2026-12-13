@@ -66,3 +66,7 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 173–175).
 3. During unoccupied hours, exhaust fans should remain off unless a
    legitimate demand override is active.
 4. The fault should clear within 24–48 hours.
+
+## Related guides
+
+- [after-hours-operation](after-hours-operation.md) — SYS-0004's other direct guide; CLU-04 (its primary-playbook cluster) runs there, CLU-08 here.

@@ -2,8 +2,8 @@
 
 Replays a building's simulated week through the library's rules and counts
 false positives. The building runs under its own schedule-based baseline
-control (no RL, no external controller); `tools/verify` is the replay
-engine, consuming generated `cxf-library/vectors/v1` scenarios whose only
+control (no RL, no external controller); the gate-built `oce verify` runs
+generated `oce/vectors/v1` scenarios whose only
 expectation is `yFault == false` inside host-gated windows. Every FAIL is a
 false positive to explain: a rule-robustness finding, a mapping-proxy
 artifact, or a fault genuinely present in the model.
@@ -33,10 +33,9 @@ four timesteps/hour (900 s) relabeled as a 300 s replay is valid evidence. Use
 60 s for TOWER-0005's 600 s persistence; 300 s remains the default for legacy
 sweeps.
 
-Generated replay directories are deliberately not publishable fault packages,
-so the harness invokes `tools/verify --replay-only`: source packages still pass
-the normal schema/content lint, while the harness process status reflects the
-generated scenarios' replay result instead of expected missing-package lint.
+Each generated directory holds the emitted subject and one scenario. The harness runs
+`target/gate/oce-tools/bin/oce` built by the gate at `ENGINE_PIN`, records each receipt
+or refusal in `verify.log`, and exits nonzero on any failure or unevaluated run.
 
 ## Point mapping (packaged VAV)
 
@@ -186,7 +185,7 @@ electricity; PLR × 100 is the per-machine load proxy. CHW-0007 compares the
 individual outlet with the prototype's common supply setpoint only because its
 parallel constant-flow chillers share that EnergyPlus plant target, and its FPR
 windows begin 1800 s after the same machine is both running and above 20% load.
-CHW-0009 copies are cadence-coupled to `count_scale=3600/step_s`; the current
+CHW-0009 vector parameters are cadence-coupled to `count_scale=3600/step_s`; the current
 60 s rerun uses 60 and can still miss cycles completed inside 120 seconds.
 CHW-0008 is not replayed: EnergyPlus exposes operating outputs but no
 independent final BAS per-chiller stage command, and deriving command from
@@ -202,7 +201,7 @@ reusing those aggregate HW proxies. Each `Pump:VariableSpeed` instance keeps its
 own series: `pump_status` is disclosed as strictly positive pump active power
 (the prototype's variable-speed pump legitimately draws single-digit watts),
 `pump_flow` is native branch mass-flow magnitude converted to L/s at 997 kg/m³,
-and `pump_kw` is W/1000. At the current 60 s replay tick PMP-0004's copied graph
+and `pump_kw` is W/1000. At the current 60 s replay tick PMP-0004's generated scenario
 uses `count_scale=3600/60=60`; its run checks healthy FPR for starts that survive
 sampling, but cycles completed inside 120 seconds remain invisible. EnergyPlus pump flow is
 nonnegative, so PMP-0005 replay checks `yFault` healthy behavior only—it cannot

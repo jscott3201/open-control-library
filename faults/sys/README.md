@@ -3,11 +3,10 @@
 System-level and cross-equipment rules (`SYS-*`). Two populations share
 this chapter:
 
-- **Reference ch.16 rules** (SYS-0001–057): cross-equipment waste and
+- **Reference ch.16 rules** (SYS-0001–SYS-0008): cross-equipment waste and
   schedule faults, fully specified in HVAC FDD Reference v1.0 ch.16
-  (pdf pages 138–147). All eight are verified — this completed the
-  reference's entire fully-specified fault set.
-- **Sensor-health rules** (SYS-0005 + SYS-0009/SYS-0010): the library's
+  (pdf pages 138–147). All eight have executable graphs and scenarios.
+- **Sensor-health rules** (SYS-0005, SYS-0006, SYS-0009 and SYS-0010): the library's
   cross-equipment sensor-integrity family per the accepted design
   (internal sensor-health design note, local-only). SYS-0005 is BOTH — the
   reference's own paired-sensor cross-validation card is exactly the
@@ -62,6 +61,11 @@ left in place because renaming a bound point churns verified content IDs.
   `yExhaustWithoutSupply`/`ySupplyWithoutExhaust`), NOT the library's usual
   `y...Ok` evaluability flags — false on these never means NO_EVAL
   (SCHEMA.md, outputs contract).
+- **SYS-0007** binds `playbooks/zone-heating-warm-weather.md` directly and
+  also binds `playbooks/vav-min-flow-reheat.md`. It is a CLU-05 member
+  (trigger VAV-0006); CLU-05 names the VAV guide as its primary playbook, so
+  the CLU-05 token appears in that guide's header row, not in the
+  zone-heating guide's.
 - **AHU-0028 / RTU-0003** are the precedent physical-plausibility rules
   the design doc §2 leans on: envelope checks that already ship without
   violating the fault-given-valid-data stance.

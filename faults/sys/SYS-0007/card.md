@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: SYS-0007
 name: Zone heating active during summer / warm weather
 equipment: sys
@@ -19,7 +21,7 @@ clusters: [CLU-05]
 suppresses: []
 suppressed_by: []
 related: [VAV-0006, VAV-0003, VAV-0001, AHU-0016, SYS-0002]
-playbooks: [vav-min-flow-reheat]
+playbooks: [vav-min-flow-reheat, zone-heating-warm-weather]
 operating_states: "all. There is no occupied gate and no mode gate, because the reference specifies none and because the fault is defined by the weather rather than by the schedule: a zone reheating at 26 degC outdoors is waste at 03:00 as surely as at 15:00, and a night-setback heating cycle at that outdoor temperature is itself the finding."
 preconditions: "Instantiated PER ZONE. `rht_vlv_cmd` is one VAV box's or one FCU's reheat command, not a building aggregate, and the deployment runs one instance per zone (the reference files this rule under SYS and scopes it to VAV and FCU equipment). `rht_vlv_cmd` must be the modulating command in percent of travel; a two-position coil that reports only on/off should be bound as 0/100 and the threshold left where it is, and a coil whose command is in some other unit needs `reheat_active_threshold` retuned to it. `oat` must be a fresh, shaded site outdoor air temperature: this rule's standing false positive is a sun-baked wall sensor reading 23 degC on a 17 degC afternoon, and the sensor-health rules (SYS-0005/SYS-0009/SYS-0010) are what adjudicate that before the finding is believed. Where a zone has a legitimate reason to heat above the lockout — a freezer anteroom, a pool hall, a humidity-controlled space with reheat downstream of a dehumidification coil — the binding is wrong rather than the rule, and that zone should not be instantiated."
 points:
@@ -53,9 +55,10 @@ emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:81170d88e808d51ed3e4980ee1e99faa"
-  date: 2026-11-09
+  content_id: "oce:canon1:adaa5710cff4eba5ff90151771461c4b4a02f83af245917edfa0e63355b3faa3"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:fbee90015f5298d11d4d3f31d8882f13"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -80,7 +83,7 @@ yFault = rht_vlv_cmd > reheat_active_threshold
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0007 block graph](diagram.svg)
 
@@ -106,14 +109,15 @@ The reference's four, in its order:
 
 1. **Zone heating lockout not programmed by OAT** — the sequence has no weather
    term at all. The common case, the cheap fix, and why findings arrive in batches
-2. **Reheat valve stuck open** — mechanical, and distinguishable from the trend:
-   a stuck valve reads the same command all day and ignores a commanded close
+2. **Reheat valve stuck open** — check position feedback or water-side evidence.
+   This rule reads the command, so a stuck-open valve commanded shut does not
+   satisfy its reheat condition
 3. **Zone controller demanding heat due to sensor error** — a zone temperature
    sensor reading low makes the box genuinely believe the space is cold, and
    every part of the control chain then behaves correctly
 4. **Perimeter heating operating independently of BAS** — baseboard or radiant
-   perimeter on its own thermostat or reset curve, which the BAS neither
-   commands nor sees
+   perimeter on its own thermostat or reset curve. Independent heat alone
+   cannot trigger this rule unless the monitored reheat command also qualifies
 
 ## Energy Impact
 
@@ -167,9 +171,7 @@ should follow the actual heating source (the same caveat VAV-0006 carries).
   threshold, so it fires on a zone that is genuinely cold and genuinely being
   heated — because above 21 degC outdoors the reference's claim is that no zone
   should be heating at all. A box tripping this one alone is reheating with its
-  damper open, which points at diagnosis 3 or an overcooled supply duct. Both
-  are CLU-05 members with VAV-0006 as trigger, so the cluster encodes the fix
-  order.
+  damper open, which points at diagnosis 3 or an overcooled supply duct. CLU-05 lists SYS-0007 as a member and VAV-0006 as its trigger.
 - **No occupancy gate, no mode gate, no supply-fan gate.** The reference
   specifies none, and adding one would change the fault: unoccupied reheat above
   21 degC outdoors is a worse instance of it, not an exception. The one
@@ -185,8 +187,7 @@ should follow the actual heating source (the same caveat VAV-0006 carries).
 - **`clusters: [CLU-05]` is a declaration, not an edit.** CLU-05 already lists
   SYS-0007 as a member with VAV-0006 as trigger.
   `playbooks/vav-min-flow-reheat.md` already names SYS-0007 in its step 2.3
-  text but not in its Applies-To row; adding the ID there is the playbook
-  owner's edit, flagged rather than made.
+  text and in its Applies-To row.
 - **The reference's Notes block is truncated mid-sentence in the source
   document** — "Found in ~20% of buildings. In perimeter zones this is
   especially" — and is quoted below as far as the source runs. The perimeter-zone
@@ -211,7 +212,8 @@ afternoon and clearing together when one lockout is programmed. A single zone
 alarming while its neighbours stay quiet points at diagnoses 2, 3 and 4.
 
 The remote fix is the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md)
-playbook's step 2.3: a summer reheat lockout above an outdoor air temperature,
+playbook's step 2.3, worked from the [zone-heating-warm-weather](../../../playbooks/zone-heating-warm-weather.md)
+guide this card also binds directly: a summer reheat lockout above an outdoor air temperature,
 applied in batch, at no cost. Set it at the reference's 21 degC before arguing
 about the number — lower and the site fights genuine morning heating loads in
 the shoulder seasons, higher and it pays the difference in reheat.

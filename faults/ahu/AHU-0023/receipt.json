@@ -1,0 +1,528 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 259800,
+      "step_s": 300
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 9,
+      "entries": [
+        {
+          "content_id": "oce:canon1:6b004c612293c55d0d2ab44fa69f096cbaae5415308baacc8170ef8625b62461",
+          "digest": "fnv1a128:85e5c3bdff2d0c13990c88545c9c4e86",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 8,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 86400.0
+          },
+          "path": "mutants/exclude_equal_range.cxf.jsonld",
+          "scenario": "threshold_edges_three_consecutive_days_zero_anchor",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:4f1db9f5fde5312115dea5a477f87ac1ae1db18613495d8d67847aad87c68e33",
+          "digest": "fnv1a128:3cf9b95484236b60722c42ce694a8f9c",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0023.yDayOk",
+            "t": 172800.0
+          },
+          "path": "mutants/nine_samples_suffice.cxf.jsonld",
+          "scenario": "count_resets_between_days",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:1b9ae2652bb437bc2fb31260a56a37929099b5a1dad594d6729fd3d2c1ee4796",
+          "digest": "fnv1a128:b475d77d10484b5839a8be472d443e66",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0023.yDayOk",
+            "t": 172800.0
+          },
+          "path": "mutants/count_rejected_slots.cxf.jsonld",
+          "scenario": "count_resets_between_days",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:9100dc1b53774bde5a6b4710cb62c8221c49347f25a86ab12bfb38a219b19797",
+          "digest": "fnv1a128:a090772999cf9f06d10fbd9e4d248376",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 4,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 86400.0
+          },
+          "path": "mutants/include_rejected_high.cxf.jsonld",
+          "scenario": "ten_valid_samples_fan_off_extremes_excluded",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:db62d5dd32de29bf6ba4995fe484f82645db23561a1ebfbe6d74bfa1952b5497",
+          "digest": "fnv1a128:e75d26df01d7e1af165d0aa744836c56",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 7,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 86400.0
+          },
+          "path": "mutants/last_instead_of_min.cxf.jsonld",
+          "scenario": "first_sample_extreme_then_range_and_count_reset_three_days",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:5cde01a6d5012f897f5bb2f10e55655ce84ddcd387c71aaf9d7e58276c39d4c9",
+          "digest": "fnv1a128:4ea7d3d2f351addb4d79bee91d6d952c",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 4,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 86400.0
+          },
+          "path": "mutants/include_midnight_high.cxf.jsonld",
+          "scenario": "flat_day_faults_at_close_only",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:a5bd9d0147a6eeb7f939bc8085f3975a8f7aed4f1a373ebfefba749d333dd793",
+          "digest": "fnv1a128:4a0010713aeb39e7839af5da0dbac3e4",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 8,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0023.yFault",
+            "t": 172800.0
+          },
+          "path": "mutants/carry_count_across_days.cxf.jsonld",
+          "scenario": "first_sample_extreme_then_range_and_count_reset_three_days",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:9745018c0cffc8c392c2b44018b1dd0bb8914e4c0fc36343dac7ec6491251050",
+          "digest": "fnv1a128:eb2d70baa976cbeddc7ad5169f66a2d0",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0023.yDayOk",
+            "t": 86400.0
+          },
+          "path": "mutants/close_skipped_date.cxf.jsonld",
+          "scenario": "skipped_date_no_eval_then_recovers",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:497f4fe9f0c1ae48f919c169f97415914abe37bcadcd5021a6414bbff26b089d",
+          "digest": "fnv1a128:ab795317b1cedbb41fa839f106b76f32",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0023.yDayOk",
+            "t": 86400.0
+          },
+          "path": "mutants/late_date_snapshot.cxf.jsonld",
+          "scenario": "flat_day_faults_at_close_only",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 9
+    },
+    "scenarios": [
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "flat_day_faults_at_close_only",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "resetting_day_healthy_at_close",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 10,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "first_sample_extreme_then_range_and_count_reset_three_days",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "low_and_high_excursions_each_matter",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 8,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "count_resets_between_days",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "nine_valid_samples_no_eval_fan_off_extremes_excluded",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "ten_valid_samples_fan_off_extremes_excluded",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 10,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "empty_prior_day_no_eval_then_recovers",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "rollback_discards_sufficient_day_then_recovers",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "skipped_date_no_eval_then_recovers",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 12,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "threshold_edges_three_consecutive_days_zero_anchor",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 10,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "midnight_attribution_2355_0000_0005",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "excursions_on_both_sides_of_first_sample",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 8,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "nonmonotone_signed_range",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "dst_spring_forward_23h_day",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 6,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 867,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 1734,
+          "failed": 0,
+          "masked": 0,
+          "passed": 1734
+        },
+        "name": "dst_fall_back_25h_day",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 13872,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 27744,
+        "failed": 0,
+        "masked": 0,
+        "passed": 27744
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 16,
+        "total": 16
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:f06be3612c51932f256216091cb81564bc747dc898292a8f75d5be1739eb045d",
+  "engine_version": "0.9.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:679d52001573f4eecaf32725dbd89a62",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:c1239594d8757df1d8b8e4055da6ef5f",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

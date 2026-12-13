@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HW-0012
 name: Excess boiler stages at low plant load
 equipment: hw
@@ -13,7 +15,7 @@ estimation_method: QUALITATIVE_ONLY
 source:
   - "LBNL Simulated Boiler Plant dataset inventory, PDF pp.4-8 — two identical parallel boilers, staged heat-load control, status channels, and useful secondary-loop power; it does not publish the shipped generic thresholds or an over-staging fault"
   - "PNNL Heating Plant Equipment Modeling Inputs — boiler type, sizing, efficiency, and stage-up part-load ratios are plant-specific inputs, supporting an adoption-blocking staging map rather than a portable threshold"
-  - "Library precedent RTU-0001/TOWER-0003 — verified native integer stage/count comparison and initialization-safe continuous persistence"
+  - "RTU-0001 and TOWER-0003 illustrate initialization-safe persistence; their rolling start counts are compared as Real values. HW-0012 compares the input stage count directly as an Integer."
 g36: null
 clusters: []
 suppresses: []
@@ -35,6 +37,11 @@ outputs:
   - name: yExcessStages
     description: Raw diagnostic; true when firing stage count is strictly above max_stages_at_low_load
 params:
+  minimum_valid_load_fraction:
+    default: 0.0
+    unit: "1"
+    description: Lower validity bound for the reported plant load fraction.
+    cxf: negativeLoad.t
   low_load_fraction:
     default: 0.35
     unit: "1"
@@ -59,9 +66,10 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:5f5748540da32f7ac07fe2d05e6c46cb"
-  date: 2026-11-09
+  content_id: "oce:canon1:841b8e73e9e301254ad45bf296ee3ad54a8416336da40086d9dd7dc691e10ebf"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:37b57356414e808e5f0e44983bd73957"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -75,6 +83,8 @@ shipped decision thresholds deliberately block portable deployment.
 
 ## Detection Logic
 
+`two_stages_at_low_load_initialization` asserts the exact 900 s expiry tick.
+
 ```text
 negative_load = hw_plant_load_fraction < 0
 above_one     = hw_plant_load_fraction > 1
@@ -87,7 +97,7 @@ yFault = TrueDelay(yLoadOk AND yLowLoad AND yExcessStages,
                    sustained_duration)
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0012 block graph](diagram.svg)
 

@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: VAV-0004
 name: VAV airflow tracking error
 equipment: vav
@@ -40,7 +42,7 @@ params:
   min_evaluable_setpoint:
     default: 50.0
     unit: L/s
-    description: Airflow setpoint below which the fraction is not meaningful — at low flow the box's differential-pressure sensor is near its noise floor and a large percentage error is a small absolute one
+    description: Airflow setpoint at or below which the fraction is not evaluated — at low flow the box's differential-pressure sensor is near its noise floor and a large percentage error is a small absolute one
     cxf: spOk.t
   tracking_duration:
     default: 900.0
@@ -61,9 +63,10 @@ emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:14bf3a6e9f1e4f032ceae6e45dd294f9"
-  date: 2026-11-09
+  content_id: "oce:canon1:40b3709dcb9af64a2c93b583d967f811288a556a8fd63c62941b5c9e9bf02ba5"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:c5adf4c229acf9b349777e481e5d95e4"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -89,7 +92,7 @@ yFault      = (ratio > tracking_error_threshold) AND ySetpointOk
               held continuously for tracking_duration, then a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0004 block graph](diagram.svg)
 
@@ -106,7 +109,7 @@ way. `track` and `persist` are two delays in series, so 20 minutes of continuous
 violation are required; any momentary return to setpoint drops both timers and
 discards the accumulated time, so the alarm describes one continuous excursion
 or nothing. Both comparisons are strict, matching the reference. Both
-`delayOnInit` flags are `true`, holding the full 1200 s across a restart.
+`delayOnInit` flags are `true`, so a violation present at load must persist for a fresh 1200 s.
 
 ## Possible Diagnoses
 
@@ -172,8 +175,7 @@ rate (MOER).
 - **`playbooks: [stuck-actuator]` is library-assigned, not transcribed.** The
   reference's card carries no playbook row, but diagnoses 1 and 2 are literally a
   stuck damper and a disconnected actuator and the playbook's procedures apply
-  unmodified. Its *Applies to* row lists AHU-0020, AHU-0014 and AHU-0015;
-  the addition is recorded here because `playbooks/` is single-writer.
+  unmodified. Its *Applies to* row includes VAV-0004 alongside the three AHU faults.
 - **`related` adds VAV-0005.** Hunting and tracking failure are the two ways a
   box's flow loop misbehaves, and a damper oscillating hard enough will also fail
   an averaged tracking test.

@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0020
 name: Stuck or failed actuator
 equipment: ahu
@@ -48,14 +50,15 @@ energy_impact:
   affected_subsystem: The subsystem the stuck device serves — ventilation for a damper, coil thermal energy for a valve
   savings_range: 5-20% of the affected subsystem's energy, depending on the position the actuator is stuck in
   climate_sensitivity: depends on the stuck device — heating-dominant for a stuck heating valve, both directions for a stuck OA damper
-  runtime_estimation: "stuck valve: the AHU-0014/AHU-0015 inactive-coil formulas (waste_kw from the coil ΔT across the stuck valve); stuck damper: the AHU-0021/AHU-0026 outdoor-air formulas, waste_kw = (actuator_pos/100) × design_oa_flow × cp × |OAT − RAT|"
+  runtime_estimation: "stuck valve: the AHU-0014/AHU-0015 inactive-coil formulas (waste_kw from the coil ΔT across the stuck valve); stuck damper: the AHU-0026 command-based outdoor-air estimate adapted to measured position, waste_kw = (actuator_pos/100) × design_oa_flow × cp × |OAT − RAT|"
 emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:42b5629649240985c2d9776995d8b4de"
-  date: 2026-11-09
+  content_id: "oce:canon1:1d6c6c6a6c633378baca07ed959a327ea877f7a8b4e094b85253028a3fc39059"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:6fde10669d002b90e3562fd7c1df97f6"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -80,7 +83,7 @@ yFault = |actuator_cmd − actuator_pos| > position_error_threshold
          then held for a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0020 block graph](diagram.svg)
 
@@ -88,13 +91,13 @@ Block graph (`rule.cxf.jsonld`):
 direction-blind: an actuator that will not open, one that will not close, and a
 reverse-wired feedback reporting 80% against a 20% command all trip the same
 threshold. `errBig` compares strictly, so a delta sitting exactly on 10% reads
-healthy — the threshold is a tracking allowance, and an actuator at the edge of
-it is within spec. The two timers chain rather than merge: `stuck` requires 30
-minutes of continuous mistracking, longer than any real stroke (full 0–100%
-damper travel takes 90–150 s), and `persist` adds the reference's 5-minute
-debounce on top, putting worst-case time to alarm at 2100 s. Either timer resets
-the moment feedback comes back inside the allowance, so recovery is immediate.
-`delayOnInit = true` holds the full window across a controller restart.
+healthy — the threshold is a tracking allowance, and an actuator at the edge of it
+is within spec. The two timers chain rather than merge: `stuck` requires 30 minutes
+of continuous mistracking, well beyond the 300 s stroke lag staged in the vectors,
+and `persist` adds the reference's 5-minute debounce on top, putting the earliest
+alarm at 2100 s under continuous mistracking. Either timer resets the moment
+feedback comes back inside the allowance, so recovery is immediate. `delayOnInit =
+true` starts both delays afresh at a controller restart.
 
 ## Possible Diagnoses
 
@@ -111,12 +114,13 @@ CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The waste depends on which
 actuator is stuck and where it stopped: a heating valve stuck at 40% burns fuel
 year-round; stuck closed it costs nothing in energy and shows up as a comfort
 complaint. Estimating the loss means falling back on the affected subsystem's
-formula — AHU-0014/AHU-0015 for a coil valve, AHU-0021/AHU-0026 for an OA damper —
-with the stuck position read from `actuator_pos` rather than the command, which
-is why this card is PROXY_ESTIMATION. Repairing a stuck actuator returns 5–20%
-of the affected subsystem's energy (PNNL retuning measures EEM-03 for leaking
-coil valves, EEM-06 for OA damper faults). Climate sensitivity follows the
-device.
+formula — AHU-0014/AHU-0015 for a coil valve, the AHU-0026 estimate for an OA
+damper, using measured position in place of command, which is why this card is
+PROXY_ESTIMATION. The damper estimate further assumes flow scales with position. Use
+design mass flow with specific heat, or volume flow with density times specific
+heat. Repairing a stuck actuator returns 5–20% of the affected subsystem's energy
+(PNNL retuning measures EEM-03 for leaking coil valves, EEM-06 for OA damper
+faults). Climate sensitivity follows the device.
 
 ## Emissions Impact
 
@@ -170,3 +174,21 @@ that clamps the command range (playbook `stuck-actuator`, step 2). Everything
 else is on-site: $0–$50 to reconnect a linkage, $200–$800 for an actuator,
 $500–$2,000 for a seized valve body. After the repair, stroke the device
 0 → 100 → 0 and confirm feedback tracks within 5%.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+command/feedback identity; feedback held at zero; repair rebinding.
+
+**Evidence.** The binding record pairs command and feedback to the same
+physical device; missing feedback is never a 0 position. This pair is the
+independent position evidence device claims on AHU-0017/0025/0026 rely on.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Unverified pairing or absent/stale feedback → NO_EVAL, not a stuck
+finding.

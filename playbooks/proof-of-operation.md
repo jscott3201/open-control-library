@@ -33,7 +33,7 @@ paraphrased.
    override, or a welded contactor. A qualified person must apply lockout/tagout
    and verify absence of hazardous energy before opening panels or approaching
    belts, fans, capacitors, contactors, or compressors.
-5. Boilers (HW-0009): a failed prove usually means the burner-management
+5. Boilers (HW-0009, bound here and in [hot-water-plant-faults](hot-water-plant-faults.md)): a failed prove usually means the burner-management
    system locked out — that is the BMS doing its safety job. Read the
    lockout code at the boiler. **Never bypass or repeatedly reset a
    safety lockout to clear an FDD alarm**; repeated lockout-retry cycles

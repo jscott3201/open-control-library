@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0030
 name: Excess outdoor air during heating mode
 equipment: ahu
@@ -8,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0030"
   - "Schein et al. 2006 (APAR)"
@@ -30,7 +32,7 @@ points:
   - htg_vlv_cmd
 outputs:
   - name: yFault
-    description: True while the heating coil has been open and the outdoor air fraction more than oa_excess_margin above design, for at least alarm_delay, with the temperature difference large enough to evaluate
+    description: True while the heating valve command has exceeded its threshold and the outdoor air fraction more than oa_excess_margin above design, for at least alarm_delay, with the temperature difference large enough to evaluate
   - name: yTempDeltaOk
     description: Evaluability signal — true when |oat − rat| exceeds min_delta; false means NO_EVAL and the host must ignore yFault
 params:
@@ -47,7 +49,7 @@ params:
   min_delta:
     default: 6.0
     unit: "°C"
-    description: Minimum |oat − rat| for the fraction to be meaningful; below it the rule is not evaluable
+    description: Minimum |oat − rat| for the fraction to be meaningful; at or below it the rule is not evaluable
     cxf: deltaOk.t
   valve_open_threshold:
     default: 5.0
@@ -61,16 +63,17 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU heating energy from excess ventilation
-  savings_range: 3-15% of heating energy; worst in cold climates
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "excess_htg_kw = (actual_oaf − design_min_oa_fraction) × airflow × cp × (rat − oat)"
+  runtime_estimation: "excess_htg_kw = (actual_oaf − design_min_oa_fraction) × airflow_m3s × ρ·cp × (rat − oat) — a signed sensible-heating proxy. actual_oaf is inferred from mat/rat/oat and recomputed by the host (the graph exports only Booleans); airflow in m³/s is host-supplied (measured preferred; design value is an assumption, to be stated), as are density and specific heat with units. The sign is preserved: a non-positive term claims no heating waste. Result is thermal kW at the coil, not fuel input."
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:a1a61e83113bf6d634eb7702f954f32f"
-  date: 2026-11-09
+  content_id: "oce:canon1:36f443e001d6ab777c523667b76854e949aea20838f5432584c0c8468cce1f12"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:b93aa2fa951bd260084cd67253f8566d"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -84,8 +87,7 @@ that share of the airflow. The classic cause is an economizer that never handed
 back: dampers open for free cooling in a mild afternoon, outdoor air turns cold
 overnight, and the sequence (or a stuck actuator, or a leaking blade seal)
 leaves them there while the heating coil compensates. Nothing about it is
-uncomfortable, so it survives until someone reads the fuel bill. Present in
-roughly 15% of buildings.
+uncomfortable, so it survives until someone reads the fuel bill.
 
 ## Detection Logic
 
@@ -98,7 +100,7 @@ yFault       = (oaf − design_min_oa_fraction > oa_excess_margin)
                sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0030 block graph](diagram.svg)
 
@@ -110,13 +112,10 @@ gates the whole finding on `deltaOk`, whose output is also the boundary output
 `yTempDeltaOk`. That gate is what makes the unguarded division safe: CDL
 `Divide` follows IEEE-754, so `oat = rat` yields ±∞ or NaN rather than an error,
 and a near-zero denominator turns ordinary sensor noise into a fraction of any
-magnitude. NaN compares false everywhere, but ±∞ and a noise-inflated finite
-fraction can both raise `marginHigh`, and `and2` stops them. All three
-comparisons are strict: a valve parked at exactly 5%, a fraction sitting exactly
-at `design_min_oa_fraction + oa_excess_margin`, and a temperature difference of
-exactly `min_delta` all read as no-fault. `persist` requires 30 continuous
+magnitude. NaN compares false everywhere, but positive infinity or a large positive finite fraction can raise `marginHigh`, and `and2` stops them. All three
+comparisons are strict: the 5% heating-command edge and the fraction edge do not alarm. At exactly `min_delta`, `yTempDeltaOk` is false and the host reports NO_EVAL. `persist` requires 30 continuous
 minutes, riding out damper strokes and the mixing transient after a mode change;
-`delayOnInit = true` holds that window across a controller restart.
+`delayOnInit = true` requires the full delay for a condition already true at initialization.
 
 ## Possible Diagnoses
 
@@ -126,26 +125,29 @@ minutes, riding out damper strokes and the mixing transient after a mode change;
 4. Leaking OA damper seals
 
 ## Energy Impact
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The outdoor-air
+fraction is inferred from three temperatures, not measured airflow, and the
+graph exports only `yFault` and `yTempDeltaOk`. The host-side sensible-heating
+proxy, with its sign preserved:
 
-EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is
-computable from live data: `excess_htg_kw = (actual_oaf −
-design_min_oa_fraction) × airflow × cp × (rat − oat)`, with the excess fraction
-already on the wire as `oaf − designConst.k`. Correcting it saves 3–15% of
-heating energy (PNNL EEM-06, OA damper faults; PNNL-27338), the top of that
-range in cold climates where `(rat − oat)` stays large for months. This is the
-defect AHU-0021 finds year-round, priced at its worst hour, which is why the
-two share a playbook.
+```
+excess_htg_kw = (actual_oaf − design_min_oa_fraction) × airflow × ρ·cp × (rat − oat)
+```
+
+The host recomputes `actual_oaf` and supplies airflow (m³/s; measured
+preferred, design value stated as an assumption), density and specific heat.
+A non-positive term claims no waste. The result is thermal kW at the heating
+coil, not fuel input. No generic percentage is claimed for this finding.
 
 ## Emissions Impact
-
-Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence; typical 300–2,500 kg CO₂e/yr
-for the excess ventilation heating load. Most of it is scope 1 fuel at the
-boiler or furnace; the scope 2 share is whatever the site's heating comes from
-electrically — heat pumps, electric resistance coils, and the extra fan energy
-of moving the air. Avoided-emissions basis: marginal operating emissions rate
-(MOER).
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+Most of the heating load is Scope 1 fuel where the plant burns gas (static
+combustion factor); electric heat and the extra fan energy are Scope 2
+(MOER). Convert only the host-estimated fuel/kWh change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is temperature-inferred and airflow host-supplied (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed.
 
 - `min_delta` is adopted, not transcribed: the reference states the fraction is
   computed only when `|OAT − RAT| > min_delta` but omits the parameter from its
@@ -191,3 +193,28 @@ temperature within minutes; if it does not, the problem is mechanical and the
 [economizer-failure](../../../playbooks/economizer-failure.md) playbook's
 on-site steps apply. If it does, the sequence never commanded minimum position
 and the fix is at a desk.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+demand-state known vs unknown; suppressor states.
+
+**Evidence.** Commissioned design-minimum fraction and source; if DCV can raise
+outdoor air above it during heating, the demand state is a required eligibility
+input. Fraction is temperature-inferred (see AHU-0021).
+
+**State.** Unknown demand state (where DCV applies) withholds the verdict and
+restarts persistence. Eligibility loss (gate, invalid/stale samples,
+suppression) withholds the verdict and discards persistence; the full delay
+re-runs on resumption. Rebinding starts a new instance; state is never carried
+across. Suppressor: only an AHU-0028 instance bound to this unit's own
+oat/rat/mat at its stamped content id, gates met and inputs fresh, may
+suppress; while it asserts the outward verdict is SUPPRESSED (reason
+AHU-0028/instance), not OK. A missing, stale, draft, or differently-stamped
+suppressor has no authority: verdict NO_EVAL (suppressor unavailable), never OK
+and never a valid suppression. On its fresh recovery this rule restarts
+persistence; pre-suppression ticks never count.
+
+**Verdict.** yTempDeltaOk false → NO_EVAL.

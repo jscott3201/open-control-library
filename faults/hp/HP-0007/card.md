@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HP-0007
 name: Heat-pump compressor proof-of-operation failure
 equipment: hp
@@ -52,9 +54,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:3666ba36035e5c81277de17f12f77ae3"
-  date: 2026-11-09
+  content_id: "oce:canon1:21714d82c64a542b7686c649bae38b9cbcbd8bed00c1509e7419c0b3fb9b6335"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:6aaeb847e56effa0335e4987faaca36b"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description
@@ -124,8 +127,8 @@ not claim avoided energy or emissions for fail-to-start without another model.
 - **Fleet OR aggregation has a documented blind spot: a lag compressor can fail while
   the lead keeps both OR signals true.** Per-compressor instances are required whenever
   telemetry permits.
-- **A brief compressor-off interval during defrost is raw fail-to-start if the final
-  command stays true.** The host excludes the transition unless the OEM final command
+- **A compressor-off interval during defrost is a fail-to-start candidate if the
+  final command stays true. The diagnostic asserts only after start_proof_time.** The host excludes the transition unless the OEM final command
   already represents it.
 
 ## Notes

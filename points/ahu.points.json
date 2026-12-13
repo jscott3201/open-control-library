@@ -1,5 +1,5 @@
 {
-  "schema": "cxf-library/points/v1",
+  "schema": "ocl/points/v1",
   "equipment": "ahu",
   "namespaces": {
     "brick": {
@@ -24,6 +24,8 @@
     }
   },
   "notes": "Brick terms were checked against Brick 1.4.4. ASHRAE 223 terms were checked against the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1), including its G36 extension and, where noted, the guideline36-2021-A-9 reference model (github.com/open223/models.open223.info). This artifact is a compatibility baseline, not the final published standard. provisional=true marks mappings with genuine ambiguity or unattested patterns; every s223 entry additionally awaits confirmation against the formal ASHRAE 223 standard text, which we do not yet hold.",
+  "imports": [],
+  "aliases": [],
   "points": [
     {
       "name": "sat",
@@ -289,7 +291,7 @@
       "brick": null,
       "s223": null,
       "provisional": true,
-      "notes": "Aggregate point, not a physical sensor: the host computes max() over the zone damper positions. Semantic tags belong on the underlying per-zone points (VAV damper position feedback) and will be grounded with the VAV dictionary; tagging the aggregate itself is deferred."
+      "notes": "Aggregate point, not a physical sensor: the host computes max() over the zone damper positions. Semantic tags belong on the underlying per-zone points: the VAV dictionary now defines zone_dmpr_pos (points/vav.points.json), and this host-derived maximum remains untagged by design as an aggregate."
     },
     {
       "name": "override_active",
@@ -344,7 +346,31 @@
       "brick": null,
       "s223": null,
       "provisional": true,
-      "notes": "Aggregate point like zone_dmpr_pos_max: the host computes the fraction over per-zone reheat valve commands (reference point rht_vlv_cmd_all, AHU-0019). Value range 0-1. Semantic tags belong on the underlying per-zone points (VAV reheat valve command) and will be grounded with the VAV dictionary. The reheat-active counting threshold (typically >5%) is host configuration, not part of this dictionary."
+      "notes": "Aggregate point like zone_dmpr_pos_max: the host computes the fraction over per-zone reheat valve commands (reference point rht_vlv_cmd_all, AHU-0019). Value range 0-1. Semantic tags belong on the underlying per-zone points: the VAV dictionary defines rht_vlv_cmd in points/vav.points.json. The reheat-active counting threshold (typically >5%) is host configuration, not part of this dictionary."
+    },
+    {
+      "name": "local_day",
+      "description": "Local civil date as an integer ordinal, increasing by one per calendar day",
+      "kind": "int",
+      "unit": "1",
+      "qudt_unit": "UNITLESS",
+      "derived": true,
+      "brick": null,
+      "s223": null,
+      "provisional": true,
+      "notes": "Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse."
+    },
+    {
+      "name": "sample_ok",
+      "description": "Whether the current daily reset detector may accept its setpoint observation for this sample slot",
+      "kind": "bool",
+      "unit": "bool",
+      "qudt_unit": null,
+      "derived": true,
+      "brick": null,
+      "s223": null,
+      "provisional": true,
+      "notes": "Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point."
     },
     {
       "name": "expected_mode",

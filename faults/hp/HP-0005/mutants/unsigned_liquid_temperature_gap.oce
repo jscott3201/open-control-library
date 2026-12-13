@@ -1,0 +1,15 @@
+sequence hp_0005
+derived_from none
+in cond_sat_temp : Real
+in liquid_temp : Real
+out yFault : Boolean
+block subcool = CDL.Reals.Subtract
+block magnitude = CDL.Reals.Abs
+block scHigh = CDL.Reals.GreaterThreshold(t = 12.0)
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+subcool.y -> magnitude.u
+magnitude.y -> scHigh.u
+scHigh.y -> persist.u
+persist.y -> yFault
+cond_sat_temp -> subcool.u1
+liquid_temp -> subcool.u2

@@ -2,26 +2,43 @@
 
 | | |
 |---|---|
-| **Applies to** | AHU-0023 (SAT reset), AHU-0024 (DSP reset), AHU-0019 (SAT SP too low), AHU-0031 (excess static pressure), CLU-02; CHW-0002 (CHWST reset), CHW-0003 (CHW DP reset), HW-0006 (HW DP reset), HW-0008 (HWS temp reset) — plant-side additions by this library, the reference's row names only the AHU rules |
+| **Applies to** | AHU-0019 (SAT setpoint too low), AHU-0023 (SAT reset), AHU-0024 (DSP reset), AHU-0031 (excess static pressure), AHU-0035 (SAT too high for zone population), AHU-0036 (DSP too low for zone population), CHW-0002 (CHWST reset), CHW-0003 (CHW DP reset), HW-0006 (HW DP reset), HW-0008 (HWS temperature reset), CLU-02 |
 | **Fix complexity** | Remote fix (90%) · Controller upgrade (10%) |
 | **Typical time** | 1–4 h remote (sequence programming) |
 | **Typical cost** | $0 remote / $2,000–$5,000 if controller upgrade needed |
-| **Energy impact** | EEM-05 (SAT reset): 1–4.4% site energy, 2.5% national median. EEM-12 (DSP reset): 1–3% site energy via cubed fan law. Combined, absent in 74% of buildings (PNNL 151-building study). |
+| **Energy impact** | AHU scope only: EEM-05 (SAT reset) 1–4.4% site energy, 2.5% national median; EEM-12 (DSP reset) 1–3% site energy. Combined, absent in 74% of the buildings in the PNNL 151-building study. No percentage is claimed for the HW-0006/HW-0008 plant-side additions, and no pressure-setpoint change converts to an energy saving by a cube law (see Step 4). |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156).
+The reference covers AHUs. The library also uses this guide for CHW-0002,
+CHW-0003, HW-0006 and HW-0008. AHU-0035 and AHU-0036 both bind it directly;
+only AHU-0035 is a member of CLU-02.
 
 ## Step 1 — Verify the fault
 
-1. Plot the SAT setpoint vs. outdoor air temperature over 7 days. A flat
-   setpoint means no reset; one that varies without correlating to zone demand
-   means misconfigured reset logic. PNNL-27338 AIRCx threshold: if
-   MAX(sat_stpt) − MIN(sat_stpt) < 2 °F over the window, no reset is detected.
-2. Plot the DSP setpoint vs. the highest zone damper position. Flat setpoint
-   with dampers well below 100% means no reset (AIRCx: MAX − MIN < 0.25 in.
-   w.g.). Good operation: most zone dampers 50–75% open; bad: all near 100% or
-   all near 0%.
+1. Read AHU-0023's completed-day verdict. It accumulates the fan-proven
+   SAT setpoint over one local day (at least 10
+   accepted 300 s samples) and, at midnight, reports that day flat if
+   MAX(sat_stpt) − MIN(sat_stpt) ≤ 2 °F (10/9 K; equality counts as flat).
+   A setpoint that varies without correlating to zone demand means
+   misconfigured reset logic. A 7-day plot is still a useful human check,
+   but it is not the detector's interval, and there is no weather/OAT gate.
+2. Read AHU-0024's completed-day verdict the same way: the day is flat if
+   MAX(dsp_stpt) − MIN(dsp_stpt) < 0.25 in. w.g. (stored as 62.2722275 Pa at
+   the adopted 249.08891 Pa/in. convention; equality is not flat). Damper
+   position is operator context, not a gate on the verdict: flat setpoint
+   with dampers well below 100% is the classic missing-reset picture, but
+   the day verdict stands on the setpoint range alone. Good operation: most
+   zone dampers 50–75% open; bad: all near 100% or all near 0%. AHU-0023 is
+   the CLU-02 trigger in the cluster manifest and AHU-0024 a member; both
+   detectors also bind this guide directly.
 3. Check whether zone-level demand requests reach the AHU controller — if no
    requests arrive, the issue is at the zone level or the comms path.
+4. For a plant, trend the active setpoint against the driver in the commissioned
+   sequence. For HW-0006/HW-0008, see [hydronic DP and HWS reset](hydronic-dp-hws-reset.md);
+   [hot-water plant faults](hot-water-plant-faults.md) covers the wider investigation.
+5. If the setpoint responds but SAT does not track it, use
+   [SAT tracking and tuning](sat-tracking-tuning.md). If the coil command is
+   saturated, use the [coil capacity checks](coil-capacity.md).
 
 ## Step 2 — Remote fix
 
@@ -50,10 +67,21 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 154–156).
 
 ## Step 4 — Confirm resolution
 
-1. Monitor setpoints over 7 days after programming.
+1. Monitor setpoints after programming; a 7-day trend remains a good human
+   confirmation that reset is modulating.
 2. SAT setpoint should modulate up during low demand, down during high demand;
    DSP setpoint should decrease when zone dampers are mostly closed.
-3. The fault should clear within one evaluation window (typically 7 days).
-4. Expected savings: ~2.5% of site energy from SAT reset alone (PNNL national
-   median); DSP reset adds 1–3% via the cubed fan law (a 20% fan-speed
-   reduction yields ~49% fan-power reduction).
+3. For AHU-0023/AHU-0024, check the first completed local day after repair
+   with at least ten accepted samples and enough demand variation to exercise
+   the reset. A SAT range above its limit or a pressure range at or above its
+   limit is a valid clear on the close tick. A day with too few accepted
+   samples reports NO_EVAL.
+4. Population estimates (AHU only): ~2.5% of site energy from SAT reset alone
+   (PNNL national median, EEM-05); EEM-12's 1–3% for DSP reset. The "20%
+   reduction yields ~49%" figure is a fan-*speed* affinity illustration
+   (0.8³ = 0.512) along a fixed system curve at homologous operating points
+   with a site-calibrated fan model — not a pressure-setpoint conversion, and
+   not valid across the damper/resistance/staging changes a reset itself
+   makes. Preferred for AHU-0024/AHU-0031 and HW-0006: matched measured kW
+   before/after at comparable conditions. No percentage is claimed for
+   HW-0006/HW-0008.

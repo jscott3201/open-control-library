@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HW-0009
 name: Boiler proof-of-operation failure
 equipment: hw
@@ -16,16 +18,16 @@ source:
   - "ASHRAE Guideline 36-2021 §5.1.15.5.b.1 — faulted equipment. Fans and pumps are faulted by status not matching command; a chiller by status still off five minutes after the start command, and only at the first start, 'because status will come and go if [it] cycles on low load'; a BOILER by its own safety-shutdown alarm contact and by leaving-water temperature, never by a status proof. Both halves of that clause shape this card (see Deviations)"
   - "ASHRAE Guideline 36-2021 §5.21.3 — boiler staging: wait five minutes for a newly enabled boiler to prove it is operating correctly. The published number behind start_proof_time"
   - "HVAC FDD Reference v1.0 ch.14 specifies no boiler proof-of-operation rule — its three cards are HW-0001/HW-0002/HW-0003. Name, severity 2 and category PROTECTIVE are argued here by analogy to PMP-0001, the reference's own command-versus-proof card"
-  - "points/hw.points.json boiler_cmd (the plant-level enable the BAS writes, not a lead/lag sequencer's internal stage command) and boiler_status (the FIRING status, per HW-0001's contract)"
+  - "points/hw.points.json boiler_cmd (the enable the BAS writes to this boiler, not a lead/lag sequencer's internal stage command) and boiler_status (the FIRING status, per HW-0001's contract)"
   - "Burner-management sequence timing — prepurge, pilot trial for ignition, main-flame establishing — comes from the burner control's listing and the boiler safety codes governing the vessel (in North America, ASME CSD-1 for smaller automatically fired boilers and NFPA 85 for larger combustion systems). No clause of either is cited here: the intervals are per-burner and published in the manufacturer's sequence of operation"
 g36: null
 clusters: []
 suppresses: []
 suppressed_by: []
 related: [HW-0001, HW-0002, HW-0010, PMP-0003]
-playbooks: [hot-water-plant-faults]
+playbooks: [hot-water-plant-faults, proof-of-operation]
 operating_states: "all — the rule watches the enable itself, so there is no plant state in which it has nothing to say. The one state it must not be evaluated in is an enabled boiler that has stopped firing because it is satisfied (see preconditions)."
-preconditions: "Four bindings and one gate. (1) boiler_cmd must be the enable the BAS actually writes to THIS boiler, per the dictionary note: a lead/lag sequencer's internal stage command changes state with no DO behind it, and a plant enable broadcast to several boilers makes every lag boiler read as firing without a command. (2) boiler_status must be the burner's FIRING (flame) status, HW-0001's contract. A status echoed back from the enable relay makes the two conjuncts one conjunct and the rule can never fire — PMP-0001's warning, and it bites harder here because the enable and the flame are separated by a whole burner-management sequence. (3) One instance per boiler, both points from the same boiler; the OR across a multi-boiler plant destroys the measurement exactly as it does in HW-0001. (4) start_proof_time must clear this burner's published light-off sequence including any listed recycle attempt (see Deviations). THE GATE: an enabled boiler that is satisfied stops firing while its enable stays true — its own operating control cycles the burner underneath the BAS. Every satisfied interval longer than start_proof_time then reads as a failure to start. The host must suspend yFailToStart while the boiler is enabled and satisfied (leaving water at or above its own setpoint, or the plant staged with no call), or bind an enable that already means *should be firing now*. G36 makes the same carve-out for chillers by evaluating status only at the first start; a two-point graph cannot see a first start, so the gate is host-side. Delivery quality is also host-side: a status held at its last value through a comms outage reads as a fault in whichever direction the stale value points, and the rule cannot tell that from the real thing."
+preconditions: "Four bindings and one gate. (1) boiler_cmd must be the enable the BAS actually writes to THIS boiler: a lead/lag sequencer's internal stage command changes state with no DO behind it, and a plant enable broadcast to several boilers makes an idle lag boiler look commanded without firing. (2) boiler_status must be the burner's FIRING (flame) status, HW-0001's contract. A status echoed back from the enable relay makes the two conjuncts one conjunct and the rule can never fire — PMP-0001's warning, and it bites harder here because the enable and the flame are separated by a whole burner-management sequence. (3) One instance per boiler, both points from the same boiler; the OR across a multi-boiler plant destroys the measurement exactly as it does in HW-0001. (4) start_proof_time must clear this burner's published light-off sequence including any listed recycle attempt (see Deviations). THE GATE: an enabled boiler that is satisfied stops firing while its enable stays true — its own operating control cycles the burner underneath the BAS. Every satisfied interval longer than start_proof_time then reads as a failure to start. The host must suspend yFailToStart while the boiler is enabled and satisfied (leaving water at or above its own setpoint, or the plant staged with no call), or bind an enable that already means *should be firing now*. G36 makes the same carve-out for chillers by evaluating status only at the first start; a two-point graph cannot see a first start, so the gate is host-side. Delivery quality is also host-side: a status held at its last value through a comms outage reads as a fault in whichever direction the stale value points, and the rule cannot tell that from the real thing."
 points:
   - boiler_cmd
   - boiler_status
@@ -56,9 +58,10 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:22ca393fffc23948414362e2dd3ab69c"
-  date: 2026-11-09
+  content_id: "oce:canon1:f1da3c75776d467a5ae7472ac1e6df2ac25e1104b070c95604e600d7d853b693"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:535fa7c97bcc28bade9a6766d6bd89f0"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -76,6 +79,8 @@ in HAND or a welded contactor — burns fuel nobody asked for.
 
 ## Detection Logic
 
+The start and stop proof scenarios assert the exact expiry ticks at 300 s and 120 s, respectively.
+
 ```
 yFailToStart   = (boiler_cmd  AND NOT boiler_status)  sustained for start_proof_time
 yUnexpectedRun = (boiler_status AND NOT boiler_cmd)   sustained for stop_proof_time
@@ -83,7 +88,7 @@ yUnexpectedRun = (boiler_status AND NOT boiler_cmd)   sustained for stop_proof_t
 yFault         = yFailToStart OR yUnexpectedRun
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0009 block graph](diagram.svg)
 
@@ -214,9 +219,8 @@ and electric backup heat usually carries it badly.
   standing choice, load-bearing here: an engine restart during a plant restart
   lands mid-light-off, and the default would report the burner-management
   sequence as a failure to complete it.
-- **`suppresses: []`.** A boiler that will not fire leaves the loop cold, but
-  HW-0004 and HW-0007 already require the plant to be making heat as a host
-  precondition, so an edge here would duplicate a gate those cards own. HW-0001
+- **`suppresses: []`.** HW-0004 has a plant-producing precondition. HW-0007
+  requires an enabled, circulating loop; its pump-speed gate does not prove firing. HW-0001
   is `related` in both directions rather than suppressed: a lockout-retry cycle
   produces real starts and HW-0001 should count them (see Notes).
 - **`g36: null` despite four G36 citations.** The field carries the clause a
@@ -224,11 +228,8 @@ and electric backup heat usually carries it badly.
   defines *proven* (§5.1.6) and specifies this alarm for pumps (§5.21.10.5), but
   its hot water plant AFDD routine (§5.21.11) has no command-versus-status fault
   at all. The citations live in `source`.
-- **`playbooks: [hot-water-plant-faults]`, with a gap.** It has no step for a
-  boiler that will not prove; the nearest content is Step 2.5, low water flow
-  tripping a safety, filed under short-cycling, and its Applies-To row does not
-  name this rule. Both edits belong to the playbook's owner; the Notes carry the
-  field procedure meanwhile, on the RTU-0009 precedent.
+- `hot-water-plant-faults` Step 2 covers HW-0009: read the direction flag, then
+  verify a real call to fire or investigate local authority and the status source.
 - **Name, severity 2, `category: PROTECTIVE` and `method: rule` are authored**,
   mirrored from PMP-0001 and VFD-0001, the library's other command-versus-proof
   cards. No published test vectors exist for this rule; every scenario in
@@ -246,3 +247,23 @@ flickering `yFailToStart` here (`flame_pulse_clears_and_restarts_the_proof` pins
 that shape), and both firing together mean the same visit. PMP-0003 is the pump
 instance of the same template; its start window is 15 s against this card's 300,
 which is the burner sequence measured in parameters.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+broadcast vs per-boiler call; satisfied masking; echo status; stale status.
+
+**Evidence.** Per-boiler pair, same boiler: boiler_cmd is the BAS enable
+written to this boiler (not a plant broadcast, not a sequencer stage command);
+boiler_status is FIRING/flame proof, never an enable echo. start_proof_time
+commissioned above the published light-off sequence incl. recycle attempts.
+
+**State.** Satisfied gate exactly as the card states it: while
+enabled-but-satisfied, yFailToStart is suspended (NO_EVAL); on resume the proof
+window restarts — satisfied intervals never count. Unexpected-run (firing, no
+enable) has no carve-out. Stale status → NO_EVAL + restart.
+
+**Verdict.** FAULT (either direction) only for this boiler's commissioned pair
+outside the satisfied gate.

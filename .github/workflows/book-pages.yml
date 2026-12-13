@@ -27,6 +27,7 @@ on:
       - "book/**"
       - "tools/book/**"
       - "tools/point_resolution.py"
+      - "registry.json"
       - "faults/**"
       - "routines/**"
       - "points/**"

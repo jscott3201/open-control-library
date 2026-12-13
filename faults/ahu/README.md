@@ -3,11 +3,7 @@
 Air handling unit fault detection rules (`AHU-*`). Source grounding: HVAC
 FDD Reference v1.0 ch.9 (adapted authority — see each card's Deviations
 section) and ASHRAE Guideline 36-2021 §5.16.14 for the 001-range.
-AHU-0032–068 are **library-authored extensions** past the reference's
-ch.9 range (which ends at 065), grounded in Bushby, Castro, Schein &
-House (2001), NIST/CEC PIER Project 2.3 — the original APAR rule set —
-with AHU-0034 additionally corroborated by PNNL-27338 §3.4 (HW-0004
-extension precedent: explicit non-reference sourcing on each card).
+AHU-0032–0039 are **library-authored extensions**. AHU-0032–0034 draw on the original APAR rule set (Bushby, Castro, Schein & House); AHU-0034 also cites PNNL-27338 §3.4. The subsequent cards identify their own sources. The reference's 31 AHU entries correspond to AHU-0001–0031 in the current index.
 
 Point dictionary: [`points/ahu.points.json`](../../points/ahu.points.json).
 
@@ -24,7 +20,7 @@ Point dictionary: [`points/ahu.points.json`](../../points/ahu.points.json).
 | AHU-0007 | SAT too low at full heating | 3 | rule | **verified** |
 | AHU-0008 | SAT ≠ MAT in economizer mode | 3 | rule | **verified** |
 | AHU-0009 | OAT too high for free cooling | 3 | rule | **verified** |
-| AHU-0010 | OAT ≠ MAT in mech + econ cooling | 3 | rule | **verified** |
+| AHU-0010 | OAT ≠ MAT in mechanical + economizer cooling | 3 | rule | **verified** |
 | AHU-0011 | OAT too low for mechanical cooling | 3 | rule | **verified** |
 | AHU-0012 | SAT too high vs MAT in cooling | 3 | rule | **verified** |
 | AHU-0013 | SAT too high at full cooling | 3 | rule | **verified** |
@@ -63,7 +59,14 @@ are the reference's and may be adjusted per card (recorded under Deviations).
 ## Working order (first pass)
 
 1. **AHU-0016** — highest-impact fault, simplest logic; proves the schema.
-2. AHU-0018, 057, 058 — the remote-fix "74% problem" cluster (CLU-02/04).
+2. AHU-0018, 057, 058 — the CLU-02/04 missing-reset cluster (74% prevalence as cited on AHU-0024, for the combined SAT/DSP problem in the PNNL 151-building study).
 3. AHU-0017 — economizer (CLU-03).
 4. AHU-0001…015 — the G36 001-range.
 5. Remaining 05x/06x research rules.
+
+Catalog notes: AHU-0007/AHU-0013 bind `playbooks/coil-capacity.md`,
+AHU-0033 binds `playbooks/sat-tracking-tuning.md`, and AHU-0038 binds
+`playbooks/coil-valve-baseline-maintenance.md` alongside
+`playbooks/low-delta-t.md`. AHU-0039 has no cluster; it is indexed through
+`playbooks/proof-of-operation.md` (and the VFD/pump guide), which bind it
+directly.

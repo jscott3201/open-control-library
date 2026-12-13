@@ -27,9 +27,9 @@ cards.
 
 ## Relationships
 
-- **PMP-0001 vs -051** differ in what they can see: -050 needs only
+- **PMP-0001 and PMP-0002** differ in what they can see: PMP-0001 needs only
   cmd/status/flow and catches the broad "no useful work" condition;
-  -051 adds the DP signature that distinguishes true deadheading (valves
+  PMP-0002 adds the DP signature that distinguishes true deadheading (valves
   closed against a running pump) from impeller/coupling failure (DP low).
   Diagnosis order in the shared [vfd-pump-faults](../../playbooks/vfd-pump-faults.md)
   playbook follows that split.

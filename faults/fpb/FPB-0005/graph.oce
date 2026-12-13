@@ -1,0 +1,42 @@
+sequence fpb_0005
+derived_from none
+in primary_airflow : Real
+in primary_airflow_reference : Real
+out yFault : Boolean
+out yReferenceOk : Boolean
+out yPositiveBias : Boolean
+out yNegativeBias : Boolean
+block referenceOk = CDL.Reals.GreaterThreshold(t = 50.0)
+block positiveResidual = CDL.Reals.Subtract
+block negativeResidual = CDL.Reals.Subtract
+block allowance = CDL.Reals.MultiplyByParameter(k = 0.15)
+block positiveRaw = CDL.Reals.Greater
+block negativeRaw = CDL.Reals.Greater
+block biasAny = CDL.Logical.Or
+block positiveBias = CDL.Logical.And
+block negativeBias = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+referenceOk.y -> positiveBias.u1
+referenceOk.y -> negativeBias.u1
+referenceOk.y -> candidate.u1
+referenceOk.y -> yReferenceOk
+positiveResidual.y -> positiveRaw.u1
+negativeResidual.y -> negativeRaw.u1
+allowance.y -> positiveRaw.u2
+allowance.y -> negativeRaw.u2
+positiveRaw.y -> positiveBias.u2
+positiveRaw.y -> biasAny.u1
+negativeRaw.y -> negativeBias.u2
+negativeRaw.y -> biasAny.u2
+biasAny.y -> candidate.u2
+positiveBias.y -> yPositiveBias
+negativeBias.y -> yNegativeBias
+candidate.y -> persist.u
+persist.y -> yFault
+primary_airflow -> positiveResidual.u1
+primary_airflow -> negativeResidual.u2
+primary_airflow_reference -> referenceOk.u
+primary_airflow_reference -> positiveResidual.u2
+primary_airflow_reference -> negativeResidual.u1
+primary_airflow_reference -> allowance.u

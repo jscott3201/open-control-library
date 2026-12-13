@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0023
 name: Supply air temperature reset not functioning
 equipment: ahu
@@ -8,153 +10,134 @@ phase: 2
 method: statistical
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0023"
   - "PNNL RetuningOpps A03"
   - "PNNL-25985 EEM-05"
+  - "PNNL-27338 (Katipamula et al., 2018), §2.1 Fig. 2.2 and §§2.4.1–2.4.2 (daily SAT setpoint range)"
 g36: null
 clusters: [CLU-02]
 suppresses: []
 suppressed_by: []
 related: [AHU-0019, AHU-0024]
 playbooks: [missing-reset]
-operating_states: "Occupied cooling modes (OS 2, 3, 4)"
-preconditions: "AHU running for the bulk of the evaluation window. Sufficient outdoor-air variation is signaled in-rule via the yOatVaried output: when it is false, the host must report NO_EVAL, not healthy."
+operating_states: "Only fan-proven samples enter the range; the fan need not be running when yesterday's verdict is published."
+preconditions: "Drive every 300 s slot, including masked slots. Supply the local civil-day ordinal in the site's time zone. Fail closed on an invalid clock, out-of-order dates or rollback. Start at a known local midnight or mask the first partial day's result after an unreplayed restart."
 points:
   - sat_sp
-  - oat
+  - sample_ok
+  - local_day
 outputs:
+  - name: yDayOk
+    description: True for the close tick of a sufficiently sampled previous day; otherwise there is no daily verdict.
   - name: yFault
-    description: True while the SAT setpoint has stayed flat over the evaluation window despite sufficient OAT variation, for at least alarm_delay
-  - name: yOatVaried
-    description: Evaluability signal — true when OAT has varied enough within the evaluation window for the rule to be meaningful; false means NO_EVAL
+    description: True on an evaluable close when the previous day's accepted SAT setpoints spanned at most 10/9 K.
 params:
-  evaluation_window:
-    default: 604800.0
-    unit: s
-    description: Window over which setpoint flatness and OAT variation are assessed (7 days); drives both baseline sample periods and both dwell timers
-    cxf: [spRef.samplePeriod, oatRef.samplePeriod, spFlatHeld.delayTime, oatFlatHeld.delayTime]
-  sp_flat_tolerance:
-    default: 1.0
-    unit: "°C"
-    description: Max deviation of SAT_SP from its sampled baseline to count as flat (half the reference's 2 °C min expected range)
-    cxf: spFlat.t
-  oat_variation_tolerance:
-    default: 4.0
-    unit: "°C"
-    description: Max deviation of OAT from its sampled baseline to still count as flat (half the reference's 8 °C min OAT range)
-    cxf: oatFlat.t
-  alarm_delay:
-    default: 86400.0
-    unit: s
-    description: Fault persistence before alarm (24 h)
-    cxf: persist.delayTime
+  sp_range_flat_threshold:
+    default: 1.1111111111111112
+    unit: K
+    description: Maximum SAT setpoint range counted as flat (2 °F difference, equality included)
+    cxf: rangeThreshold.t
+  sufficient_sample_count:
+    default: 9
+    unit: "1"
+    description: Exclusive lower bound on accepted samples (ten qualify)
+    cxf: sufficient.t
 energy_impact:
   affected_subsystem: AHU cooling + downstream VAV reheat
-  savings_range: 1-4.4% site energy (2.5% national weighted, PNNL-25985 EEM-05)
+  savings_range: "1–4.4% of site energy (2.5% national weighted median) is PNNL-25985 EEM-05’s population estimate for enabling SAT reset in AHUs; retained only with that scope, not a site prediction"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "savings_fraction = 0.025 × climate_htg_factor; annual_waste_kwh = ahu_total_annual_energy × savings_fraction"
+  runtime_estimation: "No annual estimate is claimed from the setpoint trend alone. The former savings_fraction = 0.025 × climate_htg_factor form is removed: the factor was invented and no runtime inputs (fan/coil/reheat energy, loads) are read by this rule. A host estimate needs metered cooling/reheat energy before/after enabling reset at comparable load/weather; EEM-05’s 2.5% is a population median (see savings_range), not a site coefficient."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
-validation:
-  - kind: simulation_fpr
-    harness: simharness/v1
-    date: 2026-08-18
-    fleet: "B2B OfficeMedium x8 ASHRAE climate zones (1-8), one July + one January week, 3 VAV loops each, host-gated (fan + OS)"
-    scenarios: 48
-    failures: 0
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:16397a4af5f0c3617c2f555a71820b83"
-  date: 2026-11-09
+  content_id: "oce:canon1:f06be3612c51932f256216091cb81564bc747dc898292a8f75d5be1739eb045d"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:c1239594d8757df1d8b8e4055da6ef5f"
+  mutants: { caught: 9, total: 9 }
 ---
 
 ## Description
 
-The supply air temperature setpoint remains fixed over an extended evaluation
-window despite varying outdoor-air and load conditions. A functioning SAT
-reset (G36 §5.16.2 trim-and-respond) modulates the setpoint warmer as loads
-decrease, cutting mechanical cooling and downstream VAV reheat. PNNL's
-151-building field study found SAT reset absent in **74% of buildings** — this
-rule and its twin AHU-0024 are the "74% problem," the trigger pair for
-cluster CLU-02, and the fix is a $0 desk-only sequence change worth ~2.5% of
-site energy on its own.
+This rule flags a completed local day when the supply air temperature setpoint
+stayed within a 2 °F band while the fan was running. A flat day is a reason
+to check whether loads called for a reset; the detector does not measure demand.
+A functioning SAT reset (G36 §5.16.2 trim-and-respond) raises the setpoint as loads decrease, cutting
+mechanical cooling and downstream VAV reheat. The missing-reset playbook reports
+**74%** for the combined SAT/DSP reset problem in that study (PNNL 151-building
+study, as cited in the playbook). This rule triggers CLU-02; its DSP counterpart
+AHU-0024 is a member. The [playbook](../../../playbooks/missing-reset.md)
+describes the typical $0 remote sequence change and when a controller upgrade is needed. EEM-05’s
+~2.5% of site energy is its population median for SAT-reset correction, not a
+prediction for one site (see Energy Impact).
 
 ## Detection Logic
 
 ```
-baseline(x)  = x sampled and held every evaluation_window (7 days)
-sp_flat      = |sat_sp − baseline(sat_sp)| < sp_flat_tolerance,
-               continuously for evaluation_window
-oat_flat     = |oat − baseline(oat)| < oat_variation_tolerance,
-               continuously for evaluation_window
-
-yOatVaried   = NOT oat_flat        (false ⇒ host reports NO_EVAL)
-yFault       = sp_flat AND yOatVaried, sustained for alarm_delay
+on each 300 s tick, before admitting today's sample:
+  yDayOk = local_day − prior_day == 1 AND prior_count > sufficient.t
+  yFault = yDayOk AND (prior_max − prior_min ≤ rangeThreshold.t)
+  on any date change: discard the accumulated samples
+  if sample_ok: add this tick's sat_sp to the current day's samples
 ```
-
-Block graph (`rule.cxf.jsonld`):
 
 ![AHU-0023 block graph](diagram.svg)
 
-Two symmetric chains compare each signal against a weekly sample-and-hold
-baseline (`Discrete.Sampler`, which emits the live input on its first tick —
-no startup artifact). `spFlatHeld` asserts only after the setpoint has stayed
-within tolerance of its baseline continuously for a full window; any reset
-activity ≥ 1 °C resets it. `oatFlatHeld` does the same for OAT, and its
-negation is `yOatVaried`: "not varied" is defined as a full window of
-continuous flatness. In the synchronous dataflow both dwell timers fire on
-the same tick in the all-flat case, so the fault conjunction is false by
-construction — no boundary race — and `persist` (24 h) filters any residual
-transient. Worst-case time to alarm from cold start:
-`evaluation_window + alarm_delay` (8 days).
+Four `UnitDelay` blocks hold the previous date, count and signed extrema. The
+first accepted setpoint seeds both extrema. A jump of more than one day or a
+rollback discards the prior day without evaluating it.
+
+## Host requirements
+
+Bind `sat_sp` to the active supply-air temperature setpoint, including reset.
+Drive every 300 s slot on the site's local-date clock. Set `sample_ok` only
+for one fresh, valid observation with the supply fan proven on. Use measured
+speed **>20%** only if no proof is configured; a failed or stale configured
+proof does not permit that fallback. Reject duplicate observations. A finite
+placeholder with `sample_ok` false does not enter the day's range.
+
+At a +1 date change, capture `yDayOk` and `yFault` for the date just closed,
+even if the fan is off. Fewer than ten accepted samples gives NO_EVAL.
+On other ticks, retain the last dated result; a false graph output is not
+a new healthy verdict. After an unreplayed mid-day restart, mask the partial
+day's close. The [planned host tests in #169](https://github.com/jscott3201/open-control-library/issues/169#issuecomment-7570131835)
+cover sample qualification, restart and publication. The receipt verifies the graph.
 
 ## Possible Diagnoses
 
-1. SAT reset sequence never programmed in the BAS
-2. SAT reset sequence disabled by an operator
-3. SAT setpoint overridden to a fixed value
-4. Trim-and-respond parameters misconfigured
-5. Zone request signals not reaching the AHU controller
+1. SAT reset disabled, overridden or never programmed.
+2. Trim-and-respond parameters misconfigured.
+3. Zone requests not reaching the AHU controller.
 
 ## Energy Impact
-
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION (EEM-05). A fixed-low
-SAT over-cools the air stream and drives downstream VAV reheat; savings from
-enabling reset are 1–4.4% of site energy (2.5% national weighted median),
-heating-dominant by climate. Prevalence: 74% of buildings.
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-05). A fixed-low
+SAT over-cools the air stream and drives downstream VAV reheat. PNNL-25985
+EEM-05’s 1–4.4% of site energy (2.5% national weighted median) is a population
+estimate for enabling SAT reset in AHUs, retained only with that scope; no
+site savings figure follows from the accepted SAT setpoints. The rule reads
+neither outdoor-air temperature nor energy. The former runtime form applying
+the 2.5% median through an invented climate factor to annual energy is removed. The 74%
+prevalence applies to the combined SAT/DSP missing-reset problem in the PNNL
+151-building study as cited in the missing-reset playbook, not to this rule
+alone. Heating-dominant by climate.
 
 ## Emissions Impact
-
-Scope 2, PROXY_EMISSIONS, HIGH confidence; typical 800–5,000 kg CO₂e/yr
-(excess cooling and reheat). Avoided-emissions basis: MOER.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former typical range is removed). Excess cooling/reheat electricity converts
+only from a host-metered kWh change (before/after enabling reset at
+comparable load/weather) at the marginal operating emissions rate (MOER);
+the rule itself reads no energy.
 
 ## Deviations
 
-- Windowed range → deviation from a weekly sampled baseline. The reference
-  computes `max − min` over the window and CDL has no windowed min/max, so
-  each signal is compared against a `Discrete.Sampler` hold refreshed once per
-  window, with tolerances at half the reference ranges. Equivalent detection
-  for signals that move and return, slightly conservative for monotonic drift
-  within one window. `Reals.MovingAverage` was rejected: the engine implements
-  it with a 64-checkpoint ring, so a 7-day window silently degrades at BAS tick
-  rates, while the sampler is exact at any tick rate.
-- NO_EVAL is surfaced as the second output `yOatVaried`, since boolean block
-  logic cannot express a tri-state; false means NO_EVAL, never healthy. Its
-  inverted-flat semantics make it optimistically true during the first window
-  after startup, when `yFault` cannot fire anyway because `spFlatHeld` needs
-  the same full window.
-- `AlarmDelay` = 24 h is a `TrueDelay` on the fault conjunction; the evaluation
-  window itself is enforced by the flatness dwell timers.
-- `delayOnInit = true` on all `TrueDelay`s (startup conservatism per
-  AHU-0016).
+- **Energy/emissions classification (catalog correction, GitHub #165).** Energy/prevalence only (behavior unchanged): the former runtime formula applied EEM-05’s 2.5% population median through an invented climate factor to annual energy, at HIGH confidence with an annual kg range. Removed; classified PROXY_ESTIMATION/PROXY_EMISSIONS at MEDIUM confidence, with EEM-05 and the 74% combined-problem figures retained only scoped to their study populations and no annual estimate claimed from the setpoint trend.
 
-## Notes
-
-Fastest payback in the catalog together with AHU-0024: remote fix ~90%,
-$0, programmed per G36 §5.16.2 (start 18 °C; trim +0.2 °F when satisfied;
-respond −0.5 °F per cooling request; range 13–18 °C). See the
-[missing-reset](../../../playbooks/missing-reset.md) playbook.
+- Use Fig. 2.2's main-process minimum of ten accepted samples; §2.4.2 says
+  *more than* ten. There is no additional coverage fraction.
+- Use the completed day's full 2 °F range from §2.4.2. The weekly reference,
+  outdoor-temperature variation gate and additional 24-hour alarm delay are
+  removed. The [playbook's](../../../playbooks/missing-reset.md) seven-day
+  plot is for operator review.

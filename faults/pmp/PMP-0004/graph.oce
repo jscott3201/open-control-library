@@ -1,0 +1,17 @@
+sequence pmp_0004
+derived_from none
+in pump_status : Boolean
+out yFault : Boolean
+block start = CDL.Logical.Edge(pre_u_start = false)
+block pulseInt = CDL.Conversions.BooleanToInteger
+block pulseReal = CDL.Conversions.IntegerToReal
+block rate = CDL.Reals.MovingAverage(delta = 3600.0)
+block count = CDL.Reals.MultiplyByParameter(k = 60.0)
+block cntHigh = CDL.Reals.GreaterThreshold(t = 4.0)
+start.y -> pulseInt.u
+pulseInt.y -> pulseReal.u
+pulseReal.y -> rate.u
+rate.y -> count.u
+count.y -> cntHigh.u
+cntHigh.y -> yFault
+pump_status -> start.u

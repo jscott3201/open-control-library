@@ -1,0 +1,17 @@
+sequence sys_0002
+derived_from none
+in hw_flow : Real
+in ahu_htg_vlv_max : Real
+out yFault : Boolean
+block flowLow = CDL.Reals.LessThreshold(t = 5.0)
+block flowHigh = CDL.Logical.Not
+block valvesShut = CDL.Reals.LessThreshold(t = 2.0)
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+flowHigh.y -> both.u1
+valvesShut.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+hw_flow -> flowLow.u
+flowLow.y -> flowHigh.u
+ahu_htg_vlv_max -> valvesShut.u

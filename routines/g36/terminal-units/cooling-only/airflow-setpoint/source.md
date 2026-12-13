@@ -5,7 +5,8 @@ Primary sequence basis: ASHRAE Guideline 36-2018, Table 5.5.4 and sections
 (PDF page 36). The rendered mode table was inspected, not inferred from the
 reheat table. No addenda have been applied. The standard is not redistributed.
 
-Independent graph author: `tools/authoring/g36_reference.py::airflow_setpoint`.
+Authoring source: [graph.oce](graph.oce), hand-transcribed from the independent block list
+in `tools/authoring/g36_reference.py` at `bc2798b5`.
 The two source clauses and mode table map to three parts of the graph:
 `occupied`/`cooldown`/`setup` and `minimum`/`maximum` select the table limits;
 `span`/`modulation`/`mapped_flow` form the linear reset; `warm_air`/`can_cool` and
@@ -13,7 +14,7 @@ The two source clauses and mode table map to three parts of the graph:
 
 Library choices, not additional G36 requirements: fractions use 0..1; flows use
 m3/s; temperature uses K; group-mode symbols have the explicit local integer ABI
-in reference.json; warm_supply_air is an inspection output; malformed input is
+in the card's `integer_codes`; warm_supply_air is an inspection output; malformed input is
 rejected by the offline runner rather than assigned an invented safe fallback.
 
 Section 5.5.6 damper control is deliberately outside this class, as are the

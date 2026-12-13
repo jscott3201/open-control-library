@@ -1,11 +1,12 @@
 # HW Fault Rules
 
 Hot water / boiler plant fault detection rules (`HW-*`). Core source grounding:
-HVAC FDD Reference v1.0 ch.14 (pdf pages 124–127) — the three most impactful
-boiler plant problems: short-cycling, combustion efficiency degradation, and
-the missing OAT lockout the chapter calls one of the simplest, highest-ROI
-fixes in the whole catalog (>25% prevalence, 100% of plant energy wasted
-while active).
+HVAC FDD Reference v1.0 ch.14 (pdf pages 124–127) — the three boiler plant
+problems it specifies: short-cycling, combustion efficiency degradation, and
+the missing OAT lockout. Only for that lockout (HW-0003): while the fault is
+active with no legitimate heating/DHW/freeze/process load being served, the
+metered plant draw being summed is waste in full (see the card). No
+prevalence figure is claimed for HW-0003.
 
 Point dictionary: [`points/hw.points.json`](../../points/hw.points.json).
 Supplementary deep-read sources per the project’s internal research triage (licensed sources; not distributed)
@@ -33,8 +34,8 @@ placeholders rather than portable defaults.
 | HW-0011 | Hot-water temperature-control hunting | 3 | rule | **verified** |
 | HW-0012 | Excess boiler stages at low plant load | 3 | rule | **verified** |
 
-Severity and method for FC-050–052 per the reference's ch.14 cards.
-FC-053–057 are **library-authored** rules grounded in PNNL-27338's hot-water
+Severity and method for HW-0001 through HW-0003 per the reference's ch.14 cards.
+HW-0004 through HW-0008 are **library-authored** rules grounded in PNNL-27338's hot-water
 distribution measure-identification algorithms (§4; adapted via an internal
 paraphrased deep-read digest, not distributed) — the reference's
 ch.14 specifies only three rules, so these five extend the family under the
@@ -55,11 +56,20 @@ library-assigned by analogy to the AHU/CHW siblings.
   gates on firing plus established circulation and compares a coherent plant
   header with its final active target.
 - **HW-0011** adapts VFD-0004's dual mean-crossing/MAD regulation topology to
-  capacity-normalized boiler firing and HWS error. Its counts require a fixed
-  60 s exercised tick and a complete 1800 s warm-up.
+  capacity-normalized boiler firing and HWS error. The vectors exercise a fixed 60 s tick and the host masks the first 1800 s.
+  Both count scales must match the window divided by the tick.
 - **HW-0012** uses a native integer firing-unit count and a host-derived 0..1
   useful-load fraction. `yLoadOk` is an evaluability output; fleet membership,
   capacity basis, and the allowed staging map are commissioning obligations.
+- **HW-0005–HW-0008 are a hydronic investigation group, not a cluster.**
+  They are worked together in `playbooks/hydronic-dp-hws-reset.md` (which
+  binds HW-0006 and HW-0008 directly) against each loop's commissioned
+  sequence, but coincident flat setpoints, high pump speed at mild weather,
+  and hot supply water at low load do not prove a common root cause and do
+  not share one repair that clears all four.
+- **HW-0009** binds `playbooks/proof-of-operation.md` directly alongside
+  this family's guide: the boiler command/proof mismatch is worked there as
+  well as in the plant sequence above.
 - No Boiler Control Instability cluster is created. Cycling, hunting, tracking,
   and over-staging can co-occur, but they do not share a reliable first trigger
   or one repair that clears all members.

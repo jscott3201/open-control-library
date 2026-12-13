@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: SYS-0005
 name: Sensor drift via cross-validation (paired sensors)
 equipment: sys
@@ -26,7 +28,7 @@ adjudicates:
 related: [SYS-0006, SYS-0009, SYS-0010, AHU-0028, RTU-0003]
 playbooks: [sensor-drift]
 operating_states: "all, within the binding's own validity window — the two sensors must be measuring the same physical quantity at the moment of comparison, which for a stream-mixing pair is true only in particular damper or mode states (host-enforced; see preconditions)"
-preconditions: "sensor_value_a and sensor_value_b are ROLE points, not canonical names: the host's instance configuration records which real point each is bound to, and that record is also what resolves this card's adjudicates target. Both must be bound to the same quantity kind in the same units — the rule subtracts two numbers and converts nothing, so a pair trended in °C against °F reads as a permanent 30-unit divergence and alarms forever. drift_threshold ships as a temperature placeholder and MUST be retuned to the binding (see Deviations); a percent-quantity pair left at the shipped 2.0 gets a band the reference never intended. The pair must genuinely see the same quantity during evaluation, which is a per-binding claim the graph cannot check: erv_oa_entering_temp against oat holds whenever both are in the outdoor air stream, but mat against rat holds only with the outdoor air damper shut and mat against oat only at full economizer, so the host must gate those bindings on damper position and exclude the minutes after a changeover exactly as AHU-0028 does. Delivery quality is resolved before this rule runs, not by it: a value the host held over from twenty minutes ago reads as a divergence, and the rule is right about the number it was given and wrong about the sensor. Per the design doc's normative constraint, no other card may list SYS-0005 in its suppresses — an equipment fault silencing the sensor rule that invalidates it is a cycle with a wrong answer at both ends."
+preconditions: "sensor_value_a and sensor_value_b are ROLE points, not canonical names: the host's instance configuration records which real point each is bound to, and that record is also what resolves this card's adjudicates target. Both must be bound to the same quantity kind in the same units — the rule subtracts two numbers and converts nothing, so a pair trended in °C against °F can create an apparent divergence even when the sensors agree: 20 °C and 68 °F differ numerically by 48, enough to alarm if sustained. drift_threshold ships as a temperature placeholder and MUST be retuned to the binding (see Deviations); a percent-quantity pair left at the shipped 2.0 gets a band the reference never intended. The pair must genuinely see the same quantity during evaluation, which is a per-binding claim the graph cannot check: erv_oa_entering_temp against oat holds whenever both are in the outdoor air stream, but mat against rat holds only with the outdoor air damper shut and mat against oat only at full economizer, so the host must gate those bindings on damper position and exclude the minutes after a changeover exactly as AHU-0028 does. Delivery quality is resolved before this rule runs, not by it: a value the host held over from twenty minutes ago reads as a divergence, and the rule is right about the number it was given and wrong about the sensor. Per the design doc's normative constraint, no other card may list SYS-0005 in its suppresses — an equipment fault silencing the sensor rule that invalidates it is a cycle with a wrong answer at both ends."
 points:
   - sensor_value_a
   - sensor_value_b
@@ -58,9 +60,10 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:0f6dd4de2df9cd68164f18828e25c4b9"
-  date: 2026-11-09
+  content_id: "oce:canon1:9f5700432a8f26c77ee4fb90a18e5ef11b250fa2af1ec460a514f81ec6092d49"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:ccbd2e965c292a161ad26013f3aaf5fc"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -99,7 +102,7 @@ yFault = |sensor_value_a − sensor_value_b| > drift_threshold
          then held a further alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![SYS-0005 block graph](diagram.svg)
 
@@ -169,14 +172,12 @@ emits nothing. The quantity is entirely cascade, which is why
   list appears on this card and none should: a hand-written list is correct the
   day it is written and silently incomplete the first time someone authors a
   rule reading the same point. AHU-0028's hand-written thirteen-entry
-  `suppresses` is the counter-example, and two of those thirteen do not exist
-  yet.
+  `suppresses` is the counter-example; all thirteen named rules now exist.
 - **The fan-out is larger than it looks.** Bound to an ERV as
-  `erv_oa_entering_temp` / `oat`, the closure is ERV-0001 and ERV-0002 —
-  every rule the ERV family currently has, so the unit goes dark on one finding.
-  Whether a host should then go silent or report at reduced confidence is an
-  open question for the library owner; what this card owes is an honest
-  declaration of scope, which is both points.
+  `erv_oa_entering_temp` / `oat`, the affected ERV rules are ERV-0001
+  (entering temperature), ERV-0002 and ERV-0003 (outdoor temperature), when
+  they consume the same bound signals. ERV-0004 and ERV-0005 consume neither.
+  Apply the per-instance NO_EVAL contract to consumers of either suspect point.
 - **`verdict: ambiguous` rather than picking a victim in prose.** The
   alternative was to declare `sensor_value_b` the reference (the reference's
   required-points table calls it that) and adjudicate only `sensor_value_a`.
@@ -216,7 +217,7 @@ emits nothing. The quantity is entirely cascade, which is why
 - **`TrueDelay` asserts at exactly `T + delayTime`,** verified against the engine
   at the pin rather than assumed: with `delayOnInit` the timer is zero on the
   first tick and accumulates `dt` from the second, so the realized test is
-  "diverged for strictly more than `drift_duration + alarm_delay`".
+  "diverged for at least `drift_duration + alarm_delay`".
 - **Common-mode drift is invisible.** Two sensors from one calibration batch, on
   one supply voltage, with one wrong scaling constant drift together and the
   subtraction cancels it. The rules that could see it are SYS-0006 (a virtual
@@ -227,11 +228,9 @@ emits nothing. The quantity is entirely cascade, which is why
   won (decided 2026-08-17) because the reference's card *is* this rule and the
   cluster and playbook files already used that ID. The 2026-08-18 renumbering
   into the general namespace made it SYS-0005; legacy IDs live in
-  `faults/registry.json`.
-- **`clusters: [CLU-09]` is a declaration, not an edit.** CLU-09 already carries
-  SYS-0005 as a member. That CLU-09's *trigger* should arguably become one of
-  the sensor rules, with AHU-0028 demoted to member, is a single-writer file
-  and someone else's edit — flagged here, not made.
+  `tools/book/fault-aliases.json`.
+- **`clusters: [CLU-09]` identifies the sensor-integrity cluster.** SYS-0005
+  is its registered trigger; AHU-0028 is a member.
 - **`suppresses: []`, and it must stay that way in both directions.** The
   NO_EVAL fan-out is `adjudicates`' job, derived per instance. The stronger
   constraint belongs to whoever writes the next card: a card carrying
@@ -264,3 +263,24 @@ The family's three members answer different questions: SYS-0009 catches the
 transmitter that has stopped moving, SYS-0010 the one that jumps further than
 the process can, and this one the one that is quietly wrong. A sensor that trips
 this rule and later trips SYS-0009 has finished failing.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+same-stream gating; unit mismatch; held-stale divergence; ambiguous dispatch.
+
+**Evidence.** Role-pair binding record: the two real points, same quantity and
+units (the graph converts nothing), and same-stream validity by damper state
+(mat/rat only with OA damper shut; mat/oat only at full economizer) gated
+host-side. drift_threshold retuned to the bound quantity. Delivery freshness
+resolved before the rule runs.
+
+**State.** Outside the pair-valid stream states, or after a changeover, the
+verdict is withheld and persistence restarts. Invalid samples are not fed and
+break continuity (timers restart on recovery); rebinding starts a new instance.
+
+**Verdict.** Verdict is ambiguous: it names no victim — consumers of either
+suspect point go NO_EVAL while it asserts; neither point is singly invalidated,
+and this rule suppresses nothing. Unproven pairing → no instance.

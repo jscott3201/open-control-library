@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: HW-0010
 name: Hot-water supply temperature tracking failure
 equipment: hw
@@ -62,9 +64,10 @@ validation:
     failures: 0
     notes: "single RunPeriod and 10,080 chronology-validated samples; exact HeatSys1 boiler/pump membership was traversed from PlantLoop supply branches, positive boiler PLR was the disclosed firing proxy, positive same-loop pump mass flow was the circulation proxy, and common loop outlet temperature was compared with its own node setpoint. Ten setpoint-stable windows began after an 1800 s active/settling lead, totaling 3,897 evaluated ticks (64.95 h), with zero false positives. This ideal LeavingSetpointModulated model is healthy FPR evidence, not sensor-noise robustness or TPR."
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:d680c1142ee5617cde72f0dbcc028046"
-  date: 2026-11-09
+  content_id: "oce:canon1:50dbd2bb3f533d8b61e7f2236464f68ba8d9935c2db52d7e44979e4fcad3145f"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:57d42ccd784fcfd23cb8c7b47b6f9cc8"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -77,6 +80,9 @@ overshoot, aggressive staging, a bad target, sensor bias, or the wrong header.
 
 ## Detection Logic
 
+`too_cold_at_initialization` asserts `yFault` at the exact 900 s expiry.
+`too_hot_at_initialization` checks that the alarm is clear at 840 s and active at 960 s.
+
 ```text
 error       = hws_temp - hws_temp_sp
 too_hot     = error > tracking_error
@@ -88,7 +94,7 @@ yTooCold = plant_active AND too_cold
 yFault   = TrueDelay(yTooHot OR yTooCold, sustained_duration)
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![HW-0010 block graph](diagram.svg)
 
@@ -143,3 +149,24 @@ Read HW-0009 when command and proof disagree, HW-0008 when the target itself is
 not resetting, and HW-0002/HW-0004 when temperature tracking coexists with
 efficiency or low-delta-T evidence. These rules may co-occur and do not suppress
 one another.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+common-header aggregate vs per-boiler outlet; plant-stop NO_EVAL; transition
+restarts.
+
+**Evidence.** Same outlet/header for hws_temp/hws_temp_sp and the final active
+target. boiler_status is firing, hw_pump_status proves circulation.
+OR-of-firing aggregate is valid only for the configured common-header instance
+— a distinct instance from any per-boiler outlet comparison.
+
+**State.** Excluded transitions (warm-up/setback recovery, ramps, stage/pump
+changes, minimum-flow, tuning, intentional limits) plus a commissioned settle
+withhold and restart persistence; plant stop clears the direction outputs →
+host NO_EVAL.
+
+**Verdict.** FAULT only firing + circulating, settled, same-header; direction
+flags are diagnostic, not causal.

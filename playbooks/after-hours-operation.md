@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Applies to** | AHU-0018, AHU-0026, AHU-0027, SYS-0003, SYS-0004, CLU-04, CLU-08 |
+| **Applies to** | AHU-0018 (unoccupied override running), AHU-0026 (OA damper not closed when unoccupied), AHU-0027 (manual override active), SYS-0003 (lighting on with no occupancy), SYS-0004 (exhaust fan running during unoccupied hours), CLU-04 |
 | **Fix complexity** | Remote fix (95%) · On-site (5%) |
 | **Typical time** | 15–30 min remote |
 | **Typical cost** | $0 |
-| **Energy impact** | EEM-04: 3–9% site energy. EEM-16 (deadbands/setbacks): 3–16% site energy, top measure nationally at 7.7%. PNNL-27338 AIRCx flags fans running during more than 30% of unoccupied hours, or duct static pressure above 0.2 in. w.g. during unoccupied periods. |
+| **Energy impact** | Population estimates for after-hours/setback correction measures: EEM-04 3–9% site energy; EEM-16 (deadbands/setbacks) 3–16%, top measure nationally at 7.7%. For AHU-0026 (damper open during unoccupied run) the card is QUALITATIVE_ONLY: its command/schedule/status inputs attribute no energy or emissions, and host flow/temperature values alone do not create an estimate for this finding. Any site attribution needs separate metered loads (fan/coil metering, measured OA flow and temperatures) establishing the mode and purpose of the flagged period — that the air served no ventilation or free-cooling purpose then. PNNL-27338 AIRCx flags fans running during more than 30% of unoccupied hours, or duct static pressure above 0.2 in. w.g. during unoccupied periods. |
 
-Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159).
+Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159). SYS-0004 also binds [exhaust-fan-schedule-misalignment](exhaust-fan-schedule-misalignment.md), the primary playbook of CLU-08; the cluster token therefore appears in that guide's header row, not here, where CLU-04 is the primary-playbook cluster.
 
 ## Step 1 — Verify the fault
 
@@ -21,9 +21,12 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159).
    or duct static pressure > 0.2 in. w.g. during unoccupied hours.
 4. Check the BAS time zone setting — daylight saving mismatches are a common
    culprit.
-5. Quantify the waste: unoccupied runtime hours × fan kW × (1 + thermal
-   conditioning penalty). The thermal penalty is typically 1.5–3× the fan
-   energy because the AHU is also conditioning outdoor air unnecessarily.
+5. Quantify only from site metering: metered fan kW × unoccupied runtime
+   hours for the fan term, plus separately metered conditioning energy where
+   the host actually meters coil/fuel/electric use during the flagged run.
+   No generic thermal-penalty multiplier (such as 1.5–3× fan energy) is
+   assumed; for AHU-0026 the damper-command finding alone prices nothing
+   (see its card).
 
 ## Step 2 — Remote fix
 
@@ -41,8 +44,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159).
 6. Building-wide issues: fix the master schedule and verify all air handlers,
    exhaust fans, and lighting reference the same schedule.
 7. Enable night setback temperatures: widen the unoccupied deadband to ~13 °C
-   heating / ~29 °C cooling (55/85 °F, or site-appropriate values) — EEM-16
-   alone saves 3–16% of site energy depending on building type.
+   heating / ~29 °C cooling (55/85 °F, or site-appropriate values). EEM-16’s
+   3–16% is a population estimate for deadband/setback correction across
+   building types, not a prediction for this site; quantify from metered
+   pre/post energy at comparable conditions.
 
 ## Step 3 — On-site service (rare)
 

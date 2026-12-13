@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Static rules for the workflows in .github/workflows and for .agents/gate.sh.
 
 A workflow edit can turn the gate into a green light that proves less than it appears to. This
@@ -112,22 +111,9 @@ INSTALL_TOOLCHAIN = 'rustup toolchain install "$channel" --profile minimal --no-
 EXPORT_TOOLCHAIN = 'echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"'
 CI_OK_COMMAND = "NEEDS_JSON=${{ toJSON(needs) }} python3 .github/scripts/ci_ok.py"
 CHECK_SOURCES = "bash .github/scripts/pinned-sources.sh check"
-REPLAY_FAULT_LIBRARY = "cargo run --locked --manifest-path tools/verify/Cargo.toml -- --all"
-REPLAY_DATASET = (
-    "python3 tools/dataset_harness/harness.py replay"
-    " --adapter lbl-fpu"
-    " --dataset tools/dataset_harness/tests/fixtures/lbl_fpu_tiny"
-    " --rules FPB-0001,FPB-0002,FPB-0003,FPB-0004,FPB-0005,FPB-0006"
-    " --verifier tools/verify/target/debug/cxf-verify"
-    " --output target/dataset-harness/ci-lbl-fpu-results.json"
-)
-ASSERT_DATASET = (
-    "python3 -c 'import json;"
-    ' p="target/dataset-harness/ci-lbl-fpu-results.json"; d=json.load(open(p));'
-    ' assert d["schema"] == "cxf-library/dataset-validation/v1";'
-    ' assert d["summary"]["fault_free_alarm_samples"] == 0;'
-    ' assert d["summary"]["target_declared_rule_case_pairs"] == 1;'
-    ' assert d["summary"]["target_detected_rule_case_pairs"] == 1\''
+INSTALL_OCE = (
+    '(cd ../open-control && CARGO_TARGET_DIR="$OLDPWD/target/oce-build"'
+    ' cargo install --locked --path crates/leverage/oce-cli --root "$OLDPWD/target/gate/oce-tools")'
 )
 PR_GATE = {
     "workflow-rules": (
@@ -135,21 +121,24 @@ PR_GATE = {
         "python3 .github/scripts/check_workflow_gates.py",
         "python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v",
     ),
-    "no-secret-scan": (
-        "bash .github/scripts/check-no-secrets.sh",
-    ),
+    "no-secret-scan": ("bash .github/scripts/check-no-secrets.sh",),
     "lint": (
         INSTALL_REQUIREMENTS,
+        "python3 scripts/changelog.py check",
+        "python3 -m unittest discover -s scripts -p 'test_changelog.py' -v",
+        "python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v",
         "python3 tools/lint/svg_fitment.py",
         "python3 tools/lint/registry.py",
+        "python3 tools/lint/catalog.py",
+        "python3 tools/lint/package.py",
         "python3 tools/lint/point_semantics.py",
         "python3 -m unittest discover -s tools/lint/tests -v",
         "python3 tools/lint/routine_schemas.py",
         "python3 tools/lint/routine_semantics.py",
         "python3 tools/lint/routines.py",
-        "python3 tools/authoring/g36_reference.py --check",
         "python3 -m unittest discover -s tools/routines/tests -v",
         "python3 -m unittest discover -s tools/book/tests -v",
+        "python3 -m unittest discover -s tools/simharness -v",
         "python3 -m unittest discover -s tools/dataset_harness/tests -v",
     ),
     "verify": (
@@ -158,25 +147,24 @@ PR_GATE = {
         TOOLCHAIN_CHANNEL,
         INSTALL_TOOLCHAIN,
         EXPORT_TOOLCHAIN,
+        INSTALL_OCE,
+        "python3 tools/dataset_harness/record_build.py",
         INSTALL_REQUIREMENTS,
-        "python3 tools/lint/g36_source.py --check"
-        " --release-root ../modelica-buildings-release"
-        " --development-root ../modelica-buildings-development",
-        "cargo test --locked --manifest-path tools/routine-compiler/Cargo.toml",
-        "OCL_G36_RELEASE_ROOT=../../../modelica-buildings-release"
-        " OCL_G36_DEVELOPMENT_ROOT=../../../modelica-buildings-development"
-        " cargo test --locked --manifest-path tools/routine-compiler/Cargo.toml"
-        " --test g36_trim_and_respond -- --include-ignored",
-        "cargo run --locked --manifest-path tools/verify/Cargo.toml --"
-        " --g36-declarations ../modelica-buildings-release",
-        "cargo run --locked --manifest-path tools/verify/Cargo.toml -- --routines",
-        "python3 tools/routines/reference.py"
-        " --verifier tools/verify/target/debug/cxf-verify"
-        " --report target/g36-reference-results.json",
-        "cargo test --locked --manifest-path tools/verify/Cargo.toml",
-        REPLAY_FAULT_LIBRARY,
-        REPLAY_DATASET,
-        ASSERT_DATASET,
+        "python3 tools/generate_registry.py --check",
+        "python3 tools/lint/verification_coverage.py",
+        (
+            "python3 tools/lint/g36_source.py --check"
+            " --release-root ../modelica-buildings-release"
+            " --development-root ../modelica-buildings-development"
+        ),
+        (
+            "python3 tools/routines/reference.py"
+            " --oce target/gate/oce-tools/bin/oce"
+            " --report target/g36-reference-results.json"
+        ),
+        "python3 -m unittest tools.dataset_harness.tests.fixture_replay -v",
+        "cargo test --locked",
+        "python3 tools/lint/package.py --cargo",
     ),
     "book": (
         "bash tools/book/install-mdbook.sh target/mdbook-bin",
@@ -207,57 +195,54 @@ CI_ONLY = (
     CI_OK_COMMAND,
 )
 # The gate commands: what pr-gate.yml and .agents/gate.sh must both run.
-GATE_COMMANDS = tuple(dict.fromkeys(
-    command for commands in PR_GATE.values() for command in commands if command not in CI_ONLY
-))
+GATE_COMMANDS = tuple(
+    dict.fromkeys(
+        command
+        for commands in PR_GATE.values()
+        for command in commands
+        if command not in CI_ONLY
+    )
+)
 
 # ── The pinned gate script ───────────────────────────────────────────────────────────────────
-# The first command of .agents/gate.sh. Without `pipefail` the replay piped into `tee` reports
-# tee's status; without `errexit` and `nounset` a broken step function runs on.
 SCRIPT_OPTIONS = "set -euo pipefail"
 # A step of the script runs one gate command, alone on its line, or one of the functions in
 # SCRIPT_STEP_FUNCTIONS. The body of each function below is pinned line for line, operators and
 # keywords included, in the script's own form with `$VENV` and `$MDBOOK_DIR` replaced by their
-# values. Five gate commands are run inside these bodies, not on a step line of their own.
+# values. Three gate commands are run inside these bodies, not on a step line of their own.
 SCRIPT_FUNCTIONS = {
     "clean_build_outputs": (
-        "rm -rf target/gate-venv target/mdbook-bin tools/routine-compiler/target"
-        " tools/verify/target",
+        "rm -rf target/gate-venv target/mdbook-bin target/debug target/oce-build",
     ),
     "python_environment": (
         "if [ ! -x target/gate-venv/bin/python3 ]; then",
         '"$GATE_PYTHON" -m venv target/gate-venv || return 1',
         "fi",
-        "target/gate-venv/bin/python3 -m pip install --quiet --disable-pip-version-check"
-        " --requirement tools/lint/requirements-routine-schemas.txt PyYAML==6.0.3",
+        (
+            "target/gate-venv/bin/python3 -m pip install --quiet --disable-pip-version-check"
+            " --requirement tools/lint/requirements-routine-schemas.txt PyYAML==6.0.3"
+        ),
     ),
     "select_engine_toolchain": (
         "local channel",
         TOOLCHAIN_CHANNEL + " || return 1",
         'if ! rustup run "$channel" rustc --version; then',
-        'echo "the toolchain the pinned engine names is not installed:'
-        ' rustup toolchain install $channel" >&2',
+        (
+            'echo "the toolchain the pinned engine names is not installed:'
+            ' rustup toolchain install $channel" >&2'
+        ),
         "return 1",
         "fi",
         'export RUSTUP_TOOLCHAIN="$channel"',
     ),
-    "pinned_sources": (
-        CHECK_SOURCES + " && select_engine_toolchain && sources_ok=1",
-    ),
-    "fault_library": (
-        REPLAY_FAULT_LIBRARY + " | tee target/gate/verify-all.log",
-    ),
-    "dataset_fixture_replay": (
-        REPLAY_DATASET + " &&",
-        ASSERT_DATASET,
-    ),
+    "pinned_sources": (CHECK_SOURCES + " && select_engine_toolchain && sources_ok=1",),
+    "install_oce": (INSTALL_OCE,),
 }
 SCRIPT_STEP_FUNCTIONS = (
     "clean_build_outputs",
     "python_environment",
     "pinned_sources",
-    "fault_library",
-    "dataset_fixture_replay",
+    "install_oce",
 )
 # Functions the script also defines. Their bodies are not compared: they are its control flow.
 SCRIPT_PLUMBING = ("record", "step", "engine_step", "observed_totals")
@@ -269,6 +254,7 @@ CHECKOUT_INPUTS = {
     "pr-gate.yml": {"persist-credentials": False},
     "release-gate.yml": {"ref": CHECKOUT_REF_USE, "persist-credentials": False},
 }
+CHANGELOG_JOBS = {("pr-gate.yml", "lint"), ("release-gate.yml", "gate")}
 # Jobs that check the library out one level down, beside the pinned sources.
 CHECKOUT_PATH = {
     ("pr-gate.yml", "verify"): "open-control-library",
@@ -531,6 +517,8 @@ def check_checkouts(name: str, workflow: dict) -> list[str]:
         pinned = dict(CHECKOUT_INPUTS[name])
         if (name, job_id) in CHECKOUT_PATH:
             pinned["path"] = CHECKOUT_PATH[(name, job_id)]
+        if (name, job_id) in CHANGELOG_JOBS:
+            pinned["fetch-depth"] = 0
         for index, step in enumerate(steps_of(job), start=1):
             if not str(step.get("uses", "")).lower().startswith("actions/checkout@"):
                 continue

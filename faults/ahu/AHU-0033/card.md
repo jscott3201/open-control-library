@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0033
 name: Supply air temperature tracking error
 equipment: ahu
@@ -22,7 +24,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [AHU-0007, AHU-0013, AHU-0023]
-playbooks: []
+playbooks: [sat-tracking-tuning]
 operating_states: "Occupied, in one of the four defined AHU modes — heating, cooling with outdoor air, mechanical cooling on 100% outdoor air, mechanical cooling at minimum outdoor air (APAR Modes 1-4, this library's OS#1-#4) — host-gated. The unknown-mode case is excluded; see Deviations."
 preconditions: "Supply fan running and the unit occupied — a supply temperature describes nothing in still air, and an unoccupied unit is not chasing a setpoint. The unit must be in one of the four defined occupied modes, which APAR derives from the coil-valve and damper commands exactly the way this library derives its operating states, and the host must suspend evaluation for the usual ModeDelay (30 min) after any mode or operating-state change, plus through morning warmup and cooldown. That gate matters more here than on AHU-0007 or AHU-0013: this rule carries no actuator conjunct, so nothing inside it distinguishes a unit still stroking toward a new mode from a unit that cannot hold setpoint. `sat_sp` must be the setpoint the sequence is actively holding, reset included; bind a design constant against a unit that follows a reset schedule and the rule reports a fault every hour of every day. SAT sensor integrity is a precondition, not a conclusion — a sensor reading 2 K off produces a permanent tracking error at a perfectly tuned loop, and this rule reads no second signal that could tell the two apart, so clear whatever sensor-health rule the host runs on `sat` before believing the verdict. The rule discards the sign of the miss; a host that wants the direction reads `sat` and `sat_sp` alongside the verdict. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
@@ -59,15 +61,15 @@ validation:
     failures: 8
     notes: "winter-only: fleet publishes one constant cooling-oriented SAT setpoint, so heating-season tracking error is real per the rule but the setpoint no longer means the active mode's target; per-mode setpoint binding required at deployment"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:3aeb1453a7bb1cd2a02efab2f51a4722"
-  date: 2026-11-09
+  content_id: "oce:canon1:eef4006c8711d8ce37a657870c5afa625c7f2ec1dffcb5e6b67ca3bd706d4b8b"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:5bb221754e049d69815095e9a76299ff"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
 
-The supply air is not at its setpoint, and no actuator is at its stop. That
-second half is what makes this rule worth having separately. A loop whose valve
+The supply air is not tracking its active setpoint. This rule can detect a sustained miss even when no actuator is at its stop; it does not test actuator position. A loop whose valve
 has saturated is the easy case — the controller has asked for everything it has
 and the air is still wrong — and AHU-0007 and AHU-0013 state it, one per
 coil. A loop sitting 3 K off setpoint with its valve modulating around 60% is
@@ -93,7 +95,7 @@ as implemented:
     yFault = (|sp_gap| > sat_error_threshold), sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0033 block graph](diagram.svg)
 
@@ -108,10 +110,8 @@ conjunct is what makes its rule specific and also what makes it blind. Rule 25
 buys generality by spending specificity: it says the unit is not delivering what
 it was asked for and nothing at all about why. Persistence and the host's mode
 gate are the only things keeping that statement from being noise, which is why
-both are set conservatively; `delayOnInit = true` holds the hour across a
-controller restart. `gapBig` is strict, as the source's rule 25 is, so a miss
-sitting exactly on 1.7 K reads healthy — though exact equality is not reachable
-in doubles from a realistic temperature pair (see Deviations).
+both are set conservatively; `delayOnInit = true` requires the full delay for a condition already true at initialization. `gapBig` is strict, as the source's rule 25 is, so a miss
+sitting exactly on 1.7 K reads healthy — though the original occupied-temperature examples bracket the threshold rather than reaching binary equality (see Deviations).
 
 ## Possible Diagnoses
 
@@ -178,8 +178,7 @@ whatever downstream compensation stops.
   a loop 30 minutes or six months off setpoint at 60% command is working
   through nothing. This rule takes the other half of the trade and pays with a
   longer persistence and a stricter host gate.
-- The overlap with AHU-0007 and AHU-0013 is real and not suppressed: a
-  saturated valve missing setpoint trips this rule too, an hour later. The two
+- The overlap with AHU-0007 and AHU-0013 is real and not suppressed: a miss above 1.7 K sustained for an hour can trip this rule as well. With a common onset, that is 30 min after the valve-gated siblings at their defaults. The two
   findings are different statements and the gated one is more informative when
   both are true, so a host wanting one alarm should rank rather than silence.
 - εt = 1.7 °C ships flat as the source states it, not composed. The
@@ -199,10 +198,7 @@ whatever downstream compensation stops.
   because their second conjunct is rare enough that most transients never reach
   their timer, whereas here the timer is the only defence.
 - No boundary rewrite: rule 25 is already strict, unlike the G36 `≥` the sibling
-  cards convert. Exact equality is also unreachable — the double nearest 1.7
-  needs mantissa bits down to 2⁻⁵² and a difference of two temperatures in the
-  8–16 binade is a multiple of 2⁻⁴⁹ — so the vectors bracket the line instead
-  of landing on it. Same class of finding as HW-0004's 5.55 K trip line.
+  cards convert. For a pair of temperatures both in [8, 16) °C, the gap is a multiple of 2⁻⁴⁹, whereas the stored threshold needs bits down to 2⁻⁵². The occupied-temperature examples bracket it; a separate synthetic property with smaller operands reaches it exactly. Same class of finding as HW-0004's 5.55 K trip line.
 - Mode scope follows the source's Table 2 (Modes 1–4), not Table 1's "all
   occupied modes" heading, which would include APAR's unknown mode. That is
   where the report puts mode transitions and simultaneous heating and cooling,
@@ -234,11 +230,11 @@ whatever downstream compensation stops.
 - `persist.delayOnInit = true` (the CDL default is `false`), the library's
   standing choice: a miss already present at load waits out the full hour
   rather than alarming on the first tick after a controller restart.
-- `playbooks`, `clusters` and both suppression lists are empty. `playbooks/` has
-  no loop-tuning or coil-capacity playbook, which is what the first four
-  diagnoses dispatch, and `sensor-drift` and `missing-reset` each cover one
-  diagnosis apiece — listing them would over-claim. Cluster membership is
-  arguable but is the index owner's edit, not this card's.
+- **`playbooks: [sat-tracking-tuning]`, `clusters: []`.** The loop-tuning
+  guide works this card's diagnoses at the AHU; the saturated end belongs
+  to `coil-capacity` (AHU-0007/AHU-0013) and a sensor failure to
+  `sensor-drift`, so neither is listed here — listing them would over-claim
+  the direct binding. No cluster is claimed.
 
 ## Notes
 
@@ -258,3 +254,24 @@ Then read the sign, which the rule computes and does not report: consistently
 warm in a cooling mode points at capacity, authority, or a coil fighting another
 coil, consistently cold at over-cooling (check AHU-0019), and a miss that
 changes sign through the day at tuning or hunting (AHU-0022).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+unknown-mode exclusion; warmup/cooldown; sensor-drift confound; per-mode
+setpoint source.
+
+**Evidence.** sat_sp is the current mode's active setpoint including reset
+(record the per-mode source); SAT sensor health is cleared host-side first —
+nothing in the graph separates a drifting SAT sensor from mistuning. Direction
+is read from sat/sat_sp beside the verdict.
+
+**State.** Unknown mode is excluded, and warmup/cooldown/ModeDelay
+withhold-and-restart: strokes toward a new mode never count. Invalid samples
+are not fed and break continuity (timers restart on recovery); rebinding starts
+a new instance.
+
+**Verdict.** FAULT only occupied in a defined APAR mode past ModeDelay; unknown
+mode → NO_EVAL, never OK.

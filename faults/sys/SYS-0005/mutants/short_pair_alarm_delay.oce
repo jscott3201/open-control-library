@@ -1,0 +1,17 @@
+sequence sys_0005
+derived_from none
+in sensor_value_a : Real
+in sensor_value_b : Real
+out yFault : Boolean
+block diff = CDL.Reals.Subtract
+block absDiff = CDL.Reals.Abs
+block driftHigh = CDL.Reals.GreaterThreshold(t = 2.0)
+block sustained = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+block persist = CDL.Logical.TrueDelay(delayTime = 1740.0, delayOnInit = true)
+diff.y -> absDiff.u
+absDiff.y -> driftHigh.u
+driftHigh.y -> sustained.u
+sustained.y -> persist.u
+persist.y -> yFault
+sensor_value_a -> diff.u1
+sensor_value_b -> diff.u2

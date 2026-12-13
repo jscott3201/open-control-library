@@ -1,0 +1,37 @@
+sequence g36_05_03_zone_state
+derived_from none
+
+in heating_loop : Real @unit 1 @min 0 @max 1
+in cooling_loop : Real @unit 1 @min 0 @max 1
+out heating : Boolean
+out cooling : Boolean
+out deadband : Boolean
+out loop_conflict : Boolean
+
+block heat_positive = CDL.Reals.GreaterThreshold(t = 0, h = 0)
+block cool_positive = CDL.Reals.GreaterThreshold(t = 0, h = 0)
+block heat_zero = CDL.Logical.Not
+block cool_zero = CDL.Logical.Not
+block neither_state = CDL.Logical.Not
+block heat_only = CDL.Logical.And
+block cool_only = CDL.Logical.And
+block both_positive = CDL.Logical.And
+block either_state = CDL.Logical.Or
+
+heating_loop -> heat_positive.u
+cooling_loop -> cool_positive.u
+heat_positive.y -> heat_zero.u
+heat_positive.y -> heat_only.u1
+heat_positive.y -> both_positive.u1
+cool_positive.y -> cool_zero.u
+cool_positive.y -> cool_only.u1
+cool_positive.y -> both_positive.u2
+cool_zero.y -> heat_only.u2
+heat_zero.y -> cool_only.u2
+heat_only.y -> heating
+heat_only.y -> either_state.u1
+cool_only.y -> cooling
+cool_only.y -> either_state.u2
+either_state.y -> neither_state.u
+neither_state.y -> deadband
+both_positive.y -> loop_conflict

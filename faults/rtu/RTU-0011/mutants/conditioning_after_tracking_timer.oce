@@ -1,0 +1,44 @@
+sequence rtu_0011
+derived_from none
+in sat : Real
+in sat_sp : Real
+in sf_status : Boolean
+in comp_status : Boolean
+in htg_status : Boolean
+out yFault : Boolean
+out yTooWarm : Boolean
+out yTooCold : Boolean
+out yConditioningActive : Boolean
+block temperatureError = CDL.Reals.Subtract
+block negateError = CDL.Reals.MultiplyByParameter(k = -1.0)
+block tooWarmRaw = CDL.Reals.GreaterThreshold(t = 2.0)
+block tooColdRaw = CDL.Reals.GreaterThreshold(t = 2.0)
+block conditioningActive = CDL.Logical.Or
+block fanConditioning = CDL.Logical.And
+block errorAny = CDL.Logical.Or
+block tooWarm = CDL.Logical.And
+block tooCold = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+temperatureError.y -> tooWarmRaw.u
+temperatureError.y -> negateError.u
+negateError.y -> tooColdRaw.u
+tooWarmRaw.y -> errorAny.u1
+tooWarmRaw.y -> tooWarm.u2
+tooColdRaw.y -> errorAny.u2
+tooColdRaw.y -> tooCold.u2
+conditioningActive.y -> fanConditioning.u2
+conditioningActive.y -> yConditioningActive
+fanConditioning.y -> candidate.u1
+fanConditioning.y -> tooWarm.u1
+fanConditioning.y -> tooCold.u1
+persist.y -> candidate.u2
+tooWarm.y -> yTooWarm
+tooCold.y -> yTooCold
+errorAny.y -> persist.u
+candidate.y -> yFault
+sat -> temperatureError.u1
+sat_sp -> temperatureError.u2
+sf_status -> fanConditioning.u1
+comp_status -> conditioningActive.u1
+htg_status -> conditioningActive.u2

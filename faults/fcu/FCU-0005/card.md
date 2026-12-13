@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: FCU-0005
 name: Inactive heating coil temperature rise (leak)
 equipment: fcu
@@ -56,9 +58,10 @@ emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:77f1afc9046249364d915e9e86936853"
-  date: 2026-11-09
+  content_id: "oce:canon1:44605ed099fb366b6b3add35e4ca5e6d841f0f163df16bc8de5fdb208771dd1e"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:91788577df6e9c222a3d6b01e328a38c"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -87,14 +90,14 @@ yFault = (rise > inactive_coil_threshold) AND yCmdOk,
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![FCU-0005 block graph](diagram.svg)
 
 `rise` subtracts in the reference's own order (`leaving_temp − entering_temp`),
 which is what makes the sign of this rule the opposite of FCU-0004's.
 `vlvShut` feeds `gate` and also leaves the block as `yCmdOk`, so a host can tell
-the two silences apart: quiet with `yCmdOk` true is a coil shut and behaving,
+the two silences apart: quiet with `yCmdOk` true means no sustained leak signature yet,
 quiet with it false is a coil being asked to heat, about which this rule has
 nothing to say. The allowance is where the physics lives. On a healthy FCU with
 both valves shut, `sat − rat` is not zero — the fan sits between the two sensors
@@ -107,7 +110,7 @@ their number in the sum. Both comparisons are strict. `persist` requires 30
 continuous minutes, separating a leaking seat from a coil surrendering the hot
 water standing in it after a call ends; recovery is immediate on the tick the
 rise falls back inside the allowance or the valve opens, and `delayOnInit = true`
-holds the window across a restart.
+requires the full delay again on restart.
 
 ## Possible Diagnoses
 
@@ -235,8 +238,7 @@ nothing to attribute at all.
   at the threshold.
 - **`clusters` is empty.** The chapter README calls FCU-0004/FCU-0005 the
   zone-scale members of the simultaneous-conditioning family, but
-  `clusters/clusters.json` lists only AHU rules under CLU-01 and this card does
-  not edit the cluster set. The relationship is carried by `related` and the
+  `clusters/clusters.json` lists FCU-0001 in CLU-01, but neither FCU leak rule. The relationship is carried by `related` and the
   playbook.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a leak already present when the controller restarts waits out
@@ -259,7 +261,7 @@ the chiller). Everything else is identical, because nothing in the chapter
 distinguishes them.
 
 The [fcu-faults](../../../playbooks/fcu-faults.md) playbook orders the service.
-Step 1.3 is the manual version of this rule — command the valve to 0% and
+Step 1.5 is the manual version of this rule — command the valve to 0% and
 measure across the coil, where *any* measurable change confirms the leak — and
 it is where the gravity-circulation check lives, the one diagnosis a new valve
 will not fix. Step 2.3 is the remote workaround: lock the heating valve out for

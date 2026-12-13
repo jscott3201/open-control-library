@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: VAV-0009
 name: Reheat coil leakage CUSUM
 equipment: vav
@@ -89,9 +91,10 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:b1d17eced97fea52d58a97a364eee7bf"
-  date: 2026-11-09
+  content_id: "oce:canon1:16a14ab972b57ce9bf4d7b672c3800b632f31f5ce5e01a7192e68930ec53cc08"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:c00893cd3e82a18661a8635a1b4bb819"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -123,7 +126,7 @@ yHigh    = S_i > alarm_limit_h        yLow = T_i > alarm_limit_h
 yFault   = yHigh OR yLow
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0009 block graph](diagram.svg)
 
@@ -234,7 +237,7 @@ error, VAV-0008 zone temperature error, this card the reheat-off discharge
 rise. This is the only channel that needs `vav_dat`; a box without it runs the
 other two as the source's reduced VPACC and loses only this coil's coverage.
 
-VAV-0003 and this card meet at the same valve from opposite sides: 052
+VAV-0003 and this card meet at the same valve from opposite sides: VAV-0003
 convicts a valve *commanded* open while the zone is satisfied, this card a
 valve *passing* while commanded shut. Neither suppresses the other — a failed
 actuator can produce both in one afternoon, and seeing both is the diagnosis.

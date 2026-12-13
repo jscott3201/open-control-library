@@ -1,6 +1,7 @@
-<!-- Title: type(scope): what it does — imperative. One pull request per issue; fix rounds push to this branch. -->
+<!-- Title: type(scope): what it does — imperative. One pull request may close several related issues; fix rounds push to this branch. -->
 
 Closes #
+<!-- One `Closes #N` line per issue this pull request closes. -->
 
 ## What and why
 
@@ -15,13 +16,12 @@ Closes #
 
 ## Changelog
 
-<!-- The `CHANGELOG.md` entry added under `[Unreleased]`, by rule id where a rule changed, cited
-     `(GitHub #N)` — or "none: no rule, vector, format, tool or published claim changes". -->
+- [ ] Each change to a rule, a vector, a format, a tool or a published claim has a [fragment](https://github.com/jscott3201/open-control-library/blob/development/changelog.d/README.md) citing `(#N)`. Breaking changes include migration notes. `python3 scripts/changelog.py check` passes.
 
 ## Checklist
 
 - [ ] No expectation, tolerance or vector was edited to make a scenario pass; a failing scenario is reported above
-- [ ] Rule logic is unchanged — or the issue says to change it and the changelog lists the rule ids
+- [ ] Rule logic is unchanged — or the issue says to change it and the changelog fragment lists the rule IDs (for bulk changes, split by family or count and link the issue's rule table)
 - [ ] Routine `status` stays `reference`; `routines/generated-registry.json` stays empty; `ENGINE_PIN` is unchanged — or the issue says otherwise
 - [ ] No new format revision; no code that loads, replays, compiles or authors control graphs
 - [ ] No absolute paths or UUID-shaped strings; documents that named what changed are updated here

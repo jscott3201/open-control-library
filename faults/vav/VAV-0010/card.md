@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: VAV-0010
 name: Zone temperature sensor drift (neighbor-median)
 equipment: vav
@@ -24,7 +26,7 @@ adjudicates:
   verdict: invalid_while_active
 related: [SYS-0005, SYS-0009, SYS-0010, VAV-0008]
 playbooks: [sensor-drift]
-operating_states: "occupied, host-enforced. Unoccupied setback diverges zones legitimately — different masses recover at different rates — so the comparison means something only while every zone is holding an occupied setpoint. This rule is stateless, so the gate is the host's standard job (contrast the VAV-0007/0008/0009 accumulators, which had to reset in-graph)."
+operating_states: "occupied, host-enforced. Unoccupied setback diverges zones legitimately — different masses recover at different rates — so the comparison means something only while every zone is holding an occupied setpoint. The comparison has no occupancy input; the host gates the verdict while the persistence delay keeps running (contrast the VAV-0007/0008/0009 accumulators, which had to reset in-graph)."
 preconditions: "The median contract does the heavy lifting — read points/vav.points.json zone_temp_neighbor_median before instantiating: the median EXCLUDES this zone (a drifting sensor must not pull its own reference), covers >= ~5 sibling zones on the same AHU, and omits zones whose setpoints legitimately diverge (server rooms, vestibules, unconditioned buffers). drift_threshold must exceed the site's occupied SETPOINT SPREAD plus normal zone-to-zone scatter: zones commanded to different setpoints differ by design, and a threshold inside that spread alarms on the design. Delivery quality is resolved before this rule runs — a held-over stale value reads as divergence, and the rule is right about the number and wrong about the sensor (SYS-0005's caveat, inherited). Per the sensor-health family's standing constraint, no other card may list this rule in its suppresses."
 points:
   - zone_temp
@@ -48,7 +50,7 @@ params:
     description: "Continuous divergence required before the alarm asserts (2 h). Drift is permanent, so latency is cheap and false positives are not: two hours rides out lunch loads, solar swings, and a propped-open door. delayOnInit = true serves the full persistence on a controller restart."
     cxf: persist.delayTime
 energy_impact:
-  affected_subsystem: Zone sensing accuracy — every control decision and every VAV diagnostic on this zone is downstream of this sensor
+  affected_subsystem: Zone sensing accuracy — zone control and diagnostics that use this temperature reading
   savings_range: "sensor-dependent; the recalibration itself is near-free, and the recovered waste belongs to whatever the wrong reading was driving (a zone held 2 °C cold buys cooling nobody asked for)"
   climate_sensitivity: neutral
   runtime_estimation: "none — no direct waste term. The cost of a drifted zone sensor is the conditioning bought against a false reading and the diagnostic coverage lost while it is believed; both are accounted for by the rules this one adjudicates (Energy Impact Reference §4.4, SYS-0005's treatment)"
@@ -56,16 +58,17 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:633c71d93a7cb6a8f5f86e6f18b81077"
-  date: 2026-11-09
+  content_id: "oce:canon1:eb32f6c497ee1e00d562a05603eb3bc968dd9f7babe7c35490c9aa397787de15"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:64b3d85a08634c70ee537f4454fc5578"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
 
 A zone temperature sensor that drifts takes its whole zone with it: the box
 dutifully conditions the room to a wrong number, the occupants adjust the
-setpoint to fight it, and every VAV diagnostic on that zone inherits the lie.
+setpoint to fight it, and VAV diagnostics that consume `zone_temp` inherit the error.
 A single drifted sensor is invisible from inside its own control loop — the
 loop closes on the sensor, so the trend looks healthy. What exposes it is the
 rest of the fleet: sibling zones on the same air handler see the same supply
@@ -84,11 +87,11 @@ yLow    = −err > drift_threshold          below the fleet (in-graph negation)
 yFault  = (yHigh OR yLow) continuously for persist_time
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0010 block graph](diagram.svg)
 
-Six blocks, stateless. The median is computed by the host per the point
+Six blocks; only the persistence delay has state. The median is computed by the host per the point
 contract — self-excluding, so a drifting sensor cannot drag its own
 reference toward itself. Trunk-level events are free immunity: a failed AHU
 or a building-wide swing moves the zone *and* the median together, and the
@@ -154,15 +157,16 @@ QUALITATIVE_EMISSIONS. No direct term; abatement rides the downstream fix.
   negative the retuner must remember.
 - **Host-side occupancy gating, against the batch-19 precedent and for the
   house default.** The CUSUM trio gated in-graph because accumulators need
-  their STATE reset; this rule is stateless, so `operating_states:
-  occupied` does the job with zero blocks. The persistence delay does run
+  their sums reset. This rule leaves the occupancy decision to the host
+  (`operating_states: occupied`). The persistence delay does run
   through unoccupied hours — a 3 a.m. assertion is possible and the host
   discards it as NO_EVAL, which is suppression of output, not state, and
-  therefore safe here.
+  does not guarantee a fresh two hours of occupied divergence on return.
 - **`delayOnInit = true`** (CDL default `false`), the library's standing
   choice, does real work: a controller restart serves the full two hours
   before re-alarming rather than re-asserting into a zone that may have
-  been fixed.
+  been fixed. The sustained high and low scenarios assert `yFault` on the
+  7200 s expiry tick.
 - **Severity 3, `category: COMFORT_ENERGY`, name** are library-authored;
   mirrored from SYS-0005, the nearest shipped relative. `g36: null` — G36
   has no fleet-relative sensor check.
@@ -170,7 +174,30 @@ QUALITATIVE_EMISSIONS. No direct term; abatement rides the downstream fix.
 ## Notes
 
 This closes the reservation VAV-0008's Notes and the family README have
-carried since batch 19: the drift rule that decides whether the CUSUM
-cards' `zone_temp` input can be believed. Run it beside them — a zone that
-trips VAV-0008 *and* this card is a sensor problem wearing a comfort
-problem's clothes.
+carried since batch 19: the drift rule adjudicates `zone_temp` for VAV-0003 and VAV-0008.
+The airflow and discharge-temperature charts do not read that point. If
+VAV-0008 and this rule both assert, check the sensor and the possibility
+of a genuinely divergent zone (diagnoses 3 and 4).
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+five-other-siblings minimum; self-exclusion; setpoint-spread commissioning;
+mask-only occupancy vs population restart.
+
+**Evidence.** Median excludes the subject zone. Eligible population: at least
+five other zones on the same AHU (GitHub #108 owner ruling) on occupied,
+non-diverging setpoints (server rooms/vestibules/buffers excluded by record);
+below five the instance is not created. drift_threshold commissioned above the
+occupied setpoint spread plus scatter.
+
+**State.** Occupied gate is mask-only exactly as the card states: verdict
+withheld while unoccupied, persistence keeps running. Population/freshness
+failure is different evidence: median invalid → NO_EVAL and persistence
+restarts on recovery.
+
+**Verdict.** While asserting, zone_temp is invalid_while_active for consumers
+of this instance (card adjudicates); stale held values are resolved host-side
+before the rule runs, never fed as divergence.

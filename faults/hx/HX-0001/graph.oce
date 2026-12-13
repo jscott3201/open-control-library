@@ -1,0 +1,15 @@
+sequence hx_0001
+derived_from none
+in effectiveness : Real
+in effectiveness_expected : Real
+out yFault : Boolean
+out yEffectivenessLow : Boolean
+block shortfall = CDL.Reals.Subtract
+block shortfallHigh = CDL.Reals.GreaterThreshold(t = 0.125)
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+shortfall.y -> shortfallHigh.u
+shortfallHigh.y -> persist.u
+shortfallHigh.y -> yEffectivenessLow
+persist.y -> yFault
+effectiveness -> shortfall.u2
+effectiveness_expected -> shortfall.u1

@@ -1,0 +1,37 @@
+sequence hp_0008
+derived_from none
+in aux_heat_status : Boolean
+in oat : Real
+in mode_command : Integer
+in defrost_status : Boolean
+in comp_status : Boolean
+out yFault : Boolean
+out yHeatingMode : Boolean
+out yAboveLockout : Boolean
+out yConcurrentHeat : Boolean
+block kHeat = CDL.Integers.Sources.Constant(k = 1)
+block isHeating = CDL.Integers.Equal
+block aboveLockout = CDL.Reals.GreaterThreshold(t = 5.0)
+block concurrentHeat = CDL.Logical.And
+block notDefrost = CDL.Logical.Not
+block heatAbove = CDL.Logical.And
+block eligibleHeat = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+kHeat.y -> isHeating.u2
+isHeating.y -> heatAbove.u1
+isHeating.y -> yHeatingMode
+aboveLockout.y -> heatAbove.u2
+aboveLockout.y -> yAboveLockout
+concurrentHeat.y -> eligibleHeat.u1
+concurrentHeat.y -> yConcurrentHeat
+notDefrost.y -> eligibleHeat.u2
+heatAbove.y -> candidate.u1
+eligibleHeat.y -> candidate.u2
+candidate.y -> persist.u
+persist.y -> yFault
+aux_heat_status -> concurrentHeat.u1
+oat -> aboveLockout.u
+mode_command -> isHeating.u1
+defrost_status -> notDefrost.u
+comp_status -> concurrentHeat.u2

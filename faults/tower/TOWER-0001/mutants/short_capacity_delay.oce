@@ -1,0 +1,23 @@
+sequence tower_0001
+derived_from none
+in tower_leaving_temp : Real
+in oa_wetbulb : Real
+in tower_fan_speed : Real
+out yFault : Boolean
+out yWetBulbOk : Boolean
+block approach = CDL.Reals.Subtract
+block appHigh = CDL.Reals.GreaterThreshold(t = 5.0)
+block wbOk = CDL.Reals.GreaterThreshold
+block fanMax = CDL.Reals.GreaterThreshold(t = 95.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1740.0, delayOnInit = true)
+approach.y -> appHigh.u
+approach.y -> wbOk.u
+appHigh.y -> gate.u1
+wbOk.y -> yWetBulbOk
+fanMax.y -> gate.u2
+gate.y -> persist.u
+persist.y -> yFault
+tower_leaving_temp -> approach.u1
+oa_wetbulb -> approach.u2
+tower_fan_speed -> fanMax.u

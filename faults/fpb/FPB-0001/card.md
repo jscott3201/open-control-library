@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: FPB-0001
 name: Terminal fan proof-of-operation failure
 equipment: fpb
@@ -47,7 +49,11 @@ energy_impact:
   climate_sensitivity: both
   runtime_estimation: "For yUnexpectedRun only, measured fan kW times mismatch hours is a proxy. Do not assign avoided fan energy to yFailToStart."
 emissions: {scope: "2", method: PROXY_EMISSIONS}
-verified: {engine_rev: 07f5c2f, content_id: "cxf:fnv1a128:b7e84c2382c4a0204115bd7efa28032d", date: 2026-11-09}
+verified:
+  content_id: "oce:canon1:d30df2ad216b3bde8646c918861c96250cd5ef25bbca70e08e5f267c9e5ce013"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:bbe9e1b51f736bcdab1b02637142278f"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description

@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1940 490" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 320" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" role="img" aria-labelledby="title desc">
+  <title id="title">AHU-0034 block graph</title>
+  <desc id="desc">Differential dry-bulb rule: ddbGap computes oat minus rat (u1 minus u2) and ddbPast is true when the gap exceeds 1 degree C. econLate combines ddbPast (u1) with clg_vlv_cmd above 10 percent (u2). econLate2 combines econLate (u1) with oa_dmpr_cmd above 75 percent (u2). persist holds the result for 1800 seconds with delayOnInit true before yFault asserts.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8590"/>
@@ -11,113 +13,81 @@
     <text x="82" y="49" text-anchor="middle" fill="#1e3a8a">oat</text>
     <rect x="12" y="90" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
     <text x="82" y="109" text-anchor="middle" fill="#1e3a8a">rat</text>
-    <rect x="12" y="335" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
-    <text x="82" y="354" text-anchor="middle" fill="#1e3a8a">clg_vlv_cmd</text>
-    <rect x="12" y="425" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
-    <text x="82" y="444" text-anchor="middle" fill="#1e3a8a">oa_dmpr_cmd</text>
+    <rect x="12" y="180" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="82" y="199" text-anchor="middle" fill="#1e3a8a">clg_vlv_cmd</text>
+    <rect x="12" y="260" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
+    <text x="82" y="279" text-anchor="middle" fill="#1e3a8a">oa_dmpr_cmd</text>
   </g>
 
-  <!-- fixed changeover constant -->
-  <rect x="210" y="246" width="245" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="332" y="268" text-anchor="middle" fill="#24292f" font-weight="bold">hlConst</text>
-  <text x="332" y="286" text-anchor="middle" fill="#57606a" font-size="11">Reals.Sources.Constant · k = 21 °C</text>
+  <!-- differential temperature gap -->
+  <rect x="210" y="45" width="130" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="275" y="67" text-anchor="middle" fill="#24292f" font-weight="bold">ddbGap</text>
+  <text x="275" y="85" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract</text>
 
-  <!-- temperature gaps -->
+  <!-- comparators -->
   <g>
-    <rect x="490" y="33" width="130" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="555" y="55" text-anchor="middle" fill="#24292f" font-weight="bold">ddbGap</text>
-    <text x="555" y="73" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract</text>
+    <rect x="400" y="45" width="260" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="530" y="67" text-anchor="middle" fill="#24292f" font-weight="bold">ddbPast</text>
+    <text x="530" y="85" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 1 °C</text>
 
-    <rect x="490" y="213" width="130" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="555" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">hlGap</text>
-    <text x="555" y="253" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract</text>
+    <rect x="400" y="168" width="260" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="530" y="190" text-anchor="middle" fill="#24292f" font-weight="bold">clgOn</text>
+    <text x="530" y="208" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 10 %</text>
+
+    <rect x="400" y="248" width="260" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="530" y="270" text-anchor="middle" fill="#24292f" font-weight="bold">dmprHigh</text>
+    <text x="530" y="288" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 75 %</text>
   </g>
-
-  <!-- comparators and the type selector's constant -->
-  <g>
-    <rect x="680" y="33" width="260" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="810" y="55" text-anchor="middle" fill="#24292f" font-weight="bold">ddbPast</text>
-    <text x="810" y="73" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 1 °C</text>
-
-    <rect x="680" y="123" width="260" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="810" y="145" text-anchor="middle" fill="#24292f" font-weight="bold">isDDB</text>
-    <text x="810" y="163" text-anchor="middle" fill="#57606a" font-size="11">Logical.Sources.Constant · k = true</text>
-
-    <rect x="680" y="213" width="260" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="810" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">hlPast</text>
-    <text x="810" y="253" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 1 °C</text>
-
-    <rect x="680" y="323" width="260" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="810" y="345" text-anchor="middle" fill="#24292f" font-weight="bold">clgOn</text>
-    <text x="810" y="363" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 10 %</text>
-
-    <rect x="680" y="413" width="260" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="810" y="435" text-anchor="middle" fill="#24292f" font-weight="bold">dmprHigh</text>
-    <text x="810" y="453" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 75 %</text>
-  </g>
-
-  <!-- changeover-type selector -->
-  <rect x="980" y="112" width="250" height="76" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1105" y="145" text-anchor="middle" fill="#24292f" font-weight="bold">pastSel</text>
-  <text x="1105" y="163" text-anchor="middle" fill="#57606a" font-size="11">Logical.Switch · y = u2 ? u1 : u3</text>
-  <text x="970" y="125" text-anchor="end" fill="#7d8590" font-size="10">u1</text>
-  <text x="970" y="145" text-anchor="end" fill="#7d8590" font-size="10">u2</text>
-  <text x="970" y="165" text-anchor="end" fill="#7d8590" font-size="10">u3</text>
 
   <!-- conjunctions -->
   <g>
-    <rect x="1290" y="223" width="120" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="1350" y="245" text-anchor="middle" fill="#24292f" font-weight="bold">econLate</text>
-    <text x="1350" y="263" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+    <rect x="720" y="115" width="130" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="785" y="137" text-anchor="middle" fill="#24292f" font-weight="bold">econLate</text>
+    <text x="785" y="155" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
 
-    <rect x="1470" y="323" width="120" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="1530" y="345" text-anchor="middle" fill="#24292f" font-weight="bold">econLate2</text>
-    <text x="1530" y="363" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+    <rect x="910" y="180" width="130" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="975" y="202" text-anchor="middle" fill="#24292f" font-weight="bold">econLate2</text>
+    <text x="975" y="220" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
   </g>
 
   <!-- persistence -->
-  <rect x="1650" y="323" width="150" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1725" y="345" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
-  <text x="1725" y="363" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 1800 s</text>
+  <rect x="1100" y="180" width="340" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1270" y="202" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
+  <text x="1270" y="220" text-anchor="middle" fill="#57606a" font-size="11">Logical.TrueDelay · 1800 s · delayOnInit = true</text>
 
   <!-- boundary output -->
-  <rect x="1840" y="335" width="70" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
-  <text x="1875" y="354" text-anchor="middle" fill="#7f1d1d">yFault</text>
-
-  <!-- oat fan-out trunk -->
-  <g stroke="#7d8590" stroke-width="1.5" fill="none">
-    <path d="M 152 45 H 180"/>
-  </g>
-  <circle cx="180" cy="45" r="3" fill="#7d8590"/>
+  <rect x="1480" y="192" width="70" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="1515" y="211" text-anchor="middle" fill="#7f1d1d">yFault</text>
 
   <!-- wires -->
   <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
-    <path d="M 180 45 H 486"/>
-    <path d="M 180 45 V 225 H 486"/>
-    <path d="M 152 105 H 200 V 75 H 486"/>
-    <path d="M 455 273 H 470 V 255 H 486"/>
+    <path d="M 152 45 H 185 V 59 H 206"/>
+    <path d="M 152 105 H 185 V 85 H 206"/>
+    <path d="M 340 72 H 396"/>
+    <path d="M 152 195 H 396"/>
+    <path d="M 152 275 H 396"/>
 
-    <path d="M 620 60 H 676"/>
-    <path d="M 620 240 H 676"/>
-    <path d="M 152 350 H 676"/>
-    <path d="M 152 440 H 676"/>
+    <path d="M 660 72 H 690 V 129 H 716"/>
+    <path d="M 660 195 H 690 V 155 H 716"/>
 
-    <path d="M 940 60 H 958 V 130 H 976"/>
-    <path d="M 940 150 H 976"/>
-    <path d="M 940 240 H 958 V 170 H 976"/>
+    <path d="M 850 142 H 880 V 194 H 906"/>
+    <path d="M 660 275 H 880 V 220 H 906"/>
 
-    <path d="M 1230 150 H 1260 V 237 H 1286"/>
-    <path d="M 940 350 H 1260 V 263 H 1286"/>
+    <path d="M 1040 207 H 1096"/>
+    <path d="M 1440 207 H 1476"/>
+  </g>
 
-    <path d="M 1410 250 H 1440 V 337 H 1466"/>
-    <path d="M 940 440 H 1440 V 363 H 1466"/>
-
-    <path d="M 1590 350 H 1646"/>
-    <path d="M 1800 350 H 1838"/>
+  <!-- port labels -->
+  <g fill="#7d8590" font-size="10">
+    <text x="206" y="62" text-anchor="end">u1</text>
+    <text x="206" y="88" text-anchor="end">u2</text>
+    <text x="716" y="132" text-anchor="end">u1</text>
+    <text x="716" y="158" text-anchor="end">u2</text>
+    <text x="906" y="197" text-anchor="end">u1</text>
+    <text x="906" y="223" text-anchor="end">u2</text>
   </g>
 
   <!-- signal type hints -->
-  <text x="196" y="28" fill="#7d8590" font-size="10">Real</text>
-  <text x="632" y="52" fill="#7d8590" font-size="10">Real</text>
-  <text x="952" y="52" fill="#7d8590" font-size="10">Bool</text>
+  <text x="348" y="64" fill="#7d8590" font-size="10">Real</text>
+  <text x="668" y="64" fill="#7d8590" font-size="10">Bool</text>
 </svg>

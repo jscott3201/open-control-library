@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: VAV-0003
 name: Reheat valve open with zone satisfied
 equipment: vav
@@ -55,9 +57,10 @@ emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:ea366afd07e1888e9fd147a855249bcc"
-  date: 2026-11-09
+  content_id: "oce:canon1:35f1de09d6135bd0d88bb0fe6bae358ea6d84333c8b4ad1c6e084e58b4f6f447"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:c2123f94ea178f051bc1d582a750aca4"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -84,7 +87,7 @@ satisfied = zone_temp > (zone_temp_sp_htg − zone_deadband)
 yFault    = (rht_on AND satisfied) sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VAV-0003 block graph](diagram.svg)
 
@@ -96,11 +99,12 @@ retuning it must set both CXF paths together. At the shipped defaults and the
 reference's 21/23 °C setpoints the satisfied band runs 20.5 to 23.5 °C,
 exclusive at both ends (see Deviations): below it the zone is genuinely calling
 for heat and the coil is doing its job, above it the zone is in cooling
-territory and reheat there belongs to VAV-0006. The 30-minute `persist` delay
+territory. VAV-0006 tests cooling-season reheat separately, using outdoor air
+temperature and damper position. The 30-minute `persist` delay
 covers ordinary overshoot — a heating loop that carries the zone a little past
 setpoint before releasing the coil shows this signature for a few minutes on
 every recovery cycle, and that is control, not a fault. `delayOnInit = true`
-holds the window across a restart.
+starts a fresh delay when the rule loads with the condition already true.
 
 ## Possible Diagnoses
 
@@ -160,8 +164,8 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
   satisfied band with the coil correctly responding, and this rule calls that a
   fault.
 - `g36: null`, and no G36 clause appears in `source`. G36 sequences terminal-unit
-  reheat, but the reference derives this logic from the PNNL retuning work, and
-  SCHEMA.md reserves the `g36` field for the 001–049 range regardless.
+  reheat, but the reference derives this logic from the PNNL retuning work
+  rather than from a Guideline 36 fault condition.
 - Severity 3 (warning) is the reference's chapter 10 value, kept despite the
   CRITICAL_WASTE category: the category describes the character of the waste, the
   severity the response urgency, and a leaking reheat valve on one box is not an

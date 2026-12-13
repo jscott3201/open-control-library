@@ -1,9 +1,8 @@
 # External Dataset Harness
 
-This optional, offline tool replays committed CXF rules against locally supplied
-HVAC datasets. It owns dataset mapping, unit conversion, host-equivalent gating,
-and metrics; it does **not** implement rule logic. Temporary vectors are executed
-by `tools/verify` against the repository-pinned open-control engine.
+This optional offline tool maps HVAC datasets, converts units, applies host gates and
+computes metrics from per-tick traces. CI and the local gate replay the synthetic
+FPU fixture through the `oce` binary built at `ENGINE_PIN`.
 
 The first adapter is `lbl-fpu/v1`, for the [official LBNL simulated fan-powered
 unit dataset](https://faultdetection.lbl.gov/dataset/simulated-fpu/) (DOI
@@ -25,7 +24,7 @@ inventory, then create an inventory-backed manifest in the unpacked directory:
 ```
 
 The adapter never downloads data and never infers semantics from similar-looking
-column names. Inspect mappings before replay:
+column names. To inspect the mapping:
 
 ```bash
 python3 tools/dataset_harness/harness.py list-adapters
@@ -33,12 +32,6 @@ python3 tools/dataset_harness/harness.py list-adapters
 python3 tools/dataset_harness/harness.py inspect \
   --adapter lbl-fpu \
   --dataset /path/to/unpacked/fpu
-
-python3 tools/dataset_harness/harness.py replay \
-  --adapter lbl-fpu \
-  --dataset /path/to/unpacked/fpu \
-  --rules FPB-0001,FPB-0002,FPB-0003,FPB-0004,FPB-0005,FPB-0006 \
-  --output target/dataset-harness/lbl-fpu-results.json
 ```
 
 `inspect` and `replay` also accept `--case`, `--subtype parallel|series`,
@@ -149,29 +142,21 @@ conversion, inventory evidence, proxy/readiness/independence metadata, gate
 definition, and rule evaluability. Treat that output as the mapping review
 boundary before any replay.
 
-## Existing-engine replay
+## Replay boundary
 
-For each contiguous evaluable window the harness creates a temporary
-`cxf-library/vectors/v1` scenario under the chosen output directory. It invokes:
+Detection latency and alarm episodes require observed outputs on every evaluable tick;
+`oce verify` reports verdicts, not these traces. Run the [repository gate](../../.agents/gate.sh)
+to install `oce` and record its source revision and binary digest. Then run:
 
-```text
-cxf-verify --trace-json <committed-fault-dir> <temporary-vectors.json>
+```bash
+python3 tools/dataset_harness/harness.py replay --adapter lbl-fpu --dataset /path/to/unpacked/fpu
 ```
 
-The Rust trace mode loads the committed graph into the same open-control engine
-used by ordinary verification and returns boundary outputs per native-cadence
-tick. It rejects unsafe clocks and ambiguous boundary-output names, and embeds
-the declared engine pin, actual engine source revision at build time, and the
-engine-exported rule content ID. The Python caller rejects a trace whose engine
-identity differs from `ENGINE_PIN`. The Python tool never evaluates CDL blocks.
-Temporary vectors are removed, and canonical rule artifacts are read-only.
-
-Selected cases are loaded, replayed, and released one at a time; the default
-selection therefore does not retain the full external archive in memory.
-Highly fragmented windows are sent in bounded batches (at most 512 scenarios
-and 1,000,000 samples per trace); verifier runtime and stdout/stderr are also
-bounded. The fallback Cargo invocation is `--offline` and fails if required
-dependencies are not already cached.
+Each independent segment starts a fresh `oce replay` on the bundle's `graph.cxf.jsonld`.
+CSV on stdin supplies all mapped inputs at every tick, with time starting at zero.
+The harness requires exit 0, an `oce-report/1` replay matching `oce id`, every expected
+timestamp, status 0 (observed, never substituted) and one Boolean `.yFault` column with
+a value for every tick. An invalid segment aborts scoring and names the affected window.
 
 ## Results and metric definitions
 
@@ -196,9 +181,11 @@ The result records the library Git revision, `ENGINE_PIN`, actual engine source
 revision, verifier path/mode/binary SHA-256, harness/adapter/schema SHA-256,
 point-dictionary SHA-256, per-rule graph/card SHA-256, and engine-exported
 content ID alongside the dataset fingerprint and an explicit library-worktree
-dirty flag. Explicit verifier paths outside the repository binary are labeled
-`explicit-untrusted`; all traces still must match the card's recorded content
-ID. The dataset fingerprint is checked before and after replay, and a changing
+dirty flag. The default `pinned` mode checks the gate's build record against the pin
+and binary. Explicit `--verifier` test doubles are labeled `explicit-untrusted` and
+claim no engine source revision; all traces must match the content ID obtained by running
+the pinned `oce id` on the committed FPB graph. This check works for draft cards,
+which carry no stamp. The dataset fingerprint is checked before and after replay, and a changing
 source aborts the result. A rule that is entirely NO_EVAL has graph/card digests
 but null runtime identity because no engine trace was executed.
 
@@ -214,9 +201,7 @@ Do not commit or redistribute LBNL source files, inventory PDFs, archive
 fragments, or derived large traces here. Obtain them from the official source
 and follow its current license/terms. Output defaults to the ignored
 `target/dataset-harness/` directory. A user-selected output path is allowed, but
-the harness writes only the result and removable temporary vectors beneath that
-path's parent. If `cxf-verify` has not been built yet, Cargo also creates its
-normal ignored build cache under `tools/verify/target/`. Output inside this
+the harness writes only the result there. Output inside this
 repository is accepted only under `target/`, and output inside the source
 dataset directory is always rejected.
 
@@ -226,11 +211,10 @@ dataset directory is always rejected.
 python3 -m unittest discover -s tools/dataset_harness/tests -v
 ```
 
-CI runs the original tiny PFPU/SFPU fixtures and an existing-engine replay
-smoke. The local contract suite currently includes 32 Python tests plus two Rust
-trace-clock tests. No external archive was available during PR11 implementation,
-so only fixture behavior is recorded: there is no full-data FPR/TPR claim and no
-card validation block.
+This suite runs in CI and exercises the original synthetic PFPU/SFPU fixture and an explicit
+trace double. A separate gate check runs all six FPB rules through pinned `oce replay`
+and requires zero fault-free alarm samples and detection of the one declared target.
+This is synthetic evidence only; no full-data FPR/TPR result is claimed.
 
 ## Adding a future adapter
 

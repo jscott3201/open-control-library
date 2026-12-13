@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | VFD-0001 through VFD-0005, PMP-0001 through PMP-0006, AHU-0039 |
+| **Applies to** | AHU-0039 (supply fan proof-of-operation), PMP-0001, PMP-0002, PMP-0003, PMP-0004, PMP-0005, PMP-0006, VFD-0001, VFD-0002, VFD-0003, VFD-0004, VFD-0005 |
 | **Fix complexity** | On-site service required |
 | **Typical time** | 2–4 h |
 | **Typical cost** | $200–$2,000 |

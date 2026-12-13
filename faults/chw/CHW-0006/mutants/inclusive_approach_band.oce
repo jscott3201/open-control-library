@@ -1,0 +1,27 @@
+sequence chw_0006
+derived_from none
+in chwst : Real
+in evap_sat_temp : Real
+in chiller_load : Real
+out yFault : Boolean
+out yLoadOk : Boolean
+block approach = CDL.Reals.Subtract
+block cleanApproach = CDL.Reals.Sources.Constant(k = 5.0)
+block approachLimit = CDL.Reals.MultiplyByParameter(k = 2.0)
+block outside = CDL.Reals.Less
+block approachHigh = CDL.Logical.Not
+block loadOk = CDL.Reals.GreaterThreshold(t = 40.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+approach.y -> outside.u1
+outside.y -> approachHigh.u
+cleanApproach.y -> approachLimit.u
+approachLimit.y -> outside.u2
+approachHigh.y -> gate.u1
+loadOk.y -> gate.u2
+loadOk.y -> yLoadOk
+gate.y -> persist.u
+persist.y -> yFault
+chwst -> approach.u1
+evap_sat_temp -> approach.u2
+chiller_load -> loadOk.u

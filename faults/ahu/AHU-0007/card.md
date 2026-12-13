@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0007
 name: SAT too low at full heating
 equipment: ahu
@@ -19,7 +21,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [AHU-0005, AHU-0013, AHU-0023, AHU-0032, AHU-0033]
-playbooks: []
+playbooks: [coil-capacity]
 operating_states: "OS#1 (heating) — host-gated"
 preconditions: "The unit must have a heating coil; G36 omits FC#7 where there is none. Evaluate only in OS#1, whose actuator signature per G36 Table 5.16.14.2 is heating coil > 0, cooling coil = 0, OA damper at minimum position — in any cooling state SAT is meant to sit below its heating setpoint. Supply fan running, since SAT means nothing in still air. Suspend evaluation for ModeDelay (30 min) after any operating-state change, while the coil is still stroking and SAT still reflects the previous state. sat_sp must be the setpoint the unit is actively controlling to: a host that binds a design constant while the sequence follows a reset schedule is comparing SAT against a number nothing is chasing. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
@@ -54,9 +56,10 @@ emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:c388701604d442eb0bf2425055d91402"
-  date: 2026-11-09
+  content_id: "oce:canon1:178f65e034983d06dc7c6035a22ff49eb0c6bd0265ddbee0b9c91bc136547e8f"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:31f37d358ede420dbcecbb07b0aa4501"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -81,7 +84,7 @@ yFault = (sp_gap       > sat_error_threshold)   SAT short of setpoint by more th
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0007 block graph](diagram.svg)
 
@@ -197,5 +200,25 @@ signature for a few minutes at every step. Then work the supply side: hot water
 temperature and pump status cost nothing to read, and diagnoses 5 and 6 take a
 whole building's heating rather than one unit's. AHU-0013 is this fault
 mirrored into cooling; AHU-0005 is its companion in the same state, and
-FC-007 with FC-005 points at a heat sink running against the heating call. No
-playbook covers coil capacity and heat-supply work yet.
+FC-007 with FC-005 points at a heat sink running against the heating call. The [coil-capacity](../../../playbooks/coil-capacity.md) playbook covers
+coil capacity and heat-supply work for this pair.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+heating-role setpoint binding (design constant vs active); wrong-mode
+evaluation; command vs feedback.
+
+**Evidence.** sat_sp is the active heating-mode setpoint, reset included — not
+a design constant, the economizer SATsp, or SATsp-C; record its source.
+htg_vlv_cmd is the issued command, not feedback (disagreement is AHU-0020).
+OS#1/fan from sequence and fan proof, independent of sat.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** SAT-sensor health must be cleared host-side before a persistent
+miss is believed; unknown setpoint source or mode → NO_EVAL.

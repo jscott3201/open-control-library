@@ -1,0 +1,42 @@
+sequence chw_0007
+derived_from none
+in chwst : Real
+in chwst_sp : Real
+in chiller_status : Boolean
+in chiller_load : Real
+out yFault : Boolean
+out yTooWarm : Boolean
+out yTooCold : Boolean
+out yLoadOk : Boolean
+block error = CDL.Reals.Subtract
+block negate = CDL.Reals.MultiplyByParameter(k = -1.0)
+block loadOk = CDL.Reals.GreaterThreshold(t = 20.0)
+block warm = CDL.Reals.GreaterThreshold(t = 1.0)
+block cold = CDL.Reals.GreaterThreshold(t = 1.0)
+block errorAny = CDL.Logical.Or
+block runningLoaded = CDL.Logical.And
+block tooWarm = CDL.Logical.And
+block tooCold = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+error.y -> warm.u
+error.y -> negate.u
+negate.y -> cold.u
+loadOk.y -> runningLoaded.u2
+loadOk.y -> yLoadOk
+warm.y -> errorAny.u1
+warm.y -> tooWarm.u2
+cold.y -> errorAny.u2
+cold.y -> tooCold.u2
+errorAny.y -> persist.u
+runningLoaded.y -> candidate.u1
+runningLoaded.y -> tooWarm.u1
+runningLoaded.y -> tooCold.u1
+tooWarm.y -> yTooWarm
+tooCold.y -> yTooCold
+candidate.y -> yFault
+persist.y -> candidate.u2
+chwst -> error.u1
+chwst_sp -> error.u2
+chiller_status -> runningLoaded.u1
+chiller_load -> loadOk.u

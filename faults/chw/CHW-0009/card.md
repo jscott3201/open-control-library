@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: CHW-0009
 name: Chiller short-cycling
 equipment: chw
@@ -28,6 +30,11 @@ outputs:
   - name: yFault
     description: True while the observed per-machine rising-edge count is strictly above max_starts in the trailing evaluation_window
 params:
+  initial_running_status:
+    default: false
+    unit: "1"
+    description: Previous value of chiller_status used for the first sample.
+    cxf: start.pre_u_start
   evaluation_window:
     default: 3600.0
     unit: s
@@ -60,9 +67,10 @@ validation:
     failures: 1
     notes: "single RunPeriod with timeline/cadence validation; graph copies use count_scale=60. Both January machines and one July machine are clear; the other July power-based status series contains repeated sampled starts and correctly raises the raw cycling finding. Cycles completed inside 120 s remain unobservable and no OEM damage claim is inferred"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:1d73386b26deb3b315e35f31e43ffbff"
-  date: 2026-11-09
+  content_id: "oce:canon1:4430f8fcf3691cfe7ac40a95581fbc0ca7937eee889c29bc07df471898e51ca2"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:487300d6f490ae0e0d854c2ec5eb0915"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -121,8 +129,8 @@ replacement are not inferable from status edges alone.
 - **The first full window is NO_EVAL.** Partial-window event pace and reload
   history loss are exposed in vectors rather than hidden.
 - **The legal evaluator band is `[evaluation_window/63,
-  evaluation_window/(2×max_starts))`.** The lower edge protects the 64-sample
-  ring; the upper edge preserves observability of the first integer count above
+  evaluation_window/(2×max_starts))`.** The lower edge preserves the card's specified host cadence; it is not a
+  64-sample limit of the pinned engine. The upper edge preserves observability of the first integer count above
   a strict threshold. Real OFF/ON dwell may require faster acquisition still.
 - **Confidence is MEDIUM rather than the brief's proposed HIGH.** Edge counting
   is direct, but the shipped count and status quality require commissioning.

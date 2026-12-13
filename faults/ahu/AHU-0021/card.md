@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0021
 name: Excess outdoor air during occupied hours
 equipment: ahu
@@ -8,8 +10,8 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0021"
   - "PNNL-27338 §3"
@@ -45,7 +47,7 @@ params:
   oaf_temp_threshold:
     default: 6.0
     unit: "°C"
-    description: Minimum |oat − rat| for the fraction to be meaningful; below it the rule is not evaluable
+    description: Minimum |oat − rat| for the fraction to be meaningful; at or below it the rule is not evaluable
     cxf: deltaOk.t
   alarm_delay:
     default: 1800.0
@@ -54,12 +56,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU ventilation thermal energy
-  savings_range: 2-10% of AHU thermal energy (PNNL-27338)
+  savings_range: "No generic savings range claimed; site estimate only from host-supplied airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "excess_oa_kw = (actual_oaf − desired_oaf) × airflow × cp × |oat − rat|"
+  runtime_estimation: "delta_sensible_kw = (actual_oaf − desired_oaf) × airflow_m3s × ρ·cp × (oat − rat). Positive means added sensible heat; negative means heat removed. Count only a verified excess that increases the active coil load. actual_oaf is temperature-inferred; the host recomputes it and supplies airflow in m³/s (measured preferred; declare any design assumption), density in kg/m³ and specific heat in kJ/(kg·K). Fuel or electric input needs plant efficiency."
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 validation:
   - kind: simulation_fpr
     harness: simharness/v1
@@ -69,9 +71,10 @@ validation:
     failures: 31
     notes: "same DCV excess-OA events as AHU-0006 (see its note); winter-dominant"
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:a9c58cb4c0e46fe131faed48a0c8efc0"
-  date: 2026-11-09
+  content_id: "oce:canon1:c83ab983990d3c3bb76d6ee487de535ce583df9f2b2826315444dd8d7cb0868b"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:03e57dd9c83539775268573346ce5e2e"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -86,7 +89,7 @@ than measured, which makes the diagnostic cheap — three temperatures, no airfl
 station — and conditional, since the inference only holds when outdoor and
 return air differ enough to locate the fraction; hence the explicit evaluability
 output. AHU-0030 is the same measurement narrowed to heating operation, where
-the excess is most expensive. Present in roughly 15% of buildings.
+the excess is most expensive.
 
 ## Detection Logic
 
@@ -97,27 +100,27 @@ yFault       = (oaf − desired_oaf > oaf_threshold) AND yTempDeltaOk,
                sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0021 block graph](diagram.svg)
 
-`matRat` and `oatRat` form the two differences, `oaf` divides them, and
-`margin` subtracts the design fraction so that `marginHigh` tests the excess
-against a single positive threshold. `oatRat` fans out a second time into
-`absDelta` and `deltaOk`, whose output is both the boundary output
-`yTempDeltaOk` and the second input of `gate` — so `yFault` is held down over
-exactly the interval the host is told to disregard it. That matters because the
-division is unguarded: CDL `Divide` follows IEEE-754, so `oat = rat` yields ±∞
-or NaN rather than an error, and a near-zero denominator amplifies ordinary
-sensor noise into a fraction of any magnitude. NaN compares false everywhere,
-but ±∞ and a noise-inflated finite fraction can both raise `marginHigh`, and
-`gate` is what stops them. Both comparisons are strict: a fraction sitting
-exactly at `desired_oaf + oaf_threshold` is not a fault, and a temperature
-difference of exactly `oaf_temp_threshold` is not evaluable. The fraction is
-signed consistently across the year — summer both differences positive, winter
-both negative — so no seasonal branch is needed. `persist` requires 30
-continuous minutes, riding out damper strokes and the mixing transient after a
-mode change; `delayOnInit = true` holds that window across a restart.
+`matRat` and `oatRat` form the two differences, `oaf` divides them, and `margin`
+subtracts the design fraction so that `marginHigh` tests the excess against a single
+positive threshold. `oatRat` also drives `absDelta`, which feeds `deltaOk`. Its
+output is both the boundary output `yTempDeltaOk` and the second input of `gate` —
+so `yFault` is held down over exactly the interval the host is told to disregard it.
+That matters because the division is unguarded: CDL `Divide` follows IEEE-754, so
+`oat = rat` yields ±∞ or NaN rather than an error, and a near-zero denominator
+amplifies ordinary sensor noise into a fraction of any magnitude. NaN does not
+exceed the threshold, nor does negative infinity. Positive infinity or a
+sufficiently large finite fraction can raise `marginHigh`, and `gate` is what stops
+them. Both comparisons are strict: a fraction sitting exactly at `desired_oaf +
+oaf_threshold` is not a fault, and a temperature difference of exactly
+`oaf_temp_threshold` is not evaluable. The fraction is signed consistently across
+the year — summer both differences positive, winter both negative — so no seasonal
+branch is needed. `persist` requires 30 continuous minutes, riding out damper
+strokes and the mixing transient after a mode change; `delayOnInit = true` starts
+the full window again at a restart.
 
 ## Possible Diagnoses
 
@@ -130,26 +133,31 @@ mode change; `delayOnInit = true` holds that window across a restart.
    past the minimum position
 
 ## Energy Impact
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The waste estimate is
+a temperature-inferred mixing proxy, not measured airflow or metered energy:
 
-EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is
-computable from live data: `excess_oa_kw = (actual_oaf − desired_oaf) ×
-airflow × cp × |oat − rat|`, with the excess fraction already on the wire as
-`oaf − designConst.k`. Correcting minimum ventilation saves 2–10% of AHU
-thermal energy (PNNL-27338), the upper half of that range in heating-dominant
-climates. PNNL EEM-17 (demand control ventilation) is the related retrofit and
-this rule is its screening test: a unit already over its design fraction with
-the dampers at minimum will not benefit from CO₂ control until the mechanical
-problem is fixed.
+```
+delta_sensible_kw = (actual_oaf − desired_oaf) × airflow × ρ·cp × (oat − rat)
+```
+
+`actual_oaf` is inferred from the three temperatures and is internal to the
+graph; a host estimating energy recomputes it and supplies airflow (m³/s;
+measured preferred, design value stated as an assumption), density and
+specific heat. Positive thermal kW adds sensible heat; negative thermal kW
+removes it. Attribute a penalty only when the extra air is confirmed and the
+coil has to offset the load. Air that serves a cooling demand is not a
+cooling penalty. No generic percentage is claimed for this finding.
 
 ## Emissions Impact
-
-Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence; typical 500–4,000 kg CO₂e/yr
-for the excess ventilation thermal load. The split follows the season: excess
-outdoor air in winter usually burns scope 1 fuel at the heating coil, in
-summer it draws scope 2 electricity at the chiller. Avoided-emissions basis:
-marginal operating emissions rate (MOER).
+Scope 1 + 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed.
+The split follows the season and the plant: excess outdoor air in winter
+usually burns Scope 1 fuel at the heating coil (static combustion factor), in
+summer it draws Scope 2 electricity at the chiller (MOER). Convert only the
+host-estimated fuel/kWh change above.
 
 ## Deviations
+
+- **Energy/emissions classification (catalog correction, GitHub #165).** The fraction is inferred from temperatures and airflow is host-supplied, not measured by the rule (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, with the generic percentage, the “15% of buildings” prevalence sentence and all annual kg figures removed.
 
 - The reference's `AND NOT econ_favorable` term is not in the block graph.
   Economizer operation is an operating state, not a measurement, and this
@@ -186,3 +194,31 @@ The rule is deliberately blind to why the fraction is high. A damper stuck at
 produce the same number, and the second is invisible from the AHU's own points:
 if commanding the damper closed does not move the fraction, measure building
 pressure before replacing the actuator.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+DCV changes; economizer exclusion; inferred vs measured flow; suppressor
+states.
+
+**Evidence.** desired_oaf is the commissioned design-minimum fraction; the
+fraction is temperature-inferred, so excess-air device claims need independent
+flow/damper evidence. Economizer/DCV states come from sequence, above-minimum
+demand stated below.
+
+**State.** Economizer operation, DCV/demand above minimum, or unknown demand
+state withholds the verdict and restarts persistence. Eligibility loss (gate,
+invalid/stale samples, suppression) withholds the verdict and discards
+persistence; the full delay re-runs on resumption. Rebinding starts a new
+instance; state is never carried across. Suppressor: only an AHU-0028 instance
+bound to this unit's own oat/rat/mat at its stamped content id, gates met and
+inputs fresh, may suppress; while it asserts the outward verdict is SUPPRESSED
+(reason AHU-0028/instance), not OK. A missing, stale, draft, or
+differently-stamped suppressor has no authority: verdict NO_EVAL (suppressor
+unavailable), never OK and never a valid suppression. On its fresh recovery
+this rule restarts persistence; pre-suppression ticks never count.
+
+**Verdict.** yTempDeltaOk false → NO_EVAL (in-graph silence under a false gate
+is unknown, not healthy).

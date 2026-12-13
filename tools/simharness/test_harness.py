@@ -1,7 +1,10 @@
 import csv
+import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tools.simharness import harness
 
@@ -47,19 +50,63 @@ class TimelineTests(unittest.TestCase):
 
 
 class ReplayResultTests(unittest.TestCase):
-    def test_relative_and_absolute_replay_paths_are_isolated(self):
-        log = """relative/replay/TOWER-0005__one
-  PASS scenario_one
-/tmp/out/replay/CHW-0009__one
-  FAIL scenario_two
-relative/replay/TOWER-0005__two
-  FAIL scenario_three
-"""
-        self.assertEqual(harness.replay_results(log), {
-            "TOWER-0005__one": "pass",
-            "CHW-0009__one": "fail",
-            "TOWER-0005__two": "fail",
-        })
+    def test_receipts_distinguish_mismatches_from_unevaluated_cases(self):
+        def run(args, *, cwd, **kwargs):
+            self.assertEqual(
+                args[1:], ["verify", "vectors.json", "--subject", "graph.cxf.jsonld"]
+            )
+            if cwd.name == "refused":
+                return subprocess.CompletedProcess(args, 2, "{}", "invalid input")
+            if cwd.name == "malformed":
+                return subprocess.CompletedProcess(args, 1, "bad JSON", "")
+            status = "fail" if cwd.name == "frame_refused" else cwd.name
+            scenario = {
+                "status": status,
+                "frames": {"refused": int(cwd.name == "frame_refused")},
+                "instants": {"failed": int(status == "fail")},
+            }
+            receipt = {"schema": "oce/receipt/v1", "body": {"scenarios": [scenario]}}
+            return subprocess.CompletedProcess(
+                args, int(cwd.name != "pass"), json.dumps(receipt), ""
+            )
+
+        with (
+            tempfile.TemporaryDirectory() as td,
+            mock.patch.object(harness.subprocess, "run", run),
+        ):
+            log = Path(td) / "verify.log"
+            for names, expected in [
+                (["pass"], 0),
+                (["fail"], 1),
+                (["refused", "malformed", "frame_refused", "no_data", "pass"], 2),
+                ([], 2),
+            ]:
+                results, code = harness.verify_cases(
+                    [Path(td) / name for name in names], log
+                )
+                self.assertEqual(code, expected)
+                self.assertEqual(
+                    results,
+                    {
+                        n: "error"
+                        if n in ("refused", "malformed", "frame_refused")
+                        else n
+                        for n in names
+                    },
+                )
+
+    def test_cadence_overrides_are_in_vectors_and_the_subject_is_unchanged(self):
+        source = harness.REPO / "faults/chw/CHW-0009"
+        with tempfile.TemporaryDirectory() as td:
+            case = Path(td)
+            harness.write_case(case, source, 600, {"name": "single_chiller"})
+            vectors = json.loads((case / "vectors.json").read_bytes())
+            self.assertEqual(vectors["schema"], "oce/vectors/v1")
+            self.assertEqual(vectors["params"], {"count.k": 3600 / harness.STEP_S})
+            self.assertEqual(
+                (case / "graph.cxf.jsonld").read_bytes(),
+                (source / "graph.cxf.jsonld").read_bytes(),
+            )
 
 
 class PlantTopologyTests(unittest.TestCase):

@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: PMP-0006
 name: Pump input-power degradation
 equipment: pmp
@@ -58,9 +60,10 @@ emissions:
   scope: "2"
   method: MEASURED_KWH_X_GRID_FACTOR
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:8d0553cbafa876eb8c3007a3178aa9a3"
-  date: 2026-11-09
+  content_id: "oce:canon1:421b4ad281048fe1700873c0772e011472d35be299d08c4130a6fb981722a85f"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:2e6358f605f6c5952f6fddb804809323"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

@@ -1,0 +1,72 @@
+sequence vfd_0004
+derived_from none
+in vfd_speed : Real
+in vfd_process_value : Real
+in vfd_process_sp : Real
+out yFault : Boolean
+out ySpeedHunting : Boolean
+out yProcessUnstable : Boolean
+block muSpeed = CDL.Reals.MovingAverage(delta = 900.0)
+block above = CDL.Reals.Greater
+block flip = CDL.Logical.Change(pre_u_start = false)
+block pulseInt = CDL.Conversions.BooleanToInteger
+block pulseReal = CDL.Conversions.IntegerToReal
+block crossRate = CDL.Reals.MovingAverage(delta = 900.0)
+block crossCount = CDL.Reals.MultiplyByParameter(k = 15.0)
+block crossHigh = CDL.Reals.GreaterThreshold(t = 6.0)
+block speedDev = CDL.Reals.Subtract
+block absSpeedDev = CDL.Reals.Abs
+block speedMad = CDL.Reals.MovingAverage(delta = 900.0)
+block amplitudeHigh = CDL.Reals.GreaterThreshold(t = 5.0)
+block speedBoth = CDL.Logical.And
+block pvErr = CDL.Reals.Subtract
+block pvMae = CDL.Reals.MovingAverage(delta = 900.0)
+block pvBandHigh = CDL.Reals.GreaterThreshold(t = 10.0)
+block muProcess = CDL.Reals.MovingAverage(delta = 900.0)
+block processAbove = CDL.Reals.Greater
+block processFlip = CDL.Logical.Change(pre_u_start = false)
+block processPulseInt = CDL.Conversions.BooleanToInteger
+block processPulseReal = CDL.Conversions.IntegerToReal
+block processCrossRate = CDL.Reals.MovingAverage(delta = 900.0)
+block processCrossCount = CDL.Reals.MultiplyByParameter(k = 15.0)
+block processCrossHigh = CDL.Reals.GreaterThreshold(t = 6.0)
+block processBoth = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+muSpeed.y -> above.u2
+muSpeed.y -> speedDev.u2
+above.y -> flip.u
+flip.y -> pulseInt.u
+pulseInt.y -> pulseReal.u
+pulseReal.y -> crossRate.u
+crossRate.y -> crossCount.u
+crossCount.y -> crossHigh.u
+crossHigh.y -> speedBoth.u1
+speedDev.y -> absSpeedDev.u
+absSpeedDev.y -> speedMad.u
+speedMad.y -> amplitudeHigh.u
+amplitudeHigh.y -> speedBoth.u2
+speedBoth.y -> candidate.u1
+speedBoth.y -> ySpeedHunting
+pvErr.y -> muProcess.u
+pvErr.y -> processAbove.u1
+pvErr.y -> pvMae.u
+pvMae.y -> pvBandHigh.u
+pvBandHigh.y -> processBoth.u2
+muProcess.y -> processAbove.u2
+processAbove.y -> processFlip.u
+processFlip.y -> processPulseInt.u
+processPulseInt.y -> processPulseReal.u
+processPulseReal.y -> processCrossRate.u
+processCrossRate.y -> processCrossCount.u
+processCrossCount.y -> processCrossHigh.u
+processCrossHigh.y -> processBoth.u1
+processBoth.y -> candidate.u2
+processBoth.y -> yProcessUnstable
+candidate.y -> persist.u
+persist.y -> yFault
+vfd_speed -> muSpeed.u
+vfd_speed -> above.u1
+vfd_speed -> speedDev.u1
+vfd_process_value -> pvErr.u1
+vfd_process_sp -> pvErr.u2

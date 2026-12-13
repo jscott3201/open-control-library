@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the mdBook source tree from the repository's canonical files.
 
 Single source of truth stays in faults/, routines/, playbooks/, clusters/, points/ and
@@ -20,8 +19,8 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from tools.point_resolution import load_point_corpus  # noqa: E402
-
+from tools.lint.catalog import ROW, applies_to
+from tools.point_resolution import load_point_corpus, read_json_object
 
 SRC = REPO / "book" / "src"
 
@@ -79,6 +78,14 @@ def yaml_list(v):
     return v if isinstance(v, list) else ([] if v is None else [v])
 
 
+def stamp_text(stamp: dict) -> str:
+    score = stamp["mutants"]
+    return (
+        f"engine `{stamp['engine_version']}`, `{stamp['content_id']}`, "
+        f"vectors `{stamp['spec_id']}`, {score['caught']}/{score['total']} mutants caught"
+    )
+
+
 def render_fault_page(
     fid: str, fdir: Path, fm: dict, body: str, known: set, point_corpus
 ) -> str:
@@ -86,13 +93,9 @@ def render_fault_page(
 
     status = fm.get("status", "")
     verified = fm.get("verified") or {}
-    if status == "verified" and verified:
-        status = (
-            f"**verified** — engine `{verified.get('engine_rev')}`, "
-            f"`{verified.get('content_id')}`, {verified.get('date')}"
-        )
     rows = [
-        ("Status", status),
+        ("Status", f"**{status}** — {stamp_text(verified)}" if verified else status),
+        ("Authoring source", f"[graph.oce]({fid}.oce)"),
         ("Severity", str(fm.get("severity", ""))),
         ("Method", fm.get("method", "")),
         ("Phase", str(fm.get("phase", ""))),
@@ -100,7 +103,7 @@ def render_fault_page(
         ("Confidence", fm.get("confidence", "")),
         ("Estimation", fm.get("estimation_method", "")),
         ("G36", fm.get("g36") or "—"),
-        ("Clusters", ", ".join(yaml_list(fm.get("clusters"))) or "—"),
+        ("Clusters", ", ".join(f"[{c}](../../clusters.md#{c.lower()})" for c in yaml_list(fm.get("clusters"))) or "—"),
         ("Suppresses", ", ".join(fault_link(x, 2, known) for x in yaml_list(fm.get("suppresses"))) or "—"),
         ("Suppressed by", ", ".join(fault_link(x, 2, known) for x in yaml_list(fm.get("suppressed_by"))) or "—"),
         ("Related", ", ".join(fault_link(x, 2, known) for x in yaml_list(fm.get("related"))) or "—"),
@@ -193,6 +196,7 @@ def build_family(family_dir: Path, known: set, point_corpus):
             render_fault_page(fid, fdir, fm, body, known, point_corpus),
             encoding="utf-8",
         )
+        shutil.copyfile(fdir / "graph.oce", dest / f"{fid}.oce")
         svg = fdir / "diagram.svg"
         if svg.is_file():
             copy_svg(svg, dest / f"{fid}.svg")
@@ -266,7 +270,8 @@ def build_clusters(known: set):
         "fault that usually fires first; members refine the diagnosis.\n"
     )
     for c in clusters:
-        out.append(f"\n## {c.get('id')} — {c.get('name')}\n")
+        cid = c["id"]
+        out.append(f"\n## {cid} — {c['name']} {{#{cid.lower()}}}\n")
         out.append("| | |\n|---|---|")
         out.append(f"| **Trigger** | {fault_link(c.get('trigger', ''), 0, known)} |")
         members = ", ".join(fault_link(m, 0, known) for m in c.get("members", []))
@@ -286,13 +291,23 @@ def build_clusters(known: set):
     (SRC / "clusters.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
-def build_playbooks():
+def build_playbooks(known: set):
     dest = SRC / "playbooks"
     dest.mkdir(parents=True, exist_ok=True)
     names = []
     for pfile in sorted((REPO / "playbooks").glob("*.md")):
-        shutil.copy(pfile, dest / pfile.name)
-        title = pfile.read_text(encoding="utf-8").splitlines()[0].lstrip("# ")
+        lines = pfile.read_text(encoding="utf-8").splitlines()
+        number, entries = applies_to(pfile, lines)
+        links = []
+        for identifier, label in entries.items():
+            if identifier.startswith("CLU-"):
+                link = f"[{identifier}](../clusters.md#{identifier.lower()})"
+            else:
+                link = fault_link(identifier, 1, known)
+            links.append(link + label)
+        lines[number - 1] = ROW + " " + ", ".join(links) + " |"
+        (dest / pfile.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+        title = lines[0].lstrip("# ")
         names.append((pfile.stem, title))
     index = ["# Remediation Playbooks\n"]
     for stem, title in names:
@@ -303,35 +318,38 @@ def build_playbooks():
 
 def build_routines(destination=None):
     """Use the existing card/book idiom without treating references as deployments."""
+    from tools.lint.routine_bundle import boundary
     from tools.routines.reference import ARTIFACTS, catalog_rows, read_json, safe_path
     destination = destination or SRC / "routines"
     destination.mkdir(parents=True, exist_ok=True)
     rows = catalog_rows(REPO)
     index = ["# Control routines\n",
-             "> **Reference subsequences, not qualified deployments.** These cards expose "
+             ("> **Reference subsequences, not qualified deployments.** These cards expose "
              "independently authored G36-2018 logic for software review. The separate "
-             "generated deployment inventory remains empty.\n",
-             "The 2021 Section 5 planning inventory is unchanged. These 2018 references "
+             "generated deployment inventory remains empty.\n"),
+             ("The 2021 Section 5 planning inventory is unchanged. These 2018 references "
              "do not establish 2021 coverage, a complete terminal controller, field "
-             "commissioning, or permission to write to equipment.\n",
+             "commissioning, or permission to write to equipment.\n"),
              "| Routine | Source | Included behavior | Status |",
              "|---|---|---|---|"]
     pages = []
     for row in rows:
-        directory = safe_path(REPO / "routines", row["directory"])
+        directory = safe_path(REPO, row["path"])
         target = destination / row["id"]
         target.mkdir()
         fm, body = read_card(directory / "card.md")
         if any(fm.get(key) != row[key] for key in ("id", "name", "status")):
             raise ValueError(f"{row['id']}: catalog/card mismatch")
-        ref = read_json(directory / "reference.json")
+        ref = boundary(directory, fm, read_json(directory / "interface.json"))
         out = [f"# {row['id']} — {row['name']}\n",
-               "> **Reference only. No deployment qualification.** Engine replay is "
-               "software evidence, not commissioning or safe actuation evidence.\n",
+               ("> **Reference only. No deployment qualification.** Engine replay is "
+               "software evidence, not commissioning or safe actuation evidence.\n"),
                "| | |", "|---|---|",
                f"| **Status** | {row['status']} |",
-               f"| **Source baseline** | {ref['standard']} |",
-               f"| **Included clauses** | {', '.join(ref['clauses'])} |",
+               f"| **Verification** | {stamp_text(fm['verified'])} |",
+               "| **Authoring source** | [graph.oce](graph.oce) |",
+               f"| **Source baseline** | {fm['standard']} |",
+               f"| **Included clauses** | {fm['g36']} |",
                "| **Execution profile** | Algebraic, scalar, Open Control Engine reference replay |",
                "| **Deployment inventory** | Not listed |", "",
                "## Typed boundary\n", "| Port | Direction | Type / unit |",
@@ -345,7 +363,7 @@ def build_routines(destination=None):
         out.append("")
         out.append(re.sub(r"!\[([^\]]*)\]\(overview\.svg\)", r"[![\1](overview.svg)](overview.svg)", body))
         # Keep canonical relative links valid by preserving each bundle as a directory.
-        # Download names remain reference.cxf.jsonld, never deployment-like names.
+        shutil.copytree(directory / "mutants", target / "mutants")
         for artifact in ARTIFACTS:
             if artifact == "card.md":
                 continue
@@ -355,13 +373,21 @@ def build_routines(destination=None):
             else:
                 shutil.copyfile(source, target / artifact)
         (target / "index.md").write_text("\n".join(out) + "\n", encoding="utf-8")
-        index.append(f"| [{row['name']}]({row['id']}/index.md) | {ref['standard']} | "
-                     f"{', '.join(ref['clauses'])} | reference |")
+        index.append(f"| [{row['name']}]({row['id']}/index.md) | {fm['standard']} | "
+                     f"{fm['g36']} | reference |")
         pages.append((row["id"], row["name"]))
     guide = (REPO / "routines/README.md").read_text(encoding="utf-8")
     index.append("## Reference replay\n" + guide.split("## Reference replay\n", 1)[1].replace("../Handoff.md", "../handoff.md"))
     (destination / "index.md").write_text("\n".join(index) + "\n", encoding="utf-8")
     return pages
+
+
+def read_fault_aliases(root: Path) -> dict:
+    errors = []
+    aliases = read_json_object(root, "tools/book/fault-aliases.json", errors)
+    if aliases is None:
+        raise ValueError("\n".join(errors))
+    return aliases
 
 
 def main():
@@ -387,6 +413,7 @@ def main():
             copy_svg(asset_svg, asset_svg)
     intro = (REPO / "README.md").read_text(encoding="utf-8")
     intro = intro.replace("**`SCHEMA.md`**", "**[`SCHEMA.md`](schema.md)**")
+    intro = intro.replace("](SCHEMA.md", "](schema.md")
     intro = intro.replace("](routines/README.md", "](routines/index.md")
     intro = intro.replace("](Handoff.md)", "](handoff.md)")
     handoff = (REPO / "Handoff.md").read_text(encoding="utf-8")
@@ -420,9 +447,9 @@ def main():
                 families[fam.name] = entries
 
     # Fault code map: the registry rendered as one library-wide table.
-    registry = json.loads(
-        (REPO / "faults" / "registry.json").read_text(encoding="utf-8")
-    )
+    registry = json.loads((REPO / "registry.json").read_bytes())
+    faults = [row for row in registry["bundles"] if row["kind"] == "fault"]
+    ids = {row["id"] for row in faults}
 
     # Legacy-URL redirect stubs: pre-renumbering pages redirect to the new
     # ids so external links keep working (mdBook copies non-md files from
@@ -434,16 +461,12 @@ def main():
         '<title>{old} moved to {new}</title></head>\n'
         '<body>This rule is now <a href="{new}.html">{new}</a>.</body></html>\n'
     )
-    aliases = {
-        # the sys flatline/spike pair carried a brief intermediate id the
-        # registry does not record (renamed twice on 2026-08-18)
-        "SYS-FC-100": "SYS-0009",
-        "SYS-FC-101": "SYS-0010",
-    }
-    for r in registry.get("rules", []):
-        if r.get("legacy_id"):
-            aliases[r["legacy_id"]] = r["id"]
+    aliases = read_fault_aliases(REPO)
+    legacy = {}
     for old, new in aliases.items():
+        if not re.fullmatch(r"[A-Z]+-FC-[0-9]{3}", old) or new not in ids:
+            raise ValueError(f"invalid fault redirect: {old} -> {new}")
+        legacy.setdefault(new, []).append(old)
         fam = new.split("-")[0].lower()
         stub_dir = SRC / "faults" / fam
         if stub_dir.is_dir():
@@ -451,21 +474,21 @@ def main():
                 redirect_html.format(old=old, new=new), encoding="utf-8"
             )
     reg = ["# Fault Code Map\n",
-           "One row per rule, from [`faults/registry.json`](https://github.com/"
-           "jscott3201/open-control-library/blob/main/faults/registry.json). "
-           "`Legacy ID` is the rule's pre-renumbering code.\n",
+           ("One row per rule, from [`registry.json`](https://github.com/"
+           "jscott3201/open-control-library/blob/main/registry.json). "
+           "`Legacy ID` is the rule's pre-renumbering code.\n"),
            "| ID | Name | Family | Method | Status | Legacy ID |",
            "|---|---|---|---|---|---|"]
-    for r in registry.get("rules", []):
-        fam = r["family"]
+    for r in faults:
+        fam = r["equipment"]
         reg.append(
             f"| [{r['id']}](faults/{fam}/{r['id']}.md) | {r['name']} | {fam.upper()} "
-            f"| {r['method']} | {r['status']} | {r.get('legacy_id') or '—'} |"
+            f"| {r['method']} | {r['status']} | {', '.join(legacy.get(r['id'], [])) or '—'} |"
         )
     (SRC / "registry.md").write_text("\n".join(reg) + "\n", encoding="utf-8")
 
     build_clusters(known)
-    playbooks = build_playbooks()
+    playbooks = build_playbooks(known)
     point_pages = build_points(point_corpus)
 
     routine_pages = build_routines()

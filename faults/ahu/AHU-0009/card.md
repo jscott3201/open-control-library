@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0009
 name: OAT too high for free cooling
 equipment: ahu
@@ -55,9 +57,10 @@ validation:
     scenarios: 33
     failures: 0
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:cc6083da19e505bdcd1e46dd56352962"
-  date: 2026-11-09
+  content_id: "oce:canon1:99220de5c13f3f1c338533fa8dbd0c75bd917d3779ffebb34206c1ba4f032758"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:068caad0c5d9cb86769752c16cb7e197"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -90,7 +93,7 @@ rearranged to gap form:
 yFault = (oat − sat_sp > oat_excess_threshold), sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0009 block graph](diagram.svg)
 
@@ -198,7 +201,24 @@ and both account for the same 1 °C fan rise, but FC#9 **subtracts** fan heat
 usable free-cooling band from the top and widens it from the bottom, so the
 too-warm test fires sooner and the too-cold test waits longer. A site on a
 global OAT sensor recomputes both — 3.0 °C here, 5.0 °C for AHU-0011 — and
-they do not scale together. Check the OAT sensor before anyone edits changeover
-logic (step 1.2 of the
-[economizer-failure](../../../playbooks/economizer-failure.md) playbook): a
-sensor reading low produces this exact signature with the sequence working.
+they do not scale together. Check OAT against an independent measurement before
+editing changeover logic. [Economizer Failure](../../../playbooks/economizer-failure.md)
+Step 1, items 2–3, covers the sensor check and an economizer staying open above lockout.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+wrong sat_sp role; local vs global oat allowance; ModeDelay/off states.
+
+**Evidence.** sat_sp must be the economizer/heating-control SATsp, not SATsp-C.
+oat is the diagnostic sensor: record local-vs-global identity, location and
+uncertainty (role split pending GitHub #123); the shipped threshold assumes
+local, so an uncommissioned sensor class → NO_EVAL until retuned.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Outside OS#2, AHU off, or inside ModeDelay → NO_EVAL, never OK.

@@ -1,0 +1,24 @@
+sequence vav_0010
+derived_from none
+in zone_temp : Real
+in zone_temp_neighbor_median : Real
+out yFault : Boolean
+out yHigh : Boolean
+out yLow : Boolean
+block err = CDL.Reals.Subtract
+block highCmp = CDL.Reals.GreaterThreshold(t = 3.0)
+block negErr = CDL.Reals.MultiplyByParameter(k = -1.0)
+block lowCmp = CDL.Reals.GreaterThreshold(t = 3.0)
+block anyDir = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 7200.0, delayOnInit = true)
+err.y -> highCmp.u
+err.y -> negErr.u
+highCmp.y -> anyDir.u1
+highCmp.y -> yHigh
+negErr.y -> lowCmp.u
+lowCmp.y -> anyDir.u2
+lowCmp.y -> yLow
+anyDir.y -> persist.u
+persist.y -> yFault
+zone_temp -> err.u1
+zone_temp_neighbor_median -> err.u2

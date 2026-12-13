@@ -1,0 +1,36 @@
+sequence vav_0005
+derived_from none
+in zone_dmpr_pos : Real
+out yFault : Boolean
+block muS = CDL.Reals.MovingAverage(delta = 1800.0)
+block above = CDL.Reals.Greater
+block flip = CDL.Logical.Change(pre_u_start = false)
+block pulseInt = CDL.Conversions.BooleanToInteger
+block pulseReal = CDL.Conversions.IntegerToReal
+block xRate = CDL.Reals.MovingAverage(delta = 1800.0)
+block xCount = CDL.Reals.MultiplyByParameter(k = 30.0)
+block xHigh = CDL.Reals.GreaterThreshold(t = 10.0)
+block dev = CDL.Reals.Subtract
+block absDev = CDL.Reals.Abs
+block mad = CDL.Reals.MovingAverage(delta = 1800.0)
+block madHigh = CDL.Reals.GreaterThreshold(t = 5.0)
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+muS.y -> above.u2
+muS.y -> dev.u2
+above.y -> flip.u
+flip.y -> pulseInt.u
+pulseInt.y -> pulseReal.u
+pulseReal.y -> xRate.u
+xRate.y -> xCount.u
+xCount.y -> xHigh.u
+xHigh.y -> both.u1
+dev.y -> absDev.u
+absDev.y -> mad.u
+mad.y -> madHigh.u
+madHigh.y -> both.u2
+both.y -> persist.u
+persist.y -> yFault
+zone_dmpr_pos -> muS.u
+zone_dmpr_pos -> above.u1
+zone_dmpr_pos -> dev.u1

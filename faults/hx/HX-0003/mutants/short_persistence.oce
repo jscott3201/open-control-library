@@ -1,0 +1,21 @@
+sequence hx_0003
+derived_from none
+in control_valve_cmd : Real
+in heat_transfer_rate : Real
+out yFault : Boolean
+out yValveClosed : Boolean
+out yTransferPresent : Boolean
+block valveClosed = CDL.Reals.LessThreshold(t = 5.0)
+block absTransfer = CDL.Reals.Abs
+block transferHigh = CDL.Reals.GreaterThreshold(t = 5.0)
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 840.0, delayOnInit = true)
+valveClosed.y -> candidate.u1
+valveClosed.y -> yValveClosed
+absTransfer.y -> transferHigh.u
+transferHigh.y -> candidate.u2
+transferHigh.y -> yTransferPresent
+candidate.y -> persist.u
+persist.y -> yFault
+control_valve_cmd -> valveClosed.u
+heat_transfer_rate -> absTransfer.u

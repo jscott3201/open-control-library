@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0034
 name: Economizing past changeover
 equipment: ahu
@@ -8,15 +10,15 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+confidence: MEDIUM
+estimation_method: PROXY_ESTIMATION
 source:
   - "Bushby, Castro, Schein, House (2001), NIST/CEC PIER Project 2.3 report — §4.2 Rule 9 (Table 1, p. 9): `Toa > Tco + εt` in Mode 3; Mode 1-5 actuator signatures §4.1-4.2 (pp. 6-7); threshold defaults §4.2.3 (p. 11)"
   - "House, Vaezi-Nejad, Whitcomb (2001), ASHRAE Transactions 107(1), 'An Expert Rule Set for Fault Detection in Air-Handling Units' — the paper the PIER report names as APAR's derivation"
   - "PNNL-27338 §3.4 (Katipamula et al. 2018) — the same test seventeen years later: a damper-position-only 'economizing when it should not' check, gated on the differential dry-bulb comparison rather than a fixed changeover temperature"
   - "Both reports were read through internal paraphrased digests; neither is redistributed with this library"
-  - "Sibling precedent: AHU-0017 (mirrored graph, changeover-type switch, every parameter shape); AHU-0030 (the heating-side excess-OA relative)"
-  - "Library extension: the HVAC FDD Reference v1.0 ch.9 specifies AHU-0001..065 and stops — see faults/ahu/README.md"
+  - "Sibling precedent: AHU-0017 (mirrored graph, every parameter shape); AHU-0030 (the heating-side excess-OA relative)"
+  - "Library extension: the HVAC FDD Reference v1.0 ch.9's AHU entries correspond to AHU-0001–0031 in the current index — see faults/ahu/README.md"
 g36: null
 clusters: []
 suppresses: []
@@ -34,21 +36,11 @@ outputs:
   - name: yFault
     description: True while outdoor conditions have been past changeover, mechanical cooling has run, and the OA damper command has stayed above econ_damper_high_threshold, all continuously for at least alarm_delay
 params:
-  econ_type_is_ddb:
-    default: true
-    unit: bool
-    description: Changeover type — true = differential dry-bulb (compare oat to rat), false = fixed changeover temperature (compare oat to econ_hl_temp). Same parameter, same meaning, same default as AHU-0017; a unit running both rules must carry the same value in both
-    cxf: isDDB.k
-  econ_hl_temp:
-    default: 21.0
-    unit: "°C"
-    description: Fixed changeover temperature, used only when econ_type_is_ddb is false. This is APAR's Tco, the temperature at which the unit should step from 100% outdoor air to minimum outdoor air
-    cxf: hlConst.k
   temp_deadband:
     default: 1.0
     unit: "°C"
-    description: Margin the changeover comparison must clear before economizing counts as unjustified; binds both changeover branches. APAR's own value for this threshold is εt = 1.7 °C (§4.2.3, p. 11) — see Deviations
-    cxf: [ddbPast.t, hlPast.t]
+    description: Margin the changeover comparison must clear before economizing counts as unjustified. APAR's own value for this threshold is εt = 1.7 °C (§4.2.3, p. 11) — see Deviations
+    cxf: ddbPast.t
   cooling_enabled_threshold:
     default: 10.0
     unit: "%"
@@ -66,12 +58,12 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU mechanical cooling energy, from outdoor air imported above the ventilation minimum
-  savings_range: "5-20% of cooling energy is PNNL-27338 §3's published range for correcting economizer faults as a class; neither source breaks out the share belonging to this direction alone"
+  savings_range: "No member-specific savings range claimed; PNNL-27338 §3’s 5–20% of cooling energy covers economizer faults as a family (see Energy Impact)"
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "excess_clg_kw = (oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp × (oat − rat) — the sensible load the unit imports above its ventilation minimum. design_min_oa_fraction and supply_airflow are host values, not points of this rule. Sensible only: on a humid day the latent term is the larger half, so this is a floor"
+  runtime_estimation: "excess_clg_kw = (oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp × (oat − rat) — the sensible load the unit imports above its ventilation minimum. design_min_oa_fraction and supply_airflow are host values, not points of this rule. Signed sensible proxy only: command is not measured outdoor-air fraction; the formula does not measure latent load or cooling power"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 validation:
   - kind: simulation_tpr
     harness: simharness/v1
@@ -94,20 +86,19 @@ validation:
     scenarios: 26
     failures: 0
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:c68dcb56b390b6fa7294fb9245b6f8f2"
-  date: 2026-11-09
+  content_id: "oce:canon1:d50366122d3014e7c6fbcbd22098c06d04070fc5f71dd3f52d12c700d7ca3c41"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:3d2f45df33ada4036064d82f24c2f6cc"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
 
-Outdoor air stopped being worth having and the dampers never found out. The unit
-opened wide for free cooling on a mild morning, the afternoon turned hot, and
-the sequence that should have stepped the dampers back to minimum did not run —
-so the coil carries the load plus the load the open dampers keep importing. On a
-30 °C afternoon against 22 °C return air, every point of outdoor air fraction
-above the ventilation minimum hands the coil another 8 °C of sensible lift on
-that share of the airflow, and more once the outdoor air is humid. This is
+The cooling valve and outdoor-air damper are still commanded open after the
+temperature comparison calls for changeover. At 30 °C outdoors and 22 °C
+return, any extra outdoor air actually admitted replaces return air 8 K
+cooler. The commands identify what to investigate; they do not establish
+damper position, outdoor-air fraction or which part of the sequence failed. This is
 AHU-0017 run backwards: same four points, same three conjuncts, same graph
 with the temperature and damper comparisons both reversed, and because both
 cards use the same deadband around the same comparison they cannot assert on one
@@ -119,8 +110,7 @@ with the graph shape and parameter set taken from AHU-0017.
 ## Detection Logic
 
 ```
-past_changeover = (oat - rat)          > temp_deadband   when econ_type_is_ddb
-                = (oat - econ_hl_temp) > temp_deadband   otherwise
+past_changeover = (oat - rat) > temp_deadband
 
 yFault = past_changeover
      AND clg_vlv_cmd > cooling_enabled_threshold
@@ -128,28 +118,24 @@ yFault = past_changeover
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0034 block graph](diagram.svg)
 
-Both changeover branches are computed on every tick and `pastSel`
-(`Logical.Switch`, `y = u2 ? u1 : u3`) picks one: `isDDB` selects the
-differential branch (`oat - rat`, the default) or the fixed-changeover branch
-(`oat - econ_hl_temp`). The two are the two sources' two forms — APAR Rule 9 is
-written against a fixed changeover temperature Tco, which is `hlPast`;
-PNNL-27338 §3.4 gates on a differential dry-bulb comparison, which is `ddbPast`.
-Thresholding the difference is what lets one `temp_deadband` serve both, and it
-is the operand order — `oat` on `u1` in both subtractions — that makes this the
+`ddbPast` applies a strict greater-than threshold to the differential gap
+(`oat - rat`): the gap must clear `temp_deadband`. PNNL-27338 §3.4 gates on
+that differential dry-bulb comparison. APAR Rule 9 is written against a fixed
+changeover temperature Tco — a source form this library does not support (see
+Deviations). It is the operand order — `oat` on `u1` in both subtractions —
+that makes this the
 reverse of AHU-0017, where `oat` sits on `u2`. `clgOn` and `dmprHigh` carry
 the APAR Mode-3 actuator signature in-graph, so the finding is self-evident from
-the rule rather than dependent on how a host classified the mode; the cooling
-conjunct is load-bearing, since with the coil shut there is no mechanical
-cooling being paid for and an open damper is a purge cycle or a comfort problem
-instead. All three comparisons are strict, so a damper commanded to exactly 75%,
+the rule rather than dependent on how a host classified the mode; the cooling-command gate excludes high damper commands outside this mode
+signature. It does not establish coil output or the reason for the damper command. All three comparisons are strict, so a damper commanded to exactly 75%,
 a cooling valve at exactly 10%, or an excess of exactly 1.0 °C does not trip the
 rule. `persist` requires 30 continuous minutes, long enough to ride out the
 damper stroke and the marginal minutes either side of the changeover point;
-`delayOnInit = true` holds that window across a controller restart.
+`delayOnInit = true` requires the full delay for a condition already true at initialization.
 
 ## Possible Diagnoses
 
@@ -173,44 +159,48 @@ A damper commanded to minimum but mechanically stuck open never raises
 territory, recorded as a blind spot under Deviations.
 
 ## Energy Impact
+EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The sensible-load
+term for outdoor air imported above the ventilation minimum is a proxy: the
+rule reads damper *command*, not outdoor-air fraction or airflow:
 
-EXCESS_CONSUMPTION, HIGH confidence, DIRECT_MEASUREMENT. The waste is the
-sensible load the unit imports above its ventilation minimum,
-`(oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp ×
-(oat − rat)`, and every term but the design fraction and the airflow is already
-on this rule's wires. It is a floor rather than a total: sensible-only, and in a
-humid climate the latent load of the excess outdoor air is the larger half.
-PNNL-27338 §3's 5–20% of cooling energy covers economizer faults as a class,
-including AHU-0017's direction and AHU-0021's, so read `savings_range` as
-the size of the family rather than of this member. Cooling-dominant and sharply
-seasonal — born on a mild shoulder-season afternoon, billed in July.
+```
+excess_clg_kw = (oa_dmpr_cmd/100 − design_min_oa_fraction) × supply_airflow × ρ·cp × (oat − rat)
+```
+
+Host inputs with units: design minimum OA fraction, volumetric supply airflow
+(m³/s; measured preferred), density and specific heat. Preserve the sign — a
+non-positive term claims no cooling waste — and note the result is sensible
+thermal kW, excluding latent load; electric kW additionally needs equipment
+efficiency. PNNL-27338 §3's 5–20% of cooling energy covers economizer faults
+as a class, including AHU-0017's direction, so no member-specific percentage
+is claimed. Cooling-dominant and sharply seasonal.
 
 ## Emissions Impact
-
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; typical 1,000-6,000 kg CO₂e/yr,
-scaled from AHU-0017's range for the same equipment and the same mechanical
-cooling. The whole impact is electric compressor or chiller work, so it lands in
-purchased electricity, and the hours are the grid's worst: this fault bills
-during hot afternoons coincident with cooling peaks, so use the marginal
-operating emissions rate (MOER), not an average grid factor.
+Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
+former 1,000–6,000 kg CO₂e/yr range was scaled from AHU-0017 and is not an
+observed result). For purchased cooling electricity, a host estimate needs
+the change in kWh for the flagged hours multiplied by the marginal operating
+emissions rate (MOER) for those hours.
 
 ## Deviations
 
-- This rule is a library extension, not a transcription: chapter 9 specifies
-  AHU-0001..065 and stops. The name, severity 3, phase 2 and `method: rule`
+- **Energy/emissions classification (catalog correction, GitHub #165).** Damper command stood in for outdoor-air fraction and a family band plus a scaled annual range were carried as member results (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified PROXY_ESTIMATION/PROXY_EMISSIONS/MEDIUM, sensible-only and signed, with no member-specific percentage or annual figure claimed.
+
+- This rule is a library extension, not a transcription: the reference's AHU entries correspond to AHU-0001–0031 in the current index. The name, severity 3, phase 2 and `method: rule`
   are assigned here — severity 3 to match AHU-0017 and AHU-0030, phase 2
-  because the rule presupposes a site that has already configured a changeover
-  type and threshold for AHU-0017. The graph, parameters, diagnosis list and
+  because the rule presupposes a site that has already configured a
+  differential changeover threshold for AHU-0017. The graph, parameters, diagnosis list and
   energy claim are authored from APAR Rule 9, PNNL-27338 §3.4 and FC-051.
 - APAR Rule 9 is a Mode 3 rule, so `clgOn` tests cooling *active*, not closed:
   Mode 3 is mechanical cooling with 100% outdoor air, a modulating cooling coil
   with the damper fully open. The intuitive reading — "economizing" as Mode 2,
   both coils closed — is the wrong mode here and would invert the conjunct.
-- Differential dry-bulb is the shipped default even though Rule 9 is literally
-  a fixed-changeover test (`Toa > Tco + εt`, which is `hlPast`). AHU-0017
-  ships DDB, a mirrored pair configured two ways is worse than either, and
-  PNNL-27338 §3.4 gates on the differential comparison. A site running APAR
-  literally sets `econ_type_is_ddb = false` and `econ_hl_temp` to its Tco.
+- Only differential dry-bulb is supported, even though Rule 9 is literally
+  a fixed-changeover test (`Toa > Tco + εt`). AHU-0017 ships DDB, a mirrored
+  pair configured two ways is worse than either, and PNNL-27338 §3.4 gates on
+  the differential comparison. The fixed Tco form is a source limitation, not
+  encoded; a unit that changes over only on a fixed temperature is out of
+  scope for this rule.
 - `temp_deadband` ships at 1.0 °C, not APAR's flat εt = 1.7 °C, and the reason
   is the pair rather than the physics: one deadband on both cards brackets a
   symmetric ±1.0 °C dead zone around the changeover point, where 1.0 against
@@ -263,21 +253,45 @@ operating emissions rate (MOER), not an average grid factor.
 ## Notes
 
 Read this card and AHU-0017 as one policy. They bind the same four points and
-carry the same six parameters with the same names and defaults, differing only
-in the direction of the temperature and damper comparisons. Retuning one without
+share three parameter names and defaults (`temp_deadband`,
+`cooling_enabled_threshold`, `alarm_delay`). The fourth is the damper limit:
+`econ_damper_high_threshold` is 75% here; the opposite-direction
+`econ_damper_threshold` is 25% on the sibling. Retuning one without
 the other is the mistake to guard against: raise `temp_deadband` here alone and
-the dead zone between the two rules goes lopsided; change `econ_type_is_ddb` on
-one and the pair answers two different questions about the same unit.
+the dead zone between the two rules goes lopsided.
 
-With default parameters the shipped vectors exercise only the DDB branch —
-`vectors/v1` stages inputs, not parameters, so `hlConst`, `hlGap` and `hlPast`
-are structurally verified but never reach `yFault` through `u3`. A host setting
-`econ_type_is_ddb = false` should commission that path itself.
+Only differential dry-bulb is supported: the graph carries the single
+`ddbPast` comparator, and verification covers that comparison. APAR Rule 9's
+fixed-changeover form (`Toa > Tco + εt`) is a source limitation, not encoded
+here; a unit that changes over only on a fixed temperature is out of scope
+for this rule.
 
 Do not deploy on a unit without a return-air path: a 100%-outdoor-air or
 makeup-air unit has its damper open by design and every conjunct will hold every
 hot afternoon. When the alarm is real, command the OA damper to minimum and
 watch MAT fall toward return temperature. If it moves, the sequence never
 commanded minimum and the fix is at a desk; if it does not, AHU-0020 on the OA
-damper is the rule that will say so. Check the OAT sensor before either — a
-sensor reading 4 °C low manufactures this fault out of working economizer logic.
+damper is the rule that will say so. Check the OAT sensor before either — a low OAT used by the controller can keep its damper command high past true changeover. A low OAT supplied only to this diagnostic reduces `oat − rat` and can hide the fault.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+control-vs-diagnostic oat bias; TMIN commissioning; command vs measured damper
+position; return-path applicability.
+
+**Evidence.** Diagnostic oat/rat identity, location and uncertainty recorded
+per GitHub #123 (control-vs-diagnostic distinction; a biased-low diagnostic oat
+manufactures this signature). TMIN is the commissioned site threshold — the
+card cites APAR's 5.6 °C/10 °F and AHU-0017's 5 °F figures, neither is a
+shipped default here. clg_vlv_cmd/oa_dmpr_cmd are commands: a stuck damper
+needs position/flow evidence (AHU-0020).
+
+**State.** OS#3 is host-gated (the mode determination is the host's, though
+clgOn/dmprHigh are also in-graph); gate loss or |oat−rat| < TMIN withholds and
+restarts persistence. Invalid samples are not fed and break continuity (timers
+restart on recovery); rebinding starts a new instance.
+
+**Verdict.** No return-air path (100%-OA/makeup unit), uncommissioned TMIN, or
+unquality-gated oat → NO_EVAL, not a permanent fault/healthy.

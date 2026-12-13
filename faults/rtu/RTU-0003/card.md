@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: RTU-0003
 name: Discharge and mixed air temperature inconsistency (AFDD0)
 equipment: rtu
@@ -60,9 +62,10 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:bbf281b458fc8b62a9a6634ae288429e"
-  date: 2026-11-09
+  content_id: "oce:canon1:f7140f4f30cdbf87b55caa350e58ae74c120aeb02fe5a10fcaf85f5642c49ece"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:9c76532848a4baa64dd07409a0a68655"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -89,7 +92,7 @@ yFault = ( idle        AND |dev_sm|      > consistency_threshold       )
          sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0003 block graph](diagram.svg)
 
@@ -100,13 +103,12 @@ in every active mode so the same numbers are never read by two branches with
 opposite expectations. All three comparisons are strict `>` against positive
 thresholds, so a deviation sitting exactly on one reads healthy — 3.0 °C while
 idle is not a fault, 3.1 °C is. `persist` requires 30 continuous minutes and
-resets on any tick where no branch is violated, which rides out the pull-down
-after a stage start. A violation that hands off from one branch to another
+resets on any tick where no branch is violated. The host masks the verdict
+during post-stage settling; that mask does not pause the timer. A violation that hands off from one branch to another
 within a tick does not reset the timer — the right reading of the physics, and
 also why the host's `min_stage_runtime` precondition earns its keep, since the
 minutes after a stage change are when a lagging sensor is most likely to carry a
-stale disagreement across the handoff. `delayOnInit = true` holds the window
-across a controller restart.
+stale disagreement across the handoff. `delayOnInit = true` requires a fresh 30 minutes if a violation is present at initialization.
 
 ## Possible Diagnoses
 

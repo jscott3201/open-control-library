@@ -1,0 +1,35 @@
+sequence hp_0002
+derived_from none
+in defrost_status : Boolean
+in oat : Real
+out yFault : Boolean
+block notDefrost = CDL.Logical.Not
+block dfStart = CDL.Logical.Edge(pre_u_start = true)
+block pulseInt = CDL.Conversions.BooleanToInteger
+block pulseReal = CDL.Conversions.IntegerToReal
+block rate = CDL.Reals.MovingAverage(delta = 3600.0)
+block count = CDL.Reals.MultiplyByParameter(k = 12.0)
+block freqHigh = CDL.Reals.GreaterThreshold(t = 4.0)
+block tooLong = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block mildOat = CDL.Reals.GreaterThreshold(t = 7.0)
+block needless = CDL.Logical.And
+block anyDefect = CDL.Logical.Or
+block anyFault = CDL.Logical.Or
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+dfStart.y -> pulseInt.u
+pulseInt.y -> pulseReal.u
+pulseReal.y -> rate.u
+rate.y -> count.u
+count.y -> freqHigh.u
+freqHigh.y -> anyDefect.u1
+tooLong.y -> anyDefect.u2
+mildOat.y -> needless.u2
+needless.y -> anyFault.u2
+anyDefect.y -> anyFault.u1
+anyFault.y -> persist.u
+persist.y -> yFault
+defrost_status -> notDefrost.u
+notDefrost.y -> dfStart.u
+defrost_status -> tooLong.u
+defrost_status -> needless.u1
+oat -> mildOat.u

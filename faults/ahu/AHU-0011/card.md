@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0011
 name: OAT too low for mechanical cooling
 equipment: ahu
@@ -55,9 +57,10 @@ validation:
     scenarios: 26
     failures: 0
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:c58377cb68e22f9e5e9d4f66cc906bba"
-  date: 2026-11-09
+  content_id: "oce:canon1:248f82282e36b96b284defcb28b5c60c879791a6c30fca6e605bcab8fc66dca1"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:0957941ca910a189c187cf95b99d1c9e"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -93,7 +96,7 @@ rearranged to gap form:
 yFault = (sat_sp − oat > oat_deficit_threshold), sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0011 block graph](diagram.svg)
 
@@ -210,3 +213,19 @@ and the other OS#3; a unit that alternates between them across a day is saying
 the changeover point is in the wrong place or the OAT sensor is unreliable.
 Check that sensor before anyone edits changeover logic — step 1.2 of the
 [economizer-failure](../../../playbooks/economizer-failure.md) playbook.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+wrong sat_sp role; oat allowance; ModeDelay/off states.
+
+**Evidence.** sat_sp is the economizer SATsp, not SATsp-C; oat diagnostic
+identity/local-vs-global allowance as on AHU-0009, recorded at binding.
+
+**State.** Eligibility loss (gate or invalid/stale samples)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+
+**Verdict.** Outside OS#3, AHU off, or inside ModeDelay → NO_EVAL.

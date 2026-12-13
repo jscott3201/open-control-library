@@ -1,0 +1,44 @@
+sequence fpb_0002
+derived_from none
+in primary_airflow : Real
+in primary_airflow_sp : Real
+out yFault : Boolean
+out ySetpointOk : Boolean
+out yFlowLow : Boolean
+out yFlowHigh : Boolean
+block setpointOk = CDL.Reals.GreaterThreshold(t = 50.0)
+block allowedError = CDL.Reals.MultiplyByParameter(k = 0.2)
+block highResidual = CDL.Reals.Subtract
+block lowResidual = CDL.Reals.Subtract
+block highRawBelow = CDL.Reals.Less
+block highRaw = CDL.Logical.Not
+block lowRaw = CDL.Reals.Greater
+block errorAny = CDL.Logical.Or
+block flowHigh = CDL.Logical.And
+block flowLow = CDL.Logical.And
+block candidate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 600.0, delayOnInit = true)
+setpointOk.y -> flowHigh.u1
+setpointOk.y -> flowLow.u1
+setpointOk.y -> candidate.u1
+setpointOk.y -> ySetpointOk
+allowedError.y -> highRawBelow.u2
+allowedError.y -> lowRaw.u2
+highResidual.y -> highRawBelow.u1
+highRawBelow.y -> highRaw.u
+lowResidual.y -> lowRaw.u1
+highRaw.y -> errorAny.u1
+highRaw.y -> flowHigh.u2
+lowRaw.y -> errorAny.u2
+lowRaw.y -> flowLow.u2
+errorAny.y -> candidate.u2
+flowHigh.y -> yFlowHigh
+flowLow.y -> yFlowLow
+candidate.y -> persist.u
+persist.y -> yFault
+primary_airflow -> highResidual.u1
+primary_airflow -> lowResidual.u2
+primary_airflow_sp -> setpointOk.u
+primary_airflow_sp -> allowedError.u
+primary_airflow_sp -> highResidual.u2
+primary_airflow_sp -> lowResidual.u1

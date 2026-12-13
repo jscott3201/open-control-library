@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0036
 name: Duct static pressure too low for the zone population
 equipment: ahu
@@ -54,9 +56,10 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:f9559a3e8059a405d2ac854fab19db5a"
-  date: 2026-11-09
+  content_id: "oce:canon1:a1f95f9e41b45af087fa8c11dfb5911caac4a554f0142f20cf5a95707135e981"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:81cbc39e87648ff47a5a306b7300fa26"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -81,23 +84,18 @@ yFault = zone_dmpr_high_avg > zone_high_damper_threshold   top half of the popul
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0036 block graph](diagram.svg)
 
 The host does the sort and hands the rule two ordinary Reals (see the point
 dictionary); the graph adds thresholds, the fan gate, and persistence. The
-second conjunct is the whole point. A single stuck-open damper, or a handful of
-zones at real load, lifts only the top half — it sits in that half by
-construction and cannot move the bottom-half average at all — so the population
-form separates a starved trunk from a busy one, which neither AHU-0001 (one
-pressure pair plus fan speed) nor AHU-0031 (the single `zone_dmpr_pos_max`) can
-do. Both comparisons are strict, so a half sitting exactly on its threshold
+second conjunct is the whole point. Ranking makes both half-averages sensitive to population changes: a damper moving into the top half can displace another into the bottom half. Requiring both averages to clear their limits distinguishes a broadly open population from high readings confined to the top half. Both comparisons are strict, so a half sitting exactly on its threshold
 reads healthy. `sf_status` is wired ahead of `persist` rather than left to the
 host: dampers drive open against a dead duct, so the fault signature is present
 every night, and the gate has to reset the timer rather than merely mask its
 output. `persist` requires 15 minutes of continuous violation and
-`delayOnInit = true` holds that window across a controller restart.
+`delayOnInit = true` requires the full delay for a condition already true at initialization.
 
 ## Possible Diagnoses
 
@@ -116,9 +114,8 @@ output. `persist` requires 15 minutes of continuous violation and
 ## Energy Impact
 
 COMFORT_ENERGY, MEDIUM confidence, QUALITATIVE_ONLY. There is no savings term
-to publish, and the reference declines to claim one: raising duct static
-pressure raises fan power by the cube law, so the direct energy effect of the
-fix is negative. The recoverable energy is second-order — fan hours extended to
+to publish, and the reference declines to claim one: raising the setpoint can require more fan power. The rule measures neither
+fan speed nor power, and the affinity law does not cube pressure. The recoverable energy is second-order — fan hours extended to
 chase zone temperatures, a supply air setpoint dropped to compensate for
 airflow that never arrives, and overrides layered on to quiet complaints.
 Confidence is MEDIUM rather than HIGH because the thresholds are published and
@@ -199,3 +196,24 @@ setpoint the same way by hand, and watch for the fault clearing well below the
 cap; reaching the cap with both halves still open is the tell for diagnosis 3
 or 4, not for more pressure. Check AHU-0001 first: it and this rule firing
 together mean the fan is already at the stop, and the work is mechanical.
+
+### Host requirements
+
+For this multi-zone AHU under duct static pressure control, record the served
+population, freshness limit, minimum reporting count and odd-count split.
+Require damper feedback coverage as stated above. Compute both averages from
+one scan by sorting the served zones' damper commands once and applying the
+recorded split. Bind `sf_status` to supply-fan run proof.
+
+Evaluate only when occupied, with the fan proven on and the commissioned
+warm-up after fan start complete. Keep the timer through successive eligible
+scans when zones swap ranks but both half-averages stay above their graph
+thresholds. Either average at or below its threshold, or a known fan stop,
+clears the graph timer. Unknown or excluded operating conditions, a stale,
+missing or too-thin population, or an unspecified split yields NO_EVAL;
+restart on recovery. Rebinding the population or changing the split also
+starts a new delay.
+
+Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
+rank swap before maturity, odd-count split versus rebinding, stale or thin
+coverage, and fan stop through warm-up. The stamp covers graph replay only.

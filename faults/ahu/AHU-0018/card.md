@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0018
 name: Unoccupied override — equipment running during off-hours
 equipment: ahu
@@ -28,7 +30,7 @@ points:
   - override_active
 outputs:
   - name: yFault
-    description: True while the supply fan has been running unoccupied, past the grace period, with no active override, for at least alarm_delay
+    description: True after the schedule has been unoccupied for grace_period and the fan-on, past-grace, no-override condition then persists for alarm_delay
 params:
   grace_period:
     default: 1800.0
@@ -49,9 +51,10 @@ emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:964ec962a0c3d75681dcc1c4e0f6c66b"
-  date: 2026-11-09
+  content_id: "oce:canon1:eef302d19c555c99e9c28bfe69e47c6c1eec4d90799aebc30d759de85dff8da9"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:d8fbd8685893bdd6a09bdb2efe9bb75d"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -74,17 +77,18 @@ yFault = sf_status
      sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0018 block graph](diagram.svg)
 
-`unoccGrace` implements the reference's grace period: the unoccupied state
-must persist for `grace_period` before it counts, so normal operation
-continuing briefly past schedule end never alarms. `persist` then requires the
-full justification-free condition (fan on · unoccupied past grace · no
-override) to hold for `alarm_delay`. Any re-occupancy, fan stop, or override
-activation resets the corresponding timer. Worst-case time to alarm after
-schedule end is `grace_period + alarm_delay` (default 45 min).
+`unoccGrace` implements the reference's grace period: the unoccupied state must
+persist for `grace_period` before it counts, so normal operation continuing briefly
+past schedule end never alarms. `persist` then requires the full justification-free
+condition (fan on · unoccupied past grace · no override) to hold for `alarm_delay`.
+Re-occupancy resets both timers; a fan stop or active override resets only the final
+timer. If the fan stays on and no override intervenes, alarm maturity is 45 minutes
+after schedule end. A fan starting after grace has elapsed needs only the 15-minute
+alarm delay.
 
 ## Possible Diagnoses
 
@@ -92,7 +96,8 @@ schedule end is `grace_period + alarm_delay` (default 45 min).
    common culprit)
 2. Stuck override in the BAS (BACnet priority array holding the fan on)
 3. Fan relay or contactor stuck closed
-4. Occupancy sensor triggering unnecessarily
+4. Fan control responding to a spurious occupancy signal while `occ_schedule`
+   remains false and no override is reported
 5. Night setback / morning warmup running too long
 
 ## Energy Impact
@@ -137,3 +142,24 @@ Remote fix succeeds ~95% of the time at $0 (schedule correction, override
 release, setback enablement). When this rule fires, check SYS-0003
 (lighting) and SYS-0004 (exhaust fans) — they frequently share the same
 master-schedule root cause, which is why this rule triggers two clusters.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+schedule provenance/staleness; override composition; fan proof vs echo; outage
+recovery.
+
+**Evidence.** Commissioning records the schedule source itself (calendar, time
+zone, holidays) with a freshness limit, the fan proof device (independent
+proof, not a command echo), and override_active's composition — which point(s)
+justify this fan's run (per-point role split pending GitHub #123).
+
+**State.** Unknown/stale schedule makes the verdict NO_EVAL and restarts
+grace+persistence on recovery; ticks behind a schedule outage never count.
+Invalid samples are not fed and break continuity (timers restart on recovery);
+rebinding starts a new instance.
+
+**Verdict.** FAULT only with fresh schedule, proven fan, and no recorded
+justifying override.

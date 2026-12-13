@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: RTU-0010
 name: RTU supply-fan proof-of-operation failure
 equipment: rtu
@@ -52,9 +54,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:9ce62aa58b24bd636ac88bdc9f0b6504"
-  date: 2026-11-09
+  content_id: "oce:canon1:f51158e525ed648421bd6158a49c3bd1ac0a64286a2cdf17bd42269accb8fe07"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:e6cdb6c3d93cd84ce0c725e9bfd46584"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

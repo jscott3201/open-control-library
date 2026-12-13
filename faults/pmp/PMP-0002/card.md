@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: PMP-0002
 name: Pump deadheading (high DP, low/no flow)
 equipment: pmp
@@ -53,9 +55,10 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:cdf8042c408d62c7d323457a8f2103ac"
-  date: 2026-11-09
+  content_id: "oce:canon1:6d708340597eeb96fe1cfd62cb0752d106e3d6f9af71d2560629a7d10977217b"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:2cc63aa9aaa8af718b0fdf98e329bf45"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -83,7 +86,7 @@ yFault = (pump_status AND dp_high AND low_flow)
          sustained continuously for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![PMP-0002 block graph](diagram.svg)
 

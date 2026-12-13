@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: AHU-0008
 name: SAT ≠ MAT in economizer mode
 equipment: ahu
@@ -38,7 +40,7 @@ params:
   combined_error:
     default: 3.1623
     unit: "°C"
-    description: "Half-width of the band the fan-heat-corrected difference may occupy, composed as the root-sum-square of the two sensor error bands: sqrt(eSAT² + eMAT²) = sqrt(1² + 3²) = sqrt(10) = 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. A site with a different MAT accuracy recomputes the root-sum-square: eMAT = 4 °C gives sqrt(1 + 16) = sqrt(17) = 4.1231 °C."
+    description: "Half-width of the band the fan-heat-corrected difference may occupy, composed as the root-sum-square of the two sensor error bands: sqrt(eSAT² + eMAT²) = sqrt(1² + 3²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. A site with a different MAT accuracy recomputes the root-sum-square: eMAT = 4 °C gives sqrt(1 + 16) = sqrt(17) ≈ 4.1231 °C."
     cxf: devBig.t
   alarm_delay:
     default: 1800.0
@@ -61,9 +63,10 @@ validation:
     scenarios: 33
     failures: 0
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:9a1a1d3f2efeeaa385ba4336b64530a2"
-  date: 2026-11-09
+  content_id: "oce:canon1:ad851eb652f3ac338292dc4faeab1efcfa0868989ff11126c431d1499d369b05"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:3c3ccc9102c244f076ac81fe009a7ac1"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -92,12 +95,12 @@ G36 §5.16.14 FC#8, applies to OS#2 (omitted if the unit has no MAT sensor):
 
 with the Table 5.16.14.5 defaults:
 
-    | sat − 1.0 − mat | > sqrt(1² + 3²) = 3.1623 °C
+    | sat − 1.0 − mat | > sqrt(1² + 3²) ≈ 3.1623 °C
 
 yFault = (|sat − fan_rise − mat| > combined_error), sustained for alarm_delay
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0008 block graph](diagram.svg)
 
@@ -110,8 +113,8 @@ negative parameter, so `fanConst.k` holds the physical quantity with its
 physical sign and a host that measures a 1.4 °C rise can set 1.4 (precedent:
 AHU-0021's `designConst`).
 
-G36's comparison is already strict, so `GreaterThreshold` reproduces it exactly
-and a deviation of exactly 3.1623 °C reads healthy in both. `persist` requires
+The comparison is strict. A deviation equal to the shipped 3.1623 °C threshold
+reads clear; the unrounded root-sum-square limit is slightly lower. `persist` requires
 30 minutes of continuous violation and any interruption restarts the timer.
 
 ## Possible Diagnoses
@@ -164,15 +167,13 @@ emissions. Avoided-emissions basis: N/A — no quantity is estimated.
   QUAL, EEM-01, savings "sensor-dependent"); the emissions block is
   library-assigned.
 - **Root-sum-square threshold shipped as one number.** G36 writes the bound as
-  `sqrt(eSAT² + eMAT²)`; the graph carries the evaluated 3.1623 °C in
+  `sqrt(eSAT² + eMAT²)`; the graph carries the rounded 3.1623 °C in
   `devBig.t`, so a host retunes one parameter and no square root runs at
   runtime. The composition is spelled out in the parameter description because
-  the arithmetic is not linear: a 4 °C mixed-air sensor gives sqrt(1 + 16) =
+  the arithmetic is not linear: a 4 °C mixed-air sensor gives sqrt(1 + 16) ≈
   4.1231 °C, not 1 + 4.
-- **No boundary deviation for this fault.** FC#8's comparison is already strict
-  (`>`), unlike the `≥`/`≤` forms elsewhere in Table 5.16.14.8 (FC#5, FC#12,
-  FC#14, FC#15), so no measure-zero rewrite is involved. Same finding as
-  AHU-0009 and AHU-0011.
+- **The comparison stays strict.** Rounding the default limit up to four decimal
+  places leaves a narrow interval above √10 that the shipped rule treats as clear.
 - **Fan heat enters as a constant signal, not a negative parameter.** An
   `AddParameter` with `p = −1.0` computes the same deviation but stores the fan
   rise with an inverted sign, so a host setting a measured value through
@@ -209,3 +210,27 @@ OAT, both upstream, and carries no fan-heat term. Run the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook before touching a
 valve — a hand-held reference settles the SAT question in minutes, and a sensor
 runs $30–$80.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only). Conformance cases specified, not yet implemented, in the host matrix at
+[GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
+wrong-mode evaluation; suppressor states.
+
+**Evidence.** OS#2 from the actuator signature (both coils commanded 0, OA
+damper between its commissioned minimum and 100%); a unit without a measured
+MAT sensor is not commissioned (an inferred MAT would be circular).
+
+**State.** Eligibility loss (gate, invalid/stale samples, suppression)
+withholds the verdict and discards persistence; the full delay re-runs on
+resumption. Rebinding starts a new instance; state is never carried across.
+Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
+its stamped content id, gates met and inputs fresh, may suppress; while it
+asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
+missing, stale, draft, or differently-stamped suppressor has no authority:
+verdict NO_EVAL (suppressor unavailable), never OK and never a valid
+suppression. On its fresh recovery this rule restarts persistence;
+pre-suppression ticks never count.
+
+**Verdict.** Outside OS#2 or inside ModeDelay → NO_EVAL.

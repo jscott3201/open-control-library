@@ -1,0 +1,17 @@
+--- graph.oce
++++ graph.oce
+@@ -45,12 +45,12 @@
+ select1.y -> select2.u3
+ comp_stage -> stage3.u1
+ code3.y -> stage3.u2
+-base3.y -> select3.u1
++base4.y -> select3.u1
+ stage3.y -> select3.u2
+ select2.y -> select3.u3
+ comp_stage -> stage4.u1
+ code4.y -> stage4.u2
+-base4.y -> select4.u1
++base3.y -> select4.u1
+ stage4.y -> select4.u2
+ select3.y -> select4.u3
+ select4.y -> mapped.u

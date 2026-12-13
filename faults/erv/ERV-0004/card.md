@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: ERV-0004
 name: Recovery device proof-of-operation failure
 equipment: erv
@@ -53,9 +55,10 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:0c006939620ca8d334e3d521c711d2cc"
-  date: 2026-11-09
+  content_id: "oce:canon1:d123c1852b61f810857a41c829d92a9131ff4bc03159437b91d884de6184f229"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:0f82ca71b0bee3d89f641832952d376b"
+  mutants: { caught: 2, total: 2 }
 ---
 
 ## Description
@@ -77,7 +80,7 @@ yUnexpectedRun = (erv_recovery_status AND NOT erv_recovery_cmd)
 yFault = yFailToStart OR yUnexpectedRun
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![ERV-0004 block graph](diagram.svg)
 

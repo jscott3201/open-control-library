@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: CHW-0008
 name: Chiller proof-of-operation failure
 equipment: chw
@@ -52,9 +54,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:aae864b287b6e0c975e77111d088cfd6"
-  date: 2026-11-09
+  content_id: "oce:canon1:8e00197300ba681b9f1567dc40578cbd2a8ae3623df010d6cb8764b313b7b9e8"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:ad331d250d5a33f5bb251190d7492620"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description

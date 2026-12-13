@@ -1,5 +1,7 @@
 ---
-schema: cxf-library/fault-card/v1
+schema: ocl/card/v1
+kind: fault
+derived_from: null
 id: VFD-0002
 name: At minimum speed with load unsatisfied
 equipment: vfd
@@ -27,7 +29,7 @@ points:
   - vfd_process_sp
 outputs:
   - name: yFault
-    description: True while the drive has stayed at or below min_speed + speed_tolerance with the process variable more than pv_error_threshold from setpoint, continuously for at least sustained_duration
+    description: True while the drive has stayed below min_speed + speed_tolerance with the process variable more than pv_error_threshold from setpoint, continuously for at least sustained_duration
 params:
   min_speed:
     default: 20.0
@@ -58,9 +60,10 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  engine_rev: 07f5c2f
-  content_id: "cxf:fnv1a128:eb1ff89459aa410286eaaad01914e3fa"
-  date: 2026-11-09
+  content_id: "oce:canon1:717411e61d9b59d067d14926b431f56ed956796eaeb3dc378c5d18a1783f639e"
+  engine_version: "0.9.0"
+  spec_id: "spec:fnv1a128:7adbdc5807449de1c46bacdf42fcfc4d"
+  mutants: { caught: 3, total: 3 }
 ---
 
 ## Description
@@ -88,7 +91,7 @@ yFault = (at_min AND pv_error > pv_error_threshold)
          sustained continuously for sustained_duration
 ```
 
-Block graph (`rule.cxf.jsonld`):
+Block graph (`graph.cxf.jsonld`):
 
 ![VFD-0002 block graph](diagram.svg)
 

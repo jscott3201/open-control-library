@@ -1,0 +1,17 @@
+sequence hw_0005
+derived_from none
+in hw_pump_vfd_speed : Real
+in oat : Real
+out yFault : Boolean
+out yMildWeather : Boolean
+block pumpHigh = CDL.Reals.GreaterThreshold(t = 45.0)
+block mildOat = CDL.Reals.GreaterThreshold(t = 15.6)
+block gate = CDL.Logical.And
+block sustained = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+pumpHigh.y -> gate.u1
+mildOat.y -> gate.u2
+mildOat.y -> yMildWeather
+gate.y -> sustained.u
+sustained.y -> yFault
+hw_pump_vfd_speed -> pumpHigh.u
+oat -> mildOat.u
