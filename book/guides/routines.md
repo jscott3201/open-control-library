@@ -39,12 +39,14 @@ the mutant that uses `>=` instead of `>`.
 After [building the pinned tool](replay.md), run from the library root:
 
 ```sh
-for bundle in routines/g36/zones/thermal/zone-state \
-  routines/g36/terminal-units/cooling-only/airflow-setpoint
-do
-  target/gate/oce-tools/bin/oce verify "$bundle/vectors.json" \
-    --subject "$bundle/graph.cxf.jsonld" --require-mutants-caught || break
-done
+(
+  for bundle in routines/g36/zones/thermal/zone-state \
+    routines/g36/terminal-units/cooling-only/airflow-setpoint
+  do
+    target/gate/oce-tools/bin/oce verify "$bundle/vectors.json" \
+      --subject "$bundle/graph.cxf.jsonld" --require-mutants-caught || exit $?
+  done
+)
 ```
 
 Expect 8 passing zone scenarios and 13 passing airflow scenarios, each set
