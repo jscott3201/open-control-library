@@ -25,8 +25,8 @@ playbooks: [missing-reset]
 operating_states: "Occupied (OS 2, 3, 4)"
 preconditions: "AHU in occupied mode and serving multiple zones; zone reheat data available and aggregated by the host into zone_reheat_fraction. When the zone data is missing, stale, or covers too few zones for the fraction to mean anything, the verdict is NO_EVAL, not healthy."
 points:
-  - sat_sp
-  - zone_reheat_fraction
+  - Supply_Air_Temperature_Setpoint
+  - Zone_Reheat_Fraction
 outputs:
   - name: yFault
     description: True while the SAT setpoint has stayed below sat_sp_low_limit with more than reheat_fraction_threshold of zones reheating, for at least alarm_delay
@@ -55,9 +55,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:8006b21603989fc3821f4e49fbac841780a597b82978b89220b2b1f6206f5916"
+  content_id: "oce:canon1:2efba5126f3de4130ad9499f6f243a16c5b405e5ade646aaefb18149d1cc30b8"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:9c381490596a5319aeb117240490248d"
+  spec_id: "spec:fnv1a128:4efe67b4c1b654cc89a5549884b9d0cf"
   mutants: { caught: 4, total: 4 }
 ---
 

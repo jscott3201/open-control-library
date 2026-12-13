@@ -25,7 +25,7 @@ playbooks: [chiller-efficiency]
 operating_states: "all plant states in which this individual chiller may legitimately start; seasonal shutdown with no starts is a valid clear result"
 preconditions: "Bind chiller_status to independent per-machine proof of capacity-producing operation, not availability, command, a fleet OR, or an enumeration that changes while continuously running. Status edges must represent real machine starts rather than communication loss or integration replay. The host reports NO_EVAL for the first evaluation_window after engine load/state reset because MovingAverage extrapolates an event pace while history fills. Acquire fast enough to observe the shortest real OFF/ON dwell, then evaluate on a fixed tick satisfying evaluation_window/63 <= tick < evaluation_window/(2*max_starts); defaults permit about 57.2 to under 600 s, with 60 s recommended. count_scale must equal evaluation_window/tick. Exclude approved exercise, tests, seasonal switchover, and maintenance. Commission max_starts and minimum on/off behavior against the chiller manufacturer's limits and the actual staging sequence."
 points:
-  - chiller_status
+  - Run_Status
 outputs:
   - name: yFault
     description: True while the observed per-machine rising-edge count is strictly above max_starts in the trailing evaluation_window
@@ -67,9 +67,9 @@ validation:
     failures: 1
     notes: "single RunPeriod with timeline/cadence validation; graph copies use count_scale=60. Both January machines and one July machine are clear; the other July power-based status series contains repeated sampled starts and correctly raises the raw cycling finding. Cycles completed inside 120 s remain unobservable and no OEM damage claim is inferred"
 verified:
-  content_id: "oce:canon1:4430f8fcf3691cfe7ac40a95581fbc0ca7937eee889c29bc07df471898e51ca2"
+  content_id: "oce:canon1:345430e86c533370bfd46012c840d4ef34b96c7ad425d14fee42c4cdcd62c7cb"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:487300d6f490ae0e0d854c2ec5eb0915"
+  spec_id: "spec:fnv1a128:15f68b87a8aa4d8d12366fb5caf3f58d"
   mutants: { caught: 3, total: 3 }
 ---
 

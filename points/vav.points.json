@@ -1,10 +1,14 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "vav",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Variable_Air_Volume_Box"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
-      "verified_version": "1.4.4"
+      "verified_version": "1.5.0"
     },
     "s223": {
       "iri": "http://data.ashrae.org/standard223#",
@@ -16,39 +20,35 @@
     },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     },
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
   "imports": [
     "points/zone.points.json"
   ],
-  "aliases": [
-    {
-      "name": "zone_temp",
-      "target": "points/zone.points.json#zone_temp"
-    },
-    {
-      "name": "zone_temp_sp_htg",
-      "target": "points/zone.points.json#zone_temp_sp_htg"
-    },
-    {
-      "name": "zone_temp_sp_clg",
-      "target": "points/zone.points.json#zone_temp_sp_clg"
-    }
-  ],
-  "notes": "VAV terminal unit point dictionary. Zone-level points grep-verified against Brick 1.4.4 (equipment anchor: brick:Variable_Air_Volume_Box_With_Reheat); 223P patterns follow the AHU dictionary's property-class conventions but no VAV reference-model instance has been checked, so 223P attachments are pattern guidance. satisfied_zone_fraction is host-derived (see zone_reheat_fraction precedent). Airflow unit is L/s throughout; hosts on CFM convert at binding.",
+  "notes": "VAV terminal unit point dictionary. Zone-level points checked against Brick 1.5.0 (equipment anchor: brick:Variable_Air_Volume_Box); 223P patterns follow the AHU dictionary's property-class conventions but no VAV reference-model instance has been checked, so 223P attachments are pattern guidance. satisfied_zone_fraction is host-derived (see zone_reheat_fraction precedent). Airflow unit is L/s throughout; hosts on CFM convert at binding.",
   "points": [
     {
-      "name": "zone_airflow",
+      "name": "Supply_Air_Flow_Sensor",
+      "label": "zone_airflow",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Flow_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "VAV box measured supply airflow",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Supply_Air_Flow_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the VAV box discharge via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -58,15 +58,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Supply_Air_Flow_Sensor grep-verified in Brick 1.4.4; attach isPointOf the VAV box (brick:Variable_Air_Volume_Box_With_Reheat, also verified). Reference unit is L/s; hosts on CFM convert before binding (rules do no unit conversion, SCHEMA.md)."
+      "notes": "brick:Supply_Air_Flow_Sensor checked in Brick 1.5.0; attach isPointOf the VAV box (brick:Variable_Air_Volume_Box_With_Reheat, also verified). Reference unit is L/s; hosts on CFM convert before binding (rules do no unit conversion, SCHEMA.md)."
     },
     {
-      "name": "zone_airflow_sp",
+      "name": "Supply_Air_Flow_Setpoint",
+      "label": "zone_airflow_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Flow_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "VAV box active airflow setpoint",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Supply_Air_Flow_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty (setpoint) on the VAV box via hasProperty",
         "property_class": "QuantifiableActuatableProperty",
@@ -78,15 +84,21 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Supply_Air_Flow_Setpoint grep-verified in Brick 1.4.4. The ACTIVE setpoint the damper loop tracks (after G36 min/max clamping), not the design value — VAV-0004 compares measured flow against what the loop is currently trying to do."
+      "notes": "brick:Supply_Air_Flow_Setpoint checked in Brick 1.5.0. The ACTIVE setpoint the damper loop tracks (after G36 min/max clamping), not the design value — VAV-0004 compares measured flow against what the loop is currently trying to do."
     },
     {
-      "name": "zone_airflow_sp_min",
+      "name": "Min_Air_Flow_Setpoint_Limit",
+      "label": "zone_airflow_sp_min",
+      "class": {
+        "ontology": "brick",
+        "name": "Min_Air_Flow_Setpoint_Limit"
+      },
+      "component": null,
+      "belonging": null,
       "description": "VAV box minimum airflow setpoint (configuration value as a live point)",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Min_Air_Flow_Setpoint_Limit",
       "s223": {
         "pattern": "QuantifiableActuatableProperty (configuration limit) on the VAV box via hasProperty",
         "property_class": "QuantifiableActuatableProperty",
@@ -98,15 +110,25 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Min_Air_Flow_Setpoint_Limit grep-verified in Brick 1.4.4 — the configured floor, distinct from the active setpoint. VAV-0001 reads it as a point so the rule can watch for bad commissioning values without a BAS config export."
+      "notes": "brick:Min_Air_Flow_Setpoint_Limit checked in Brick 1.5.0 — the configured floor, distinct from the active setpoint. VAV-0001 reads it as a point so the rule can watch for bad commissioning values without a BAS config export."
     },
     {
-      "name": "zone_dmpr_pos",
+      "name": "Damper_Position_Sensor__Damper",
+      "label": "zone_dmpr_pos",
+      "class": {
+        "ontology": "brick",
+        "name": "Damper_Position_Sensor"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Damper",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "VAV damper position feedback",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Damper_Position_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableActuatableProperty... position feedback on the box Damper via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -116,15 +138,25 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Damper_Position_Sensor grep-verified in Brick 1.4.4. Position FEEDBACK where available; sites with command-only boxes bind the command and accept that a stuck blade is invisible (the same caveat the AHU dictionary carries on actuator_pos)."
+      "notes": "brick:Damper_Position_Sensor checked in Brick 1.5.0. Position FEEDBACK where available; sites with command-only boxes bind the command and accept that a stuck blade is invisible (the same caveat the AHU dictionary carries on actuator_pos)."
     },
     {
-      "name": "rht_vlv_cmd",
+      "name": "Valve_Position_Command__Reheat_Valve",
+      "label": "rht_vlv_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Valve_Position_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Reheat_Valve",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Reheat valve command (0 = closed, 100 = full open)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Valve_Position_Command",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the reheat Valve via hasProperty; Actuator actuates the valve",
         "property_class": "QuantifiableActuatableProperty",
@@ -136,15 +168,21 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Valve_Position_Command grep-verified in Brick 1.4.4; attach isPointOf brick:Reheat_Valve (verified). This is the per-box point whose building-wide aggregate became the AHU dictionary's zone_reheat_fraction — the grounding promised with that entry lands here."
+      "notes": "brick:Valve_Position_Command checked in Brick 1.5.0; attach isPointOf brick:Reheat_Valve (verified). This is the per-box point whose building-wide aggregate became the AHU dictionary's zone_reheat_fraction — the grounding promised with that entry lands here."
     },
     {
-      "name": "zone_clg_request",
+      "name": "Cooling_Demand_Sensor",
+      "label": "zone_clg_request",
+      "class": {
+        "ontology": "brick",
+        "name": "Cooling_Demand_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Zone cooling request signal (0-100; 100 = maximum cooling demand)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Cooling_Demand_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty on the Zone via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -154,27 +192,63 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Brick 1.4.4 has no Cooling_Request class; Cooling_Demand_Sensor (verified) is the nearest reading for a continuous 0-100 demand signal. Sites on G36 discrete request COUNTS (integer requests-to-reset) should map 100 to 'importance-weighted requests at max' and note the binding; VAV-0002 only tests for saturation at maximum."
+      "notes": "Brick 1.5.0 has no Cooling_Request class; Cooling_Demand_Sensor (verified) is the nearest reading for a continuous 0-100 demand signal. Sites on G36 discrete request COUNTS (integer requests-to-reset) should map 100 to 'importance-weighted requests at max' and note the binding; VAV-0002 only tests for saturation at maximum."
     },
     {
-      "name": "satisfied_zone_fraction",
+      "name": "Satisfied_Zone_Fraction",
+      "label": "satisfied_zone_fraction",
+      "class": {
+        "ontology": "oco",
+        "name": "Satisfied_Zone_Fraction"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "SatisfiedFraction"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Cooling_Zone_Air_Temperature_Setpoint"
+          },
+          {
+            "ontology": "brick",
+            "name": "Heating_Zone_Air_Temperature_Setpoint"
+          },
+          {
+            "ontology": "brick",
+            "name": "Target_Zone_Air_Temperature_Setpoint"
+          },
+          {
+            "ontology": "brick",
+            "name": "Zone_Air_Temperature_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Fraction of zones served by the same AHU currently satisfied (host-derived: zones inside their temperature deadband over total zones reporting)",
       "kind": "real",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "brick": null,
       "s223": null,
       "provisional": true,
-      "notes": "Host-derived aggregate like the AHU dictionary's zone_reheat_fraction and zone_dmpr_pos_max: computed over sibling zones' temperatures and setpoints, range 0-1. Semantic tags belong on the underlying zone points; the aggregation (which zones count, staleness handling) is host configuration. Consumed by VAV-0002's most-zones-are-happy test.",
-      "derived": true
+      "notes": "Host-derived aggregate like the AHU dictionary's zone_reheat_fraction and zone_dmpr_pos_max: computed over sibling zones' temperatures and setpoints, range 0-1. Semantic tags belong on the underlying zone points; the aggregation (which zones count, staleness handling) is host configuration. Consumed by VAV-0002's most-zones-are-happy test."
     },
     {
-      "name": "oat",
+      "name": "Outside_Air_Temperature_Sensor",
+      "label": "oat",
+      "class": {
+        "ontology": "brick",
+        "name": "Outside_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": "site",
       "description": "Outdoor air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Outside_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the outdoor-air intake",
         "property_class": "QuantifiableObservableProperty",
@@ -189,12 +263,22 @@
       "notes": "Brick spelling is Outside_ (Outdoor_Air_Temperature_Sensor does not exist). Role-OutdoorAirIntake is 223P's only outdoor role; used by reference instance oa-temp. [VAV dictionary] Carried from the AHU dictionary (class and pattern are equipment-independent); for a VAV rule the sensor is the site OAT feeding the zone-level season test, not a box-mounted device."
     },
     {
-      "name": "vav_dat",
+      "name": "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box",
+      "label": "vav_dat",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Temperature_Sensor"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Variable_Air_Volume_Box",
+        "relation": "own equipment"
+      },
+      "belonging": null,
       "description": "VAV box discharge air temperature (downstream of the reheat coil)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Discharge_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the terminal discharge",
         "property_class": "QuantifiableObservableProperty",
@@ -207,12 +291,22 @@
       "notes": "Available on many but not all boxes (NIST/PIER 2001 §5.1.4); the reheat-leak CUSUM channel (VAV-0009) is the only consumer — boxes without it run the reduced two-channel VPACC per the source's own fallback. EAT is approximated by the AHU's broadcast SAT per the same source."
     },
     {
-      "name": "sat",
+      "name": "Supply_Air_Temperature_Sensor__Air_Handling_Unit",
+      "label": "sat",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Temperature_Sensor"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Air_Handling_Unit",
+        "relation": "serving equipment"
+      },
+      "belonging": null,
       "description": "AHU supply air temperature broadcast to the terminal (EAT approximation)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Supply_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint",
         "property_class": "QuantifiableObservableProperty",
@@ -224,26 +318,60 @@
         ]
       },
       "provisional": false,
-      "notes": "Duplicate of ahu dict sat per the own-family lint rule. Consumed by VAV-0009's dT channel: the terminal's entering air temperature is approximated by the AHU SAT broadcast per NIST/PIER 2001 §5.1.4's own workaround; simulation validates the approximation's bias at < 0.005 degC (harness vavcal)."
+      "notes": "Use the serving air handler, not the terminal outlet. Consumed by VAV-0009's dT channel: the terminal's entering air temperature is approximated by the AHU SAT broadcast per NIST/PIER 2001 §5.1.4's own workaround; simulation validates the approximation's bias at < 0.005 degC (harness vavcal)."
     },
     {
-      "name": "occ_scheduled",
-      "description": "TRUE while current time falls inside the occupied schedule (host-evaluated)",
+      "name": "Occupied_Mode_Status",
+      "label": "occ_scheduled",
+      "class": {
+        "ontology": "brick",
+        "name": "Occupied_Mode_Status"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": null,
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Occupancy_Command"
+          }
+        ],
+        "computation": "Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time."
+      },
+      "description": "TRUE while current time falls inside the occupied schedule",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
-      "derived": true,
-      "notes": "Duplicate of sys dict occ_scheduled (same host-evaluated schedule boolean). CUSUM rules reset their accumulators in-graph while unoccupied (Switch to zero), per NIST/PIER 2001 §5.1.3: errors are computed only during occupied periods and CUSUMs reset to zero outside them."
+      "notes": "As in SYS, use scheduled occupancy, not detected occupancy. CUSUM rules reset their accumulators in-graph while unoccupied, per NIST/PIER 2001 §5.1.3."
     },
     {
-      "name": "zone_temp_neighbor_median",
+      "name": "Median_Neighbor_Zone_Air_Temperature",
+      "label": "zone_temp_neighbor_median",
+      "class": {
+        "ontology": "oco",
+        "name": "Median_Neighbor_Zone_Air_Temperature"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "MedianExcludingSubject"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Zone_Air_Temperature_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Median zone temperature across the sibling zones served by the same AHU, excluding this zone",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": null,
       "s223": {
         "pattern": "QuantifiableObservableProperty, host-computed aggregate",
         "property_class": "QuantifiableObservableProperty",
@@ -254,7 +382,6 @@
           "derived"
         ]
       },
-      "derived": true,
       "notes": "HOST-DERIVED aggregate (zone_dmpr_pos_max / satisfied_zone_fraction precedent), computed PER INSTANCE: the median EXCLUDES the adjudicated zone, so one drifting sensor cannot pull its own reference (self-exclusion matters most in small fleets). Host obligations: document the sibling population and its size — a median over fewer than ~5 zones is fragile and the instance should not be created below that; zones with legitimately divergent setpoints (server rooms, vestibules) are excluded from the population, not compensated. Consumed by VAV-0010."
     }
   ]

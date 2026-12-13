@@ -23,8 +23,8 @@
       "name": "agreement_stopped",
       "description": "Command and proof both false are healthy agreement.",
       "inputs": {
-        "chiller_cmd": false,
-        "chiller_status": false
+        "Start_Stop_Command": false,
+        "Run_Status": false
       },
       "expect": [
         {
@@ -51,8 +51,8 @@
       "name": "agreement_running",
       "description": "Command and independent run proof both true are healthy agreement.",
       "inputs": {
-        "chiller_cmd": true,
-        "chiller_status": true
+        "Start_Stop_Command": true,
+        "Run_Status": true
       },
       "expect": [
         {
@@ -79,8 +79,8 @@
       "name": "fail_to_start_at_initialization",
       "description": "A standing start mismatch serves the full 300-second initialization-safe delay.",
       "inputs": {
-        "chiller_cmd": true,
-        "chiller_status": false
+        "Start_Stop_Command": true,
+        "Run_Status": false
       },
       "expect": [
         {
@@ -119,8 +119,8 @@
       "name": "unexpected_run_at_initialization",
       "description": "A standing stop mismatch serves the independent 120-second delay.",
       "inputs": {
-        "chiller_cmd": false,
-        "chiller_status": true
+        "Start_Stop_Command": false,
+        "Run_Status": true
       },
       "expect": [
         {
@@ -159,7 +159,7 @@
       "name": "normal_delayed_start_and_stop",
       "description": "Oil-pump/permissive startup and normal unload/coast-down both complete inside their own windows.",
       "inputs": {
-        "chiller_cmd": [
+        "Start_Stop_Command": [
           {
             "t": 0,
             "value": false
@@ -173,7 +173,7 @@
             "value": false
           }
         ],
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -213,8 +213,8 @@
       "name": "start_recovers_on_timer_boundary",
       "description": "Run proof arriving exactly at the 300-second boundary clears the candidate before evaluation and never alarms.",
       "inputs": {
-        "chiller_cmd": true,
-        "chiller_status": [
+        "Start_Stop_Command": true,
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -250,8 +250,8 @@
       "name": "stop_recovers_on_timer_boundary",
       "description": "Status clearing exactly at the 120-second boundary prevents an unexpected-run alarm.",
       "inputs": {
-        "chiller_cmd": false,
-        "chiller_status": [
+        "Start_Stop_Command": false,
+        "Run_Status": [
           {
             "t": 0,
             "value": true
@@ -287,8 +287,8 @@
       "name": "run_proof_lost_midcycle",
       "description": "A normally running machine that loses proof begins the start-direction timer at the loss event.",
       "inputs": {
-        "chiller_cmd": true,
-        "chiller_status": [
+        "Start_Stop_Command": true,
+        "Run_Status": [
           {
             "t": 0,
             "value": true
@@ -318,7 +318,7 @@
       "name": "command_chatter_resets_start_timer",
       "description": "A start request that drops and returns restarts the continuous 300-second proof window.",
       "inputs": {
-        "chiller_cmd": [
+        "Start_Stop_Command": [
           {
             "t": 0,
             "value": true
@@ -332,7 +332,7 @@
             "value": true
           }
         ],
-        "chiller_status": false
+        "Run_Status": false
       },
       "expect": [
         {
@@ -353,7 +353,7 @@
       "name": "pending_direction_reversal_uses_new_timer",
       "description": "A start mismatch reverses to an unexpected-run mismatch before maturity; the old lane resets and the new lane serves 120 seconds.",
       "inputs": {
-        "chiller_cmd": [
+        "Start_Stop_Command": [
           {
             "t": 0,
             "value": true
@@ -363,7 +363,7 @@
             "value": false
           }
         ],
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": false
@@ -399,7 +399,7 @@
       "name": "mature_direction_reversal_reserves_new_window",
       "description": "A mature unexpected-run alarm clears when the mismatch flips; fail-to-start then waits its separate 300 seconds.",
       "inputs": {
-        "chiller_cmd": [
+        "Start_Stop_Command": [
           {
             "t": 0,
             "value": false
@@ -409,7 +409,7 @@
             "value": true
           }
         ],
-        "chiller_status": [
+        "Run_Status": [
           {
             "t": 0,
             "value": true
@@ -463,8 +463,8 @@
       "name": "status_chatter_never_matures",
       "description": "A proof signal alternating every minute never leaves either mismatch continuous for its timer.",
       "inputs": {
-        "chiller_cmd": true,
-        "chiller_status": [
+        "Start_Stop_Command": true,
+        "Run_Status": [
           {
             "t": 0,
             "value": true
@@ -528,8 +528,8 @@
       "name": "mismatch_recovery_clears_alarm",
       "description": "A matured fail-to-start output clears immediately when independent status proves run.",
       "inputs": {
-        "chiller_cmd": true,
-        "chiller_status": [
+        "Start_Stop_Command": true,
+        "Run_Status": [
           {
             "t": 0,
             "value": false

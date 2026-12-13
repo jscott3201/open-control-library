@@ -25,7 +25,7 @@ playbooks: [fcu-faults]
 operating_states: "OS 1–4 (all)"
 preconditions: "The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every unit whose state moved, across the whole building at once. count_scale must equal count_window divided by the host's tick interval; the shipped 20.0 is right only on a 180 s tick, and a wrong value produces a plausible number rather than an error (see Deviations). The host tick must sit inside 57.15 s ≤ dt ≤ 450 s for the count to be both retained and reachable. Operator activity is not a fault: commissioning, manual mode forcing, and scheduled occupancy testing must be excluded host-side, since a deliberate mode change counts the same as an oscillation — this matters more on an FCU than on an AHU, because a guest or tenant at a wall thermostat produces exactly that signal. Warm-up evaluability is signalled in-rule by yWindowFull: while it is false the count is an extrapolated rate rather than a completed-hour count, and the verdict is NO_EVAL, not healthy. The same is true whenever any gate above is unmet."
 points:
-  - operating_state
+  - Operating_Mode_Status
 outputs:
   - name: yFault
     description: True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay, counted over a window that has actually filled
@@ -66,9 +66,9 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:772d4c48b6388a8caefec7486accc8d67bd3c5f3ab56accd7ef5a3bcfeeefcf2"
+  content_id: "oce:canon1:e0843e36f7ad697808ce10ee6ccfe8e49ff08c8e02990516f3109d539ddb42df"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:fe4aa134f3a9505afeda83e4f3804724"
+  spec_id: "spec:fnv1a128:853097e61586682417726dcd4493ded3"
   mutants: { caught: 5, total: 5 }
 ---
 

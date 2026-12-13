@@ -25,9 +25,9 @@ playbooks: [hot-water-plant-faults]
 operating_states: "one boiler, or one semantically continuous capacity-weighted aggregate, in settled normal automatic temperature control"
 preconditions: "Use actual normalized firing feedback where available. A firing command or rated-input-normalized gas-power signal is a disclosed proxy; never average percentages across unequal boilers. Boiler stage identity and count must remain stable for the full evaluation window. hws_temp and hws_temp_sp must be the same controlled loop/header in the same units, with a stable final active target. Exclude startup, purge/light-off, minimum-fire cycling that is normal for the appliance, setpoint reset, warm-up, lead/lag transfer, stage change, tuning tests, real load steps, and safety/current/fuel/demand/emissions limits, then restart the warm-up. The host must report NO_EVAL for at least the first evaluation_window after every valid-state entry. Use the exercised 60 s tick with the shipped count_scale of 30. At a different fixed tick, retune both count scales to evaluation_window / tick; irregular or change-of-value sampling invalidates the crossing counts. Firing-rate and temperature signals must be fresh, aligned, and resolved below the configured materiality bands."
 points:
-  - boiler_firing_rate
-  - hws_temp
-  - hws_temp_sp
+  - Firing_Rate_Sensor
+  - Leaving_Hot_Water_Temperature_Sensor
+  - Leaving_Hot_Water_Temperature_Setpoint
 outputs:
   - name: yFault
     description: True after material firing-rate hunting and unstable temperature regulation overlap continuously for alarm_persistence
@@ -85,9 +85,9 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:548840345ad15cb265a38d406644b38344883d47e13e15aa6acabd8da25a5404"
+  content_id: "oce:canon1:40cef5235057e1ba2481a93c9c6f59e4222abb177a0fe93feeef2a72a14c97de"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:1a447d41a5fbf038cdb9de6c2bd333cc"
+  spec_id: "spec:fnv1a128:4595f5d8850daaf6bb57e6ba5df5ef05"
   mutants: { caught: 12, total: 12 }
 ---
 

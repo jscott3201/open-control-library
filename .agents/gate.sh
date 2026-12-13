@@ -134,11 +134,14 @@ step 'gate-script fixtures' python3 -m unittest discover -s .github/scripts -p '
 step 'tracked-file scan (home paths, UUID shapes, secrets)' bash .github/scripts/check-no-secrets.sh
 
 # ── pr-gate.yml job `lint` ───────────────────────────────────────────────────
+step 'changelog fragments' python3 scripts/changelog.py check
+step 'changelog assembly and commit pins' python3 -m unittest discover -s scripts -p 'test_changelog.py' -v
+step 'release notes' python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v
 step 'svg fitment lint' python3 tools/lint/svg_fitment.py
 step 'fault registry, cards, CXF, vectors and point references' python3 tools/lint/registry.py
 step 'catalog relationship lint' python3 tools/lint/catalog.py
 step 'data package matches the tree' python3 tools/lint/package.py
-step 'point semantic lint' python3 tools/lint/point_semantics.py
+step 'fetch and verify pinned Brick and QUDT' bash .github/scripts/pinned-sources.sh ontology
 step 'routine catalog lint: unit tests' python3 -m unittest discover -s tools/lint/tests -v
 step 'routine catalog lint: schemas' python3 tools/lint/routine_schemas.py
 step 'routine catalog lint: semantics' python3 tools/lint/routine_semantics.py
@@ -172,6 +175,8 @@ install_oce() {
 step 'pinned sources at their pins, and the toolchain the pinned engine names' pinned_sources
 engine_step 'install oce from the pinned source' install_oce
 engine_step 'record pinned oce build identity' python3 tools/dataset_harness/record_build.py
+engine_step 'point semantic lint at the probed engine limit' python3 tools/lint/point_semantics.py
+engine_step 'probe pinned oce input identifier limit' python3 -m unittest tools.lint.tests.pinned_input_limit -v
 engine_step 'bundle index matches pinned schema, cards and files' python3 tools/generate_registry.py --check
 engine_step 'every registered bundle verified with pinned oce' python3 tools/lint/verification_coverage.py
 

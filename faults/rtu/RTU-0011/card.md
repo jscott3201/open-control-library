@@ -25,11 +25,11 @@ playbooks: [rtu-compressor-refrigerant]
 operating_states: "normal automatic RTU heating or cooling after airflow and active mechanical delivery are established and the active SAT target has settled"
 preconditions: "sat and sat_sp must be the same RTU's discharge temperature and final active mode-specific target, not an occupied default or cooling-only constant during heating. sf_status must prove stable supply airflow; comp_status or htg_status must represent active mechanical conditioning. Exclude startup, defrost, post-heat fan delay, mode/setpoint changes, demand response, low-ambient protection, and OEM capacity or safety limits. Suspend or smooth evaluation across normal staged/cycling-DX off intervals. Points must be healthy, fresh, aligned, and in degC. yConditioningActive false means NO_EVAL; true does not prove fan status or the other host obligations."
 points:
-  - sat
-  - sat_sp
-  - sf_status
-  - comp_status
-  - htg_status
+  - Supply_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Setpoint
+  - Fan_On_Off_Status__Supply_Fan
+  - On_Off_Status__Compressor
+  - Heating_Start_Stop_Status__Rooftop_Unit_Heater
 outputs:
   - name: yFault
     description: "True after proven fan operation and mechanical conditioning remain outside either side of the active SAT band for sustained_duration"
@@ -59,9 +59,9 @@ emissions:
   scope: "1/2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:efb187ccc9189f135f6adaaae9ff550d0eda1254dddb886ff1cd4876d50e3826"
+  content_id: "oce:canon1:2362ef1d785363a1c5471f562021e07c92badcee732a5c751f7ddb24140dd530"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:1be1b311bb130c07f32d958f0a28509c"
+  spec_id: "spec:fnv1a128:4f3b0055f0240bd1fc7179bd71b7e467"
   mutants: { caught: 4, total: 4 }
 ---
 

@@ -8,16 +8,16 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:erv_0001.erv_oa_leaving_temp"
+          "@id": "urn:open-control-library:bundle:erv_0001.Recovery_Leaving_Outside_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:erv_0001.erv_oa_entering_temp"
+          "@id": "urn:open-control-library:bundle:erv_0001.Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit"
         },
         {
-          "@id": "urn:open-control-library:bundle:erv_0001.erv_exhaust_temp"
+          "@id": "urn:open-control-library:bundle:erv_0001.Exhaust_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:erv_0001.erv_enabled"
+          "@id": "urn:open-control-library:bundle:erv_0001.Enable_Status"
         }
       ],
       "S231:hasOutput": [
@@ -595,7 +595,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:erv_0001.erv_oa_leaving_temp",
+      "@id": "urn:open-control-library:bundle:erv_0001.Recovery_Leaving_Outside_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -607,7 +607,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:erv_0001.erv_oa_entering_temp",
+      "@id": "urn:open-control-library:bundle:erv_0001.Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -622,7 +622,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:erv_0001.erv_exhaust_temp",
+      "@id": "urn:open-control-library:bundle:erv_0001.Exhaust_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -634,7 +634,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:erv_0001.erv_enabled",
+      "@id": "urn:open-control-library:bundle:erv_0001.Enable_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

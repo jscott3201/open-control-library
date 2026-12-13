@@ -23,15 +23,15 @@ clusters: [CLU-09]
 suppresses: []
 suppressed_by: []
 adjudicates:
-  points: [sensor_value_a, sensor_value_b]
+  points: [Sensor__primary, Sensor__redundant]
   verdict: ambiguous
 related: [SYS-0006, SYS-0009, SYS-0010, AHU-0028, RTU-0003]
 playbooks: [sensor-drift]
 operating_states: "all, within the binding's own validity window — the two sensors must be measuring the same physical quantity at the moment of comparison, which for a stream-mixing pair is true only in particular damper or mode states (host-enforced; see preconditions)"
-preconditions: "sensor_value_a and sensor_value_b are ROLE points, not canonical names: the host's instance configuration records which real point each is bound to, and that record is also what resolves this card's adjudicates target. Both must be bound to the same quantity kind in the same units — the rule subtracts two numbers and converts nothing, so a pair trended in °C against °F can create an apparent divergence even when the sensors agree: 20 °C and 68 °F differ numerically by 48, enough to alarm if sustained. drift_threshold ships as a temperature placeholder and MUST be retuned to the binding (see Deviations); a percent-quantity pair left at the shipped 2.0 gets a band the reference never intended. The pair must genuinely see the same quantity during evaluation, which is a per-binding claim the graph cannot check: erv_oa_entering_temp against oat holds whenever both are in the outdoor air stream, but mat against rat holds only with the outdoor air damper shut and mat against oat only at full economizer, so the host must gate those bindings on damper position and exclude the minutes after a changeover exactly as AHU-0028 does. Delivery quality is resolved before this rule runs, not by it: a value the host held over from twenty minutes ago reads as a divergence, and the rule is right about the number it was given and wrong about the sensor. Per the design doc's normative constraint, no other card may list SYS-0005 in its suppresses — an equipment fault silencing the sensor rule that invalidates it is a cycle with a wrong answer at both ends."
+preconditions: "sensor_value_a and sensor_value_b label Sensor__primary and Sensor__redundant: the host's instance configuration records which real point each is bound to, and that record is also what resolves this card's adjudicates target. Both must be bound to the same quantity kind in the same units — the rule subtracts two numbers and converts nothing, so a pair trended in °C against °F can create an apparent divergence even when the sensors agree: 20 °C and 68 °F differ numerically by 48, enough to alarm if sustained. drift_threshold ships as a temperature placeholder and MUST be retuned to the binding (see Deviations); a percent-quantity pair left at the shipped 2.0 gets a band the reference never intended. The pair must genuinely see the same quantity during evaluation, which is a per-binding claim the graph cannot check: erv_oa_entering_temp against oat holds whenever both are in the outdoor air stream, but mat against rat holds only with the outdoor air damper shut and mat against oat only at full economizer, so the host must gate those bindings on damper position and exclude the minutes after a changeover exactly as AHU-0028 does. Delivery quality is resolved before this rule runs, not by it: a value the host held over from twenty minutes ago reads as a divergence, and the rule is right about the number it was given and wrong about the sensor. Per the design doc's normative constraint, no other card may list SYS-0005 in its suppresses — an equipment fault silencing the sensor rule that invalidates it is a cycle with a wrong answer at both ends."
 points:
-  - sensor_value_a
-  - sensor_value_b
+  - Sensor__primary
+  - Sensor__redundant
 outputs:
   - name: yFault
     description: True while the two bound sensors have stayed more than drift_threshold apart, in the bound points' units, continuously for drift_duration plus alarm_delay. Which member drifted is not determined — see adjudicates.verdict
@@ -60,9 +60,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:9f5700432a8f26c77ee4fb90a18e5ef11b250fa2af1ec460a514f81ec6092d49"
+  content_id: "oce:canon1:9b6263c0b578874edd84b9de302d1f1cdde168172be0dfdffd230e43351ed87c"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:ccbd2e965c292a161ad26013f3aaf5fc"
+  spec_id: "spec:fnv1a128:7a96cf2954986299d5195ae431e6aeae"
   mutants: { caught: 4, total: 4 }
 ---
 
@@ -184,8 +184,7 @@ emits nothing. The quantity is entirely cascade, which is why
   Nothing in the graph distinguishes the two inputs and `absDiff` guarantees
   identical output under a swap, so naming the members primary and reference is
   a binding convention, not a property this rule can exploit.
-- **`sensor_value_a` / `sensor_value_b` are role points, the documented
-  exception to the canonical-name convention.** The same graph deploys against
+- **`Sensor__primary` and `Sensor__redundant` name roles.** The same graph deploys against
   many real points and the reference's own required-points table says "varies by
   application" in the units column. The cost is named rather than hidden: the
   host's instance configuration must record each binding — the same artifact

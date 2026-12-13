@@ -25,8 +25,8 @@ playbooks: [chiller-efficiency]
 operating_states: "all states in which the final individual-machine stage command and independent chiller run proof are authoritative"
 preconditions: "Bind chiller_cmd to the final per-machine request issued downstream of plant enable, lead/lag selection, normal anti-recycle logic, and applicable BAS interlocks; a plant enable or cooling demand cannot say which machine was requested. Bind chiller_status to independent proof that this chiller is actually producing cooling or operating a compressor, not availability, alarm-free, enable-ready, an echoed command, or a fleet OR. For modular/multi-circuit equipment, define the rule instance boundary consistently. Both points must be fresh and time-aligned, and each proof time must exceed worst-case delivery latency plus the normal sequence for that direction. Exclude approved anti-recycle lockout, pump/valve pre-run and post-run, oil-system preparation, shutdown unloading/coast-down, demand response, emergency or manufacturer safety actions, manual/local operation, maintenance, and functional tests. When ownership, authority, or mode is unknown the host reports NO_EVAL."
 points:
-  - chiller_cmd
-  - chiller_status
+  - Start_Stop_Command
+  - Run_Status
 outputs:
   - name: yFault
     description: True while either independent command/status mismatch has matured through its direction-specific proof timer
@@ -54,9 +54,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:8e00197300ba681b9f1567dc40578cbd2a8ae3623df010d6cb8764b313b7b9e8"
+  content_id: "oce:canon1:a4c998a3afa153bb0d9c41dd58768cf98412063f7cb9f8fe9ad39cb12f772972"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:ad331d250d5a33f5bb251190d7492620"
+  spec_id: "spec:fnv1a128:a3e5669660b60469d90a7632ad7b55af"
   mutants: { caught: 3, total: 3 }
 ---
 

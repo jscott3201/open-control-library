@@ -1,10 +1,14 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "pmp",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Pump"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
-      "verified_version": "1.4.4"
+      "verified_version": "1.5.0"
     },
     "s223": {
       "iri": "http://data.ashrae.org/standard223#",
@@ -16,24 +20,33 @@
     },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     },
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "notes": "Hydronic pump point dictionary. Loop-agnostic: the same canonical points serve CHW, HW, condenser-water, and other hydronic pumps; owning equipment is brick:Pump (verified in Brick 1.4.4; use the loop-specific subclass at binding time if the site model has one). ASHRAE 223 mappings were checked against ontology artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release label. The reference states no_flow/deadhead thresholds as percent-of-design; the rules carry absolute-unit parameters, so binding a site means converting design flow/head into the loop's own units first.",
+  "notes": "Hydronic pump point dictionary. Loop-agnostic: the same canonical points serve CHW, HW, condenser-water, and other hydronic pumps; owning equipment is brick:Pump (verified in Brick 1.5.0; use the loop-specific subclass at binding time if the site model has one). ASHRAE 223 mappings were checked against ontology artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release label. The reference states no_flow/deadhead thresholds as percent-of-design; the rules carry absolute-unit parameters, so binding a site means converting design flow/head into the loop's own units first.",
   "imports": [],
-  "aliases": [],
   "points": [
     {
-      "name": "pump_cmd",
+      "name": "Start_Stop_Command",
+      "label": "pump_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Start_Stop_Command"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Pump run command (true = commanded on)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Start_Stop_Command",
       "s223": {
         "pattern": "EnumeratedActuatableProperty on the Pump via hasProperty",
         "property_class": "EnumeratedActuatableProperty",
@@ -44,15 +57,21 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Start_Stop_Command grep-verified in Brick 1.4.4, attached via isPointOf to brick:Pump (verified). Reference Haystack markers: pump, cmd. Consumed by PMP-0001's command conjunct."
+      "notes": "brick:Start_Stop_Command checked in Brick 1.5.0, attached via isPointOf to brick:Pump (verified). Reference Haystack markers: pump, cmd. Consumed by PMP-0001's command conjunct."
     },
     {
-      "name": "pump_status",
+      "name": "Pump_On_Off_Status",
+      "label": "pump_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Pump_On_Off_Status"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Pump run status feedback (true = proven running)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Pump_On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the Pump via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -63,15 +82,21 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Pump_On_Off_Status grep-verified in Brick 1.4.4 (pump-specific status class exists, unlike the compressor case). Reference Haystack markers: pump, run. Typical source is a current switch or VFD run feedback; PMP-0001 requires BOTH cmd and status true, so a failed status sensor reads as NO_EVAL at the host, not as a fault."
+      "notes": "brick:Pump_On_Off_Status checked in Brick 1.5.0 (pump-specific status class exists, unlike the compressor case). Reference Haystack markers: pump, run. Typical source is a current switch or VFD run feedback; PMP-0001 requires BOTH cmd and status true, so a failed status sensor reads as NO_EVAL at the host, not as a fault."
     },
     {
-      "name": "pump_flow",
+      "name": "Water_Flow_Sensor",
+      "label": "pump_flow",
+      "class": {
+        "ontology": "brick",
+        "name": "Water_Flow_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Individual pump-branch water flow (canonical signed direction, when available: positive from suction to discharge)",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Water_Flow_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty on the Pump's discharge segment via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -81,33 +106,47 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Water_Flow_Sensor verified in Brick 1.4.4. The point is on THIS pump branch; common-header flow is invalid. When signed, canonical positive is suction-to-discharge and negative is reverse. A nonnegative magnitude binding remains valid for PMP-0001/PMP-0002 and can support PMP-0005 yFault, but neither PMP-0005 direction label is trustworthy because reverse physical flow may also be reported positive. The older rules' 5%/10%-of-design thresholds ship as absolute L/s placeholders that MUST be set from design flow."
+      "notes": "brick:Water_Flow_Sensor verified in Brick 1.5.0. The point is on THIS pump branch; common-header flow is invalid. When signed, canonical positive is suction-to-discharge and negative is reverse. A nonnegative magnitude binding remains valid for PMP-0001/PMP-0002 and can support PMP-0005 yFault, but neither PMP-0005 direction label is trustworthy because reverse physical flow may also be reported positive. The older rules' 5%/10%-of-design thresholds ship as absolute L/s placeholders that MUST be set from design flow."
     },
     {
-      "name": "pump_dp",
+      "name": "Water_Differential_Pressure_Sensor",
+      "label": "pump_dp",
+      "class": {
+        "ontology": "brick",
+        "name": "Water_Differential_Pressure_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Pump differential pressure (discharge minus suction, or loop DP where that is what the site trends)",
       "kind": "real",
       "unit": "kPa",
       "qudt_unit": "KiloPA",
-      "brick": "Water_Differential_Pressure_Sensor",
       "s223": {
         "pattern": "QuantifiableObservableProperty across the Pump via hasProperty",
         "property_class": "QuantifiableObservableProperty",
-        "quantitykind": "PressureDifference",
+        "quantitykind": "Pressure",
         "unit": "KiloPA",
         "medium": "Water",
-        "aspects": ["differential"]
+        "aspects": [
+          "differential"
+        ]
       },
       "provisional": true,
-      "notes": "brick:Water_Differential_Pressure_Sensor grep-verified in Brick 1.4.4, but marked provisional because sites trend this two ways — across the pump (deadhead reads HIGH) or across the loop/decoupler (deadhead may read high or low depending on tap location). PMP-0002's logic assumes the ACROSS-THE-PUMP reading; binding a loop-DP point instead inverts the diagnosis and must be caught at binding review. deadhead_dp_threshold (150% of design head) ships as an absolute kPa placeholder."
+      "notes": "brick:Water_Differential_Pressure_Sensor checked in Brick 1.5.0, but marked provisional because sites trend this two ways — across the pump (deadhead reads HIGH) or across the loop/decoupler (deadhead may read high or low depending on tap location). PMP-0002's logic assumes the ACROSS-THE-PUMP reading; binding a loop-DP point instead inverts the diagnosis and must be caught at binding review. deadhead_dp_threshold (150% of design head) ships as an absolute kPa placeholder."
     },
     {
-      "name": "pump_kw",
+      "name": "Active_Power_Sensor",
+      "label": "pump_kw",
+      "class": {
+        "ontology": "brick",
+        "name": "Active_Power_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Electrical active input power of this pump motor/drive assembly",
       "kind": "real",
       "unit": "kW",
       "qudt_unit": "KiloW",
-      "brick": "Active_Power_Sensor",
       "s223": {
         "pattern": "ElectricityMeter reports a QuantifiableObservableProperty with ActivePower and KiloW at the pump motor/VFD electrical Connection or ConnectionPoint; the deployment associates that circuit with the Pump",
         "property_class": "QuantifiableObservableProperty",
@@ -117,15 +156,54 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Active_Power_Sensor is exact in Brick 1.4.4; QUDT ActivePower and KiloW are exact. Bind true active input power for this pump's motor/drive assembly, not apparent power, a current-derived proxy, VFD output power, or an aggregate panel serving parallel pumps/auxiliaries. The electrical and averaging boundary must match pump_kw_expected."
+      "notes": "brick:Active_Power_Sensor is exact in Brick 1.5.0; QUDT ActivePower and KiloW are exact. Bind true active input power for this pump's motor/drive assembly, not apparent power, a current-derived proxy, VFD output power, or an aggregate panel serving parallel pumps/auxiliaries. The electrical and averaging boundary must match pump_kw_expected."
     },
     {
-      "name": "pump_kw_expected",
+      "name": "Expected_Pump_Power",
+      "label": "pump_kw_expected",
+      "class": {
+        "ontology": "oco",
+        "name": "Expected_Pump_Power"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "SiteFittedBaseline"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Pump_On_Off_Status"
+          },
+          {
+            "ontology": "brick",
+            "name": "Speed_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Speed_Setpoint"
+          },
+          {
+            "ontology": "brick",
+            "name": "Stages_Status"
+          },
+          {
+            "ontology": "brick",
+            "name": "Water_Differential_Pressure_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Water_Flow_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Expected electrical pump input power at the current operating condition (host-fitted baseline)",
       "kind": "real",
       "unit": "kW",
       "qudt_unit": "KiloW",
-      "brick": null,
       "s223": {
         "pattern": "Host model represented as a Function whose hasOutput is a QuantifiableProperty for ActivePower",
         "property_class": "QuantifiableProperty",
@@ -134,9 +212,8 @@
         "medium": null,
         "aspects": []
       },
-      "derived": true,
       "provisional": true,
-      "notes": "HOST-DERIVED virtual point, classified SITE_FITTED. The host fits a model on a known-good period and publishes expected input power for the CURRENT condition only while the model is ready, fresh, and in-domain. Record the fit period, model version, validation error, update/freeze policy, and inputs (for example speed, branch flow, differential pressure, staging, and fluid properties); actual and expected must cover the same electrical/averaging boundary. Brick 1.4.4 has no exact expected-power point. 223 PPR2.1 supports Function/hasOutput/QuantifiableProperty, but has no exact predicted or derived aspect; Aspect-Nominal is rejected because this value changes with operating condition."
+      "notes": "HOST-DERIVED virtual point, classified SITE_FITTED. The host fits a model on a known-good period and publishes expected input power for the CURRENT condition only while the model is ready, fresh, and in-domain. Record the fit period, model version, validation error, update/freeze policy, and inputs (for example speed, branch flow, differential pressure, staging, and fluid properties); actual and expected must cover the same electrical/averaging boundary. Brick 1.5.0 has no exact expected-power point. 223 PPR2.1 supports Function/hasOutput/QuantifiableProperty, but has no exact predicted or derived aspect; Aspect-Nominal is rejected because this value changes with operating condition."
     }
   ]
 }

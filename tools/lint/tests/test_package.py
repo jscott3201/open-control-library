@@ -17,13 +17,16 @@ sys.path.insert(0, str(PRODUCT_ROOT / "tools" / "lint"))
 
 import package
 
-COPIED = ("Cargo.toml", "ENGINE_PIN", "registry.json", package.GENERATED)
+COPIED = (*package.SHIPPED, "Cargo.lock", *package.ONTOLOGY_FILES.values())
 
 
 class DataPackageCheckTests(unittest.TestCase):
     def setUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary_directory.name)
+        (self.root / "points").mkdir()
+        for path in (PRODUCT_ROOT / "points").glob("*.points.json"):
+            (self.root / "points" / path.name).touch()
         for relative_path in COPIED:
             destination = self.root / relative_path
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -62,6 +65,30 @@ class DataPackageCheckTests(unittest.TestCase):
 
     def test_the_copied_tree_is_clean(self):
         self.assertEqual(self.findings(), [])
+
+    def assert_dictionary_drift(self):
+        self.assert_refused("differs from what the generator writes")
+        result, output = self.run_main_with_cargo()
+        self.assertEqual(result, 1)
+        self.assertIn("differs from what the generator writes", output)
+        self.assertNotIn("FAIL: cargo", output)
+
+    def test_added_dictionary_requires_regeneration(self):
+        (self.root / "points/new.points.json").touch()
+        self.assert_dictionary_drift()
+
+    def test_removed_dictionary_requires_regeneration(self):
+        (self.root / "points/ahu.points.json").unlink()
+        self.assert_dictionary_drift()
+        self.assert_refused("missing dictionary for fault family")
+
+    def test_dictionary_omitted_from_table_is_refused(self):
+        self.edit(
+            package.GENERATED,
+            '    ("zone", include_bytes!("../points/zone.points.json")),\n',
+            "",
+        )
+        self.assert_dictionary_drift()
 
     def test_a_table_edited_by_hand_is_refused(self):
         self.edit(
@@ -198,31 +225,47 @@ class DataPackageCheckTests(unittest.TestCase):
         self.assertFalse(package.included("src/sub/a.rs", ["/src/*.rs"]))
         self.assertFalse(package.included("registry.json", ["/faults/*/*/card.md"]))
 
-    def expected_listing(self):
+    def embedded(self):
         rows = package.registry_rows(self.root, [])
-        return [*package.SHIPPED, *package.embedded_paths(rows), *package.CARGO_WRITES]
+        return package.embedded_paths(rows, package.dictionaries(self.root, []))
+
+    def expected_listing(self):
+        return [*package.SHIPPED, *self.embedded(), *package.CARGO_WRITES]
+
+    def test_listing_must_ship_dictionaries_and_both_vocabularies_with_pins(self):
+        for path in ("points/zone.points.json", *package.ONTOLOGY_FILES.values()):
+            listing = self.expected_listing()
+            listing.remove(path)
+            self.assertEqual(
+                package.compare_listing(listing, self.embedded()),
+                [f"cargo package --list: does not ship {path}"],
+            )
 
     def test_the_expected_cargo_listing_is_clean_with_or_without_the_record(self):
-        rows = package.registry_rows(self.root, [])
+        rows = self.embedded()
         listing = self.expected_listing()
         self.assertEqual(package.compare_listing(listing, rows), [])
         self.assertEqual(
             package.compare_listing([*listing, package.CARGO_VCS_RECORD], rows), [])
 
     def test_a_cargo_listing_that_ships_a_diagram_is_refused(self):
-        rows = package.registry_rows(self.root, [])
+        rows = self.embedded()
         findings = package.compare_listing(
             [*self.expected_listing(), "assets/architecture.svg"], rows)
         self.assertEqual(findings, [("cargo package --list: ships assets/architecture.svg,"
                                     " which the package must not")])
 
     def test_a_cargo_listing_that_lacks_an_embedded_file_is_refused(self):
-        rows = package.registry_rows(self.root, [])
-        listing = [path for path in self.expected_listing()
-                   if path != "faults/ahu/AHU-0001/vectors.json"]
-        self.assertEqual(package.compare_listing(listing, rows),
-                         [("cargo package --list: does not ship"
-                          " faults/ahu/AHU-0001/vectors.json")])
+        rows = self.embedded()
+        listing = [
+            path
+            for path in self.expected_listing()
+            if path != "faults/ahu/AHU-0001/vectors.json"
+        ]
+        self.assertEqual(
+            package.compare_listing(listing, rows),
+            [("cargo package --list: does not ship faults/ahu/AHU-0001/vectors.json")],
+        )
 
     def fake_cargo(self, script):
         """A PATH holding only a `cargo` that runs the given shell script body."""

@@ -26,7 +26,7 @@ playbooks: [cooling-tower-performance]
 operating_states: "all states in which the tower is enabled. A tower locked out for the season produces no starts and reads clear, which is the right answer rather than a gap"
 preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start: while the moving average's window fills, its divisor is elapsed time, so the output is an extrapolated pace rather than a completed-hour count. The gate is load-bearing — alarm_delay (15 min) is shorter than count_window, so delayOnInit does not cover the warm-up window and two starts inside the first few minutes can reach a verdict (warmup_rate_asserts pins it). tower_fan_status must be bound per fan motor: one instance per cell, and one per winding on a two-speed motor, because the low-to-high transition is itself a motor start and motor starts are what the source counts. An OR across cells hides every start that happens while another cell is already running and undercounts each of them. The point must be a run PROOF — a current switch or auxiliary contact — not the enable command: a command chattering against a locked-out motor counts starts that never happened, and a motor cycling on its own thermal overload while the command stays true counts none of them. Host tick interval must lie in [57.2 s, 360 s) with count_scale set to match (see Deviations); 60 s is recommended and the only tick these vectors exercise. A VFD-driven fan that modulates instead of cycling produces zero starts and reads clear — correctly; this rule counts starts, it does not detect speed hunting. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - tower_fan_status
+  - Fan_On_Off_Status__Cooling_Tower_Fan
 outputs:
   - name: yFault
     description: True while the number of tower fan starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay
@@ -65,9 +65,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:f65a2b2a6bff7798a5890d5fb74881d7d86ba1751e3695c37a08f12bedbd9d3a"
+  content_id: "oce:canon1:1b06818fb35a3da210022bf254ddff4a1f81d47e54b5764fdac31893abf871f4"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:19e11e92ee1c12c8258ce06fcab59291"
+  spec_id: "spec:fnv1a128:fd326326d2d111f7632de7d82e0b4c83"
   mutants: { caught: 3, total: 3 }
 ---
 

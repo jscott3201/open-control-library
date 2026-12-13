@@ -25,8 +25,8 @@ playbooks: [hydronic-heat-exchanger-faults]
 operating_states: "One indirect liquid-to-liquid HX exchanging heat in a settled heating or cooling state, with both branch flows established and a frozen clean/design expected-effectiveness model ready and in domain"
 preconditions: "All six physical derivation inputs must describe the same HX: primary/secondary entering/leaving temperatures plus individual branch flows, aligned in time and correctly scaled. The host computes effectiveness only after proving positive finite thermal capacity rates, sufficient entering-temperature separation, configured density/cp for each fluid (including glycol concentration), and agreement of independently calculated side heat rates within commissioned uncertainty. The expected model must be frozen, independently fitted/commissioned, ready, fresh, and in domain for the current flow-capacity ratio, entering temperatures, direction, and control state. Suspend and re-warm after starts, direction/setpoint/pump/valve/stage changes. A common-header flow, duplicated side point, same-window fitted target, imbalance, or invalid denominator means NO_EVAL, not healthy. Steam/phase-change, air/refrigerant, potable, direct-contact, and aggregate-bank service are excluded."
 points:
-  - effectiveness
-  - effectiveness_expected
+  - Heat_Exchanger_Effectiveness
+  - Expected_Heat_Exchanger_Effectiveness
 outputs:
   - name: yFault
     description: True after actual effectiveness remains more than effectiveness_allowance below the valid expected value for alarm_delay
@@ -52,9 +52,9 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:35277991b932f55940da6be38d0a79f6edb88ee06e0d2788179999f940ca6e65"
+  content_id: "oce:canon1:5242dbb1f008271b3b7aae42eba4c53522dea047e9f3b2cf5b45284bd6a5d8df"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:43f34fd49819252873b1fb0219aee884"
+  spec_id: "spec:fnv1a128:e05ea8e99cacac14977aa1b77d61b744"
   mutants: { caught: 3, total: 3 }
 ---
 

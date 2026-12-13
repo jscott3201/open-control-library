@@ -240,8 +240,10 @@ def lint_fault(directory: Path, status: str, corpus: PointCorpus) -> dict:
     for field in ("points", "outputs"):
         if not isinstance(card.get(field), list) or not card[field]:
             raise ValueError(f"card.md: {field} must be a nonempty list (C-4)")
+    labels = []
     for point in card["points"]:
-        corpus.resolve_bare(f"points/{directory.parent.name}.points.json", point)
+        resolved = corpus.resolve_bare(f"points/{directory.parent.name}.points.json", point)
+        labels.append(resolved.record["label"])
     check_references(card, directory.parents[2])
     if not re.search(r"\[[^\]\n]*\]\((?:\./)?diagram\.svg\)", body):
         raise ValueError("card.md: body must link diagram.svg (D-1)")
@@ -253,6 +255,10 @@ def lint_fault(directory: Path, status: str, corpus: PointCorpus) -> dict:
 
     vectors = json.loads((directory / "vectors.json").read_bytes())
     paths = check_bundle_files(directory, vectors, stamped, set())
+    visible = re.sub(r"<[^>]*>", " ", (directory / "diagram.svg").read_text())
+    for label in labels:
+        if not re.search(rf"(?<!\w){re.escape(label)}(?!\w)", visible):
+            raise ValueError(f"diagram.svg: missing input label {label!r} (D-3)")
     sequence = directory.name.lower().replace("-", "_")
     root, nodes = read_graph(directory / "graph.cxf.jsonld", sequence)
     check_parameters(card.get("params"), root["@id"], nodes)

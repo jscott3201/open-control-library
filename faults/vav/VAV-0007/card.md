@@ -27,9 +27,9 @@ playbooks: [stuck-actuator, vav-min-flow-reheat]
 operating_states: "all (fan running) — the box's flow loop is supposed to track its setpoint in every mode, and the rule gates itself on occupancy rather than on mode"
 preconditions: "AHU fan running: with no branch pressure the box cannot track anything and every zone accumulates at once. zone_airflow_sp must be the ACTIVE setpoint the damper loop is tracking (the dictionary's own contract) — a stale or wrongly-bound setpoint produces a real, sustained, entirely fictitious bias, and CUSUM is built to find exactly that. sigma_flow_error is a COMMISSIONING parameter in L/s and does not travel between boxes: it scales with box size, so a 2000 L/s box and a 200 L/s box differ by about 10× and the shipped default is one 280 L/s box's number (see Deviations). Commission it from normal-operation data that INCLUDES ordinary setpoint activity, per §5.1.5 — a sigma fitted on steady-state samples only makes every damper stroke look like a fault. sample_period MUST equal the host's tick interval, and the alarm limit is a per-sample quantity: halve the tick and the same bias alarms in half the wall-clock time. Pressure-dependent boxes and boxes commissioned with the flow sensor disabled must be excluded host-side — there is no setpoint to track. Read yOccupiedOk before yFault: while it is false the accumulators are held at zero and the verdict is NO_EVAL, not a healthy box."
 points:
-  - zone_airflow
-  - zone_airflow_sp
-  - occ_scheduled
+  - Supply_Air_Flow_Sensor
+  - Supply_Air_Flow_Setpoint
+  - Occupied_Mode_Status
 outputs:
   - name: yFault
     description: True while either accumulator sits above alarm_limit_h — the box's flow error has leaned one way for long enough that the accumulated evidence exceeds the alarm limit
@@ -79,9 +79,9 @@ emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:5cdd8aa6436f517b67a90c4870167fe56a401af0ce7200ff85e2539a36fef6f9"
+  content_id: "oce:canon1:f6fbc2a49c5f2f306d5be6edd65d6cbc85ae4b39b526d51e847fa3a87ce32ee3"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:9b8b647e3f51db1959252b796a24959a"
+  spec_id: "spec:fnv1a128:b2eba885c21a223d4df955d7a080d10e"
   mutants: { caught: 4, total: 4 }
 ---
 

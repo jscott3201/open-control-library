@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hp_0003.mode_command"
+          "@id": "urn:open-control-library:bundle:hp_0003.Mode_Command"
         },
         {
-          "@id": "urn:open-control-library:bundle:hp_0003.sat"
+          "@id": "urn:open-control-library:bundle:hp_0003.Supply_Air_Temperature_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -578,7 +578,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0003.mode_command",
+      "@id": "urn:open-control-library:bundle:hp_0003.Mode_Command",
       "@type": "S231:IntegerInput",
       "S231:isOfDataType": {
         "@id": "S231:Integer"
@@ -590,7 +590,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0003.sat",
+      "@id": "urn:open-control-library:bundle:hp_0003.Supply_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

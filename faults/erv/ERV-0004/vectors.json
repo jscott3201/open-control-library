@@ -19,7 +19,7 @@
       "name": "agreement_in_both_states_is_silent",
       "description": "Command and independent status agree through one on/off cycle, covering both healthy truth-table rows.",
       "inputs": {
-        "erv_recovery_cmd": [
+        "Start_Stop_Command__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -33,7 +33,7 @@
             "value": false
           }
         ],
-        "erv_recovery_status": [
+        "On_Off_Status__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -73,7 +73,7 @@
       "name": "fail_to_start_asserts_after_start_proof_time",
       "description": "The command rises at t=300 and proof never follows. Assertions leave the exact 120 s timer edge unbound and prove the start branch one step later.",
       "inputs": {
-        "erv_recovery_cmd": [
+        "Start_Stop_Command__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -83,7 +83,7 @@
             "value": true
           }
         ],
-        "erv_recovery_status": false
+        "On_Off_Status__Energy_Recovery_Device": false
       },
       "expect": [
         {
@@ -116,8 +116,8 @@
       "name": "unexpected_run_asserts_after_stop_proof_time",
       "description": "Status rises against an off command at t=300. Assertions leave the timer edge unbound and prove unexpected run one step later.",
       "inputs": {
-        "erv_recovery_cmd": false,
-        "erv_recovery_status": [
+        "Start_Stop_Command__Energy_Recovery_Device": false,
+        "On_Off_Status__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -159,7 +159,7 @@
       "name": "healthy_start_proves_just_before_the_window",
       "description": "Independent proof follows 90 s after command, one sample before the 120 s window, so no alarm appears.",
       "inputs": {
-        "erv_recovery_cmd": [
+        "Start_Stop_Command__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -169,7 +169,7 @@
             "value": true
           }
         ],
-        "erv_recovery_status": [
+        "On_Off_Status__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -205,7 +205,7 @@
       "name": "healthy_stop_coasts_down_just_before_the_window",
       "description": "A wheel status remains true for 90 s after command-off, then drops before stop_proof_time.",
       "inputs": {
-        "erv_recovery_cmd": [
+        "Start_Stop_Command__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": true
@@ -215,7 +215,7 @@
             "value": false
           }
         ],
-        "erv_recovery_status": [
+        "On_Off_Status__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": true
@@ -251,7 +251,7 @@
       "name": "command_chatter_restarts_the_start_timer",
       "description": "A one-sample command drop resets the start clock. The true assertion moves to one step after the restarted timer edge.",
       "inputs": {
-        "erv_recovery_cmd": [
+        "Start_Stop_Command__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -269,7 +269,7 @@
             "value": true
           }
         ],
-        "erv_recovery_status": false
+        "On_Off_Status__Energy_Recovery_Device": false
       },
       "expect": [
         {
@@ -290,8 +290,8 @@
       "name": "status_chatter_never_matures",
       "description": "Status alternates every 90 s against a held-on command; no fail-to-start interval survives the 120 s window.",
       "inputs": {
-        "erv_recovery_cmd": true,
-        "erv_recovery_status": [
+        "Start_Stop_Command__Energy_Recovery_Device": true,
+        "On_Off_Status__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -351,7 +351,7 @@
       "name": "direction_flip_never_asserts_both",
       "description": "A mature fail-to-start becomes unexpected run at t=600. The first flag clears immediately and the second serves its own window.",
       "inputs": {
-        "erv_recovery_cmd": [
+        "Start_Stop_Command__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": true
@@ -361,7 +361,7 @@
             "value": false
           }
         ],
-        "erv_recovery_status": [
+        "On_Off_Status__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -421,8 +421,8 @@
       "name": "restart_into_a_mismatch_serves_the_full_window",
       "description": "The model initializes with status on and command off. delayOnInit keeps the first 120 s quiet.",
       "inputs": {
-        "erv_recovery_cmd": false,
-        "erv_recovery_status": true
+        "Start_Stop_Command__Energy_Recovery_Device": false,
+        "On_Off_Status__Energy_Recovery_Device": true
       },
       "expect": [
         {
@@ -443,8 +443,8 @@
       "name": "proof_recovery_clears_on_the_same_tick",
       "description": "A mature fail-to-start clears immediately when independent proof arrives; the delay does not impose an off-delay.",
       "inputs": {
-        "erv_recovery_cmd": true,
-        "erv_recovery_status": [
+        "Start_Stop_Command__Energy_Recovery_Device": true,
+        "On_Off_Status__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": false
@@ -486,8 +486,8 @@
       "name": "unexpected_run_recovery_clears_on_the_same_tick",
       "description": "A mature unexpected-run mismatch clears immediately when independent proof drops; the stop lane has no off-delay.",
       "inputs": {
-        "erv_recovery_cmd": false,
-        "erv_recovery_status": [
+        "Start_Stop_Command__Energy_Recovery_Device": false,
+        "On_Off_Status__Energy_Recovery_Device": [
           {
             "t": 0,
             "value": true
@@ -535,8 +535,8 @@
       "name": "start_proof_arrives_two_steps_after_the_boundary",
       "description": "Proof arrives at t=180. Assertions skip the exact t=120 timer edge, prove the mismatch at t=150, then prove immediate recovery.",
       "inputs": {
-        "erv_recovery_cmd": true,
-        "erv_recovery_status": [
+        "Start_Stop_Command__Energy_Recovery_Device": true,
+        "On_Off_Status__Energy_Recovery_Device": [
           { "t": 0, "value": false },
           { "t": 180, "value": true }
         ]

@@ -23,7 +23,7 @@
       "name": "no_starts",
       "description": "A stopped pump produces no rising edges and stays clear.",
       "inputs": {
-        "pump_status": false
+        "Pump_On_Off_Status": false
       },
       "expect": [
         {
@@ -38,7 +38,7 @@
       "name": "first_sample_true_is_inert",
       "description": "Edge emits at initialization against its false prestate, but the zero-duration first tick contributes no moving-average area.",
       "inputs": {
-        "pump_status": true
+        "Pump_On_Off_Status": true
       },
       "expect": [
         {
@@ -53,7 +53,7 @@
       "name": "one_normal_start",
       "description": "One post-warm-up start is well below the adopted four-start allowance.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -81,7 +81,7 @@
       "name": "exactly_four_starts_clear",
       "description": "The strict comparison leaves exactly max_starts clear in a completed rolling window.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -133,7 +133,7 @@
       "name": "half_open_window_boundary_clear",
       "description": "The fifth observed start arrives exactly one window after the first; the oldest pulse has left the trailing window and the count remains four.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -193,7 +193,7 @@
       "name": "spread_starts_never_exceed",
       "description": "Five total starts spread far enough apart never place more than four inside one completed trailing hour.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -253,7 +253,7 @@
       "name": "five_starts_fault",
       "description": "One start over the allowance raises the raw rolling-count verdict after warm-up.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -325,7 +325,7 @@
       "name": "oldest_start_ages_out",
       "description": "Five starts raise the verdict; when the oldest pulse leaves the trailing hour, the count returns to four and clears.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -391,7 +391,7 @@
       "name": "status_chatter_counts_only_rises",
       "description": "Ten status changes are five starts, not ten; the rising-edge primitive counts only OFF-to-ON transitions.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -451,7 +451,7 @@
       "name": "warmup_rate_raw_asserts",
       "description": "Five early starts can make the partial-window extrapolated pace exceed the threshold; the card requires host NO_EVAL for the first full window.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -517,7 +517,7 @@
       "name": "warmup_single_start_asserts_raw",
       "description": "Even one early real start is extrapolated above four per hour until enough partial-window time elapses; host warm-up gating is mandatory.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -551,7 +551,7 @@
       "name": "reload_running_then_real_edge",
       "description": "A pump already true at model load does not create count area; a later real restart is counted once and remains below the limit.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": true
@@ -579,7 +579,7 @@
       "name": "subtick_cycle_aliases_clear",
       "description": "A complete OFF-ON-OFF cycle between 60-second evaluator ticks is invisible; acquisition must resolve the shortest cycle.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false

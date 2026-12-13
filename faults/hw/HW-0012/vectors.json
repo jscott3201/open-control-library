@@ -23,8 +23,8 @@
       "name": "zero_stages_at_low_load",
       "description": "A stopped plant at low load exposes only the low-load diagnostic and is not over-staged.",
       "inputs": {
-        "boiler_stage_count": 0,
-        "hw_plant_load_fraction": 0.1
+        "Active_Boiler_Stage_Count": 0,
+        "Hot_Water_Plant_Load_Fraction": 0.1
       },
       "expect": [
         {
@@ -57,8 +57,8 @@
       "name": "one_stage_at_low_load",
       "description": "One firing boiler is the shipped allowance below the low-load threshold.",
       "inputs": {
-        "boiler_stage_count": 1,
-        "hw_plant_load_fraction": 0.2
+        "Active_Boiler_Stage_Count": 1,
+        "Hot_Water_Plant_Load_Fraction": 0.2
       },
       "expect": [
         {
@@ -91,8 +91,8 @@
       "name": "two_stages_at_low_load_initialization",
       "description": "Two firing boilers at low load assert both diagnostics immediately: yFault is clear one tick before 900 s, asserts exactly at 900 s, and remains true after the full delay.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": 0.2
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": 0.2
       },
       "expect": [
         {
@@ -137,8 +137,8 @@
       "name": "multiple_stages_at_high_load",
       "description": "Multiple boilers are appropriate above the configured low-load region.",
       "inputs": {
-        "boiler_stage_count": 3,
-        "hw_plant_load_fraction": 0.8
+        "Active_Boiler_Stage_Count": 3,
+        "Hot_Water_Plant_Load_Fraction": 0.8
       },
       "expect": [
         {
@@ -171,8 +171,8 @@
       "name": "load_exact_threshold_clear",
       "description": "Exactly 0.35 is not low load under the strict comparator.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": 0.35
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": 0.35
       },
       "expect": [
         {
@@ -205,8 +205,8 @@
       "name": "load_just_below_threshold",
       "description": "One thousandth below the load threshold activates the low-load branch.",
       "inputs": {
-        "boiler_stage_count": 1,
-        "hw_plant_load_fraction": 0.349
+        "Active_Boiler_Stage_Count": 1,
+        "Hot_Water_Plant_Load_Fraction": 0.349
       },
       "expect": [
         {
@@ -239,8 +239,8 @@
       "name": "stage_count_exact_threshold_clear",
       "description": "Exactly one firing stage is not excess under the integer comparison.",
       "inputs": {
-        "boiler_stage_count": 1,
-        "hw_plant_load_fraction": 0.1
+        "Active_Boiler_Stage_Count": 1,
+        "Hot_Water_Plant_Load_Fraction": 0.1
       },
       "expect": [
         {
@@ -273,8 +273,8 @@
       "name": "both_just_beyond_boundaries",
       "description": "Two stages and 0.349 load are the nearest representable faulting values on both branches.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": 0.349
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": 0.349
       },
       "expect": [
         {
@@ -313,8 +313,8 @@
       "name": "load_zero_endpoint_is_valid",
       "description": "Zero is an inclusive valid load endpoint and can support an over-staging finding.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": 0.0
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": 0.0
       },
       "expect": [
         {
@@ -353,8 +353,8 @@
       "name": "load_one_endpoint_is_valid",
       "description": "One is an inclusive valid load endpoint and is outside the low-load region.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": 1.0
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": 1.0
       },
       "expect": [
         {
@@ -387,7 +387,7 @@
       "name": "stage_overlap_ends_one_tick_before_persistence",
       "description": "A second stage drops out one evaluator step before 900 seconds and never alarms.",
       "inputs": {
-        "boiler_stage_count": [
+        "Active_Boiler_Stage_Count": [
           {
             "t": 0,
             "value": 2
@@ -397,7 +397,7 @@
             "value": 1
           }
         ],
-        "hw_plant_load_fraction": 0.2
+        "Hot_Water_Plant_Load_Fraction": 0.2
       },
       "expect": [
         {
@@ -418,7 +418,7 @@
       "name": "mature_alarm_clears_when_stage_drops",
       "description": "A mature over-staging alarm clears immediately when the extra boiler stops firing.",
       "inputs": {
-        "boiler_stage_count": [
+        "Active_Boiler_Stage_Count": [
           {
             "t": 0,
             "value": 2
@@ -428,7 +428,7 @@
             "value": 1
           }
         ],
-        "hw_plant_load_fraction": 0.2
+        "Hot_Water_Plant_Load_Fraction": 0.2
       },
       "expect": [
         {
@@ -461,8 +461,8 @@
       "name": "mature_alarm_clears_when_load_rises",
       "description": "A real load increase clears the low-load premise even while two boilers continue firing.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": [
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": [
           {
             "t": 0,
             "value": 0.2
@@ -504,7 +504,7 @@
       "name": "two_short_overlaps_do_not_accumulate",
       "description": "Separated transient stage overlaps each receive a fresh timer.",
       "inputs": {
-        "boiler_stage_count": [
+        "Active_Boiler_Stage_Count": [
           {
             "t": 0,
             "value": 2
@@ -522,7 +522,7 @@
             "value": 1
           }
         ],
-        "hw_plant_load_fraction": 0.2
+        "Hot_Water_Plant_Load_Fraction": 0.2
       },
       "expect": [
         {
@@ -543,8 +543,8 @@
       "name": "load_rise_resets_timer",
       "description": "A temporary load rise resets persistence before the original low-load condition returns.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": [
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": [
           {
             "t": 0,
             "value": 0.2
@@ -584,7 +584,7 @@
       "name": "stage_drop_resets_timer",
       "description": "A one-stage interval resets persistence before the second stage returns.",
       "inputs": {
-        "boiler_stage_count": [
+        "Active_Boiler_Stage_Count": [
           {
             "t": 0,
             "value": 2
@@ -598,7 +598,7 @@
             "value": 2
           }
         ],
-        "hw_plant_load_fraction": 0.2
+        "Hot_Water_Plant_Load_Fraction": 0.2
       },
       "expect": [
         {
@@ -625,8 +625,8 @@
       "name": "load_threshold_chatter_resets_delay",
       "description": "Load alternating around 0.35 never stays low for the full delay.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": [
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": [
           {
             "t": 0,
             "value": 0.349
@@ -672,7 +672,7 @@
       "name": "stage_count_chatter_resets_delay",
       "description": "A second stage repeatedly entering and leaving below the proof duration never matures.",
       "inputs": {
-        "boiler_stage_count": [
+        "Active_Boiler_Stage_Count": [
           {
             "t": 0,
             "value": 2
@@ -698,7 +698,7 @@
             "value": 1
           }
         ],
-        "hw_plant_load_fraction": 0.2
+        "Hot_Water_Plant_Load_Fraction": 0.2
       },
       "expect": [
         {
@@ -719,8 +719,8 @@
       "name": "negative_load_is_not_evaluable",
       "description": "A negative derived load is numerically low, but the in-graph range gate blocks the alarm and exposes NO_EVAL.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": -0.1
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": -0.1
       },
       "expect": [
         {
@@ -753,8 +753,8 @@
       "name": "load_above_one_is_not_evaluable",
       "description": "A derived load above one is invalid; yLoadOk prevents a false healthy interpretation even though low-load is false.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": 1.1
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": 1.1
       },
       "expect": [
         {
@@ -787,8 +787,8 @@
       "name": "enabled_count_misbinding_raw_false_positive",
       "description": "Counting enabled or available boilers instead of firing machines can create this raw alarm; the derivation contract must reject that binding.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": 0.1
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": 0.1
       },
       "expect": [
         {
@@ -821,8 +821,8 @@
       "name": "redundancy_warmup_is_host_excluded",
       "description": "Two firing boilers during an emergency-redundancy or warm-up interval are raw over-staging but explicitly outside normal automatic sequencing.",
       "inputs": {
-        "boiler_stage_count": 2,
-        "hw_plant_load_fraction": 0.2
+        "Active_Boiler_Stage_Count": 2,
+        "Hot_Water_Plant_Load_Fraction": 0.2
       },
       "expect": [
         {

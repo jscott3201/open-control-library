@@ -25,8 +25,8 @@ playbooks: [unnecessary-plant-operation, stuck-actuator]
 operating_states: all
 preconditions: "ahu_clg_vlv_max must span every cooling load the loop serves, not the AHUs someone remembered. A maximum taken over a subset reads 0% while an unmonitored coil is wide open, which is exactly the case the fault claims to have excluded — and on a CHW loop the unmonitored load is rarely another AHU. Computer-room units, lab equipment, chilled beams, process heat exchangers and fan coils all hold legitimate demand that an AHU-only aggregate cannot see, and a plant serving them alarms here every hour it works correctly. Either extend the aggregate to those valves or do not bind the rule. no_demand_flow_threshold ships as a placeholder in L/s and MUST be fitted to roughly 10% of the loop's design flow before any verdict means anything (see Deviations); the reference publishes the fitting rule, not the number. chw_flow must be in L/s — the rule converts nothing — and must read a true zero on a dead loop: a magnetic meter with a standing zero offset, or an ultrasonic meter reporting noise on an empty pipe, holds the flow conjunct true forever and turns this into a permanent alarm on a plant that is off. The loop must be variable-flow on modulating two-way valves. A three-way-valve loop circulates near design flow with every coil diverted to its bypass, so the rule fires continuously and means nothing; a loop whose valves are two-position has no meaningful maximum either. Windows where flow with no demand is the sequence working — a chiller pump-down, a scheduled proof-of-operation run, freeze or condensation protection — are the host's to exclude, because the graph has no way to tell them from waste. When the aggregate is stale, partial, or missing the verdict is NO_EVAL, not healthy: there is no in-rule evaluability output, since a stale feed and a genuinely shut valve are the same number at the boundary."
 points:
-  - chw_flow
-  - ahu_clg_vlv_max
+  - Leaving_Chilled_Water_Flow_Sensor
+  - Max_Cooling_Valve_Commanded_Position
 outputs:
   - name: yFault
     description: True while the CHW distribution loop has carried more than no_demand_flow_threshold with every served cooling valve commanded below valve_closed_threshold, continuously for at least alarm_delay
@@ -55,9 +55,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:83120dafbabd3383115e435dee84e1dccd7a6517065050bf88ca2455720bf01f"
+  content_id: "oce:canon1:64236c3e08f6a5713a45d12cb569aaeb31c26d638398c1308c1d22de1b4b2ed9"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:33ef6199543294450d7d8d924e0e85b8"
+  spec_id: "spec:fnv1a128:c14f821b56b4185fe1f5e933324cb82a"
   mutants: { caught: 3, total: 3 }
 ---
 

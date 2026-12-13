@@ -32,7 +32,7 @@
       "name": "healthy_variation_below_slack",
       "description": "dTerror wanders over 0.05, 0.83 and 1.60 degC — plus and minus one sigma about the commissioned 0.44 degC, then out to just inside 3 sigma. |z| never clears slack_k, so neither accumulator ever leaves zero. This is what the slack parameter is for.",
       "inputs": {
-        "vav_dat": [
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": [
           { "t": 0, "value": 13.83 },
           { "t": 600, "value": 13.05 },
           { "t": 1200, "value": 14.6 },
@@ -52,9 +52,9 @@
           { "t": 9600, "value": 13.83 },
           { "t": 10200, "value": 14.6 }
         ],
-        "sat": 13.0,
-        "rht_vlv_cmd": 0.0,
-        "occ_scheduled": true
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 13.0,
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 10800, "equals": false },
@@ -69,10 +69,10 @@
       "name": "leak_accumulates_to_alarm",
       "description": "A 5.0 degC rise across a coil commanded shut — inside the 3.7 to 11.9 degF band the source measured on its stuck valve (Table 3). z = 11.7, so each sample banks 8.69 and the twelfth accumulating sample carries S past h = 100 at t = 4260 s.",
       "inputs": {
-        "vav_dat": 18.0,
-        "sat": 13.0,
-        "rht_vlv_cmd": 0.0,
-        "occ_scheduled": true
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": 18.0,
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 13.0,
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 4140, "equals": false },
@@ -86,10 +86,10 @@
       "name": "negative_bias_accumulates_on_low_side",
       "description": "The mirror direction: the discharge reads 5.0 degC BELOW the broadcast supply temperature, which no leak can produce. T accumulates, yLow rises and yHigh stays down — the direction flags are what separate a leaking coil from a broken dT channel.",
       "inputs": {
-        "vav_dat": 8.0,
-        "sat": 13.0,
-        "rht_vlv_cmd": 0.0,
-        "occ_scheduled": true
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": 8.0,
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 13.0,
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 4020, "equals": false },
@@ -103,10 +103,10 @@
       "name": "unoccupied_resets_mid_accumulation",
       "description": "At the last armed tick (4080 s), nine increments put S near 78.2; the schedule drops at 4140 s. The accumulator goes to zero rather than freezing, so the return to occupancy at 4380 s costs a fresh warmup hour and a fresh climb: the alarm lands at 8640 s instead of 4260 s.",
       "inputs": {
-        "vav_dat": 18.0,
-        "sat": 13.0,
-        "rht_vlv_cmd": 0.0,
-        "occ_scheduled": [
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": 18.0,
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 13.0,
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Occupied_Mode_Status": [
           { "t": 0, "value": true },
           { "t": 4140, "value": false },
           { "t": 4380, "value": true }
@@ -125,10 +125,10 @@
       "name": "warmup_hour_runs_from_the_occupied_transition",
       "description": "Occupancy starts at t = 1800 s, so the excluded hour ends at 5400 s and not at 3600 s: the source's first-hour rule is measured from the transition, not from controller start. The twelfth accumulating sample is at 6060 s; the window asserts the alarm from 6120 s.",
       "inputs": {
-        "vav_dat": 18.0,
-        "sat": 13.0,
-        "rht_vlv_cmd": 0.0,
-        "occ_scheduled": [
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": 18.0,
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 13.0,
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Occupied_Mode_Status": [
           { "t": 0, "value": false },
           { "t": 1800, "value": true }
         ]
@@ -144,14 +144,14 @@
       "name": "reheat_command_resets_accumulator",
       "description": "S reaches 78.2, the coil is commanded open at 4140 s and shut at 4500 s, and the accumulator is back at zero when the valve shuts again — the source's own reading of its Figure 13 (the dT CUSUM is reset to zero when the valve is not full close). The climb restarts from nothing and the alarm lands at 5160 s, not the 4620 s a held accumulator would give.",
       "inputs": {
-        "vav_dat": 18.0,
-        "sat": 13.0,
-        "rht_vlv_cmd": [
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": 18.0,
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 13.0,
+        "Valve_Position_Command__Reheat_Valve": [
           { "t": 0, "value": 0.0 },
           { "t": 4140, "value": 50.0 },
           { "t": 4500, "value": 0.0 }
         ],
-        "occ_scheduled": true
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5040, "equals": false },
@@ -165,13 +165,13 @@
       "name": "alarm_clears_as_accumulator_drains_through_h",
       "description": "After the alarm at 4260 s the rise falls back to 1.415 degC, inside the slack band, and S drains at 0.5 per sample from 104.3. Both sides of h at the accumulator level: still true at 4680 s (S = 100.8), false from 4860 s (S = 99.3). The comparison is strict and there is no persistence timer to unwind.",
       "inputs": {
-        "vav_dat": [
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": [
           { "t": 0, "value": 18.0 },
           { "t": 4320, "value": 14.415 }
         ],
-        "sat": 13.0,
-        "rht_vlv_cmd": 0.0,
-        "occ_scheduled": true
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 13.0,
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 4140, "equals": false },
@@ -183,10 +183,10 @@
       "name": "reheat_open_throughout_channel_silent",
       "description": "A 5.0 degC rise across a coil commanded 50% open is the coil doing its job. No reheat-off sample exists all run, both accumulators stay at zero, and yReheatOk stays false so the host reports NO_EVAL rather than a healthy box.",
       "inputs": {
-        "vav_dat": 18.0,
-        "sat": 13.0,
-        "rht_vlv_cmd": 50.0,
-        "occ_scheduled": true
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": 18.0,
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 13.0,
+        "Valve_Position_Command__Reheat_Valve": 50.0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 10800, "equals": false },
@@ -199,8 +199,8 @@
       "name": "a_high_discharge_sum_equal_to_one_hundred_stays_clear",
       "description": "The coil is commanded shut and occupancy has qualified before the discharge changes at 4200 s. With supply at 16 degrees, the 0.44 degree fitted mean, 0.39 degree scale and slack 3 give a high-direction sum of 12 x 7.25 + 13 x 1 = 100 at 5640 s. Equality is clear; the return to supply temperature at 5700 s drains the sum.",
       "inputs": {
-        "sat": 16,
-        "vav_dat": [
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 16,
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": [
           {
             "t": 0,
             "value": 16
@@ -218,8 +218,8 @@
             "value": 16
           }
         ],
-        "rht_vlv_cmd": 0,
-        "occ_scheduled": true
+        "Valve_Position_Command__Reheat_Valve": 0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         {
@@ -246,8 +246,8 @@
       "name": "a_low_discharge_sum_equal_to_one_hundred_stays_clear",
       "description": "The coil is commanded shut and occupancy has qualified before the discharge changes at 4200 s. With supply at 16 degrees, the 0.44 degree fitted mean, 0.39 degree scale and slack 3 give a low-direction sum of 13 x 5.5 + 12 x 2.375 = 100 at 5640 s. Equality is clear; the return to supply temperature at 5700 s drains the sum.",
       "inputs": {
-        "sat": 16,
-        "vav_dat": [
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit": 16,
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box": [
           {
             "t": 0,
             "value": 16
@@ -265,8 +265,8 @@
             "value": 16
           }
         ],
-        "rht_vlv_cmd": 0,
-        "occ_scheduled": true
+        "Valve_Position_Command__Reheat_Valve": 0,
+        "Occupied_Mode_Status": true
       },
       "expect": [
         {

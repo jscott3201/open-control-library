@@ -1,10 +1,14 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "vfd",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Variable_Frequency_Drive"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
-      "verified_version": "1.4.4"
+      "verified_version": "1.5.0"
     },
     "s223": {
       "iri": "http://data.ashrae.org/standard223#",
@@ -16,24 +20,33 @@
     },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     },
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "notes": "Variable frequency drive point dictionary. The VFD family's rules are application-agnostic (fan, pump); the process-variable pair is deliberately untyped beyond 'the controlled variable in its own units' and marked provisional. Owning equipment: brick:Variable_Frequency_Drive (verified in Brick 1.4.4). ASHRAE 223 mappings were checked against local artifact 223p-1.0.0-ppr2.1.ttl, SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573; this is a public-review artifact pin, not a claim of a later published release.",
+  "notes": "Variable frequency drive point dictionary. The VFD family's rules are application-agnostic (fan, pump); the process-variable pair is deliberately untyped beyond 'the controlled variable in its own units' and marked provisional. Owning equipment: brick:Variable_Frequency_Drive (verified in Brick 1.5.0). ASHRAE 223 mappings were checked against local artifact 223p-1.0.0-ppr2.1.ttl, SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573; this is a public-review artifact pin, not a claim of a later published release.",
   "imports": [],
-  "aliases": [],
   "points": [
     {
-      "name": "vfd_speed_cmd",
+      "name": "Speed_Setpoint",
+      "label": "vfd_speed_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Speed_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "VFD speed command (0-100%)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Speed_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty on the VFD via hasProperty",
         "property_class": "QuantifiableActuatableProperty",
@@ -43,15 +56,21 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "brick:Speed_Setpoint is an exact Brick 1.4.4 class, but Brick's inherited Speed quantity does not list PERCENT as an applicable unit; the normalized percent binding is therefore provisional. ASHRAE 223 PPR2.1's g36:FanWithVFD shape explicitly uses a QuantifiableActuatableProperty with quantity kind DimensionlessRatio for the drive speed command; this dictionary narrows that ratio to PERCENT."
+      "notes": "brick:Speed_Setpoint is an exact Brick 1.5.0 class, but Brick's inherited Speed quantity does not list PERCENT as an applicable unit; the normalized percent binding is therefore provisional. ASHRAE 223 PPR2.1's g36:FanWithVFD shape explicitly uses a QuantifiableActuatableProperty with quantity kind DimensionlessRatio for the drive speed command; this dictionary narrows that ratio to PERCENT."
     },
     {
-      "name": "vfd_speed",
+      "name": "Motor_Speed_Sensor",
+      "label": "vfd_speed",
+      "class": {
+        "ontology": "brick",
+        "name": "Motor_Speed_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "VFD speed feedback (0-100%)",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Motor_Speed_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty on the driven motor via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -61,37 +80,63 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "brick:Motor_Speed_Sensor is an exact Brick 1.4.4 class and brick:Speed_Status is the drive-reported alternative, but Brick's inherited Speed quantity does not list PERCENT as an applicable unit; the normalized percent binding is therefore provisional. Bind whichever the site trends, but note VFD-0001 diagnosis 5 (tachometer failure) argues for the drive-reported value where both exist. ASHRAE 223 represents the normalized feedback as a DimensionlessRatio QuantifiableObservableProperty in PERCENT."
+      "notes": "brick:Motor_Speed_Sensor is an exact Brick 1.5.0 class, but Brick's inherited Speed quantity does not list PERCENT as an applicable unit; the normalized percent binding is therefore provisional. Bind whichever the site trends, but note VFD-0001 diagnosis 5 (tachometer failure) argues for the drive-reported value where both exist. ASHRAE 223 represents the normalized feedback as a DimensionlessRatio QuantifiableObservableProperty in PERCENT."
     },
     {
-      "name": "vfd_process_value",
+      "name": "Sensor__process",
+      "label": "vfd_process_value",
+      "class": {
+        "ontology": "brick",
+        "name": "Sensor"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "process",
+        "binds": "VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop."
+      },
       "description": "Controlled process variable (pressure, flow, or temperature — the loop's PV, in its own units)",
       "kind": "real",
       "unit": "1",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "Deliberately generic: the VFD family's rules compare PV against setpoint in whatever unit the loop uses, and VFD-0002's pv_error_threshold is set in those same units. Semantic tags belong on the application-specific point (duct static pressure, water differential pressure, ...) that the host binds here."
     },
     {
-      "name": "vfd_process_sp",
+      "name": "Setpoint__process",
+      "label": "vfd_process_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Setpoint"
+      },
+      "component": null,
+      "belonging": null,
+      "role": {
+        "name": "process",
+        "binds": "VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop."
+      },
       "description": "Setpoint for the controlled process variable (same units as vfd_process_value)",
       "kind": "real",
       "unit": "1",
       "qudt_unit": null,
-      "brick": null,
       "s223": null,
       "provisional": true,
       "notes": "See vfd_process_value; the pair must be bound from the same loop in the same units."
     },
     {
-      "name": "vfd_enable_cmd",
+      "name": "VFD_Enable_Command",
+      "label": "vfd_enable_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "VFD_Enable_Command"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Final BAS command requesting VFD operation/control",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "VFD_Enable_Command",
       "s223": {
         "pattern": "EnumeratedActuatableProperty on the VFD via hasProperty, with hasEnumerationKind Binary-OnOff",
         "property_class": "EnumeratedActuatableProperty",
@@ -102,15 +147,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:VFD_Enable_Command is an exact Brick 1.4.4 class. Bind the final drive-level command downstream of schedule and normal equipment interlocks; a system request several sequence layers upstream is not equivalent. ASHRAE 223 represents the command as an EnumeratedActuatableProperty with s223:Binary-OnOff."
+      "notes": "brick:VFD_Enable_Command is an exact Brick 1.5.0 class. Bind the final drive-level command downstream of schedule and normal equipment interlocks; a system request several sequence layers upstream is not equivalent. ASHRAE 223 represents the command as an EnumeratedActuatableProperty with s223:Binary-OnOff."
     },
     {
-      "name": "vfd_auto_status",
+      "name": "Manual_Auto_Status",
+      "label": "vfd_auto_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Manual_Auto_Status"
+      },
+      "component": null,
+      "belonging": null,
       "description": "True when the drive is accepting remote automatic control from the BAS/control loop",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Manual_Auto_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the VFD via hasProperty, with hasEnumerationKind Binary-Logical and hasAspect Aspect-OperatingMode; true denotes the deployment's verified remote-auto state",
         "property_class": "EnumeratedObservableProperty",
@@ -123,15 +174,21 @@
         ]
       },
       "provisional": true,
-      "notes": "brick:Manual_Auto_Status is exact in Brick 1.4.4 for manual-versus-automatic operation, but it does not by itself prove that 'auto' is remote BAS control rather than a drive-local automatic source; that deployment-specific narrowing keeps this canonical point provisional. Enabled and automatic are not equivalent. ASHRAE 223 uses a Binary-Logical EnumeratedObservableProperty with Aspect-OperatingMode whose true value must be mapped to the verified remote-auto state."
+      "notes": "brick:Manual_Auto_Status is exact in Brick 1.5.0 for manual-versus-automatic operation, but it does not by itself prove that 'auto' is remote BAS control rather than a drive-local automatic source; that deployment-specific narrowing keeps this canonical point provisional. Enabled and automatic are not equivalent. ASHRAE 223 uses a Binary-Logical EnumeratedObservableProperty with Aspect-OperatingMode whose true value must be mapped to the verified remote-auto state."
     },
     {
-      "name": "vfd_bypass_status",
+      "name": "Bypass_Status",
+      "label": "vfd_bypass_status",
+      "class": {
+        "ontology": "oco",
+        "name": "Bypass_Status"
+      },
+      "component": null,
+      "belonging": null,
       "description": "True while the motor is operating through a bypass path rather than regulated VFD output",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": null,
       "s223": {
         "pattern": "EnumeratedObservableProperty on the drive/bypass assembly via hasProperty, with hasEnumerationKind Binary-Logical and hasAspect Aspect-OperatingMode",
         "property_class": "EnumeratedObservableProperty",
@@ -144,7 +201,7 @@
         ]
       },
       "provisional": true,
-      "notes": "Brick 1.4.4 has brick:Bypass_Command but no exact bypass-status class; using the command would confuse request with proof, so the Brick mapping is null. In ASHRAE 223 this is a Binary-Logical observable operating-mode property on the drive/bypass assembly; native bypass-contactor proof may instead be represented as Binary-OnOff, but the canonical binding still means confirmed active bypass, not a request. Approved emergency or maintenance bypass is an operating-state exclusion, not a different point meaning."
+      "notes": "Brick 1.5.0 has brick:Bypass_Command but no exact bypass-status class; using the command would confuse request with proof, so use oco:Bypass_Status. In ASHRAE 223 this is a Binary-Logical observable operating-mode property on the drive/bypass assembly; native bypass-contactor proof may instead be represented as Binary-OnOff, but the canonical binding still means confirmed active bypass, not a request. Approved emergency or maintenance bypass is an operating-state exclusion, not a different point meaning."
     }
   ]
 }

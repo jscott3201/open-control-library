@@ -1,10 +1,11 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "zone",
+  "equipment_class": null,
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
-      "verified_version": "1.4.4"
+      "verified_version": "1.5.0"
     },
     "s223": {
       "iri": "http://data.ashrae.org/standard223#",
@@ -12,24 +13,33 @@
     },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     },
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
   "imports": [],
-  "aliases": [],
   "notes": "Zone point dictionary. These records describe the occupied space independently of the equipment serving it.",
   "points": [
     {
-      "name": "zone_temp",
+      "name": "Zone_Air_Temperature_Sensor",
+      "label": "zone_temp",
+      "class": {
+        "ontology": "brick",
+        "name": "Zone_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": "space",
       "description": "Zone air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Zone_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty on the Zone (DomainSpace) via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -39,15 +49,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Zone_Air_Temperature_Sensor grep-verified in Brick 1.4.4. 223P attachment is to the zone DomainSpace rather than the VAV box; no reference-model instance checked for the zone-side pattern, but the property class and quantitykind (Temperature, DEG_C) follow the AHU temperature points."
+      "notes": "brick:Zone_Air_Temperature_Sensor checked in Brick 1.5.0. 223P attachment is to the zone DomainSpace rather than the VAV box; no reference-model instance checked for the zone-side pattern, but the property class and quantitykind (Temperature, DEG_C) follow the AHU temperature points."
     },
     {
-      "name": "zone_temp_sp_htg",
+      "name": "Heating_Zone_Air_Temperature_Setpoint",
+      "label": "zone_temp_sp_htg",
+      "class": {
+        "ontology": "brick",
+        "name": "Heating_Zone_Air_Temperature_Setpoint"
+      },
+      "component": null,
+      "belonging": "space",
       "description": "Zone heating temperature setpoint",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Zone_Air_Heating_Temperature_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty",
         "property_class": "QuantifiableActuatableProperty",
@@ -59,15 +75,21 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Zone_Air_Heating_Temperature_Setpoint grep-verified in Brick 1.4.4. Bind the ACTIVE (occupied-mode) heating setpoint the loop is controlling to, not a schedule default — same active-setpoint convention as the AHU dictionary's sat_sp."
+      "notes": "brick:Heating_Zone_Air_Temperature_Setpoint checked in Brick 1.5.0. Bind the ACTIVE (occupied-mode) heating setpoint the loop is controlling to, not a schedule default — same active-setpoint convention as the AHU dictionary's sat_sp."
     },
     {
-      "name": "zone_temp_sp_clg",
+      "name": "Cooling_Zone_Air_Temperature_Setpoint",
+      "label": "zone_temp_sp_clg",
+      "class": {
+        "ontology": "brick",
+        "name": "Cooling_Zone_Air_Temperature_Setpoint"
+      },
+      "component": null,
+      "belonging": "space",
       "description": "Zone cooling temperature setpoint",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Zone_Air_Cooling_Temperature_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty",
         "property_class": "QuantifiableActuatableProperty",
@@ -79,15 +101,21 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Zone_Air_Cooling_Temperature_Setpoint grep-verified in Brick 1.4.4. Active-setpoint convention as zone_temp_sp_htg."
+      "notes": "brick:Cooling_Zone_Air_Temperature_Setpoint checked in Brick 1.5.0. Active-setpoint convention as zone_temp_sp_htg."
     },
     {
-      "name": "occ_sensor",
+      "name": "Occupancy_Sensor",
+      "label": "occ_sensor",
+      "class": {
+        "ontology": "brick",
+        "name": "Occupancy_Sensor"
+      },
+      "component": null,
+      "belonging": "space",
       "description": "Occupancy sensor state (TRUE = occupied detected)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Occupancy_Sensor",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the occupancy Sensor via hasProperty",
         "property_class": "EnumeratedObservableProperty",

@@ -124,11 +124,14 @@ PR_GATE = {
     "no-secret-scan": ("bash .github/scripts/check-no-secrets.sh",),
     "lint": (
         INSTALL_REQUIREMENTS,
+        "python3 scripts/changelog.py check",
+        "python3 -m unittest discover -s scripts -p 'test_changelog.py' -v",
+        "python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v",
         "python3 tools/lint/svg_fitment.py",
         "python3 tools/lint/registry.py",
         "python3 tools/lint/catalog.py",
         "python3 tools/lint/package.py",
-        "python3 tools/lint/point_semantics.py",
+        "bash .github/scripts/pinned-sources.sh ontology",
         "python3 -m unittest discover -s tools/lint/tests -v",
         "python3 tools/lint/routine_schemas.py",
         "python3 tools/lint/routine_semantics.py",
@@ -147,6 +150,9 @@ PR_GATE = {
         INSTALL_OCE,
         "python3 tools/dataset_harness/record_build.py",
         INSTALL_REQUIREMENTS,
+        "bash .github/scripts/pinned-sources.sh ontology",
+        "python3 tools/lint/point_semantics.py",
+        "python3 -m unittest tools.lint.tests.pinned_input_limit -v",
         "python3 tools/generate_registry.py --check",
         "python3 tools/lint/verification_coverage.py",
         (
@@ -251,6 +257,7 @@ CHECKOUT_INPUTS = {
     "pr-gate.yml": {"persist-credentials": False},
     "release-gate.yml": {"ref": CHECKOUT_REF_USE, "persist-credentials": False},
 }
+CHANGELOG_JOBS = {("pr-gate.yml", "lint"), ("release-gate.yml", "gate")}
 # Jobs that check the library out one level down, beside the pinned sources.
 CHECKOUT_PATH = {
     ("pr-gate.yml", "verify"): "open-control-library",
@@ -513,6 +520,8 @@ def check_checkouts(name: str, workflow: dict) -> list[str]:
         pinned = dict(CHECKOUT_INPUTS[name])
         if (name, job_id) in CHECKOUT_PATH:
             pinned["path"] = CHECKOUT_PATH[(name, job_id)]
+        if (name, job_id) in CHANGELOG_JOBS:
+            pinned["fetch-depth"] = 0
         for index, step in enumerate(steps_of(job), start=1):
             if not str(step.get("uses", "")).lower().startswith("actions/checkout@"):
                 continue
@@ -705,7 +714,7 @@ def check_gate_script(path: Path) -> list[str]:
                 fail(f"function `{function}` ends before the pinned line"
                      f" `{pinned[len(body)]}`")
 
-    direct, called = set(), set()
+    direct, called = [], set()
     for line in top:
         if not STEP_CALL.match(line):
             continue
@@ -720,9 +729,9 @@ def check_gate_script(path: Path) -> list[str]:
             fail(f"the step `{line}` holds a control operator; a step line is one command, so"
                  " that the result `step` records is that command's")
         elif command[0] == "env":
-            direct.add(command[1:])
+            direct.append(command[1:])
         elif command[0] not in functions:
-            direct.add(command)
+            direct.append(command)
         elif len(command) > 1 or command[0] not in SCRIPT_STEP_FUNCTIONS:
             fail(f"the step `{line}` calls a function of the script that is not a pinned step"
                  " function, or calls one with arguments")
@@ -737,7 +746,11 @@ def check_gate_script(path: Path) -> list[str]:
     for command, written in pinned_direct.items():
         if command not in direct:
             fail(f"no step runs the gate command `{written}`, which pr-gate.yml runs")
-    for command in sorted(direct - set(pinned_direct)):
+    fetch = words("bash .github/scripts/pinned-sources.sh ontology")
+    lint = words("python3 tools/lint/point_semantics.py")
+    if fetch in direct and lint in direct and direct.index(fetch) > direct.index(lint):
+        fail("the ontology fetch must precede the point semantic lint")
+    for command in sorted(set(direct) - set(pinned_direct)):
         fail(f"a step runs `{shlex.join(command)}`, which the pin does not list and"
              " pr-gate.yml does not run")
     for function in SCRIPT_STEP_FUNCTIONS:

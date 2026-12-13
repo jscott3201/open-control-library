@@ -1,8 +1,8 @@
 sequence tower_0002
 derived_from none
-in tower_entering_temp : Real
-in tower_leaving_temp : Real
-in tower_fan_speed : Real
+in Leaving_Condenser_Water_Temperature_Sensor : Real
+in Entering_Condenser_Water_Temperature_Sensor : Real
+in Motor_Speed_Sensor__Cooling_Tower_Fan : Real
 out yFault : Boolean
 out yFanOk : Boolean
 block range = CDL.Reals.Subtract
@@ -18,6 +18,6 @@ fanOk.y -> gate.u2
 fanOk.y -> yFanOk
 gate.y -> persist.u
 persist.y -> yFault
-tower_entering_temp -> range.u1
-tower_leaving_temp -> range.u2
-tower_fan_speed -> fanOk.u
+Leaving_Condenser_Water_Temperature_Sensor -> range.u1
+Entering_Condenser_Water_Temperature_Sensor -> range.u2
+Motor_Speed_Sensor__Cooling_Tower_Fan -> fanOk.u

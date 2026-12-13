@@ -25,9 +25,9 @@ playbooks: [simultaneous-hc]
 operating_states: "all (fan running)"
 preconditions: "Supply fan running — a coil lockout only matters while the unit moves air. The OAT reading must be trustworthy: a biased outdoor sensor produces this exact signature with no lockout defect present (diagnosis 4), so hosts should gate on OAT data quality. When either gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - htg_vlv_cmd
-  - clg_vlv_cmd
-  - oat
+  - Valve_Position_Command__Heating_Valve
+  - Valve_Position_Command__Cooling_Valve
+  - Outside_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while a coil has been open past valve_open_threshold on the wrong side of its OAT lockout for at least alarm_delay
@@ -61,9 +61,9 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:50ee57f7d0d3a4cb3cb325b8f992f3076524216fb33f151d28ddf17ac957d361"
+  content_id: "oce:canon1:8f70af7b6a3f4b3051e41eb1dd10544c1f074aa722735d5645504e7a7cf583c3"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:f7ec19f30f4e4fa9dfeffa0ad782404f"
+  spec_id: "spec:fnv1a128:8718b475fa75a16b30500ca781ec7411"
   mutants: { caught: 6, total: 6 }
 ---
 

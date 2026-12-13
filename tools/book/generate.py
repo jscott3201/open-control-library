@@ -129,6 +129,7 @@ def render_fault_page(
             canonical_family = Path(resolved.path).name.removesuffix(".points.json")
             links.append(
                 f"[`{point}`](../../points/{canonical_family}.md#{resolved.name})"
+                f" (`{resolved.record['label']}`)"
             )
         linked = ", ".join(links)
         out.append(f"**Points:** {linked}\n")
@@ -227,17 +228,32 @@ def build_points(point_corpus, dest=None):
         out = [f"# Point Dictionary: {family.upper()}\n"]
         if d.get("notes"):
             out.append(f"{d['notes']}\n")
-        out.append("| Point | Kind | Unit | Brick | Derived | Provisional |\n|---|---|---|---|---|---|")
+        out.append("| Point | Kind | Unit | Class | Derived | Provisional |\n|---|---|---|---|---|---|")
         for p in pts:
             out.append(
                 f"| [`{p['name']}`](#{p['name']}) | {p.get('kind')} | {p.get('unit')} "
-                f"| {p.get('brick') or '—'} | {'✓' if p.get('derived') else ''} "
+                f"| `{p['class']['ontology']}:{p['class']['name']}` | {'✓' if p.get('derivation') else ''} "
                 f"| {'✓' if p.get('provisional') else ''} |"
             )
         out.append("")
         for p in pts:
             out.append(f'\n## {p["name"]} {{#{p["name"]}}}\n')
             out.append(p.get("description", "") + "\n")
+            out.append(f"- **Diagram label:** `{p['label']}`")
+            if p.get("role"):
+                out.append(f"- **Binding:** {p['role']['binds']}")
+            if p.get("component"):
+                out.append(f"- **Relation:** {p['component']['relation']}")
+            if p.get("belonging"):
+                out.append(f"- **Belongs to:** {p['belonging']}")
+            if dfn := p.get("derivation"):
+                function = dfn["function"]
+                computation = f"`oco:{function['name']}`" if function else dfn["computation"]
+                out.append(f"- **Computation:** {computation}")
+                if dfn['inputs']:
+                    out.append("- **Input classes:** " + ", ".join(
+                        f"`{i['ontology']}:{i['name']}`" for i in dfn["inputs"]
+                    ))
             s223 = p.get("s223")
             if s223 and s223.get("pattern"):
                 out.append(f"- **223P:** {s223['pattern']}")
@@ -245,9 +261,9 @@ def build_points(point_corpus, dest=None):
                 out.append(f"- **QUDT unit:** `{p['qudt_unit']}`")
             if p.get("notes"):
                 out.append(f"\n{p['notes']}")
-        if dictionary.aliases:
-            out.append("\n## Compatibility aliases\n")
-            for name, _ in dictionary.aliases:
+        if dictionary.imports:
+            out.append("\n## Imported points\n")
+            for name in sorted(name for path in dictionary.imports for name in point_corpus.dictionaries[path].points):
                 resolved = point_corpus.resolve_bare(dictionary_path, name)
                 canonical_family = Path(resolved.path).name.removesuffix(
                     ".points.json"

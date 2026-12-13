@@ -1,7 +1,7 @@
 sequence vfd_0001
 derived_from none
-in vfd_speed_cmd : Real
-in vfd_speed : Real
+in Speed_Setpoint : Real
+in Motor_Speed_Sensor : Real
 out yFault : Boolean
 out yCmdOk : Boolean
 block err = CDL.Reals.Subtract
@@ -19,6 +19,6 @@ cmdOk.y -> yCmdOk
 gate.y -> track.u
 track.y -> persist.u
 persist.y -> yFault
-vfd_speed_cmd -> err.u1
-vfd_speed_cmd -> cmdOk.u
-vfd_speed -> err.u2
+Speed_Setpoint -> err.u1
+Speed_Setpoint -> cmdOk.u
+Motor_Speed_Sensor -> err.u2

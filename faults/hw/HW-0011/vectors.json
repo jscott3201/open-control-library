@@ -59,9 +59,9 @@
       "name": "constant_firing_rate_first_sample_artifact",
       "description": "Constant firing_rate and satisfied HWS temperature remain clear. The firing_rate-mean crossing branch has a zero-area initialization pulse and one harmless fill artifact, neither of which can satisfy both firing_rate criteria.",
       "inputs": {
-        "boiler_firing_rate": 50.0,
-        "hws_temp": 60.0,
-        "hws_temp_sp": 60.0
+        "Firing_Rate_Sensor": 50.0,
+        "Leaving_Hot_Water_Temperature_Sensor": 60.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -88,7 +88,7 @@
       "name": "load_step_monotonic_recovery",
       "description": "After a settled baseline, firing rate moves once from 50% to 65% while HWS carries a 3 K error for only ten minutes. The response is monotonic and cannot satisfy both rolling instability lanes.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 50.0
@@ -98,7 +98,7 @@
             "value": 65.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -112,7 +112,7 @@
             "value": 60.0
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -139,7 +139,7 @@
       "name": "fast_shallow_dither",
       "description": "A four-minute firing-rate cycle crosses often but stays at +/-6 percentage points; its settled MAD is below the strict 7.5-point materiality threshold. HWS remains satisfied.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 56.0
@@ -381,8 +381,8 @@
             "value": 44.0
           }
         ],
-        "hws_temp": 60.0,
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Sensor": 60.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -409,7 +409,7 @@
       "name": "firing_mad_just_below_threshold",
       "description": "A +/-7.35-point square firing-rate wave brackets the strict 7.5-point rolling-MAD boundary from the clear side while the temperature lane is independently active.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 57.35
@@ -651,7 +651,7 @@
             "value": 42.65
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -893,7 +893,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -920,7 +920,7 @@
       "name": "firing_mad_just_above_threshold",
       "description": "A +/-7.65-point square firing-rate wave brackets the strict 7.5-point rolling-MAD boundary from the active side; fast crossings and unstable temperature permit the combined fault.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 57.65
@@ -1162,7 +1162,7 @@
             "value": 42.35
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -1404,7 +1404,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -1431,7 +1431,7 @@
       "name": "firing_rate_hunting_temperature_stable",
       "description": "Material fast firing_rate motion is present, but HWS temperature stays on setpoint; the firing_rate diagnostic can guide tuning without producing the combined fault.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -1673,8 +1673,8 @@
             "value": 35.0
           }
         ],
-        "hws_temp": 60.0,
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Sensor": 60.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -1701,7 +1701,7 @@
       "name": "slow_deep_firing_motion",
       "description": "A deep twenty-minute firing-rate cycle has large MAD but no more than six mean crossings per 1800-second window. HWS instability alone cannot create the combined fault.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 72.5
@@ -1799,7 +1799,7 @@
             "value": 27.5
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -2041,7 +2041,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -2068,8 +2068,8 @@
       "name": "temperature_unstable_firing_stable",
       "description": "HWS alternates +/-1.8 K around setpoint while firing rate is fixed. The temperature diagnostic is active after warm-up, but the combined fault remains clear.",
       "inputs": {
-        "boiler_firing_rate": 50.0,
-        "hws_temp": [
+        "Firing_Rate_Sensor": 50.0,
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -2311,7 +2311,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -2338,7 +2338,7 @@
       "name": "count_exactly_allowed",
       "description": "A repeating firing-rate pattern produces exactly six rolling-mean crossings per 1800-second window with material MAD. The strict count > 6 comparison remains clear while the temperature lane is active.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -2532,7 +2532,7 @@
             "value": 35.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -2774,7 +2774,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -2801,7 +2801,7 @@
       "name": "one_crossing_over_limit",
       "description": "A repeating seven-crossing firing-rate pattern is one event above the allowed six, with material MAD and unstable temperature; both diagnostics and the delayed fault mature after warm-up.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -3027,7 +3027,7 @@
             "value": 35.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -3269,7 +3269,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -3296,7 +3296,7 @@
       "name": "temperature_mae_exactly_threshold",
       "description": "With established firing-rate hunting, a constant absolute HWS error of exactly 1.5 K leaves the strict rolling-MAE comparison false and blocks the fault.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -3538,7 +3538,7 @@
             "value": 35.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.5
@@ -3780,7 +3780,7 @@
             "value": 58.5
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -3807,7 +3807,7 @@
       "name": "temperature_mae_just_over_threshold",
       "description": "A 1.515 K mean absolute HWS error brackets the rolling-MAE boundary from the active side while firing rate is materially hunting.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -4049,7 +4049,7 @@
             "value": 35.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.515
@@ -4291,7 +4291,7 @@
             "value": 58.485
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -4318,7 +4318,7 @@
       "name": "persistent_both_error_directions",
       "description": "Material firing-rate hunting paired with HWS alternating above and below setpoint proves the temperature statistic is symmetric and the combined fault persists.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -4560,7 +4560,7 @@
             "value": 35.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -4802,7 +4802,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -4829,7 +4829,7 @@
       "name": "one_sided_oscillatory_temperature_offset",
       "description": "HWS oscillates 3 K and 4.5 K above setpoint while firing rate hunts. Mean crossings plus MAE intentionally classify this one-sided offset as unstable; this is broader than NIST's two-sided allowance-band CUSUM.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -5071,7 +5071,7 @@
             "value": 35.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 64.5
@@ -5313,7 +5313,7 @@
             "value": 63.0
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -5340,7 +5340,7 @@
       "name": "window_aging_clears",
       "description": "The loop hunts and then firing rate settles while HWS remains 1.65 K off setpoint. Temperature remains unstable until its events age; firing crossings and MAD must also age before the combined fault clears.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -5466,7 +5466,7 @@
             "value": 50.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -5708,7 +5708,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -5747,7 +5747,7 @@
       "name": "warmup_burst_raw_behavior",
       "description": "Eight tick-rate firing changes during partial-window fill can extrapolate above the crossing limit while HWS is unstable. Both raw diagnostics overlap from 960 s; yFault is clear at 1200 s, asserts exactly at the 1260 s persistence boundary, and remains true after it. The host reports NO_EVAL through the first 1800 seconds.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 80.0
@@ -5785,7 +5785,7 @@
             "value": 50.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -6027,7 +6027,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -6090,7 +6090,7 @@
       "name": "setpoint_step_excluded_raw_behavior",
       "description": "A setpoint step at t=1800 followed by sustained materially reversing firing_rate raises the raw diagnostics and fault. Deployment must instead report NO_EVAL until reset and disturbance response are settled.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 50.0
@@ -6276,7 +6276,7 @@
             "value": 65.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -6462,7 +6462,7 @@
             "value": 63.6
           }
         ],
-        "hws_temp_sp": [
+        "Leaving_Hot_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 60.0
@@ -6498,9 +6498,9 @@
       "name": "subtick_hunting_aliases_clear",
       "description": "A host sampling once per minute cannot see an even number of reversals that occur and return between samples; the staged trace is therefore constant and every output stays clear. This pins the Nyquist limitation, not healthy plant behavior.",
       "inputs": {
-        "boiler_firing_rate": 50.0,
-        "hws_temp": 60.0,
-        "hws_temp_sp": 60.0
+        "Firing_Rate_Sensor": 50.0,
+        "Leaving_Hot_Water_Temperature_Sensor": 60.0,
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -6527,7 +6527,7 @@
       "name": "firing_mad_exact_threshold_clear",
       "description": "A +/-7.5-percentage-point square wave has exactly 7.5 points settled rolling MAD. The strict materiality comparator stays false while the temperature lane remains active.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 57.5
@@ -7493,7 +7493,7 @@
             "value": 57.5
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 61.8
@@ -7735,7 +7735,7 @@
             "value": 58.2
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -7762,7 +7762,7 @@
       "name": "temperature_count_exactly_allowed",
       "description": "Firing rate hunts materially, but HWS produces exactly six rolling-error-mean crossings per 1800-second window. The strict temperature count > 6 comparison and combined fault stay clear.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -8004,7 +8004,7 @@
             "value": 35.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 62.0
@@ -8198,7 +8198,7 @@
             "value": 58.0
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -8225,7 +8225,7 @@
       "name": "diagnostic_overlap_shorter_than_persistence",
       "description": "During host-excluded warm-up, both raw diagnostics are simultaneously true from 1680 through 1740 s, less than the 300-second final persistence. Firing hunting clears at 1800 s, so the candidate resets before maturity and yFault never asserts.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 80.0
@@ -8255,7 +8255,7 @@
             "value": 50.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -9137,7 +9137,7 @@
             "value": 50.0
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -9188,7 +9188,7 @@
       "name": "stage_change_discontinuity_is_host_excluded",
       "description": "Repeated lead/lag stage changes can make an aggregate firing-rate channel and header temperature alternate by construction. After the settled input transition, temperature instability joins firing hunting at 5280 s; yFault is clear at 5520 s, asserts exactly at 5580 s after the 300 s delay, and remains true after it. The raw graph alarms, so stable stage identity is a mandatory host gate.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 50.0
@@ -9378,7 +9378,7 @@
             "value": 80.0
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -9568,7 +9568,7 @@
             "value": 62.0
           }
         ],
-        "hws_temp_sp": 60.0
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
       },
       "expect": [
         {
@@ -9625,9 +9625,9 @@
       "name": "six_temperature_crossings_stay_above_the_rate_limit_until_the_window_fills",
       "description": "Six crossings by 1440 s have a raw half-hour pace above six at 1740 s. At the full window the count is exactly six and the strict diagnostic clears. The absolute temperature error is 4 K throughout; the host masks the raw warm-up diagnostic.",
       "inputs": {
-        "boiler_firing_rate": 32,
-        "hws_temp_sp": 56,
-        "hws_temp": [
+        "Firing_Rate_Sensor": 32,
+        "Leaving_Hot_Water_Temperature_Setpoint": 56,
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 52
@@ -9677,7 +9677,7 @@
       "name": "materiality_persists_while_the_last_sixteen_excursions_remain_in_the_window",
       "description": "Firing alternates 14 points about 50% and temperature alternates 2.875 K about target, then both settle at 3600 s. At 4380 s the 30-sample windows still contain 16 excursions: firing MAD is about 7.576 points and temperature MAE is 46/30 K. Both diagnostics remain true. When only 15 excursions remain both fall below their materiality limits.",
       "inputs": {
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 64
@@ -9923,7 +9923,7 @@
             "value": 50
           }
         ],
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 62.875
@@ -10169,7 +10169,7 @@
             "value": 60
           }
         ],
-        "hws_temp_sp": 60
+        "Leaving_Hot_Water_Temperature_Setpoint": 60
       },
       "expect": [
         {
@@ -10202,8 +10202,8 @@
       "name": "a_sample_equal_to_the_two_period_mean_splits_the_positive_run",
       "description": "Each 15-minute period contains seven +3 K samples, one target sample inside the positive run and seven -3 K samples. The full half-hour reference is exactly the target. Each equality splits the run, giving eight crossings per half hour, with firing feedback following the same pattern. Both diagnostics and their sustained overlap remain true on the stable ticks after four complete periods.",
       "inputs": {
-        "hws_temp_sp": 60,
-        "hws_temp": [
+        "Leaving_Hot_Water_Temperature_Setpoint": 60,
+        "Leaving_Hot_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 63
@@ -10273,7 +10273,7 @@
             "value": 63
           }
         ],
-        "boiler_firing_rate": [
+        "Firing_Rate_Sensor": [
           {
             "t": 0,
             "value": 80

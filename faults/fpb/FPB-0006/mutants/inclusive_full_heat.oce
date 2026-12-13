@@ -1,10 +1,10 @@
 sequence fpb_0006
 derived_from none
-in rht_vlv_cmd : Real
-in rht_coil_entering_temp : Real
-in rht_coil_leaving_temp : Real
-in rht_delta_t_expected : Real
-in fan_status : Boolean
+in Valve_Position_Command__Reheat_Valve : Real
+in Reheat_Coil_Entering_Air_Temperature_Sensor : Real
+in Reheat_Coil_Leaving_Air_Temperature_Sensor : Real
+in Expected_Reheat_Coil_Air_Temperature_Rise : Real
+in Fan_On_Off_Status__Fan : Boolean
 out yFault : Boolean
 out yBaselineOk : Boolean
 out yFullHeatCommand : Boolean
@@ -33,11 +33,11 @@ temperatureRiseLow.y -> yTemperatureRiseLow
 fanHeat.y -> candidate.u1
 candidate.y -> persist.u
 persist.y -> yFault
-rht_vlv_cmd -> belowFullHeat.u
+Valve_Position_Command__Reheat_Valve -> belowFullHeat.u
 belowFullHeat.y -> fullHeat.u
-rht_coil_entering_temp -> actualRise.u2
-rht_coil_leaving_temp -> actualRise.u1
-rht_delta_t_expected -> baselineOk.u
-rht_delta_t_expected -> residual.u1
-rht_delta_t_expected -> allowance.u
-fan_status -> fanHeat.u1
+Reheat_Coil_Entering_Air_Temperature_Sensor -> actualRise.u2
+Reheat_Coil_Leaving_Air_Temperature_Sensor -> actualRise.u1
+Expected_Reheat_Coil_Air_Temperature_Rise -> baselineOk.u
+Expected_Reheat_Coil_Air_Temperature_Rise -> residual.u1
+Expected_Reheat_Coil_Air_Temperature_Rise -> allowance.u
+Fan_On_Off_Status__Fan -> fanHeat.u1

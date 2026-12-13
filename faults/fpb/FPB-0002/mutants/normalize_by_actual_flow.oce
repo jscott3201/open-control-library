@@ -1,7 +1,7 @@
 sequence fpb_0002
 derived_from none
-in primary_airflow : Real
-in primary_airflow_sp : Real
+in Supply_Air_Flow_Sensor : Real
+in Supply_Air_Flow_Setpoint : Real
 out yFault : Boolean
 out ySetpointOk : Boolean
 out yFlowLow : Boolean
@@ -34,9 +34,9 @@ flowHigh.y -> yFlowHigh
 flowLow.y -> yFlowLow
 candidate.y -> persist.u
 persist.y -> yFault
-primary_airflow -> highResidual.u1
-primary_airflow -> lowResidual.u2
-primary_airflow_sp -> setpointOk.u
-primary_airflow -> allowedError.u
-primary_airflow_sp -> highResidual.u2
-primary_airflow_sp -> lowResidual.u1
+Supply_Air_Flow_Sensor -> highResidual.u1
+Supply_Air_Flow_Sensor -> lowResidual.u2
+Supply_Air_Flow_Setpoint -> setpointOk.u
+Supply_Air_Flow_Sensor -> allowedError.u
+Supply_Air_Flow_Setpoint -> highResidual.u2
+Supply_Air_Flow_Setpoint -> lowResidual.u1

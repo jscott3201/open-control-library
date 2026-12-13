@@ -1,7 +1,7 @@
 sequence vav_0010
 derived_from none
-in zone_temp : Real
-in zone_temp_neighbor_median : Real
+in Zone_Air_Temperature_Sensor : Real
+in Median_Neighbor_Zone_Air_Temperature : Real
 out yFault : Boolean
 out yHigh : Boolean
 out yLow : Boolean
@@ -22,5 +22,5 @@ lowCmp.y -> anyDir.u2
 lowCmp.y -> yLow
 anyDir.y -> persist.u
 persist.y -> yFault
-zone_temp -> err.u1
-zone_temp_neighbor_median -> err.u2
+Zone_Air_Temperature_Sensor -> err.u1
+Median_Neighbor_Zone_Air_Temperature -> err.u2

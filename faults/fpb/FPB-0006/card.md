@@ -24,7 +24,7 @@ related: [FPB-0003, FPB-0004, HW-0010]
 playbooks: [fan-powered-terminal-faults]
 operating_states: "hydronic-reheat FPB at stable near-full heat with proven coil-path airflow and a ready expected-delta-T model"
 preconditions: "Apply only to hydronic reheat. Hot-water supply must be available at adequate temperature, flow, and pressure; plant tracking faults make this verdict NO_EVAL. rht_delta_t_expected must be trained on known-good operation, frozen/versioned, fresh, positive, and in-domain for current fan/airflow, entering temperature, valve state, and hot-water condition. Bind the same coil-local temperatures required by FPB-0003, including PFPU branch-local sensors before mixing. fan_status must prove airflow through that coil path. Exclude startup warm-up, valve exercise, freeze protection, maintenance, unstable fan/airflow, sensor faults, and plant transitions. minimum_expected_delta_t is adoption-blocking; yBaselineOk proves only numerical positivity."
-points: [rht_vlv_cmd, rht_coil_entering_temp, rht_coil_leaving_temp, rht_delta_t_expected, fan_status]
+points: [Valve_Position_Command__Reheat_Valve, Reheat_Coil_Entering_Air_Temperature_Sensor, Reheat_Coil_Leaving_Air_Temperature_Sensor, Expected_Reheat_Coil_Air_Temperature_Rise, Fan_On_Off_Status__Fan]
 outputs:
   - name: yFault
     description: True after proven fan operation, near-full heat command, a valid expected rise, and material actual-rise deficit persist for sustained_duration
@@ -62,9 +62,9 @@ energy_impact:
   runtime_estimation: "PROXY_ESTIMATION only: combine validated coil airflow with positive expected-minus-actual rise over evaluable fault hours. Do not call the gap avoidable energy until cause is isolated."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
 verified:
-  content_id: "oce:canon1:e8c5de84732553cb07711122313f988f32f89a5a4d8bd72945fa04974e8f0724"
+  content_id: "oce:canon1:d27a0c5bfd066ec7bc085aca2f58bb790041239aebbb69c1d8a39aed6a9065f1"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:5d9c5e545fcab7e9e2b4db5edd750cdf"
+  spec_id: "spec:fnv1a128:0ca37f6325ecbda78cf5d24222df8d07"
   mutants: { caught: 3, total: 3 }
 ---
 

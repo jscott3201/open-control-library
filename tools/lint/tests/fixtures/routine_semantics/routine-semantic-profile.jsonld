@@ -7,6 +7,7 @@
     "qk": "http://qudt.org/vocab/quantitykind/",
     "unit": "http://qudt.org/vocab/unit/",
     "ocl": "urn:open-control-library:ontology:",
+    "oco": "https://w3id.org/open-control/brick#",
     "schema": "ocl:artifactVersion",
     "canonical_id": "ocl:canonicalRoutineId",
     "revision": "ocl:canonicalRoutineRevision",
@@ -87,7 +88,7 @@
       "binding": {
         "@type": "ocl:PhysicalPointBinding",
         "kind": "physical-or-bms-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_air_temperature",
+        "canonical_point_ref": "points/synthetic.points.json#Zone_Air_Temperature_Sensor",
         "brick_mapping": {
           "brick_class": "brick:Zone_Air_Temperature_Sensor"
         },
@@ -115,7 +116,7 @@
       "binding": {
         "@type": "ocl:PhysicalPointBinding",
         "kind": "physical-or-bms-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_cooling_setpoint",
+        "canonical_point_ref": "points/synthetic.points.json#Cooling_Zone_Air_Temperature_Setpoint",
         "brick_mapping": {
           "brick_class": "brick:Zone_Air_Cooling_Temperature_Setpoint"
         },
@@ -141,7 +142,7 @@
       "binding": {
         "@type": "ocl:SoftwareSignalBinding",
         "kind": "software-signal",
-        "local_class": "ocl:SoftwareSignal"
+        "local_class": "oco:SoftwareSignal"
       }
     },
     {
@@ -157,7 +158,7 @@
       "binding": {
         "@type": "ocl:DerivedSignalBinding",
         "kind": "derived-signal",
-        "local_class": "ocl:DerivedAggregate",
+        "local_class": "oco:DerivedAggregate",
         "output_id": "zone_air_temperature_max",
         "derivation_manifest_ref": "routine-derivation-manifest.jsonld#zone_air_temperature_max"
       }
@@ -175,7 +176,7 @@
       "binding": {
         "@type": "ocl:SoftwareSignalBinding",
         "kind": "software-signal",
-        "local_class": "ocl:SoftwareSignal"
+        "local_class": "oco:SoftwareSignal"
       }
     }
   ]

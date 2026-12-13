@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hw_0012.boiler_stage_count"
+          "@id": "urn:open-control-library:bundle:hw_0012.Active_Boiler_Stage_Count"
         },
         {
-          "@id": "urn:open-control-library:bundle:hw_0012.hw_plant_load_fraction"
+          "@id": "urn:open-control-library:bundle:hw_0012.Hot_Water_Plant_Load_Fraction"
         }
       ],
       "S231:hasOutput": [
@@ -521,7 +521,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0012.boiler_stage_count",
+      "@id": "urn:open-control-library:bundle:hw_0012.Active_Boiler_Stage_Count",
       "@type": "S231:IntegerInput",
       "S231:isOfDataType": {
         "@id": "S231:Integer"
@@ -533,7 +533,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hw_0012.hw_plant_load_fraction",
+      "@id": "urn:open-control-library:bundle:hw_0012.Hot_Water_Plant_Load_Fraction",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

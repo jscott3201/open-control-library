@@ -10,6 +10,7 @@
 # of the same checkouts (a tool built from the engine checkout) is fed by the same fetch.
 #
 #   bash .github/scripts/pinned-sources.sh fetch [parent]      fetch each checkout at its pin
+#   bash .github/scripts/pinned-sources.sh ontology            verify or populate target/ontology
 #   bash .github/scripts/pinned-sources.sh check [parent]      fail, naming each checkout that is
 #                                                              missing or off its pin
 #   bash .github/scripts/pinned-sources.sh toolchain [parent]  print the Rust channel named by the
@@ -27,11 +28,15 @@ mode=${1:-}
 parent=${2:-"$repo_root/.."}
 
 usage() {
-  echo "usage: bash .github/scripts/pinned-sources.sh fetch|check|toolchain [parent-directory]" >&2
+  echo "usage: bash .github/scripts/pinned-sources.sh fetch|check|toolchain|ontology [parent-directory]" >&2
   exit 2
 }
 
 case "$mode" in
+  ontology)
+    cd "$repo_root"
+    exec python3 -m tools.lint.ontology
+    ;;
   fetch | check | toolchain) ;;
   *) usage ;;
 esac

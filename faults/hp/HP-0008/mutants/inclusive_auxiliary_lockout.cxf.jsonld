@@ -8,19 +8,19 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hp_0008.aux_heat_status"
+          "@id": "urn:open-control-library:bundle:hp_0008.Heating_Start_Stop_Status__Auxiliary_Heater"
         },
         {
-          "@id": "urn:open-control-library:bundle:hp_0008.oat"
+          "@id": "urn:open-control-library:bundle:hp_0008.Outside_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:hp_0008.mode_command"
+          "@id": "urn:open-control-library:bundle:hp_0008.Mode_Command"
         },
         {
-          "@id": "urn:open-control-library:bundle:hp_0008.defrost_status"
+          "@id": "urn:open-control-library:bundle:hp_0008.Defrost_Status"
         },
         {
-          "@id": "urn:open-control-library:bundle:hp_0008.comp_status"
+          "@id": "urn:open-control-library:bundle:hp_0008.On_Off_Status__Compressor"
         }
       ],
       "S231:hasOutput": [
@@ -506,7 +506,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0008.aux_heat_status",
+      "@id": "urn:open-control-library:bundle:hp_0008.Heating_Start_Stop_Status__Auxiliary_Heater",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -518,7 +518,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0008.oat",
+      "@id": "urn:open-control-library:bundle:hp_0008.Outside_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -530,7 +530,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0008.mode_command",
+      "@id": "urn:open-control-library:bundle:hp_0008.Mode_Command",
       "@type": "S231:IntegerInput",
       "S231:isOfDataType": {
         "@id": "S231:Integer"
@@ -542,7 +542,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0008.defrost_status",
+      "@id": "urn:open-control-library:bundle:hp_0008.Defrost_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -554,7 +554,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0008.comp_status",
+      "@id": "urn:open-control-library:bundle:hp_0008.On_Off_Status__Compressor",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

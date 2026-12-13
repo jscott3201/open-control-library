@@ -26,11 +26,11 @@ playbooks: [economizer-failure]
 operating_states: "occupied with the supply fan running — both conjuncts are in the graph (occ_schedule, sf_status), because the reference writes them into the fault equation and both are canonical RTU points"
 preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point, and a stale or unknown schedule makes the verdict NO_EVAL rather than healthy. MAT must pass its integrity gate (AHU-0028, see suppressed_by): the fraction is a ratio of temperature differences, so a biased mixed-air reading moves it directly, and a low MAT biases the fraction downward when oat > rat but upward when oat < rat. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
-  - oat
-  - rat
-  - mat
-  - sf_status
-  - occ_schedule
+  - Outside_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
+  - Mixed_Air_Temperature_Sensor
+  - Fan_On_Off_Status__Supply_Fan
+  - Occupancy_Command
 outputs:
   - name: yFault
     description: True while the outdoor air fraction has stayed more than oa_deficit_margin below design_min_oa_fraction, occupied and with the supply fan running, for at least alarm_delay, with the temperature difference large enough to evaluate
@@ -66,9 +66,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:45b82201fa9b2ec2614f5f290aaf33ae60040e7a70899839ecec74977bd69745"
+  content_id: "oce:canon1:5e2be69e8b8cdf9682f0805b3bb934b8b69c75e998106d970a0f683a6278346e"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:64247e5e41e08f75056b1cebfd149d18"
+  spec_id: "spec:fnv1a128:405f8925720c3fbf621cf1a5e3e3d253"
   mutants: { caught: 3, total: 3 }
 ---
 

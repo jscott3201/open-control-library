@@ -19,8 +19,8 @@
       "name": "agreement_stopped",
       "description": "Final command and independent proof both false are healthy agreement.",
       "inputs": {
-        "tower_fan_cmd": false,
-        "tower_fan_status": false
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": false
       },
       "expect": [
         {
@@ -47,8 +47,8 @@
       "name": "agreement_running",
       "description": "Final command and independent proof both true are healthy agreement.",
       "inputs": {
-        "tower_fan_cmd": true,
-        "tower_fan_status": true
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true
       },
       "expect": [
         {
@@ -75,8 +75,8 @@
       "name": "fail_to_start_at_initialization",
       "description": "A standing start mismatch serves the full initialization-safe proof time.",
       "inputs": {
-        "tower_fan_cmd": true,
-        "tower_fan_status": false
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": false
       },
       "expect": [
         {
@@ -115,8 +115,8 @@
       "name": "unexpected_run_at_initialization",
       "description": "A standing stop mismatch serves its own complete initialization-safe proof time.",
       "inputs": {
-        "tower_fan_cmd": false,
-        "tower_fan_status": true
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true
       },
       "expect": [
         {
@@ -155,7 +155,7 @@
       "name": "normal_delayed_start_and_stop",
       "description": "Independent proof follows the final command inside both adopted windows.",
       "inputs": {
-        "tower_fan_cmd": [
+        "Start_Stop_Command__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -169,7 +169,7 @@
             "value": false
           }
         ],
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -209,8 +209,8 @@
       "name": "start_mismatch_ends_one_tick_before_proof",
       "description": "A start mismatch clearing at 60 seconds cannot mature the 120-second timer.",
       "inputs": {
-        "tower_fan_cmd": true,
-        "tower_fan_status": [
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -246,8 +246,8 @@
       "name": "stop_mismatch_ends_one_tick_before_proof",
       "description": "A stop mismatch clearing at 60 seconds cannot mature the independent timer.",
       "inputs": {
-        "tower_fan_cmd": false,
-        "tower_fan_status": [
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": true
@@ -283,8 +283,8 @@
       "name": "mature_start_alarm_recovers",
       "description": "An already-mature failure-to-start clears immediately when independent run proof arrives.",
       "inputs": {
-        "tower_fan_cmd": true,
-        "tower_fan_status": [
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -320,8 +320,8 @@
       "name": "mature_stop_alarm_recovers",
       "description": "An already-mature unexpected-run alarm clears when the fan stops.",
       "inputs": {
-        "tower_fan_cmd": false,
-        "tower_fan_status": [
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": true
@@ -357,7 +357,7 @@
       "name": "direction_reversal_restarts_timer",
       "description": "A direct mismatch reversal clears the old lane and serves the new lane's complete timer.",
       "inputs": {
-        "tower_fan_cmd": [
+        "Start_Stop_Command__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": true
@@ -367,7 +367,7 @@
             "value": false
           }
         ],
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -415,7 +415,7 @@
       "name": "command_chatter_never_matures",
       "description": "Alternating command ownership resets both direction-specific candidates.",
       "inputs": {
-        "tower_fan_cmd": [
+        "Start_Stop_Command__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": true
@@ -441,7 +441,7 @@
             "value": false
           }
         ],
-        "tower_fan_status": false
+        "Fan_On_Off_Status__Cooling_Tower_Fan": false
       },
       "expect": [
         {
@@ -468,8 +468,8 @@
       "name": "status_chatter_never_matures",
       "description": "Status chatter around a steady start command cannot accumulate across healthy samples.",
       "inputs": {
-        "tower_fan_cmd": true,
-        "tower_fan_status": [
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -521,8 +521,8 @@
       "name": "two_short_start_mismatches_do_not_accumulate",
       "description": "Separated start-proof episodes each need their own complete duration.",
       "inputs": {
-        "tower_fan_cmd": true,
-        "tower_fan_status": [
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -566,7 +566,7 @@
       "name": "pending_direction_reversal_starts_fresh_lane",
       "description": "A start mismatch reverses before maturity; the start lane never asserts and the stop lane receives a fresh timer.",
       "inputs": {
-        "tower_fan_cmd": [
+        "Start_Stop_Command__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": true
@@ -576,7 +576,7 @@
             "value": false
           }
         ],
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -618,8 +618,8 @@
       "name": "unexpected_run_chatter_never_matures",
       "description": "Stop-lane status chatter repeatedly restores healthy agreement before its proof timer matures.",
       "inputs": {
-        "tower_fan_cmd": false,
-        "tower_fan_status": [
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": true
@@ -663,8 +663,8 @@
       "name": "two_short_stop_mismatches_do_not_accumulate",
       "description": "Separated unexpected-run episodes each require their own complete duration.",
       "inputs": {
-        "tower_fan_cmd": false,
-        "tower_fan_status": [
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": true
@@ -708,8 +708,8 @@
       "name": "upstream_enable_raw_false_positive",
       "description": "A plant enable misbound as this fan's final command raises the raw start alarm for an unselected cell; the host must report NO_EVAL.",
       "inputs": {
-        "tower_fan_cmd": true,
-        "tower_fan_status": false
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": false
       },
       "expect": [
         {
@@ -730,8 +730,8 @@
       "name": "command_echo_raw_blind_spot",
       "description": "An echoed command masquerading as status keeps the raw graph clear even when physical truth is unknown; independent proof is mandatory.",
       "inputs": {
-        "tower_fan_cmd": true,
-        "tower_fan_status": true
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true
       },
       "expect": [
         {
@@ -758,8 +758,8 @@
       "name": "manual_local_run_is_host_excluded",
       "description": "A locally owned fan produces a raw unexpected-run alarm, but the host excludes the ownership window.",
       "inputs": {
-        "tower_fan_cmd": false,
-        "tower_fan_status": true
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true
       },
       "expect": [
         {

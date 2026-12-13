@@ -7,7 +7,7 @@
 
 [package]
 name = "open-control-library"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "The Open Control Library's fault bundles as data: each rule's CXF graph, vectors and card, by bundle id"
@@ -23,6 +23,10 @@ include = [
     "/LICENSE-APACHE",
     "/LICENSE-MIT",
     "/registry.json",
+    "/points/*.points.json",
+    "/routines/ontology/ontology-pins.json",
+    "/routines/ontology/ocl-vocabulary.ttl",
+    "/routines/ontology/brick-extension.nt",
     "/faults/*/*/rule.cxf.jsonld",
     "/faults/*/*/graph.cxf.jsonld",
     "/faults/*/*/vectors.json",

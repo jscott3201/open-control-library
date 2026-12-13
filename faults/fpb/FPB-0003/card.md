@@ -24,7 +24,7 @@ related: [FPB-0001, FPB-0002, FPB-0006, FCU-0005, VAV-0009]
 playbooks: [fan-powered-terminal-faults]
 operating_states: "hydronic-reheat FPB states with proven airflow through the reheat coil and no legitimate reheat request"
 preconditions: "Apply only to hydronic reheat with available hot water at meaningful temperature and pressure. fan_status must prove airflow through the evaluated coil path. Bind physical coil-local temperatures: SFPU downstream of the series fan/immediately upstream of the coil and immediately at coil outlet; PFPU immediately around the fan/reheat branch before primary/branch mixing. A mixed zone-discharge proxy is invalid unless the host supplies a validated derived coil-leaving estimate. Exclude freeze/exercise/commissioning, intentional minimum valve position, sensor faults, and warm-soak after a prior heating call. Inputs must be fresh and aligned; unmet obligations are NO_EVAL, not healthy."
-points: [rht_vlv_cmd, rht_coil_entering_temp, rht_coil_leaving_temp, fan_status]
+points: [Valve_Position_Command__Reheat_Valve, Reheat_Coil_Entering_Air_Temperature_Sensor, Reheat_Coil_Leaving_Air_Temperature_Sensor, Fan_On_Off_Status__Fan]
 outputs:
   - name: yFault
     description: True after proven coil airflow, a closed valve command, and material coil-local temperature rise persist for sustained_duration
@@ -55,9 +55,9 @@ energy_impact:
   runtime_estimation: "PROXY_ESTIMATION: fault hours times a validated coil airflow and air-side temperature rise can estimate leaked heat; do not substitute primary flow blindly for PFPU branch flow."
 emissions: {scope: "1/2", method: PROXY_EMISSIONS}
 verified:
-  content_id: "oce:canon1:cfb942e87545f72003e2477f7e84d800cb015eb781ef49d445dd3f4ed77aa9cb"
+  content_id: "oce:canon1:873794cd35312f125b021a211eddb090e14ecadbeba82d7c5c40a4d7510034ba"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:03c3495cc278228fe242977025fb8bf1"
+  spec_id: "spec:fnv1a128:225be559bc2f3a36de0d6d2a52d10d6a"
   mutants: { caught: 3, total: 3 }
 ---
 

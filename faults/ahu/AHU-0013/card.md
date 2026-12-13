@@ -25,9 +25,9 @@ playbooks: [coil-capacity]
 operating_states: "OS#3-#4 (mechanical cooling) — host-gated"
 preconditions: "Supply fan running, and the unit in one of the two mechanical-cooling operating states G36 defines by actuator signature: OS#3 (HC = 0, CC > 0, OA damper = 100%) or OS#4 (HC = 0, CC > 0, OA damper at minimum). Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, while actuators are still stroking and the coil has not caught up. `clg_vlv_cmd` must be the command the AHU controller is issuing, not a position feedback: this rule asks whether the loop has run out of capacity to ask for, and a feedback that disagrees with its command is a stuck-actuator finding (AHU-0020), not this one. `sat_sp` must be the active setpoint, including any reset — comparing against a design value the sequence is no longer holding produces a fault every mild afternoon. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - sat
-  - sat_sp
-  - clg_vlv_cmd
+  - Supply_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Setpoint
+  - Valve_Position_Command__Cooling_Valve
 outputs:
   - name: yFault
     description: True while SAT has stayed more than sat_error_threshold above its setpoint with the cooling valve commanded above cc_full_threshold, for at least alarm_delay
@@ -63,9 +63,9 @@ validation:
     scenarios: 33
     failures: 0
 verified:
-  content_id: "oce:canon1:ef744bf3a50f529273eb71c05fe1cc3cc1afaf3132c9ffe852858c2f40bbafdd"
+  content_id: "oce:canon1:77b7227bc4cb935c3ca3dd89cabaa848f0ba7071bdf9632a3a026b839313980a"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:dee943fbc91d3dc921b6d719580dcf40"
+  spec_id: "spec:fnv1a128:3fac59c87963f904a1929c92c8d9d1ac"
   mutants: { caught: 4, total: 4 }
 ---
 

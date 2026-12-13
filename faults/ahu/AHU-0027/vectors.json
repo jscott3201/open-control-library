@@ -19,7 +19,7 @@
     {
       "name": "no_override",
       "description": "Reference vector: no override anywhere in the 48 h window",
-      "inputs": { "override_active": false },
+      "inputs": { "Overridden_Status": false },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 172800, "equals": false }
       ]
@@ -28,7 +28,7 @@
       "name": "override_two_hours",
       "description": "Reference vector: a 2 h override — normal troubleshooting, well inside max_override_duration",
       "inputs": {
-        "override_active": [
+        "Overridden_Status": [
           { "t": 0, "value": true },
           { "t": 7200, "value": false }
         ]
@@ -40,7 +40,7 @@
     {
       "name": "override_forty_eight_hours",
       "description": "Reference vector: override held continuously; the two delays total 90000 s (clear through 89700 s, true from 90300 s)",
-      "inputs": { "override_active": true },
+      "inputs": { "Overridden_Status": true },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 89700, "equals": false },
         { "output": "yFault", "from_s": 90300, "to_s": 172800, "equals": true }
@@ -50,7 +50,7 @@
       "name": "release_just_before_alarm",
       "description": "Timing edge: override released at 88800 s — past max_override_duration but 1200 s short of the alarm; never asserts",
       "inputs": {
-        "override_active": [
+        "Overridden_Status": [
           { "t": 0, "value": true },
           { "t": 88800, "value": false }
         ]
@@ -63,7 +63,7 @@
       "name": "release_resets_duration",
       "description": "Transient: a 20 h override released at 72000 s; the elapsed duration is discarded, so the remaining 28 h of the window stay clear",
       "inputs": {
-        "override_active": [
+        "Overridden_Status": [
           { "t": 0, "value": true },
           { "t": 72000, "value": false }
         ]
@@ -76,7 +76,7 @@
       "name": "reoverride_restarts_duration",
       "description": "Transient: released at 72000 s then re-applied at 75600 s; the clock restarts from the re-apply, with maturity at 165600 s (clear through 165300 s, true from 165900 s)",
       "inputs": {
-        "override_active": [
+        "Overridden_Status": [
           { "t": 0, "value": true },
           { "t": 72000, "value": false },
           { "t": 75600, "value": true }

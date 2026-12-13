@@ -1,8 +1,8 @@
 sequence fcu_0005
 derived_from none
-in htg_vlv_cmd : Real
-in sat : Real
-in rat : Real
+in Valve_Position_Command__Heating_Valve : Real
+in Supply_Air_Temperature_Sensor : Real
+in Return_Air_Temperature_Sensor : Real
 out yFault : Boolean
 out yCmdOk : Boolean
 block vlvShut = CDL.Reals.LessThreshold(t = 1.0)
@@ -16,6 +16,6 @@ rise.y -> riseBig.u
 riseBig.y -> gate.u2
 gate.y -> persist.u
 persist.y -> yFault
-htg_vlv_cmd -> vlvShut.u
-sat -> rise.u1
-rat -> rise.u2
+Valve_Position_Command__Heating_Valve -> vlvShut.u
+Supply_Air_Temperature_Sensor -> rise.u1
+Return_Air_Temperature_Sensor -> rise.u2

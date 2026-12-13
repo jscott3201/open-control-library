@@ -24,9 +24,9 @@ playbooks: [erv-effectiveness]
 operating_states: "ERV enabled, heating season — the rule cannot fire above frost_threshold"
 preconditions: "oat must be a live, sane outdoor-air reading. This rule trusts it completely, which makes diagnosis 2 (a sensor reading warmer than actual) invisible from inside the rule: a sun-struck or failed-high sensor produces silence, not an alarm. erv_frost_prot must be bound to the frost sequence's *active* state — the preheat stage, wheel speed reduction, or bypass modulation the unit actually uses — and not to an enable or permissive flag, which reads true all winter and silences the rule permanently. Both supply and exhaust fans must be running: the enable half of the operating state is in the graph as erv_enabled, the fan half is not, and a unit enabled with stopped fans is not moving the air that would frost the core. Units with no frost-protection sequence at all must be excluded host-side — they hold this fault true for the entire heating season, which is a design finding rather than an operating one."
 points:
-  - oat
-  - erv_frost_prot
-  - erv_enabled
+  - Outside_Air_Temperature_Sensor
+  - Frost_Protection_Status
+  - Enable_Status
 outputs:
   - name: yFault
     description: True while the ERV is enabled and outdoor air is below frost_threshold with the frost sequence reporting inactive, continuously for at least alarm_delay
@@ -50,9 +50,9 @@ emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:29c625b7f0b4666947118f7c6fd83c11c9ea8a0d543247f8a93a0854ff73d507"
+  content_id: "oce:canon1:09dd1103e092144b04ab1402022955e54fddb8eeefcbb9b67aaff4ec07713dad"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:6533a7fec467eec9bed8522fd38971ae"
+  spec_id: "spec:fnv1a128:498b752d4064fe99061ad29760e0b75e"
   mutants: { caught: 3, total: 3 }
 ---
 

@@ -1,8 +1,8 @@
 sequence hw_0002
 derived_from none
-in thermal_power : Real
-in fuel_power : Real
-in boiler_firing_rate : Real
+in Thermal_Power_Sensor : Real
+in Fuel_Input_Power : Real
+in Firing_Rate_Sensor : Real
 out yFault : Boolean
 out yFuelOk : Boolean
 block eff = CDL.Reals.Divide
@@ -22,7 +22,7 @@ fuelOk.y -> gate.u2
 fuelOk.y -> yFuelOk
 gate.y -> persist.u
 persist.y -> yFault
-thermal_power -> eff.u1
-fuel_power -> eff.u2
-fuel_power -> fuelOk.u
-boiler_firing_rate -> fireSlope.u
+Thermal_Power_Sensor -> eff.u1
+Fuel_Input_Power -> eff.u2
+Fuel_Input_Power -> fuelOk.u
+Firing_Rate_Sensor -> fireSlope.u

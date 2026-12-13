@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:sys_0005.sensor_value_a"
+          "@id": "urn:open-control-library:bundle:sys_0005.Sensor__primary"
         },
         {
-          "@id": "urn:open-control-library:bundle:sys_0005.sensor_value_b"
+          "@id": "urn:open-control-library:bundle:sys_0005.Sensor__redundant"
         }
       ],
       "S231:hasOutput": [
@@ -249,7 +249,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0005.sensor_value_a",
+      "@id": "urn:open-control-library:bundle:sys_0005.Sensor__primary",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -261,7 +261,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0005.sensor_value_b",
+      "@id": "urn:open-control-library:bundle:sys_0005.Sensor__redundant",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

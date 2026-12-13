@@ -26,9 +26,9 @@ playbooks: [economizer-failure]
 operating_states: "occupied operation with the economizer locked out (host-gated); the reference's economizer_should_be_inactive(oat, mode) term lives in preconditions, not in the graph"
 preconditions: "Supply fan running. The host must not evaluate while the economizer is legitimately open — drawing more than the design minimum is the point of economizing, and these three temperatures cannot tell that apart from a damper that never closed. MAT must pass its integrity gate (AHU-0028, see suppressed_by): the fraction is a ratio of temperature differences, so a biased mixed-air reading moves it directly. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
-  - oat
-  - rat
-  - mat
+  - Outside_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
+  - Mixed_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the outdoor air fraction has stayed more than oa_excess_margin above design_min_oa_fraction for at least alarm_delay, with the temperature difference large enough to evaluate
@@ -64,9 +64,9 @@ emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:513f2eb9b1e3f994fb7c4c457580064eb646cbb866350e2060c96f26ae070d01"
+  content_id: "oce:canon1:0e8151f681bedb4d0b962991efc3cef4be5ceee245d5a58acefe1a8126a4d853"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:f54f44651bb47c7386960fc03642fc46"
+  spec_id: "spec:fnv1a128:c231fba5030c224131238f663660f69e"
   mutants: { caught: 3, total: 3 }
 ---
 

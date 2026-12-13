@@ -24,7 +24,7 @@
       "name": "three_starts_per_hour",
       "description": "Reference vector: normal cycling, three starts an hour. The compressor is idle for the first 20 minutes, then runs 8 minutes and rests 12 — a 20-minute cycle, twice the 10-minute minimum interval the 6/h ceiling encodes. The count is zero before the first start and varies during warm-up. Once the hour is full, each trailing hour contains three starts",
       "inputs": {
-        "comp_status": [
+        "On_Off_Status__Compressor": [
           { "t": 0, "value": false },
           { "t": 1200, "value": true },
           { "t": 1680, "value": false },
@@ -59,7 +59,7 @@
       "name": "single_long_run",
       "description": "Reference vector: one start, one long run. The compressor starts at t=1200 and runs to the horizon. count peaks just below 3.0 at this start and decays from there. An earlier single start can exceed 6/h during warm-up, as startup_spike_clears shows",
       "inputs": {
-        "comp_status": [
+        "On_Off_Status__Compressor": [
           { "t": 0, "value": false },
           { "t": 1200, "value": true }
         ]
@@ -72,7 +72,7 @@
       "name": "startup_pulse_is_inert",
       "description": "Startup artifact: comp_status is already true when the rule loads, so Logical.Edge sees u true against pre_u_start = false and emits a rising edge on tick 0. It costs nothing — MovingAverage integrates u*dt and dt is zero on the first tick, so the pulse encloses no area and count stays at 0.0 for the whole run",
       "inputs": {
-        "comp_status": true
+        "On_Off_Status__Compressor": true
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 14400, "equals": false }
@@ -82,7 +82,7 @@
       "name": "short_cycling_ten_per_hour",
       "description": "Reference vector: short-cycling at ten starts an hour. The unit is off for the first hour (so the verdict rests on a completed-window count, not on the warm-up extrapolation), then runs 2 minutes and rests 4 — a 6-minute cycle. The seventh start enters the trailing hour at t=5760 and count steps to 7.0; yFault follows one alarm_delay later at t=6660, and the count settles at exactly 10.0",
       "inputs": {
-        "comp_status": [
+        "On_Off_Status__Compressor": [
           { "t": 0, "value": false },
           { "t": 3600, "value": true },
           { "t": 3720, "value": false },
@@ -156,7 +156,7 @@
       "name": "six_starts_per_hour_stays_clear",
       "description": "Boundary, low side. The compressor runs 2 minutes every 10 — exactly six starts an hour, the reference's minimum recommended interval met exactly. count lands on exactly 6.0 (60.0 x 6 x 60 / 3600 is exact in IEEE-754) and max_starts_per_hour is a strict `>`, so six starts an hour reads clear. During the warm-up window the extrapolated pace is 6.0 or a hair under, never above",
       "inputs": {
-        "comp_status": [
+        "On_Off_Status__Compressor": [
           { "t": 0, "value": false },
           { "t": 600, "value": true },
           { "t": 720, "value": false },
@@ -215,7 +215,7 @@
       "name": "seven_starts_per_hour_trips",
       "description": "Boundary, high side. Same shape as the six-per-hour case with one more start folded into each hour: cycles of 9 and 8 minutes, seven starts per hour, repeating on a 3600 s pattern so every trailing hour holds exactly seven. The seventh start enters the window at t=6720, count steps from 6.0 to 7.0, and yFault asserts one alarm_delay later at t=7620",
       "inputs": {
-        "comp_status": [
+        "On_Off_Status__Compressor": [
           { "t": 0, "value": false },
           { "t": 3600, "value": true },
           { "t": 3720, "value": false },
@@ -271,7 +271,7 @@
       "name": "cycling_stops_alarm_clears",
       "description": "Recovery. Ten short cycles between t=3600 and t=6840 push count to 10.0 and yFault asserts at t=6660; then the compressor settles into one long run. The count does not drop at once — it decays as starts age out of the trailing hour, one per 360 s — and reaches 6.0 at t=8280, where the strict threshold goes false and the alarm clears on that same tick, since TrueDelay has no off-delay",
       "inputs": {
-        "comp_status": [
+        "On_Off_Status__Compressor": [
           { "t": 0, "value": false },
           { "t": 3600, "value": true },
           { "t": 3720, "value": false },
@@ -304,7 +304,7 @@
       "name": "warmup_rate_asserts",
       "description": "Startup artifact, and the reason the host must report NO_EVAL for the first count_window: two starts two minutes apart read as nearly 40/h at 180 s, because the growing-window divisor is elapsed time plus 0.001 s. cntHigh is true from t=60, and unlike AHU-0004 (where alarm_delay equals count_window) this rule's 900 s delay expires long before the window fills, so yFault asserts at t=960 on the strength of two starts. The reading decays as the window grows and falls just below 6.0 at t=1200, clearing the alarm",
       "inputs": {
-        "comp_status": [
+        "On_Off_Status__Compressor": [
           { "t": 0, "value": false },
           { "t": 60, "value": true },
           { "t": 120, "value": false },
@@ -321,7 +321,7 @@
       "name": "startup_spike_clears",
       "description": "Transient shorter than alarm_delay. A single start one tick after load extrapolates to nearly 60/h, so cntHigh is true from t=60, but the reading decays with the growing window and drops just below 6.0 at t=600. cntHigh held for 540 s, barely half the alarm_delay, so nothing asserts — the same single-start history as single_long_run, seen from inside the warm-up window",
       "inputs": {
-        "comp_status": [
+        "On_Off_Status__Compressor": [
           { "t": 0, "value": false },
           { "t": 60, "value": true }
         ]
@@ -334,7 +334,7 @@
       "name": "spread_burst_clears_before_delay",
       "description": "Transient in the steady-state regime. Seven starts spread evenly over 54 minutes, after an idle first hour: the seventh start pushes count to 7.0 at t=6840, but the first one leaves the trailing hour at t=7200 and the count falls back to 6.0. cntHigh held for 360 s against a 900 s alarm_delay, so nothing asserts. How long a crossing survives is count_window minus the span of the starts that caused it, which is why a tight burst alarms and a spread-out one does not",
       "inputs": {
-        "comp_status": [
+        "On_Off_Status__Compressor": [
           { "t": 0, "value": false },
           { "t": 3600, "value": true },
           { "t": 3720, "value": false },

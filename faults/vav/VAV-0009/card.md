@@ -31,10 +31,10 @@ playbooks: [vav-min-flow-reheat]
 operating_states: "occupied with the reheat coil commanded off, both gated in-graph. While the schedule is unoccupied, for exclusion_time after it goes occupied, or while rht_vlv_cmd is at/above reheat_closed_threshold, the accumulators are forced to zero. yOccupiedOk and yReheatOk publish the two gates separately."
 preconditions: "Five host obligations. (1) This is the one VPACC channel that needs a discharge-air sensor: many-but-not-all boxes have one (points/vav.points.json vav_dat), and a box without it runs the source's reduced two-channel VPACC (VAV-0007/VAV-0008) rather than a substitute signal. (2) `sat` is the serving AHU's supply-air temperature broadcast to the box, standing in for entering-air per §5.1.4's own workaround — bind the loop actually serving this box; the committed harness method measured the approximation bias below 0.005 °C in simulation, but a long or leaky duct run raises the healthy baseline, which is what error_mean absorbs and why it is commissioned per box. (3) rht_vlv_cmd is the COMMAND, not position feedback — a leak with the valve commanded open is invisible here by construction and belongs to VAV-0003. (4) Tick on the sample_period grid; both unit delays advance on that clock. (5) error_mean, error_sigma, slack_k and alarm_limit_h are per-box-type commissioning values (§5.1.5); the shipped set is one simulated medium-office box plus the source's Iowa campaign. yOccupiedOk and yReheatOk are evaluability flags: either false means NO_EVAL, not healthy."
 points:
-  - vav_dat
-  - sat
-  - rht_vlv_cmd
-  - occ_scheduled
+  - Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box
+  - Supply_Air_Temperature_Sensor__Air_Handling_Unit
+  - Valve_Position_Command__Reheat_Valve
+  - Occupied_Mode_Status
 outputs:
   - name: yFault
     description: True while either cumulative sum is strictly above alarm_limit_h — the discharge has run away from the supply temperature, with the coil commanded shut, for long enough that the accumulated normalized error passed the limit
@@ -91,9 +91,9 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:16a14ab972b57ce9bf4d7b672c3800b632f31f5ce5e01a7192e68930ec53cc08"
+  content_id: "oce:canon1:639e02653e865923a15f511837b78ecf19e97193ccba1aa7932496ee8c333e16"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c00893cd3e82a18661a8635a1b4bb819"
+  spec_id: "spec:fnv1a128:ca2d273ae2111b32a59731c73327641b"
   mutants: { caught: 6, total: 6 }
 ---
 

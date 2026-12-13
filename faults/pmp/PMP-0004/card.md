@@ -25,7 +25,7 @@ playbooks: [vfd-pump-faults]
 operating_states: "all plant states in which this individual pump may legitimately be started; seasonal lockout with no starts is a valid clear result"
 preconditions: "Bind pump_status to independent per-pump proof of actual motor operation, not a command or an OR across a lead/lag fleet. Status transitions must represent real starts rather than communication loss, COV replay, or a changing software encoding. The host must report NO_EVAL for the first evaluation_window after engine load or state reset: the MovingAverage publishes an extrapolated pace while its window fills, so even one early start can raise the raw graph. Acquire fast enough to observe the shortest OFF/ON cycle, then evaluate on a fixed tick in the legal 57.2–360 s band at the defaults; 60 s is recommended and count_scale must equal evaluation_window/tick. Exclude approved exercise, commissioning, and functional-test sequences. When any obligation is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - pump_status
+  - Pump_On_Off_Status
 outputs:
   - name: yFault
     description: True when the rolling start count exceeds max_starts; during the first evaluation_window the raw output uses an extrapolated count and the host reports NO_EVAL
@@ -67,9 +67,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and the graph copy uses count_scale=60. Cycles completed inside 120 s remain unobservable"
 verified:
-  content_id: "oce:canon1:21774c91a4e51a0a8b4f6ddcd5ecfad56d4986b754c9be7bad3a19be832bed38"
+  content_id: "oce:canon1:0ff5e41137f7b667663c4d7e5d6798e6b9432bb383a8d191141cf254d291bebc"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:819bd54aef129fee12ac4a64384917e2"
+  spec_id: "spec:fnv1a128:1b0e40c4dd9a2bceaaf5fff495a7d52a"
   mutants: { caught: 3, total: 3 }
 ---
 

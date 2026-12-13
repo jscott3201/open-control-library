@@ -25,9 +25,9 @@ playbooks: [economizer-failure]
 operating_states: "occupied, non-economizer operation (host-gated); reference OS 1, OS 4"
 preconditions: "Supply fan running. The host must not evaluate during economizer operation — bringing in more than the design minimum is the point of economizing, and this rule cannot tell that apart from a stuck damper. MAT must pass its integrity gate (AHU-0028, see suppressed_by): the fraction is a ratio of temperature differences, so a biased mixed-air reading moves it directly. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy. Additionally suspend evaluation (NO_EVAL) while demand-controlled ventilation or a ventilation-demand override holds outdoor-air flow above the minimum-OA state — at VAV turndown a constant ventilation flow becomes a large OA fraction and this rule fires on healthy operation (fleet-validated FP mechanism; see the validation block)."
 points:
-  - mat
-  - rat
-  - oat
+  - Mixed_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
+  - Outside_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the outdoor air fraction has stayed more than oaf_threshold above desired_oaf for at least alarm_delay, with the temperature difference large enough to evaluate
@@ -71,9 +71,9 @@ validation:
     failures: 31
     notes: "same DCV excess-OA events as AHU-0006 (see its note); winter-dominant"
 verified:
-  content_id: "oce:canon1:c83ab983990d3c3bb76d6ee487de535ce583df9f2b2826315444dd8d7cb0868b"
+  content_id: "oce:canon1:28082cf8e2a4ebef0ff36686e79d913e7f0f5efe4b14f55e904dd529104c4881"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:03e57dd9c83539775268573346ce5e2e"
+  spec_id: "spec:fnv1a128:dea7d3a092fe71236012927c948f91f6"
   mutants: { caught: 4, total: 4 }
 ---
 

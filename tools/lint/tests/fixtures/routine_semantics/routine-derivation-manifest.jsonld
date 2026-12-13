@@ -7,6 +7,7 @@
     "qk": "http://qudt.org/vocab/quantitykind/",
     "unit": "http://qudt.org/vocab/unit/",
     "ocl": "urn:open-control-library:ontology:",
+    "oco": "https://w3id.org/open-control/brick#",
     "schema": "ocl:artifactVersion",
     "canonical_id": "ocl:canonicalRoutineId",
     "revision": "ocl:canonicalRoutineRevision",
@@ -73,12 +74,12 @@
   "ontology_pins": "routines/ontology/ontology-pins.json",
   "algorithm": {
     "@id": "urn:open-control-library:algorithm:synthetic-member-maximum",
-    "@type": "ocl:DerivationFunction",
+    "@type": "oco:DerivationFunction",
     "version": "1.0.0"
   },
   "output": {
     "@id": "urn:open-control-library:derived-output:G36-05-16-SYNTHETIC-SEMANTIC-TEST:zone_air_temperature_max",
-    "@type": "ocl:DerivedAggregate",
+    "@type": "oco:DerivedAggregate",
     "id": "zone_air_temperature_max"
   },
   "inputs": [
@@ -89,7 +90,7 @@
       "source_id": "urn:open-control-library:source:north-zone-temperature",
       "source": {
         "kind": "canonical-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_air_temperature",
+        "canonical_point_ref": "points/synthetic.points.json#Zone_Air_Temperature_Sensor",
         "value_kind": "real",
         "qudt_unit": "unit:DEG_C",
         "member_id": "north-zone"
@@ -102,7 +103,7 @@
       "source_id": "urn:open-control-library:source:south-zone-temperature",
       "source": {
         "kind": "canonical-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_air_temperature",
+        "canonical_point_ref": "points/synthetic.points.json#Zone_Air_Temperature_Sensor",
         "value_kind": "real",
         "qudt_unit": "unit:DEG_C",
         "member_id": "south-zone"
@@ -115,7 +116,7 @@
       "source_id": "urn:open-control-library:source:service-zone-temperature",
       "source": {
         "kind": "canonical-point",
-        "canonical_point_ref": "points/synthetic.points.json#zone_air_temperature",
+        "canonical_point_ref": "points/synthetic.points.json#Zone_Air_Temperature_Sensor",
         "value_kind": "real",
         "qudt_unit": "unit:DEG_C",
         "member_id": "service-zone"

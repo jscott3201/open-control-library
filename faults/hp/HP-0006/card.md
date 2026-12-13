@@ -25,10 +25,10 @@ playbooks: [heat-pump-faults]
 operating_states: "cooling, compressor running and settled — the source's direction chart is cooling-mode only (see Deviations)"
 preconditions: "The compressor must be running and must have held its current capacity for at least 15 min: the source's own steady-state detector needed 6-15 min after a start before its features settled, and a unit still pulling down shows deviations on physics rather than on fault. Defrost must be excluded, not merely tolerated — a defrost cycle reverses the circuit deliberately and scrambles every refrigerant-side temperature this rule reads, so the host gates on defrost_status. The four nominals are commissioning values, not library constants; until the host has written them from this unit's own no-fault operation at the condition the instance runs in, the rule is comparing against the source rig's numbers and means nothing (see Deviations). Nothing in the rule cross-checks its inputs: a drifted discharge sensor, or a P-T lookup configured for the wrong refrigerant, moves a conjunct on its own. TXV evaluability is signalled in-rule by yTxvOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
-  - evap_sat_temp
-  - cond_sat_temp
-  - comp_discharge_temp
-  - liquid_temp
+  - Evaporating_Refrigerant_Saturation_Temperature
+  - Condensing_Refrigerant_Saturation_Temperature
+  - Compressor_Discharge_Refrigerant_Temperature_Sensor
+  - Liquid_Line_Refrigerant_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while all four refrigerant-side deviations — evaporating and discharge temperature above nominal, condensing temperature and subcooling below it — have held together for at least alarm_delay
@@ -94,9 +94,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:84d2200d6bde60c7df9b59c6d4a1576a02a018f72a9b5e08046bfc29fa443a0a"
+  content_id: "oce:canon1:f9872dbbfe1a0ecd5647329579f9b7834f0e926727e289ff8cde834f0ddc308e"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:02049d2490afb2fe75e866b00f4f0197"
+  spec_id: "spec:fnv1a128:90e172af4a2e7f0980ce3c191dcee5f8"
   mutants: { caught: 3, total: 3 }
 ---
 

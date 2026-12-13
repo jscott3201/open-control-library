@@ -1,7 +1,7 @@
 sequence fpb_0005
 derived_from none
-in primary_airflow : Real
-in primary_airflow_reference : Real
+in Supply_Air_Flow_Sensor : Real
+in Primary_Air_Flow_Reference : Real
 out yFault : Boolean
 out yReferenceOk : Boolean
 out yPositiveBias : Boolean
@@ -36,9 +36,9 @@ positiveBias.y -> yPositiveBias
 negativeBias.y -> yNegativeBias
 candidate.y -> persist.u
 persist.y -> yFault
-primary_airflow -> positiveResidual.u1
-primary_airflow -> negativeResidual.u2
-primary_airflow_reference -> referenceOk.u
-primary_airflow_reference -> positiveResidual.u2
-primary_airflow_reference -> negativeResidual.u1
-primary_airflow_reference -> allowance.u
+Supply_Air_Flow_Sensor -> positiveResidual.u1
+Supply_Air_Flow_Sensor -> negativeResidual.u2
+Primary_Air_Flow_Reference -> referenceOk.u
+Primary_Air_Flow_Reference -> positiveResidual.u2
+Primary_Air_Flow_Reference -> negativeResidual.u1
+Primary_Air_Flow_Reference -> allowance.u

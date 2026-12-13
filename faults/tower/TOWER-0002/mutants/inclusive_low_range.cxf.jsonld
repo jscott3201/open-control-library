@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:tower_0002.tower_entering_temp"
+          "@id": "urn:open-control-library:bundle:tower_0002.Leaving_Condenser_Water_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:tower_0002.tower_leaving_temp"
+          "@id": "urn:open-control-library:bundle:tower_0002.Entering_Condenser_Water_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:tower_0002.tower_fan_speed"
+          "@id": "urn:open-control-library:bundle:tower_0002.Motor_Speed_Sensor__Cooling_Tower_Fan"
         }
       ],
       "S231:hasOutput": [
@@ -329,7 +329,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:tower_0002.tower_entering_temp",
+      "@id": "urn:open-control-library:bundle:tower_0002.Leaving_Condenser_Water_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -341,7 +341,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:tower_0002.tower_leaving_temp",
+      "@id": "urn:open-control-library:bundle:tower_0002.Entering_Condenser_Water_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -353,7 +353,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:tower_0002.tower_fan_speed",
+      "@id": "urn:open-control-library:bundle:tower_0002.Motor_Speed_Sensor__Cooling_Tower_Fan",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

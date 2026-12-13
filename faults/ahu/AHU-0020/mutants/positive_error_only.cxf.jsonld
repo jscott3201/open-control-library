@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0020.actuator_cmd"
+          "@id": "urn:open-control-library:bundle:ahu_0020.Position_Command__subject"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0020.actuator_pos"
+          "@id": "urn:open-control-library:bundle:ahu_0020.Position_Sensor__subject"
         }
       ],
       "S231:hasOutput": [
@@ -249,7 +249,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0020.actuator_cmd",
+      "@id": "urn:open-control-library:bundle:ahu_0020.Position_Command__subject",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -261,7 +261,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0020.actuator_pos",
+      "@id": "urn:open-control-library:bundle:ahu_0020.Position_Sensor__subject",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

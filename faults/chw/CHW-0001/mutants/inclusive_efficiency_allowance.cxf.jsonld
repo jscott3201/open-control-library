@@ -8,19 +8,19 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:chw_0001.chiller_kw"
+          "@id": "urn:open-control-library:bundle:chw_0001.Active_Power_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:chw_0001.chiller_tons"
+          "@id": "urn:open-control-library:bundle:chw_0001.Thermal_Power_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:chw_0001.chiller_load"
+          "@id": "urn:open-control-library:bundle:chw_0001.Chiller_Load_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:chw_0001.cwst"
+          "@id": "urn:open-control-library:bundle:chw_0001.Leaving_Condenser_Water_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:chw_0001.chwst"
+          "@id": "urn:open-control-library:bundle:chw_0001.Leaving_Chilled_Water_Temperature_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -785,7 +785,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0001.chiller_kw",
+      "@id": "urn:open-control-library:bundle:chw_0001.Active_Power_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -797,7 +797,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0001.chiller_tons",
+      "@id": "urn:open-control-library:bundle:chw_0001.Thermal_Power_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -812,7 +812,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0001.chiller_load",
+      "@id": "urn:open-control-library:bundle:chw_0001.Chiller_Load_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -827,7 +827,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0001.cwst",
+      "@id": "urn:open-control-library:bundle:chw_0001.Leaving_Condenser_Water_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -839,7 +839,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0001.chwst",
+      "@id": "urn:open-control-library:bundle:chw_0001.Leaving_Chilled_Water_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

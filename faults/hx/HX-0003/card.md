@@ -24,8 +24,8 @@ playbooks: [hydronic-heat-exchanger-faults]
 operating_states: "The HX's intended isolating valve is finally commanded closed, residual transport/thermal soak has expired, and validated branch measurements can establish signed heat transfer"
 preconditions: "The named valve must be intended to isolate the entire monitored HX exchange path; its point is the final physical output after minimum-position, exercise, local/HAND, freeze, and protective logic. control_valve_cmd and the four temperatures/two flows behind heat_transfer_rate must share one HX scope and aligned timestamps. The host publishes signed transfer only after positive finite flow/capacity, fluid-property, point-quality, and side-energy-balance checks; invalid derivation means NO_EVAL. Exclude a site-commissioned transport/thermal-soak interval after closure and after direction, setpoint, pump, or valve changes. Commission the transfer limit above the closed/no-load uncertainty envelope. Natural circulation, a manual/parallel bypass, and a failed check valve remain valid unintended paths rather than suppression reasons. Passive exchangers without an isolating valve are excluded."
 points:
-  - control_valve_cmd
-  - heat_transfer_rate
+  - Valve_Position_Command__Isolation_Valve
+  - Thermal_Power_Sensor
 outputs:
   - name: yFault
     description: True after absolute heat transfer remains above the commissioned no-load limit with the isolating valve command below its closed limit for alarm_delay
@@ -58,9 +58,9 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:8490315f50cab6cf0f63d275169270d4e673eb3adbd88dc67127e78b2b771ad0"
+  content_id: "oce:canon1:58d68f53f77df024746419ee13e21be655239063a1ec12de9c600ce757f7b3c2"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:62d10823ab2555393699bb0283b980f1"
+  spec_id: "spec:fnv1a128:64016221fb2ea0ccb43ffabfd89384f7"
   mutants: { caught: 3, total: 3 }
 ---
 

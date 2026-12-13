@@ -26,10 +26,10 @@ playbooks: [missing-reset]
 operating_states: "Occupied, fan running"
 preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy."
 points:
-  - dsp
-  - dsp_sp
-  - zone_dmpr_pos_max
-  - sf_status
+  - Supply_Air_Static_Pressure_Sensor
+  - Supply_Air_Static_Pressure_Setpoint
+  - Max_Zone_Damper_Position
+  - Fan_On_Off_Status__Supply_Fan
 outputs:
   - name: yFault
     description: True while duct static pressure has held above high_sp_fraction of its setpoint with every zone damper below low_demand_damper_threshold and the fan running, for at least alarm_delay
@@ -58,9 +58,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:52ac8f86ab01b79f219f4d1b2b847220b4435310031120ecd90982a11965f4d9"
+  content_id: "oce:canon1:60c33075dce256053f4f66cd9f77eb432f427eced7fd888f91521724c3f34389"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:57dd5a003ff40c60d0eb4d901efeffa9"
+  spec_id: "spec:fnv1a128:82a427383a72d89d9d7b7b9da402d493"
   mutants: { caught: 4, total: 4 }
 ---
 

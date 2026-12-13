@@ -57,33 +57,33 @@ complete executable example. Each case records:
   than being guessed or interpolated;
 - gate-level inventory evidence, dependency lists, and proxy disclosures;
 - proxy disclosures and every performed unit conversion;
-- explicit independence evidence for `fan_status` and
-  `primary_airflow_reference`; and
-- model readiness metadata for `fan_airflow_expected` and
-  `rht_delta_t_expected` (method/version/inputs/known-good basis/validation
+- explicit independence evidence for `Fan_On_Off_Status__Fan` and
+  `Primary_Air_Flow_Reference`; and
+- model readiness metadata for `Expected_Fan_Air_Flow` and
+  `Expected_Reheat_Coil_Air_Temperature_Rise` (method/version/inputs/known-good basis/validation
   error/update policy).
 
 The independent reference carries the same readiness record; its `inputs` and
-`derived_from` lists must not contain `primary_airflow` or the source column
+`derived_from` lists must not contain `Supply_Air_Flow_Sensor` or the source column
 bound to it. It also requires a plain-language `independence_evidence` record;
 aliases or direct transforms of the accused signal remain invalid evidence.
 
-The same anti-circularity rule applies to other evidence lanes. `fan_status`
+The same anti-circularity rule applies to other evidence lanes. `Fan_On_Off_Status__Fan`
 cannot reuse the final command column or declare it as a dependency.
-`fan_airflow_expected` cannot reuse measured fan airflow, and
-`rht_delta_t_expected` cannot reuse the measured leaving-temperature outcome.
+`Expected_Fan_Air_Flow` cannot reuse measured fan airflow, and
+`Expected_Reheat_Coil_Air_Temperature_Rise` cannot reuse the measured leaving-temperature outcome.
 Expected-model readiness inputs remain explicit and reviewable.
 Command/setpoint and measured channels, coil entering/leaving temperatures, and
 gate/outcome channels must remain distinct. In particular, fan proof cannot be
 derived from the fan-flow outcome used by FPB-0004, and readiness/quality gates
 cannot reuse the outcomes they gate.
-One narrow topology exception is allowed: an SFPU may bind `primary_airflow`
-and `fan_airflow` to the same proven series-flow source when the `fan_airflow`
+One narrow topology exception is allowed: an SFPU may bind `Supply_Air_Flow_Sensor`
+and `Air_Flow_Sensor__Fan` to the same proven series-flow source when the `Air_Flow_Sensor__Fan`
 binding explicitly discloses that topology-equivalent proxy. PFPU mappings and
 all other aliases remain invalid.
 
 The adapter rejects a primary-air reference that is not explicitly independent
-or that lists `primary_airflow` among its inputs. Missing canonical points make
+or that lists `Supply_Air_Flow_Sensor` among its inputs. Missing canonical points make
 only the affected rule NO_EVAL; the adapter never manufactures fan proof,
 reference truth, or an expected baseline.
 

@@ -1,7 +1,7 @@
 sequence hp_0007
 derived_from none
-in comp_cmd : Boolean
-in comp_status : Boolean
+in Start_Stop_Command__Compressor : Boolean
+in On_Off_Status__Compressor : Boolean
 out yFault : Boolean
 out yFailToStart : Boolean
 out yUnexpectedRun : Boolean
@@ -21,7 +21,7 @@ unexpectedCandidate.y -> stopProof.u
 unexpectedCandidate.y -> anyFault.u2
 stopProof.y -> yUnexpectedRun
 anyFault.y -> yFault
-comp_cmd -> failCandidate.u1
-comp_cmd -> notCommand.u
-comp_status -> notStatus.u
-comp_status -> unexpectedCandidate.u2
+Start_Stop_Command__Compressor -> failCandidate.u1
+Start_Stop_Command__Compressor -> notCommand.u
+On_Off_Status__Compressor -> notStatus.u
+On_Off_Status__Compressor -> unexpectedCandidate.u2

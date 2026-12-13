@@ -1,7 +1,7 @@
 sequence ahu_0022
 derived_from none
 
-in sat : Real
+in Supply_Air_Temperature_Sensor : Real
 out yFault : Boolean
 
 block muShort = CDL.Reals.MovingAverage(delta = 900)
@@ -18,13 +18,13 @@ block relHigh = CDL.Reals.Greater
 block both = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 1800, delayOnInit = true)
 
-sat -> muShort.u
-sat -> errShort.u1
+Supply_Air_Temperature_Sensor -> muShort.u
+Supply_Air_Temperature_Sensor -> errShort.u1
 muShort.y -> errShort.u2
 errShort.y -> devShort.u
 devShort.y -> madShort.u
-sat -> muLong.u
-sat -> errLong.u1
+Supply_Air_Temperature_Sensor -> muLong.u
+Supply_Air_Temperature_Sensor -> errLong.u1
 muLong.y -> errLong.u2
 errLong.y -> devLong.u
 devLong.y -> madLong.u

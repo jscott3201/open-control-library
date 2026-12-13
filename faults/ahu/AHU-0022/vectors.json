@@ -20,7 +20,7 @@
       "name": "stable_operation",
       "description": "Reference vector 1 (stable: short-window scatter 0.3, long-window 0.4). SAT holds 13 °C with a ±0.3 °C 15-min ripple for the whole 6 h horizon — normal PID trim, not hunting. madShort and madLong both settle at 0.3, so the absolute test (> 1.2) never fires and the ratio test never sees a raised short window. No fault at any tick.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 13.3 },
           { "t": 450, "value": 12.7 },
           { "t": 900, "value": 13.3 },
@@ -80,7 +80,7 @@
       "name": "hunting_onset",
       "description": "Reference vector 2 (oscillating: short-window scatter 2.5 against a long-window 0.4). SAT is flat at 13 °C for 2.5 h — long enough for madLong to converge on ~0 across a full 2 h baseline — then a ±3 °C 15-min square wave starts at t=9000 s. madShort clears 1.2 at t=9450 s and both conditions hold; persist asserts 1800 s later at t=11250 s. The alarm then self-clears at t=12600 s: by then half the 2 h baseline window is itself oscillating, madLong has risen past madShort/2, and the ratio test releases. Asserted windows keep two 150 s steps of margin from both edges.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 13.0 },
           { "t": 9000, "value": 16.0 },
           { "t": 9450, "value": 10.0 },
@@ -123,7 +123,7 @@
       "name": "noisy_but_consistent",
       "description": "Reference vector 3 (noisy but consistent: short 1.0 vs long 0.9 — scatter present in both windows). A ±3 °C ripple runs from t=0, so madShort and madLong converge on the same 3.0 and never separate by the factor k=2. The absolute test passes from t=450 s onward; the ratio test blocks the fault for the whole horizon. Established scatter is this detector's baseline, not its alarm.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 16.0 },
           { "t": 450, "value": 10.0 },
           { "t": 900, "value": 16.0 },
@@ -183,7 +183,7 @@
       "name": "small_oscillation",
       "description": "Threshold edge from below: same flat-then-oscillate trajectory as hunting_onset but at ±1.0 °C. The ratio test holds from t=9000 s (the baseline is near zero) yet madShort peaks at 1.083 and settles at 1.0, both under the 1.2 threshold, so the absolute test never fires. Pins that both conditions are required — a clean ratio alone cannot raise this fault.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 13.0 },
           { "t": 9000, "value": 14.0 },
           { "t": 9450, "value": 12.0 },
@@ -224,7 +224,7 @@
       "name": "marginal_oscillation",
       "description": "Threshold edge from above: the same trajectory at ±1.35 °C, just over the 1.2 threshold. madShort crosses at t=9750 s (300 s later than the ±3 case, because the short window has to fill), persist asserts at t=11550 s, and the ratio test releases at t=12600 s as in hunting_onset. The pair small_oscillation / marginal_oscillation brackets oscillation_threshold from both sides.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 13.0 },
           { "t": 9000, "value": 14.35 },
           { "t": 9450, "value": 11.65 },
@@ -267,7 +267,7 @@
       "name": "onset_stops_before_delay",
       "description": "Transient: a single 15-min hunting burst (±3 °C, t=9000–9900 s) on a flat baseline — one disturbance rejection, not sustained instability. Both conditions hold from t=9450 s but madShort decays back under 1.2 at t=10650 s, 1050 s of accumulated persistence into the 1800 s timer. The timer resets and no alarm is raised.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 13.0 },
           { "t": 9000, "value": 16.0 },
           { "t": 9450, "value": 10.0 },
@@ -282,7 +282,7 @@
       "name": "mode_change_step",
       "description": "Transient: a one-time 5 °C SAT step at t=9000 s (economizer changeover or a setpoint reset), then steady operation at the new value. The step spikes madShort to 2.08 and both conditions hold from t=9150 s, but the short window flushes the step out and madShort falls back under 1.2 at t=10050 s — 750 s of persistence, well short of the 1800 s alarm delay. Pins that alarm_delay rides out a genuine step disturbance.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 13.0 },
           { "t": 9000, "value": 8.0 }
         ]

@@ -20,10 +20,10 @@
       "name": "no_fault_at_commissioned_nominals",
       "description": "Every feature sits on its commissioned nominal: evaporating 10 °C, discharge 66 °C, condensing 40 °C, liquid line 35 °C for 5 K of subcooling. The expansion valve is comfortably in control.",
       "inputs": {
-        "evap_sat_temp": 10.0,
-        "comp_discharge_temp": 66.0,
-        "cond_sat_temp": 40.0,
-        "liquid_temp": 35.0
+        "Evaporating_Refrigerant_Saturation_Temperature": 10.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 66.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 40.0,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 35.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
@@ -34,10 +34,10 @@
       "name": "internal_bypass_leakage_full_pattern",
       "description": "All four deviations present at once: evaporating +3 K, discharge +8 K, condensing −3.5 K, subcooling 2.5 K. The alarm lands one alarm_delay after the first tick.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 34.0
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 34.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
@@ -49,10 +49,10 @@
       "name": "condenser_airflow_restriction_lookalike",
       "description": "The source's condenser-airflow pattern: evaporating and discharge up and subcooling down exactly as for leakage, but condensing temperature UP (43 °C) instead of down. condLow blocks alone and the rule stays quiet — this is the conjunct that separates the two faults.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 43.0,
-        "liquid_temp": 40.5
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 43.0,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 40.5
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
@@ -63,10 +63,10 @@
       "name": "undercharge_lookalike",
       "description": "The source's undercharge pattern with the valve still in control: condensing temperature and subcooling fall while evaporating and discharge stay on nominal. Both rise conjuncts block and the rule stays quiet — HP-0001 owns this one.",
       "inputs": {
-        "evap_sat_temp": 10.0,
-        "comp_discharge_temp": 66.0,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 34.0
+        "Evaporating_Refrigerant_Saturation_Temperature": 10.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 66.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 34.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
@@ -77,10 +77,10 @@
       "name": "evap_rise_exactly_at_band",
       "description": "Boundary: evaporating temperature exactly evap_sat_rise_min above nominal (12.0 °C) with the other three conjuncts satisfied. GreaterThreshold is strict, so the band edge itself reads healthy.",
       "inputs": {
-        "evap_sat_temp": 12.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 34.0
+        "Evaporating_Refrigerant_Saturation_Temperature": 12.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 34.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
@@ -90,10 +90,10 @@
       "name": "evap_rise_just_past_band",
       "description": "Boundary from the other side: 12.1 °C clears the strict comparison and the alarm follows on schedule.",
       "inputs": {
-        "evap_sat_temp": 12.1,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 34.0
+        "Evaporating_Refrigerant_Saturation_Temperature": 12.1,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 34.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
@@ -104,10 +104,10 @@
       "name": "discharge_rise_exactly_at_band",
       "description": "Boundary: discharge exactly disch_rise_min above nominal (71.0 °C) with the other three conjuncts satisfied. dschHigh blocks alone.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 71.0,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 34.0
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 71.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 34.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
@@ -117,10 +117,10 @@
       "name": "discharge_rise_just_past_band",
       "description": "Boundary from the other side: 71.1 °C trips dschHigh and the pattern completes.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 71.1,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 34.0
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 71.1,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 34.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
@@ -131,10 +131,10 @@
       "name": "cond_fall_exactly_at_band",
       "description": "Boundary: condensing temperature exactly cond_sat_fall_min below nominal (38.0 °C), with the liquid line moved to hold subcooling at 2.5 K so only condLow sits at its edge.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 38.0,
-        "liquid_temp": 35.5
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 38.0,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 35.5
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
@@ -144,10 +144,10 @@
       "name": "cond_fall_just_past_band",
       "description": "Boundary from the other side: 37.9 °C condensing, liquid line moved with it to hold subcooling at 2.5 K.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 37.9,
-        "liquid_temp": 35.4
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 37.9,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 35.4
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
@@ -158,10 +158,10 @@
       "name": "subcool_fall_exactly_at_band",
       "description": "Boundary: subcooling exactly subcool_fall_min below nominal (3.5 K, from 36.5 − 33.0) with the other three conjuncts satisfied. scLow blocks alone.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 33.0
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 33.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
@@ -172,10 +172,10 @@
       "name": "subcool_fall_just_past_band",
       "description": "Boundary from the other side: subcooling 3.4 K completes the pattern.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 33.1
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 33.1
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
@@ -186,10 +186,10 @@
       "name": "txv_at_control_limit_is_no_eval",
       "description": "Subcooling exactly at txv_control_min_subcool (0.5 K, from 36.5 − 36.0) with every other conjunct screaming leakage. The strict comparison puts yTxvOk false, so yFault is held down and the host must read NO_EVAL rather than health.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 36.0
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 36.0
       },
       "expect": [
         { "output": "yTxvOk", "from_s": 0, "to_s": 3600, "equals": false },
@@ -200,10 +200,10 @@
       "name": "txv_just_inside_control_limit",
       "description": "The other side of the evaluability edge: subcooling 0.6 K clears txvOk, the pattern is judged, and the alarm asserts.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 36.5,
-        "liquid_temp": 35.9
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.5,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": 35.9
       },
       "expect": [
         { "output": "yTxvOk", "from_s": 0, "to_s": 3600, "equals": true },
@@ -215,10 +215,10 @@
       "name": "transient_shorter_than_alarm_delay",
       "description": "The full pattern appears for 1200 s — a load swing or a post-defrost recovery the host failed to gate — and then everything returns to nominal. Nothing reaches alarm_delay, so the rule never alarms.",
       "inputs": {
-        "evap_sat_temp": [ { "t": 0, "value": 13.0 }, { "t": 1200, "value": 10.0 } ],
-        "comp_discharge_temp": [ { "t": 0, "value": 74.0 }, { "t": 1200, "value": 66.0 } ],
-        "cond_sat_temp": [ { "t": 0, "value": 36.5 }, { "t": 1200, "value": 40.0 } ],
-        "liquid_temp": [ { "t": 0, "value": 34.0 }, { "t": 1200, "value": 35.0 } ]
+        "Evaporating_Refrigerant_Saturation_Temperature": [ { "t": 0, "value": 13.0 }, { "t": 1200, "value": 10.0 } ],
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": [ { "t": 0, "value": 74.0 }, { "t": 1200, "value": 66.0 } ],
+        "Condensing_Refrigerant_Saturation_Temperature": [ { "t": 0, "value": 36.5 }, { "t": 1200, "value": 40.0 } ],
+        "Liquid_Line_Refrigerant_Temperature_Sensor": [ { "t": 0, "value": 34.0 }, { "t": 1200, "value": 35.0 } ]
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
@@ -228,10 +228,10 @@
       "name": "alarm_clears_after_valve_replacement",
       "description": "Recovery: the alarm asserts, the valve is replaced at t = 2400 s and every feature returns to nominal. TrueDelay passes falling edges immediately, so yFault clears on that tick.",
       "inputs": {
-        "evap_sat_temp": [ { "t": 0, "value": 13.0 }, { "t": 2400, "value": 10.0 } ],
-        "comp_discharge_temp": [ { "t": 0, "value": 74.0 }, { "t": 2400, "value": 66.0 } ],
-        "cond_sat_temp": [ { "t": 0, "value": 36.5 }, { "t": 2400, "value": 40.0 } ],
-        "liquid_temp": [ { "t": 0, "value": 34.0 }, { "t": 2400, "value": 35.0 } ]
+        "Evaporating_Refrigerant_Saturation_Temperature": [ { "t": 0, "value": 13.0 }, { "t": 2400, "value": 10.0 } ],
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": [ { "t": 0, "value": 74.0 }, { "t": 2400, "value": 66.0 } ],
+        "Condensing_Refrigerant_Saturation_Temperature": [ { "t": 0, "value": 36.5 }, { "t": 2400, "value": 40.0 } ],
+        "Liquid_Line_Refrigerant_Temperature_Sensor": [ { "t": 0, "value": 34.0 }, { "t": 2400, "value": 35.0 } ]
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
@@ -243,10 +243,10 @@
       "name": "leakage_timer_starts_inside_txv_control_range",
       "description": "Evaporating, discharge and condensing temperatures differ from nominal by +3, +8 and −4 K. Subcooling starts at 0.5 K, exactly the excluded TXV floor, then rises to 2 K at 1200 s. Both values meet the subcooling-fall test; only the latter permits the 1800 s leakage timer to run.",
       "inputs": {
-        "evap_sat_temp": 13.0,
-        "comp_discharge_temp": 74.0,
-        "cond_sat_temp": 36.0,
-        "liquid_temp": [
+        "Evaporating_Refrigerant_Saturation_Temperature": 13.0,
+        "Compressor_Discharge_Refrigerant_Temperature_Sensor": 74.0,
+        "Condensing_Refrigerant_Saturation_Temperature": 36.0,
+        "Liquid_Line_Refrigerant_Temperature_Sensor": [
           {
             "t": 0,
             "value": 35.5

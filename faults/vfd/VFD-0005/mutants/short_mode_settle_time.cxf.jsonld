@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vfd_0005.vfd_enable_cmd"
+          "@id": "urn:open-control-library:bundle:vfd_0005.VFD_Enable_Command"
         },
         {
-          "@id": "urn:open-control-library:bundle:vfd_0005.vfd_auto_status"
+          "@id": "urn:open-control-library:bundle:vfd_0005.Manual_Auto_Status"
         },
         {
-          "@id": "urn:open-control-library:bundle:vfd_0005.vfd_bypass_status"
+          "@id": "urn:open-control-library:bundle:vfd_0005.Bypass_Status"
         }
       ],
       "S231:hasOutput": [
@@ -320,7 +320,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vfd_0005.vfd_enable_cmd",
+      "@id": "urn:open-control-library:bundle:vfd_0005.VFD_Enable_Command",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -338,7 +338,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vfd_0005.vfd_auto_status",
+      "@id": "urn:open-control-library:bundle:vfd_0005.Manual_Auto_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -350,7 +350,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vfd_0005.vfd_bypass_status",
+      "@id": "urn:open-control-library:bundle:vfd_0005.Bypass_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

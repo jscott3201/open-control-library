@@ -3,10 +3,10 @@
   "brick": {
     "namespace": "https://brickschema.org/schema/Brick#",
     "repository": "BrickSchema/Brick",
-    "release": "v1.4.4",
-    "commit": "4b5be60d27f9b4d96fe477f45513fa71afebe684",
-    "artifact_url": "https://github.com/BrickSchema/Brick/releases/download/v1.4.4/Brick.ttl",
-    "sha256": "b65720b7b9b64c646745c689777e6138c0d59ce0088df0aeb78fbd444d04d8e7"
+    "release": "v1.5.0",
+    "commit": "3fdb57060a520d333910eb3902eb02ac25c5cf86",
+    "artifact_url": "https://github.com/BrickSchema/Brick/releases/download/v1.5.0/Brick.ttl",
+    "sha256": "f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9"
   },
   "s223_compatibility": {
     "core_namespace": "http://data.ashrae.org/standard223#",
@@ -25,24 +25,33 @@
     "quantitykind_namespace": "http://qudt.org/vocab/quantitykind/",
     "unit_namespace": "http://qudt.org/vocab/unit/",
     "repository": "qudt/qudt-public-repo",
-    "release": "v3.1.4",
-    "annotated_tag": "e6cba51f5769691a926e000cbeb044d4d5cd754e",
-    "commit": "5a19ef66a5b8d8c404f469244304afc7d9f83eaa",
+    "release": "v3.3.0",
+    "annotated_tag": "ca2b16ae9f2d68fab94fa95488c8ce459fdf0f83",
+    "commit": "19ef29236698271b5cc0e86d3f3845d2b9280c04",
     "quantity_kinds": {
-      "path": "src/main/rdf/vocab/quantitykinds/VOCAB_QUDT-QUANTITY-KINDS-ALL.ttl",
-      "git_blob_sha1": "256b28f66ecc810d90327eee229d6db402a52ad1",
-      "sha256": "3e7027106b4f1abbfc6634ebe38b27500af59e79a0b941a49fd6a60819adb4cb"
+      "artifact_url": "https://qudt.org/3.3.0/vocab/quantitykind.ttl",
+      "sha256": "a68c368aedfc7aa963ff8d9ec4f34070f770498a833de026411dc8d600ce3566"
     },
     "units": {
-      "path": "src/main/rdf/vocab/unit/VOCAB_QUDT-UNITS-ALL.ttl",
-      "git_blob_sha1": "ebf64443fe04d3036f770a6766e328112ba28657",
-      "sha256": "5c236e25c58a571f3110ac3ac0197f64fff0131498dab9eac2ff06932ed39e3b"
+      "artifact_url": "https://qudt.org/3.3.0/vocab/unit.ttl",
+      "sha256": "d5a0d340fb73c2f465ced458f436b90e2fae91ce26ac07f5d4e249bf36dbb0e0"
     }
   },
   "local": {
     "namespace": "urn:open-control-library:ontology:",
     "version": "0.1.0-draft",
     "path": "routines/ontology/ocl-vocabulary.ttl",
-    "sha256": "fcc79e8a100bee5fb96ae73472ea7887aeec5ea013e7cbc6f800068aa4451f0b"
+    "sha256": "85d21a1cb0243c384aaac3addca26f0c9c5964b0bbe38a4d0612526754e2c367"
+  },
+  "oco": {
+    "namespace": "https://w3id.org/open-control/brick#",
+    "repository": "jscott3201/open-control-ontology",
+    "release": "v0.1.0",
+    "commit": "3fcde558b71e05a68a8fc29bbb829bd22198f3da",
+    "artifact": "dist/brick-extension.nt",
+    "path": "routines/ontology/brick-extension.nt",
+    "sha256": "7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7",
+    "version": "0.1.0",
+    "upstream_manifest_sha256": "dfb1581137c848adb44279575894de342746dbd76ecd87c9a37f189a56634af6"
   }
 }

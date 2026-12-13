@@ -1,10 +1,10 @@
 sequence chw_0001
 derived_from none
-in chiller_kw : Real
-in chiller_tons : Real
-in chiller_load : Real
-in cwst : Real
-in chwst : Real
+in Active_Power_Sensor : Real
+in Thermal_Power_Sensor : Real
+in Chiller_Load_Sensor : Real
+in Leaving_Condenser_Water_Temperature_Sensor : Real
+in Leaving_Chilled_Water_Temperature_Sensor : Real
 out yFault : Boolean
 out yLoadOk : Boolean
 out yTonsOk : Boolean
@@ -38,10 +38,10 @@ tonsOk.y -> yTonsOk
 gateLoad.y -> persist.u
 gateTons.y -> yFault
 persist.y -> gateTons.u1
-chiller_kw -> kwPerTon.u1
-chiller_tons -> kwPerTon.u2
-chiller_tons -> tonsOk.u
-chiller_load -> loadTerm.u
-chiller_load -> loadOk.u
-cwst -> cwstTerm.u
-chwst -> chwstTerm.u
+Active_Power_Sensor -> kwPerTon.u1
+Thermal_Power_Sensor -> kwPerTon.u2
+Thermal_Power_Sensor -> tonsOk.u
+Chiller_Load_Sensor -> loadTerm.u
+Chiller_Load_Sensor -> loadOk.u
+Leaving_Condenser_Water_Temperature_Sensor -> cwstTerm.u
+Leaving_Chilled_Water_Temperature_Sensor -> chwstTerm.u

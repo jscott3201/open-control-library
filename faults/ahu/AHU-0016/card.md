@@ -24,8 +24,8 @@ playbooks: [simultaneous-hc]
 operating_states: all
 preconditions: "Equipment is in occupied mode or supply fan is running. Host gates evaluation; when unmet, the verdict is NO_EVAL, not healthy."
 points:
-  - htg_vlv_cmd
-  - clg_vlv_cmd
+  - Valve_Position_Command__Heating_Valve
+  - Valve_Position_Command__Cooling_Valve
 outputs:
   - name: yFault
     description: True while both valves have been open beyond their thresholds for at least alarm_delay
@@ -54,9 +54,9 @@ emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:bfe1a653a424236fc8b67497677359c845e1237564b0c1fe0c293d9c012260a9"
+  content_id: "oce:canon1:2c138913093068ab32184b8f2da806c632adebf2855f88b95882a13ebf6864f9"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:e297c2233b179506b8fd12d3c4dd00b8"
+  spec_id: "spec:fnv1a128:d6f1d086788964d353821d679d0fc7dc"
   mutants: { caught: 3, total: 3 }
 ---
 

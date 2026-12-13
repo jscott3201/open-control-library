@@ -1,10 +1,14 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "fpb",
+  "equipment_class": {
+    "ontology": "brick",
+    "name": "Terminal_Unit"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
-      "verified_version": "1.4.4"
+      "verified_version": "1.5.0"
     },
     "s223": {
       "iri": "http://data.ashrae.org/standard223#",
@@ -16,24 +20,37 @@
     },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     },
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "notes": "Fan-powered-terminal point dictionary for series (SFPU) and parallel (PFPU) VAV terminal units. Brick 1.4.4 has generic Terminal_Unit but no exact fan-powered subtype; model a Terminal_Unit containing the exact Fan/Reheat_Valve/coil points and topology. ASHRAE 223 PPR2.1 has exact FanPoweredTerminal and Role-Primary; series/parallel remains deployment topology. ASHRAE 223 local names were checked against public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release. That artifact imports QUDT 3.1.8; quantity-kind and unit names were independently checked against repository-declared QUDT 3.1.4. Brick 1.4.4 was checked against Brick.ttl SHA-256 b65720b7b9b64c646745c689777e6138c0d59ce0088df0aeb78fbd444d04d8e7.",
+  "notes": "Fan-powered-terminal point dictionary for series (SFPU) and parallel (PFPU) VAV terminal units. Brick 1.5.0 has generic Terminal_Unit but no exact fan-powered subtype; model a Terminal_Unit containing the exact Fan/Reheat_Valve/coil points and topology. ASHRAE 223 PPR2.1 has exact FanPoweredTerminal and Role-Primary; series/parallel remains deployment topology. ASHRAE 223 local names were checked against public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release. That artifact imports QUDT 3.1.8; quantity-kind and unit names were independently checked against repository-declared QUDT 3.3.0. Brick 1.5.0 was checked against Brick.ttl SHA-256 f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9.",
   "imports": [],
-  "aliases": [],
   "points": [
     {
-      "name": "fan_cmd",
+      "name": "Start_Stop_Command__Fan",
+      "label": "fan_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Start_Stop_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Final command requesting operation of this fan-powered terminal's fan",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Start_Stop_Command",
       "s223": {
         "pattern": "EnumeratedActuatableProperty with Binary-OnOff on the Fan contained by the FanPoweredTerminal via hasProperty",
         "property_class": "EnumeratedActuatableProperty",
@@ -47,12 +64,22 @@
       "notes": "Attach brick:Start_Stop_Command to the contained brick:Fan, not the terminal or AHU enable. PPR2.1 s223:FanPoweredTerminal requires a contained s223:Fan and the Boolean property terms are exact. Bind after subtype sequence ownership, intentional delays, and normal interlocks."
     },
     {
-      "name": "fan_status",
+      "name": "Fan_On_Off_Status__Fan",
+      "label": "fan_status",
+      "class": {
+        "ontology": "brick",
+        "name": "Fan_On_Off_Status"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Independent run proof for this fan-powered terminal's fan",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Fan_On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty with Binary-OnOff on the same Fan contained by the FanPoweredTerminal via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -66,12 +93,18 @@
       "notes": "Attach brick:Fan_On_Off_Status to the same contained fan as fan_cmd. Require independent current, speed/rotation, airflow/pressure, or auxiliary-contact proof; command echo is invalid. For PFPU rules the proof must establish airflow through the fan/reheat branch."
     },
     {
-      "name": "primary_airflow",
+      "name": "Supply_Air_Flow_Sensor",
+      "label": "primary_airflow",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Flow_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Measured AHU-fed primary air entering the fan-powered terminal, excluding induced/plenum branch flow",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Supply_Air_Flow_Sensor",
       "s223": {
         "pattern": "FlowSensor observes a QuantifiableObservableProperty at the FanPoweredTerminal primary inlet ConnectionPoint whose hasRole is Role-Primary",
         "property_class": "QuantifiableObservableProperty",
@@ -84,12 +117,18 @@
       "notes": "brick:Supply_Air_Flow_Sensor is exact for the AHU-fed supply/primary stream. PPR2.1 FanPoweredTerminal, FlowSensor, VolumeFlowRate, L-PER-SEC, Fluid-Air and Role-Primary are exact; Role-Primary belongs on the ConnectionPoint via hasRole, not in this property's aspects array. Do not bind total discharge or the PFPU induced branch."
     },
     {
-      "name": "primary_airflow_sp",
+      "name": "Supply_Air_Flow_Setpoint",
+      "label": "primary_airflow_sp",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Flow_Setpoint"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Final active primary-airflow setpoint after occupancy, ventilation, and heating/cooling logic",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Supply_Air_Flow_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty with Aspect-Setpoint linked by hasSetpoint from the primary inlet airflow property of the FanPoweredTerminal",
         "property_class": "QuantifiableActuatableProperty",
@@ -104,12 +143,22 @@
       "notes": "Brick and PPR2.1 setpoint/property terms are exact. Bind the active delivered target, not design minimum or maximum unless it is currently selected. Primary scope is established by the paired property and inlet ConnectionPoint topology."
     },
     {
-      "name": "rht_vlv_cmd",
+      "name": "Valve_Position_Command__Reheat_Valve",
+      "label": "rht_vlv_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Valve_Position_Command"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Reheat_Valve",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Hydronic reheat valve command, 0 closed to 100 fully open",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "brick": "Valve_Position_Command",
       "s223": {
         "pattern": "QuantifiableActuatableProperty with Binary-Position on the hydronic reheat Valve; actuator and Role-Heating/topology identify the coil branch",
         "property_class": "QuantifiableActuatableProperty",
@@ -121,15 +170,21 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Valve_Position_Command and brick:Reheat_Valve are exact in Brick 1.4.4. PPR2.1 QuantifiableActuatableProperty, DimensionlessRatio, PERCENT, Binary-Position, Valve, and Role-Heating are exact; equipment role/topology is not serialized as a property aspect. Electric-reheat-only terminals cannot bind this point."
+      "notes": "brick:Valve_Position_Command and brick:Reheat_Valve are exact in Brick 1.5.0. PPR2.1 QuantifiableActuatableProperty, DimensionlessRatio, PERCENT, Binary-Position, Valve, and Role-Heating are exact; equipment role/topology is not serialized as a property aspect. Electric-reheat-only terminals cannot bind this point."
     },
     {
-      "name": "rht_coil_entering_temp",
+      "name": "Reheat_Coil_Entering_Air_Temperature_Sensor",
+      "label": "rht_coil_entering_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Reheat_Coil_Entering_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Air temperature immediately entering the hydronic reheat coil",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Air_Temperature_Sensor",
       "s223": {
         "pattern": "TemperatureSensor observes a QuantifiableObservableProperty of Fluid-Air at the reheat coil inlet ConnectionPoint: downstream of the SFPU fan or inside the PFPU fan/reheat branch",
         "property_class": "QuantifiableObservableProperty",
@@ -139,15 +194,21 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Brick 1.4.4 has only generic Air_Temperature_Sensor for this coil-local location. PPR2.1 temperature terms are exact, but series/parallel topology and the branch-local sensor attachment require deployment evidence. AHU SAT or plenum temperature is only a documented proxy when bias is characterized."
+      "notes": "Brick 1.5.0 has only generic Air_Temperature_Sensor for this coil-local location. PPR2.1 temperature terms are exact, but series/parallel topology and the branch-local sensor attachment require deployment evidence. AHU SAT or plenum temperature is only a documented proxy when bias is characterized."
     },
     {
-      "name": "rht_coil_leaving_temp",
+      "name": "Reheat_Coil_Leaving_Air_Temperature_Sensor",
+      "label": "rht_coil_leaving_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Reheat_Coil_Leaving_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Air temperature immediately leaving the hydronic reheat coil before downstream mixing",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
-      "brick": "Air_Temperature_Sensor",
       "s223": {
         "pattern": "TemperatureSensor observes a QuantifiableObservableProperty of Fluid-Air at the reheat coil outlet ConnectionPoint before downstream mixing",
         "property_class": "QuantifiableObservableProperty",
@@ -160,12 +221,22 @@
       "notes": "Brick provides only the generic class and PPR2.1 location is topology. For PFPU bind inside the fan/reheat branch before primary/branch mixing; mixed zone discharge is not equivalent unless a validated host Function derives the coil-leaving estimate. For SFPU bind immediately at coil outlet."
     },
     {
-      "name": "fan_airflow",
+      "name": "Air_Flow_Sensor__Fan",
+      "label": "fan_airflow",
+      "class": {
+        "ontology": "brick",
+        "name": "Air_Flow_Sensor"
+      },
+      "component": {
+        "ontology": "brick",
+        "name": "Fan",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Measured airflow through the terminal-fan path",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Air_Flow_Sensor",
       "s223": {
         "pattern": "FlowSensor observes a QuantifiableObservableProperty of Fluid-Air at the terminal Fan path: PFPU secondary fan/plenum branch or SFPU series-fan flow path",
         "property_class": "QuantifiableObservableProperty",
@@ -178,12 +249,59 @@
       "notes": "brick:Air_Flow_Sensor and PPR2.1 FlowSensor/VolumeFlowRate/L-PER-SEC/Fluid-Air are exact generic terms. Deployment topology identifies PFPU branch flow (ConnectionPoint Role-Secondary where applicable) or SFPU series-fan path. Do not bind total mixed discharge for PFPU. For SFPU, do not duplicate primary_airflow unless topology proves the same flow and the expected model remains independent."
     },
     {
-      "name": "fan_airflow_expected",
+      "name": "Expected_Fan_Air_Flow",
+      "label": "fan_airflow_expected",
+      "class": {
+        "ontology": "oco",
+        "name": "Expected_Fan_Air_Flow"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "SiteFittedBaseline"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Air_Differential_Pressure_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Air_Static_Pressure_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Damper_Position_Command"
+          },
+          {
+            "ontology": "brick",
+            "name": "Damper_Position_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Fan_On_Off_Status"
+          },
+          {
+            "ontology": "brick",
+            "name": "Fan_Speed_Command"
+          },
+          {
+            "ontology": "brick",
+            "name": "Speed_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Start_Stop_Command"
+          }
+        ],
+        "computation": null
+      },
       "description": "Expected terminal-fan-path airflow at the current operating condition (host-fitted baseline)",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": null,
       "s223": {
         "pattern": "Host model represented as a Function whose hasOutput is a QuantifiableProperty for Fluid-Air VolumeFlowRate",
         "property_class": "QuantifiableProperty",
@@ -192,17 +310,51 @@
         "medium": "Fluid-Air",
         "aspects": []
       },
-      "derived": true,
       "provisional": true,
       "notes": "HOST-DERIVED SITE_FITTED baseline. Train on a known-good period, record model version/fit interval/error/update policy and inputs, and publish only while ready, fresh, and in-domain for fan command/speed, pressure, subtype, damper/topology, and operating state. Actual and expected must cover the same fan path. Brick has no exact expected-airflow point; PPR2.1 Function/hasOutput/QuantifiableProperty are exact but there is no exact predicted/expected aspect."
     },
     {
-      "name": "primary_airflow_reference",
+      "name": "Primary_Air_Flow_Reference",
+      "label": "primary_airflow_reference",
+      "class": {
+        "ontology": "oco",
+        "name": "Primary_Air_Flow_Reference"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "IndependentAirFlowReference"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Air_Differential_Pressure_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Air_Flow_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Air_Static_Pressure_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Damper_Position_Command"
+          },
+          {
+            "ontology": "brick",
+            "name": "Damper_Position_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Independent or redundant host estimate of the terminal's primary inlet airflow",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": null,
       "s223": {
         "pattern": "Independent host Function hasOutput a QuantifiableProperty for Fluid-Air VolumeFlowRate at the FanPoweredTerminal primary inlet",
         "property_class": "QuantifiableProperty",
@@ -211,17 +363,75 @@
         "medium": "Fluid-Air",
         "aspects": []
       },
-      "derived": true,
       "provisional": true,
       "notes": "HOST-DERIVED or redundant reference used only for sensor disagreement. Valid examples include a certified redundant sensor, independent calibrated damper/pressure model, or validated upstream branch balance. It must not consume primary_airflow or any direct transform of it; circular evidence guarantees agreement. Record derivation, inputs, same-stream/location proof, accuracy, readiness, domain, freshness, and time alignment. A physical redundant sensor may use brick:Supply_Air_Flow_Sensor instead of this derived form."
     },
     {
-      "name": "rht_delta_t_expected",
+      "name": "Expected_Reheat_Coil_Air_Temperature_Rise",
+      "label": "rht_delta_t_expected",
+      "class": {
+        "ontology": "oco",
+        "name": "Expected_Reheat_Coil_Air_Temperature_Rise"
+      },
+      "component": null,
+      "belonging": null,
+      "derivation": {
+        "function": {
+          "ontology": "oco",
+          "name": "SiteFittedBaseline"
+        },
+        "inputs": [
+          {
+            "ontology": "brick",
+            "name": "Air_Flow_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Entering_Hot_Water_Temperature_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Fan_On_Off_Status"
+          },
+          {
+            "ontology": "brick",
+            "name": "Hot_Water_Differential_Pressure_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Hot_Water_Flow_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Leaving_Hot_Water_Temperature_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Speed_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Supply_Hot_Water_Temperature_Sensor"
+          },
+          {
+            "ontology": "brick",
+            "name": "Valve_Position_Command"
+          },
+          {
+            "ontology": "brick",
+            "name": "Valve_Position_Sensor"
+          },
+          {
+            "ontology": "oco",
+            "name": "Reheat_Coil_Entering_Air_Temperature_Sensor"
+          }
+        ],
+        "computation": null
+      },
       "description": "Expected air-side temperature rise across the hydronic reheat coil at the current operating condition",
       "kind": "real",
       "unit": "K",
       "qudt_unit": "K",
-      "brick": null,
       "s223": {
         "pattern": "Host model represented as a Function whose hasOutput is a QuantifiableProperty for Fluid-Air TemperatureDifference",
         "property_class": "QuantifiableProperty",
@@ -230,7 +440,6 @@
         "medium": "Fluid-Air",
         "aspects": []
       },
-      "derived": true,
       "provisional": true,
       "notes": "HOST-DERIVED SITE_FITTED baseline. Train on known-good coil operation and publish a positive value only while ready/fresh/in-domain for coil airflow, entering temperature, valve/full-heat state, and hot-water temperature/flow/pressure. Record model version, fit period, error, inputs, and freeze/update policy. Brick has no exact expected delta-T point; PPR2.1 Function/hasOutput/QuantifiableProperty and QUDT TemperatureDifference/K are exact, but no expected/derived aspect exists."
     }

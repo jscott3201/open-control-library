@@ -1,4 +1,5 @@
 @prefix ocl: <urn:open-control-library:ontology:> .
+@prefix oco: <https://w3id.org/open-control/brick#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -12,11 +13,7 @@ ocl:ConnectorSemanticRole a owl:Class .
 ocl:PhysicalPointBinding a owl:Class .
 ocl:SoftwareSignalBinding a owl:Class .
 ocl:DerivedSignalBinding a owl:Class .
-ocl:SoftwareSignal a owl:Class .
-ocl:DerivedSignal a owl:Class ; rdfs:subClassOf ocl:SoftwareSignal .
-ocl:DerivedAggregate a owl:Class ; rdfs:subClassOf ocl:DerivedSignal .
 ocl:DerivationManifest a owl:Class .
-ocl:DerivationFunction a owl:Class .
 ocl:DerivationInput a owl:Class .
 ocl:DerivationMember a owl:Class .
 ocl:DerivationExclusion a owl:Class .
@@ -29,7 +26,7 @@ ocl:algorithm a owl:ObjectProperty .
 ocl:output a owl:ObjectProperty .
 ocl:input a owl:ObjectProperty .
 ocl:source a owl:ObjectProperty .
-ocl:signalId a owl:ObjectProperty ; rdfs:range ocl:SoftwareSignal .
+ocl:signalId a owl:ObjectProperty ; rdfs:range oco:SoftwareSignal .
 ocl:memberPopulation a owl:ObjectProperty .
 ocl:exclusion a owl:ObjectProperty .
 ocl:dataQualityPolicy a owl:ObjectProperty .

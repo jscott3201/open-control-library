@@ -1,8 +1,8 @@
 sequence hw_0011
 derived_from none
-in boiler_firing_rate : Real
-in hws_temp : Real
-in hws_temp_sp : Real
+in Firing_Rate_Sensor : Real
+in Leaving_Hot_Water_Temperature_Sensor : Real
+in Leaving_Hot_Water_Temperature_Setpoint : Real
 out yFault : Boolean
 out yFiringRateHunting : Boolean
 out yTemperatureUnstable : Boolean
@@ -69,8 +69,8 @@ temperatureBoth.y -> candidate.u2
 temperatureBoth.y -> yTemperatureUnstable
 candidate.y -> persist.u
 persist.y -> yFault
-boiler_firing_rate -> muFiring.u
-boiler_firing_rate -> firingAboveMean.u1
-boiler_firing_rate -> firingDev.u1
-hws_temp -> temperatureError.u1
-hws_temp_sp -> temperatureError.u2
+Firing_Rate_Sensor -> muFiring.u
+Firing_Rate_Sensor -> firingAboveMean.u1
+Firing_Rate_Sensor -> firingDev.u1
+Leaving_Hot_Water_Temperature_Sensor -> temperatureError.u1
+Leaving_Hot_Water_Temperature_Setpoint -> temperatureError.u2

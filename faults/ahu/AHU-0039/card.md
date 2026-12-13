@@ -27,8 +27,8 @@ playbooks: [proof-of-operation, vfd-pump-faults]
 operating_states: "all — the pair is judged in every hour and every mode. A fan that will not start at 06:00 and a fan running at 03:00 are both findings, and there is no operating state in which command and status may disagree past their proof time."
 preconditions: "Bind sf_cmd to the run enable the BAS writes to the starter or drive, not to the speed reference (sf_speed carries that) — a percentage written into a boolean is either always-on or always-off. Bind sf_status to an INDEPENDENT proof of operation; a starter auxiliary contact or a software echo of the command makes the two inputs one input, and the start direction can then never fire while the card looks healthy. The status device TYPE decides what a passing proof means, and the rule cannot tell which device it is reading. A CURRENT SWITCH proves the motor is drawing current: a broken belt or a sheared coupling leaves the motor spinning at no load, so it is caught only where the switch's trip point was field-set above that motor's measured no-load current — a fixed-setpoint switch, or an adjustable one left at the factory minimum, reports 'running' with no air moving and this rule stays silent. A DIFFERENTIAL PRESSURE SWITCH across the fan proves air is moving and therefore catches the broken belt directly, but it can be held true by wind or stack pressure through an open OA damper on a stopped fan, which reads here as an unexpected run. On a VFD reporting its own run feedback, 'running' may mean 'drive enabled', which some configurations assert at zero speed. start_proof_time must exceed the drive's accel ramp plus the status device's own response; stop_proof_time must exceed coast-down plus whatever backdraft the status device can still see. One instance per fan — a dual-fan or fan-array AHU needs one per bound pair. Delivery quality is the host's job and there is no in-rule evaluability output: the rule is evaluable whenever both booleans arrive fresh, and a stale status held at its last value either fakes a proof failure or hides one."
 points:
-  - sf_cmd
-  - sf_status
+  - Start_Stop_Command__Supply_Fan
+  - Fan_On_Off_Status__Supply_Fan
 outputs:
   - name: yFault
     description: True while either proof direction has matured — the roll-up alarm, and the signal a host should treat as NO_EVAL pressure on every fan-gated rule
@@ -56,9 +56,9 @@ emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:264e733259f56d4e186bb4d33d2f3f78e6a00658081e40ca4a9b548f0ea0beb1"
+  content_id: "oce:canon1:f568f89bf3bfde20bfee716ec418a67c4ad2acf386f95355e023b9b06acaa54f"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:cd8c8f067dedfec87819fd28623bf79d"
+  spec_id: "spec:fnv1a128:6641101cce7c2d70c68b16b45c9201a9"
   mutants: { caught: 3, total: 3 }
 ---
 

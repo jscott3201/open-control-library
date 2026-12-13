@@ -1,9 +1,9 @@
 sequence ahu_0034
 derived_from none
-in oat : Real
-in rat : Real
-in clg_vlv_cmd : Real
-in oa_dmpr_cmd : Real
+in Outside_Air_Temperature_Sensor : Real
+in Return_Air_Temperature_Sensor : Real
+in Valve_Position_Command__Cooling_Valve : Real
+in Damper_Position_Command__Outside_Damper : Real
 out yFault : Boolean
 block ddbGap = CDL.Reals.Subtract
 block ddbPast = CDL.Reals.GreaterThreshold(t = 1.0)
@@ -19,7 +19,7 @@ dmprHigh.y -> econLate2.u2
 econLate.y -> persist.u
 econLate2.y -> yFault
 persist.y -> econLate2.u1
-oat -> ddbGap.u1
-rat -> ddbGap.u2
-clg_vlv_cmd -> clgOn.u
-oa_dmpr_cmd -> dmprHigh.u
+Outside_Air_Temperature_Sensor -> ddbGap.u1
+Return_Air_Temperature_Sensor -> ddbGap.u2
+Valve_Position_Command__Cooling_Valve -> clgOn.u
+Damper_Position_Command__Outside_Damper -> dmprHigh.u

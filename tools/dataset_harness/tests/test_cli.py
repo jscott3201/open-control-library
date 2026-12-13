@@ -128,7 +128,7 @@ class DatasetHarnessCliTests(unittest.TestCase):
         self.assertEqual(code, 0, stderr)
         self.assertIn("pfpu_fault_free_tiny", stdout)
         self.assertNotIn("sfpu_restricted_fan_tiny", stdout)
-        self.assertIn("mapping primary_airflow: column='primary_cfm'", stdout)
+        self.assertIn("mapping Supply_Air_Flow_Sensor: column='primary_cfm'", stdout)
         self.assertIn("inventory_evidence=", stdout)
         self.assertIn("gate point_valid:", stdout)
 

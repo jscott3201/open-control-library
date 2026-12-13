@@ -35,7 +35,7 @@
       "name": "reset_working",
       "description": "DP_SP swings 100 kPa with load; flatness dwell resets every 6 h, no fault",
       "inputs": {
-        "dp_sp": [
+        "Chilled_Water_Differential_Pressure_Setpoint": [
           {
             "t": 0,
             "value": 200.0
@@ -121,7 +121,7 @@
             "value": 200.0
           }
         ],
-        "chw_valve_max": 60.0
+        "Max_Chilled_Water_Coil_Valve_Position": 60.0
       },
       "expect": [
         {
@@ -136,8 +136,8 @@
       "name": "fixed_sp_low_valve",
       "description": "DP_SP pinned while the most-open coil valve sits at 55%; fault at exactly evaluation_window (3 d) + alarm_delay (24 h) = 345600 s, pinned from both sides",
       "inputs": {
-        "dp_sp": 250.0,
-        "chw_valve_max": 55.0
+        "Chilled_Water_Differential_Pressure_Setpoint": 250.0,
+        "Max_Chilled_Water_Coil_Valve_Position": 55.0
       },
       "expect": [
         {
@@ -158,8 +158,8 @@
       "name": "valve_at_threshold",
       "description": "Most-open valve exactly at high_valve_threshold (90%) is not low demand (strict <), so a flat setpoint is not a fault",
       "inputs": {
-        "dp_sp": 250.0,
-        "chw_valve_max": 90.0
+        "Chilled_Water_Differential_Pressure_Setpoint": 250.0,
+        "Max_Chilled_Water_Coil_Valve_Position": 90.0
       },
       "expect": [
         {
@@ -174,8 +174,8 @@
       "name": "valve_just_below_threshold",
       "description": "Most-open valve at 89.9% is below the threshold; the same flat setpoint alarms at 345600 s",
       "inputs": {
-        "dp_sp": 250.0,
-        "chw_valve_max": 89.9
+        "Chilled_Water_Differential_Pressure_Setpoint": 250.0,
+        "Max_Chilled_Water_Coil_Valve_Position": 89.9
       },
       "expect": [
         {
@@ -196,7 +196,7 @@
       "name": "sp_at_flat_tolerance",
       "description": "Setpoint deviates from its baseline by exactly sp_flat_tolerance (7.5 kPa): strict < makes that not flat, so no fault",
       "inputs": {
-        "dp_sp": [
+        "Chilled_Water_Differential_Pressure_Setpoint": [
           {
             "t": 0,
             "value": 250.0
@@ -282,7 +282,7 @@
             "value": 250.0
           }
         ],
-        "chw_valve_max": 55.0
+        "Max_Chilled_Water_Coil_Valve_Position": 55.0
       },
       "expect": [
         {
@@ -297,7 +297,7 @@
       "name": "sp_within_flat_tolerance",
       "description": "Setpoint jitter of 7 kPa stays inside sp_flat_tolerance, so it still counts as flat; fault at 345600 s",
       "inputs": {
-        "dp_sp": [
+        "Chilled_Water_Differential_Pressure_Setpoint": [
           {
             "t": 0,
             "value": 250.0
@@ -383,7 +383,7 @@
             "value": 250.0
           }
         ],
-        "chw_valve_max": 55.0
+        "Max_Chilled_Water_Coil_Valve_Position": 55.0
       },
       "expect": [
         {
@@ -404,8 +404,8 @@
       "name": "valve_drops_mid_run",
       "description": "Coil demand falls away 12 h into the run: the valve dwell starts at 43200 s, so the alarm lands at exactly 43200 + 259200 + 86400 = 388800 s",
       "inputs": {
-        "dp_sp": 250.0,
-        "chw_valve_max": [
+        "Chilled_Water_Differential_Pressure_Setpoint": 250.0,
+        "Max_Chilled_Water_Coil_Valve_Position": [
           {
             "t": 0,
             "value": 95.0
@@ -435,8 +435,8 @@
       "name": "valve_opens_resets",
       "description": "Low valve demand for 2.3 days, then a coil starves before the window completes; dwell resets, never alarms",
       "inputs": {
-        "dp_sp": 250.0,
-        "chw_valve_max": [
+        "Chilled_Water_Differential_Pressure_Setpoint": 250.0,
+        "Max_Chilled_Water_Coil_Valve_Position": [
           {
             "t": 0,
             "value": 55.0
@@ -460,7 +460,7 @@
       "name": "pressure_flatness_restarts_after_an_excursion",
       "description": "Valve demand stays low. Pressure rises 16 kPa outside its flat band at 600 s and returns to its reference at 3600 s. The pressure lane, not the valve lane, now determines the end of the three-day dwell. The final day of persistence follows it.",
       "inputs": {
-        "dp_sp": [
+        "Chilled_Water_Differential_Pressure_Setpoint": [
           {
             "t": 0,
             "value": 64.0
@@ -474,7 +474,7 @@
             "value": 64.0
           }
         ],
-        "chw_valve_max": 50.0
+        "Max_Chilled_Water_Coil_Valve_Position": 50.0
       },
       "expect": [
         {
@@ -495,7 +495,7 @@
       "name": "three_day_pressure_reference_includes_the_boundary_sample",
       "description": "The pressure setpoint rises from 64 to 80 kPa exactly when its three-day reference is sampled. Its deviation from the contemporaneous reference is zero before and after the sample. Low valve demand and flat pressure both qualify after three days, followed by the 24 h alarm delay.",
       "inputs": {
-        "dp_sp": [
+        "Chilled_Water_Differential_Pressure_Setpoint": [
           {
             "t": 0,
             "value": 64.0
@@ -505,7 +505,7 @@
             "value": 80.0
           }
         ],
-        "chw_valve_max": 50.0
+        "Max_Chilled_Water_Coil_Valve_Position": 50.0
       },
       "expect": [
         {
@@ -526,7 +526,7 @@
       "name": "a_downward_pressure_reset_breaks_flatness",
       "description": "Pressure falls from 80 to 64 kPa after one day, a 16 kPa departure from its held reference. It first matches a new reference at day three: only two more days elapse, short of the required three-day dwell even with continuously low valve demand.",
       "inputs": {
-        "dp_sp": [
+        "Chilled_Water_Differential_Pressure_Setpoint": [
           {
             "t": 0,
             "value": 80.0
@@ -536,7 +536,7 @@
             "value": 64.0
           }
         ],
-        "chw_valve_max": 50.0
+        "Max_Chilled_Water_Coil_Valve_Position": 50.0
       },
       "expect": [
         {

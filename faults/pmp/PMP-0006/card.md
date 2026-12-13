@@ -25,9 +25,9 @@ playbooks: [vfd-pump-faults]
 operating_states: "normal automatic pump operation after startup and before coast-down, with stable staging and a valid expected-power model"
 preconditions: "The host owns pump_kw_expected. Train it on known-good operation for this pump, document the fit period and model inputs, freeze or version the fit for evaluation, and publish it only when ready, fresh, and in-domain. Typical inputs may include speed, individual-branch flow, differential pressure, staging, and fluid properties; all used inputs must be valid. pump_kw and pump_kw_expected must cover the same motor/drive electrical boundary and use kW. Exclude startup, coast-down, exercise, manual/bypass operation, safety/current/torque/demand limiting, and changes in parallel-pump configuration. A same-drive VFD-0001 or VFD-0005 is related evidence; suppress only if that deployment proves the active drive state or speed input invalidates this baseline and can scope the association to this pump. yBaselineOk checks numerical positivity only—false means NO_EVAL, while true does not prove freshness/domain validity."
 points:
-  - pump_status
-  - pump_kw
-  - pump_kw_expected
+  - Pump_On_Off_Status
+  - Active_Power_Sensor
+  - Expected_Pump_Power
 outputs:
   - name: yFault
     description: True while a running pump's measured input power has remained above the valid expected baseline by more than the allowed fraction for sustained_duration
@@ -60,9 +60,9 @@ emissions:
   scope: "2"
   method: MEASURED_KWH_X_GRID_FACTOR
 verified:
-  content_id: "oce:canon1:421b4ad281048fe1700873c0772e011472d35be299d08c4130a6fb981722a85f"
+  content_id: "oce:canon1:57cdaa2795866b2a8224e77ce5526546a92977221d7fec942f54abd591436c1b"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:2e6358f605f6c5952f6fddb804809323"
+  spec_id: "spec:fnv1a128:648e82a6079ad7afdba23a91cd6b0fd8"
   mutants: { caught: 3, total: 3 }
 ---
 

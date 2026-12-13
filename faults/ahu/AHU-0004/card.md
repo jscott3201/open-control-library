@@ -24,7 +24,7 @@ playbooks: [simultaneous-hc]
 operating_states: "OS 1–5 (all)"
 preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start: while the moving average's window fills, its divisor is elapsed time, so the output is an extrapolated rate rather than a completed-hour count. `delayOnInit = true` on persist already blocks any assertion before 3600 s, so the two windows coincide. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every point that moved. Operator activity is not a fault: periods of commissioning, manual mode forcing, or scheduled occupancy testing must be excluded host-side, since every deliberate mode change counts the same as an oscillation. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - operating_state
+  - Operating_Mode_Status
 outputs:
   - name: yFault
     description: True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay
@@ -63,9 +63,9 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:2c57b4fd222a41d0d1e7ba2dbe1b2cef850af7655acfbda98a00e62c391a006a"
+  content_id: "oce:canon1:089dadbe7c681da20d09d8a9575d2aabdbff80617f00bdb0962f1fa94de065e5"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c6d0ebb89a743bcc7f48f556abeacf58"
+  spec_id: "spec:fnv1a128:e97a20886e353a201ae4088500606d70"
   mutants: { caught: 2, total: 2 }
 ---
 

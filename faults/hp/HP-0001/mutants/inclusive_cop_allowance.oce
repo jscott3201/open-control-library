@@ -1,8 +1,8 @@
 sequence hp_0001
 derived_from none
-in thermal_power : Real
-in elec_power : Real
-in oat : Real
+in Thermal_Power_Sensor : Real
+in Active_Power_Sensor__Compressor : Real
+in Outside_Air_Temperature_Sensor : Real
 out yFault : Boolean
 out yPowerOk : Boolean
 block cop = CDL.Reals.Divide
@@ -24,7 +24,7 @@ pwrOk.y -> gate.u2
 pwrOk.y -> yPowerOk
 gate.y -> persist.u
 persist.y -> yFault
-thermal_power -> cop.u1
-elec_power -> cop.u2
-elec_power -> pwrOk.u
-oat -> oatSlope.u
+Thermal_Power_Sensor -> cop.u1
+Active_Power_Sensor__Compressor -> cop.u2
+Active_Power_Sensor__Compressor -> pwrOk.u
+Outside_Air_Temperature_Sensor -> oatSlope.u

@@ -38,7 +38,7 @@ GATE_RULE_CONTRACT = {
     "baseline_ready": set(KNOWN_RULES[3:]),
     "point_valid": set(KNOWN_RULES),
 }
-MODEL_POINTS = {"fan_airflow_expected", "rht_delta_t_expected"}
+MODEL_POINTS = {"Expected_Fan_Air_Flow", "Expected_Reheat_Coil_Air_Temperature_Rise"}
 READINESS_FIELDS = {"method", "version", "inputs", "known_good_basis", "validation_error", "update_policy"}
 CASE_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 GATE_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
@@ -427,19 +427,19 @@ class LblFpuAdapter:
             derived_from = tuple(raw_derived_from)
             if independent is not None and not isinstance(independent, bool):
                 raise DatasetError(f"case {case_id}.{canonical}.independent must be Boolean when present")
-            if canonical in {"primary_airflow_reference", "fan_status"}:
+            if canonical in {"Primary_Air_Flow_Reference", "Fan_On_Off_Status__Fan"}:
                 if independent is not True:
                     raise DatasetError(f"case {case_id}.{canonical}: binding must be explicitly independent")
                 if not isinstance(independence_evidence, str) or not independence_evidence.strip():
                     raise DatasetError(f"case {case_id}.{canonical}: independence_evidence is required")
-            if canonical == "primary_airflow_reference":
+            if canonical == "Primary_Air_Flow_Reference":
                 readiness = _validate_readiness(readiness, f"case {case_id}.{canonical}.readiness")
                 readiness_inputs = readiness["inputs"]
-                if "primary_airflow" in derived_from or "primary_airflow" in readiness_inputs:
+                if "Supply_Air_Flow_Sensor" in derived_from or "Supply_Air_Flow_Sensor" in readiness_inputs:
                     raise DatasetError(
-                        f"case {case_id}.primary_airflow_reference: reference must be explicitly independent and not derived from primary_airflow"
+                        f"case {case_id}.Primary_Air_Flow_Reference: reference must be explicitly independent and not derived from Supply_Air_Flow_Sensor"
                     )
-            elif canonical != "fan_status" and independence_evidence is not None:
+            elif canonical != "Fan_On_Off_Status__Fan" and independence_evidence is not None:
                 raise DatasetError(
                     f"case {case_id}.{canonical}: independence_evidence is reserved for independent proof/reference bindings"
                 )
@@ -462,52 +462,54 @@ class LblFpuAdapter:
                 derived_from=derived_from,
             )
 
-        reference = mappings.get("primary_airflow_reference")
-        primary = mappings.get("primary_airflow")
+        reference = mappings.get("Primary_Air_Flow_Reference")
+        primary = mappings.get("Supply_Air_Flow_Sensor")
         if reference and primary:
-            forbidden = {"primary_airflow".casefold(), primary.column.casefold()}
+            forbidden = {"Supply_Air_Flow_Sensor".casefold(), primary.column.casefold()}
+            assert reference.readiness is not None  # Validated model binding.
             dependencies = {
                 value.casefold()
                 for value in (*reference.derived_from, *reference.readiness["inputs"])
             }
             if reference.column.casefold() == primary.column.casefold() or forbidden & dependencies:
                 raise DatasetError(
-                    f"case {case_id}.primary_airflow_reference: reference reuses the canonical primary airflow source column"
+                    f"case {case_id}.Primary_Air_Flow_Reference: reference reuses the canonical primary airflow source column"
                 )
 
-        fan_command = mappings.get("fan_cmd")
-        fan_status = mappings.get("fan_status")
+        fan_command = mappings.get("Start_Stop_Command__Fan")
+        fan_status = mappings.get("Fan_On_Off_Status__Fan")
         if fan_command and fan_status:
-            forbidden = {"fan_cmd".casefold(), fan_command.column.casefold()}
+            forbidden = {"Start_Stop_Command__Fan".casefold(), fan_command.column.casefold()}
             dependencies = {value.casefold() for value in fan_status.derived_from}
             if fan_status.column.casefold() == fan_command.column.casefold() or forbidden & dependencies:
                 raise DatasetError(
-                    f"case {case_id}.fan_status: proof reuses the fan command or its bound source column"
+                    f"case {case_id}.Fan_On_Off_Status__Fan: proof reuses the fan command or its bound source column"
                 )
 
-        actual_fan_flow = mappings.get("fan_airflow")
-        expected_fan_flow = mappings.get("fan_airflow_expected")
+        actual_fan_flow = mappings.get("Air_Flow_Sensor__Fan")
+        expected_fan_flow = mappings.get("Expected_Fan_Air_Flow")
         if actual_fan_flow and expected_fan_flow:
-            forbidden = {"fan_airflow".casefold(), actual_fan_flow.column.casefold()}
+            forbidden = {"Air_Flow_Sensor__Fan".casefold(), actual_fan_flow.column.casefold()}
+            assert expected_fan_flow.readiness is not None  # Validated model binding.
             dependencies = {
                 value.casefold()
                 for value in (*expected_fan_flow.derived_from, *expected_fan_flow.readiness["inputs"])
             }
             if expected_fan_flow.column.casefold() == actual_fan_flow.column.casefold() or forbidden & dependencies:
                 raise DatasetError(
-                    f"case {case_id}.fan_airflow_expected: expected model reuses measured fan airflow"
+                    f"case {case_id}.Expected_Fan_Air_Flow: expected model reuses measured fan airflow"
                 )
         if actual_fan_flow and fan_status:
-            forbidden = {"fan_airflow".casefold(), actual_fan_flow.column.casefold()}
+            forbidden = {"Air_Flow_Sensor__Fan".casefold(), actual_fan_flow.column.casefold()}
             proof_claims = {fan_status.column.casefold(), *(value.casefold() for value in fan_status.derived_from)}
             if forbidden & proof_claims:
                 raise DatasetError(
-                    f"case {case_id}.fan_status: proof cannot be derived from fan airflow used by FPB-0004"
+                    f"case {case_id}.Fan_On_Off_Status__Fan: proof cannot be derived from fan airflow used by FPB-0004"
                 )
 
-        leaving_temperature = mappings.get("rht_coil_leaving_temp")
-        entering_temperature = mappings.get("rht_coil_entering_temp")
-        expected_delta_t = mappings.get("rht_delta_t_expected")
+        leaving_temperature = mappings.get("Reheat_Coil_Leaving_Air_Temperature_Sensor")
+        entering_temperature = mappings.get("Reheat_Coil_Entering_Air_Temperature_Sensor")
+        expected_delta_t = mappings.get("Expected_Reheat_Coil_Air_Temperature_Rise")
         if entering_temperature and leaving_temperature and (
             entering_temperature.column.casefold() == leaving_temperature.column.casefold()
         ):
@@ -517,19 +519,20 @@ class LblFpuAdapter:
         if leaving_temperature and expected_delta_t:
             forbidden = {
                 "rht_delta_t".casefold(),
-                "rht_coil_leaving_temp".casefold(),
+                "Reheat_Coil_Leaving_Air_Temperature_Sensor".casefold(),
                 leaving_temperature.column.casefold(),
             }
+            assert expected_delta_t.readiness is not None  # Validated model binding.
             dependencies = {
                 value.casefold()
                 for value in (*expected_delta_t.derived_from, *expected_delta_t.readiness["inputs"])
             }
             if expected_delta_t.column.casefold() == leaving_temperature.column.casefold() or forbidden & dependencies:
                 raise DatasetError(
-                    f"case {case_id}.rht_delta_t_expected: expected model reuses the measured leaving-temperature outcome"
+                    f"case {case_id}.Expected_Reheat_Coil_Air_Temperature_Rise: expected model reuses the measured leaving-temperature outcome"
                 )
 
-        primary_setpoint = mappings.get("primary_airflow_sp")
+        primary_setpoint = mappings.get("Supply_Air_Flow_Setpoint")
         if primary and primary_setpoint and primary.column.casefold() == primary_setpoint.column.casefold():
             raise DatasetError(
                 f"case {case_id}: primary airflow measurement and setpoint require distinct source columns"
@@ -543,8 +546,8 @@ class LblFpuAdapter:
         for points in aliases:
             series_flow_alias = (
                 subtype == "series"
-                and set(points) == {"primary_airflow", "fan_airflow"}
-                and bool(mappings["fan_airflow"].proxy)
+                and set(points) == {"Supply_Air_Flow_Sensor", "Air_Flow_Sensor__Fan"}
+                and bool(mappings["Air_Flow_Sensor__Fan"].proxy)
             )
             if not series_flow_alias:
                 invalid_aliases.append(points)
@@ -613,15 +616,15 @@ class LblFpuAdapter:
         gate_forbidden_points = {
             "occupied": set(mappings),
             "enabled": set(mappings),
-            "airflow_established": {"primary_airflow", "fan_airflow"},
-            "stable": {"primary_airflow", "fan_airflow", "rht_coil_leaving_temp"},
+            "airflow_established": {"Supply_Air_Flow_Sensor", "Air_Flow_Sensor__Fan"},
+            "stable": {"Supply_Air_Flow_Sensor", "Air_Flow_Sensor__Fan", "Reheat_Coil_Leaving_Air_Temperature_Sensor"},
             "baseline_ready": {
-                "primary_airflow",
-                "primary_airflow_reference",
-                "fan_airflow",
-                "fan_airflow_expected",
-                "rht_coil_leaving_temp",
-                "rht_delta_t_expected",
+                "Supply_Air_Flow_Sensor",
+                "Primary_Air_Flow_Reference",
+                "Air_Flow_Sensor__Fan",
+                "Expected_Fan_Air_Flow",
+                "Reheat_Coil_Leaving_Air_Temperature_Sensor",
+                "Expected_Reheat_Coil_Air_Temperature_Rise",
             },
             "point_valid": set(mappings),
         }

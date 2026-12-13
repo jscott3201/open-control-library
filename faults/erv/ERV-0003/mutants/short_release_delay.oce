@@ -1,8 +1,8 @@
 sequence erv_0003
 derived_from none
-in oat : Real
-in erv_frost_prot : Boolean
-in erv_enabled : Boolean
+in Outside_Air_Temperature_Sensor : Real
+in Frost_Protection_Status : Boolean
+in Enable_Status : Boolean
 out yFault : Boolean
 block aboveRelease = CDL.Reals.GreaterThreshold(t = 5.0)
 block warmFrost = CDL.Logical.And
@@ -12,6 +12,6 @@ aboveRelease.y -> warmFrost.u1
 warmFrost.y -> armed.u1
 armed.y -> persist.u
 persist.y -> yFault
-oat -> aboveRelease.u
-erv_frost_prot -> warmFrost.u2
-erv_enabled -> armed.u2
+Outside_Air_Temperature_Sensor -> aboveRelease.u
+Frost_Protection_Status -> warmFrost.u2
+Enable_Status -> armed.u2

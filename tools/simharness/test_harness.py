@@ -156,15 +156,15 @@ class PlantTopologyTests(unittest.TestCase):
         harness.OS_LEAD_S = 120
         try:
             pts = {
-                "boiler_status": [True] * 70,
-                "hw_pump_status": [True] * 70,
-                "hws_temp_sp": [60.0] * 35 + [55.0] * 35,
+                "Run_Status": [True] * 70,
+                "Pump_On_Off_Status__Hot_Water_Pump": [True] * 70,
+                "Leaving_Hot_Water_Temperature_Setpoint": [60.0] * 35 + [55.0] * 35,
             }
             self.assertEqual(
                 harness.plant_gate_windows("hw_tracking", pts, 70),
                 [(120, 2040), (2220, 4140)],
             )
-            pts["hw_pump_status"] = [False] * 70
+            pts["Pump_On_Off_Status__Hot_Water_Pump"] = [False] * 70
             self.assertEqual(
                 harness.plant_gate_windows("hw_tracking", pts, 70), [])
         finally:
@@ -202,7 +202,7 @@ class UngatedWindowTests(unittest.TestCase):
                     harness.plant_gate_windows(None, {}, n)
 
     def test_gated_rule_on_a_short_run_still_has_no_window_and_no_refusal(self):
-        pts = {"chiller_load": [50.0] * 12}
+        pts = {"Chiller_Load_Sensor": [50.0] * 12}
         self.assertEqual(harness.plant_gate_windows("chw_load40", pts, 12), [])
 
 

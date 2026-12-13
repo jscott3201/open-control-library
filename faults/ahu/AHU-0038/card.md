@@ -28,10 +28,10 @@ playbooks: [low-delta-t, coil-valve-baseline-maintenance]
 operating_states: "mechanical cooling, supply fan running, cooling coil under supply-air temperature control — one instance per AHU, each carrying its own fit"
 preconditions: "clg_vlv_baseline must be this coil's own fit, over a KNOWN-CLEAN window, against the same load condition it is published for (see points/ahu.points.json). A baseline fitted while the coil was already fouled learns the fouling as normal and the rule goes silent forever — the SYS-0006 training caveat, and the one failure this card cannot see from inside (baseline_fitted_on_a_fouled_coil_stays_silent pins it). Refit after any coil cleaning, valve or actuator replacement, and after any change to the supply-air setpoint strategy or the load the fit was indexed on; do NOT refit while this fault is active. The host owns the fan and mode gate: with the fan off the valve is driven shut and the fault term is false on arithmetic alone, so the gate suppresses output for a condition the graph already reads healthy. The coil must also be the only thing conditioning the air stream at the sensor — a heating valve leaking downstream, or an economizer doing part of the work, moves the valve for reasons that are not fouling. Evaluability is signalled in-rule by yInControlOk; when it is false the verdict is NO_EVAL, not a clean coil."
 points:
-  - clg_vlv_cmd
-  - clg_vlv_baseline
-  - sat
-  - sat_sp
+  - Valve_Position_Command__Cooling_Valve
+  - Cooling_Coil_Valve_Command_Baseline
+  - Supply_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Setpoint
 outputs:
   - name: yFault
     description: True while the cooling valve command has stayed more than creep_threshold above the host's published baseline, with the supply-air loop holding inside its band, continuously for at least alarm_delay
@@ -62,9 +62,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:3006b5827a3578be9cf3f8d9b01f42fa748ba8649bb041ffafde3d2c4da429e3"
+  content_id: "oce:canon1:0a60c5932ef4222779f9d1d1aa15bebcc9ce28edd9b8c3b73da648454577cdeb"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c60d8a0edbd0d2ead749b6eba3974283"
+  spec_id: "spec:fnv1a128:85f80dd8b93bb01e5f8f043c5144e092"
   mutants: { caught: 4, total: 4 }
 ---
 

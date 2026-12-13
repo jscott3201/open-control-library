@@ -23,10 +23,10 @@
       "name": "closed_valve_no_rise",
       "description": "A shut valve with equal coil inlet/outlet temperature is healthy.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 20.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 20.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -53,10 +53,10 @@
       "name": "open_valve_with_rise",
       "description": "Heating with an open valve is legitimate and cannot enter the leak candidate.",
       "inputs": {
-        "rht_vlv_cmd": 50.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 25.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 50.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 25.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -83,10 +83,10 @@
       "name": "fan_off_with_rise",
       "description": "A temperature difference without proven branch airflow is not evaluated by the fault output.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 25.0,
-        "fan_status": false
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 25.0,
+        "Fan_On_Off_Status__Fan": false
       },
       "expect": [
         {
@@ -113,10 +113,10 @@
       "name": "sustained_closed_valve_rise",
       "description": "Closed valve, proven fan, and a 3.1 K rise mature after the 600 s persistence margin.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 23.1,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 23.1,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -149,10 +149,10 @@
       "name": "valve_exactly_at_closed_threshold",
       "description": "Exactly 5% is not closed under the strict less-than comparison.",
       "inputs": {
-        "rht_vlv_cmd": 5.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 25.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 5.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 25.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -179,10 +179,10 @@
       "name": "valve_just_below_closed_threshold",
       "description": "At 4.9%, the valve is classified closed and a sustained 3.1 K rise alarms.",
       "inputs": {
-        "rht_vlv_cmd": 4.9,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 23.1,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 4.9,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 23.1,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -215,10 +215,10 @@
       "name": "rise_exactly_at_threshold",
       "description": "Exactly 3.0 K is clear under the strict greater-than comparison.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 23.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 23.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -245,10 +245,10 @@
       "name": "rise_just_above_threshold",
       "description": "One tenth kelvin above the rise threshold exercises the positive edge.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 23.1,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 23.1,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -275,10 +275,10 @@
       "name": "negative_temperature_rise",
       "description": "Leaving air colder than entering air cannot satisfy the unintended-heating direction.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 18.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 18.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -305,9 +305,9 @@
       "name": "violation_ends_one_step_before_persistence",
       "description": "Residual rise clears at 540 s, one evaluator step before persistence, so no alarm matures.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": [
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 24.0
@@ -317,7 +317,7 @@
             "value": 20.0
           }
         ],
-        "fan_status": true
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -344,9 +344,9 @@
       "name": "mature_fault_recovers_with_temperature",
       "description": "A mature alarm clears immediately when the coil rise disappears.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": [
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 24.0
@@ -356,7 +356,7 @@
             "value": 20.0
           }
         ],
-        "fan_status": true
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -395,7 +395,7 @@
       "name": "mature_fault_recovers_when_valve_opens",
       "description": "A legitimate call for heat clears the mature leak verdict on the same tick.",
       "inputs": {
-        "rht_vlv_cmd": [
+        "Valve_Position_Command__Reheat_Valve": [
           {
             "t": 0,
             "value": 0.0
@@ -405,9 +405,9 @@
             "value": 50.0
           }
         ],
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 24.0,
-        "fan_status": true
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 24.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -446,10 +446,10 @@
       "name": "mature_fault_recovers_when_fan_stops",
       "description": "Loss of airflow proof removes evaluability from the verdict and clears a mature alarm.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 24.0,
-        "fan_status": [
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 24.0,
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": true
@@ -485,9 +485,9 @@
       "name": "two_short_rise_episodes_reset",
       "description": "Two short rises separated by a no-rise interval cannot accumulate timer age.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": [
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 24.0
@@ -505,7 +505,7 @@
             "value": 20.0
           }
         ],
-        "fan_status": true
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -520,9 +520,9 @@
       "name": "normal_residual_heat_raw_transient",
       "description": "A four-minute post-call warm-coil transient is rejected by persistence; hosts should still exclude known warm-soak windows.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": [
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 24.0
@@ -532,7 +532,7 @@
             "value": 20.0
           }
         ],
-        "fan_status": true
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -547,10 +547,10 @@
       "name": "pfpu_mixed_discharge_is_invalid_binding",
       "description": "A diluted mixed discharge can hide a real branch-local coil rise; this raw clear result pins why PFPU sensors must remain immediately around the reheat coil.",
       "inputs": {
-        "rht_vlv_cmd": 0.0,
-        "rht_coil_entering_temp": 20.0,
-        "rht_coil_leaving_temp": 22.0,
-        "fan_status": true
+        "Valve_Position_Command__Reheat_Valve": 0.0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20.0,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 22.0,
+        "Fan_On_Off_Status__Fan": true
       },
       "expect": [
         {
@@ -577,10 +577,10 @@
       "name": "unproven_fan_time_does_not_count_toward_the_leak_alarm",
       "description": "A closed valve and coil temperature rise precede fan proof. The leak timer starts only when all three conditions hold.",
       "inputs": {
-        "rht_vlv_cmd": 0,
-        "rht_coil_entering_temp": 20,
-        "rht_coil_leaving_temp": 24,
-        "fan_status": [
+        "Valve_Position_Command__Reheat_Valve": 0,
+        "Reheat_Coil_Entering_Air_Temperature_Sensor": 20,
+        "Reheat_Coil_Leaving_Air_Temperature_Sensor": 24,
+        "Fan_On_Off_Status__Fan": [
           {
             "t": 0,
             "value": false

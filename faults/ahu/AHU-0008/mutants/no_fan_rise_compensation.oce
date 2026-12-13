@@ -1,7 +1,7 @@
 sequence ahu_0008
 derived_from none
-in sat : Real
-in mat : Real
+in Supply_Air_Temperature_Sensor : Real
+in Mixed_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block rawDev = CDL.Reals.Subtract
 block fanConst = CDL.Reals.Sources.Constant(k = 0.0)
@@ -15,5 +15,5 @@ dev.y -> absDev.u
 absDev.y -> devBig.u
 devBig.y -> persist.u
 persist.y -> yFault
-sat -> rawDev.u1
-mat -> rawDev.u2
+Supply_Air_Temperature_Sensor -> rawDev.u1
+Mixed_Air_Temperature_Sensor -> rawDev.u2

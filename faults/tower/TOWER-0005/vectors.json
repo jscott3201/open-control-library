@@ -23,10 +23,10 @@
       "name": "on_setpoint_fan_loaded",
       "description": "A loaded fan at the active leaving-water setpoint is not overcooling.",
       "inputs": {
-        "tower_leaving_temp": 25.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Sensor": 25.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -53,10 +53,10 @@
       "name": "naturally_cold_fan_off",
       "description": "Cold water with the fan proven off exposes temperature context but never raises the energy finding.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": false,
-        "tower_fan_speed": 0.0
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": false,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 0.0
       },
       "expect": [
         {
@@ -83,10 +83,10 @@
       "name": "cold_fan_below_minimum",
       "description": "A running fan below the strict diagnostic speed floor is not treated as materially loaded.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 20.0
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 20.0
       },
       "expect": [
         {
@@ -113,10 +113,10 @@
       "name": "cold_loaded_at_initialization",
       "description": "A standing violation serves the complete initialization-safe sustained duration.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -149,10 +149,10 @@
       "name": "temperature_exact_boundary_clear",
       "description": "Exactly 1 K below setpoint is clear because the comparator is strict.",
       "inputs": {
-        "tower_leaving_temp": 24.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Sensor": 24.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -173,10 +173,10 @@
       "name": "temperature_just_beyond_boundary",
       "description": "One test increment beyond the adopted temperature allowance is overcooled.",
       "inputs": {
-        "tower_leaving_temp": 23.99,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Sensor": 23.99,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -197,10 +197,10 @@
       "name": "speed_exact_boundary_clear",
       "description": "Exactly 30 percent is clear because loaded-fan comparison is strict.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 30.0
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 30.0
       },
       "expect": [
         {
@@ -221,10 +221,10 @@
       "name": "speed_just_beyond_boundary",
       "description": "One test increment above the speed floor is materially loaded.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 30.01
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 30.01
       },
       "expect": [
         {
@@ -245,7 +245,7 @@
       "name": "violation_ends_one_tick_before_persistence",
       "description": "A 540-second candidate clears one evaluator tick before the 600-second delay and never alarms.",
       "inputs": {
-        "tower_leaving_temp": [
+        "Entering_Condenser_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 23.0
@@ -255,9 +255,9 @@
             "value": 25.0
           }
         ],
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -272,7 +272,7 @@
       "name": "mature_alarm_recovers",
       "description": "An already-mature overcooling alarm clears immediately when leaving water returns to setpoint.",
       "inputs": {
-        "tower_leaving_temp": [
+        "Entering_Condenser_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 23.0
@@ -282,9 +282,9 @@
             "value": 25.0
           }
         ],
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -305,10 +305,10 @@
       "name": "fan_unload_resets_timer",
       "description": "Dropping below the loaded-fan floor resets persistence even while water remains cold.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": [
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": 50.0
@@ -342,8 +342,8 @@
       "name": "setpoint_change_resets_candidate",
       "description": "A temporary active-setpoint increase creates a sub-duration candidate that clears when the setpoint returns.",
       "inputs": {
-        "tower_leaving_temp": 25.0,
-        "tower_leaving_temp_sp": [
+        "Entering_Condenser_Water_Temperature_Sensor": 25.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 25.0
@@ -357,8 +357,8 @@
             "value": 25.0
           }
         ],
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -373,10 +373,10 @@
       "name": "status_false_blocks_high_speed",
       "description": "A high speed value without independent run proof cannot satisfy the loaded-fan gate.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": false,
-        "tower_fan_speed": 100.0
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": false,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 100.0
       },
       "expect": [
         {
@@ -397,7 +397,7 @@
       "name": "two_short_episodes_do_not_accumulate",
       "description": "Separated overcooling episodes each need a complete sustained duration.",
       "inputs": {
-        "tower_leaving_temp": [
+        "Entering_Condenser_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 23.0
@@ -415,9 +415,9 @@
             "value": 25.0
           }
         ],
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -432,7 +432,7 @@
       "name": "threshold_chatter_never_matures",
       "description": "Temperature chatter across the strict allowance repeatedly resets persistence.",
       "inputs": {
-        "tower_leaving_temp": [
+        "Entering_Condenser_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 23.99
@@ -458,9 +458,9 @@
             "value": 24.01
           }
         ],
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -475,7 +475,7 @@
       "name": "startup_violation_uses_full_delay",
       "description": "A candidate beginning after healthy initialization receives the same complete delay.",
       "inputs": {
-        "tower_leaving_temp": [
+        "Entering_Condenser_Water_Temperature_Sensor": [
           {
             "t": 0,
             "value": 25.0
@@ -485,9 +485,9 @@
             "value": 23.0
           }
         ],
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -508,10 +508,10 @@
       "name": "both_thresholds_just_beyond",
       "description": "Temperature and speed one test increment beyond their strict boundaries mature the full finding.",
       "inputs": {
-        "tower_leaving_temp": 23.99,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 30.01
+        "Entering_Condenser_Water_Temperature_Sensor": 23.99,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 30.01
       },
       "expect": [
         {
@@ -544,10 +544,10 @@
       "name": "speed_threshold_chatter_never_matures",
       "description": "Speed chatter across the strict loaded threshold repeatedly resets persistence.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": [
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": 30.01
@@ -587,8 +587,8 @@
       "name": "setpoint_changes_but_candidate_remains_true",
       "description": "A setpoint change that leaves error above the allowance does not reset the Boolean candidate's timer.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": [
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 25.0
@@ -598,8 +598,8 @@
             "value": 26.0
           }
         ],
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -620,10 +620,10 @@
       "name": "intentional_low_water_mode_is_host_excluded",
       "description": "Intentional free-cooling or mandated low-condenser-water operation raises the raw graph; the host must report NO_EVAL for that mode.",
       "inputs": {
-        "tower_leaving_temp": 23.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Sensor": 23.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {
@@ -638,10 +638,10 @@
       "name": "water_above_setpoint_is_not_overcooled",
       "description": "The fan is proven and loaded, but 28 °C leaving water is above the 25 °C setpoint. The signed undershoot is −3 K, so neither the overcooling flag nor the persistent alarm asserts.",
       "inputs": {
-        "tower_leaving_temp": 28.0,
-        "tower_leaving_temp_sp": 25.0,
-        "tower_fan_status": true,
-        "tower_fan_speed": 50.0
+        "Entering_Condenser_Water_Temperature_Sensor": 28.0,
+        "Entering_Condenser_Water_Temperature_Setpoint": 25.0,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true,
+        "Motor_Speed_Sensor__Cooling_Tower_Fan": 50.0
       },
       "expect": [
         {

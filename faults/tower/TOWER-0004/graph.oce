@@ -1,7 +1,7 @@
 sequence tower_0004
 derived_from none
-in tower_fan_cmd : Boolean
-in tower_fan_status : Boolean
+in Start_Stop_Command__Cooling_Tower_Fan : Boolean
+in Fan_On_Off_Status__Cooling_Tower_Fan : Boolean
 out yFault : Boolean
 out yFailToStart : Boolean
 out yUnexpectedRun : Boolean
@@ -21,7 +21,7 @@ unexpectedCandidate.y -> stopProof.u
 stopProof.y -> anyFault.u2
 stopProof.y -> yUnexpectedRun
 anyFault.y -> yFault
-tower_fan_cmd -> failCandidate.u1
-tower_fan_cmd -> notCommand.u
-tower_fan_status -> notStatus.u
-tower_fan_status -> unexpectedCandidate.u2
+Start_Stop_Command__Cooling_Tower_Fan -> failCandidate.u1
+Start_Stop_Command__Cooling_Tower_Fan -> notCommand.u
+Fan_On_Off_Status__Cooling_Tower_Fan -> notStatus.u
+Fan_On_Off_Status__Cooling_Tower_Fan -> unexpectedCandidate.u2

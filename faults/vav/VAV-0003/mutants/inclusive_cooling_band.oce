@@ -1,9 +1,9 @@
 sequence vav_0003
 derived_from none
-in rht_vlv_cmd : Real
-in zone_temp : Real
-in zone_temp_sp_htg : Real
-in zone_temp_sp_clg : Real
+in Valve_Position_Command__Reheat_Valve : Real
+in Zone_Air_Temperature_Sensor : Real
+in Heating_Zone_Air_Temperature_Setpoint : Real
+in Cooling_Zone_Air_Temperature_Setpoint : Real
 out yFault : Boolean
 block gapH = CDL.Reals.Subtract
 block aboveHtg = CDL.Reals.LessThreshold(t = 0.5)
@@ -23,8 +23,8 @@ rhtOn.y -> both.u1
 satisfied.y -> both.u2
 both.y -> persist.u
 persist.y -> yFault
-rht_vlv_cmd -> rhtOn.u
-zone_temp -> gapH.u2
-zone_temp -> gapC.u1
-zone_temp_sp_htg -> gapH.u1
-zone_temp_sp_clg -> gapC.u2
+Valve_Position_Command__Reheat_Valve -> rhtOn.u
+Zone_Air_Temperature_Sensor -> gapH.u2
+Zone_Air_Temperature_Sensor -> gapC.u1
+Heating_Zone_Air_Temperature_Setpoint -> gapH.u1
+Cooling_Zone_Air_Temperature_Setpoint -> gapC.u2

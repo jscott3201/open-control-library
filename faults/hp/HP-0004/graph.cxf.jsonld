@@ -8,16 +8,16 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hp_0004.suction_temp"
+          "@id": "urn:open-control-library:bundle:hp_0004.Suction_Line_Refrigerant_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:hp_0004.evap_sat_temp"
+          "@id": "urn:open-control-library:bundle:hp_0004.Evaporating_Refrigerant_Saturation_Temperature"
         },
         {
-          "@id": "urn:open-control-library:bundle:hp_0004.cond_sat_temp"
+          "@id": "urn:open-control-library:bundle:hp_0004.Condensing_Refrigerant_Saturation_Temperature"
         },
         {
-          "@id": "urn:open-control-library:bundle:hp_0004.liquid_temp"
+          "@id": "urn:open-control-library:bundle:hp_0004.Liquid_Line_Refrigerant_Temperature_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -394,7 +394,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0004.suction_temp",
+      "@id": "urn:open-control-library:bundle:hp_0004.Suction_Line_Refrigerant_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -406,7 +406,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0004.evap_sat_temp",
+      "@id": "urn:open-control-library:bundle:hp_0004.Evaporating_Refrigerant_Saturation_Temperature",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -418,7 +418,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0004.cond_sat_temp",
+      "@id": "urn:open-control-library:bundle:hp_0004.Condensing_Refrigerant_Saturation_Temperature",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -430,7 +430,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hp_0004.liquid_temp",
+      "@id": "urn:open-control-library:bundle:hp_0004.Liquid_Line_Refrigerant_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

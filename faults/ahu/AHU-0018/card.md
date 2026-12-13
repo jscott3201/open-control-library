@@ -25,9 +25,9 @@ playbooks: [after-hours-operation]
 operating_states: all
 preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy."
 points:
-  - sf_status
-  - occ_schedule
-  - override_active
+  - Fan_On_Off_Status__Supply_Fan
+  - Occupancy_Command
+  - Overridden_Status
 outputs:
   - name: yFault
     description: True after the schedule has been unoccupied for grace_period and the fan-on, past-grace, no-override condition then persists for alarm_delay
@@ -51,9 +51,9 @@ emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:eef302d19c555c99e9c28bfe69e47c6c1eec4d90799aebc30d759de85dff8da9"
+  content_id: "oce:canon1:19226e3de4562f53751524a3a0afca1abdbaca9ebbeba7a0f5a2ac068d7e530b"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:d8fbd8685893bdd6a09bdb2efe9bb75d"
+  spec_id: "spec:fnv1a128:58b9b49b8f8ccd7aedea4fa345859a23"
   mutants: { caught: 3, total: 3 }
 ---
 

@@ -27,10 +27,10 @@ playbooks: [simultaneous-hc]
 operating_states: "all occupied modes (host-gated)"
 preconditions: "The host derives expected_mode per G36 §5.16 from OAT, zone demands, and the occupancy schedule, and reports NO_EVAL — never healthy — whenever that derivation is unavailable, the unit is in a mode this rule does not encode (warmup, cooldown, setback, unoccupied), or the unit is inside a mode-transition window where actuators are still stroking to their new positions. The OAT sensor feeding the derivation must be trustworthy: a biased reading yields the wrong expected mode and this rule then reports a mismatch that the sequence did not commit (diagnosis 4), so OAT data quality gates this rule even though oat is not an input to the graph."
 points:
-  - expected_mode
-  - htg_vlv_cmd
-  - clg_vlv_cmd
-  - oa_dmpr_cmd
+  - Expected_Operating_Mode
+  - Valve_Position_Command__Heating_Valve
+  - Valve_Position_Command__Cooling_Valve
+  - Damper_Position_Command__Outside_Damper
 outputs:
   - name: yFault
     description: True while an actuator has contradicted the expected operating mode continuously for at least alarm_delay
@@ -74,9 +74,9 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:6feea1cb075e58cc926243a7ad33445e4ff95f0a4244e7f0951ea51d0bb8788f"
+  content_id: "oce:canon1:f784f3516140d7e0a514bf23c86a4a69065c25e3c22ba8fb75dddcd98bf25e3e"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:6d81ab04bc5a0d46f065283a283e4912"
+  spec_id: "spec:fnv1a128:3683084c1b932ea80f1fa0109545664b"
   mutants: { caught: 6, total: 6 }
 ---
 

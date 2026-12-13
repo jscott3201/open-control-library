@@ -8,16 +8,16 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0029.expected_mode"
+          "@id": "urn:open-control-library:bundle:ahu_0029.Expected_Operating_Mode"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0029.htg_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:ahu_0029.Valve_Position_Command__Heating_Valve"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0029.clg_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:ahu_0029.Valve_Position_Command__Cooling_Valve"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0029.oa_dmpr_cmd"
+          "@id": "urn:open-control-library:bundle:ahu_0029.Damper_Position_Command__Outside_Damper"
         }
       ],
       "S231:hasOutput": [
@@ -912,7 +912,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0029.expected_mode",
+      "@id": "urn:open-control-library:bundle:ahu_0029.Expected_Operating_Mode",
       "@type": "S231:IntegerInput",
       "S231:isOfDataType": {
         "@id": "S231:Integer"
@@ -930,7 +930,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0029.htg_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:ahu_0029.Valve_Position_Command__Heating_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -942,7 +942,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0029.clg_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:ahu_0029.Valve_Position_Command__Cooling_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -954,7 +954,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0029.oa_dmpr_cmd",
+      "@id": "urn:open-control-library:bundle:ahu_0029.Damper_Position_Command__Outside_Damper",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

@@ -8,16 +8,16 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:fpb_0003.rht_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:fpb_0003.Valve_Position_Command__Reheat_Valve"
         },
         {
-          "@id": "urn:open-control-library:bundle:fpb_0003.rht_coil_entering_temp"
+          "@id": "urn:open-control-library:bundle:fpb_0003.Reheat_Coil_Entering_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:fpb_0003.rht_coil_leaving_temp"
+          "@id": "urn:open-control-library:bundle:fpb_0003.Reheat_Coil_Leaving_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:fpb_0003.fan_status"
+          "@id": "urn:open-control-library:bundle:fpb_0003.Fan_On_Off_Status__Fan"
         }
       ],
       "S231:hasOutput": [
@@ -384,7 +384,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:fpb_0003.rht_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:fpb_0003.Valve_Position_Command__Reheat_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -396,7 +396,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:fpb_0003.rht_coil_entering_temp",
+      "@id": "urn:open-control-library:bundle:fpb_0003.Reheat_Coil_Entering_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -408,7 +408,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:fpb_0003.rht_coil_leaving_temp",
+      "@id": "urn:open-control-library:bundle:fpb_0003.Reheat_Coil_Leaving_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -420,7 +420,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:fpb_0003.fan_status",
+      "@id": "urn:open-control-library:bundle:fpb_0003.Fan_On_Off_Status__Fan",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

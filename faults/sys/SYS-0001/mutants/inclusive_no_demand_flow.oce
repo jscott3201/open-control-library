@@ -1,7 +1,7 @@
 sequence sys_0001
 derived_from none
-in chw_flow : Real
-in ahu_clg_vlv_max : Real
+in Leaving_Chilled_Water_Flow_Sensor : Real
+in Max_Cooling_Valve_Commanded_Position : Real
 out yFault : Boolean
 block flowLow = CDL.Reals.LessThreshold(t = 5.0)
 block flowHigh = CDL.Logical.Not
@@ -12,6 +12,6 @@ flowHigh.y -> both.u1
 valvesShut.y -> both.u2
 both.y -> persist.u
 persist.y -> yFault
-chw_flow -> flowLow.u
+Leaving_Chilled_Water_Flow_Sensor -> flowLow.u
 flowLow.y -> flowHigh.u
-ahu_clg_vlv_max -> valvesShut.u
+Max_Cooling_Valve_Commanded_Position -> valvesShut.u

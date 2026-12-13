@@ -31,7 +31,7 @@
     {
       "name": "normal_heating_in_winter",
       "description": "Reference vector: heating valve at 40% with OAT 2 °C — below the heating lockout, so heating is legitimate",
-      "inputs": { "htg_vlv_cmd": 40.0, "clg_vlv_cmd": 0.0, "oat": 2.0 },
+      "inputs": { "Valve_Position_Command__Heating_Valve": 40.0, "Valve_Position_Command__Cooling_Valve": 0.0, "Outside_Air_Temperature_Sensor": 2.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -39,7 +39,7 @@
     {
       "name": "heating_when_warm",
       "description": "Reference vector: heating valve at 30% with OAT 25 °C — heating lockout is not active; alarms after alarm_delay (1800 s)",
-      "inputs": { "htg_vlv_cmd": 30.0, "clg_vlv_cmd": 0.0, "oat": 25.0 },
+      "inputs": { "Valve_Position_Command__Heating_Valve": 30.0, "Valve_Position_Command__Cooling_Valve": 0.0, "Outside_Air_Temperature_Sensor": 25.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1860, "to_s": 3600, "equals": true }
@@ -48,7 +48,7 @@
     {
       "name": "cooling_when_cold",
       "description": "Reference vector: cooling valve at 40% with OAT 2 °C — cooling lockout is not active; alarms after alarm_delay",
-      "inputs": { "htg_vlv_cmd": 0.0, "clg_vlv_cmd": 40.0, "oat": 2.0 },
+      "inputs": { "Valve_Position_Command__Heating_Valve": 0.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Outside_Air_Temperature_Sensor": 2.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1860, "to_s": 3600, "equals": true }
@@ -57,7 +57,7 @@
     {
       "name": "normal_cooling_in_summer",
       "description": "Cooling valve at 60% with OAT 28 °C — above the cooling lockout, so cooling is legitimate",
-      "inputs": { "htg_vlv_cmd": 0.0, "clg_vlv_cmd": 60.0, "oat": 28.0 },
+      "inputs": { "Valve_Position_Command__Heating_Valve": 0.0, "Valve_Position_Command__Cooling_Valve": 60.0, "Outside_Air_Temperature_Sensor": 28.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -65,7 +65,7 @@
     {
       "name": "valve_exactly_at_threshold",
       "description": "Both valves are commanded to exactly 5% at 25 °C. Heating does not exceed the strict open limit; cold-weather cooling lockout is inapplicable.",
-      "inputs": { "htg_vlv_cmd": 5.0, "clg_vlv_cmd": 5.0, "oat": 25.0 },
+      "inputs": { "Valve_Position_Command__Heating_Valve": 5.0, "Valve_Position_Command__Cooling_Valve": 5.0, "Outside_Air_Temperature_Sensor": 25.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -74,9 +74,9 @@
       "name": "oat_at_heating_lockout_then_above",
       "description": "Edge case: OAT sits exactly at heating_lockout_temp (18 °C) with the heating valve open — no alarm; at t=1200 OAT rises to 18.1 °C and the 3000 s maturity is bracketed by clear at 2940 s and alarm at 3060 s",
       "inputs": {
-        "htg_vlv_cmd": 30.0,
-        "clg_vlv_cmd": 0.0,
-        "oat": [
+        "Valve_Position_Command__Heating_Valve": 30.0,
+        "Valve_Position_Command__Cooling_Valve": 0.0,
+        "Outside_Air_Temperature_Sensor": [
           { "t": 0, "value": 18.0 },
           { "t": 1200, "value": 18.1 }
         ]
@@ -89,7 +89,7 @@
     {
       "name": "oat_at_cooling_lockout",
       "description": "Edge case: OAT sits exactly at cooling_lockout_temp (10 °C) with the cooling valve open — the strict `<` means no alarm",
-      "inputs": { "htg_vlv_cmd": 0.0, "clg_vlv_cmd": 45.0, "oat": 10.0 },
+      "inputs": { "Valve_Position_Command__Heating_Valve": 0.0, "Valve_Position_Command__Cooling_Valve": 45.0, "Outside_Air_Temperature_Sensor": 10.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
@@ -98,9 +98,9 @@
       "name": "warm_spell_clears_before_delay",
       "description": "Transient: heating runs in 25 °C air, but OAT drops back to 5 °C at t=1200 — the condition clears before alarm_delay completes, so no alarm",
       "inputs": {
-        "htg_vlv_cmd": 30.0,
-        "clg_vlv_cmd": 0.0,
-        "oat": [
+        "Valve_Position_Command__Heating_Valve": 30.0,
+        "Valve_Position_Command__Cooling_Valve": 0.0,
+        "Outside_Air_Temperature_Sensor": [
           { "t": 0, "value": 25.0 },
           { "t": 1200, "value": 5.0 }
         ]
@@ -113,13 +113,13 @@
       "name": "valve_cycle_resets_persistence",
       "description": "Transient: cooling valve closes at t=900 and reopens at t=1200 in 2 °C air — persistence restarts from the reopen, so the 3000 s maturity is bracketed by clear at 2940 s and alarm at 3060 s",
       "inputs": {
-        "htg_vlv_cmd": 0.0,
-        "clg_vlv_cmd": [
+        "Valve_Position_Command__Heating_Valve": 0.0,
+        "Valve_Position_Command__Cooling_Valve": [
           { "t": 0, "value": 40.0 },
           { "t": 900, "value": 0.0 },
           { "t": 1200, "value": 40.0 }
         ],
-        "oat": 2.0
+        "Outside_Air_Temperature_Sensor": 2.0
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 2940, "equals": false },
@@ -130,9 +130,9 @@
       "name": "cooling_at_the_open_command_limit_does_not_violate_lockout",
       "description": "Outdoor air at 4 °C is below the 10 °C cooling lockout, but a 5% cooling command is exactly at the strict open limit and does not qualify. Heating is closed.",
       "inputs": {
-        "oat": 4,
-        "htg_vlv_cmd": 0,
-        "clg_vlv_cmd": 5
+        "Outside_Air_Temperature_Sensor": 4,
+        "Valve_Position_Command__Heating_Valve": 0,
+        "Valve_Position_Command__Cooling_Valve": 5
       },
       "expect": [
         {

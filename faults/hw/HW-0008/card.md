@@ -27,8 +27,8 @@ playbooks: [missing-reset, hot-water-plant-faults, hydronic-dp-hws-reset]
 operating_states: "Heating season — boiler plant enabled and serving the loop for the bulk of the evaluation window"
 preconditions: "hws_temp_sp must be the active setpoint the boilers track — the plant controller's live value, not a design figure in a schedule table or a boiler's local panel setting that the BAS overrides. On a multi-boiler plant bind the plant-level setpoint; an individual boiler's leaving-water setpoint is set by staging logic and reads flat while the plant resets. oat must be a trustworthy outdoor reading: the whole evaluability test rests on it, and the same sensor that HW-0003's diagnosis 5 warns about (in the sun, above a warm roof, or dead at its last value) feeds this rule too. A plant that must hold a fixed supply temperature for a domestic hot water load has a legitimate reason to keep the setpoint flat — Legionella control sets a floor no reset may cross — and combined heating/DHW plants must either be excluded, be bound to a heating-only boiler where the plant has one, or be gated host-side on the DHW load. The plant must be running for most of the window; a boiler off for the season holds the setpoint still for reasons this rule cannot see. Evaluability is signalled in-rule by yOatVaried: when it is false the verdict is NO_EVAL, not healthy."
 points:
-  - hws_temp_sp
-  - oat
+  - Leaving_Hot_Water_Temperature_Setpoint
+  - Outside_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the hot water supply temperature setpoint has stayed flat over the evaluation window despite sufficient outdoor-air variation, for at least alarm_delay
@@ -64,9 +64,9 @@ emissions:
   scope: "1"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:32e76de24a4fbf6db63fff7006d405c4fe5caf02a200ad9ed9ba899ef19b8084"
+  content_id: "oce:canon1:0ae1d823a61591c9c3a41ff310c899b519e77523c781f625ad7954148528455d"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:16b1dacfbd152723dc901651c137091d"
+  spec_id: "spec:fnv1a128:08c852f75360aeba4ebc2c00f8aa2c35"
   mutants: { caught: 7, total: 7 }
 ---
 

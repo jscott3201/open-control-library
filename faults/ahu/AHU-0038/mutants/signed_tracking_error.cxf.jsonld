@@ -8,16 +8,16 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0038.clg_vlv_cmd"
+          "@id": "urn:open-control-library:bundle:ahu_0038.Valve_Position_Command__Cooling_Valve"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0038.clg_vlv_baseline"
+          "@id": "urn:open-control-library:bundle:ahu_0038.Cooling_Coil_Valve_Command_Baseline"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0038.sat"
+          "@id": "urn:open-control-library:bundle:ahu_0038.Supply_Air_Temperature_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0038.sat_sp"
+          "@id": "urn:open-control-library:bundle:ahu_0038.Supply_Air_Temperature_Setpoint"
         }
       ],
       "S231:hasOutput": [
@@ -342,7 +342,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0038.clg_vlv_cmd",
+      "@id": "urn:open-control-library:bundle:ahu_0038.Valve_Position_Command__Cooling_Valve",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -354,7 +354,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0038.clg_vlv_baseline",
+      "@id": "urn:open-control-library:bundle:ahu_0038.Cooling_Coil_Valve_Command_Baseline",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -366,7 +366,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0038.sat",
+      "@id": "urn:open-control-library:bundle:ahu_0038.Supply_Air_Temperature_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -378,7 +378,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0038.sat_sp",
+      "@id": "urn:open-control-library:bundle:ahu_0038.Supply_Air_Temperature_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

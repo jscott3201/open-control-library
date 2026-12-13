@@ -1,6 +1,6 @@
 sequence chw_0009
 derived_from none
-in chiller_status : Boolean
+in Run_Status : Boolean
 out yFault : Boolean
 block start = CDL.Logical.Edge(pre_u_start = false)
 block pulseInt = CDL.Conversions.BooleanToInteger
@@ -16,4 +16,4 @@ rate.y -> count.u
 count.y -> belowLimit.u
 belowLimit.y -> cntHigh.u
 cntHigh.y -> yFault
-chiller_status -> start.u
+Run_Status -> start.u

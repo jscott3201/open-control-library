@@ -25,9 +25,9 @@ playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor stage 1-4 with a commissioned positive baseline for that stage"
 preconditions: "Drive the graph during pull-down. For 15 min after a start or stage change the host masks the outward verdict as NO_EVAL without pausing or resetting graph persistence. Suppress the result while SAT integrity rule RTU-0003 is active. A biased RAT sensor can mimic a reduced split."
 points:
-  - rat
-  - sat
-  - comp_stage
+  - Return_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Sensor
+  - Stages_Status__Compressor
 outputs:
   - name: yFault
     description: True while the measured temperature split has stayed more than split_degradation_threshold below the baseline for the running stage, for at least alarm_delay
@@ -73,9 +73,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:4726f5405fa3746e6fbbe8b3a191a799f60a711ae68acc64c1e2693710cd3e27"
+  content_id: "oce:canon1:81f10488369810704f97711bfe1bc2747ea7e9b273a206d868af72b7334894ec"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:bea79d60c8994ca63dce39cf3e33be91"
+  spec_id: "spec:fnv1a128:58bd92ec6de3c39779a539796a52b866"
   mutants: { caught: 6, total: 6 }
 ---
 

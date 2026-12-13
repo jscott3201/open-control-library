@@ -27,9 +27,9 @@ playbooks: [low-delta-t, hot-water-plant-faults]
 operating_states: "Heating plant producing — boilers firing or enabled and holding a supply setpoint — with the distribution pumps circulating above min_pump_speed_for_eval. The rule's yLoadOk covers the pump half of that state; the producing half is the host's to enforce, and the rule is wrong without it (see Deviations)."
 preconditions: "hws_temp and hwr_temp must describe the same hydraulic loop at the same moment, and must be the loop the coils are on. On a primary/secondary plant the boiler's own leaving and entering temperatures see primary flow and read a healthy delta-T while the secondary loop that actually serves the coils short-circuits through the decoupler — which is the fault. Bind the secondary supply and return headers on a decoupled plant and the boiler connections on a variable-primary one, and bind hw_pump_vfd_speed from the pumps that move that same water. Both temperatures must be in °C (the rule converts nothing), and design_delta_t must be this loop's design value read off the plant's drawings, not the shipped 11.0 K, before any verdict means anything. Sensor placement and calibration decide the finding: a supply sensor reading low or a return sensor reading high biases delta-T toward the alarm, nothing in the rule can tell a swapped sensor pair from a genuine collapse, and a 0.5 K offset is 9% of a 5.5 K trip line. The plant must actually be making heat: a loop circulating with the boilers off equalises supply and return and alarms permanently (pinned by loop_circulating_with_no_heat_input), so gate host-side on the boiler or plant-enable status — HW-0003 is the rule that owns that condition. hw_pump_vfd_speed must be a speed feedback from a variable-flow distribution system: a constant-speed pump reads full speed always and the load gate protects nothing, and a drive pinned at a minimum speed above 35% does the same. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a healthy loop."
 points:
-  - hws_temp
-  - hwr_temp
-  - hw_pump_vfd_speed
+  - Leaving_Hot_Water_Temperature_Sensor
+  - Entering_Hot_Water_Temperature_Sensor
+  - Motor_Speed_Sensor__Hot_Water_Pump
 outputs:
   - name: yFault
     description: True while the hot water delta-T has stayed below design_delta_t × low_dt_fraction with the distribution pumps above min_pump_speed_for_eval, continuously for at least alarm_delay
@@ -73,9 +73,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; gated only where the boiler is active and hw_pump_vfd_speed remains a flow-fraction proxy. July had no evaluable boiler-active window and is not counted"
 verified:
-  content_id: "oce:canon1:01b53e2544c16eafbb60845dc48013bab3af03696111e6dbaed411af63266639"
+  content_id: "oce:canon1:b59ef31388e218b888e2366d293755280e23df4109eb42a2503340837982b8c2"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:f2811dafafc82327be1a57a627bf748a"
+  spec_id: "spec:fnv1a128:24d2e31e087b88a2a0a41f43d3408efc"
   mutants: { caught: 3, total: 3 }
 ---
 

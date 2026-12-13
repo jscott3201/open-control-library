@@ -26,9 +26,9 @@ playbooks: [sensor-drift]
 operating_states: "OS 1-5"
 preconditions: "Supply fan running — MAT means nothing in still air. The host must not evaluate during coil freeze-protection or within a few minutes of an economizer mode transition, when MAT lags the mixture it is supposed to report, and must silence this rule while AHU-0028 is active. When a gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - oat
-  - rat
-  - mat
+  - Outside_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
+  - Mixed_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while MAT has stayed more than mat_tolerance above max(oat, rat) for at least alarm_delay
@@ -66,9 +66,9 @@ validation:
     scenarios: 48
     failures: 0
 verified:
-  content_id: "oce:canon1:7e70918673d686e0f39ff33683fd396fdba70acab65a55c65ae9a3852ac70313"
+  content_id: "oce:canon1:e5a7cdb5a1030376a192eec3b894761ce6005bf4e916f41dc6fa77f3a6b6caca"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:927977cfcd5a47b47c6d48c23872c6e5"
+  spec_id: "spec:fnv1a128:055562204dfc387650aae1ea66bc2343"
   mutants: { caught: 3, total: 3 }
 ---
 

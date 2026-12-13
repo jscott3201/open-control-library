@@ -1,7 +1,7 @@
 sequence sys_0007
 derived_from none
-in rht_vlv_cmd : Real
-in oat : Real
+in Valve_Position_Command__Reheat_Valve : Real
+in Outside_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block rhtOn = CDL.Reals.GreaterThreshold(t = 10.0)
 block belowLockout = CDL.Reals.LessThreshold(t = 21.0)
@@ -12,6 +12,6 @@ rhtOn.y -> both.u1
 warmOut.y -> both.u2
 both.y -> persist.u
 persist.y -> yFault
-rht_vlv_cmd -> rhtOn.u
-oat -> belowLockout.u
+Valve_Position_Command__Reheat_Valve -> rhtOn.u
+Outside_Air_Temperature_Sensor -> belowLockout.u
 belowLockout.y -> warmOut.u

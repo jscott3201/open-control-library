@@ -1,9 +1,9 @@
 sequence chw_0007
 derived_from none
-in chwst : Real
-in chwst_sp : Real
-in chiller_status : Boolean
-in chiller_load : Real
+in Leaving_Chilled_Water_Temperature_Sensor : Real
+in Leaving_Chilled_Water_Temperature_Setpoint : Real
+in Run_Status : Boolean
+in Chiller_Load_Sensor : Real
 out yFault : Boolean
 out yTooWarm : Boolean
 out yTooCold : Boolean
@@ -36,7 +36,7 @@ tooWarm.y -> yTooWarm
 tooCold.y -> yTooCold
 candidate.y -> persist.u
 persist.y -> yFault
-chwst -> error.u1
-chwst_sp -> error.u2
-chiller_status -> runningLoaded.u1
-chiller_load -> loadOk.u
+Leaving_Chilled_Water_Temperature_Sensor -> error.u1
+Leaving_Chilled_Water_Temperature_Setpoint -> error.u2
+Run_Status -> runningLoaded.u1
+Chiller_Load_Sensor -> loadOk.u

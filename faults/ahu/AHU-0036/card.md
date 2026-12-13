@@ -25,9 +25,9 @@ playbooks: [missing-reset]
 operating_states: "Occupied, fan running"
 preconditions: "AHU serves multiple zones under duct static pressure control; zone damper feedback available and aggregated by the host into the sorted pair zone_dmpr_high_avg / zone_dmpr_low_avg. The population must cover the zones this AHU actually serves and be large enough for halves to mean anything — below about four reporting zones the two averages stop being distinguishable. Morning warm-up is excluded (the reference's main process holds every diagnostic off until warm_up_time has elapsed after fan start), since pull-down drives every damper open legitimately. When the zone data is missing, stale, or too thin, the verdict is NO_EVAL, not healthy."
 points:
-  - zone_dmpr_high_avg
-  - zone_dmpr_low_avg
-  - sf_status
+  - Zone_Damper_Command_Top_Half_Average
+  - Zone_Damper_Command_Bottom_Half_Average
+  - Fan_On_Off_Status__Supply_Fan
 outputs:
   - name: yFault
     description: True while both halves of the sorted zone-damper population have stayed above their thresholds with the fan running, for at least alarm_delay
@@ -56,9 +56,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:a1f95f9e41b45af087fa8c11dfb5911caac4a554f0142f20cf5a95707135e981"
+  content_id: "oce:canon1:b561b088e1a0e03ee79022590d36d5092be174aaf8f44d53d18f1a640a72af00"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:81cbc39e87648ff47a5a306b7300fa26"
+  spec_id: "spec:fnv1a128:8ae528981077ad88154fd65818ed0d42"
   mutants: { caught: 4, total: 4 }
 ---
 

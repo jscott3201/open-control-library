@@ -26,9 +26,9 @@ playbooks: [vfd-pump-faults]
 operating_states: "drive and one identified process loop in settled remote automatic operation"
 preconditions: "The drive must be enabled and accepting remote automatic control; VFD-0005 suppresses the rule during local/hand or bypass operation, and VFD-0001 suppresses it while speed feedback cannot establish actual drive motion. Exclude startup, shutdown, smoke/purge, lead/lag changeover, commissioning, manual tuning tests, safety/current/torque/demand limits, and real load or setpoint-reset transitions until the loop is settled. vfd_process_value and vfd_process_sp must be the same loop in the same units, and pv_allowance_band must be configured in those units. The host must report NO_EVAL for the first evaluation_window after valid operation begins. Use a fixed tick in [14.3 s, 150 s) at the defaults, 60 s recommended, with count_scale = evaluation_window / tick; irregular timing and change-of-value deadbands invalidate the counts. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - vfd_speed
-  - vfd_process_value
-  - vfd_process_sp
+  - Motor_Speed_Sensor
+  - Sensor__process
+  - Setpoint__process
 outputs:
   - name: yFault
     description: True after both the material speed-hunting and unstable-process subconditions remain active continuously for alarm_persistence
@@ -86,9 +86,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:342a26ee0f8cf893d33af6af938559e77b1618b2a82a90a8ea434bb42e84bf62"
+  content_id: "oce:canon1:225b0d539f68cf83f90cea3e82c28a19bc536144bcb251a03faa2fc745b7406c"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:d2afff777c6445e039189f939734afb0"
+  spec_id: "spec:fnv1a128:9241fb750d1484f303ae6f98db1f43d8"
   mutants: { caught: 4, total: 4 }
 ---
 

@@ -27,8 +27,8 @@ playbooks: [missing-reset]
 operating_states: "Occupied (OS 2, 3, 4) with the supply fan running — host-gated. PNNL-27338 §2.3 states the test for a running fan; dampers parked at an unoccupied position carry no cooling demand to read."
 preconditions: "AHU serving multiple zones, and both fractions aggregated by the host over the SAME zone population from the same scan — a damper fraction counted over all boxes against a reheat fraction counted over only the reheat-capable ones compares two different denominators and can change the verdict. When the zone data is missing, stale, or covers too few zones for either fraction to mean anything, the verdict is NO_EVAL, not healthy. Written for single-duct VAV AHUs whose heating happens at the terminal box (PNNL-27338 §2.3): on a unit with its own heating coil, zone reheat is no longer the whole heating story and the second conjunct loses its meaning. Hosts should also suspend evaluation through morning pull-down, which produces this exact population signature while the building is still catching up."
 points:
-  - zone_dmpr_fraction_open
-  - zone_reheat_fraction
+  - Zone_Damper_Open_Fraction
+  - Zone_Reheat_Fraction
 outputs:
   - name: yFault
     description: True while more than damper_fraction_threshold of zones have held their dampers above the host's high-open counting threshold with fewer than reheat_fraction_threshold of zones reheating, for at least alarm_delay
@@ -57,9 +57,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:3d20235353b6da699e502a8c4886a1040dcaa9917f19ceb894455aaa39d93f85"
+  content_id: "oce:canon1:682ecb7f2b94e76381ae01bf5f177f1869d097b52433e80b3a94840835f2ca3b"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:60b5b47346c10c886a3e16e9148c82f3"
+  spec_id: "spec:fnv1a128:5c40688b8c4aa31068eaabeb20a164c7"
   mutants: { caught: 4, total: 4 }
 ---
 

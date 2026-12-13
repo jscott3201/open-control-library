@@ -9,7 +9,7 @@ from urllib.parse import urldefrag
 
 from jsonschema import Draft202012Validator
 from rdflib import BNode, Graph, Literal, Namespace, URIRef
-from rdflib.namespace import OWL, RDF
+from rdflib.namespace import OWL, RDF, RDFS
 
 try:
     from pyshacl import validate as _pyshacl_validate
@@ -18,8 +18,16 @@ except ImportError:
 
 try:
     from tools.lint import routine_schemas
+    from tools.lint.ontology import (
+        EXPECTED_PINS,
+        EXTENSION,
+        OCO,
+        compare_pins,
+        verified_bytes,
+    )
 except ModuleNotFoundError:
     import routine_schemas
+    from ontology import EXPECTED_PINS, EXTENSION, OCO, compare_pins, verified_bytes
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -31,13 +39,14 @@ SHAPE_PATH = SHACL_ROOT / "open-control-routine-shapes.ttl"
 FIXTURE_ROOT = Path("tools/lint/tests/fixtures/routine_semantics")
 PROFILE_FIXTURE = "routine-semantic-profile.jsonld"
 DERIVATION_FIXTURE = "routine-derivation-manifest.jsonld"
-ONTOLOGY_FILES = frozenset((PIN_PATH.name, VOCABULARY_PATH.name))
+ONTOLOGY_FILES = frozenset((PIN_PATH.name, VOCABULARY_PATH.name, EXTENSION.name))
 SHACL_FILES = frozenset((SHAPE_PATH.name,))
 FIXTURE_SCHEMAS = {
     PROFILE_FIXTURE: routine_schemas.SEMANTIC_PROFILE_ID,
     DERIVATION_FIXTURE: routine_schemas.DERIVATION_MANIFEST_ID,
 }
-LOCAL_NAMESPACE = "urn:open-control-library:ontology:"
+LOCAL_NAMESPACE = EXPECTED_PINS["local"]["namespace"]
+NAMESPACES = {"ocl": LOCAL_NAMESPACE, "oco": EXPECTED_PINS["oco"]["namespace"]}
 SHAPE_NAMESPACE = "urn:open-control-library:shacl:routine:"
 SH = Namespace("http://www.w3.org/ns/shacl#")
 XSD_NAMESPACE = "http://www.w3.org/2001/XMLSchema#"
@@ -69,67 +78,17 @@ ALLOWED_ASPECTS = frozenset(
     )
 )
 MAPPING_STATUSES = frozenset(("verified", "provisional"))
-EXPECTED_PINS = {
-    "schema": "cxf-library/ontology-pins/v1",
-    "brick": {
-        "namespace": "https://brickschema.org/schema/Brick#",
-        "repository": "BrickSchema/Brick",
-        "release": "v1.4.4",
-        "commit": "4b5be60d27f9b4d96fe477f45513fa71afebe684",
-        "artifact_url": "https://github.com/BrickSchema/Brick/releases/download/v1.4.4/Brick.ttl",
-        "sha256": "b65720b7b9b64c646745c689777e6138c0d59ce0088df0aeb78fbd444d04d8e7",
-    },
-    "s223_compatibility": {
-        "core_namespace": "http://data.ashrae.org/standard223#",
-        "g36_extension_namespace": "http://data.ashrae.org/standard223/1.0/extensions/g36#",
-        "version": "1.0.0-ppr.2.1",
-        "repository": "open223/open223.info",
-        "commit": "97656845cab16183e64e9611c94f40a6fad95226",
-        "path": "223p-1.0.0-ppr2.1.ttl",
-        "git_blob_sha1": "c2ee998a1e0f5cc3e496ff9c20c30e01019ff250",
-        "artifact_url": "https://open223.info/223p-1.0.0-ppr2.1.ttl",
-        "sha256": "1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573",
-        "qudt_import_observation": "http://qudt.org/3.1.8/shacl/qudt-all",
-        "status": "compatibility-baseline-not-final-standard",
-    },
-    "qudt": {
-        "quantitykind_namespace": "http://qudt.org/vocab/quantitykind/",
-        "unit_namespace": "http://qudt.org/vocab/unit/",
-        "repository": "qudt/qudt-public-repo",
-        "release": "v3.1.4",
-        "annotated_tag": "e6cba51f5769691a926e000cbeb044d4d5cd754e",
-        "commit": "5a19ef66a5b8d8c404f469244304afc7d9f83eaa",
-        "quantity_kinds": {
-            "path": "src/main/rdf/vocab/quantitykinds/VOCAB_QUDT-QUANTITY-KINDS-ALL.ttl",
-            "git_blob_sha1": "256b28f66ecc810d90327eee229d6db402a52ad1",
-            "sha256": "3e7027106b4f1abbfc6634ebe38b27500af59e79a0b941a49fd6a60819adb4cb",
-        },
-        "units": {
-            "path": "src/main/rdf/vocab/unit/VOCAB_QUDT-UNITS-ALL.ttl",
-            "git_blob_sha1": "ebf64443fe04d3036f770a6766e328112ba28657",
-            "sha256": "5c236e25c58a571f3110ac3ac0197f64fff0131498dab9eac2ff06932ed39e3b",
-        },
-    },
-    "local": {
-        "namespace": LOCAL_NAMESPACE,
-        "version": "0.1.0-draft",
-        "path": VOCABULARY_PATH.as_posix(),
-        "sha256": "fcc79e8a100bee5fb96ae73472ea7887aeec5ea013e7cbc6f800068aa4451f0b",
-    },
-}
 
 
 def _govern_files(repo_root, relative_root, expected_names, errors):
     directory = repo_root / relative_root
-    actual_names = (
-        {
-            path.name
-            for path in directory.iterdir()
-            if path.is_file() and not path.name.startswith(".")
-        }
-        if directory.is_dir()
-        else set()
-    )
+    actual_names = set()
+    if directory.is_dir():
+        for path in directory.iterdir():
+            if path.is_file() and not path.is_symlink():
+                actual_names.add(path.name)
+            elif path != repo_root / SHACL_ROOT or not path.is_dir() or path.is_symlink():
+                errors.append(f"{(relative_root / path.name).as_posix()}: unexpected governed entry")
     for name in sorted(set(expected_names) - actual_names):
         errors.append(f"{(relative_root / name).as_posix()}: governed file is missing")
     for name in sorted(actual_names - set(expected_names)):
@@ -151,24 +110,6 @@ def _read_utf8_bytes(repo_root, relative_path, errors):
         errors.append(f"{label}: file is not UTF-8")
         return None
     return raw
-
-
-def _compare_exact(actual, expected, label, errors, location="$"):
-    if isinstance(expected, dict):
-        if not isinstance(actual, dict):
-            errors.append(f"{label}: {location} must be an object")
-            return
-        actual_keys = set(actual)
-        expected_keys = set(expected)
-        for key in sorted(expected_keys - actual_keys):
-            errors.append(f"{label}: {location}.{key} is required by the pinned contract")
-        for key in sorted(actual_keys - expected_keys):
-            errors.append(f"{label}: {location}.{key} is not allowed by the pinned contract")
-        for key in sorted(actual_keys & expected_keys):
-            _compare_exact(actual[key], expected[key], label, errors, f"{location}.{key}")
-        return
-    if actual != expected:
-        errors.append(f"{label}: {location} must be {expected!r}, found {actual!r}")
 
 
 def _check_jsonld_safety(value, label, errors, location="$"):
@@ -224,6 +165,9 @@ def _check_context_coverage(schemas_by_id, errors):
         if isinstance(schema, dict):
             property_names.update(_schema_property_names(schema))
     label = "routines/schemas/routine-semantic-profile.schema.json"
+    for prefix, namespace in NAMESPACES.items():
+        if context.get(prefix) != namespace:
+            errors.append(f"{label}: semanticContext must map {prefix} to {namespace}")
     for name in sorted(property_names - set(context)):
         errors.append(
             f"{label}: semanticContext has no JSON-LD mapping for schema property {name!r}"
@@ -250,9 +194,17 @@ def _parse_vocabulary(raw, errors):
     return graph
 
 
+def _parse_extension(repo_root, errors):
+    raw = verified_bytes(repo_root / EXTENSION, EXPECTED_PINS["oco"], errors)
+    if raw is None:
+        return None
+    return Graph().parse(data=raw, format="nt")
+
+
 def _shape_term_label(term):
     namespaces = (
         (LOCAL_NAMESPACE, "ocl:"),
+        (NAMESPACES["oco"], "oco:"),
         (SHAPE_NAMESPACE, "shape:"),
         (str(SH), "sh:"),
         (str(RDF), "rdf:"),
@@ -266,7 +218,7 @@ def _shape_term_label(term):
 
 
 def _parse_shapes(raw, vocabulary, errors):
-    if raw is None or vocabulary is None:
+    if raw is None or None in vocabulary.values():
         return None
     label = SHAPE_PATH.as_posix()
     start = len(errors)
@@ -291,22 +243,19 @@ def _parse_shapes(raw, vocabulary, errors):
         )
 
     owned_types = frozenset((OWL.Class, OWL.ObjectProperty, OWL.DatatypeProperty))
-    declared = {
-        subject
-        for subject, _, object_type in vocabulary.triples((None, RDF.type, None))
-        if object_type in owned_types
-    }
-    for term in sorted(
-        (
-            term
-            for term in used_terms
-            if str(term).startswith(LOCAL_NAMESPACE) and term not in declared
-        ),
-        key=str,
-    ):
-        errors.append(
-            f"{label}: OCL term {_shape_term_label(term)} is absent from the governed vocabulary"
-        )
+    for prefix, namespace in NAMESPACES.items():
+        declared = {
+            subject
+            for subject, _, object_type in vocabulary[prefix].triples(
+                (None, RDF.type, None)
+            )
+            if object_type in owned_types
+        }
+        for term in sorted(used_terms - declared, key=str):
+            if str(term).startswith(namespace):
+                errors.append(
+                    f"{label}: {prefix.upper()} term {_shape_term_label(term)} is absent from the governed vocabulary"
+                )
 
     for shape_type in (SH.NodeShape, SH.PropertyShape):
         for subject in sorted(graph.subjects(RDF.type, shape_type), key=str):
@@ -366,7 +315,7 @@ def _normalize_shacl_report(report_graph, label):
 
 def _validate_shacl_graph(data_graph, shapes_graph, label, errors):
     if _pyshacl_validate is None:
-        errors.append(f"dependency pyshacl could not be imported")
+        errors.append("dependency pyshacl could not be imported")
         return
     validation_shapes = Graph()
     for triple in shapes_graph:
@@ -400,12 +349,30 @@ def _validate_shacl_graph(data_graph, shapes_graph, label, errors):
         errors.extend(diagnostics)
 
 
-def _check_local_class(value, label, graph, errors):
-    if not isinstance(value, str) or not value.startswith("ocl:") or graph is None:
+def _check_local_class(value, label, vocabulary, errors, *, signal_kind=None):
+    if not isinstance(value, str):
         return
-    term = URIRef(LOCAL_NAMESPACE + value.removeprefix("ocl:"))
+    prefix, _, name = value.partition(":")
+    graph = vocabulary.get(prefix)
+    if graph is None:
+        return
+    term = URIRef(NAMESPACES[prefix] + name)
     if (term, RDF.type, OWL.Class) not in graph:
-        errors.append(f"{label}: local class {value!r} is absent from the local vocabulary")
+        errors.append(
+            f"{label}: class {value!r} is absent from the {prefix} vocabulary"
+        )
+        return
+    if signal_kind not in ("derived-signal", "software-signal"):
+        return
+    # Include the class itself. Plain software inputs cannot stand in for a
+    # derived binding, which also requires an output id and a manifest.
+    ancestors = set(graph.transitive_objects(term, RDFS.subClassOf))
+    if signal_kind == "derived-signal":
+        valid = OCO.DerivedSignal in ancestors
+    else:
+        valid = OCO.SoftwareSignal in ancestors and OCO.DerivedSignal not in ancestors
+    if not valid:
+        errors.append(f"{label}: class {value!r} is not valid for {signal_kind}")
 
 
 def _duplicates(rows, field, label, errors):
@@ -462,14 +429,17 @@ def _check_profile(profile, vocabulary, errors):
         binding = role.get("binding")
         if not isinstance(binding, dict):
             continue
-        _check_local_class(binding.get("@type"), f"{role_label}.binding.@type", vocabulary, errors)
+        _check_local_class(
+            binding.get("@type"), f"{role_label}.binding.@type", vocabulary, errors
+        )
+        kind = binding.get("kind")
         _check_local_class(
             binding.get("local_class"),
             f"{role_label}.binding.local_class",
             vocabulary,
             errors,
+            signal_kind=kind,
         )
-        kind = binding.get("kind")
         if kind == "derived-signal":
             derived.append((index, binding))
         if kind != "physical-or-bms-point":
@@ -567,6 +537,7 @@ def _check_manifest(manifest, vocabulary, errors):
             f"{label}: $.inputs[{index}].source.local_class",
             vocabulary,
             errors,
+            signal_kind=source.get("kind"),
         )
         member_id = source.get("member_id")
         if isinstance(member_id, str):
@@ -755,6 +726,14 @@ def _check_fixture_placement(repo_root, errors):
 def validate(repo_root=REPO_ROOT):
     """Return deterministic offline semantic-contract errors."""
     repo_root = Path(repo_root)
+    # Check from the repository down before any schema or vocabulary traversal.
+    for root in (ONTOLOGY_ROOT, SHACL_ROOT, FIXTURE_ROOT):
+        directory = repo_root
+        for part in root.parts:
+            directory /= part
+            if directory.is_symlink():
+                label = directory.relative_to(repo_root).as_posix()
+                return [f"{label}: symlink in governed directory path"]
     errors = routine_schemas._dependency_errors()
     if _pyshacl_validate is None and not any(
         error.startswith("dependency pyshacl") for error in errors
@@ -768,7 +747,7 @@ def validate(repo_root=REPO_ROOT):
 
     pins = routine_schemas._read_json(repo_root, PIN_PATH, errors)
     if pins is not None:
-        _compare_exact(pins, EXPECTED_PINS, PIN_PATH.as_posix(), errors)
+        compare_pins(pins, EXPECTED_PINS, PIN_PATH.as_posix(), errors)
 
     vocabulary_raw = _read_utf8_bytes(repo_root, VOCABULARY_PATH, errors)
     if vocabulary_raw is not None:
@@ -779,7 +758,10 @@ def validate(repo_root=REPO_ROOT):
                 f"{VOCABULARY_PATH.as_posix()}: SHA-256 must be {expected_hash}, "
                 f"found {actual_hash}"
             )
-    vocabulary = _parse_vocabulary(vocabulary_raw, errors)
+    vocabulary = {
+        "ocl": _parse_vocabulary(vocabulary_raw, errors),
+        "oco": _parse_extension(repo_root, errors),
+    }
 
     shapes_raw = _read_utf8_bytes(repo_root, SHAPE_PATH, errors)
     shapes = _parse_shapes(shapes_raw, vocabulary, errors)

@@ -1,9 +1,9 @@
 sequence tower_0005
 derived_from none
-in tower_leaving_temp : Real
-in tower_leaving_temp_sp : Real
-in tower_fan_status : Boolean
-in tower_fan_speed : Real
+in Entering_Condenser_Water_Temperature_Sensor : Real
+in Entering_Condenser_Water_Temperature_Setpoint : Real
+in Fan_On_Off_Status__Cooling_Tower_Fan : Boolean
+in Motor_Speed_Sensor__Cooling_Tower_Fan : Real
 out yFault : Boolean
 out yOvercooled : Boolean
 out yFanLoaded : Boolean
@@ -21,7 +21,7 @@ fanLoaded.y -> candidate.u2
 fanLoaded.y -> yFanLoaded
 candidate.y -> persist.u
 persist.y -> yFault
-tower_leaving_temp -> temperatureError.u2
-tower_leaving_temp_sp -> temperatureError.u1
-tower_fan_status -> fanLoaded.u1
-tower_fan_speed -> speedHigh.u
+Entering_Condenser_Water_Temperature_Sensor -> temperatureError.u2
+Entering_Condenser_Water_Temperature_Setpoint -> temperatureError.u1
+Fan_On_Off_Status__Cooling_Tower_Fan -> fanLoaded.u1
+Motor_Speed_Sensor__Cooling_Tower_Fan -> speedHigh.u

@@ -26,9 +26,9 @@ playbooks: [fcu-faults]
 operating_states: "OS#3 (cooling) — host-gated"
 preconditions: "The fan must be running and the unit in its cooling operating state. A fan coil with a stopped fan holds stagnant air on the discharge sensor, which reads at room temperature and looks exactly like a coil that has lost capacity. Suspend evaluation for a settling period after any mode change, occupancy transition, or valve-sequence changeover, while the coil has not caught up. `clg_vlv_cmd` must be the command the FCU controller is issuing, not a position feedback: this rule asks whether the loop has run out of capacity to ask for, and a feedback that disagrees with its command is a stuck-actuator finding. `sat_sp` must be a discharge setpoint the sequence is actually holding — many fan coils control to zone temperature and have no discharge setpoint at all, and a host that synthesizes one from the zone setpoint will manufacture faults every mild afternoon; on such a unit omit the rule rather than bind it. Where the host also runs FCU-0004, treat a concurrent cooling-coil leak as a separate finding rather than an explanation of this one; the leak makes the discharge colder, not warmer. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - sat
-  - sat_sp
-  - clg_vlv_cmd
+  - Supply_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Setpoint
+  - Valve_Position_Command__Cooling_Valve
 outputs:
   - name: yFault
     description: True while sat has stayed more than sat_error_threshold above sat_sp with the cooling valve commanded above cc_full_threshold, for at least alarm_delay
@@ -59,9 +59,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:18ea474c542373b3375050da3b519bb4cd95774496451fcaccfdf82a397e03c9"
+  content_id: "oce:canon1:269054f0601e87fe4e37e80e75f03c4c0ed02c970b705f45991159ce4174f8eb"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:73175b85ae71e56f45943f9e57d3dac4"
+  spec_id: "spec:fnv1a128:64597759be4e615e664402339b96f156"
   mutants: { caught: 3, total: 3 }
 ---
 

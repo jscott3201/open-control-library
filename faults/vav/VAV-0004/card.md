@@ -26,8 +26,8 @@ playbooks: [stuck-actuator]
 operating_states: "all (fan running)"
 preconditions: "AHU fan running — a box cannot track a setpoint with no branch pressure behind it, and every zone on a stopped fan would report this fault. Airflow sensor and active setpoint both available and fresh; a stale setpoint held at its last value while the measurement moves reads as a tracking error that is really a communication fault. The evaluability gate is signalled in-rule by ySetpointOk: when it is false the verdict is NO_EVAL, not healthy. Boxes commissioned with the airflow sensor disabled (pressure-independent boxes converted to pressure-dependent control) must be excluded host-side — there is no setpoint to track."
 points:
-  - zone_airflow
-  - zone_airflow_sp
+  - Supply_Air_Flow_Sensor
+  - Supply_Air_Flow_Setpoint
 outputs:
   - name: yFault
     description: True while the fractional airflow tracking error has stayed above tracking_error_threshold, at an evaluable setpoint, for tracking_duration plus alarm_delay
@@ -63,9 +63,9 @@ emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:40b3709dcb9af64a2c93b583d967f811288a556a8fd63c62941b5c9e9bf02ba5"
+  content_id: "oce:canon1:46714a08e2717cc1fd4cd637fefe9cb21726f3ef5193b83772c9aaf5e5b2d8ee"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:c5adf4c229acf9b349777e481e5d95e4"
+  spec_id: "spec:fnv1a128:0ca0e6ae69269fd68112e3254df1d490"
   mutants: { caught: 4, total: 4 }
 ---
 

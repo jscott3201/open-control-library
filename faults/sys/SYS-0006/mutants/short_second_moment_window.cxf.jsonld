@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:sys_0006.physical_sensor"
+          "@id": "urn:open-control-library:bundle:sys_0006.Sensor__physical"
         },
         {
-          "@id": "urn:open-control-library:bundle:sys_0006.virtual_value"
+          "@id": "urn:open-control-library:bundle:sys_0006.Sensor__virtual"
         }
       ],
       "S231:hasOutput": [
@@ -669,7 +669,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0006.physical_sensor",
+      "@id": "urn:open-control-library:bundle:sys_0006.Sensor__physical",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -681,7 +681,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0006.virtual_value",
+      "@id": "urn:open-control-library:bundle:sys_0006.Sensor__virtual",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

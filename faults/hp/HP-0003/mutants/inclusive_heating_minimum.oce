@@ -1,7 +1,7 @@
 sequence hp_0003
 derived_from none
-in mode_command : Integer
-in sat : Real
+in Mode_Command : Integer
+in Supply_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block kHeat = CDL.Integers.Sources.Constant(k = 1)
 block kCool = CDL.Integers.Sources.Constant(k = 2)
@@ -28,8 +28,8 @@ heatBad.y -> anyBad.u1
 coolBad.y -> anyBad.u2
 anyBad.y -> persist.u
 persist.y -> yFault
-mode_command -> isHeat.u1
-mode_command -> isCool.u1
-sat -> aboveMinimum.u
+Mode_Command -> isHeat.u1
+Mode_Command -> isCool.u1
+Supply_Air_Temperature_Sensor -> aboveMinimum.u
 aboveMinimum.y -> satLow.u
-sat -> satHigh.u
+Supply_Air_Temperature_Sensor -> satHigh.u

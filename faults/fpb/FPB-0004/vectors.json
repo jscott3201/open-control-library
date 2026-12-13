@@ -23,9 +23,9 @@
       "name": "expected_airflow_delivered",
       "description": "Fan-path airflow equals the valid expected baseline.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 100.0,
-        "fan_airflow_expected": 100.0
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 100.0,
+        "Expected_Fan_Air_Flow": 100.0
       },
       "expect": [
         {
@@ -52,9 +52,9 @@
       "name": "baseline_zero_is_no_eval",
       "description": "A zero expected baseline is numerically invalid without any Divide evaluation.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 0.0,
-        "fan_airflow_expected": 0.0
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 0.0,
+        "Expected_Fan_Air_Flow": 0.0
       },
       "expect": [
         {
@@ -81,9 +81,9 @@
       "name": "baseline_below_minimum",
       "description": "49.9 L/s lies below the strict baseline floor.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 0.0,
-        "fan_airflow_expected": 49.9
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 0.0,
+        "Expected_Fan_Air_Flow": 49.9
       },
       "expect": [
         {
@@ -110,9 +110,9 @@
       "name": "baseline_exactly_at_minimum",
       "description": "Exactly 50 L/s is NO_EVAL under the strict comparison.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 0.0,
-        "fan_airflow_expected": 50.0
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 0.0,
+        "Expected_Fan_Air_Flow": 50.0
       },
       "expect": [
         {
@@ -139,9 +139,9 @@
       "name": "baseline_just_above_minimum",
       "description": "50.1 L/s is evaluable when actual airflow matches it.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 50.1,
-        "fan_airflow_expected": 50.1
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 50.1,
+        "Expected_Fan_Air_Flow": 50.1
       },
       "expect": [
         {
@@ -168,9 +168,9 @@
       "name": "drop_exactly_at_threshold",
       "description": "An actual 80 against expected 100 makes residual equal the 20 allowance; strict Greater remains clear.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 80.0,
-        "fan_airflow_expected": 100.0
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 80.0,
+        "Expected_Fan_Air_Flow": 100.0
       },
       "expect": [
         {
@@ -197,9 +197,9 @@
       "name": "drop_just_beyond_threshold",
       "description": "79.9 against 100 drives the low-flow diagnostic and matures outside the 900 s edge margin.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 79.9,
-        "fan_airflow_expected": 100.0
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 79.9,
+        "Expected_Fan_Air_Flow": 100.0
       },
       "expect": [
         {
@@ -232,9 +232,9 @@
       "name": "actual_above_expected",
       "description": "More airflow than expected is outside this one-sided degradation rule.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 120.0,
-        "fan_airflow_expected": 100.0
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 120.0,
+        "Expected_Fan_Air_Flow": 100.0
       },
       "expect": [
         {
@@ -261,9 +261,9 @@
       "name": "fan_off_low_actual",
       "description": "The baseline-conditioned diagnostic remains visible, but a stopped fan cannot produce the degradation verdict.",
       "inputs": {
-        "fan_status": false,
-        "fan_airflow": 0.0,
-        "fan_airflow_expected": 100.0
+        "Fan_On_Off_Status__Fan": false,
+        "Air_Flow_Sensor__Fan": 0.0,
+        "Expected_Fan_Air_Flow": 100.0
       },
       "expect": [
         {
@@ -290,8 +290,8 @@
       "name": "violation_ends_one_step_before_persistence",
       "description": "Low airflow clears at 840 s, one evaluator step before the 900 s delay, and never alarms.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": [
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": [
           {
             "t": 0,
             "value": 70.0
@@ -301,7 +301,7 @@
             "value": 100.0
           }
         ],
-        "fan_airflow_expected": 100.0
+        "Expected_Fan_Air_Flow": 100.0
       },
       "expect": [
         {
@@ -328,8 +328,8 @@
       "name": "mature_fault_recovers",
       "description": "A mature airflow degradation alarm clears immediately when actual delivery recovers.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": [
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": [
           {
             "t": 0,
             "value": 70.0
@@ -339,7 +339,7 @@
             "value": 100.0
           }
         ],
-        "fan_airflow_expected": 100.0
+        "Expected_Fan_Air_Flow": 100.0
       },
       "expect": [
         {
@@ -378,8 +378,8 @@
       "name": "two_short_drops_reset",
       "description": "Two six-minute deficits separated by recovery do not accumulate age.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": [
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": [
           {
             "t": 0,
             "value": 70.0
@@ -397,7 +397,7 @@
             "value": 100.0
           }
         ],
-        "fan_airflow_expected": 100.0
+        "Expected_Fan_Air_Flow": 100.0
       },
       "expect": [
         {
@@ -412,9 +412,9 @@
       "name": "expected_baseline_change_resets_candidate",
       "description": "An in-domain expected-baseline change removes the residual and resets persistence.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 79.9,
-        "fan_airflow_expected": [
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 79.9,
+        "Expected_Fan_Air_Flow": [
           {
             "t": 0,
             "value": 100.0
@@ -450,9 +450,9 @@
       "name": "pfpu_total_discharge_bad_binding",
       "description": "A mixed total-discharge point can match the expected branch flow while the fan branch is restricted; the clear raw result pins the path-scope blind spot.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 100.0,
-        "fan_airflow_expected": 100.0
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 100.0,
+        "Expected_Fan_Air_Flow": 100.0
       },
       "expect": [
         {
@@ -467,9 +467,9 @@
       "name": "sfpu_duplicate_primary_sensor_bad_binding",
       "description": "Using the same primary sensor for actual and expected makes a tautological clear result; topology/model independence is host-enforced.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 90.0,
-        "fan_airflow_expected": 90.0
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 90.0,
+        "Expected_Fan_Air_Flow": 90.0
       },
       "expect": [
         {
@@ -484,9 +484,9 @@
       "name": "excess_fan_delivery_is_not_an_airflow_drop",
       "description": "Delivery exceeds a valid baseline by more than the allowed drop. The signed deficit is negative, so neither the low-flow diagnostic nor the alarm asserts.",
       "inputs": {
-        "fan_status": true,
-        "fan_airflow": 132,
-        "fan_airflow_expected": 100
+        "Fan_On_Off_Status__Fan": true,
+        "Air_Flow_Sensor__Fan": 132,
+        "Expected_Fan_Air_Flow": 100
       },
       "expect": [
         {

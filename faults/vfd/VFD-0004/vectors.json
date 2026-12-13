@@ -27,9 +27,9 @@
       "name": "constant_speed_first_sample_artifact",
       "description": "Constant speed and satisfied PV remain clear. The speed-mean crossing branch has a zero-area initialization pulse and one harmless fill artifact, neither of which can satisfy both speed criteria.",
       "inputs": {
-        "vfd_speed": 50.0,
-        "vfd_process_value": 100.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 50.0,
+        "Sensor__process": 100.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -56,7 +56,7 @@
       "name": "load_step_monotonic_recovery",
       "description": "After a settled baseline, speed moves once from 50% to 60% while PV carries a 20-unit error for only five minutes. The error area is below pv_allowance_band times the window and the speed never repeatedly crosses its center.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 50.0
@@ -66,7 +66,7 @@
             "value": 60.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 100.0
@@ -80,7 +80,7 @@
             "value": 100.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -107,7 +107,7 @@
       "name": "fast_shallow_dither",
       "description": "A four-minute speed cycle crosses often but stays at +/-4%; its settled speed MAD is below the strict 5-point materiality threshold. PV is satisfied.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 54.0
@@ -349,8 +349,8 @@
             "value": 46.0
           }
         ],
-        "vfd_process_value": 100.0,
-        "vfd_process_sp": 100.0
+        "Sensor__process": 100.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -377,7 +377,7 @@
       "name": "speed_mad_just_below_threshold",
       "description": "A +/-4.9% square speed wave brackets the computed materiality boundary from the nonfaulting side. Rolling MAD is not asserted at an exact equality edge; the process branch is independently active.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 54.9
@@ -619,7 +619,7 @@
             "value": 45.1
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 112.0
@@ -861,7 +861,7 @@
             "value": 88.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -888,7 +888,7 @@
       "name": "speed_mad_just_above_threshold",
       "description": "A +/-5.1% square wave brackets the materiality boundary from the active side. Fast crossings and unstable process error allow the combined fault to mature.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 55.1
@@ -1130,7 +1130,7 @@
             "value": 44.9
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 112.0
@@ -1372,7 +1372,7 @@
             "value": 88.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -1399,7 +1399,7 @@
       "name": "speed_hunting_process_stable",
       "description": "Material fast speed motion is present, but PV stays on setpoint; the speed diagnostic can guide tuning without producing the combined fault.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -1641,8 +1641,8 @@
             "value": 40.0
           }
         ],
-        "vfd_process_value": 100.0,
-        "vfd_process_sp": 100.0
+        "Sensor__process": 100.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -1669,7 +1669,7 @@
       "name": "slow_deep_speed_motion",
       "description": "A deep ten-minute speed cycle has large MAD but only three mean crossings per 900-second window, below the strict count limit. PV remains unsatisfied, isolating the speed-frequency rejection.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 65.0
@@ -1767,7 +1767,7 @@
             "value": 35.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 112.0
@@ -2009,7 +2009,7 @@
             "value": 88.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -2036,8 +2036,8 @@
       "name": "process_unstable_speed_stable",
       "description": "PV alternates 12 units around setpoint while speed is fixed. The process diagnostic is active after warm-up, but the rule refuses to call it VFD hunting without material speed crossings.",
       "inputs": {
-        "vfd_speed": 50.0,
-        "vfd_process_value": [
+        "Motor_Speed_Sensor": 50.0,
+        "Sensor__process": [
           {
             "t": 0,
             "value": 112.0
@@ -2279,7 +2279,7 @@
             "value": 88.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -2306,7 +2306,7 @@
       "name": "count_exactly_allowed",
       "description": "A 900-second repeating speed pattern produces six mean crossings per full window with material MAD. The strict count > 6 comparison keeps ySpeedHunting and the combined fault clear while the process branch is active.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -2500,7 +2500,7 @@
             "value": 40.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 112.0
@@ -2742,7 +2742,7 @@
             "value": 88.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -2769,7 +2769,7 @@
       "name": "one_crossing_over_limit",
       "description": "A repeating seven-crossing pattern is one event above the allowed six, with material speed MAD and unstable process error; all raw criteria and the delayed fault remain active after warm-up.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -2995,7 +2995,7 @@
             "value": 40.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 112.0
@@ -3237,7 +3237,7 @@
             "value": 88.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -3264,7 +3264,7 @@
       "name": "pv_mae_exactly_threshold",
       "description": "With established speed hunting, a constant absolute PV error of exactly 10.0 loop units leaves the strict process-MAE comparison false and blocks the fault.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -3506,7 +3506,7 @@
             "value": 40.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 110.0
@@ -3748,7 +3748,7 @@
             "value": 90.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -3775,7 +3775,7 @@
       "name": "pv_mae_just_over_threshold",
       "description": "A 10.1-unit mean absolute PV error brackets the process boundary from the active side while the speed branch is materially hunting.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -4017,7 +4017,7 @@
             "value": 40.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 110.1
@@ -4259,7 +4259,7 @@
             "value": 89.9
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -4286,7 +4286,7 @@
       "name": "persistent_both_error_directions",
       "description": "Material speed hunting paired with PV alternating above and below setpoint proves the process statistic is symmetric and the combined fault persists.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -4528,7 +4528,7 @@
             "value": 40.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 112.0
@@ -4770,7 +4770,7 @@
             "value": 88.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -4797,7 +4797,7 @@
       "name": "one_sided_oscillatory_process_offset",
       "description": "PV oscillates between 20 and 30 units above setpoint while speed hunts. Crossings around the rolling process-error mean plus MAE from the real setpoint intentionally classify this one-sided oscillatory offset as unstable; this is broader than NIST's two-sided allowance-band CUSUM.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -5039,7 +5039,7 @@
             "value": 40.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 130.0
@@ -5281,7 +5281,7 @@
             "value": 120.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -5308,7 +5308,7 @@
       "name": "window_aging_clears",
       "description": "From 3,600 s onward, speed settles at 50 while PV keeps oscillating ±12 (112/88) around setpoint 100. The process diagnostic stays active; speed crossings and MAD age out until the fault clears.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 60.0
@@ -5434,7 +5434,7 @@
             "value": 50.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 112.0
@@ -5676,7 +5676,7 @@
             "value": 88.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -5715,7 +5715,7 @@
       "name": "warmup_burst_raw_behavior",
       "description": "Eight tick-rate speed changes during the partial-window fill can be extrapolated above the rolling count threshold while PV is off setpoint. The raw result is pinned; hosts must report NO_EVAL during the first evaluation window.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 70.0
@@ -5753,7 +5753,7 @@
             "value": 50.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 112.0
@@ -5995,7 +5995,7 @@
             "value": 88.0
           }
         ],
-        "vfd_process_sp": 100.0
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -6046,7 +6046,7 @@
       "name": "setpoint_step_excluded_raw_behavior",
       "description": "A setpoint step at t=1800 followed by sustained materially reversing speed raises the raw diagnostics and fault. Deployment must instead report NO_EVAL until reset and disturbance response are settled.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 50.0
@@ -6232,7 +6232,7 @@
             "value": 60.0
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 100.0
@@ -6418,7 +6418,7 @@
             "value": 124.0
           }
         ],
-        "vfd_process_sp": [
+        "Setpoint__process": [
           {
             "t": 0,
             "value": 100.0
@@ -6454,9 +6454,9 @@
       "name": "subtick_hunting_aliases_clear",
       "description": "A host sampling once per minute cannot see an even number of reversals that occur and return between samples; the staged trace is therefore constant and every output stays clear. This pins the Nyquist limitation, not healthy plant behavior.",
       "inputs": {
-        "vfd_speed": 50.0,
-        "vfd_process_value": 100.0,
-        "vfd_process_sp": 100.0
+        "Motor_Speed_Sensor": 50.0,
+        "Sensor__process": 100.0,
+        "Setpoint__process": 100.0
       },
       "expect": [
         {
@@ -6483,7 +6483,7 @@
       "name": "six_process_crossings_leave_the_process_diagnostic_clear",
       "description": "Each 900-second window contains three complete process cycles. Speed hunts and absolute process error exceeds the allowance, but exactly six process crossings do not exceed the limit.",
       "inputs": {
-        "vfd_speed": [
+        "Motor_Speed_Sensor": [
           {
             "t": 0,
             "value": 66
@@ -6565,7 +6565,7 @@
             "value": 34
           }
         ],
-        "vfd_process_value": [
+        "Sensor__process": [
           {
             "t": 0,
             "value": 116
@@ -6631,7 +6631,7 @@
             "value": 84
           }
         ],
-        "vfd_process_sp": 100
+        "Setpoint__process": 100
       },
       "expect": [
         {

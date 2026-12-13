@@ -14,7 +14,6 @@ from rdflib.namespace import RDF, XSD
 
 from tools.lint import routine_semantics
 
-
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 SCHEMA_FILES = tuple(
     f"routines/schemas/{name}" for name in routine_semantics.routine_schemas.SCHEMA_FILES
@@ -88,7 +87,10 @@ class RoutineSemanticTests(unittest.TestCase):
         )
         shapes = routine_semantics._parse_shapes(
             (self.root / routine_semantics.SHAPE_PATH).read_bytes(),
-            vocabulary,
+            {
+                "ocl": vocabulary,
+                "oco": routine_semantics._parse_extension(self.root, errors),
+            },
             errors,
         )
         self.assertEqual(errors, [])
@@ -173,10 +175,26 @@ class RoutineSemanticTests(unittest.TestCase):
                 self.assert_error(expected)
                 path.write_bytes(original)
 
+    def test_governed_directory_links_are_refused_before_listing(self):
+        for relative in ("routines/ontology", "routines", "routines/ontology/shacl"):
+            with self.subTest(relative=relative):
+                directory = self.root / relative
+                target = directory.rename(self.root / "valid-directory")
+                directory.symlink_to(target, target_is_directory=True)
+                try:
+                    with mock.patch.object(Path, "iterdir", side_effect=AssertionError):
+                        self.assert_error(
+                            f"{relative}: symlink in governed directory path"
+                        )
+                finally:
+                    directory.unlink()
+                    target.rename(directory)
+
     def test_governed_schema_pin_vocabulary_and_fixture_files_fail_closed(self):
         missing_paths = (
             "routines/schemas/routine-semantic-profile.schema.json",
             "routines/ontology/ontology-pins.json",
+            "routines/ontology/brick-extension.nt",
             "routines/ontology/ocl-vocabulary.ttl",
             "routines/ontology/shacl/open-control-routine-shapes.ttl",
             PROFILE_PATH,
@@ -192,15 +210,28 @@ class RoutineSemanticTests(unittest.TestCase):
         extras = (
             "routines/schemas/extra.schema.json",
             "routines/ontology/extra.ttl",
+            "routines/ontology/.hidden.nt",
+            "routines/ontology/other/new.nt",
             "routines/ontology/shacl/extra.ttl",
             "tools/lint/tests/fixtures/routine_semantics/extra.jsonld",
         )
         for relative_path in extras:
             with self.subTest(relative_path=relative_path):
                 path = self.root / relative_path
+                path.parent.mkdir(exist_ok=True)
                 path.write_text("{}\n", encoding="utf-8")
                 self.assert_error("unexpected")
                 path.unlink()
+                if path.parent.name == "other":
+                    path.parent.rmdir()
+
+    def test_canonical_point_ref_uses_the_dictionary_grammar(self):
+        schema = self.read_json("routines/schemas/routine-semantic-profile.schema.json")
+        pattern = schema["$defs"]["canonicalPointRef"]["pattern"]
+        for name in ("Zone_Air_Temperature_Sensor", "Sensor__subject", "Speed_Sensor__Supply_Fan"):
+            self.assertRegex(f"points/synthetic.points.json#{name}", pattern)
+        for name in ("zone_air_temperature", "Sensor__", "Sensor__role__Fan", "Sensor__badRole"):
+            self.assertNotRegex(f"points/synthetic.points.json#{name}", pattern)
 
     def test_schema_refs_are_local_and_resolvable(self):
         schema_path = "routines/schemas/routine-semantic-profile.schema.json"
@@ -321,16 +352,12 @@ class RoutineSemanticTests(unittest.TestCase):
 
         manifest, graph = self.parse_jsonld(MANIFEST_PATH)
         manifest_id = URIRef(manifest["@id"])
-        self.assertEqual(
-            graph.value(manifest_id, OCL.freshnessLimitSeconds).datatype,
-            XSD.double,
-        )
-        self.assertEqual(
-            graph.value(manifest_id, OCL.timeAlignmentWindowSeconds).datatype,
-            XSD.double,
-        )
+        for predicate in (OCL.freshnessLimitSeconds, OCL.timeAlignmentWindowSeconds):
+            value = graph.value(manifest_id, predicate)
+            assert isinstance(value, Literal)
+            self.assertEqual(value.datatype, XSD.double)
 
-    def test_software_source_signal_id_is_preserved_as_an_iri(self):
+    def add_software_source(self):
         signal_id = "urn:open-control-library:software-signal:north-zone-temperature"
         self.mutate(
             MANIFEST_PATH,
@@ -338,13 +365,17 @@ class RoutineSemanticTests(unittest.TestCase):
                 source={
                     "kind": "software-signal",
                     "signal_id": signal_id,
-                    "local_class": "ocl:SoftwareSignal",
+                    "local_class": "oco:SoftwareSignal",
                     "value_kind": "real",
                     "qudt_unit": "unit:DEG_C",
                     "member_id": "north-zone",
                 }
             ),
         )
+        return signal_id
+
+    def test_software_source_signal_id_is_preserved_as_an_iri(self):
+        signal_id = self.add_software_source()
         self.assertEqual(routine_semantics.validate(self.root), [])
 
         manifest, graph = self.parse_jsonld(MANIFEST_PATH)
@@ -352,6 +383,68 @@ class RoutineSemanticTests(unittest.TestCase):
         source = graph.value(input_id, OCL.source)
         self.assertIsNotNone(source)
         self.assertIn((source, OCL.signalId, URIRef(signal_id)), graph)
+
+    def test_signal_positions_require_their_own_class_hierarchy(self):
+        self.add_software_source()
+        profile = self.read_json(PROFILE_PATH)
+        manifest = self.read_json(MANIFEST_PATH)
+        bindings = [role["binding"] for role in profile["connector_roles"]]
+        software = next(b for b in bindings if b["kind"] == "software-signal")
+        derived = next(b for b in bindings if b["kind"] == "derived-signal")
+        source = manifest["inputs"][0]["source"]
+        unrelated = (
+            "oco:Energy_Recovery_Ventilation_Unit",
+            "oco:Chiller_Load_Sensor",
+            "oco:DerivationFunction",
+        )
+        derived_classes = (
+            "oco:DerivedSignal",
+            "oco:DerivedAggregate",
+            "oco:Expected_Fan_Air_Flow",
+            "oco:Max_Zone_Damper_Position",
+        )
+        for path, document, position, allowed, refused in (
+            (PROFILE_PATH, profile, derived, derived_classes, ("oco:SoftwareSignal",)),
+            (PROFILE_PATH, profile, software, ("oco:SoftwareSignal",), derived_classes),
+            (MANIFEST_PATH, manifest, source, ("oco:SoftwareSignal",), derived_classes),
+        ):
+            original = position["local_class"]
+            for term in allowed + unrelated + refused:
+                with self.subTest(path=path, kind=position["kind"], term=term):
+                    position["local_class"] = term
+                    self.write_json(path, document)
+                    if term in allowed:
+                        self.assertEqual(routine_semantics.validate(self.root), [])
+                    else:
+                        self.assert_error(
+                            f"class {term!r} is not valid for {position['kind']}"
+                        )
+            position["local_class"] = original
+            self.write_json(path, document)
+
+    def test_signal_classes_must_be_declared_by_the_extension(self):
+        profile = self.read_json(PROFILE_PATH)
+        binding = next(
+            role["binding"]
+            for role in profile["connector_roles"]
+            if role["binding"]["kind"] == "derived-signal"
+        )
+        for term in (
+            "ocl:DerivedAggregate",
+            "oco:Unknown_Class",
+            "oco:ActiveMemberCount",
+        ):
+            with self.subTest(term=term):
+                binding["local_class"] = term
+                self.write_json(PROFILE_PATH, profile)
+                self.assert_error(f"class {term!r} is absent")
+
+    def test_shape_extension_terms_require_a_declaration(self):
+        path = self.root / routine_semantics.SHAPE_PATH
+        path.write_text(
+            path.read_text().replace("oco:DerivedSignal", "oco:Unknown_Class")
+        )
+        self.assert_error("OCO term oco:Unknown_Class is absent")
 
     def test_ontology_pin_constants_and_local_vocabulary_hash_are_enforced(self):
         pin_path = "routines/ontology/ontology-pins.json"
@@ -363,7 +456,7 @@ class RoutineSemanticTests(unittest.TestCase):
             pin_path,
             lambda value: value["brick"].update(release="latest"),
         )
-        self.assert_error("$.brick.release must be 'v1.4.4'")
+        self.assert_error("$.brick.release must be 'v1.5.0'")
         (self.root / pin_path).write_bytes(pin_original)
 
         self.mutate(
@@ -375,6 +468,17 @@ class RoutineSemanticTests(unittest.TestCase):
 
         vocabulary_path.write_bytes(vocabulary_original + b"\n# changed bytes\n")
         self.assert_error("SHA-256 must be")
+
+    def test_extension_bytes_and_release_record_are_pinned(self):
+        path = self.root / routine_semantics.EXTENSION
+        path.write_bytes(path.read_bytes() + b" # changed bytes")
+        self.assert_error("brick-extension.nt: SHA-256 must be")
+        self.restore(routine_semantics.EXTENSION)
+        self.mutate(
+            "routines/ontology/ontology-pins.json",
+            lambda pins: pins["oco"].update(upstream_manifest_sha256="0" * 64),
+        )
+        self.assert_error("$.oco.upstream_manifest_sha256 must be")
 
     def test_malformed_turtle_is_reported_without_a_traceback(self):
         path = self.root / "routines/ontology/ocl-vocabulary.ttl"

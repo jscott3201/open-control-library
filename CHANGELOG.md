@@ -1,20 +1,97 @@
 # Changelog
 
 All notable changes to open-control-library are recorded here. The format
-follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases are
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases
+follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases are
 git tags (`vX.Y.Z`); each pins one open-control engine revision through
 `ENGINE_PIN`, and every rule marked `verified` in that release passed its
 vectors against that revision.
 
 A rule's identity is its `verified.content_id`, the engine's canonical
 `oce:canon1:` id at `v0.9.0`. A change to a rule's logic, thresholds or vectors
-is a rule change and is listed here by rule ID.
+is a rule change and is listed by rule ID here or in a linked table for bulk changes.
 
-Pull requests are cited with their forge: `(GitHub #N)` for this repository on
-GitHub, its primary forge, and `(Forgejo #N)` for the retired Forgejo history,
-whose numbers overlap GitHub's.
+Entries assembled from fragments, from the release after v0.2.0, cite issues
+as `(#N)`. Earlier releases distinguish
+`(GitHub #N)` from `(Forgejo #N)` because the retired forge's numbers overlap
+GitHub's.
 
 ## [Unreleased]
+
+Entries for the next release are fragments in [`changelog.d/`](changelog.d/).
+See the [fragment format](changelog.d/README.md) or run
+`python3 scripts/changelog.py preview` to read the pending changes.
+
+## [0.3.0] - 2026-12-13
+
+### Release highlights
+
+Every fault input now takes its name from a Brick 1.5 or `oco` class. The new
+input paths change the content IDs of [all 137 faults](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7677052115).
+The [rename proof](https://github.com/jscott3201/open-control-library/pull/199#issuecomment-7677419896)
+matched all 584,008 replayed output values, recovered 910 files byte for byte
+after reversing the rename and accounting for prose and stamps, and independently
+regenerated the emitted graphs and receipts.
+
+- Point dictionaries now use `class`, `component`, `belonging` and, where needed, `role` and `derivation`.
+- The data package now includes family dictionaries, ontology pins, the library
+  vocabulary and the Brick extension. The pins are Brick 1.5.0, QUDT 3.3.0 and
+  open-control-ontology `v0.1.0`.
+- Routine signal and derivation function classes move from `ocl:` to `oco:`.
+
+See the migration notes below before rebinding inputs or refreshing cached IDs.
+`ENGINE_PIN` stays at `df80f1f7` (engine 0.9.0). Support for
+[128-byte input names](https://github.com/jscott3201/open-control-library/issues/200) comes in a later release.
+
+### Migration notes
+
+- Add `oco` (`https://w3id.org/open-control/brick#`) to routine JSON-LD contexts.
+  Replace `ocl:` with `oco:` for `SoftwareSignal`, `DerivedSignal`, `DerivedAggregate`
+  and `DerivationFunction`. Keep profile, binding, manifest and property terms under
+  `ocl:` (#128). ([c1fd584](https://github.com/jscott3201/open-control-library/commit/c1fd5848a01d86194ac1b10f3f41f6676570f2ee))
+
+- Rebind each host input by family: match its old key to the new `label` once, then store `name`. Follow direct zone imports. Rename dataset manifest `mappings` keys to the new names; keep source `column` values. Use the entry unit and check ownership and role pairing before replay.
+  [137 rules](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7677052115): AHU 39, CHW 9, ERV 5, FCU 7, FPB 6, HP 8, HW 12, HX 3, PMP 6, RTU 11, SYS 10, TOWER 6, VAV 10, VFD 5, ZONE 0 (#198). ([a5ff9ff](https://github.com/jscott3201/open-control-library/commit/a5ff9ff249274b8b5ae47933d88a2618e3613a32))
+
+- Read `equipment_class`, `namespaces.oco`, `class`, `component`, `belonging`, `label` and optional `role` and `derivation`. Resolve names uniquely across local records and direct imports. Accept qualified class names in routine point references. Never resolve display labels.
+  [137 rules](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7677052115): AHU 39, CHW 9, ERV 5, FCU 7, FPB 6, HP 8, HW 12, HX 3, PMP 6, RTU 11, SYS 10, TOWER 6, VAV 10, VFD 5, ZONE 0 (#198). ([a5ff9ff](https://github.com/jscott3201/open-control-library/commit/a5ff9ff249274b8b5ae47933d88a2618e3613a32))
+
+- Replace cached fault IDs from [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json) and refresh receipts and bindings together. Input paths changed; outputs and both G36 IDs are unchanged.
+  [137 rules](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7677052115): AHU 39, CHW 9, ERV 5, FCU 7, FPB 6, HP 8, HW 12, HX 3, PMP 6, RTU 11, SYS 10, TOWER 6, VAV 10, VFD 5, ZONE 0 (#198). ([a5ff9ff](https://github.com/jscott3201/open-control-library/commit/a5ff9ff249274b8b5ae47933d88a2618e3613a32))
+
+### Added
+
+- Look up point dictionaries by bundle family and read the ontology pins,
+  library vocabulary and Brick extension as tracked bytes from the data package (#128). ([c1fd584](https://github.com/jscott3201/open-control-library/commit/c1fd5848a01d86194ac1b10f3f41f6676570f2ee))
+
+### Changed
+
+- **Breaking (format):** Routine profiles and derivation manifests now use
+  the pinned Brick extension for signal and derivation function classes (#128). ([c1fd584](https://github.com/jscott3201/open-control-library/commit/c1fd5848a01d86194ac1b10f3f41f6676570f2ee))
+
+- Preview pending changes with `python3 scripts/changelog.py preview`.
+  GitHub Releases now use the same notes as the changelog, with links to
+  the commits behind each entry (#193). ([c0bfc4e](https://github.com/jscott3201/open-control-library/commit/c0bfc4ec59434c433771c8327b2a05eb8b8bc5f9))
+
+- **Dictionary:** Pin Brick 1.5.0, QUDT 3.3.0 and Open Control Ontology 0.1.0.
+  Literal metadata matches may break: check both SYS water flows, both zone
+  temperature setpoints and `vav_dat` for new Brick classes, and `dp_sp` and
+  `pump_dp` for QUDT `Pressure` (#195). ([ae141c7](https://github.com/jscott3201/open-control-library/commit/ae141c75e20a89bb7c4b033d3cdb294c86ab9e01))
+
+- **Breaking (dictionary):** Rename fault inputs to Brick and extension classes with component or role qualifiers.
+  [137 rules](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7677052115): AHU 39, CHW 9, ERV 5, FCU 7, FPB 6, HP 8, HW 12, HX 3, PMP 6, RTU 11, SYS 10, TOWER 6, VAV 10, VFD 5, ZONE 0 (#198). ([a5ff9ff](https://github.com/jscott3201/open-control-library/commit/a5ff9ff249274b8b5ae47933d88a2618e3613a32))
+
+- **Breaking (format):** Replace `brick` and `derived`; remove aliases in `points/*.points.json` at revision 1.
+  [137 rules](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7677052115): AHU 39, CHW 9, ERV 5, FCU 7, FPB 6, HP 8, HW 12, HX 3, PMP 6, RTU 11, SYS 10, TOWER 6, VAV 10, VFD 5, ZONE 0 (#198). ([a5ff9ff](https://github.com/jscott3201/open-control-library/commit/a5ff9ff249274b8b5ae47933d88a2618e3613a32))
+
+- **Breaking (identity):** Change fault content IDs and input bindings; outputs are unchanged. See [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json) for new IDs.
+  [137 rules](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7677052115): AHU 39, CHW 9, ERV 5, FCU 7, FPB 6, HP 8, HW 12, HX 3, PMP 6, RTU 11, SYS 10, TOWER 6, VAV 10, VFD 5, ZONE 0 (#198). ([a5ff9ff](https://github.com/jscott3201/open-control-library/commit/a5ff9ff249274b8b5ae47933d88a2618e3613a32))
+
+### Removed
+
+- **Breaking (dictionary):** Removed `SoftwareSignal`, `DerivedSignal`,
+  `DerivedAggregate` and `DerivationFunction` from `routines/ontology/ocl-vocabulary.ttl`.
+  This release's migration notes give their `oco:` replacements (#128). ([c1fd584](https://github.com/jscott3201/open-control-library/commit/c1fd5848a01d86194ac1b10f3f41f6676570f2ee))
 
 ## [0.2.0] — 2026-12-12
 
@@ -727,6 +804,7 @@ they differ.
   by a single `CI OK` status. The Forgejo workflow is removed; GitHub is the
   primary forge.
 
-[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/jscott3201/open-control-library/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jscott3201/open-control-library/releases/tag/v0.2.0
 [0.1.0]: https://github.com/jscott3201/open-control-library/releases/tag/v0.1.0

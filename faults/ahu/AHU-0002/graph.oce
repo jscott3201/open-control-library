@@ -1,8 +1,8 @@
 sequence ahu_0002
 derived_from none
-in oat : Real
-in rat : Real
-in mat : Real
+in Outside_Air_Temperature_Sensor : Real
+in Return_Air_Temperature_Sensor : Real
+in Mixed_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block envLo = CDL.Reals.Min
 block gap = CDL.Reals.Subtract
@@ -12,6 +12,6 @@ envLo.y -> gap.u1
 gap.y -> gapBig.u
 gapBig.y -> persist.u
 persist.y -> yFault
-oat -> envLo.u1
-rat -> envLo.u2
-mat -> gap.u2
+Outside_Air_Temperature_Sensor -> envLo.u1
+Return_Air_Temperature_Sensor -> envLo.u2
+Mixed_Air_Temperature_Sensor -> gap.u2

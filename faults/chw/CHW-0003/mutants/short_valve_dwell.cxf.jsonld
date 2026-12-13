@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:chw_0003.dp_sp"
+          "@id": "urn:open-control-library:bundle:chw_0003.Chilled_Water_Differential_Pressure_Setpoint"
         },
         {
-          "@id": "urn:open-control-library:bundle:chw_0003.chw_valve_max"
+          "@id": "urn:open-control-library:bundle:chw_0003.Max_Chilled_Water_Coil_Valve_Position"
         }
       ],
       "S231:hasOutput": [
@@ -498,7 +498,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0003.dp_sp",
+      "@id": "urn:open-control-library:bundle:chw_0003.Chilled_Water_Differential_Pressure_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -513,7 +513,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:chw_0003.chw_valve_max",
+      "@id": "urn:open-control-library:bundle:chw_0003.Max_Chilled_Water_Coil_Valve_Position",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

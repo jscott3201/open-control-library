@@ -24,9 +24,9 @@ playbooks: [vfd-pump-faults]
 operating_states: "drive enabled and its control loop active"
 preconditions: "The drive must be enabled and its loop in automatic. A drive stopped, in hand, or overridden sits at or below minimum speed with the process variable wherever the building left it, which is this rule's exact signature and none of its meaning; the host owns that exclusion, and VFD-0005 suppresses this rule while remote automatic control is absent. vfd_process_value and vfd_process_sp must come from the same loop in the same units, and pv_error_threshold must have been retuned into those units — the shipped 10.0 is a placeholder, not a site value (see Deviations). vfd_speed is the drive's own feedback, so a drive that is not tracking its command undermines the minimum-speed premise: VFD-0001 (see suppressed_by) silences this rule while that is true. A loop whose setpoint is being reset by a trim-and-respond sequence must have a settled setpoint bound here, since a setpoint moving faster than the loop can follow produces a standing error at any speed."
 points:
-  - vfd_speed
-  - vfd_process_value
-  - vfd_process_sp
+  - Motor_Speed_Sensor
+  - Sensor__process
+  - Setpoint__process
 outputs:
   - name: yFault
     description: True while the drive has stayed below min_speed + speed_tolerance with the process variable more than pv_error_threshold from setpoint, continuously for at least sustained_duration
@@ -60,9 +60,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:717411e61d9b59d067d14926b431f56ed956796eaeb3dc378c5d18a1783f639e"
+  content_id: "oce:canon1:6f3b26209df5bc32b6e28216c2ab0a4eea38c7cd77f47aa2c2d2b0f1e74b5191"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:7adbdc5807449de1c46bacdf42fcfc4d"
+  spec_id: "spec:fnv1a128:c8a1316c8876f4f40d564e47ab34b7b3"
   mutants: { caught: 3, total: 3 }
 ---
 

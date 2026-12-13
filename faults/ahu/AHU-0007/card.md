@@ -25,9 +25,9 @@ playbooks: [coil-capacity]
 operating_states: "OS#1 (heating) — host-gated"
 preconditions: "The unit must have a heating coil; G36 omits FC#7 where there is none. Evaluate only in OS#1, whose actuator signature per G36 Table 5.16.14.2 is heating coil > 0, cooling coil = 0, OA damper at minimum position — in any cooling state SAT is meant to sit below its heating setpoint. Supply fan running, since SAT means nothing in still air. Suspend evaluation for ModeDelay (30 min) after any operating-state change, while the coil is still stroking and SAT still reflects the previous state. sat_sp must be the setpoint the unit is actively controlling to: a host that binds a design constant while the sequence follows a reset schedule is comparing SAT against a number nothing is chasing. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - sat
-  - sat_sp
-  - htg_vlv_cmd
+  - Supply_Air_Temperature_Sensor
+  - Supply_Air_Temperature_Setpoint
+  - Valve_Position_Command__Heating_Valve
 outputs:
   - name: yFault
     description: True while SAT has stayed more than sat_error_threshold below setpoint with the heating coil commanded above hc_full_threshold, for at least alarm_delay
@@ -56,9 +56,9 @@ emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:178f65e034983d06dc7c6035a22ff49eb0c6bd0265ddbee0b9c91bc136547e8f"
+  content_id: "oce:canon1:d4aeb584c67704035e3b33ad18aa08a1431c5a3331f3eff6e1783e661f169b09"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:31f37d358ede420dbcecbb07b0aa4501"
+  spec_id: "spec:fnv1a128:b7bf5cd7bdd8278b0ce4354cb520ca9d"
   mutants: { caught: 4, total: 4 }
 ---
 

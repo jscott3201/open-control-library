@@ -1,8 +1,8 @@
 sequence ahu_0025
 derived_from none
-in htg_vlv_cmd : Real
-in clg_vlv_cmd : Real
-in oat : Real
+in Valve_Position_Command__Heating_Valve : Real
+in Valve_Position_Command__Cooling_Valve : Real
+in Outside_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block otherSide = CDL.Reals.LessThreshold(t = 5.0)
 block htgOpen = CDL.Logical.Not
@@ -21,8 +21,8 @@ oatCold.y -> clgMiss.u2
 clgMiss.y -> anyMiss.u2
 anyMiss.y -> persist.u
 persist.y -> yFault
-htg_vlv_cmd -> otherSide.u
+Valve_Position_Command__Heating_Valve -> otherSide.u
 otherSide.y -> htgOpen.u
-clg_vlv_cmd -> clgOpen.u
-oat -> oatWarm.u
-oat -> oatCold.u
+Valve_Position_Command__Cooling_Valve -> clgOpen.u
+Outside_Air_Temperature_Sensor -> oatWarm.u
+Outside_Air_Temperature_Sensor -> oatCold.u

@@ -25,8 +25,8 @@ playbooks: [vfd-pump-faults]
 operating_states: "all states in which this pump branch should be hydraulically isolated whenever pump_status is false"
 preconditions: "pump_flow must be individual-branch flow for this exact pump; a common-header point cannot distinguish which branch is passing. Full direction semantics require signed flow with positive defined from suction to discharge. A nonnegative magnitude sensor can support yFault, but neither yForwardFlow nor yReverseFlow is then physically trustworthy and the host must mark both direction labels unavailable. The zero offset and uncertainty must be known, and stopped_flow_threshold must exceed them. pump_status must be fresh independent proof; an active same-pump PMP-0003 suppresses this verdict because the stopped/running premise is unreliable. Exclude intentional bypass/gravity paths, thermosiphon designs, maintenance flushing, free cooling, and approved parallel-pump transfer. When scope, proof, or operating intent is unknown the host reports NO_EVAL."
 points:
-  - pump_status
-  - pump_flow
+  - Pump_On_Off_Status
+  - Water_Flow_Sensor
 outputs:
   - name: yFault
     description: True when out-of-band flow through a stopped pump has persisted for at least sustained_duration, including across a direct change of direction
@@ -62,9 +62,9 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and native mass-flow magnitude is converted at 997 kg/m3. Validates healthy yFault only, not signed direction or realistic reverse leakage"
 verified:
-  content_id: "oce:canon1:492ea9bbb346410b9514ff83c748e4a6c27163d7fdbdb9e25a8a3f920f8352c3"
+  content_id: "oce:canon1:8dabd6d3350badd98349a545d82a7f2d4b4d305327fc329b939873099c79d47d"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:2ad63be43cc3ce6dffaa227105d96a68"
+  spec_id: "spec:fnv1a128:697e96b24aec3d5c2a637478bea7a3f2"
   mutants: { caught: 3, total: 3 }
 ---
 

@@ -28,9 +28,9 @@ playbooks: [economizer-failure]
 operating_states: "occupied, supply fan running — host-gated. Whether outdoor conditions favor economizing is not a host mode here: it is tested in-rule from oat and rat. Unoccupied hours belong to AHU-0026, where the damper expectation is closed rather than minimum."
 preconditions: "Supply fan running, and the unit past its start-up transient — a morning warm-up purge or a scheduled pre-occupancy flush opens the damper by design and needs a host NO_EVAL, not a fault. min_damper_sp must be set to the unit's own commissioned minimum damper position before deployment: the default 20% minimum gives a strict threshold of 30%. A command at 30% does not alarm; a higher commissioned minimum left unconfigured can cause a false alarm during unfavorable conditions. OAT sensor quality is a host gate, since a sensor reading high manufactures this fault out of a working economizer. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it has no minimum position to hold. The rule reads the damper command, so it is silent on a damper commanded to minimum and stuck open — that is AHU-0020 and AHU-0028. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
-  - oat
-  - rat
-  - oa_dmpr_cmd
+  - Outside_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
+  - Damper_Position_Command__Outside_Damper
 outputs:
   - name: yFault
     description: True while outdoor conditions have not favored economizing and the OA damper command has stayed above min_damper_sp × excess_damper_multiplier, both continuously for at least alarm_delay
@@ -64,9 +64,9 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:06a5a7b06d897c19a0447136d7d3aed13ba91c85eb863252df23c0c46acc98a7"
+  content_id: "oce:canon1:3353613ddc3f14cf439f0845da3f01b04f25e9ad8a966d833d59ff60c020cb2f"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:a28558498bb34bc97a75203deaa146f6"
+  spec_id: "spec:fnv1a128:aabd3aba0a1676e527ef4f58bfe764ab"
   mutants: { caught: 4, total: 4 }
 ---
 

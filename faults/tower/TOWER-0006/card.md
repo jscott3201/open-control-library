@@ -26,10 +26,10 @@ playbooks: [cooling-tower-performance]
 operating_states: "wet cooling tower with water intentionally present in its basin/sump and a monitored heater or equivalent freeze-protection device under automatic control"
 preconditions: "Adopt only where the site/OEM freeze plan intentionally retains basin water and makes this monitored heater or equivalent device responsible for protection. Exclude drained-down towers, remote-sump strategies with an empty outdoor basin, dry coolers/fluid coolers, seasonal shutdown, maintenance, manual operation, and any interval in which basin level is below the heater's safe operating requirement. Never use this diagnostic to bypass low-water cutoff, thermostat, over-temperature, fire, electrical, or OEM safeties, and never energize a heater manually from an alarm. Bind tower_basin_heater_cmd to the final post-safety request and status to independent current, power, contactor, or thermal proof rather than a command echo. Basin temperature must represent the bulk water, away from the local heater plume; OAT must represent the tower exposure. Points must be fresh and time-aligned. Configure both minimum_basin_temp and thermal_response_time from the actual OEM/site plan before evaluation; both shipped values are NO_PORTABLE_DEFAULT and otherwise require NO_EVAL. Basin heaters do not protect external piping, pumps, or heat exchangers."
 points:
-  - oat
-  - tower_basin_temp
-  - tower_basin_heater_cmd
-  - tower_basin_heater_status
+  - Outside_Air_Temperature_Sensor
+  - Collection_Basin_Water_Temperature_Sensor
+  - Start_Stop_Command__Collection_Basin_Water_Heater
+  - On_Off_Status__Collection_Basin_Water_Heater
 outputs:
   - name: yFault
     description: True while either the independent heater-proof lane or the freeze-exposed low-basin-temperature lane has matured
@@ -69,9 +69,9 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:f1ff323c9006e5af54a838d2191edada2f1a94b451a78826f976b3cd0580963d"
+  content_id: "oce:canon1:04da3e22c5f7b0e681c5b154a5c839242804c1d3998dfc55049927ab648ed86f"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:4070d15c504039395b0cd532a69f59d3"
+  spec_id: "spec:fnv1a128:639a32ce614a4ec2708a2a5ef27b4d4a"
   mutants: { caught: 3, total: 3 }
 ---
 

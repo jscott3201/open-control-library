@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:hx_0001.effectiveness"
+          "@id": "urn:open-control-library:bundle:hx_0001.Heat_Exchanger_Effectiveness"
         },
         {
-          "@id": "urn:open-control-library:bundle:hx_0001.effectiveness_expected"
+          "@id": "urn:open-control-library:bundle:hx_0001.Expected_Heat_Exchanger_Effectiveness"
         }
       ],
       "S231:hasOutput": [
@@ -228,7 +228,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hx_0001.effectiveness",
+      "@id": "urn:open-control-library:bundle:hx_0001.Heat_Exchanger_Effectiveness",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -240,7 +240,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:hx_0001.effectiveness_expected",
+      "@id": "urn:open-control-library:bundle:hx_0001.Expected_Heat_Exchanger_Effectiveness",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

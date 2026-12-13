@@ -8,13 +8,13 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:sys_0003.lighting_status"
+          "@id": "urn:open-control-library:bundle:sys_0003.On_Off_Status__Lighting_Equipment"
         },
         {
-          "@id": "urn:open-control-library:bundle:sys_0003.occ_sensor"
+          "@id": "urn:open-control-library:bundle:sys_0003.Occupancy_Sensor"
         },
         {
-          "@id": "urn:open-control-library:bundle:sys_0003.occ_scheduled"
+          "@id": "urn:open-control-library:bundle:sys_0003.Occupied_Mode_Status"
         }
       ],
       "S231:hasOutput": [
@@ -255,7 +255,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0003.lighting_status",
+      "@id": "urn:open-control-library:bundle:sys_0003.On_Off_Status__Lighting_Equipment",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -267,7 +267,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0003.occ_sensor",
+      "@id": "urn:open-control-library:bundle:sys_0003.Occupancy_Sensor",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -279,7 +279,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:sys_0003.occ_scheduled",
+      "@id": "urn:open-control-library:bundle:sys_0003.Occupied_Mode_Status",
       "@type": "S231:BooleanInput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

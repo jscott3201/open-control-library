@@ -1,7 +1,7 @@
 sequence hx_0003
 derived_from none
-in control_valve_cmd : Real
-in heat_transfer_rate : Real
+in Valve_Position_Command__Isolation_Valve : Real
+in Thermal_Power_Sensor : Real
 out yFault : Boolean
 out yValveClosed : Boolean
 out yTransferPresent : Boolean
@@ -15,5 +15,5 @@ transferHigh.y -> candidate.u2
 transferHigh.y -> yTransferPresent
 candidate.y -> persist.u
 persist.y -> yFault
-control_valve_cmd -> valveClosed.u
-heat_transfer_rate -> transferHigh.u
+Valve_Position_Command__Isolation_Valve -> valveClosed.u
+Thermal_Power_Sensor -> transferHigh.u

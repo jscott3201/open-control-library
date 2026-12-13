@@ -8,10 +8,10 @@
       "@type": "S231:Block",
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vfd_0001.vfd_speed_cmd"
+          "@id": "urn:open-control-library:bundle:vfd_0001.Speed_Setpoint"
         },
         {
-          "@id": "urn:open-control-library:bundle:vfd_0001.vfd_speed"
+          "@id": "urn:open-control-library:bundle:vfd_0001.Motor_Speed_Sensor"
         }
       ],
       "S231:hasOutput": [
@@ -353,7 +353,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vfd_0001.vfd_speed_cmd",
+      "@id": "urn:open-control-library:bundle:vfd_0001.Speed_Setpoint",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -368,7 +368,7 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vfd_0001.vfd_speed",
+      "@id": "urn:open-control-library:bundle:vfd_0001.Motor_Speed_Sensor",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"

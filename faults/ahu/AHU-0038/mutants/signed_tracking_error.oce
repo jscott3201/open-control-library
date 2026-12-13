@@ -1,9 +1,9 @@
 sequence ahu_0038
 derived_from none
-in clg_vlv_cmd : Real
-in clg_vlv_baseline : Real
-in sat : Real
-in sat_sp : Real
+in Valve_Position_Command__Cooling_Valve : Real
+in Cooling_Coil_Valve_Command_Baseline : Real
+in Supply_Air_Temperature_Sensor : Real
+in Supply_Air_Temperature_Setpoint : Real
 out yFault : Boolean
 out yInControlOk : Boolean
 block excess = CDL.Reals.Subtract
@@ -19,7 +19,7 @@ inCtrl.y -> gate.u2
 inCtrl.y -> yInControlOk
 gate.y -> persist.u
 persist.y -> yFault
-clg_vlv_cmd -> excess.u1
-clg_vlv_baseline -> excess.u2
-sat -> satErr.u1
-sat_sp -> satErr.u2
+Valve_Position_Command__Cooling_Valve -> excess.u1
+Cooling_Coil_Valve_Command_Baseline -> excess.u2
+Supply_Air_Temperature_Sensor -> satErr.u1
+Supply_Air_Temperature_Setpoint -> satErr.u2

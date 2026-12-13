@@ -1,8 +1,8 @@
 sequence vfd_0005
 derived_from none
-in vfd_enable_cmd : Boolean
-in vfd_auto_status : Boolean
-in vfd_bypass_status : Boolean
+in VFD_Enable_Command : Boolean
+in Manual_Auto_Status : Boolean
+in Bypass_Status : Boolean
 out yFault : Boolean
 out yNotAuto : Boolean
 out yBypass : Boolean
@@ -19,9 +19,9 @@ bypassEnabled.y -> yBypass
 anyMode.y -> candidate.u2
 candidate.y -> persist.u
 persist.y -> yFault
-vfd_enable_cmd -> notAutoEnabled.u1
-vfd_enable_cmd -> bypassEnabled.u1
-vfd_enable_cmd -> candidate.u1
-vfd_auto_status -> notAuto.u
-vfd_bypass_status -> bypassEnabled.u2
-vfd_bypass_status -> anyMode.u2
+VFD_Enable_Command -> notAutoEnabled.u1
+VFD_Enable_Command -> bypassEnabled.u1
+VFD_Enable_Command -> candidate.u1
+Manual_Auto_Status -> notAuto.u
+Bypass_Status -> bypassEnabled.u2
+Bypass_Status -> anyMode.u2

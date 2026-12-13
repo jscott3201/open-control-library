@@ -25,9 +25,9 @@ playbooks: [fcu-faults]
 operating_states: "OS#2 (no active coils) — host-gated"
 preconditions: "The fan must be running. sat is only a coil leaving temperature while air is moving over the coil; on a cycling-fan FCU the discharge sensor sits in stagnant duct air between cycles and reads whatever the coil above it is doing, which is this fault's exact signature and none of its meaning. This graph does not consume the dictionary's canonical `fan_cmd` or `fan_status`, so the host must gate it on trusted fan proof; an FCU-0006 fail-to-start makes this verdict NO_EVAL (see Deviations). Suspend evaluation for a settling window after the heating valve closes — a coil giving up the hot water standing in it shows the same rise for several minutes, and alarm_delay is sized to ride out the usual case rather than to replace the gate. rat and sat must both be trustworthy and must both be in the airstream: this binding uses them as the coil entering and leaving temperatures, so a return sensor mounted on the wall as a space sensor, or a discharge sensor in a supply plenum shared with another unit, breaks the premise with no other symptom. Nothing in this rule cross-checks either sensor. When any gate is unmet the verdict is NO_EVAL, not healthy — as it is whenever the in-rule output yCmdOk reads false."
 points:
-  - htg_vlv_cmd
-  - sat
-  - rat
+  - Valve_Position_Command__Heating_Valve
+  - Supply_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
 outputs:
   - name: yFault
     description: True while the valve has been commanded shut and sat has stayed more than inactive_coil_threshold above rat, continuously for at least alarm_delay
@@ -58,9 +58,9 @@ emissions:
   scope: "1"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:44605ed099fb366b6b3add35e4ca5e6d841f0f163df16bc8de5fdb208771dd1e"
+  content_id: "oce:canon1:6db5adeb6ef95d88e32c37ac0846e1b86a049ddd3a54f9a4a6fcaf1a6e588f34"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:91788577df6e9c222a3d6b01e328a38c"
+  spec_id: "spec:fnv1a128:948b9ad114175ab84190b505f4447280"
   mutants: { caught: 3, total: 3 }
 ---
 

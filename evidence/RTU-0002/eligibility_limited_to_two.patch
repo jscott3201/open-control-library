@@ -14,7 +14,7 @@
  denominator.y -> ratio.u2
  ratio.y -> ratioHigh.u
 -mapped.y -> gate.u1
-+comp_stage -> legacyBound.u
++Stages_Status__Compressor -> legacyBound.u
 +legacyBound.y -> restricted.u1
 +mapped.y -> restricted.u2
 +restricted.y -> gate.u1

@@ -23,8 +23,8 @@
       "name": "stopped_zero_flow",
       "description": "A stopped branch at zero flow is healthy.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": 0.0
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": 0.0
       },
       "expect": [
         {
@@ -51,8 +51,8 @@
       "name": "stopped_positive_flow",
       "description": "Forward branch flow present at initialization exposes direction immediately and faults only after persistence.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": 2.0
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": 2.0
       },
       "expect": [
         {
@@ -85,8 +85,8 @@
       "name": "stopped_negative_flow",
       "description": "Signed reverse flow follows the independent reverse diagnostic lane.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": -2.0
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": -2.0
       },
       "expect": [
         {
@@ -119,8 +119,8 @@
       "name": "running_with_flow",
       "description": "Flow is expected while the pump is proven running, so both stopped-flow lanes are gated off.",
       "inputs": {
-        "pump_status": true,
-        "pump_flow": 2.0
+        "Pump_On_Off_Status": true,
+        "Water_Flow_Sensor": 2.0
       },
       "expect": [
         {
@@ -147,8 +147,8 @@
       "name": "running_with_negative_flow",
       "description": "Even signed reverse flow is outside this stopped-pump rule while run proof is true; other hydraulic/proof rules own the condition.",
       "inputs": {
-        "pump_status": true,
-        "pump_flow": -2.0
+        "Pump_On_Off_Status": true,
+        "Water_Flow_Sensor": -2.0
       },
       "expect": [
         {
@@ -175,8 +175,8 @@
       "name": "running_zero_flow_is_other_rule",
       "description": "A running pump with zero flow is silent here and belongs to PMP-0001/PMP-0002.",
       "inputs": {
-        "pump_status": true,
-        "pump_flow": 0.0
+        "Pump_On_Off_Status": true,
+        "Water_Flow_Sensor": 0.0
       },
       "expect": [
         {
@@ -203,8 +203,8 @@
       "name": "positive_exact_threshold_clear",
       "description": "The strict comparator leaves +1.0 L/s clear.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": 1.0
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": 1.0
       },
       "expect": [
         {
@@ -231,8 +231,8 @@
       "name": "negative_exact_threshold_clear",
       "description": "The strict comparator leaves -1.0 L/s clear.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": -1.0
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": -1.0
       },
       "expect": [
         {
@@ -259,8 +259,8 @@
       "name": "positive_just_over_threshold",
       "description": "One representable test increment above the forward threshold follows the full delay.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": 1.1
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": 1.1
       },
       "expect": [
         {
@@ -287,8 +287,8 @@
       "name": "negative_just_over_threshold",
       "description": "One test increment beyond the reverse threshold follows the full delay.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": -1.1
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": -1.1
       },
       "expect": [
         {
@@ -315,8 +315,8 @@
       "name": "violation_ends_at_delay_boundary",
       "description": "Flow clears on the 300-second timer boundary before evaluation and never alarms.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": [
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -352,8 +352,8 @@
       "name": "two_short_episodes_reset",
       "description": "Two sub-delay forward-flow episodes separated by a clear tick do not accumulate.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": [
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -385,8 +385,8 @@
       "name": "short_flow_transient",
       "description": "A single forward-flow episode shorter than persistence exposes direction but never alarms.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": [
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -422,8 +422,8 @@
       "name": "flow_recovery_resets_timer",
       "description": "An in-band interval resets persistence; the second stopped-flow episode serves a new full 300 seconds.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": [
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -457,7 +457,7 @@
       "name": "pump_start_resets_timer",
       "description": "Run proof temporarily gates off both directions and resets the timer even while branch flow stays high.",
       "inputs": {
-        "pump_status": [
+        "Pump_On_Off_Status": [
           {
             "t": 0,
             "value": false
@@ -471,7 +471,7 @@
             "value": false
           }
         ],
-        "pump_flow": 2.0
+        "Water_Flow_Sensor": 2.0
       },
       "expect": [
         {
@@ -492,8 +492,8 @@
       "name": "two_opposite_short_episodes",
       "description": "Positive and negative sub-delay episodes separated by an in-band interval do not accumulate across direction lanes.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": [
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -525,8 +525,8 @@
       "name": "direction_handoff_keeps_candidate_true",
       "description": "A direct forward-to-reverse handoff changes diagnostic lane but not absolute-flow candidacy, so the timer continues.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": [
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -568,8 +568,8 @@
       "name": "recovery_after_alarm",
       "description": "Falling edges pass immediately when stopped-branch flow returns inside the band.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": [
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 2.0
@@ -599,8 +599,8 @@
       "name": "noise_inside_zero_band",
       "description": "Signed zero drift that stays inside the allowance never raises a direction flag.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": [
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 0.9
@@ -644,8 +644,8 @@
       "name": "threshold_chatter_resets_delay",
       "description": "Flow alternating just below and above the forward threshold chatters the diagnostic but never accumulates 300 continuous seconds.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": [
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": [
           {
             "t": 0,
             "value": 0.9
@@ -697,8 +697,8 @@
       "name": "proof_mismatch_raw_fault_host_suppresses",
       "description": "False status with real flow is indistinguishable from stopped-branch flow in this graph; an active same-pump PMP-0003 suppresses the raw alarm host-side.",
       "inputs": {
-        "pump_status": false,
-        "pump_flow": 3.0
+        "Pump_On_Off_Status": false,
+        "Water_Flow_Sensor": 3.0
       },
       "expect": [
         {

@@ -23,8 +23,8 @@
       "name": "both_closed",
       "description": "Ordinary idle operation keeps both direction flags and the alarm clear.",
       "inputs": {
-        "htg_vlv_cmd": 0.0,
-        "clg_vlv_cmd": 0.0
+        "Valve_Position_Command__Heating_Valve": 0.0,
+        "Valve_Position_Command__Cooling_Valve": 0.0
       },
       "expect": [
         {
@@ -51,8 +51,8 @@
       "name": "heating_only",
       "description": "A material heating command without cooling is valid single-mode operation.",
       "inputs": {
-        "htg_vlv_cmd": 40.0,
-        "clg_vlv_cmd": 0.0
+        "Valve_Position_Command__Heating_Valve": 40.0,
+        "Valve_Position_Command__Cooling_Valve": 0.0
       },
       "expect": [
         {
@@ -79,8 +79,8 @@
       "name": "cooling_only",
       "description": "A material cooling command without heating is valid single-mode operation.",
       "inputs": {
-        "htg_vlv_cmd": 0.0,
-        "clg_vlv_cmd": 40.0
+        "Valve_Position_Command__Heating_Valve": 0.0,
+        "Valve_Position_Command__Cooling_Valve": 40.0
       },
       "expect": [
         {
@@ -107,8 +107,8 @@
       "name": "both_exactly_at_threshold",
       "description": "Strict comparisons keep equality clear on both lanes.",
       "inputs": {
-        "htg_vlv_cmd": 10.0,
-        "clg_vlv_cmd": 10.0
+        "Valve_Position_Command__Heating_Valve": 10.0,
+        "Valve_Position_Command__Cooling_Valve": 10.0
       },
       "expect": [
         {
@@ -135,8 +135,8 @@
       "name": "one_just_above_one_at_threshold",
       "description": "One active lane cannot mature a simultaneous-command fault.",
       "inputs": {
-        "htg_vlv_cmd": 10.1,
-        "clg_vlv_cmd": 10.0
+        "Valve_Position_Command__Heating_Valve": 10.1,
+        "Valve_Position_Command__Cooling_Valve": 10.0
       },
       "expect": [
         {
@@ -163,8 +163,8 @@
       "name": "both_just_above_sustained",
       "description": "One representable increment above both thresholds matures only after persistence.",
       "inputs": {
-        "htg_vlv_cmd": 10.1,
-        "clg_vlv_cmd": 10.1
+        "Valve_Position_Command__Heating_Valve": 10.1,
+        "Valve_Position_Command__Cooling_Valve": 10.1
       },
       "expect": [
         {
@@ -197,8 +197,8 @@
       "name": "overlap_ends_one_step_before_persistence",
       "description": "A conflict ending one evaluator step before 300 s never matures.",
       "inputs": {
-        "htg_vlv_cmd": 25.0,
-        "clg_vlv_cmd": [
+        "Valve_Position_Command__Heating_Valve": 25.0,
+        "Valve_Position_Command__Cooling_Valve": [
           {
             "t": 0,
             "value": 25.0
@@ -240,8 +240,8 @@
       "name": "mature_overlap_recovers_when_cooling_clears",
       "description": "A mature fault clears immediately when either material command clears.",
       "inputs": {
-        "htg_vlv_cmd": 25.0,
-        "clg_vlv_cmd": [
+        "Valve_Position_Command__Heating_Valve": 25.0,
+        "Valve_Position_Command__Cooling_Valve": [
           {
             "t": 0,
             "value": 25.0
@@ -295,8 +295,8 @@
       "name": "two_short_overlaps_reset",
       "description": "Two sub-duration conflicts separated by either valve clearing do not accumulate time.",
       "inputs": {
-        "htg_vlv_cmd": 25.0,
-        "clg_vlv_cmd": [
+        "Valve_Position_Command__Heating_Valve": 25.0,
+        "Valve_Position_Command__Cooling_Valve": [
           {
             "t": 0,
             "value": 25.0
@@ -328,8 +328,8 @@
       "name": "initialization_overlap_serves_full_delay",
       "description": "delayOnInit prevents an immediate alarm when the evaluator starts inside a conflict.",
       "inputs": {
-        "htg_vlv_cmd": 30.0,
-        "clg_vlv_cmd": 30.0
+        "Valve_Position_Command__Heating_Valve": 30.0,
+        "Valve_Position_Command__Cooling_Valve": 30.0
       },
       "expect": [
         {
@@ -362,7 +362,7 @@
       "name": "heating_reset_then_cooling_overlap",
       "description": "Clearing the heating lane resets the timer before a later overlap.",
       "inputs": {
-        "htg_vlv_cmd": [
+        "Valve_Position_Command__Heating_Valve": [
           {
             "t": 0,
             "value": 25.0
@@ -376,7 +376,7 @@
             "value": 25.0
           }
         ],
-        "clg_vlv_cmd": 25.0
+        "Valve_Position_Command__Cooling_Valve": 25.0
       },
       "expect": [
         {
@@ -397,8 +397,8 @@
       "name": "intentional_dehumidification_raw_case",
       "description": "The raw graph alarms on intentional cooling-plus-reheat; the host must exclude that mode or not instantiate this rule.",
       "inputs": {
-        "htg_vlv_cmd": 35.0,
-        "clg_vlv_cmd": 60.0
+        "Valve_Position_Command__Heating_Valve": 35.0,
+        "Valve_Position_Command__Cooling_Valve": 60.0
       },
       "expect": [
         {

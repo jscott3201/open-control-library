@@ -26,10 +26,10 @@ playbooks: [economizer-failure]
 operating_states: "heating (htg_vlv_cmd is tested in-rule; deeper mode gating stays host-side)"
 preconditions: "Supply fan running. MAT must pass its integrity gate (AHU-0028, see suppressed_by) — the reference names that rule as this one's prerequisite, because the outdoor air fraction is a ratio of temperature differences and a biased mixed-air reading moves it directly. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
-  - oat
-  - rat
-  - mat
-  - htg_vlv_cmd
+  - Outside_Air_Temperature_Sensor
+  - Return_Air_Temperature_Sensor
+  - Mixed_Air_Temperature_Sensor
+  - Valve_Position_Command__Heating_Valve
 outputs:
   - name: yFault
     description: True while the heating valve command has exceeded its threshold and the outdoor air fraction more than oa_excess_margin above design, for at least alarm_delay, with the temperature difference large enough to evaluate
@@ -70,9 +70,9 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:36f443e001d6ab777c523667b76854e949aea20838f5432584c0c8468cce1f12"
+  content_id: "oce:canon1:cded0586783038483ea615f904139ed292c683e613d4498adc13fabd47be4e0b"
   engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:b93aa2fa951bd260084cd67253f8566d"
+  spec_id: "spec:fnv1a128:0b1b845c7d694cd5c895db654be0358b"
   mutants: { caught: 5, total: 5 }
 ---
 

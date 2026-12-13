@@ -54,6 +54,8 @@ def checkout(name, job_id):
     inputs = dict(gates.CHECKOUT_INPUTS[name])
     if (name, job_id) in gates.CHECKOUT_PATH:
         inputs["path"] = gates.CHECKOUT_PATH[(name, job_id)]
+    if (name, job_id) in gates.CHANGELOG_JOBS:
+        inputs["fetch-depth"] = 0
     written = {key: "false" if value is False else value for key, value in inputs.items()}
     return USE_CHECKOUT + "        with:\n" + "".join(
         f"          {key}: {value}\n" for key, value in written.items()
@@ -170,6 +172,8 @@ GATE_CHECKOUT_REF = GATE_USE_CHECKOUT + "        with:\n          ref: ${{ env.C
 REGISTRY_LINT = "      - run: |\n          python3 tools/lint/registry.py\n"
 REGISTRY_LINT_RUN = "        run: |\n          python3 tools/lint/registry.py\n"
 FAULT_LIBRARY = "      - run: |\n          python3 tools/lint/verification_coverage.py\n"
+CHANGELOG_TESTS = run_step("python3 -m unittest discover -s scripts -p 'test_changelog.py' -v")
+NOTES_TESTS = run_step("python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v")
 SIMHARNESS_TESTS = "python3 -m unittest discover -s tools/simharness -v"
 DATASET_TESTS = "python3 -m unittest discover -s tools/dataset_harness/tests -v"
 FULL_GATE = "      - run: |\n          bash .agents/gate.sh full\n"
@@ -183,6 +187,8 @@ DEPLOY_IF = (
 BUILD_JOB = "  build:\n    runs-on: ubuntu-latest\n"
 BUILD_TIMEOUT = "    timeout-minutes: 15\n"
 ESCAPED_SOFT_FAILURE_KEY = '"continue-on-\\x65rror"'
+SCRIPT_ONTOLOGY = "step 'a gate command' bash .github/scripts/pinned-sources.sh ontology\n"
+SCRIPT_POINTS = "step 'a gate command' python3 tools/lint/point_semantics.py\n"
 SCRIPT_REGISTRY_LINT = "step 'a gate command' python3 tools/lint/registry.py\n"
 SCRIPT_CARGO_TEST = "cargo test --locked\n"
 SCRIPT_INSTALL_OCE = f"  {gates.INSTALL_OCE}\n"
@@ -299,6 +305,10 @@ CASES = [
      LINT_CHECKOUT, LINT_CHECKOUT + "          ref: development\n"),
     ("gate-checkout", "a per-PR checkout takes another repository", PR,
      LINT_CHECKOUT, LINT_CHECKOUT + "          repository: octocat/hello\n"),
+    ("gate-checkout", "lint cannot validate changelog pins in a shallow checkout", PR,
+     "          fetch-depth: 0\n", "          fetch-depth: 1\n"),
+    ("gate-checkout", "the release gate loses changelog history", RELEASE,
+     "          fetch-depth: 0\n", ""),
     ("gate-checkout", "a per-PR checkout is sparse", PR,
      LINT_CHECKOUT, LINT_CHECKOUT + "          sparse-checkout: tools\n"),
     ("gate-checkout", "a release-gate checkout takes another repository", RELEASE,
@@ -321,8 +331,21 @@ CASES = [
     ("gate-if", "a gate step is conditional", RELEASE,
      FULL_GATE, ("      - if: github.ref == 'refs/heads/main'\n        run: |\n"
                 "          bash .agents/gate.sh full\n")),
+    ("gate-commands", "live validation loses its ontology fetch", PR,
+     run_step("bash .github/scripts/pinned-sources.sh ontology") + run_step("python3 tools/lint/point_semantics.py"),
+     run_step("python3 tools/lint/point_semantics.py")),
+    ("gate-commands", "live validation bypasses the engine probe", PR,
+     "python3 tools/lint/point_semantics.py", "python3 tools/lint/point_semantics.py --limit 64"),
+    ("gate-script", "point lint precedes its ontology fetch", GATE_SCRIPT_NAME,
+     SCRIPT_ONTOLOGY, SCRIPT_POINTS + SCRIPT_ONTOLOGY),
+    ("gate-script", "script replaces ontology fetch with checkout check", GATE_SCRIPT_NAME,
+     "pinned-sources.sh ontology", "pinned-sources.sh check"),
     ("gate-commands", "an extra unpinned dataset replay command is added", PR, FAULT_LIBRARY,
      FAULT_LIBRARY + "      - run: |\n          python3 tools/dataset_harness/harness.py replay\n"),
+    ("gate-commands", "the per-PR gate swaps changelog and release notes tests", PR,
+     CHANGELOG_TESTS + NOTES_TESTS, NOTES_TESTS + CHANGELOG_TESTS),
+    ("gate-commands", "preview replaces fragment validation", PR,
+     "python3 scripts/changelog.py check", "python3 scripts/changelog.py preview"),
     ("gate-commands", "the per-PR gate drops the simulation harness tests", PR,
      run_step(SIMHARNESS_TESTS), ""),
     ("gate-commands", "the per-PR gate drops the dataset harness tests", PR,
@@ -366,6 +389,8 @@ CASES = [
      "VENV=target/gate-venv\n", "VENV=target/gate-venv\nshopt -u -o pipefail\n"),
     ("gate-script", "the script drops a command pr-gate.yml runs", GATE_SCRIPT_NAME,
      SCRIPT_REGISTRY_LINT, ""),
+    ("gate-script", "the script ignores a failed changelog check", GATE_SCRIPT_NAME,
+     "python3 scripts/changelog.py check", "python3 scripts/changelog.py check || true"),
     ("gate-script", "the script drops the simulation harness tests", GATE_SCRIPT_NAME,
      f"step 'a gate command' {SIMHARNESS_TESTS}\n", ""),
     ("gate-script", "the script drops the dataset harness tests", GATE_SCRIPT_NAME,

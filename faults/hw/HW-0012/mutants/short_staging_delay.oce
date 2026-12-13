@@ -1,7 +1,7 @@
 sequence hw_0012
 derived_from none
-in boiler_stage_count : Integer
-in hw_plant_load_fraction : Real
+in Active_Boiler_Stage_Count : Integer
+in Hot_Water_Plant_Load_Fraction : Real
 out yFault : Boolean
 out yLoadOk : Boolean
 out yLowLoad : Boolean
@@ -29,7 +29,7 @@ excessStages.y -> yExcessStages
 stagingExcess.y -> candidate.u2
 candidate.y -> persist.u
 persist.y -> yFault
-boiler_stage_count -> excessStages.u
-hw_plant_load_fraction -> negativeLoad.u
-hw_plant_load_fraction -> aboveOne.u
-hw_plant_load_fraction -> lowLoad.u
+Active_Boiler_Stage_Count -> excessStages.u
+Hot_Water_Plant_Load_Fraction -> negativeLoad.u
+Hot_Water_Plant_Load_Fraction -> aboveOne.u
+Hot_Water_Plant_Load_Fraction -> lowLoad.u

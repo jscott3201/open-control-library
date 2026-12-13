@@ -23,7 +23,7 @@
       "name": "three_starts_per_hour",
       "description": "Normal staging: the tower cell is idle for the first 20 minutes, then runs 8 minutes and rests 12 \u2014 a 20-minute cycle, three starts an hour against a 5/h ceiling. During warm-up the pace is zero before the first start and never exceeds 3/h. Once the window fills, every trailing hour contains exactly three starts.",
       "inputs": {
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -135,7 +135,7 @@
       "name": "single_long_run",
       "description": "One start, one long run: the fan starts at t = 1200 s and runs to the horizon. count peaks at 3.0 (the warm-up extrapolation of one start in 20 minutes) and decays from there; one start can never reach the 5/h ceiling.",
       "inputs": {
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -159,7 +159,7 @@
       "name": "startup_pulse_is_inert",
       "description": "Startup artifact: tower_fan_status is already true when the rule loads, so Logical.Edge sees u true against pre_u_start = false and emits a rising edge on tick 0. It costs nothing \u2014 MovingAverage integrates u*dt and dt is zero on the first tick, so the pulse encloses no area and count stays at 0.0 for the whole run.",
       "inputs": {
-        "tower_fan_status": true
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true
       },
       "expect": [
         {
@@ -174,7 +174,7 @@
       "name": "short_cycling_ten_per_hour",
       "description": "The fault: the fan is off for the first hour (so the verdict rests on a completed-window count, not on the warm-up extrapolation), then runs 2 minutes and rests 4 \u2014 a 6-minute cycle, ten starts an hour. The sixth start enters the trailing hour at t = 5400 s and count steps to 6.0; yFault follows one alarm_delay later at t = 6300 s, and the count settles at exactly 10.0.",
       "inputs": {
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -444,7 +444,7 @@
       "name": "five_starts_per_hour_stays_clear",
       "description": "Boundary, low side. After an idle first hour the fan runs 2 minutes every 12 \u2014 exactly five starts an hour, the top of the sources' 4-5/h band met exactly. count lands on exactly 5.0 (60.0 x 5 x 60 / 3600 is exact in IEEE-754) and max_starts_per_hour is a strict `>`, so five starts an hour reads clear.",
       "inputs": {
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -588,7 +588,7 @@
       "name": "six_starts_per_hour_trips",
       "description": "Boundary, high side. Same shape with one more start folded into each hour: 2 minutes on, 8 off, six starts an hour repeating on a 3600 s pattern so every trailing hour holds exactly six. count steps to 6.0 at t = 6600 s and yFault asserts one alarm_delay later at t = 7500 s.",
       "inputs": {
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -762,7 +762,7 @@
       "name": "cycling_stops_alarm_clears",
       "description": "Recovery. Ten short cycles between t = 3600 s and t = 6840 s push count to 10.0 and yFault asserts at t = 6300 s; then the fan settles into one long run. The count does not drop at once \u2014 it decays as starts age out of the trailing hour, one per 360 s \u2014 and reaches 5.0 at t = 8640 s, where the strict threshold goes false and the alarm clears on that same tick, since TrueDelay has no off-delay.",
       "inputs": {
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -870,7 +870,7 @@
       "name": "warmup_rate_asserts",
       "description": "Startup artifact, and the reason the host must report NO_EVAL for the first count_window: two starts two minutes apart read as a 40/h pace, because the growing-window divisor is elapsed time rather than count_window. cntHigh is true from t = 60 s and alarm_delay (900 s) expires long before the window fills, so yFault asserts at t = 960 s on the strength of two starts. The reading decays as the window grows and reaches exactly 5.0 at t = 1440 s, clearing the alarm.",
       "inputs": {
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -914,7 +914,7 @@
       "name": "startup_spike_clears",
       "description": "Transient shorter than alarm_delay. A single start one tick after load extrapolates to a 60/h pace, so cntHigh is true from t = 60 s, but the reading decays with the growing window and reaches exactly 5.0 at t = 720 s. cntHigh held for 660 s against a 900 s alarm_delay, so nothing asserts \u2014 the same single-start history as single_long_run, seen from inside the warm-up window.",
       "inputs": {
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false
@@ -938,7 +938,7 @@
       "name": "spread_burst_clears_before_delay",
       "description": "Transient in the steady-state regime, and the contrast case for six_starts_per_hour_trips: the same six starts 600 s apart, but the burst stops after the sixth. count reaches 6.0 at t = 6600 s and falls back to 5.0 at t = 7200 s when the first start leaves the trailing hour, so cntHigh held 600 s against a 900 s alarm_delay and nothing asserts. How long a crossing survives is count_window minus the span of the starts that caused it.",
       "inputs": {
-        "tower_fan_status": [
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
             "t": 0,
             "value": false

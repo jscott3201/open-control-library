@@ -1,7 +1,7 @@
 sequence pmp_0005
 derived_from none
-in pump_status : Boolean
-in pump_flow : Real
+in Pump_On_Off_Status : Boolean
+in Water_Flow_Sensor : Real
 out yFault : Boolean
 out yForwardFlow : Boolean
 out yReverseFlow : Boolean
@@ -24,6 +24,6 @@ reverseStopped.y -> anyFlow.u2
 reverseStopped.y -> yReverseFlow
 anyFlow.y -> persist.u
 persist.y -> yFault
-pump_status -> off.u
-pump_flow -> forward.u
-pump_flow -> negate.u
+Pump_On_Off_Status -> off.u
+Water_Flow_Sensor -> forward.u
+Water_Flow_Sensor -> negate.u

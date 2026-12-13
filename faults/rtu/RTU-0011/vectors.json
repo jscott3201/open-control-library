@@ -27,11 +27,11 @@
       "name": "fan_off_with_large_error",
       "description": "Temperature error without proven supply airflow is not evaluable.",
       "inputs": {
-        "sat": 20.0,
-        "sat_sp": 15.0,
-        "sf_status": false,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": false,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -64,11 +64,11 @@
       "name": "fan_on_without_mechanical_conditioning",
       "description": "A running fan alone does not establish the mechanical-delivery premise.",
       "inputs": {
-        "sat": 20.0,
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": false,
-        "htg_status": false
+        "Supply_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": false,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -101,11 +101,11 @@
       "name": "active_on_setpoint",
       "description": "Stable mechanical operation at the active target is healthy.",
       "inputs": {
-        "sat": 15.0,
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Sensor": 15.0,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -138,11 +138,11 @@
       "name": "cooling_status_too_warm",
       "description": "Cooling proof with SAT above its target drives the warm diagnostic and matures the alarm.",
       "inputs": {
-        "sat": 17.1,
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Sensor": 17.1,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -181,11 +181,11 @@
       "name": "heating_status_too_cold",
       "description": "Heating-only proof with SAT below target exercises the independent cold direction.",
       "inputs": {
-        "sat": 12.9,
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": false,
-        "htg_status": true
+        "Supply_Air_Temperature_Sensor": 12.9,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": false,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": true
       },
       "expect": [
         {
@@ -224,11 +224,11 @@
       "name": "exact_warm_error_is_clear",
       "description": "The +2 K boundary is clear under the strict comparison.",
       "inputs": {
-        "sat": 17.0,
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Sensor": 17.0,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -255,11 +255,11 @@
       "name": "exact_cold_error_is_clear",
       "description": "The -2 K boundary is clear under the mirrored strict comparison.",
       "inputs": {
-        "sat": 13.0,
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Sensor": 13.0,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -286,11 +286,11 @@
       "name": "both_conditioning_statuses_active_raw_case",
       "description": "The graph intentionally treats either or both mechanical statuses as active; host mode validation remains external.",
       "inputs": {
-        "sat": 17.1,
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": true
+        "Supply_Air_Temperature_Sensor": 17.1,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": true
       },
       "expect": [
         {
@@ -329,10 +329,10 @@
       "name": "normal_dx_off_cycle_resets_timer",
       "description": "A normal compressor-off interval removes evaluability and resets an immature error episode.",
       "inputs": {
-        "sat": 18.0,
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": [
+        "Supply_Air_Temperature_Sensor": 18.0,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": [
           {
             "t": 0,
             "value": true
@@ -346,7 +346,7 @@
             "value": true
           }
         ],
-        "htg_status": false
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -379,7 +379,7 @@
       "name": "violation_ends_one_step_before_persistence",
       "description": "An error ending one evaluator step before 900 s never matures.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 18.0
@@ -389,10 +389,10 @@
             "value": 15.0
           }
         ],
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -425,7 +425,7 @@
       "name": "mature_warm_fault_recovers",
       "description": "A mature alarm and its direction clear immediately when SAT returns to band.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 18.0
@@ -435,10 +435,10 @@
             "value": 15.0
           }
         ],
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -483,7 +483,7 @@
       "name": "two_short_error_episodes_reset",
       "description": "Two sub-duration violations separated by an in-band interval cannot accumulate persistence.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 18.0
@@ -501,10 +501,10 @@
             "value": 15.0
           }
         ],
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -519,11 +519,11 @@
       "name": "initialization_violation_serves_full_delay",
       "description": "delayOnInit requires the full tracking interval after evaluator startup.",
       "inputs": {
-        "sat": 18.0,
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Sensor": 18.0,
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -556,7 +556,7 @@
       "name": "sampled_direction_handoff_preserves_persistence",
       "description": "A direct sampled warm-to-cold handoff stays continuously outside the symmetric band and preserves timer age.",
       "inputs": {
-        "sat": [
+        "Supply_Air_Temperature_Sensor": [
           {
             "t": 0,
             "value": 18.0
@@ -566,10 +566,10 @@
             "value": 12.0
           }
         ],
-        "sat_sp": 15.0,
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Supply_Air_Temperature_Setpoint": 15.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {
@@ -614,8 +614,8 @@
       "name": "setpoint_step_raw_transient",
       "description": "An unexcluded active-setpoint step can create raw error, but this short case resets before alarm maturity.",
       "inputs": {
-        "sat": 15.0,
-        "sat_sp": [
+        "Supply_Air_Temperature_Sensor": 15.0,
+        "Supply_Air_Temperature_Setpoint": [
           {
             "t": 0,
             "value": 15.0
@@ -629,9 +629,9 @@
             "value": 15.0
           }
         ],
-        "sf_status": true,
-        "comp_status": true,
-        "htg_status": false
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "On_Off_Status__Compressor": true,
+        "Heating_Start_Stop_Status__Rooftop_Unit_Heater": false
       },
       "expect": [
         {

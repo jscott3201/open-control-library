@@ -1,10 +1,14 @@
 {
   "schema": "ocl/points/v1",
   "equipment": "erv",
+  "equipment_class": {
+    "ontology": "oco",
+    "name": "Energy_Recovery_Ventilation_Unit"
+  },
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
-      "verified_version": "1.4.4"
+      "verified_version": "1.5.0"
     },
     "s223": {
       "iri": "http://data.ashrae.org/standard223#",
@@ -16,24 +20,37 @@
     },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     },
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
+    },
+    "oco": {
+      "iri": "https://w3id.org/open-control/brick#",
+      "verified_version": "0.1.0"
     }
   },
-  "notes": "Energy recovery ventilator point dictionary. Exhaust-side, supply/exhaust airflow, and generic command/status classes verified in Brick 1.4.4. ASHRAE 223 terms were checked against ontology artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release label. The post-recovery outdoor-air temperature and technology-specific active-recovery attachments are provisional. ERV-0001 uses three ERV-local temperatures; ERV-0002/0003 use the site OAT and actual frost state; ERV-0004 requires a final command plus independent physical proof; ERV-0005 requires comparable post-recovery supply and building-exhaust flow measurements.",
+  "notes": "Energy recovery ventilator point dictionary. Exhaust-side, supply/exhaust airflow, and generic command/status classes verified in Brick 1.5.0. ASHRAE 223 terms were checked against ontology artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1; SHA-256 1f156f9938c0be430d2216e01e31bb183c438ba318d8d4a23d2f074ebcd6f573), not an inferred final 2026 release label. The post-recovery outdoor-air temperature and technology-specific active-recovery attachments are provisional. ERV-0001 uses three ERV-local temperatures; ERV-0002/0003 use the site OAT and actual frost state; ERV-0004 requires a final command plus independent physical proof; ERV-0005 requires comparable post-recovery supply and building-exhaust flow measurements.",
   "imports": [],
-  "aliases": [],
   "points": [
     {
-      "name": "erv_oa_entering_temp",
+      "name": "Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit",
+      "label": "erv_oa_entering_temp",
+      "class": {
+        "ontology": "brick",
+        "name": "Outside_Air_Temperature_Sensor"
+      },
+      "component": {
+        "ontology": "oco",
+        "name": "Energy_Recovery_Ventilation_Unit",
+        "relation": "own equipment"
+      },
+      "belonging": null,
       "description": "Outdoor air temperature entering the ERV (upstream of recovery)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Outside_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the ERV outdoor-air inlet via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -46,12 +63,18 @@
       "notes": "brick:Outside_Air_Temperature_Sensor (verified via the AHU oat entry); position it upstream of the wheel/exchanger. The effectiveness denominator is (erv_exhaust_temp - this), so its accuracy bounds ERV-0001 directly."
     },
     {
-      "name": "erv_oa_leaving_temp",
+      "name": "Recovery_Leaving_Outside_Air_Temperature_Sensor",
+      "label": "erv_oa_leaving_temp",
+      "class": {
+        "ontology": "oco",
+        "name": "Recovery_Leaving_Outside_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Outdoor air temperature leaving the ERV (downstream of recovery, before coils)",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": null,
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the ERV outdoor-air outlet via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -61,15 +84,21 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "No Brick 1.4.4 class names the post-recovery OA temperature (heat-exchanger entering/leaving classes exist only for water); tag the generic air-temperature sensor pattern on the ERV supply outlet. This is the effectiveness numerator's moving term."
+      "notes": "No Brick 1.5.0 class names the post-recovery OA temperature (heat-exchanger entering/leaving classes exist only for water); use the extension class on the ERV supply outlet. This is the effectiveness numerator's moving term."
     },
     {
-      "name": "erv_exhaust_temp",
+      "name": "Exhaust_Air_Temperature_Sensor",
+      "label": "erv_exhaust_temp",
+      "class": {
+        "ontology": "brick",
+        "name": "Exhaust_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Exhaust air temperature entering the ERV from the building",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Exhaust_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the ERV exhaust inlet via hasProperty",
         "property_class": "QuantifiableObservableProperty",
@@ -79,15 +108,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Exhaust_Air_Temperature_Sensor grep-verified in Brick 1.4.4. Bind the building-side (entering) exhaust temperature, not the discharge after recovery."
+      "notes": "brick:Exhaust_Air_Temperature_Sensor checked in Brick 1.5.0. Bind the building-side (entering) exhaust temperature, not the discharge after recovery."
     },
     {
-      "name": "oat",
+      "name": "Outside_Air_Temperature_Sensor",
+      "label": "oat",
+      "class": {
+        "ontology": "brick",
+        "name": "Outside_Air_Temperature_Sensor"
+      },
+      "component": null,
+      "belonging": "site",
       "description": "Outdoor air temperature",
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Outside_Air_Temperature_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty at the outdoor-air intake",
         "property_class": "QuantifiableObservableProperty",
@@ -102,12 +137,18 @@
       "notes": "Brick spelling is Outside_ (Outdoor_Air_Temperature_Sensor does not exist). Role-OutdoorAirIntake is 223P's only outdoor role; used by reference instance oa-temp. [ERV dictionary] Brick class and 223P pattern carried over (equipment-independent); consumed by ERV-0002's frost test; on many units the same physical sensor as erv_oa_entering_temp."
     },
     {
-      "name": "erv_frost_prot",
+      "name": "Frost_Protection_Status",
+      "label": "erv_frost_prot",
+      "class": {
+        "ontology": "oco",
+        "name": "Frost_Protection_Status"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Frost protection active (true while the frost sequence is engaged)",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": null,
       "s223": {
         "pattern": "EnumeratedObservableProperty (Binary-OnOff) on the frost-protection sequence",
         "property_class": "EnumeratedObservableProperty",
@@ -117,15 +158,21 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "No Brick 1.4.4 class; bind the BAS frost-protection status (preheat stage, wheel speed reduction, or bypass modulation — whichever the unit uses)."
+      "notes": "No Brick 1.5.0 class; bind the BAS frost-protection status (preheat stage, wheel speed reduction, or bypass modulation — whichever the unit uses)."
     },
     {
-      "name": "erv_enabled",
+      "name": "Enable_Status",
+      "label": "erv_enabled",
+      "class": {
+        "ontology": "brick",
+        "name": "Enable_Status"
+      },
+      "component": null,
+      "belonging": null,
       "description": "ERV enabled/commanded on",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Enable_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty (Binary-OnOff) on the ERV via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -135,15 +182,25 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Enable_Status grep-verified in Brick 1.4.4."
+      "notes": "brick:Enable_Status checked in Brick 1.5.0."
     },
     {
-      "name": "erv_recovery_cmd",
+      "name": "Start_Stop_Command__Energy_Recovery_Device",
+      "label": "erv_recovery_cmd",
+      "class": {
+        "ontology": "brick",
+        "name": "Start_Stop_Command"
+      },
+      "component": {
+        "ontology": "oco",
+        "name": "Energy_Recovery_Device",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Final command to operate the ERV's active recovery device",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "Start_Stop_Command",
       "s223": {
         "pattern": "EnumeratedActuatableProperty on the active recovery component via hasProperty",
         "property_class": "EnumeratedActuatableProperty",
@@ -154,15 +211,25 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": true,
-      "notes": "brick:Start_Stop_Command is exact and equipment-agnostic in Brick 1.4.4, but the owning active component is technology-specific and therefore provisional here: attach to the wheel drive, runaround pump, or other commanded recovery component, not merely to the ERV enable. This is the FINAL command after frost, bypass, smoke, and safety logic; an upstream request can disagree with correct internal sequencing and manufacture ERV-0004. ASHRAE 223 uses an EnumeratedActuatableProperty with Binary-OnOff on that component."
+      "notes": "brick:Start_Stop_Command is exact and equipment-agnostic in Brick 1.5.0, but the owning active component is technology-specific and therefore provisional here: attach to the wheel drive, runaround pump, or other commanded recovery component, not merely to the ERV enable. This is the FINAL command after frost, bypass, smoke, and safety logic; an upstream request can disagree with correct internal sequencing and manufacture ERV-0004. ASHRAE 223 uses an EnumeratedActuatableProperty with Binary-OnOff on that component."
     },
     {
-      "name": "erv_recovery_status",
+      "name": "On_Off_Status__Energy_Recovery_Device",
+      "label": "erv_recovery_status",
+      "class": {
+        "ontology": "brick",
+        "name": "On_Off_Status"
+      },
+      "component": {
+        "ontology": "oco",
+        "name": "Energy_Recovery_Device",
+        "relation": "part"
+      },
+      "belonging": null,
       "description": "Independent proof that the ERV's active recovery device is operating",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
-      "brick": "On_Off_Status",
       "s223": {
         "pattern": "EnumeratedObservableProperty on the active recovery component via hasProperty",
         "property_class": "EnumeratedObservableProperty",
@@ -173,15 +240,21 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": true,
-      "notes": "Brick 1.4.4 has no recovery-wheel run-status class; generic brick:On_Off_Status is the honest cross-technology mapping and the equipment attachment is provisional. Bind independent physical proof: wheel rotation/speed above its commissioned minimum, runaround-pump current/flow proof, or equivalent. A command echo or auxiliary point sourced from the same relay is not proof and makes ERV-0004 structurally blind."
+      "notes": "Brick 1.5.0 has no recovery-wheel run-status class; generic brick:On_Off_Status is the honest cross-technology mapping and the equipment attachment is provisional. Bind independent physical proof: wheel rotation/speed above its commissioned minimum, runaround-pump current/flow proof, or equivalent. A command echo or auxiliary point sourced from the same relay is not proof and makes ERV-0004 structurally blind."
     },
     {
-      "name": "erv_supply_airflow",
+      "name": "Supply_Air_Flow_Sensor",
+      "label": "erv_supply_airflow",
+      "class": {
+        "ontology": "brick",
+        "name": "Supply_Air_Flow_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Post-recovery supply stream airflow through the energy-recovery device",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Supply_Air_Flow_Sensor",
       "s223": {
         "pattern": "FlowSensor observes QuantifiableObservableProperty at the ERV connection point with hasRole Role-Supply",
         "property_class": "QuantifiableObservableProperty",
@@ -191,15 +264,21 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Supply_Air_Flow_Sensor is exact in Brick 1.4.4 for the post-recovery supply side. An upstream intake measurement is brick:Outside_Air_Flow_Sensor and is not interchangeable where bypass or leakage exists. In ASHRAE 223, location and Role-Supply live on the ERV connection point/topology (the role is not a property aspect); the FlowSensor observes a VolumeFlowRate property in L/s. Bind the stream actually traversing the recovery device, on the same averaging basis as erv_exhaust_airflow."
+      "notes": "brick:Supply_Air_Flow_Sensor is exact in Brick 1.5.0 for the post-recovery supply side. An upstream intake measurement is brick:Outside_Air_Flow_Sensor and is not interchangeable where bypass or leakage exists. In ASHRAE 223, location and Role-Supply live on the ERV connection point/topology (the role is not a property aspect); the FlowSensor observes a VolumeFlowRate property in L/s. Bind the stream actually traversing the recovery device, on the same averaging basis as erv_exhaust_airflow."
     },
     {
-      "name": "erv_exhaust_airflow",
+      "name": "Exhaust_Air_Flow_Sensor",
+      "label": "erv_exhaust_airflow",
+      "class": {
+        "ontology": "brick",
+        "name": "Exhaust_Air_Flow_Sensor"
+      },
+      "component": null,
+      "belonging": null,
       "description": "Building exhaust stream airflow through the energy-recovery device",
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Exhaust_Air_Flow_Sensor",
       "s223": {
         "pattern": "FlowSensor observes QuantifiableObservableProperty at the ERV connection point with hasRole Role-Exhaust",
         "property_class": "QuantifiableObservableProperty",
@@ -209,7 +288,7 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Exhaust_Air_Flow_Sensor is exact in Brick 1.4.4. In ASHRAE 223, location and Role-Exhaust live on the ERV connection point/topology (the role is not a property aspect). Bind the building-exhaust stream at a location comparable to erv_supply_airflow and with the same sign convention and averaging interval; ERV-0005 requires finite, nonnegative L/s values and does not repair reversed sensor polarity."
+      "notes": "brick:Exhaust_Air_Flow_Sensor is exact in Brick 1.5.0. In ASHRAE 223, location and Role-Exhaust live on the ERV connection point/topology (the role is not a property aspect). Bind the building-exhaust stream at a location comparable to erv_supply_airflow and with the same sign convention and averaging interval; ERV-0005 requires finite, nonnegative L/s values and does not repair reversed sensor polarity."
     }
   ]
 }

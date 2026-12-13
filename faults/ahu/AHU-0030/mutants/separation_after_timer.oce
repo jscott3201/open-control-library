@@ -1,9 +1,9 @@
 sequence ahu_0030
 derived_from none
-in oat : Real
-in rat : Real
-in mat : Real
-in htg_vlv_cmd : Real
+in Outside_Air_Temperature_Sensor : Real
+in Return_Air_Temperature_Sensor : Real
+in Mixed_Air_Temperature_Sensor : Real
+in Valve_Position_Command__Heating_Valve : Real
 out yFault : Boolean
 out yTempDeltaOk : Boolean
 block matRat = CDL.Reals.Subtract
@@ -32,8 +32,8 @@ deltaOk.y -> yTempDeltaOk
 and1.y -> persist.u
 and2.y -> yFault
 persist.y -> and2.u1
-oat -> oatRat.u1
-rat -> matRat.u2
-rat -> oatRat.u2
-mat -> matRat.u1
-htg_vlv_cmd -> htgOn.u
+Outside_Air_Temperature_Sensor -> oatRat.u1
+Return_Air_Temperature_Sensor -> matRat.u2
+Return_Air_Temperature_Sensor -> oatRat.u2
+Mixed_Air_Temperature_Sensor -> matRat.u1
+Valve_Position_Command__Heating_Valve -> htgOn.u

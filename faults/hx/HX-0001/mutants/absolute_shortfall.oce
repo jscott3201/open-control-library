@@ -1,7 +1,7 @@
 sequence hx_0001
 derived_from none
-in effectiveness : Real
-in effectiveness_expected : Real
+in Heat_Exchanger_Effectiveness : Real
+in Expected_Heat_Exchanger_Effectiveness : Real
 out yFault : Boolean
 out yEffectivenessLow : Boolean
 block shortfall = CDL.Reals.Subtract
@@ -13,5 +13,5 @@ magnitude.y -> shortfallHigh.u
 shortfallHigh.y -> persist.u
 shortfallHigh.y -> yEffectivenessLow
 persist.y -> yFault
-effectiveness -> shortfall.u2
-effectiveness_expected -> shortfall.u1
+Heat_Exchanger_Effectiveness -> shortfall.u2
+Expected_Heat_Exchanger_Effectiveness -> shortfall.u1

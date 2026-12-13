@@ -1,6 +1,6 @@
 sequence vav_0005
 derived_from none
-in zone_dmpr_pos : Real
+in Damper_Position_Sensor__Damper : Real
 out yFault : Boolean
 block muS = CDL.Reals.MovingAverage(delta = 1800.0)
 block above = CDL.Reals.Greater
@@ -29,6 +29,6 @@ mad.y -> madHigh.u
 madHigh.y -> both.u2
 both.y -> persist.u
 persist.y -> yFault
-zone_dmpr_pos -> muS.u
-zone_dmpr_pos -> above.u1
-zone_dmpr_pos -> dev.u1
+Damper_Position_Sensor__Damper -> muS.u
+Damper_Position_Sensor__Damper -> above.u1
+Damper_Position_Sensor__Damper -> dev.u1

@@ -1,8 +1,8 @@
 sequence hw_0004
 derived_from none
-in hws_temp : Real
-in hwr_temp : Real
-in hw_pump_vfd_speed : Real
+in Leaving_Hot_Water_Temperature_Sensor : Real
+in Entering_Hot_Water_Temperature_Sensor : Real
+in Motor_Speed_Sensor__Hot_Water_Pump : Real
 out yFault : Boolean
 out yLoadOk : Boolean
 block deltaT = CDL.Reals.Subtract
@@ -22,6 +22,6 @@ loadOk.y -> gate.u2
 loadOk.y -> yLoadOk
 gate.y -> persist.u
 persist.y -> yFault
-hws_temp -> deltaT.u1
-hwr_temp -> deltaT.u2
-hw_pump_vfd_speed -> loadOk.u
+Leaving_Hot_Water_Temperature_Sensor -> deltaT.u1
+Entering_Hot_Water_Temperature_Sensor -> deltaT.u2
+Motor_Speed_Sensor__Hot_Water_Pump -> loadOk.u
