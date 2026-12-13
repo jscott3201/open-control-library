@@ -41,7 +41,8 @@ Excluding roles, 124 entries use 61 distinct Brick classes and 49 use 43 distinc
 **Including roles**, 134 entries use 66 Brick classes and 51 use 44 `oco` classes.
 The 39 computations are the 28, the eight and three roles. Qualifiers do not change these counts.
 The 137 fault graphs read 179 entries in 367 input slots (142 distinct bare names). Every graph
-changes, hence all 137 content ids; 499 authored mutants use the same inputs as their graphs.
+changes, hence all 137 content ids; 499 authored fault mutants use the same inputs as their graphs.
+The gate's 501 includes two routine mutants.
 The six unread entries are `hw#hw_dp`, `hx#control_valve_position` and the four HX temperatures
 in section 3.5. **Settled (item 11):** keep all four temperatures as playbook evidence.
 
@@ -163,6 +164,14 @@ or `oco:SoftwareSignal`, directly under `brick:Point`
 The [two AHU roles](https://github.com/jscott3201/open-control-library/pull/127#issuecomment-7664272516)
 and `sys#virtual_value` carry `derivation`; none takes a derived class.
 
+**Settled** by the [software-role ruling](https://github.com/jscott3201/open-control-ontology/issues/11#issuecomment-7664272325).
+For both AHU roles `derivation` describes the host computation without a registry function.
+`local_day` has zero point inputs: increment the local civil date ordinal once per calendar
+day, even on a 23- or 25-hour day. `sample_ok` is specific to the detector instance. Require
+one fresh, valid observation of its setpoint in the sample slot and independent fan proof.
+Only if proof is not installed may measured speed above 20% stand in. Missing or stale
+evidence fails the gate; keep clocking the date.
+
 | Today | Proposed input name |
 |---|---|
 | `sys#sensor_value` | `Sensor__subject` |
@@ -184,6 +193,19 @@ qualify a role, even the only one in the rule. Apply the rule once per matching 
 requires a rule with two roles to state the Brick relationship that pairs them. For AHU-0020,
 both points must belong to the same actuator. Find pairs in the model; name a pair by hand only
 when Brick has no relationship for it. Independent matches do not establish a pair.
+
+**Proposed.** Record the pairing in rule-specific prose here and in the dictionary's `role`
+descriptions. Defer a structured pairing field and its binding checks to M8 `oce-bind`.
+These are all nine two-role rules. “None” means name the pair by hand at deployment.
+
+| Rule | Relationship or deployment check |
+|---|---|
+| AHU-0020 | Both command and position `brick:isPointOf` the same actuator. |
+| AHU-0023, AHU-0024 | None. Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively. |
+| SYS-0005 | None. Name the redundant pair, common units and conditions under which both see the same quantity. |
+| SYS-0006 | None. Name the physical sensor and its independent virtual estimate. |
+| SYS-0009 | Sensor and active status `brick:isPointOf` the same owning equipment. |
+| VFD-0002, VFD-0003, VFD-0004 | None. Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop. |
 
 ### 3.5 Extension classes
 
@@ -213,7 +235,10 @@ measurements are under `brick:Temperature_Sensor` with tag and substance `Refrig
 
 The [HX ruling](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7663376460)
 replaces both draft parents. Branch flow does not depend on where the meter sits. The narrower
-HX leaving-temperature class would import ice-tank tags. Position is in the class, not a qualifier.
+HX leaving-temperature class would import ice-tank tags. Under
+[ruling 3](https://github.com/jscott3201/open-control-ontology/pull/18#issuecomment-7663376205)
+both leaving classes carry `Heat` and `Exchanger` explicitly. Revisit their parent if Brick
+fixes the upstream tag defect. Position is in the class, not a qualifier.
 
 | Today | `oco` class | Brick parent |
 |---|---|---|
@@ -264,9 +289,13 @@ The first eleven are under `DerivedAggregate`, itself under `DerivedSignal`, whi
 **Settled** by the [aggregate rulings](https://github.com/jscott3201/open-control-library/pull/127#issuecomment-7664339532).
 Maxima use `Max_`. For `chw#chw_valve_max` prefer feedback to command. `ActiveMemberCount`
 returns no value for an empty eligible set and zero for a non-empty set all off.
-**Lead decision:** the dictionary names `EvaporatingSaturationTemperature`; each deployment's
-manifest selects the pressure lookup or commissioned coil-surface proxy. Condensing stays
-pressure-only.
+[Ruling 1](https://github.com/jscott3201/open-control-ontology/issues/11#issuecomment-7664339390)
+gives `evap_sat_temp` its own `EvaporatingSaturationTemperature` function: either a suction-pressure
+lookup or a commissioned evaporator-coil surface temperature proxy. No implicit fallback or
+averaging. Condensing stays pressure-only.
+
+**Lead decision:** put that function in the dictionary entry's `derivation`; bind the selected
+input in each deployment's manifest rather than choosing one input for all sites.
 
 **Settled** by the [model rulings](https://github.com/jscott3201/open-control-ontology/issues/11#issuecomment-7665193263).
 `Expected_Operating_Mode` is the prescribed mode, independent of the commands under test.
@@ -289,7 +318,7 @@ require the relationship, lint-checked family `equipment_class`, derivation inpu
 | `class` | Replaces `brick`. **Lead decision:** `ontology` is `brick` or `oco`; `name` equals the class before `__`. Neither is null. |
 | `component` | Required. Either null or an equipment class (`ontology`, `name`) and `relation` from N-B8. Its name must equal the component qualifier. A separate field records site or zone/space belonging. |
 | `role` | Exactly for role inputs: the role and what the host binds. `component` is null. |
-| `derivation` | Replaces `derived`. Name the function and its inputs for all 39 computations. An input can name a class without a dictionary entry. Use the extension's function declarations for section 3.5. |
+| `derivation` | Replaces `derived` for all 39 computations. Record the function and inputs, or the host computation for a role as in section 3.4, allowing zero point inputs for `local_day`. An input can name a class without a dictionary entry. Use the extension's function declarations for section 3.5. |
 | `notes` | Correct stale pins and references. Keep the description, units, 223 pattern and provisional flag where still true. |
 
 **Settled** by [Q4–Q6 and the diagram ruling](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7260228886).
@@ -299,6 +328,43 @@ take QUDT `Pressure`; their class and 223 pattern express the difference. Percen
 the 223 kind; the lint does not compare it with Brick's. Diagrams keep their short labels.
 Check them against `label`; redraw none.
 
+### 4.1 Family anchors and affected rules
+
+**Proposed.** The class names were checked against Brick 1.5.0 and the extension, the
+rule ranges against the registry. Require exactly these
+`equipment_class` values and relations. Each range includes every intervening rule id.
+An unqualified point has `component: null`. For qualified equipment points default to `part`
+only where the table gives no exception. Roles never use that default.
+
+| Family | `equipment_class` | Exceptions to `part` | Fault rules | Count |
+|---|---|---|---|---:|
+| ahu | `brick:Air_Handling_Unit` | — | AHU-0001–AHU-0039 | 39 |
+| chw | `brick:Chiller` | Loop-common inputs only where the card permits. | CHW-0001–CHW-0009 | 9 |
+| erv | `oco:Energy_Recovery_Ventilation_Unit` | `erv_oa_entering_temp`: own equipment | ERV-0001–ERV-0005 | 5 |
+| fcu | `brick:Fan_Coil_Unit` | — | FCU-0001–FCU-0007 | 7 |
+| fpb | `brick:Terminal_Unit` | Require fan-powered topology. | FPB-0001–FPB-0006 | 6 |
+| hp | `brick:HVAC_Equipment` | Require a heat pump; do not assume a packaged unit. | HP-0001–HP-0008 | 8 |
+| hw | `brick:Boiler` | `hw_pump_status`, `hw_pump_vfd_speed`: serving equipment (`Hot_Water_Pump` on the commissioned plant loop) | HW-0001–HW-0012 | 12 |
+| hx | `brick:Heat_Exchanger` | — | HX-0001–HX-0003 | 3 |
+| pmp | `brick:Pump` | — | PMP-0001–PMP-0006 | 6 |
+| rtu | `brick:Rooftop_Unit` | — | RTU-0001–RTU-0011 | 11 |
+| sys | `null` | See the four bindings below. | SYS-0001–SYS-0010 | 10 |
+| tower | `brick:Cooling_Tower` | — | TOWER-0001–TOWER-0006 | 6 |
+| vav | `brick:Variable_Air_Volume_Box` | `vav_dat`: own equipment; `sat`: serving equipment | VAV-0001–VAV-0010 | 10 |
+| vfd | `brick:Variable_Frequency_Drive` | — | VFD-0001–VFD-0005 | 5 |
+| zone | `null` | Space belonging required. Imported points only. | — | 0 |
+
+Only `sys` and `zone` allow null. Brick 1.5.0 deprecates both `Location` and `HVAC_Zone`.
+For `sys`, interpret N-B8 relative to the rule's actual subject:
+
+- `sf_status`: `part`, the `Supply_Fan` of the paired air handler; `ef_status`: `own equipment`,
+  the `Exhaust_Fan` itself in the SYS-0008 pair.
+- `rht_vlv_cmd`: `part`, the `Reheat_Valve` of the terminal serving the selected zone.
+- `lighting_status`: `own equipment`, the monitored `Lighting_Equipment` circuit.
+
+Check the equipment and relation fields against these assignments. A reader checks actual
+plant service and ownership; the `hw` pump serves the plant, not necessarily a single boiler.
+
 ## 5. The ontology pin, and how the data reaches a host
 
 The [amendment to item 7](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7646423647)
@@ -307,8 +373,11 @@ standalone graph importing Brick. [Ruling 1](https://github.com/jscott3201/open-
 sets `oco:`. Compare full IRIs, never fetch them. [Pages serves the Turtle](https://github.com/jscott3201/open-control-ontology/issues/10#issuecomment-7668293385);
 the w3id redirect is independent of binding.
 
-**Lead decision.** In `routines/ontology/ontology-pins.json` replace the extension's `local`
-record with `oco` as specified by [ontology §4](https://github.com/jscott3201/open-control-ontology/blob/v0.1.0/docs/design/brick-extension.md#4-what-crosses-repository-boundaries).
+**Lead decision** after [review](https://github.com/jscott3201/open-control-library/pull/127#issuecomment-7675470612).
+In `routines/ontology/ontology-pins.json` add `oco` **alongside** `local`. Keep `local`
+pinning `routines/ontology/ocl-vocabulary.ttl` for profiles, bindings, manifests and catalog
+properties. Update its digest whenever those bytes change. For `oco` follow
+[ontology §4](https://github.com/jscott3201/open-control-ontology/blob/v0.1.0/docs/design/brick-extension.md#4-what-crosses-repository-boundaries).
 Pin the [full release record](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7667436183),
 never a branch or bare tag:
 
@@ -321,10 +390,34 @@ never a branch or bare tag:
 | Revision | `owl:versionInfo "0.1.0"` |
 | `pins/upstream.json` SHA-256 | `dfb1581137c848adb44279575894de342746dbd76ecd87c9a37f189a56634af6` |
 
-Verify bytes before parsing; refuse mismatches and package/pin skew. Retire the migrated
-declarations in `routines/ontology/ocl-vocabulary.ttl` atomically when the packaged `.nt`
-replaces them. Leave remaining `ocl:` terms in routine bundles alone. This supersedes the
-vocabulary filename in [GitHub #128](https://github.com/jscott3201/open-control-library/issues/128).
+Slice 1 commits the verified artefact as `routines/ontology/brick-extension.nt`. Check the
+digest before parsing; refuse mismatches and package/pin skew. Slice 2 packages those same
+bytes, superseding the extension filename in
+[GitHub #128](https://github.com/jscott3201/open-control-library/issues/128).
+
+### 5.1 Retire the moved declarations
+
+**Lead decision.** Make this an atomic routine-consumer step at the slice 2 package cutover,
+after slice 1 verifies both vocabularies and before the fault rename. Change these together:
+
+- In `routines/ontology/ocl-vocabulary.ttl` remove the four declarations at lines 15–17 and 19:
+  `SoftwareSignal`, `DerivedSignal`, `DerivedAggregate`, `DerivationFunction`. Change the range
+  of `ocl:signalId` (32) to `oco:SoftwareSignal`. Refresh `local.sha256` in
+  `routines/ontology/ontology-pins.json`.
+- In `routines/ontology/shacl/open-control-routine-shapes.ttl` change the function class (502)
+  and allowed output types (528) to `oco:`. Keep the binding classes under `ocl:`.
+- In `routines/schemas/routine-derivation-manifest.schema.json` update the function and output
+  types (14, 30) and software-source class reference (68). In
+  `routines/schemas/routine-semantic-profile.schema.json` extend the shared JSON-LD context
+  with `oco` and replace the `oclClass` restriction (20, 225–226, 243–244) for signal classes.
+- In `tools/lint/routine_semantics.py` update the pinned digest, shape term checks and
+  `_check_local_class` to validate each namespace against its own verified graph. Update
+  `tools/lint/tests/fixtures/routine_semantics/routine-derivation-manifest.jsonld` and
+  `tools/lint/tests/fixtures/routine_semantics/routine-semantic-profile.jsonld` (both contexts
+  and moved terms), and `tools/lint/tests/test_routine_semantics.py` including the synthetic
+  source at line 341. Prove stale terms and digest mismatches fail.
+- Update `SCHEMA.md` in place. Give routine consumers a separate `**Breaking (format):**`
+  fragment and matching `-migration.md` explaining the new IRIs and retained local terms.
 
 ## 6. Changes to `SCHEMA.md`
 
@@ -334,12 +427,26 @@ vocabulary filename in [GitHub #128](https://github.com/jscott3201/open-control-
 |---|---|
 | P-1, P-2 | Add `equipment_class`, remove `aliases`, replace the suffix convention with section 3 and check label uniqueness. |
 | P-4, P-5 | Remove alias lookup. Resolve a bare name in the family or its imports. Refuse missing and ambiguous names regardless of search order. |
-| P-6 to P-8 | Hold namespaces to the pins. Check section 4's fields, class ancestry, aliases, deprecation and derivation references. Keep direction checks and 223 term review. |
+| P-6 to P-8 | Hold namespaces to the pins. Check section 4's fields, class ancestry, aliases, deprecation and derivation references. Keep 223 term review. Pairing is prose under section 3.4 until M8. |
 | N-B1 to N-B11 | Lint spelling, collisions, qualifier/field agreement, permitted relations and length. A reader checks point specificity, flow position, real ownership and whether a pairing expresses the rule's intention. |
 | C-4, C-6, G-7, T-2 | Card `points` still equal graph inputs; `adjudicates.points` stays a subset. Vector inputs still use bare graph names. |
 | G-9, G-11 | No boundary tags. The host supplies the dictionary unit. |
 | D rules | Add label agreement beside D-2's fit check. Prose, equations, runtime estimates and playbooks may use display labels. |
 | K rules | Check packaged files and the additive lookup by family, including how a host follows imports. |
+
+**P-7 direction.** Replace `_cmd` and `_sp` tests in `tools/lint/point_semantics.py` with
+ancestry of the point class, including the class itself. For mapped physical points compare
+`Command`, `Setpoint` and `Limit` ancestry with `s223.property_class`. Commands and setpoints
+require the actuatable class for the value kind; check limits by their reviewed direction.
+Rekey `REVIEWED_MAPPING_EXPECTATIONS` by dictionary and new name. Pin these four cases by
+entry; never infer a general exemption from the class:
+
+- `ahu#occ_schedule` and `rtu#occ_schedule`: each `Occupancy_Command` drives the unit but
+  represents the schedule state read by the rule, hence `EnumeratedObservableProperty`.
+- `hp#mode_command`: `Mode_Command` has `s223: null`; the site-mapped mode codes lack a
+  standard 223 enumeration.
+- `vav#zone_airflow_sp_min`: `Min_Air_Flow_Setpoint_Limit` is under `Limit`, yet the
+  configurable floor is `QuantifiableActuatableProperty`.
 
 ## 7. Build plan
 
@@ -348,15 +455,20 @@ applies after review and merge. Each slice has its own evidence. **Proposed chec
 
 1. **Pins and lint.** Pin Brick 1.5.0, QUDT 3.3.0 and section 5's record. Update pin declarations
    together. Change `.github/workflows/pr-gate.yml` first, then `.agents/gate.sh`, then
-   `.github/scripts/check_workflow_gates.py`. Fetch pinned bytes and verify digests.
-   `point_semantics` loads Brick and the extension. Refusal fixtures prove bad digests,
+   `.github/scripts/check_workflow_gates.py`. Of these ontology inputs fetch only Brick and
+   QUDT by digest in the gate. Commit section 5's `.nt`, extend `routine_semantics.py`'s
+   closed `ONTOLOGY_FILES` and pin checks, and have `point_semantics` load verified Brick
+   and the digest-checked tracked `.nt`. Refusal fixtures prove bad digests,
    unknown, deprecated or aliased terms, wrong parents and overlong names fail.
 2. **Data package ([GitHub #128](https://github.com/jscott3201/open-control-library/issues/128)).**
-   Ship dictionaries, pins and verified `.nt` through an additive API. Check package contents
+   Ship dictionaries, pins and verified `.nt` through an additive API. Perform section 5.1's
+   routine migration in the same change. Check package contents
    and byte equality with the pinned inputs. Prove a host can find the family and imports from
    a bundle without parsing a card.
 3. **Atomic rename.** Convert the dictionaries, `SCHEMA.md`, resolvers and lints, 137 authored
-   graphs, cards and vectors, and 499 authored mutants together. Regenerate emitted graphs,
+   graphs, cards and vectors, and 499 authored fault mutants together. Update the point-reference
+   pattern in `routine-semantic-profile.schema.json` (15) and its synthetic references.
+   Regenerate emitted graphs,
    mutants, receipts, stamps, registry and package data. Update dataset and simulation harnesses,
    fixtures, book anchors and point pages. Check diagram labels. Prove the identities and replay
    result below, reproduce the receipts and run the full gate.
@@ -365,19 +477,53 @@ applies after review and merge. Each slice has its own evidence. **Proposed chec
    for clearing time and parameter ranges. When the engine pin includes #1008, prove 128 bytes
    accepted and 129 refused.
 
-**Lead decision (item 14).** Keep `ENGINE_PIN` fixed. `df80f1f7` includes
-[engine #961's replay command](https://github.com/jscott3201/open-control-engine/pull/987).
-Feed the same scenario samples to `oce replay` before and after, changing only their input
-bindings. Compare the canonical output bytes at
-every tick, with identical scenario coverage and all scenarios passing. Change vector input keys
-only. No change to blocks, wiring, parameters, thresholds, tolerances or expected outputs.
-Any difference is a finding. The new bindings change the content ids, not the outputs.
+### 7.1 Proof of the atomic rename
 
-**Lead decision.** List every affected rule by id, split by family under the
-[fragment rules](https://github.com/jscott3201/open-control-library/blob/c0bfc4ec/changelog.d/README.md#markers).
-Use separate `**Breaking (dictionary):**` and `**Breaking (identity):**` fragments, each with
-its own `-migration.md`. Keep to 300 characters per entry and 500 per migration. Explain how
-to rebind and link to the registry for new ids. Leave `CHANGELOG.md` to release preparation.
+**Lead decision (item 14, [review](https://github.com/jscott3201/open-control-library/pull/127#issuecomment-7675470839)).**
+Keep `ENGINE_PIN` fixed. `df80f1f7` includes
+[engine #961's replay command](https://github.com/jscott3201/open-control-engine/pull/987).
+Require all three checks, identical scenario coverage and every scenario passing.
+
+**(a) Compare trace payloads.** `oce replay` defaults to `--format json`. Use the report's
+`trace`, not the envelope or whole `--format canonical` stream: the `OCETRACE` header stores
+each input's CXF path, which changes. Require the expected row count and order. At every tick
+compare `times`, `status` and each `outputs` column's `path`, `kind` and entry in `values`. Compare Real cells
+and times by raw IEEE-754 binary64 bits (round-trip finite JSON numbers, preserving signed zero;
+use the encoded hexadecimal bits for non-finite Real cells). Compare other kinds exactly.
+Compare complete ordered `diagnostics` and `refusals` including frame, cause and details.
+Require every frame executed, no ignored columns and no refusals. A missing or incomplete
+report fails; never accept two failed runs as equivalent.
+
+**(b) Hold observations fixed.** Materialise each scenario's CSV once from the pre-rename
+`vectors.json`, including its clock and step changes. Replay the original graph against it.
+Replay the renamed graph against those same bytes and options, repeating `--map <new>=<old>`
+for every input. The left side is the new graph's full input path or unique dot-delimited suffix; the right
+side is the old CSV header. Generate the bijection `(family, old_name) → new_name` from the
+new dictionaries by `entry.label == old_name`, not from graph or vector edits. For each family,
+include imports and require complete one-to-one coverage in both directions. Review every
+label against the original dictionary entry and every new name against section 3's tables.
+
+**(c) Reverse the substitution.** Before re-stamping, apply the inverse bijection only to input
+identifiers in every `graph.oce` and `mutants/*.oce`, scenario input keys in `vectors.json`,
+and `points` and `adjudicates.points` in `card.md`. Require the same file set and byte-for-byte
+reproduction of the originals, including whitespace. Verify generated stamps separately and
+allow only the independently reproduced stamp updates after that check. This proves blocks,
+wires, parameters, thresholds, expectations, tolerances and mutant logic did not change.
+Replay alone can miss a consistent swap of two same-type inputs. Even reversal catches that
+swap only if the bijection itself is right; the entry-by-entry label review is essential.
+
+### 7.2 Changelog
+
+**Lead decision.** Use the [bulk form](https://github.com/jscott3201/open-control-library/blob/c0bfc4ec/changelog.d/README.md):
+copy the [rule table](#41-family-anchors-and-affected-rules) to GitHub #123 at the rename
+head, then give each family's count and an absolute link to that issue comment in the
+fragments. The 39 comma-and-space-separated AHU ids alone take 388 characters.
+Use three entries: `**Breaking (dictionary):**` for rebinding, `**Breaking (identity):**`
+for new ids, `**Breaking (format):**` for the `points/*.points.json` schema. Each gets a
+`-migration.md`; explain reader changes and link to the registry for new ids. Keep to 300
+characters per entry and 500 per migration. Six fragments stay below `BULK_ADDS = 20`:
+`scripts/changelog.py` treats more than 20 additions in one commit as a bulk move and omits
+automatic first-parent commit links. Leave `CHANGELOG.md` to release preparation.
 
 ## 8. Out of the rename
 
