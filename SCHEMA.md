@@ -747,7 +747,8 @@ derivation and its site-specific inputs. A rule consumes a derived point exactly
 physical one, and the derivation never appears in a graph.
 
 `tools/lint/point_semantics.py` reads local files with no network access. For P-7 it requires
-each non-null `brick` to name a declared, non-deprecated Brick class without `brick:aliasOf`.
+each non-null `brick` to name a declared, non-deprecated Brick class without `brick:aliasOf`
+that is `brick:Point` or reaches it through transitive `rdfs:subClassOf` links.
 It checks non-null `qudt_unit`, `s223.unit` and `s223.quantitykind` against declared,
 non-deprecated QUDT units and quantity kinds. It does not check ASHRAE 223 term existence,
 evaluate topology or SHACL, or certify a building instance.

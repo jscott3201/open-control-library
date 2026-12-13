@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from rdflib import Graph, Literal, Namespace, URIRef
-from rdflib.namespace import OWL, RDF
+from rdflib.namespace import OWL, RDF, RDFS
 
 EXPECTED_PINS = {
     "schema": "cxf-library/ontology-pins/v1",
@@ -97,6 +97,28 @@ def verified_bytes(path, record, errors):
     return raw
 
 
+def compare_pins(actual, expected, label, errors, location="$"):
+    if isinstance(expected, dict):
+        if not isinstance(actual, dict):
+            errors.append(f"{label}: {location} must be an object")
+            return
+        actual_keys = set(actual)
+        expected_keys = set(expected)
+        for key in sorted(expected_keys - actual_keys):
+            errors.append(
+                f"{label}: {location}.{key} is required by the pinned contract"
+            )
+        for key in sorted(actual_keys - expected_keys):
+            errors.append(
+                f"{label}: {location}.{key} is not allowed by the pinned contract"
+            )
+        for key in sorted(actual_keys & expected_keys):
+            compare_pins(actual[key], expected[key], label, errors, f"{location}.{key}")
+        return
+    if actual != expected:
+        errors.append(f"{label}: {location} must be {expected!r}, found {actual!r}")
+
+
 def fetch():
     """Fetch only the three release files. Never replace a corrupt cache silently."""
     from tools.point_resolution import read_json_object
@@ -105,10 +127,9 @@ def fetch():
     pins = read_json_object(
         Path.cwd(), EXTENSION.with_name("ontology-pins.json"), errors
     )
-    if pins != EXPECTED_PINS:
-        raise SystemExit(
-            "ontology-pins.json: release record differs from the pinned contract"
-        )
+    compare_pins(pins, EXPECTED_PINS, "ontology-pins.json", errors)
+    if errors:
+        raise SystemExit("\n".join(errors))
     CACHE.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=CACHE) as directory:
         for path, record in SOURCES.items():
@@ -150,9 +171,7 @@ def _parse(brick, quantity, unit, extension):
 def load(root, pins, errors):
     """Refuse pin drift before using the closed list of paths and digests."""
     if pins != EXPECTED_PINS:
-        errors.append(
-            "ontology-pins.json: release record differs from the pinned contract"
-        )
+        compare_pins(pins, EXPECTED_PINS, "ontology-pins.json", errors)
         return None
     data = [
         verified_bytes(root / path, record, errors) for path, record in SOURCES.items()
@@ -161,6 +180,32 @@ def load(root, pins, errors):
     if None in data:
         return None
     return _parse(*data)
+
+
+def term_error(graph, term, kind, parent=None):
+    """Shared declaration, retirement, alias and class hierarchy checks."""
+    if (term, RDF.type, kind) not in graph:
+        return "unknown"
+    if any(
+        (term, prop, value) in graph
+        for prop in (OWL.deprecated, QUDT.deprecated)
+        for value in (Literal(True), Literal("true"))
+    ) or any(
+        (term, prop, None) in graph
+        for prop in (
+            BRICK.deprecation,
+            BRICK.deprecatedInVersion,
+            QUDT.deprecatedInVersion,
+        )
+    ):
+        return "deprecated"
+    if kind == OWL.Class and (term, BRICK.aliasOf, None) in graph:
+        return "aliased"
+    if parent is not None and parent not in graph.transitive_objects(
+        term, RDFS.subClassOf
+    ):
+        return f"not a brick:{str(parent).split('#')[-1]} class"
+    return None
 
 
 def check_terms(graphs, point, label, errors):
@@ -183,18 +228,11 @@ def check_terms(graphs, point, label, errors):
         if not isinstance(name, str):
             continue
         term = URIRef(str(namespace) + name)
-        if (term, RDF.type, kind) not in graph:
-            reason = "unknown"
-        elif any(
-            (term, prop, Literal(True)) in graph
-            for prop in (OWL.deprecated, QUDT.deprecated)
-        ):
-            reason = "deprecated"
-        elif namespace == BRICK and (term, BRICK.aliasOf, None) in graph:
-            reason = "aliased"
-        else:
-            continue
-        errors.append(f"{label}.{field}: {reason} term {name!r}")
+        reason = term_error(
+            graph, term, kind, BRICK.Point if namespace == BRICK else None
+        )
+        if reason:
+            errors.append(f"{label}.{field}: {reason} term {name!r}")
 
 
 if __name__ == "__main__":

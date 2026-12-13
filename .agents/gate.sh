@@ -176,6 +176,7 @@ install_oce() {
 step 'pinned sources at their pins, and the toolchain the pinned engine names' pinned_sources
 engine_step 'install oce from the pinned source' install_oce
 engine_step 'record pinned oce build identity' python3 tools/dataset_harness/record_build.py
+engine_step 'probe pinned oce input identifier limit' python3 -m unittest tools.lint.tests.pinned_input_limit -v
 engine_step 'bundle index matches pinned schema, cards and files' python3 tools/generate_registry.py --check
 engine_step 'every registered bundle verified with pinned oce' python3 tools/lint/verification_coverage.py
 

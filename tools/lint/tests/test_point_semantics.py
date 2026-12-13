@@ -12,7 +12,6 @@ from unittest import mock
 
 from tools.lint import ontology, point_semantics
 
-
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 PIN_PATH = "routines/ontology/ontology-pins.json"
 POINT_FILES = tuple(
@@ -74,6 +73,8 @@ class PointSemanticLintTests(unittest.TestCase):
     def test_unknown_deprecated_and_aliased_terms_are_refused(self):
         path = "points/sys.points.json"
         for field, term, reason in (
+            ("brick", "Air_Handling_Unit", "not a brick:Point class"),
+            ("brick", "Air_System", "not a brick:Point class"),
             ("brick", "Unknown_Sensor", "unknown"),
             ("brick", "Chilled_Water_Supply_Flow_Sensor", "deprecated"),
             ("brick", "Hot_Water_Supply_Flow_Sensor", "deprecated"),
@@ -107,7 +108,7 @@ class PointSemanticLintTests(unittest.TestCase):
     def test_tampered_brick_digest_is_refused_before_parsing(self):
         self.mutate(PIN_PATH, lambda pins: pins["brick"].update(sha256="0" * 64))
         with mock.patch.object(ontology, "_parse") as parse:
-            self.assert_error("release record differs")
+            self.assert_error("$.brick.sha256 must be")
             parse.assert_not_called()
 
     def test_production_corpus_is_clean_repeatable_and_reports_actual_counts(self):

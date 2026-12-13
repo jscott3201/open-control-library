@@ -18,10 +18,15 @@ except ImportError:
 
 try:
     from tools.lint import routine_schemas
-    from tools.lint.ontology import EXPECTED_PINS, EXTENSION, verified_bytes
+    from tools.lint.ontology import (
+        EXPECTED_PINS,
+        EXTENSION,
+        compare_pins,
+        verified_bytes,
+    )
 except ModuleNotFoundError:
     import routine_schemas
-    from ontology import EXPECTED_PINS, EXTENSION, verified_bytes
+    from ontology import EXPECTED_PINS, EXTENSION, compare_pins, verified_bytes
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -75,15 +80,13 @@ MAPPING_STATUSES = frozenset(("verified", "provisional"))
 
 def _govern_files(repo_root, relative_root, expected_names, errors):
     directory = repo_root / relative_root
-    actual_names = (
-        {
-            path.name
-            for path in directory.iterdir()
-            if path.is_file() and not path.name.startswith(".")
-        }
-        if directory.is_dir()
-        else set()
-    )
+    actual_names = set()
+    if directory.is_dir():
+        for path in directory.iterdir():
+            if path.is_file() and not path.is_symlink():
+                actual_names.add(path.name)
+            elif path != repo_root / SHACL_ROOT or not path.is_dir() or path.is_symlink():
+                errors.append(f"{relative_root / path.name}: unexpected governed entry")
     for name in sorted(set(expected_names) - actual_names):
         errors.append(f"{(relative_root / name).as_posix()}: governed file is missing")
     for name in sorted(actual_names - set(expected_names)):
@@ -105,24 +108,6 @@ def _read_utf8_bytes(repo_root, relative_path, errors):
         errors.append(f"{label}: file is not UTF-8")
         return None
     return raw
-
-
-def _compare_exact(actual, expected, label, errors, location="$"):
-    if isinstance(expected, dict):
-        if not isinstance(actual, dict):
-            errors.append(f"{label}: {location} must be an object")
-            return
-        actual_keys = set(actual)
-        expected_keys = set(expected)
-        for key in sorted(expected_keys - actual_keys):
-            errors.append(f"{label}: {location}.{key} is required by the pinned contract")
-        for key in sorted(actual_keys - expected_keys):
-            errors.append(f"{label}: {location}.{key} is not allowed by the pinned contract")
-        for key in sorted(actual_keys & expected_keys):
-            _compare_exact(actual[key], expected[key], label, errors, f"{location}.{key}")
-        return
-    if actual != expected:
-        errors.append(f"{label}: {location} must be {expected!r}, found {actual!r}")
 
 
 def _check_jsonld_safety(value, label, errors, location="$"):
@@ -722,7 +707,7 @@ def validate(repo_root=REPO_ROOT):
 
     pins = routine_schemas._read_json(repo_root, PIN_PATH, errors)
     if pins is not None:
-        _compare_exact(pins, EXPECTED_PINS, PIN_PATH.as_posix(), errors)
+        compare_pins(pins, EXPECTED_PINS, PIN_PATH.as_posix(), errors)
 
     verified_bytes(repo_root / EXTENSION, EXPECTED_PINS["oco"], errors)
     vocabulary_raw = _read_utf8_bytes(repo_root, VOCABULARY_PATH, errors)

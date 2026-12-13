@@ -3,9 +3,11 @@
 import unittest
 from pathlib import Path
 
+from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS
 
 from tools.lint import ontology
+from tools.lint.brick_inputs import validate_input
 
 ROOT = Path(__file__).resolve().parents[3]
 ERV = {"ontology": "oco", "name": "Energy_Recovery_Ventilation_Unit"}
@@ -16,50 +18,18 @@ INLET = {
     "component": {**ERV, "relation": "own equipment"},
     "equipment_class": ERV,
 }
-
-
-def require_class(graph, record, parent, field):
-    namespaces = {"brick": ontology.BRICK, "oco": ontology.OCO}
-    if not isinstance(record, dict) or record.get("ontology") not in namespaces:
-        raise ValueError(field)
-    name = record.get("name")
-    if not isinstance(name, str) or "__" in name:
-        raise ValueError(field)
-    term = namespaces[record["ontology"]][name]
-    if (
-        term,
-        RDF.type,
-        OWL.Class,
-    ) not in graph or parent not in graph.transitive_objects(term, RDFS.subClassOf):
-        raise ValueError(field)
-    return name
-
-
-def check_erv(graph, entry, limit=64):
-    """The ERV fixture has one allowed family anchor and no role qualifier."""
-    if len(entry["name"].encode()) > limit:
-        raise ValueError("length")
-    name, _, qualifier = entry["name"].partition("__")
-    if require_class(graph, entry["class"], ontology.BRICK.Point, "class") != name:
-        raise ValueError("class")
-    equipment = entry["equipment_class"]
-    require_class(graph, equipment, ontology.BRICK.Equipment, "equipment_class")
-    if equipment != ERV:
-        raise ValueError("equipment_class")
-    component = entry["component"]
-    if component is None:
-        if qualifier:
-            raise ValueError("component")
-        return
-    if (
-        require_class(graph, component, ontology.BRICK.Equipment, "component")
-        != qualifier
-    ):
-        raise ValueError("component")
-    if component.get("relation") not in ("part", "own equipment", "serving equipment"):
-        raise ValueError("component relation")
-    if qualifier == ERV["name"] and component["relation"] != "own equipment":
-        raise ValueError("component relation")
+ZONE = {
+    "name": OUTSIDE["name"],
+    "class": OUTSIDE,
+    "component": None,
+    "equipment_class": None,
+}
+ROLE = {
+    **ZONE,
+    "name": "Sensor__primary",
+    "class": {"ontology": "brick", "name": "Sensor"},
+    "role": "primary",
+}
 
 
 class BrickInputFixtures(unittest.TestCase):
@@ -71,50 +41,156 @@ class BrickInputFixtures(unittest.TestCase):
             raise ValueError(errors)
         cls.graph = graphs[0]
 
-    def test_class_and_component_must_match_the_qualified_name(self):
-        check_erv(self.graph, INLET)
-        for field, value in (
-            ("class", None),
-            ("class", {**OUTSIDE, "name": "Temperature_Sensor"}),
-            ("class", {**OUTSIDE, "ontology": "oco"}),
-            ("component", None),
-            ("component", {"ontology": "brick", "name": "Fan", "relation": "part"}),
-            ("component", {**ERV, "relation": "site"}),
-            ("component", {**ERV, "relation": "part"}),
-            ("equipment_class", None),
-            ("equipment_class", {"ontology": "brick", "name": "Fan"}),
+    def test_class_and_qualified_form(self):
+        validate_input(self.graph, "erv", INLET, 64)
+        validate_input(self.graph, "zone", ZONE, 64)
+        for change, reason in (
+            ({"name": ZONE["name"] + "__"}, "invalid qualified"),
+            ({"name": ZONE["name"] + "__a__b"}, "invalid qualified"),
+            ({"name": "__Fan"}, "invalid qualified"),
+            ({"name": "Sensor"}, "class does not match"),
+            ({"class": None}, "expected brick or oco"),
+            ({"class": {**OUTSIDE, "ontology": "other"}}, "expected brick or oco"),
+            ({"name": ZONE["name"] + "__Fan"}, "requires a component"),
         ):
             with (
-                self.subTest(field=field, value=value),
-                self.assertRaisesRegex(ValueError, field),
+                self.subTest(change=change),
+                self.assertRaisesRegex(ValueError, reason),
             ):
-                check_erv(self.graph, {**INLET, field: value})
+                validate_input(self.graph, "zone", {**ZONE, **change}, 64)
+        for name, reason in (
+            ("Missing_Sensor", "unknown"),
+            ("Hot_Water_Supply_Flow_Sensor", "deprecated"),
+            ("Discharge_Air_Temperature_Sensor", "aliased"),
+            ("Fan", "not a brick:Point"),
+        ):
+            entry = {**ZONE, "name": name, "class": {**OUTSIDE, "name": name}}
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, reason):
+                validate_input(self.graph, "zone", entry, 64)
 
-    def test_extension_point_and_equipment_ancestry_are_not_interchangeable(self):
-        signal = {"ontology": "oco", "name": "Max_Zone_Damper_Position"}
-        entry = {**INLET, "class": signal, "name": signal["name"], "component": None}
-        check_erv(self.graph, entry)
-        with self.assertRaisesRegex(ValueError, "class"):
-            check_erv(self.graph, {**entry, "class": ERV, "name": ERV["name"]})
-        with self.assertRaisesRegex(ValueError, "component"):
-            check_erv(
-                self.graph,
-                {
-                    **INLET,
-                    "component": {**signal, "relation": "part"},
-                    "name": OUTSIDE["name"] + "__" + signal["name"],
-                },
+    def test_roles_and_components(self):
+        validate_input(self.graph, "sys", ROLE, 64)
+        with self.assertRaisesRegex(ValueError, "requires a component or role"):
+            validate_input(
+                self.graph, "sys", {k: v for k, v in ROLE.items() if k != "role"}, 64
             )
+        fan = {"ontology": "brick", "name": "Supply_Fan", "relation": "part"}
+        part = {**ZONE, "component": fan, "name": ZONE["name"] + "__Supply_Fan"}
+        validate_input(self.graph, "sys", part, 64)
+        signal = {"ontology": "oco", "name": "SoftwareSignal"}
+        validate_input(
+            self.graph, "sys", {**ZONE, "class": signal, "name": signal["name"]}, 64
+        )
+        for entry, reason in (
+            ({**ROLE, "role": "subject"}, "role does not match"),
+            ({**ROLE, "name": "Sensor", "role": ""}, "lower-case"),
+            ({**ROLE, "name": "Sensor__Primary", "role": "Primary"}, "lower-case"),
+            ({**ROLE, "component": fan}, "null component"),
+            ({**part, "name": ZONE["name"] + "__Fan"}, "component does not match"),
+            ({**part, "component": {**fan, "relation": "site"}}, "component relation"),
+            (
+                {
+                    **part,
+                    "component": {**signal, "relation": "part"},
+                    "name": ZONE["name"] + "__SoftwareSignal",
+                },
+                "component: not a brick:Equipment",
+            ),
+        ):
+            with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, reason):
+                validate_input(self.graph, "sys", entry, 64)
+        with self.assertRaisesRegex(ValueError, "component relation"):
+            validate_input(
+                self.graph,
+                "erv",
+                {**INLET, "component": {**ERV, "relation": "part"}},
+                64,
+            )
+        for field in ("component", "equipment_class"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                validate_input(
+                    self.graph,
+                    "zone",
+                    {k: v for k, v in ZONE.items() if k != field},
+                    64,
+                )
 
-    def test_qualified_byte_limit_now_and_after_engine_1008(self):
-        self.assertEqual(len(INLET["name"].encode()), 64)
-        check_erv(self.graph, INLET)
+    def test_family_anchor(self):
+        for family, entry, anchor in (
+            ("erv", INLET, None),
+            ("erv", INLET, {"ontology": "brick", "name": "Fan"}),
+            ("sys", ROLE, ERV),
+            ("zone", ZONE, ERV),
+        ):
+            with (
+                self.subTest(family=family, anchor=anchor),
+                self.assertRaisesRegex(ValueError, "does not match family"),
+            ):
+                validate_input(
+                    self.graph, family, {**entry, "equipment_class": anchor}, 64
+                )
+
+        # Correct family identity, but only Point ancestry. No component to mask the error.
+        graph = Graph()
+        anchor = ontology.OCO[ERV["name"]]
+        graph.add((anchor, RDF.type, OWL.Class))
+        graph.add((anchor, RDFS.subClassOf, ontology.BRICK.Point))
+        entry = {**ZONE, "class": ERV, "name": ERV["name"], "equipment_class": ERV}
+        with self.assertRaisesRegex(
+            ValueError, "equipment_class: not a brick:Equipment"
+        ):
+            validate_input(graph, "erv", entry, 64)
+
+    def test_direct_extension_parent_independent_of_point_ancestry(self):
+        graph = Graph()
+        child = ontology.OCO.Child
+        graph.add((child, RDF.type, OWL.Class))
+        entry = {**ZONE, "name": "Child", "class": {"ontology": "oco", "name": "Child"}}
+        for parent in (ontology.BRICK.Sensor, ontology.OCO.SoftwareSignal):
+            graph.add((parent, RDFS.subClassOf, ontology.BRICK.Point))
+            graph.set((child, RDFS.subClassOf, parent))
+            validate_input(graph, "zone", entry, 64)
+        foreign = URIRef("urn:foreign:Parent")
+        graph.add((foreign, RDFS.subClassOf, ontology.BRICK.Point))
+        graph.set((child, RDFS.subClassOf, foreign))
+        with self.assertRaisesRegex(ValueError, "missing direct"):
+            validate_input(graph, "zone", entry, 64)
+
+    def test_byte_boundaries(self):
         for limit in (64, 128):
-            with self.subTest(limit=limit):
-                # A boundary-length invalid class passes length and fails class lookup.
-                with self.assertRaisesRegex(ValueError, "class"):
-                    check_erv(self.graph, {**INLET, "name": "A" * limit}, limit)
-                with self.assertRaisesRegex(ValueError, "length"):
-                    check_erv(
-                        self.graph, {**INLET, "name": "A" * (limit - 1) + "é"}, limit
-                    )
+            role = "a" * (limit - len("Sensor__"))
+            for suffix in ("", "a", "é"):
+                qualifier = role + suffix if suffix != "é" else role[:-1] + suffix
+                entry = {**ROLE, "name": "Sensor__" + qualifier, "role": qualifier}
+                with self.subTest(limit=limit, suffix=suffix):
+                    if suffix:
+                        with self.assertRaisesRegex(
+                            ValueError, f"exceeds {limit} bytes"
+                        ):
+                            validate_input(self.graph, "sys", entry, limit)
+                    else:
+                        validate_input(self.graph, "sys", entry, limit)
+
+    def test_deprecation_shapes(self):
+        term = ontology.BRICK.Sensor
+        for predicate, value in (
+            (OWL.deprecated, Literal(True)),
+            (OWL.deprecated, Literal("true")),
+            (ontology.QUDT.deprecated, Literal(True)),
+            (ontology.QUDT.deprecated, Literal("true")),
+            (ontology.BRICK.deprecation, BNode()),
+            (ontology.BRICK.deprecatedInVersion, Literal("1.5")),
+            (ontology.QUDT.deprecatedInVersion, Literal("3.3")),
+        ):
+            graph = Graph()
+            graph.add((term, RDF.type, OWL.Class))
+            graph.add((term, predicate, value))
+            with self.subTest(predicate=predicate, value=value):
+                self.assertEqual(
+                    ontology.term_error(graph, term, OWL.Class), "deprecated"
+                )
+        for predicate in (OWL.deprecated, ontology.QUDT.deprecated):
+            graph = Graph()
+            graph.add((term, RDF.type, OWL.Class))
+            graph.add((term, predicate, Literal(False)))
+            self.assertIsNone(ontology.term_error(graph, term, OWL.Class))

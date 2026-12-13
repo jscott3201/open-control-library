@@ -14,7 +14,6 @@ from rdflib.namespace import RDF, XSD
 
 from tools.lint import routine_semantics
 
-
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 SCHEMA_FILES = tuple(
     f"routines/schemas/{name}" for name in routine_semantics.routine_schemas.SCHEMA_FILES
@@ -177,6 +176,7 @@ class RoutineSemanticTests(unittest.TestCase):
         missing_paths = (
             "routines/schemas/routine-semantic-profile.schema.json",
             "routines/ontology/ontology-pins.json",
+            "routines/ontology/brick-extension.nt",
             "routines/ontology/ocl-vocabulary.ttl",
             "routines/ontology/shacl/open-control-routine-shapes.ttl",
             PROFILE_PATH,
@@ -192,15 +192,20 @@ class RoutineSemanticTests(unittest.TestCase):
         extras = (
             "routines/schemas/extra.schema.json",
             "routines/ontology/extra.ttl",
+            "routines/ontology/.hidden.nt",
+            "routines/ontology/other/new.nt",
             "routines/ontology/shacl/extra.ttl",
             "tools/lint/tests/fixtures/routine_semantics/extra.jsonld",
         )
         for relative_path in extras:
             with self.subTest(relative_path=relative_path):
                 path = self.root / relative_path
+                path.parent.mkdir(exist_ok=True)
                 path.write_text("{}\n", encoding="utf-8")
                 self.assert_error("unexpected")
                 path.unlink()
+                if path.parent.name == "other":
+                    path.parent.rmdir()
 
     def test_schema_refs_are_local_and_resolvable(self):
         schema_path = "routines/schemas/routine-semantic-profile.schema.json"
