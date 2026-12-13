@@ -7,7 +7,7 @@
 
 [package]
 name = "open-control-library"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "The Open Control Library's fault bundles as data: each rule's CXF graph, vectors and card, by bundle id"
