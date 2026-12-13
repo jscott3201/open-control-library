@@ -124,7 +124,7 @@ open-control-library/
 ├── routines/g36/<directory>/         # one bundle of kind routine
 ├── routines/g36/                     # source pins, source inventory, scope, coverage
 ├── routines/schemas/                 # six JSON Schema resources for routine class contracts
-├── routines/ontology/                # ontology pin record, local vocabulary, SHACL shapes
+├── routines/ontology/                # ontology pin record, Brick extension, local vocabulary, SHACL shapes
 ├── points/<family>.points.json       # point dictionary per equipment family
 ├── playbooks/<slug>.md               # remediation playbooks
 └── clusters/clusters.json            # fault clusters
@@ -986,6 +986,11 @@ enumerated mapping has an enumeration kind. Both record the medium as a CURIE or
 A derivation manifest identifies one `oco:DerivedSignal` or `oco:DerivedAggregate` output
 and an `oco:DerivationFunction`. In both documents `local_class` (including on a software
 source) matches `^oco:[A-Z][A-Za-z0-9_]*$` and names a declared OWL class in the extension.
+Following `rdfs:subClassOf` transitively in the verified extension, a `derived-signal`
+binding accepts `oco:DerivedSignal` itself or any subclass, including `oco:DerivedAggregate`
+and its subclasses. A `software-signal` binding or manifest source accepts
+`oco:SoftwareSignal` itself or any subclass **except** `oco:DerivedSignal` and its subclasses.
+Only a derived binding carries the output id and manifest reference for a computed signal.
 The binding and manifest types remain `ocl:`. The manifest
 records the canonical class revision, the exact reference `routines/ontology/ontology-pins.json`,
 a function id and version, ordered typed inputs with stable source ids, stable members,

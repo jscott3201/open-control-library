@@ -9,7 +9,7 @@ from urllib.parse import urldefrag
 
 from jsonschema import Draft202012Validator
 from rdflib import BNode, Graph, Literal, Namespace, URIRef
-from rdflib.namespace import OWL, RDF
+from rdflib.namespace import OWL, RDF, RDFS
 
 try:
     from pyshacl import validate as _pyshacl_validate
@@ -21,12 +21,13 @@ try:
     from tools.lint.ontology import (
         EXPECTED_PINS,
         EXTENSION,
+        OCO,
         compare_pins,
         verified_bytes,
     )
 except ModuleNotFoundError:
     import routine_schemas
-    from ontology import EXPECTED_PINS, EXTENSION, compare_pins, verified_bytes
+    from ontology import EXPECTED_PINS, EXTENSION, OCO, compare_pins, verified_bytes
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -348,7 +349,7 @@ def _validate_shacl_graph(data_graph, shapes_graph, label, errors):
         errors.extend(diagnostics)
 
 
-def _check_local_class(value, label, vocabulary, errors):
+def _check_local_class(value, label, vocabulary, errors, *, signal_kind=None):
     if not isinstance(value, str):
         return
     prefix, _, name = value.partition(":")
@@ -360,6 +361,18 @@ def _check_local_class(value, label, vocabulary, errors):
         errors.append(
             f"{label}: class {value!r} is absent from the {prefix} vocabulary"
         )
+        return
+    if signal_kind not in ("derived-signal", "software-signal"):
+        return
+    # Include the class itself. Plain software inputs cannot stand in for a
+    # derived binding, which also requires an output id and a manifest.
+    ancestors = set(graph.transitive_objects(term, RDFS.subClassOf))
+    if signal_kind == "derived-signal":
+        valid = OCO.DerivedSignal in ancestors
+    else:
+        valid = OCO.SoftwareSignal in ancestors and OCO.DerivedSignal not in ancestors
+    if not valid:
+        errors.append(f"{label}: class {value!r} is not valid for {signal_kind}")
 
 
 def _duplicates(rows, field, label, errors):
@@ -416,14 +429,17 @@ def _check_profile(profile, vocabulary, errors):
         binding = role.get("binding")
         if not isinstance(binding, dict):
             continue
-        _check_local_class(binding.get("@type"), f"{role_label}.binding.@type", vocabulary, errors)
+        _check_local_class(
+            binding.get("@type"), f"{role_label}.binding.@type", vocabulary, errors
+        )
+        kind = binding.get("kind")
         _check_local_class(
             binding.get("local_class"),
             f"{role_label}.binding.local_class",
             vocabulary,
             errors,
+            signal_kind=kind,
         )
-        kind = binding.get("kind")
         if kind == "derived-signal":
             derived.append((index, binding))
         if kind != "physical-or-bms-point":
@@ -521,6 +537,7 @@ def _check_manifest(manifest, vocabulary, errors):
             f"{label}: $.inputs[{index}].source.local_class",
             vocabulary,
             errors,
+            signal_kind=source.get("kind"),
         )
         member_id = source.get("member_id")
         if isinstance(member_id, str):
