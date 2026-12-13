@@ -134,6 +134,9 @@ step 'gate-script fixtures' python3 -m unittest discover -s .github/scripts -p '
 step 'tracked-file scan (home paths, UUID shapes, secrets)' bash .github/scripts/check-no-secrets.sh
 
 # ── pr-gate.yml job `lint` ───────────────────────────────────────────────────
+step 'changelog fragments' python3 scripts/changelog.py check
+step 'changelog assembly and commit pins' python3 -m unittest discover -s scripts -p 'test_changelog.py' -v
+step 'release notes' python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v
 step 'svg fitment lint' python3 tools/lint/svg_fitment.py
 step 'fault registry, cards, CXF, vectors and point references' python3 tools/lint/registry.py
 step 'catalog relationship lint' python3 tools/lint/catalog.py

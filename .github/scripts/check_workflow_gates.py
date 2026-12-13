@@ -124,6 +124,9 @@ PR_GATE = {
     "no-secret-scan": ("bash .github/scripts/check-no-secrets.sh",),
     "lint": (
         INSTALL_REQUIREMENTS,
+        "python3 scripts/changelog.py check",
+        "python3 -m unittest discover -s scripts -p 'test_changelog.py' -v",
+        "python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v",
         "python3 tools/lint/svg_fitment.py",
         "python3 tools/lint/registry.py",
         "python3 tools/lint/catalog.py",
@@ -251,6 +254,7 @@ CHECKOUT_INPUTS = {
     "pr-gate.yml": {"persist-credentials": False},
     "release-gate.yml": {"ref": CHECKOUT_REF_USE, "persist-credentials": False},
 }
+CHANGELOG_JOBS = {("pr-gate.yml", "lint"), ("release-gate.yml", "gate")}
 # Jobs that check the library out one level down, beside the pinned sources.
 CHECKOUT_PATH = {
     ("pr-gate.yml", "verify"): "open-control-library",
@@ -513,6 +517,8 @@ def check_checkouts(name: str, workflow: dict) -> list[str]:
         pinned = dict(CHECKOUT_INPUTS[name])
         if (name, job_id) in CHECKOUT_PATH:
             pinned["path"] = CHECKOUT_PATH[(name, job_id)]
+        if (name, job_id) in CHANGELOG_JOBS:
+            pinned["fetch-depth"] = 0
         for index, step in enumerate(steps_of(job), start=1):
             if not str(step.get("uses", "")).lower().startswith("actions/checkout@"):
                 continue

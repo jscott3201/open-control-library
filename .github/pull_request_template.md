@@ -16,8 +16,7 @@ Closes #
 
 ## Changelog
 
-<!-- The `CHANGELOG.md` entry added under `[Unreleased]`, by rule id where a rule changed, cited
-     `(GitHub #N)` — or "none: no rule, vector, format, tool or published claim changes". -->
+- [ ] Each change to a rule, a vector, a format, a tool or a published claim has a [fragment](https://github.com/jscott3201/open-control-library/blob/development/changelog.d/README.md) citing `(#N)` and naming changed rules by ID. Breaking changes include migration notes. `python3.12 scripts/changelog.py check` passes.
 
 ## Checklist
 

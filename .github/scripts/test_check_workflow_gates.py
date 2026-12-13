@@ -54,6 +54,8 @@ def checkout(name, job_id):
     inputs = dict(gates.CHECKOUT_INPUTS[name])
     if (name, job_id) in gates.CHECKOUT_PATH:
         inputs["path"] = gates.CHECKOUT_PATH[(name, job_id)]
+    if (name, job_id) in gates.CHANGELOG_JOBS:
+        inputs["fetch-depth"] = 0
     written = {key: "false" if value is False else value for key, value in inputs.items()}
     return USE_CHECKOUT + "        with:\n" + "".join(
         f"          {key}: {value}\n" for key, value in written.items()
@@ -299,6 +301,10 @@ CASES = [
      LINT_CHECKOUT, LINT_CHECKOUT + "          ref: development\n"),
     ("gate-checkout", "a per-PR checkout takes another repository", PR,
      LINT_CHECKOUT, LINT_CHECKOUT + "          repository: octocat/hello\n"),
+    ("gate-checkout", "lint cannot validate changelog pins in a shallow checkout", PR,
+     "          fetch-depth: 0\n", "          fetch-depth: 1\n"),
+    ("gate-checkout", "the release gate loses changelog history", RELEASE,
+     "          fetch-depth: 0\n", ""),
     ("gate-checkout", "a per-PR checkout is sparse", PR,
      LINT_CHECKOUT, LINT_CHECKOUT + "          sparse-checkout: tools\n"),
     ("gate-checkout", "a release-gate checkout takes another repository", RELEASE,
@@ -323,6 +329,8 @@ CASES = [
                 "          bash .agents/gate.sh full\n")),
     ("gate-commands", "an extra unpinned dataset replay command is added", PR, FAULT_LIBRARY,
      FAULT_LIBRARY + "      - run: |\n          python3 tools/dataset_harness/harness.py replay\n"),
+    ("gate-commands", "preview replaces fragment validation", PR,
+     "python3 scripts/changelog.py check", "python3 scripts/changelog.py preview"),
     ("gate-commands", "the per-PR gate drops the simulation harness tests", PR,
      run_step(SIMHARNESS_TESTS), ""),
     ("gate-commands", "the per-PR gate drops the dataset harness tests", PR,
@@ -366,6 +374,8 @@ CASES = [
      "VENV=target/gate-venv\n", "VENV=target/gate-venv\nshopt -u -o pipefail\n"),
     ("gate-script", "the script drops a command pr-gate.yml runs", GATE_SCRIPT_NAME,
      SCRIPT_REGISTRY_LINT, ""),
+    ("gate-script", "the script ignores a failed changelog check", GATE_SCRIPT_NAME,
+     "python3 scripts/changelog.py check", "python3 scripts/changelog.py check || true"),
     ("gate-script", "the script drops the simulation harness tests", GATE_SCRIPT_NAME,
      f"step 'a gate command' {SIMHARNESS_TESTS}\n", ""),
     ("gate-script", "the script drops the dataset harness tests", GATE_SCRIPT_NAME,

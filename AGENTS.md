@@ -29,7 +29,7 @@ Read in this order, every session, before the first change:
 3. [`Handoff.md`](Handoff.md), "Boundaries to preserve": what the routine bundles are and are not.
 4. The GitHub issue you are assigned, then its milestone's tracking issue (the issue labelled
    `tracking` lists the order and the hard dependencies).
-5. [`CHANGELOG.md`](CHANGELOG.md), for how changes are recorded and cited.
+5. [Changelog fragments](changelog.d/README.md), for how changes are recorded and cited.
 
 Decisions recorded in an issue or the tracking issue are settled. Do not re-litigate one inside a
 pull request: comment on the issue and keep building.
@@ -50,8 +50,8 @@ for a review comment.
 `tools/check-card-parameters`). Never a milestone, step or issue number as the name.
 
 **Build.** One pull request may close several issues when they are related, or grouped around the
-same feature or the same files: the body says `Closes #A`, `Closes #B`, and `CHANGELOG.md` keeps one
-entry per change. Keep the diff to the scope of the issues it closes; a fix you notice elsewhere is
+same feature or the same files: the body says `Closes #A`, `Closes #B`, with one changelog
+fragment per change. Keep the diff to the scope of the issues it closes; a fix you notice elsewhere is
 a new issue, not a drive-by.
 
 **Prove.** Fetch the pinned sources once (`bash .github/scripts/pinned-sources.sh fetch`), then
@@ -62,10 +62,11 @@ names the head commit that is being merged.
 
 **Pull request.** Title `type(scope): what it does` in the imperative (`fix(verify): …`, `ci: …`,
 `docs(schema): …`). Body: `Closes #N` for each issue it closes, what changed and why in two
-paragraphs, the gate tail, the `CHANGELOG.md` entry you added, and the documents you updated.
-Every change to a rule, a vector, a format, a tool or a published claim gets a `CHANGELOG.md`
-entry **in the same pull request**, listed by rule id where a rule changed and cited
-`(GitHub #N)`. A fix round pushes to the **same branch**; never a second pull request for the
+paragraphs, the gate tail, the fragment you added, and the documents you updated.
+Every change to a rule, a vector, a format, a tool or a published claim gets a
+`changelog.d/<issue>-<slug>.md` fragment **in the same pull request**, naming changed rules
+by ID and citing `(#N)`. Breaking changes also need a `-migration.md` fragment.
+Leave `CHANGELOG.md` to release preparation. A fix round pushes to the **same branch**; never a second pull request for the
 same work.
 
 **Merge.** `CI OK` is the one required status. Confirm that it **reported** green, not merely that
@@ -75,7 +76,16 @@ Squash-merge into `development` once `CI OK` is green on a branch that is up to 
 `development`. The merge starts `release-gate.yml` on the merge commit; a red run there is fixed
 forward or reverted before the next change merges.
 
-**Release.** A release is a pull request from `development` into `main` through
+### Release
+
+On a preparation branch from current `development` with full history, set `version=X.Y.Z`
+without the `v`. Review `python3.12 scripts/changelog.py preview` and the commit links.
+Run `python3.12 scripts/changelog.py assemble --version "$version"` (add `--output FILE`
+for a rehearsal). Write `### Release highlights` by hand immediately below the new
+`## [X.Y.Z] - YYYY-MM-DD` heading, before the generated sections. Stage `CHANGELOG.md`
+and the fragment deletions, run the full gate and merge the preparation PR into `development`.
+
+A release is a pull request from `development` into `main` through
 `release-gate.yml`, tagged `vX.Y.Z` on `main`; the book publishes from `main`. `main` requires
 `CI OK` on a branch that is up to date with it, so a release pull request can merge only while
 `main` is an ancestor of `development`. Check before opening one:
@@ -87,6 +97,16 @@ into `development`, and merge it with a **merge commit, not a squash**. A squash
 content and leaves `main`'s commit outside `development`'s history, so the check keeps failing. It
 is the one pull request into `development` that is not squash-merged.
 
+On the release commit, check for remaining fragments before tagging. Use the generated
+title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
+
+```bash
+python3.12 scripts/changelog.py check --no-fragments
+python3.12 scripts/release/changelog_notes.py --version "$version" --title
+python3.12 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
+  --full-url "https://github.com/jscott3201/open-control-library/blob/v$version/CHANGELOG.md"
+```
+
 ---
 
 ## Standing rules for every pull request
@@ -95,7 +115,7 @@ is the one pull request into `development` that is not squash-merged.
    vector to make it pass. A new scenario may be added, and is named in the pull request.
 2. **Rule logic changes only under an issue that says so.** Blocks, classes, parameters, wiring and
    thresholds of a fault rule or a routine graph are behaviour. A content id that changes is a
-   rule change and is listed in `CHANGELOG.md` by rule id.
+   rule change and is listed in a `**Breaking (identity):**` fragment by rule ID.
 3. **Routine `status` stays `reference`, and `routines/generated-registry.json` stays empty.** Do
    not promote a reference bundle, rename a graph to imply deployment, or treat the empty
    deployment check as an execution test.
@@ -217,5 +237,5 @@ that shadows a command all pass.
 
 GitHub is the host: branches, pull requests, issues, milestones and CI live there; use `gh`. Pull
 requests merged on the retired Forgejo host share numbers with GitHub's, so cite a pull request or
-issue on GitHub as `(GitHub #N)`. Old `CHANGELOG.md` entries that cite Forgejo are history and stay
-as written.
+issue on GitHub as `(GitHub #N)` outside changelog fragments. Fragments use `(#N)`.
+Released `CHANGELOG.md` sections stay as written.
