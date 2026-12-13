@@ -34,8 +34,9 @@ routine inventories:
   interfaces, specialization inputs, semantic profiles, and derivation
   manifests. The reference classes reuse the existing manifest, interface, and
   specialization shapes; semantic profiles and derivations remain deferred.
-- `ontology/ontology-pins.json` fixes the Brick 1.4.4, ASHRAE 223
-  1.0.0-ppr.2.1 compatibility, QUDT 3.1.4, and local OCL identities.
+- `ontology/ontology-pins.json` fixes the Brick 1.5.0, ASHRAE 223
+  1.0.0-ppr.2.1 compatibility, QUDT 3.3.0, Open Control Ontology 0.1.0
+  (`ontology/brick-extension.nt`) and local OCL identities.
   `ontology/ocl-vocabulary.ttl` is the hashed Library-owned vocabulary for
   software and derivation concepts. `ontology/shacl/` contains the SHACL Core
   graph used against the synthetic fixtures' RDF projections.

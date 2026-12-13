@@ -141,6 +141,7 @@ step 'svg fitment lint' python3 tools/lint/svg_fitment.py
 step 'fault registry, cards, CXF, vectors and point references' python3 tools/lint/registry.py
 step 'catalog relationship lint' python3 tools/lint/catalog.py
 step 'data package matches the tree' python3 tools/lint/package.py
+step 'fetch and verify pinned Brick and QUDT' bash .github/scripts/pinned-sources.sh ontology
 step 'point semantic lint' python3 tools/lint/point_semantics.py
 step 'routine catalog lint: unit tests' python3 -m unittest discover -s tools/lint/tests -v
 step 'routine catalog lint: schemas' python3 tools/lint/routine_schemas.py

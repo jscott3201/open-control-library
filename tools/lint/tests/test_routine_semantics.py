@@ -321,14 +321,10 @@ class RoutineSemanticTests(unittest.TestCase):
 
         manifest, graph = self.parse_jsonld(MANIFEST_PATH)
         manifest_id = URIRef(manifest["@id"])
-        self.assertEqual(
-            graph.value(manifest_id, OCL.freshnessLimitSeconds).datatype,
-            XSD.double,
-        )
-        self.assertEqual(
-            graph.value(manifest_id, OCL.timeAlignmentWindowSeconds).datatype,
-            XSD.double,
-        )
+        for predicate in (OCL.freshnessLimitSeconds, OCL.timeAlignmentWindowSeconds):
+            value = graph.value(manifest_id, predicate)
+            assert isinstance(value, Literal)
+            self.assertEqual(value.datatype, XSD.double)
 
     def test_software_source_signal_id_is_preserved_as_an_iri(self):
         signal_id = "urn:open-control-library:software-signal:north-zone-temperature"
@@ -363,7 +359,7 @@ class RoutineSemanticTests(unittest.TestCase):
             pin_path,
             lambda value: value["brick"].update(release="latest"),
         )
-        self.assert_error("$.brick.release must be 'v1.4.4'")
+        self.assert_error("$.brick.release must be 'v1.5.0'")
         (self.root / pin_path).write_bytes(pin_original)
 
         self.mutate(
@@ -375,6 +371,17 @@ class RoutineSemanticTests(unittest.TestCase):
 
         vocabulary_path.write_bytes(vocabulary_original + b"\n# changed bytes\n")
         self.assert_error("SHA-256 must be")
+
+    def test_extension_bytes_and_release_record_are_pinned(self):
+        path = self.root / routine_semantics.EXTENSION
+        path.write_bytes(path.read_bytes() + b" # changed bytes")
+        self.assert_error("brick-extension.nt: SHA-256 must be")
+        self.restore(routine_semantics.EXTENSION)
+        self.mutate(
+            "routines/ontology/ontology-pins.json",
+            lambda pins: pins["oco"].update(upstream_manifest_sha256="0" * 64),
+        )
+        self.assert_error("$.oco.upstream_manifest_sha256 must be")
 
     def test_malformed_turtle_is_reported_without_a_traceback(self):
         path = self.root / "routines/ontology/ocl-vocabulary.ttl"

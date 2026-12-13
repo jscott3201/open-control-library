@@ -4,7 +4,7 @@
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
-      "verified_version": "1.4.4"
+      "verified_version": "1.5.0"
     },
     "s223": {
       "iri": "http://data.ashrae.org/standard223#",
@@ -12,11 +12,11 @@
     },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     },
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     }
   },
   "imports": [
@@ -103,7 +103,7 @@
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Chilled_Water_Supply_Flow_Sensor",
+      "brick": "Leaving_Chilled_Water_Flow_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty on the CHW supply segment",
         "property_class": "QuantifiableObservableProperty",
@@ -119,7 +119,7 @@
       "kind": "real",
       "unit": "L/s",
       "qudt_unit": "L-PER-SEC",
-      "brick": "Hot_Water_Supply_Flow_Sensor",
+      "brick": "Leaving_Hot_Water_Flow_Sensor",
       "s223": {
         "pattern": "Sensor observes QuantifiableObservableProperty on the HW supply segment",
         "property_class": "QuantifiableObservableProperty",

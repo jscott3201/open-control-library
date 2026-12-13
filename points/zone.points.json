@@ -4,7 +4,7 @@
   "namespaces": {
     "brick": {
       "iri": "https://brickschema.org/schema/Brick#",
-      "verified_version": "1.4.4"
+      "verified_version": "1.5.0"
     },
     "s223": {
       "iri": "http://data.ashrae.org/standard223#",
@@ -12,11 +12,11 @@
     },
     "quantitykind": {
       "iri": "http://qudt.org/vocab/quantitykind/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     },
     "unit": {
       "iri": "http://qudt.org/vocab/unit/",
-      "verified_version": "QUDT 3.1.4"
+      "verified_version": "QUDT 3.3.0"
     }
   },
   "imports": [],
@@ -47,7 +47,7 @@
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Zone_Air_Heating_Temperature_Setpoint",
+      "brick": "Heating_Zone_Air_Temperature_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty",
         "property_class": "QuantifiableActuatableProperty",
@@ -67,7 +67,7 @@
       "kind": "real",
       "unit": "°C",
       "qudt_unit": "DEG_C",
-      "brick": "Zone_Air_Cooling_Temperature_Setpoint",
+      "brick": "Cooling_Zone_Air_Temperature_Setpoint",
       "s223": {
         "pattern": "QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty",
         "property_class": "QuantifiableActuatableProperty",

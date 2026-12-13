@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from tools.lint import point_semantics
+from tools.lint import ontology, point_semantics
 
 
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
@@ -25,7 +25,7 @@ class PointSemanticLintTests(unittest.TestCase):
     def setUp(self):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary_directory.name)
-        for relative_path in (PIN_PATH,) + POINT_FILES:
+        for relative_path in (PIN_PATH, ontology.EXTENSION, *ontology.SOURCES, *POINT_FILES):
             self.restore(relative_path)
 
     def tearDown(self):
@@ -70,6 +70,45 @@ class PointSemanticLintTests(unittest.TestCase):
         self.assertEqual(errors, sorted(errors))
         self.assertFalse(any("Traceback" in error for error in errors))
         return errors
+
+    def test_unknown_deprecated_and_aliased_terms_are_refused(self):
+        path = "points/sys.points.json"
+        for field, term, reason in (
+            ("brick", "Unknown_Sensor", "unknown"),
+            ("brick", "Chilled_Water_Supply_Flow_Sensor", "deprecated"),
+            ("brick", "Hot_Water_Supply_Flow_Sensor", "deprecated"),
+            ("brick", "Zone_Air_Heating_Temperature_Setpoint", "deprecated"),
+            ("brick", "Zone_Air_Cooling_Temperature_Setpoint", "deprecated"),
+            ("brick", "Discharge_Air_Temperature_Sensor", "aliased"),
+            ("qudt_unit", "MissingUnit", "unknown"),
+            ("qudt_unit", "2PiRAD", "deprecated"),
+            ("s223.unit", "MissingUnit", "unknown"),
+            ("s223.unit", "2PiRAD", "deprecated"),
+            ("s223.quantitykind", "PressureDifference", "unknown"),
+            ("s223.quantitykind", "ComplexPower", "deprecated"),
+        ):
+            with self.subTest(field=field, term=term):
+                document = self.read_json(path)
+                point = self.point(document, "chw_flow")
+                target = point["s223"] if field.startswith("s223.") else point
+                target[field.split(".")[-1]] = term
+                self.write_json(path, document)
+                self.assert_error(f".{field}: {reason} term {term!r}")
+                self.restore(path)
+
+    def test_tampered_graphs_are_refused_before_parsing(self):
+        for path in (ontology.EXTENSION, *ontology.SOURCES):
+            with self.subTest(path=path), mock.patch.object(ontology, "_parse") as parse:
+                (self.root / path).write_bytes(b"tampered")
+                self.assert_error(f"{path.name}: SHA-256 must be")
+                parse.assert_not_called()
+                self.restore(path)
+
+    def test_tampered_brick_digest_is_refused_before_parsing(self):
+        self.mutate(PIN_PATH, lambda pins: pins["brick"].update(sha256="0" * 64))
+        with mock.patch.object(ontology, "_parse") as parse:
+            self.assert_error("release record differs")
+            parse.assert_not_called()
 
     def test_production_corpus_is_clean_repeatable_and_reports_actual_counts(self):
         self.assertEqual(point_semantics.validate(PRODUCT_ROOT), [])

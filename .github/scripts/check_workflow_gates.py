@@ -131,6 +131,7 @@ PR_GATE = {
         "python3 tools/lint/registry.py",
         "python3 tools/lint/catalog.py",
         "python3 tools/lint/package.py",
+        "bash .github/scripts/pinned-sources.sh ontology",
         "python3 tools/lint/point_semantics.py",
         "python3 -m unittest discover -s tools/lint/tests -v",
         "python3 tools/lint/routine_schemas.py",

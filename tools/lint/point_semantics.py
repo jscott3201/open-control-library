@@ -10,6 +10,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from tools.lint import ontology  # noqa: E402
 from tools.point_resolution import (  # noqa: E402
     load_point_corpus,
     read_json_object,
@@ -197,8 +198,7 @@ def _pin_field(pins: dict, path: tuple[str, ...], errors: list[str]) -> str | No
     return value
 
 
-def _load_namespace_expectations(repo_root, errors):
-    pins = _read_json(repo_root, PINS_PATH, errors)
+def _load_namespace_expectations(pins, errors):
     if pins is None:
         return {}
     if pins.get("schema") != PINS_SCHEMA:
@@ -382,7 +382,7 @@ def _validate_point(point, index, path, reviewed_points, errors):
 
 
 def _validate_dictionary(
-    value, path, namespace_expectations, reviewed_points, errors
+    value, path, namespace_expectations, reviewed_points, graphs, errors
 ):
     if value is None:
         return
@@ -394,6 +394,8 @@ def _validate_dictionary(
         return
     for index, point in enumerate(points):
         _validate_point(point, index, path, reviewed_points, errors)
+        if graphs and isinstance(point, dict):
+            ontology.check_terms(graphs, point, f"{label}: points[{index}]", errors)
 
 
 def _validate_reviewed_mappings(reviewed_points, errors):
@@ -431,7 +433,9 @@ def _validate_reviewed_mappings(reviewed_points, errors):
 def _validate(repo_root):
     repo_root = Path(repo_root)
     errors = []
-    namespace_expectations = _load_namespace_expectations(repo_root, errors)
+    pins = _read_json(repo_root, PINS_PATH, errors)
+    namespace_expectations = _load_namespace_expectations(pins, errors)
+    graphs = ontology.load(repo_root, pins, errors)
     corpus = load_point_corpus(repo_root)
     errors.extend(corpus.errors)
 
@@ -440,7 +444,7 @@ def _validate(repo_root):
         relative_path = Path(path_string)
         value = corpus.documents.get(path_string)
         _validate_dictionary(
-            value, relative_path, namespace_expectations, reviewed_points, errors
+            value, relative_path, namespace_expectations, reviewed_points, graphs, errors
         )
     reviewed_count = _validate_reviewed_mappings(reviewed_points, errors)
     return sorted(errors), len(corpus.paths), reviewed_count

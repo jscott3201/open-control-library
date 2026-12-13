@@ -130,6 +130,9 @@ jobs:
       - name: data package matches the tree
         run: python3 tools/lint/package.py
 
+      - name: Fetch and verify pinned Brick and QUDT
+        run: bash .github/scripts/pinned-sources.sh ontology
+
       - name: point semantic lint
         run: python3 tools/lint/point_semantics.py
 

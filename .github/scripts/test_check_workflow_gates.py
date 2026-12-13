@@ -329,6 +329,10 @@ CASES = [
     ("gate-if", "a gate step is conditional", RELEASE,
      FULL_GATE, ("      - if: github.ref == 'refs/heads/main'\n        run: |\n"
                 "          bash .agents/gate.sh full\n")),
+    ("gate-commands", "workflow replaces ontology fetch with checkout check", PR,
+     "pinned-sources.sh ontology", "pinned-sources.sh check"),
+    ("gate-script", "script replaces ontology fetch with checkout check", GATE_SCRIPT_NAME,
+     "pinned-sources.sh ontology", "pinned-sources.sh check"),
     ("gate-commands", "an extra unpinned dataset replay command is added", PR, FAULT_LIBRARY,
      FAULT_LIBRARY + "      - run: |\n          python3 tools/dataset_harness/harness.py replay\n"),
     ("gate-commands", "the per-PR gate swaps changelog and release notes tests", PR,
