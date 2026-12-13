@@ -9,9 +9,10 @@ vectors against that revision.
 
 A rule's identity is its `verified.content_id`, the engine's canonical
 `oce:canon1:` id at `v0.9.0`. A change to a rule's logic, thresholds or vectors
-is a rule change and is listed here by rule ID.
+is a rule change and is listed by rule ID here or in a linked table for bulk changes.
 
-Fragments cite GitHub issues as `(#N)`. Earlier releases distinguish
+Entries assembled from fragments, from the release after v0.2.0, cite issues
+as `(#N)`. Earlier releases distinguish
 `(GitHub #N)` from `(Forgejo #N)` because the retired forge's numbers overlap
 GitHub's.
 
@@ -19,7 +20,7 @@ GitHub's.
 
 Entries for the next release are fragments in [`changelog.d/`](changelog.d/).
 See the [fragment format](changelog.d/README.md) or run
-`python3.12 scripts/changelog.py preview` to read the pending changes.
+`python3 scripts/changelog.py preview` to read the pending changes.
 
 ## [0.2.0] — 2026-12-12
 

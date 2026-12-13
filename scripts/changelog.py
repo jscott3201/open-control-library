@@ -103,6 +103,10 @@ UNRELEASED_LINK = re.compile(
     r"^\[Unreleased\]:\s*(\S+)/compare/(\S+?)\.\.\.(\S+)\s*$", re.IGNORECASE
 )
 LINK_TARGET = re.compile(r"\[([^\]]*)\]\([^)\s]*\)")
+# Unlike rusty-bacnet, validate links and citations before publishing the same
+# bullet on GitHub. Mask matching backtick runs, preserving diagnostic lines.
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
+ENTRY_LINK = re.compile(r"\[([^\]]*)\](?:\(([^)]*)\)|\[[^\]]*\])")
 
 
 class ChangelogError(Exception):
@@ -217,6 +221,19 @@ def parse_fragment(path):
         )
 
     issue = int(m.group(1)) if m.group(1) else None
+    prose = CODE_SPAN.sub(lambda m: " " + "\n" * m[0].count("\n"), entry)
+    for link in ENTRY_LINK.finditer(prose):
+        # Reference definitions elsewhere in the file do not travel with notes.
+        if not (link[2] or "").startswith(("https://", "http://")):
+            fail(
+                "use an absolute http:// or https:// inline link",
+                first + 1 + prose.count("\n", 0, link.start()),
+            )
+    # A URL fragment, code sample or longer issue number is not a citation.
+    if issue is not None and not re.search(
+        rf"(?<!\w)#{issue}\b", ENTRY_LINK.sub(r"\1", prose)
+    ):
+        fail(f"cite issue #{issue} in the entry", first + 1)
     return Fragment(path, issue, m.group(2), section, entry + "\n", commit)
 
 

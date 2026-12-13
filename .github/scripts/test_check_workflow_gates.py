@@ -172,6 +172,8 @@ GATE_CHECKOUT_REF = GATE_USE_CHECKOUT + "        with:\n          ref: ${{ env.C
 REGISTRY_LINT = "      - run: |\n          python3 tools/lint/registry.py\n"
 REGISTRY_LINT_RUN = "        run: |\n          python3 tools/lint/registry.py\n"
 FAULT_LIBRARY = "      - run: |\n          python3 tools/lint/verification_coverage.py\n"
+CHANGELOG_TESTS = run_step("python3 -m unittest discover -s scripts -p 'test_changelog.py' -v")
+NOTES_TESTS = run_step("python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v")
 SIMHARNESS_TESTS = "python3 -m unittest discover -s tools/simharness -v"
 DATASET_TESTS = "python3 -m unittest discover -s tools/dataset_harness/tests -v"
 FULL_GATE = "      - run: |\n          bash .agents/gate.sh full\n"
@@ -329,6 +331,8 @@ CASES = [
                 "          bash .agents/gate.sh full\n")),
     ("gate-commands", "an extra unpinned dataset replay command is added", PR, FAULT_LIBRARY,
      FAULT_LIBRARY + "      - run: |\n          python3 tools/dataset_harness/harness.py replay\n"),
+    ("gate-commands", "the per-PR gate swaps changelog and release notes tests", PR,
+     CHANGELOG_TESTS + NOTES_TESTS, NOTES_TESTS + CHANGELOG_TESTS),
     ("gate-commands", "preview replaces fragment validation", PR,
      "python3 scripts/changelog.py check", "python3 scripts/changelog.py preview"),
     ("gate-commands", "the per-PR gate drops the simulation harness tests", PR,

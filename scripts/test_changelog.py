@@ -86,10 +86,10 @@ class ParseFragmentTests(unittest.TestCase):
     def test_issue_and_slug_from_the_name(self):
         f = self.parse(
             "1131-door-writes.md",
-            fragment("Fixed", "- **Door (wire):** fixed.", "  More text."),
+            fragment("Fixed", "- **Door (wire):** fixed.", "  More text (#1131)."),
         )
         self.assertEqual((f.issue, f.slug, f.section), (1131, "door-writes", "Fixed"))
-        self.assertEqual(f.text, "- **Door (wire):** fixed.\n  More text.\n")
+        self.assertEqual(f.text, "- **Door (wire):** fixed.\n  More text (#1131).\n")
 
     def test_name_without_issue(self):
         f = self.parse("ci-cleanup.md", fragment("Changed", "- Tidied CI."))
@@ -99,7 +99,8 @@ class ParseFragmentTests(unittest.TestCase):
         for section in cl.SECTIONS:
             with self.subTest(section=section):
                 self.assertEqual(
-                    self.parse("1-x.md", fragment(section, "- Entry.")).section, section
+                    self.parse("1-x.md", fragment(section, "- Entry (#1).")).section,
+                    section,
                 )
 
     def test_wrapped_lines_stay_in_one_entry(self):
@@ -137,7 +138,7 @@ class ParseFragmentTests(unittest.TestCase):
         ):
             with self.subTest(section=section):
                 # A wrapped line's break and indent count as one space.
-                lines = ["- " + "a" * (cap - 10), "  " + "b" * 9]
+                lines = ["- " + "a" * (cap - 10), "  " + "b" * 4 + " (#7)"]
                 self.assertEqual(cl.entry_length("\n".join(lines)), cap)
                 self.parse("7-x.md", fragment(section, *lines))
                 longer = [lines[0] + "a", lines[1]]
@@ -149,14 +150,17 @@ class ParseFragmentTests(unittest.TestCase):
 
     def test_link_targets_and_wrapping_do_not_count(self):
         entry = (
-            "- See [the guide](docs/" + "a" * 400 + ".md#anchor)\n  for detail (#7)."
+            "- See [the guide](https://example.org/docs/"
+            + "a" * 400
+            + ".md#anchor)\n  for detail (#7)."
         )
         self.assertEqual(cl.entry_length(entry), len("See the guide for detail (#7)."))
         self.parse("7-x.md", fragment("Fixed", *entry.split("\n")))
 
     def test_blank_line_after_front_matter_is_allowed(self):
         self.assertEqual(
-            self.parse("7-x.md", fragment("Added", "", "- Entry.")).text, "- Entry.\n"
+            self.parse("7-x.md", fragment("Added", "", "- Entry (#7).")).text,
+            "- Entry (#7).\n",
         )
 
     def test_bad_names(self):
@@ -232,8 +236,43 @@ class ParseFragmentTests(unittest.TestCase):
 
 
 class CheckTests(unittest.TestCase):
+    def test_release_links_must_be_absolute(self):
+        for link in ("[guide](docs/x.md)", "[x](./x)", "[x](#anchor)", "[x][ref]"):
+            with (
+                self.subTest(link=link),
+                Repo(
+                    fragments={
+                        "7-x.md": fragment("Fixed", "- Fix (#7).", f"  See {link}.")
+                    }
+                ) as repo,
+            ):
+                code, _, err = repo.run("check")
+                self.assertEqual(code, 1)
+                self.assertIn("changelog.d/7-x.md:5: use an absolute", err)
+
+    def test_code_examples_are_not_release_links(self):
+        entry = fragment(
+            "Added",
+            "- `[x](./x)` and `` `[x](#anchor)` `` (#7).",
+            "  [Guide](https://example.org/x) and [more](http://example.org/y).",
+        )
+        with Repo(fragments={"7-x.md": entry}) as repo:
+            self.assertEqual(repo.run("check")[0], 0)
+
+    def test_numbered_fragment_requires_its_own_issue_in_the_body(self):
+        for text in ("Missing.", "(#70)", "(#8)", "`#7`", "[guide](https://x/#7)"):
+            with (
+                self.subTest(text=text),
+                Repo(fragments={"7-x.md": fragment("Fixed", f"- {text}")}) as repo,
+            ):
+                code, _, err = repo.run("check")
+                self.assertEqual(code, 1)
+                self.assertIn("7-x.md:4: cite issue #7", err)
+        with Repo(fragments={"7-x.md": fragment("Fixed", "- Fixed (#7).")}) as repo:
+            self.assertEqual(repo.run("check")[0], 0)
+
     def test_valid_repository(self):
-        with Repo(fragments={"5-a.md": fragment("Fixed", "- A.")}) as repo:
+        with Repo(fragments={"5-a.md": fragment("Fixed", "- A (#5).")}) as repo:
             code, out, err = repo.run("check")
             self.assertEqual((code, err), (0, ""))
             self.assertIn("1 fragment(s)", out)
@@ -288,7 +327,7 @@ class CheckTests(unittest.TestCase):
             self.assertIn("no '## [Unreleased]' section", err)
 
     def test_no_fragments_flag(self):
-        with Repo(fragments={"5-a.md": fragment("Fixed", "- A.")}) as repo:
+        with Repo(fragments={"5-a.md": fragment("Fixed", "- A (#5).")}) as repo:
             code, _, err = repo.run("check", "--no-fragments")
             self.assertEqual(code, 1)
             self.assertIn("run changelog.py assemble before tagging", err)
@@ -297,50 +336,50 @@ class CheckTests(unittest.TestCase):
 
 
 ORDERING = {
-    "1000-late.md": fragment("Fixed", "- Fix 1000."),
-    "99-early.md": fragment("Fixed", "- Fix 99."),
-    "99-another.md": fragment("Fixed", "- Fix 99, another."),
+    "1000-late.md": fragment("Fixed", "- Fix (#1000)."),
+    "99-early.md": fragment("Fixed", "- Fix (#99)."),
+    "99-another.md": fragment("Fixed", "- Another fix (#99)."),
     "no-issue.md": fragment("Fixed", "- Fix without issue."),
-    "200-migrate.md": fragment("Migration notes", "- Migrate."),
-    "300-feature.md": fragment("Added", "- Feature 300.", "  continued."),
-    "301-security.md": fragment("Security", "- Security 301."),
-    "302-gone.md": fragment("Removed", "- Removed 302."),
-    "303-old.md": fragment("Deprecated", "- Deprecated 303."),
-    "304-change.md": fragment("Changed", "- Changed 304."),
+    "200-migrate.md": fragment("Migration notes", "- Migrate (#200)."),
+    "300-feature.md": fragment("Added", "- Feature (#300).", "  continued."),
+    "301-security.md": fragment("Security", "- Security (#301)."),
+    "302-gone.md": fragment("Removed", "- Removed (#302)."),
+    "303-old.md": fragment("Deprecated", "- Deprecated (#303)."),
+    "304-change.md": fragment("Changed", "- Changed (#304)."),
 }
 
 ORDERED = """### Migration notes
 
-- Migrate.
+- Migrate (#200).
 
 ### Security
 
-- Security 301.
+- Security (#301).
 
 ### Added
 
-- Feature 300.
+- Feature (#300).
   continued.
 
 ### Changed
 
-- Changed 304.
+- Changed (#304).
 
 ### Deprecated
 
-- Deprecated 303.
+- Deprecated (#303).
 
 ### Removed
 
-- Removed 302.
+- Removed (#302).
 
 ### Fixed
 
-- Fix 99, another.
+- Another fix (#99).
 
-- Fix 99.
+- Fix (#99).
 
-- Fix 1000.
+- Fix (#1000).
 
 - Fix without issue.
 """
@@ -389,7 +428,7 @@ class AssembleTests(unittest.TestCase):
             self.assertEqual(repo.run("check", "--no-fragments")[0], 0)
 
     def test_default_date_is_today(self):
-        with Repo(fragments={"1-a.md": fragment("Added", "- A.")}) as repo:
+        with Repo(fragments={"1-a.md": fragment("Added", "- A (#1).")}) as repo:
             self.assertEqual(repo.run("assemble", "--version", "1.1.0")[0], 0)
             today = cl.datetime.date.today().isoformat()
             self.assertIn(
@@ -399,19 +438,19 @@ class AssembleTests(unittest.TestCase):
     def test_unreleased_without_note_and_no_older_release(self):
         text = "# Changelog\n\n## [Unreleased]\n"
         with Repo(
-            changelog=text, fragments={"1-a.md": fragment("Added", "- A.")}
+            changelog=text, fragments={"1-a.md": fragment("Added", "- A (#1).")}
         ) as repo:
             self.assertEqual(
                 repo.run("assemble", "--version", "0.1.0", "--date", "2026-10-02")[0], 0
             )
             self.assertEqual(
                 repo.changelog.read_text(encoding="utf-8"),
-                "# Changelog\n\n## [Unreleased]\n\n## [0.1.0] - 2026-10-02\n\n### Added\n\n- A.\n",
+                "# Changelog\n\n## [Unreleased]\n\n## [0.1.0] - 2026-10-02\n\n### Added\n\n- A (#1).\n",
             )
 
     def test_updates_compare_links(self):
         with Repo(
-            changelog=LINKED, fragments={"1-a.md": fragment("Added", "- A.")}
+            changelog=LINKED, fragments={"1-a.md": fragment("Added", "- A (#1).")}
         ) as repo:
             self.assertEqual(
                 repo.run("assemble", "--version", "1.1.0", "--date", "2026-10-02")[0], 0
@@ -449,12 +488,12 @@ class AssembleTests(unittest.TestCase):
     def test_refusals_change_nothing(self):
         cases = {
             "existing version": (
-                {"1-a.md": fragment("Added", "- A.")},
+                {"1-a.md": fragment("Added", "- A (#1).")},
                 ["--version", "1.0.0"],
                 "already has",
             ),
             "bad fragment": (
-                {"1-a.md": fragment("Added", "- A."), "2-b.md": "x\n"},
+                {"1-a.md": fragment("Added", "- A (#1)."), "2-b.md": "x\n"},
                 ["--version", "1.1.0"],
                 "2-b.md",
             ),
@@ -471,7 +510,7 @@ class AssembleTests(unittest.TestCase):
     def test_entry_in_unreleased_blocks_assembly(self):
         text = CHANGELOG.replace(NOTE, NOTE + "\n\n- A direct edit.")
         with Repo(
-            changelog=text, fragments={"1-a.md": fragment("Added", "- A.")}
+            changelog=text, fragments={"1-a.md": fragment("Added", "- A (#1).")}
         ) as repo:
             code, _, err = repo.run("assemble", "--version", "1.1.0")
             self.assertEqual(code, 1)
@@ -503,7 +542,7 @@ class AssembleTests(unittest.TestCase):
         ):
             with (
                 self.subTest(args=args),
-                Repo(fragments={"1-a.md": fragment("Added", "- A.")}) as repo,
+                Repo(fragments={"1-a.md": fragment("Added", "- A (#1).")}) as repo,
                 self.assertRaises(SystemExit),
                 contextlib.redirect_stderr(io.StringIO()),
             ):
@@ -595,49 +634,49 @@ class CommitLinkTests(unittest.TestCase):
     def test_the_merge_commit_wins_over_the_branch_commit(self):
         with GitRepo() as repo:
             merge = repo.merge_fragment(
-                "5-a.md", fragment("Fixed", "- Fix 5."), "fix-5"
+                "5-a.md", fragment("Fixed", "- Fix (#5)."), "fix-5"
             )
             self.assertNotEqual(merge, repo.git("rev-parse", "fix-5"))
-            self.assertIn(f"- Fix 5. {link(merge)}\n", repo.run("preview")[1])
+            self.assertIn(f"- Fix (#5). {link(merge)}\n", repo.run("preview")[1])
 
     def test_a_fragment_added_again_links_the_latest_addition(self):
         with GitRepo() as repo:
-            repo.merge_fragment("5-a.md", fragment("Fixed", "- Old 5."), "old-5")
+            repo.merge_fragment("5-a.md", fragment("Fixed", "- Old (#5)."), "old-5")
             (repo.dir / "5-a.md").unlink()
             repo.git("commit", "-q", "-am", "release")
             again = repo.merge_fragment(
-                "5-a.md", fragment("Fixed", "- New 5."), "new-5"
+                "5-a.md", fragment("Fixed", "- New (#5)."), "new-5"
             )
-            self.assertIn(f"- New 5. {link(again)}\n", repo.run("preview")[1])
+            self.assertIn(f"- New (#5). {link(again)}\n", repo.run("preview")[1])
 
     def test_a_fragment_merged_through_another_branch_links_dev_merge(self):
         with GitRepo() as repo:
             repo.git("checkout", "-q", "-b", "side")
             repo.merge_fragment(
-                "5-a.md", fragment("Fixed", "- Fix 5."), "fix-5", into="side"
+                "5-a.md", fragment("Fixed", "- Fix (#5)."), "fix-5", into="side"
             )
             repo.git("checkout", "-q", "development")
             repo.git("merge", "-q", "--no-ff", "-m", "Merge side", "side")
             # development's merge of side brought it into development, not the merge into side.
             self.assertIn(
-                f"- Fix 5. {link(repo.git('rev-parse', 'HEAD'))}\n",
+                f"- Fix (#5). {link(repo.git('rev-parse', 'HEAD'))}\n",
                 repo.run("preview")[1],
             )
 
     def test_a_bulk_move_of_fragments_links_none_of_them(self):
         with GitRepo() as repo:
             merge = repo.merge_fragment(
-                "5-a.md", fragment("Fixed", "- Fix 5."), "fix-5"
+                "5-a.md", fragment("Fixed", "- Fix (#5)."), "fix-5"
             )
             for i in range(cl.BULK_ADDS + 1):
                 (repo.dir / f"{100 + i}-moved.md").write_text(
-                    fragment("Fixed", f"- Moved {i}."), encoding="utf-8"
+                    fragment("Fixed", f"- Moved {i} (#{100 + i})."), encoding="utf-8"
                 )
             repo.git("add", "-A")
             repo.git("commit", "-q", "-m", "move every entry into fragments")
             out = repo.run("preview")[1]
-            self.assertIn(f"- Fix 5. {link(merge)}\n", out)
-            self.assertIn("- Moved 0.\n", out)
+            self.assertIn(f"- Fix (#5). {link(merge)}\n", out)
+            self.assertIn("- Moved 0 (#100).\n", out)
             self.assertEqual(out.count("commit/"), 1)
             # One fragment fewer is an ordinary commit, and every entry links.
             repo.git("rm", "-q", f"changelog.d/{100 + cl.BULK_ADDS}-moved.md")
@@ -649,36 +688,36 @@ class CommitLinkTests(unittest.TestCase):
     def test_shallow_clone_gets_no_links(self):
         # A shallow clone's oldest commit seems to add every file, so it proves nothing.
         with GitRepo() as repo:
-            repo.merge_fragment("5-a.md", fragment("Fixed", "- Fix 5."), "fix-5")
+            repo.merge_fragment("5-a.md", fragment("Fixed", "- Fix (#5)."), "fix-5")
             clone = Path(repo.root, "clone")
             repo.git("clone", "-q", "--depth", "1", f"file://{repo.root}", str(clone))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(cl.main(["--root", str(clone), "preview"]), 0)
-            self.assertIn("- Fix 5.\n", out.getvalue())
+            self.assertIn("- Fix (#5).\n", out.getvalue())
             self.assertNotIn("commit/", out.getvalue())
 
     def test_a_directory_inside_another_repository_gets_no_links(self):
         with GitRepo() as repo:
-            repo.merge_fragment("5-a.md", fragment("Fixed", "- Fix 5."), "fix-5")
+            repo.merge_fragment("5-a.md", fragment("Fixed", "- Fix (#5)."), "fix-5")
             inner = Path(repo.root, "inner")
             (inner / "changelog.d").mkdir(parents=True)
             (inner / "changelog.d" / "5-a.md").write_text(
-                fragment("Fixed", "- Fix 5."), encoding="utf-8"
+                fragment("Fixed", "- Fix (#5)."), encoding="utf-8"
             )
             self.assertEqual(
                 cl.commit_links(inner, cl.load_fragments(inner / "changelog.d")), {}
             )
 
     def test_outside_git_there_are_no_links(self):
-        with Repo(fragments={"5-a.md": fragment("Fixed", "- A.")}) as repo:
+        with Repo(fragments={"5-a.md": fragment("Fixed", "- A (#5).")}) as repo:
             self.assertEqual(
                 cl.commit_links(repo.root, cl.load_fragments(repo.dir)), {}
             )
 
 
 class CommitPinTests(unittest.TestCase):
-    def pin_text(self, pin, entry="- Fix 5."):
+    def pin_text(self, pin, entry="- Fix (#5)."):
         return f"---\nsection: Fixed\ncommit: {pin}\n---\n{entry}\n"
 
     def test_pin_is_parsed_and_must_be_lowercase_hex_of_7_to_40(self):
@@ -702,7 +741,7 @@ class CommitPinTests(unittest.TestCase):
                         ):
                             cl.parse_fragment(path)
             path.write_text(
-                "---\nsection: Fixed\nfoo: bar\n---\n- Fix 5.\n", encoding="utf-8"
+                "---\nsection: Fixed\nfoo: bar\n---\n- Fix (#5).\n", encoding="utf-8"
             )
             with self.assertRaisesRegex(
                 cl.ChangelogError, "optionally 'commit: <sha>'"
@@ -712,23 +751,23 @@ class CommitPinTests(unittest.TestCase):
     def test_a_pin_wins_over_history(self):
         with GitRepo() as repo:
             merge = repo.merge_fragment(
-                "5-a.md", fragment("Fixed", "- Fix 5."), "fix-5"
+                "5-a.md", fragment("Fixed", "- Fix (#5)."), "fix-5"
             )
             added = repo.commit_fragment(
-                "6-b.md", fragment("Fixed", "- Fix 6."), "adds 6"
+                "6-b.md", fragment("Fixed", "- Fix (#6)."), "adds 6"
             )
             (repo.dir / "5-a.md").write_text(
                 self.pin_text(added[:10]), encoding="utf-8"
             )
             (repo.dir / "6-b.md").write_text(
-                self.pin_text(merge, "- Fix 6."), encoding="utf-8"
+                self.pin_text(merge, "- Fix (#6)."), encoding="utf-8"
             )
             out = repo.run("preview")[1]
             self.assertIn(
-                f"- Fix 5. {link(added)}\n", out
+                f"- Fix (#5). {link(added)}\n", out
             )  # an abbreviated pin links the full SHA
             self.assertIn(
-                f"- Fix 6. {link(merge)}\n", out
+                f"- Fix (#6). {link(merge)}\n", out
             )  # not the commit that added the fragment
             self.assertEqual(repo.run("check")[0], 0)
 
@@ -736,24 +775,24 @@ class CommitPinTests(unittest.TestCase):
         with GitRepo() as repo:
             for i in range(cl.BULK_ADDS + 1):
                 (repo.dir / f"{100 + i}-moved.md").write_text(
-                    fragment("Changed", f"- Moved {i}."), encoding="utf-8"
+                    fragment("Changed", f"- Moved {i} (#{100 + i})."), encoding="utf-8"
                 )
             repo.git("add", "-A")
             repo.git("commit", "-q", "-m", "bulk")
             sha = repo.git("rev-parse", "HEAD")
             self.assertEqual(repo.run("preview")[1].count("commit/"), 0)
             (repo.dir / "100-moved.md").write_text(
-                self.pin_text(sha, "- Moved 0.").replace("Fixed", "Changed"),
+                self.pin_text(sha, "- Moved 0 (#100).").replace("Fixed", "Changed"),
                 encoding="utf-8",
             )
-            self.assertIn(f"- Moved 0. {link(sha)}\n", repo.run("preview")[1])
+            self.assertIn(f"- Moved 0 (#100). {link(sha)}\n", repo.run("preview")[1])
 
     def test_a_pin_naming_an_unknown_commit_fails_check(self):
         with GitRepo() as repo:
             start = repo.git("rev-parse", "HEAD")
             repo.git("checkout", "-q", "-b", "side")
             side = repo.commit_fragment(
-                "9-z.md", fragment("Fixed", "- Z."), "side commit"
+                "9-z.md", fragment("Fixed", "- Z (#9)."), "side commit"
             )
             repo.git("checkout", "-q", "development")
             repo.git("merge", "-q", "--no-ff", "-m", "Merge side", "side")
@@ -777,10 +816,12 @@ class CommitPinTests(unittest.TestCase):
     def test_a_pin_to_a_dev_merge_passes_on_a_branch_that_merged_dev(self):
         with GitRepo() as repo:
             repo.git("checkout", "-q", "-b", "feature")
-            repo.commit_fragment("7-f.md", fragment("Fixed", "- F."), "feature work")
+            repo.commit_fragment(
+                "7-f.md", fragment("Fixed", "- F (#7)."), "feature work"
+            )
             repo.git("checkout", "-q", "development")
             merge = repo.merge_fragment(
-                "5-a.md", fragment("Fixed", "- Fix 5."), "fix-5"
+                "5-a.md", fragment("Fixed", "- Fix (#5)."), "fix-5"
             )
             (repo.dir / "5-a.md").write_text(self.pin_text(merge), encoding="utf-8")
             repo.git("commit", "-q", "-am", "pin 5")
@@ -799,10 +840,12 @@ class CommitPinTests(unittest.TestCase):
     def test_a_pin_to_a_dev_merge_passes_while_merging_it(self):
         with GitRepo() as repo:
             repo.git("checkout", "-q", "-b", "feature")
-            repo.commit_fragment("7-f.md", fragment("Fixed", "- F."), "feature work")
+            repo.commit_fragment(
+                "7-f.md", fragment("Fixed", "- F (#7)."), "feature work"
+            )
             repo.git("checkout", "-q", "development")
             merge = repo.merge_fragment(
-                "5-a.md", fragment("Fixed", "- Fix 5."), "fix-5"
+                "5-a.md", fragment("Fixed", "- Fix (#5)."), "fix-5"
             )
             (repo.dir / "5-a.md").write_text(self.pin_text(merge), encoding="utf-8")
             repo.git("commit", "-q", "-am", "pin 5")
@@ -826,6 +869,13 @@ class CommitPinTests(unittest.TestCase):
             self.assertIn("OK", out.getvalue())
 
 
+def backfill_fragment(name):
+    """A fixture citing its filename issue, independent of the merge title."""
+    number = name.partition("-")[0]
+    citation = f" (#{number})" if number.isdigit() else ""
+    return fragment("Fixed", f"- {name}{citation}.")
+
+
 class BackfillTests(unittest.TestCase):
     def backfill(self, repo, *args, root=None):
         out, err = io.StringIO(), io.StringIO()
@@ -842,7 +892,11 @@ class BackfillTests(unittest.TestCase):
         default subject as the first line of the body, before the description.
         """
         repo.git("checkout", "-q", "-b", f"b{pr}")
-        repo.commit_fragment(name, fragment("Fixed", f"- Fix {issue}."), f"work {pr}")
+        repo.commit_fragment(
+            name,
+            backfill_fragment(name),
+            f"work {pr}",
+        )
         repo.git("checkout", "-q", "development")
         title = f"fix: thing (#{issue}, #99)" if title is None else title
         description = f"Describes #{pr + 1000}." if description is None else description
@@ -863,11 +917,12 @@ class BackfillTests(unittest.TestCase):
         with GitRepo() as repo:
             for i in range(cl.BULK_ADDS + 1):
                 (repo.dir / f"{100 + i}-moved.md").write_text(
-                    fragment("Changed", f"- Moved {i}."), encoding="utf-8"
+                    fragment("Changed", f"- Moved {i} (#{100 + i})."), encoding="utf-8"
                 )
             for name in ("7-solo.md", "8-twice.md", "nonum.md"):
                 (repo.dir / name).write_text(
-                    fragment("Fixed", f"- {name}."), encoding="utf-8"
+                    backfill_fragment(name),
+                    encoding="utf-8",
                 )
             self.commit_all(repo, "bulk")
             first = self.merge_pr(repo, 100, "999-other.md", 11)
@@ -880,7 +935,7 @@ class BackfillTests(unittest.TestCase):
             self.assertIn("ambiguous: changelog.d/8-twice.md", out)
             self.assertEqual(
                 (repo.dir / "7-solo.md").read_text(encoding="utf-8"),
-                f"---\nsection: Fixed\ncommit: {seven}\n---\n- 7-solo.md.\n",
+                f"---\nsection: Fixed\ncommit: {seven}\n---\n- 7-solo.md (#7).\n",
             )
             self.assertIn(
                 f"commit: {first}\n",
@@ -905,10 +960,10 @@ class BackfillTests(unittest.TestCase):
         with GitRepo() as repo:
             for i in range(cl.BULK_ADDS):
                 (repo.dir / f"{100 + i}-moved.md").write_text(
-                    fragment("Changed", f"- Moved {i}."), encoding="utf-8"
+                    fragment("Changed", f"- Moved {i} (#{100 + i})."), encoding="utf-8"
                 )
             (repo.dir / "11-pr-number.md").write_text(
-                fragment("Fixed", "- Fix 11."), encoding="utf-8"
+                fragment("Fixed", "- Fix (#11)."), encoding="utf-8"
             )
             self.commit_all(repo, "bulk, so no fragment links")
             self.merge_pr(repo, 5, "5-a.md", 11)
@@ -918,7 +973,7 @@ class BackfillTests(unittest.TestCase):
         with GitRepo() as repo:
             for i in range(cl.BULK_ADDS):
                 (repo.dir / f"{100 + i}-moved.md").write_text(
-                    fragment("Changed", f"- Moved {i}."), encoding="utf-8"
+                    fragment("Changed", f"- Moved {i} (#{100 + i})."), encoding="utf-8"
                 )
             for name in (
                 "7-titled.md",
@@ -927,7 +982,8 @@ class BackfillTests(unittest.TestCase):
                 "1015-description.md",
             ):
                 (repo.dir / name).write_text(
-                    fragment("Fixed", f"- {name}."), encoding="utf-8"
+                    backfill_fragment(name),
+                    encoding="utf-8",
                 )
             self.commit_all(repo, "bulk, so no fragment links")
             titled = self.merge_pr(repo, 7, "996-z.md", 14)
@@ -954,11 +1010,12 @@ class BackfillTests(unittest.TestCase):
         with GitRepo() as repo:
             for i in range(cl.BULK_ADDS):
                 (repo.dir / f"{100 + i}-moved.md").write_text(
-                    fragment("Changed", f"- Moved {i}."), encoding="utf-8"
+                    fragment("Changed", f"- Moved {i} (#{100 + i})."), encoding="utf-8"
                 )
             for name in ("8-github.md", "9-titled.md"):
                 (repo.dir / name).write_text(
-                    fragment("Fixed", f"- {name}."), encoding="utf-8"
+                    backfill_fragment(name),
+                    encoding="utf-8",
                 )
             self.commit_all(repo, "bulk, so no fragment links")
             # git log lists newest first, so the older merge's record follows the odd body.
@@ -1019,10 +1076,10 @@ class BackfillTests(unittest.TestCase):
                 cl.BULK_ADDS
             ):  # with 7-solo.md, one more than a commit may add and still link
                 (repo.dir / f"{100 + i}-moved.md").write_text(
-                    fragment("Changed", f"- Moved {i}."), encoding="utf-8"
+                    fragment("Changed", f"- Moved {i} (#{100 + i})."), encoding="utf-8"
                 )
             (repo.dir / "7-solo.md").write_text(
-                fragment("Fixed", "- Fix 7."), encoding="utf-8"
+                fragment("Fixed", "- Fix (#7)."), encoding="utf-8"
             )
             self.commit_all(repo, "bulk")
             self.merge_pr(repo, 7, "996-z.md", 14)

@@ -238,8 +238,10 @@ The content id is the engine's `oce:canon1:` id: the tag and 64 lower-case hexad
   build that changes the signature of a class the graph uses changes the content id with no edit
   in this repository.
 
-A content id that changes is a rule change and is listed in `CHANGELOG.md` by bundle id. When the
-cause is an `ENGINE_PIN` advance and not an edit, the entry says so.
+A content id that changes is a rule change. Name the bundle id in a `**Breaking (identity):**`
+[fragment](changelog.d/README.md) and include a migration fragment. For bulk changes, split
+the ids by equipment family across fragments, or give the count and an absolute link to the
+issue's rule table. When the cause is an `ENGINE_PIN` advance and not an edit, say so.
 
 ### The stamp
 
@@ -371,8 +373,9 @@ A wrong PASS is a green result that belongs to something other than the bundle's
 `ENGINE_PIN` holds one lower-case 40-digit hexadecimal engine commit and a line feed. It is the
 only pin of the engine. The `oce` tool is built from that commit; nothing is downloaded as a built
 artifact. An advance of the pin regenerates every `graph.cxf.jsonld`, every mutant's CXF and every
-`receipt.json`, re-stamps every card, and lists in `CHANGELOG.md` every bundle whose content id
-moved. The pin advances only under an issue that says so.
+`receipt.json` and re-stamps every card. In addition to the `**Engine pin:**` entry, record
+any changed content ids in separate `**Breaking (identity):**` [fragments](changelog.d/README.md)
+as described under [The content id](#the-content-id). The pin advances only under an issue that says so.
 
 | # | Rule | Check |
 |---|---|---|

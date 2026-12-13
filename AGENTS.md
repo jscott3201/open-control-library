@@ -64,10 +64,12 @@ names the head commit that is being merged.
 `docs(schema): …`). Body: `Closes #N` for each issue it closes, what changed and why in two
 paragraphs, the gate tail, the fragment you added, and the documents you updated.
 Every change to a rule, a vector, a format, a tool or a published claim gets a
-`changelog.d/<issue>-<slug>.md` fragment **in the same pull request**, naming changed rules
-by ID and citing `(#N)`. Breaking changes also need a `-migration.md` fragment.
-Leave `CHANGELOG.md` to release preparation. A fix round pushes to the **same branch**; never a second pull request for the
-same work.
+`changelog.d/<issue>-<slug>.md` fragment **in the same pull request**, citing `(#N)`.
+Name changed rules by ID. For bulk changes split the IDs by equipment family across
+fragments, or give the count and an absolute link to the issue's rule table. Every
+breaking marker needs a `-migration.md` fragment. Leave `CHANGELOG.md` to release
+preparation. A fix round pushes to the **same branch**; never a second pull request
+for the same work.
 
 **Merge.** `CI OK` is the one required status. Confirm that it **reported** green, not merely that
 nothing is red: a pull request with no checks looks like one with no failing checks. Also check
@@ -79,8 +81,8 @@ forward or reverted before the next change merges.
 ### Release
 
 On a preparation branch from current `development` with full history, set `version=X.Y.Z`
-without the `v`. Review `python3.12 scripts/changelog.py preview` and the commit links.
-Run `python3.12 scripts/changelog.py assemble --version "$version"` (add `--output FILE`
+without the `v`. Review `python3 scripts/changelog.py preview` and the commit links.
+Run `python3 scripts/changelog.py assemble --version "$version"` (add `--output FILE`
 for a rehearsal). Write `### Release highlights` by hand immediately below the new
 `## [X.Y.Z] - YYYY-MM-DD` heading, before the generated sections. Stage `CHANGELOG.md`
 and the fragment deletions, run the full gate and merge the preparation PR into `development`.
@@ -101,9 +103,9 @@ On the release commit, check for remaining fragments before tagging. Use the gen
 title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
 
 ```bash
-python3.12 scripts/changelog.py check --no-fragments
-python3.12 scripts/release/changelog_notes.py --version "$version" --title
-python3.12 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
+python3 scripts/changelog.py check --no-fragments
+python3 scripts/release/changelog_notes.py --version "$version" --title
+python3 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
   --full-url "https://github.com/jscott3201/open-control-library/blob/v$version/CHANGELOG.md"
 ```
 
@@ -115,7 +117,10 @@ python3.12 scripts/release/changelog_notes.py --version "$version" --max-chars 1
    vector to make it pass. A new scenario may be added, and is named in the pull request.
 2. **Rule logic changes only under an issue that says so.** Blocks, classes, parameters, wiring and
    thresholds of a fault rule or a routine graph are behaviour. A content id that changes is a
-   rule change and is listed in a `**Breaking (identity):**` fragment by rule ID.
+   rule change. Use `**Breaking (identity):**` instead of `**Rule behaviour:**` for
+   that edit, separately from any `**Engine pin:**` advance. Use `**Rule behaviour:**`
+   only for behaviour or host-contract changes with unchanged IDs. Vector or mutant
+   additions proving unchanged behaviour need no marker. See the [marker rules](changelog.d/README.md#markers).
 3. **Routine `status` stays `reference`, and `routines/generated-registry.json` stays empty.** Do
    not promote a reference bundle, rename a graph to imply deployment, or treat the empty
    deployment check as an execution test.
