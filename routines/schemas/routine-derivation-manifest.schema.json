@@ -11,7 +11,7 @@
         "@id": {
           "$ref": "https://open-control-library.example/schemas/routine-semantic-profile-v1.json#/$defs/absoluteUrn"
         },
-        "@type": {"const": "ocl:DerivationFunction"},
+        "@type": {"const": "oco:DerivationFunction"},
         "version": {
           "type": "string",
           "maxLength": 64,
@@ -27,7 +27,7 @@
         "@id": {
           "$ref": "https://open-control-library.example/schemas/routine-semantic-profile-v1.json#/$defs/absoluteUrn"
         },
-        "@type": {"enum": ["ocl:DerivedSignal", "ocl:DerivedAggregate"]},
+        "@type": {"enum": ["oco:DerivedSignal", "oco:DerivedAggregate"]},
         "id": {
           "$ref": "https://open-control-library.example/schemas/routine-common-v1.json#/$defs/localId"
         }
@@ -65,7 +65,7 @@
           "$ref": "https://open-control-library.example/schemas/routine-semantic-profile-v1.json#/$defs/absoluteUrn"
         },
         "local_class": {
-          "$ref": "https://open-control-library.example/schemas/routine-semantic-profile-v1.json#/$defs/oclClass"
+          "$ref": "https://open-control-library.example/schemas/routine-semantic-profile-v1.json#/$defs/ocoClass"
         },
         "value_kind": {
           "$ref": "https://open-control-library.example/schemas/routine-semantic-profile-v1.json#/$defs/valueKind"

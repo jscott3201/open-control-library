@@ -87,7 +87,10 @@ class RoutineSemanticTests(unittest.TestCase):
         )
         shapes = routine_semantics._parse_shapes(
             (self.root / routine_semantics.SHAPE_PATH).read_bytes(),
-            vocabulary,
+            {
+                "ocl": vocabulary,
+                "oco": routine_semantics._parse_extension(self.root, errors),
+            },
             errors,
         )
         self.assertEqual(errors, [])
@@ -346,7 +349,7 @@ class RoutineSemanticTests(unittest.TestCase):
             assert isinstance(value, Literal)
             self.assertEqual(value.datatype, XSD.double)
 
-    def test_software_source_signal_id_is_preserved_as_an_iri(self):
+    def add_software_source(self):
         signal_id = "urn:open-control-library:software-signal:north-zone-temperature"
         self.mutate(
             MANIFEST_PATH,
@@ -354,13 +357,17 @@ class RoutineSemanticTests(unittest.TestCase):
                 source={
                     "kind": "software-signal",
                     "signal_id": signal_id,
-                    "local_class": "ocl:SoftwareSignal",
+                    "local_class": "oco:SoftwareSignal",
                     "value_kind": "real",
                     "qudt_unit": "unit:DEG_C",
                     "member_id": "north-zone",
                 }
             ),
         )
+        return signal_id
+
+    def test_software_source_signal_id_is_preserved_as_an_iri(self):
+        signal_id = self.add_software_source()
         self.assertEqual(routine_semantics.validate(self.root), [])
 
         manifest, graph = self.parse_jsonld(MANIFEST_PATH)
@@ -368,6 +375,68 @@ class RoutineSemanticTests(unittest.TestCase):
         source = graph.value(input_id, OCL.source)
         self.assertIsNotNone(source)
         self.assertIn((source, OCL.signalId, URIRef(signal_id)), graph)
+
+    def test_signal_positions_require_their_own_class_hierarchy(self):
+        self.add_software_source()
+        profile = self.read_json(PROFILE_PATH)
+        manifest = self.read_json(MANIFEST_PATH)
+        bindings = [role["binding"] for role in profile["connector_roles"]]
+        software = next(b for b in bindings if b["kind"] == "software-signal")
+        derived = next(b for b in bindings if b["kind"] == "derived-signal")
+        source = manifest["inputs"][0]["source"]
+        unrelated = (
+            "oco:Energy_Recovery_Ventilation_Unit",
+            "oco:Chiller_Load_Sensor",
+            "oco:DerivationFunction",
+        )
+        derived_classes = (
+            "oco:DerivedSignal",
+            "oco:DerivedAggregate",
+            "oco:Expected_Fan_Air_Flow",
+            "oco:Max_Zone_Damper_Position",
+        )
+        for path, document, position, allowed, refused in (
+            (PROFILE_PATH, profile, derived, derived_classes, ("oco:SoftwareSignal",)),
+            (PROFILE_PATH, profile, software, ("oco:SoftwareSignal",), derived_classes),
+            (MANIFEST_PATH, manifest, source, ("oco:SoftwareSignal",), derived_classes),
+        ):
+            original = position["local_class"]
+            for term in allowed + unrelated + refused:
+                with self.subTest(path=path, kind=position["kind"], term=term):
+                    position["local_class"] = term
+                    self.write_json(path, document)
+                    if term in allowed:
+                        self.assertEqual(routine_semantics.validate(self.root), [])
+                    else:
+                        self.assert_error(
+                            f"class {term!r} is not valid for {position['kind']}"
+                        )
+            position["local_class"] = original
+            self.write_json(path, document)
+
+    def test_signal_classes_must_be_declared_by_the_extension(self):
+        profile = self.read_json(PROFILE_PATH)
+        binding = next(
+            role["binding"]
+            for role in profile["connector_roles"]
+            if role["binding"]["kind"] == "derived-signal"
+        )
+        for term in (
+            "ocl:DerivedAggregate",
+            "oco:Unknown_Class",
+            "oco:ActiveMemberCount",
+        ):
+            with self.subTest(term=term):
+                binding["local_class"] = term
+                self.write_json(PROFILE_PATH, profile)
+                self.assert_error(f"class {term!r} is absent")
+
+    def test_shape_extension_terms_require_a_declaration(self):
+        path = self.root / routine_semantics.SHAPE_PATH
+        path.write_text(
+            path.read_text().replace("oco:DerivedSignal", "oco:Unknown_Class")
+        )
+        self.assert_error("OCO term oco:Unknown_Class is absent")
 
     def test_ontology_pin_constants_and_local_vocabulary_hash_are_enforced(self):
         pin_path = "routines/ontology/ontology-pins.json"

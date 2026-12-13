@@ -37,8 +37,9 @@ routine inventories:
 - `ontology/ontology-pins.json` fixes the Brick 1.5.0, ASHRAE 223
   1.0.0-ppr.2.1 compatibility, QUDT 3.3.0, Open Control Ontology 0.1.0
   (`ontology/brick-extension.nt`) and local OCL identities.
-  `ontology/ocl-vocabulary.ttl` is the hashed Library-owned vocabulary for
-  software and derivation concepts. `ontology/shacl/` contains the SHACL Core
+  `ontology/ocl-vocabulary.ttl` holds the profile, connector-binding, manifest
+  and policy terms. The signal and derivation-function classes live in
+  `ontology/brick-extension.nt`. `ontology/shacl/` contains the SHACL Core
   graph used against the synthetic fixtures' RDF projections.
 
 `g36/coverage.json` references the scope manifest, remains `planned`, and makes
@@ -104,7 +105,8 @@ current entities. It does not mirror every JSON lexical or cross-document rule.
 
 Connector dataflow does not reclassify an S223 property as observable or
 actuatable. Topology strings are authoring requirements, not building-instance
-certification. Validation does not certify external ontology term existence,
+certification. Validation checks `oco:` classes against the verified extension.
+It does not certify the existence of Brick, ASHRAE 223 or QUDT terms,
 resolve fixture point references against production dictionaries, compare a
 profile to a production interface, or validate a building instance. Production
 semantic profiles, derivation manifests, point migrations, building-instance

@@ -1,4 +1,4 @@
-//! The Open Control Library's fault bundles, as data.
+//! The Open Control Library's fault bundles, point dictionaries and ontologies, as data.
 //!
 //! This crate hands out the files of each fault bundle exactly as the repository tracks
 //! them: the rule's CXF graph, its vector file and its card. It parses none of them, depends
@@ -8,6 +8,7 @@
 //! ```
 //! let bundle = open_control_library::bundle("AHU-0001").expect("the library has AHU-0001");
 //! assert_eq!(bundle.family(), "ahu");
+//! assert!(open_control_library::dictionary(bundle.family()).is_some());
 //! assert!(bundle.graph().starts_with(b"{"));
 //! assert!(bundle.card().starts_with("---\n"));
 //! assert_eq!(open_control_library::ENGINE_PIN.len(), 40);
@@ -56,6 +57,31 @@ pub const LIBRARY_COMMIT: Option<&str> = option_env!("OCL_LIBRARY_COMMIT");
 /// The bundle index, `registry.json`, as tracked. Only rows of kind `fault`
 /// have embedded bundle data.
 pub const REGISTRY: &[u8] = bundles::REGISTRY;
+
+/// The ontology pin record as tracked, including namespaces and vocabulary digests.
+pub const ONTOLOGY_PINS: &[u8] = bundles::ONTOLOGY_PINS;
+
+/// The library's own Turtle vocabulary, pinned by `local` in [`ONTOLOGY_PINS`].
+pub const LIBRARY_VOCABULARY: &[u8] = bundles::LIBRARY_VOCABULARY;
+
+/// The N-Triples extension to Brick, pinned by `oco` in [`ONTOLOGY_PINS`].
+pub const ONTOLOGY_EXTENSION: &[u8] = bundles::ONTOLOGY_EXTENSION;
+
+/// Every (family, tracked point dictionary bytes) pair, in ascending byte order of family.
+#[must_use]
+pub fn dictionaries() -> &'static [(&'static str, &'static [u8])] {
+    &bundles::DICTIONARIES
+}
+
+/// The point dictionary for an exact [`Bundle::family`] key, or `None`.
+/// The host follows the dictionary's own `imports`.
+#[must_use]
+pub fn dictionary(family: &str) -> Option<&'static [u8]> {
+    let all = dictionaries();
+    all.binary_search_by_key(&family, |&(key, _)| key)
+        .ok()
+        .map(|index| all[index].1)
+}
 
 /// The kind of a bundle, as `SCHEMA.md` defines kinds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -148,7 +174,46 @@ pub fn bundle(id: &str) -> Option<&'static Bundle> {
 #[cfg(test)]
 mod tests {
     use super::{ENGINE_PIN, Kind, LIBRARY_COMMIT, REGISTRY, bundle, bundles};
+    use super::{LIBRARY_VOCABULARY, ONTOLOGY_EXTENSION, ONTOLOGY_PINS, dictionaries, dictionary};
     use std::vec::Vec;
+
+    #[test]
+    fn dictionaries_resolve_by_exact_family_and_match_the_tree() {
+        let mut families: Vec<_> = std::fs::read_dir("points")
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .filter_map(|name| name.strip_suffix(".points.json").map(str::to_owned))
+            .collect();
+        families.sort();
+        assert_eq!(families.len(), dictionaries().len());
+        for (expected, &(family, bytes)) in families.iter().zip(dictionaries()) {
+            assert_eq!(family, expected);
+            assert_eq!(dictionary(family), Some(bytes));
+            assert_eq!(
+                bytes,
+                std::fs::read(format!("points/{family}.points.json")).unwrap()
+            );
+        }
+        for item in bundles() {
+            assert!(dictionary(item.family()).is_some());
+        }
+        assert_eq!(dictionary("AHU"), None);
+        assert_eq!(dictionary(""), None);
+    }
+
+    #[test]
+    fn ontology_roles_match_their_tracked_bytes() {
+        for (name, bytes) in [
+            ("ontology-pins.json", ONTOLOGY_PINS),
+            ("ocl-vocabulary.ttl", LIBRARY_VOCABULARY),
+            ("brick-extension.nt", ONTOLOGY_EXTENSION),
+        ] {
+            assert_eq!(
+                bytes,
+                std::fs::read(format!("routines/ontology/{name}")).unwrap()
+            );
+        }
+    }
 
     fn is_commit(text: &str) -> bool {
         text.len() == 40 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
