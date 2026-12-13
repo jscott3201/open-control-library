@@ -84,13 +84,13 @@ first real case exceeds the applicable limit.
 These are the [four replacements](https://github.com/jscott3201/open-control-library/issues/123)
 and one alias correction. Other live Brick names stand unless section 3.5 gives a position.
 
-| Today | Brick class |
-|---|---|
-| `sys#chw_flow` | `Leaving_Chilled_Water_Flow_Sensor` |
-| `sys#hw_flow` | `Leaving_Hot_Water_Flow_Sensor` |
-| `zone#zone_temp_sp_htg` | `Heating_Zone_Air_Temperature_Setpoint` |
-| `zone#zone_temp_sp_clg` | `Cooling_Zone_Air_Temperature_Setpoint` |
-| `vav#vav_dat` | `Supply_Air_Temperature_Sensor` |
+| Today | Brick class from slice 1 | `brick` at `c0bfc4ec` |
+|---|---|---|
+| `sys#chw_flow` | `Leaving_Chilled_Water_Flow_Sensor` | `Chilled_Water_Supply_Flow_Sensor` |
+| `sys#hw_flow` | `Leaving_Hot_Water_Flow_Sensor` | `Hot_Water_Supply_Flow_Sensor` |
+| `zone#zone_temp_sp_htg` | `Heating_Zone_Air_Temperature_Setpoint` | `Zone_Air_Heating_Temperature_Setpoint` |
+| `zone#zone_temp_sp_clg` | `Cooling_Zone_Air_Temperature_Setpoint` | `Zone_Air_Cooling_Temperature_Setpoint` |
+| `vav#vav_dat` | `Supply_Air_Temperature_Sensor` | `Discharge_Air_Temperature_Sensor` |
 
 **Settled.** All eight of these entries carry `derivation`. The
 [November four](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7244008042)
@@ -166,9 +166,12 @@ and `sys#virtual_value` carry `derivation`; none takes a derived class.
 
 **Settled** by the [software-role ruling](https://github.com/jscott3201/open-control-ontology/issues/11#issuecomment-7664272325).
 For both AHU roles `derivation` describes the host computation without a registry function.
-`local_day` has zero point inputs: increment the local civil date ordinal once per calendar
-day, even on a 23- or 25-hour day. `sample_ok` is specific to the detector instance. Require
-one fresh, valid observation of its setpoint in the sample slot and independent fan proof.
+`local_day` is the increasing local date ordinal with zero point inputs. `sample_ok` combines
+setpoint freshness and fan proof for the detector instance.
+
+**Checked — existing dictionary contract** ([AHU entries](https://github.com/jscott3201/open-control-library/blob/81e8c918/points/ahu.points.json#L352-L373)).
+Advance the ordinal once per local calendar day, even on a 23- or 25-hour day. Require
+one fresh, valid setpoint observation in the sample slot and independent fan proof.
 Only if proof is not installed may measured speed above 20% stand in. Missing or stale
 evidence fails the gate; keep clocking the date.
 
@@ -410,6 +413,8 @@ after slice 1 verifies both vocabularies and before the fault rename. Change the
   types (14, 30) and software-source class reference (68). In
   `routines/schemas/routine-semantic-profile.schema.json` extend the shared JSON-LD context
   with `oco` and replace the `oclClass` restriction (20, 225–226, 243–244) for signal classes.
+  Use `^oco:[A-Z][A-Za-z0-9_]*$` so concrete classes such as `oco:Max_Zone_Damper_Position`
+  fit the same schema.
 - In `tools/lint/routine_semantics.py` update the pinned digest, shape term checks and
   `_check_local_class` to validate each namespace against its own verified graph. Update
   `tools/lint/tests/fixtures/routine_semantics/routine-derivation-manifest.jsonld` and
@@ -458,8 +463,23 @@ applies after review and merge. Each slice has its own evidence. **Proposed chec
    `.github/scripts/check_workflow_gates.py`. Of these ontology inputs fetch only Brick and
    QUDT by digest in the gate. Commit section 5's `.nt`, extend `routine_semantics.py`'s
    closed `ONTOLOGY_FILES` and pin checks, and have `point_semantics` load verified Brick
-   and the digest-checked tracked `.nt`. Refusal fixtures prove bad digests,
-   unknown, deprecated or aliased terms, wrong parents and overlong names fail.
+   and the digest-checked tracked `.nt`.
+
+   Keep the gate green in this slice. Change **metadata only** in the live dictionaries:
+
+   - In all 15 `namespaces` records set `brick.verified_version` to `1.5.0` and both
+     `quantitykind.verified_version` and `unit.verified_version` to `QUDT 3.3.0`.
+     `point_semantics.py` requires exact agreement with the pins.
+   - Apply section 3.2's five `brick` corrections (four deprecated classes and one alias).
+     Change `s223.quantitykind` from `PressureDifference` to `Pressure` for `chw#dp_sp`
+     and `pmp#pump_dp`. QUDT 3.3.0 has no `PressureDifference`.
+
+   **Checked** at `c0bfc4ec`: these are the only corrections among 124 non-null Brick
+   values and 119 quantity kinds. All `qudt_unit` and `s223.unit` values resolve.
+   Keep every input `name`, graph, vector, mutant and `content_id` unchanged. Reject bad
+   digests and unknown, deprecated or aliased terms now. Exercise the new `class`, `component`,
+   `equipment_class`, `oco` ancestry and name-length rules only in refusal fixtures until
+   slice 3 adds `namespaces.oco` and enforces the new schema on the live dictionaries.
 2. **Data package ([GitHub #128](https://github.com/jscott3201/open-control-library/issues/128)).**
    Ship dictionaries, pins and verified `.nt` through an additive API. Perform section 5.1's
    routine migration in the same change. Check package contents
