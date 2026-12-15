@@ -253,7 +253,7 @@ from `receipt.json`, and the names of the receipt fields are those of `docs/desi
 ```yaml
 verified:
   content_id: "oce:canon1:<64 hex digits>"
-  engine_version: "0.9.0"
+  engine_version: "0.11.0"
   spec_id: "spec:fnv1a128:<32 hex digits>"
   mutants: { caught: 2, total: 2 }
 ```
@@ -278,7 +278,7 @@ the tool built from it (V-4).
 | I-3 | A bundle id is never reused, and a bundle is not renamed without an issue that says so. | reader |
 | I-4 | The `sequence` statement of `graph.oce` names the bundle id in lower case with hyphens as underscores. | the bundle lint reads the root `@id` of `graph.cxf.jsonld`, which is the namespace followed by that name |
 | I-5 | `graph.cxf.jsonld` and every mutant's CXF are emitted under `urn:open-control-library:bundle:`. | G-3 and M-3 emit with that namespace and compare bytes |
-| I-6 | A sequence name is at most 64 bytes, which the text form requires of any name. | `oce validate`, `invalid-name` |
+| I-6 | Each authored name is at most 128 bytes. Each qualified identity, including namespace, root prefix, sequence, separators, local name and any port or parameter suffix, is at most 512 bytes. | `oce validate` and `oce emit` with the bundle namespace, `invalid-name` |
 
 ## The verified bar
 
@@ -1251,7 +1251,7 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`df80f1f7`, engine version `0.9.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`ae0c91e4`, engine version `0.11.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;
 no contract here relies on an unpinned engine branch. The routines were written by hand,

@@ -70,7 +70,7 @@ validation:
     notes: "7,610 loaded/settled evaluated ticks across 16 windows after an 1800 s lead; per-object outlet temperature is compared with the shared condenser-loop target, positive fan electricity is run proof, and Air Flow Rate Ratio x100 is an effective-airflow proxy rather than mechanical VFD feedback. January had zero evaluable loaded windows and is not counted"
 verified:
   content_id: "oce:canon1:b4ce45ecdea81c40a0a92a81daa4925ff8bfd655a024156556daf1b8e08c54a5"
-  engine_version: "0.9.0"
+  engine_version: "0.11.0"
   spec_id: "spec:fnv1a128:76aca55fb039e1c3772a72acbddb629f"
   mutants: { caught: 3, total: 3 }
 ---
