@@ -60,7 +60,7 @@ emissions:
   method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:3a13b6a81ff39cf9e3b09bb0ca18e0b1a4043d1e89e1744ad9f5aa2b30eca3e7"
-  engine_version: "0.9.0"
+  engine_version: "0.11.0"
   spec_id: "spec:fnv1a128:77a7a77de35a693a7d8e5baf1819d2c5"
   mutants: { caught: 4, total: 4 }
 ---
