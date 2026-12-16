@@ -124,8 +124,9 @@ allows equality or upward traversal in the verified index. Require an explicit
 
 For any non-null served scope check owner service (`part`: anchor service)
 by `feeds` or positive `service`. A negative for that same relationship disproves
-it; service elsewhere alone does not. A different recorded owner or part parent
-with no matching one is `wrong-scope`; no recorded link is `missing-ownership`.
+it; service elsewhere alone does not. For the use's selector, a different owner
+or part parent with no match is `wrong-scope`; no link is `missing-ownership`.
+Recipe **source** ownership is a separate test below.
 Null where context, anchor or served scope is required gives `missing-scope`.
 Constraint scope identifies the shared instance, not every point's owner.
 For example, HW-0003's site OAT and loop-serving pump both have Boiler context;
@@ -155,8 +156,9 @@ The Integer graph alone cannot supply that identity, order or range. Require
 equal identity and ordered triples, and delivered bounds within those codes.
 
 By [owner decision](https://github.com/jscott3201/open-control-library/issues/255#issuecomment-7785803977),
-every Real use requires explicit quantity and scale **independent of delivery**,
-even without graph quantity. `quantity_refs` and `scale_refs` are subsets of
+every proven Real match requires explicit quantity and scale **independent
+of delivery**, even without graph quantity. A valid request may describe
+missing evidence, never waive the test. `quantity_refs` and `scale_refs` are subsets of
 the use's `source_ids` citing each requirement; review their support at freeze.
 The CXF itself may be cited for a present effective quantity or unit.
 Use `[]` for no citation. A null or uncited Real requirement is a gap even if
@@ -205,19 +207,22 @@ mixed feedback/command, [SYS](https://github.com/jscott3201/open-control-library
 command-only maxima without absence proof, and AHU-0031 measured
 `Damper_Position_Sensor` only.
 
-Mandatory single-change controls on a confirmed, otherwise unique valid recipe
-(`unique` on success). Each reason targets the **output IRI**. Stop dependent
-checks at the first failing stage; check all members at a reached stage.
+Removing a method while a recipe still references it is `invalid-request`
+(`dangling`, exit 2), not a decision. For the mandatory controls below keep
+the output independently declared and otherwise uniquely valid. Test in table
+order: recipe, population, alternative, source type, source ownership, feedback.
+Stop dependent checks at the first failing stage; check all members at a
+reached stage. For scalars and aggregates alike, target the **output IRI**.
 
 | Change | Reason | Decision |
 | --- | --- | --- |
-| No method or recipe | `missing-derivation` | insufficient |
-| Wrong method link, function, text or aggregate mode | `wrong-derivation` | incompatible |
+| Remove recipe alone, or also its otherwise unreferenced method | `missing-derivation` | insufficient |
+| Link to another use's existing method, or wrong function, text or aggregate mode | `wrong-derivation` | incompatible |
 | Aggregate population ID null | `missing-population` | insufficient |
 | Empty population, population scope mismatch, missing, repeated or extra group member | `wrong-population` | incompatible |
-| Empty aggregate source list, wrong count, branch, class or fallback (even `none` on both sides for a mixed maximum's command) | `wrong-derivation` | incompatible |
-| Source type or ownership unproved | `missing-class` or `missing-ownership` | insufficient |
-| Source owned only by another member | `wrong-ownership` | incompatible |
+| Empty aggregate source list, wrong count, branch, alternative class list or fallback (even `none` on both sides for a mixed maximum's command) | `wrong-derivation` | incompatible |
+| Selected source has no asserted type / only types disjoint from the required exact class | `missing-class` / `wrong-class` | insufficient / incompatible |
+| No source owner / only owners outside the allowed set (scalar: anchor or explicit parts; aggregate: that member, not another member or a nonmember) | `missing-ownership` / `wrong-ownership` | insufficient / incompatible |
 | Required feedback fact absent / true / contradictory | `missing-feedback` / `wrong-feedback` / `fact-conflict` | insufficient / incompatible / insufficient |
 
 ## Decisions and the private answer
@@ -263,7 +268,8 @@ If class is absent, report only `no-confirmed-mapping` (keep all six evidence
 tuples). Claim gaps block selection before site checks; retain hits and facts but
 do not score them. One diagnostic exception: for an asserted derivation with no
 recipe report `missing-derivation` on each hit, even tentative `m`. This
-does not authorize the method. After claims pass, check use requirements
+does not authorize the method. Missing requirements remain gaps on tentative
+rows, but emit no requirement diagnostics until claims pass. Then check requirements
 before candidate tests. A requirement gap gives `insufficient`; do not also
 report missing delivery or `no-candidate` for that use.
 
@@ -308,7 +314,10 @@ remove required selector, propose `[]`, or omit the Real quantity requirement.
 Expect respectively `missing-claim(null)`, `no-candidate(null)` or
 `missing-quantity-requirement(null)` there and only `missing-assignment(null)`
 on the second. Both insufficient, null selections, ineligible. If both have
-their own gaps neither gets a partner reason.
+their own gaps neither gets a partner reason. For a direct pair with an
+`own equipment` selector (exact type) on the first use, constraint `r`, scope `A` and
+pairing `yes1`, both rows keep `r,A` and lose `yes1` in all three variants.
+Only `[]` also removes the first point's exclusive facts from both rows.
 
 In an unblocked component, prune locally rejected choices.
 For every complete tuple check **all** constraints in declared input order.
@@ -347,8 +356,9 @@ An unrelated refusal cannot erase a local match.
   and ownership IDs, including linking part edges. For equipment include the shortest proof per matching
   asserted type (tie: smallest IRI sequence); equality needs no edge. On failure
   include all reachable edge IDs. Retain all direct witnesses, not a first hit.
-* For joint checks union local facts across the component plus its constraint
-  and scope IDs and all pairing IDs for tested tuples, positive and negative.
+* Every row, even in a blocked component, gets the union of local facts
+  plus constraint and scope IDs. Add pairing IDs only for tested tuples,
+  positive and negative; blocked components therefore include none.
   `sources` is exactly the union of `source_ids` on included rows. Missing facts
   contribute no IDs; the requirement and reason witness the gap.
 
@@ -389,7 +399,9 @@ For `p,t`, `R=[null,"Pa","http://qudt.org/vocab/unit/PA",null]`; for `m`,
 `R=[null,"%","http://qudt.org/vocab/unit/PERCENT",null]`. `D` has the same
 slots except synthetic quantity `Pressure` for `p,t` and `dimensionless` for
 `m`. Leave required quantities uncited and null: provisional claims stop
-these rows before requirement checks. Other arrays empty.
+these rows before requirement checks. Hypothetically confirming the claims
+alone with `Q=[]` still gives `insufficient` on all three Real inputs:
+`missing-quantity-requirement(null)`. Other arrays empty.
 The shorthand describes synthetic facts, not installed wiring.
 
 | Suffix | Candidates / leads | Decision, reason codes | Facts (also `A`, `uX`, `dX`, `ta`) |
