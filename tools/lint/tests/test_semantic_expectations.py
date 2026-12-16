@@ -278,6 +278,56 @@ class SemanticSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "local mode codes disagree"):
             interface_type(mode, types, card)
 
+    def test_unknown_interface_version_cannot_reuse_the_current_shape(self):
+        source = ROOT / "routines/g36/zones/thermal/zone-state"
+        card = front_matter((source / "card.md").read_text())
+        interface = read(source / "interface.json")
+        interface["schema"] = "cxf-library/routine-interface/v4"
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            (scratch / "interface.json").write_text(json.dumps(interface))
+            with self.assertRaisesRegex(
+                ValueError, "unsupported routine interface schema"
+            ):
+                list(source_rows(scratch, card, {}, {}))
+
+    def test_routine_units_must_agree_across_alias_text_and_cxf(self):
+        source = ROOT / "routines/g36/zones/thermal/zone-state"
+        card = front_matter((source / "card.md").read_text())
+        interface = read(source / "interface.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            authored = scratch / "graph.oce"
+            text = (source / "graph.oce").read_text()
+            authored.write_text(text)
+            (scratch / "graph.cxf.jsonld").write_bytes(
+                (source / "graph.cxf.jsonld").read_bytes()
+            )
+            path = scratch / "interface.json"
+            path.write_text(json.dumps(interface))
+            baseline = list(source_rows(scratch, card, {}, {}))
+            check_boundary(scratch, baseline)
+
+            fraction = next(t for t in interface["types"] if t["id"] == "fraction")
+            fraction["unit"] = "K"
+            path.write_text(json.dumps(interface))
+            changed = list(source_rows(scratch, card, {}, {}))
+            with self.assertRaisesRegex(
+                ValueError, r"heating_loop.*source unit differs"
+            ):
+                check_boundary(scratch, changed)
+
+            path.write_bytes((source / "interface.json").read_bytes())
+            authored.write_text(
+                text.replace(
+                    "cooling_loop : Real @unit 1", "cooling_loop : Real @unit K"
+                )
+            )
+            with self.assertRaisesRegex(
+                ValueError, r"cooling_loop.*primitive or unit differs"
+            ):
+                check_boundary(scratch, baseline)
+
     def test_declaration_checks_do_not_accept_matching_totals_alone(self):
         source = ROOT / "faults/ahu/AHU-0023"
         rows = [s for s in frozen() if s.bundle == "AHU-0023"]

@@ -243,6 +243,8 @@ def source_rows(directory: Path, card, dictionaries, pins):
     else:
         path = directory / "interface.json"
         interface = read(ROOT / path)
+        if interface.get("schema") != "cxf-library/routine-interface/v3":
+            raise ValueError(f"{path}: unsupported routine interface schema")
         if interface["canonical_id"] != bundle:
             raise ValueError("wrong routine class")
         types = unique((t["id"], t) for t in interface["types"])
