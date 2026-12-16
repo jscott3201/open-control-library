@@ -112,17 +112,18 @@ class BindingEvidence(unittest.TestCase):
         sites = [fan_site(case, STAND_IN) for case in FAN_CASES] + list(
             other_sites(STAND_IN)
         )
-        self.assertEqual(len(sites), 20)
+        self.assertEqual(len(sites), 22)
+        self.assertEqual(sum(r["eligible"] for r in SITE_RESULTS.values()), 2)
         self.assertEqual(
             set(unique((s["scenario"], s) for s in sites)), set(SITE_RESULTS)
         )
         self.assertEqual(
             digest(encoded(sites)),
-            "ae1ec450e888cacc87c1c6b5837f0aac38695e88fc1bae36d1c28c7f5626f368",
+            "e211395b39bb88c2c908932d1a81ceba162f94148b4c1be8f419f15a2812a361",
         )
         self.assertEqual(
             digest(encoded(SITE_RESULTS)),
-            "ec72071a9b07f142430e3238d47da39879ced53dfda5dadee7615c65ddc2191d",
+            "95b228e913317522a2248b2a444cd8ad6033c965689247c966fc6ff26a4d5730",
         )
         counts = Counter()
         for site in sites:
@@ -149,8 +150,38 @@ class BindingEvidence(unittest.TestCase):
             )
         self.assertEqual(
             counts,
-            {"determinate": 6, "ambiguous": 2, "incompatible": 7, "insufficient": 53},
+            {"determinate": 11, "ambiguous": 2, "incompatible": 7, "insufficient": 54},
         )
+
+    def test_damper_commissioning_only_in_controls(self):
+        baseline = request("VAV-0005", STAND_IN)
+        self.assertIsNone(baseline["host"]["uses"][0][6][0])
+        self.assertEqual(baseline["host"]["uses"][0][8], [])
+        sites = {s["scenario"]: s for s in other_sites(STAND_IN)}
+        for scenario in ("zone-damper", "fan-damper"):
+            req = sites[scenario]
+            self.assertIn(
+                [
+                    "stroke",
+                    "467f2a3a493ebea2eab044ec59bda99348638c2f",
+                    "tools/lint/tests/fixtures/binding/damper-commissioning.txt",
+                    "386b4e926c0f1a64357eec3f10ec4c215ecfe1fc575543dac83f90db6dea8dae",
+                ],
+                req["sources"],
+            )
+            self.assertEqual(
+                req["host"]["uses"][0][6:],
+                [
+                    ["dimensionless", "%", UNIT + "PERCENT", None],
+                    ["c", "d", "g", "stroke"],
+                    ["stroke"],
+                    ["d"],
+                ],
+            )
+            self.assertEqual(
+                SITE_RESULTS[scenario]["rows"][0]["sources"], ["c", "d", "g", "stroke"]
+            )
+            self.assertEqual(req["host"]["domains"], baseline["host"]["domains"])
 
     def test_permutations_and_mutations(self):
         site = fan_site("foreign", STAND_IN)

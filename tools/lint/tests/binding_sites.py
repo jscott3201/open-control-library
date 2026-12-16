@@ -1,6 +1,15 @@
 """Independent request edits for real, unchanged subjects. Reset for every case."""
 
-from tools.lint.tests.binding_literals import BRICK, SITE, TERMS, TYPE, iri
+from tools.lint.tests.binding_literals import (
+    BRICK,
+    DATA,
+    ROOT,
+    SITE,
+    TERMS,
+    TYPE,
+    digest,
+    iri,
+)
 from tools.lint.tests.binding_requests import domain, request
 
 FAN = "AHU-0031"
@@ -84,14 +93,32 @@ def other_sites(index):
         ("zone-damper", "Zone_Damper"),
         ("fan-damper", "Supply_Fan"),
     ):
-        # VAV-0005 card, min_oscillation_amplitude and Detection Logic:
-        # relative stroke (a 10% peak-to-peak swing about mean position
-        # corresponds to +/-5 points). Explicit additional card citation.
+        # Additional synthetic commissioning requirement, not a card claim.
         req = request("VAV-0005", index)
         req["scenario"] = case
-        req["host"]["uses"][0][6][0] = "dimensionless"
-        req["host"]["uses"][0][8] = ["c"]
+        policy = DATA / "damper-commissioning.txt"
+        req["sources"].append(
+            [
+                "stroke",
+                "467f2a3a493ebea2eab044ec59bda99348638c2f",
+                str(policy.relative_to(ROOT)),
+                digest(policy.read_bytes()),
+            ]
+        )
+        use = req["host"]["uses"][0]
+        use[6][0] = "dimensionless"
+        use[7].append("stroke")
+        use[8] = ["stroke"]
         next(t for t in req["triples"] if t[0] == "tv")[3] = iri(class_name)
+        yield req
+    for case in ("feeds-loop", "opposed-feeds"):
+        req = request("HW-0003", index)
+        req["scenario"] = case
+        req["triples"].append(["wl", SITE + "w", BRICK + "feeds", SITE + "l"])
+        if case == "feeds-loop":
+            req["host"]["service"].clear()
+        else:
+            req["host"]["service"][0][3] = False
         yield req
     for case, service in (("unserved", False), ("unknown-service", None)):
         req = request("HW-0003", index)

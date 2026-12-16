@@ -256,14 +256,18 @@ def synthetic(case):
         "mixed": "Chiller",
         "evaporator": "HVAC_Equipment",
         "joint": "Chiller",
+        "distinct": "Chiller",
     }.get(model, "Air_Handling_Unit")
     for token in MODELS[model]:
-        if token.startswith(("role:", "pair:")):
+        if token.startswith(("role:", "pair:", "distinct:")):
             relation, scope = token.split(":")
             host["constraints"].append(
                 ["r", relation, scope, list(paths.values()), ["fixture"]]
             )
-            host["pairings"].append(["yes1", "r", [SITE + k for k in paths], True])
+            if relation == "distinct":
+                proposals = [[paths["x"], [SITE + "x"]], [paths["y"], [SITE + "y"]]]
+            else:
+                host["pairings"].append(["yes1", "r", [SITE + k for k in paths], True])
         elif token == "joint":
             joint(host, triples, paths)
             proposals = [[paths[k], [SITE + k, SITE + k + "2"]] for k in paths]
@@ -362,6 +366,8 @@ def change(edit, host, triples, paths, proposals, declarations):
         ids["d" + x][2]["class"] = args[1]
     elif op == "empty":
         proposals.append([paths[x], []])
+    elif op == "reuse":
+        proposals[1][1] = [SITE + "x"]
     elif op == "cross":
         ids["yes1"][3] = False
     elif op == "remove":

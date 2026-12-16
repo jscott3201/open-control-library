@@ -11,6 +11,7 @@ actuator x:cmd:device:drive:cesuq y:pos:device:position:cesuq role:X
 process x:value:loop:process:cesu y:target:loop:setpoint:cesu role:L
 space x:exhaust:exhaust:exhaustFan:csu y:supply:supply:supplyFan:csu z:schedule:space:occupied:cu pair:Z
 joint x:status:unit:run:ceu y:status:unit:run:ceu z:status:unit:run:ceu joint
+distinct x:status:unit:run:ceu y:status:unit:run:ceu distinct:A
 damper x:damper:unit:maxMeasured:ceuqd maximum:damper
 commands x:commands:plant:maxCommands:cuqd maximum:commands
 mixed x:mixed:chiller:maxMixed:ceuqd maximum:mixed

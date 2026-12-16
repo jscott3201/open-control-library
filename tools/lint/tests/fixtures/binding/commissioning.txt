@@ -10,6 +10,7 @@ process Single VFD loop l. Both process measurement and target are dimensionless
 space Supply AHU serves exhausted space z with this schedule; exhaust owns its proof.
 pair Both supply and return readings are absolute thermodynamic air temperatures in K (QUDT K) on the same AHU. First requires explicit own-equipment type.
 joint x and y agree, y and z agree, z and x differ. Each relation separately satisfiable.
+distinct Require two different run proof point IRIs on the same chiller; reusing a single proof for both inputs is prohibited.
 temp Absolute thermodynamic air temperature in K, QUDT K, inclusive 0 through 400.
 difference Signed hydronic coil water temperature drop (entering minus leaving) at this AHU. TemperatureDifference in K (QUDT K), no absolute offset.
 ratio Dimensionless relative actuator travel, % (PERCENT), 0 closed to 100 fully open. A fraction of full stroke on scale 1 (UNITLESS) is not interchangeable.

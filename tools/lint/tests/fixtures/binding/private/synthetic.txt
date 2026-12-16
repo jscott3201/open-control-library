@@ -3,6 +3,7 @@ fan-proof fan yes fan s:9:P:unique
 opaque-only fan no emptyFan s:opaque:E:no-confirmed-mapping
 dissent fan yes fan s:dissent:P:tentative-dissent,unique
 conflicting-classes fan no fan s:conflict:L:claim-conflict
+mixed-tentative fan no fan s:tentative:L:provisional,unspecified
 missing-selector fan no noSelector s:selector:I:missing-claim
 temperature temp yes temp t:temp:P:unique
 no-graph-slots temp yes temp t:temp:P:unique
@@ -44,6 +45,8 @@ exhaust-space space yes space x:147:P:unique y:148:P:unique z:schedule:P:unique
 other-space space no denied x:147:R:no-assignment@ y:148:R:wrong-service@ z:schedule:R:no-assignment@
 unknown-space space no unknown x:147:I:- y:148:I:missing-service@ z:schedule:I:-
 disjoint joint no joint x:31:J:no-assignment@,wrong-pair@ y:31:J:no-assignment@,wrong-pair@ z:31:J:no-assignment@,wrong-pair@
+separate-proofs distinct yes distinct x:31:P:unique y:31:P:unique
+reused-proof distinct no reused x:31:R:no-assignment@,wrong-distinct@ y:31:R:no-assignment@,wrong-distinct@:x
 zone-maximum damper yes damper x:14:Drecipe:unique
 command-maximum commands yes commands x:143:Drecipe:unique
 mixed-maximum mixed yes mixed x:38:Drecipe:unique

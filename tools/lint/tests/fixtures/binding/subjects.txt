@@ -3,6 +3,7 @@ fan Boolean - - - - C9
 opaque Boolean - - - - opaque
 dissent Boolean - - - - opaque C9 Tcommand
 conflict Boolean - - - - opaque C9 Ccommand
+tentative Boolean - - - - T9 U9
 selector Boolean - - - - C9-no-selector
 temp Real 0 400 ThermodynamicTemperature K Ctemp
 bare Real 0 400 - - Ctemp

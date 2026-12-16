@@ -3,6 +3,7 @@ fan-proof fan -
 opaque-only fan subject:s:opaque
 dissent fan subject:s:dissent
 conflicting-classes fan subject:s:conflict
+mixed-tentative fan subject:s:tentative
 missing-selector fan subject:s:selector
 temperature temp -
 no-graph-slots temp subject:t:bare refs:t:fixture
@@ -44,6 +45,8 @@ exhaust-space space -
 other-space space deny:serva
 unknown-space space remove:serva
 disjoint joint -
+separate-proofs distinct -
+reused-proof distinct reuse
 zone-maximum damper -
 command-maximum commands -
 mixed-maximum mixed -

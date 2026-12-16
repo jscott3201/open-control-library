@@ -29,7 +29,7 @@ from tools.lint.tests.test_binding_evidence import facts
 class SyntheticBinding(unittest.TestCase):
     def test_controls_are_separate_and_complete(self):
         self.assertEqual(CASES.keys(), PRIVATE.keys())
-        self.assertEqual(len(CASES), 85)
+        self.assertEqual(len(CASES), 88)
         counts, plans = Counter(), Counter()
         for case in CASES:
             with self.subTest(case=case):
@@ -66,9 +66,40 @@ class SyntheticBinding(unittest.TestCase):
                         self.assertIn(hit, [d[1] for d in req["host"]["domains"]])
                     self.check_records(req["declarations"][point], row["claims"])
         self.assertEqual(
-            counts, {"incompatible": 45, "insufficient": 40, "determinate": 25}
+            counts, {"incompatible": 47, "insufficient": 41, "determinate": 27}
         )
-        self.assertEqual(plans, {False: 66, True: 19})
+        self.assertEqual(plans, {False: 68, True: 20})
+
+    def test_population_scope_is_not_a_use_or_constraint_scope(self):
+        req = synthetic("other-population")
+        self.assertEqual(facts(req)["pop"][1], "B")
+        self.assertEqual(facts(req)["recipe"][2], "L")
+        self.assertEqual(facts(req)["ux"][2:5], ["A", "L", None])
+        self.assertFalse(req["host"]["constraints"])
+        row = synthetic_result("other-population")["rows"][0]
+        self.assertIn("pop", row["facts"])
+        self.assertNotIn("B", row["facts"])
+
+    def test_distinct_and_tentative_transcriptions(self):
+        repeated = synthetic("reused-proof")
+        self.assertEqual(repeated["host"]["pairings"], [])
+        self.assertEqual(
+            [p[1] for p in repeated["proposals"]], [[SITE + "x"], [SITE + "x"]]
+        )
+        for row in synthetic_result("reused-proof")["rows"]:
+            self.assertEqual(row["candidates"], [SITE + "x"])
+            self.assertEqual(
+                row["reasons"],
+                [["no-assignment", SITE + "x"], ["wrong-distinct", SITE + "x"]],
+            )
+        mixed = synthetic_result("mixed-tentative")["rows"][0]
+        self.assertEqual(
+            mixed["reasons"], [["provisional", None], ["unspecified", None]]
+        )
+        self.assertEqual(mixed["leads"], [SITE + "s"])
+        self.assertEqual(
+            [o[:3] for o in mixed["claims"][0][3]], [[0, 0, True], [1, 1, None]]
+        )
 
     def test_reference_closure_mutations(self):
         for case, kind, array, index, value in (
@@ -220,7 +251,7 @@ class SyntheticBinding(unittest.TestCase):
                 self.assertEqual(position, index)
                 token = records[record]
                 self.assertNotEqual(token, "opaque")
-                self.assertIs(flag, token.startswith("T"))
+                self.assertIs(flag, {"T": True, "C": False, "U": None}[token[0]])
                 cls, equipment, selector, scale, method = DECLARATIONS[token[1:]]
                 if field == "class":
                     self.assertEqual(obj["value"], iri(cls))
@@ -254,11 +285,11 @@ class SyntheticBinding(unittest.TestCase):
         data = [DECLARATIONS, SUBJECTS, POLICY, [synthetic(c) for c in CASES]]
         self.assertEqual(
             digest(encoded(data)),
-            "8fb936489e194adaf09a7b1102c6995169c29ec421726f7eda73f9fc4272223c",
+            "9b526ee5c7f079e57acbad7f646a136a8663c9cce9022c3910406c2af85edce5",
         )
         self.assertEqual(
             digest(encoded([synthetic_result(c) for c in PRIVATE])),
-            "71423d907d78a794f006488580bfcf4db0aabe3492e36d0d16be481ec1bc95f2",
+            "11ea113f985bf0d183ed2dfdadbf8eb067b51dae3ef6cc02717b8b4e6221204f",
         )
 
     def test_proposal_and_discovery_are_distinct(self):

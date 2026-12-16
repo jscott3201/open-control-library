@@ -67,8 +67,15 @@ each card's `points` entry.
   temperatures at particular locations or targets, not rises or splits.
 * `W` (`Power`): 28,71,115 explicitly describe electrical input power.
 * `D` (`dimensionless`): 8,63,122,167 describe relative actuator travel,
-  with endpoints closed and fully open. The VAV-0005 controls separately
-  cite the card's relative stroke calculation; baseline 166 leaves it open.
+  with endpoints closed and fully open. Baseline 166 leaves quantity open:
+  VAV-0005's oscillation amplitude does not define the travel reference.
+  Only `zone-damper` and `fan-damper` add the synthetic `stroke` citation,
+  [damper-commissioning.txt](damper-commissioning.txt) at `467f2a3a`.
+  It requires dimensionless opening relative to fully open, consistent
+  with Brick 1.5.0 `Damper_Position_Sensor`'s `skos:definition`. The scale
+  citation stays `d` and delivery is unchanged. Verify the source bytes
+  at freeze; retain the cited commit or re-anchor this identical file to
+  a reviewed durable commit before qualification.
 * No generic pressure versus differential or mass versus volume choice
   from a unit. Leave 37,49,50,61,62,66,94,113,163–166 uncited. Also leave
   tentative fault quantities open. The interface explicitly names the
@@ -95,16 +102,18 @@ classes, even empty. `private/prose.txt` is keys then exact remainder.
 add use, type and domain; `U0` just use). `&scope:keys` means copy the
 union of those witnesses, `r`, scope and their citations to every member;
 `&scope+:keys` additionally cites `yes1`. No scoring, lookup of site hits
-or propagation of outcomes. The 20 real-subject site controls are separate
+or propagation of outcomes. The 22 real-subject site controls are separate
 (`binding_sites.py`, `private/fan.txt`, `binding_private_sites.py`):
-68 rows, 6 determinate, 53 insufficient, 7 incompatible, 2 ambiguous.
+74 rows, 11 determinate, 54 insufficient, 7 incompatible, 2 ambiguous,
+2 eligible plans. `feeds-loop` witnesses HW pump service by `wl` alone;
+`opposed-feeds` retains both `wl` and the contradicting `servw`.
 The strict subclass is a synthetic stipulation only; never add point edges
 to the equipment index.
 
 ## Detached synthetic subjects
 
-The other **85 controls** (110 input decisions: 25 determinate, 40
-insufficient, 45 incompatible, 0 ambiguous; 19 eligible plans) are
+The other **88 controls** (115 input decisions: 27 determinate, 41
+insufficient, 47 incompatible, 0 ambiguous; 20 eligible plans) are
 independent synthetic contracts, not alterations to registered subjects.
 They specifically need mappings, bounds, claims or native types absent
 from the real corpus. `binding_synthetic.synthetic(case)` gives a detached
@@ -117,8 +126,9 @@ the registered graph or send these fragments as completed requests.
 
 * `subjects.txt`: key, native kind (Enum includes class), min, max, graph
   quantity, graph unit, ordered records. `-` is absent. `opaque` is
-  `OCL-Output,1,text/plain,"synthetic"`; `C` and `T` are OCE-Point version
-  1 JSON, explicit false and true. `declarations.txt` gives binding fields
+  `OCL-Output,1,text/plain,"synthetic"`; `C`, `T`, `U` are OCE-Point version
+  1 JSON, flag false, true or absent respectively. `mixed-tentative` keeps
+  both tentative origins and both gap reasons. `declarations.txt` gives binding fields
   in order: key, exact class, equipment, selector, scale, derivation. Same
   spelling rules as above. Comma lists start with OCO function or `:prose`
   and continue with ordered input classes. `commissioning.txt` supplies
@@ -138,7 +148,9 @@ the registered graph or send these fragments as completed requests.
   ordered truth tables are literal; no search runs. `maximum`, `lookup`
   and `daily` identify the commissioned recipes. For the two shared-class
   pairs (fan proof and software signals), propose the two intended points
-  explicitly. `joint` proposes two per use. All other uses discover unless
+  explicitly. `joint` proposes two per use. `distinct` proposes individual
+  run proofs, then reuses `x` for both inputs in its negative control; the
+  constraint checks IRIs directly without pairings. Other uses discover unless
   the control names an empty proposal.
 * `synthetic.txt` names the scenario and model followed by request edits
   (or `-`). Reset each time. `binding_synthetic.py` spells out each edit,
@@ -154,7 +166,8 @@ the registered graph or send these fragments as completed requests.
   with a quantity gap retains the recipe's witnesses when present and
   reports missing derivation alongside the gap when absent.
 * `private/synthetic.txt`: scenario, model, eligible, explicit witness
-  phrase, then `point:claim:outcome:reasons`. The claim handle names a
+  phrase, then `point:claim:outcome:reasons[:hit]` (an explicit hit overrides
+  the point shorthand for the second `reused-proof` input). The claim handle names a
   literal in `binding_private_synthetic.py` or a C-form phrasebook entry.
   `P` selects the point, `Dname` the named recipe; `I` insufficient and
   `R` incompatible retain the singleton candidate. `E` is empty search
@@ -170,6 +183,11 @@ the registered graph or send these fragments as completed requests.
   In `space`, `tn` types the anchor/server only, so is not a witness.
   Independent member type facts `ta,tb` declare the aggregate population
   even without ownership links. They are not selected source type facts.
+  In `other-population` the [witness rule](../../../../docs/design/binding-exchange.md#witnesses)
+  includes use scopes `A,L`, linked `recipe` and `pop`. `pop` names `B`
+  instead of `recipe`'s `L`, establishing the mismatch by scope ID. `B`
+  itself is neither a use nor a constraint scope; the rule does not call
+  for following every population reference transitively.
   `part-source` and `outside-source` both place pressure on `coil` (ownership
   ID `np`); only the former cites the explicit `nc` part edge.
 
@@ -180,8 +198,8 @@ selection never computes a signal. No implicit substitution of a proxy
 after loss of pressure, inference of feedback absence or dropping of a
 missing population member is allowed.
 
-The two control sets total **105 scenarios, 178 decisions** (31 determinate,
-93 insufficient, 52 incompatible, 2 ambiguous; 20 eligible plans).
+The two control sets total **110 scenarios, 189 decisions** (38 determinate,
+95 insufficient, 54 incompatible, 2 ambiguous; 22 eligible plans).
 `binding_references.py` checks every request for dangling input, source,
 scope, site and host references. Instance endpoints, scope nodes and recipe
 outputs declare site nodes; a type object's class IRI does not.

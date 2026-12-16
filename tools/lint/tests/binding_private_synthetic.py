@@ -22,6 +22,8 @@ WITNESSES = {
     "direct": "A tn nx tx dx ux",
     "pair": "A tn nx ny tx ty dx dy ux uy r yes1",
     "blocked": "A tn nx ny tx ty dx dy ux uy r",
+    "distinct": "A tn nx ny tx ty dx dy ux uy r",
+    "reused": "A tn nx tx dx ux uy r",
     "empty": "A tn ny ty dy ux uy r",
     "actuator": "A X tn xDevicex xDevicey tx ty dx dy ux uy r yes1",
     "actuatorMissing": "A X tn xDevicex xDevicey tx ty dx dy ux uy r",
@@ -75,6 +77,12 @@ def control_claims(key):
         ]
     if key.isdecimal():
         return claims(key, "C")
+    if key == "tentative":
+        fan = claims("9", "T")
+        for field in fan:
+            if field[3]:
+                field[3].append([1, 1, None, field[3][0][3]])
+        return fan
     fan = claims("9", "C")
     if key == "selector":
         fan[2] = ["selector", None, None, []]
@@ -105,8 +113,8 @@ def witnesses(token):
 
 
 def control_row(prefix, token, proof):
-    x, key, outcome, reasons = token.split(":")
-    point = SITE + x
+    x, key, outcome, reasons, *override = token.split(":")
+    point = SITE + (override[0] if override else x)
     decision = {
         "P": "determinate",
         "D": "determinate",

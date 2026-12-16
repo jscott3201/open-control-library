@@ -46,7 +46,32 @@ def site_results():
         report = result("VAV-0005")
         report.update(scenario=case, eligible=case == "zone-damper")
         replacement(report, "166", "166", decision, winner, reasons, witnesses)
+        report["rows"][0]["sources"] = ["c", "d", "g", "stroke"]
         yield case, report
+    report = result("HW-0003")
+    report.update(scenario="feeds-loop", eligible=True)
+    replacement(
+        report,
+        "88",
+        "88",
+        "determinate",
+        "88",
+        "unique:88",
+        "A,L,d88,t88,ta,tw,u88,w88,wl",
+    )
+    yield "feeds-loop", report
+    report = result("HW-0003")
+    report.update(scenario="opposed-feeds", eligible=False)
+    replacement(
+        report,
+        "88",
+        "88",
+        "insufficient",
+        "-",
+        "fact-conflict:88",
+        "A,L,d88,servw,t88,ta,tw,u88,w88,wl",
+    )
+    yield "opposed-feeds", report
     for case, decision, reasons, witnesses in (
         (
             "unserved",
