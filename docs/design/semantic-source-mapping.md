@@ -134,23 +134,33 @@ spacing, order and routine attributes. They run in normal lint test discovery.
 
 For the **non-qualifying** rehearsal of [Engine PR #1109](https://github.com/jscott3201/open-control-engine/pull/1109),
 build both executables from the same archived commit. Run this Bash block from
-the Library root with the gate Python environment active, the engine checkout
-at `../../open-control-engine` containing the commit, and both scratch paths
-unused. Building inside the archive selects its pinned Rust 1.97.1 toolchain.
+the Library root with the gate Python environment active and both scratch paths
+unused. The engine checkout defaults to `../open-control-engine`. For a nested
+Library worktree, set `export ENGINE_DIR=../../open-control-engine` or supply
+an absolute path. Building inside the archive selects its pinned Rust 1.97.1
+toolchain.
+
+A fresh clone after a squash merge may lack the original candidate commit.
+If needed, the block fetches GitHub's PR head ref and checks that the exact
+candidate is available before archiving it. It never substitutes a newer head.
 
 ```bash
 set -eo pipefail
+engine=$(cd "${ENGINE_DIR:-../open-control-engine}" && pwd -P)
 candidate=3b69e22b265ecd115629bf23811119a52c8c0b8a
+if ! git -C "$engine" cat-file -e "$candidate^{commit}" 2>/dev/null; then
+  git -C "$engine" fetch https://github.com/jscott3201/open-control-engine.git refs/pull/1109/head
+  git -C "$engine" cat-file -e "$candidate^{commit}"
+fi
 mkdir -p target
 mkdir target/review-1109-source target/review-1109-build
-git -C ../../open-control-engine archive "$candidate" |
+git -C "$engine" archive "$candidate" |
   tar -xf - -C target/review-1109-source
 (
   cd target/review-1109-source
-  ../../../../open-control-engine/.agents/heavy.sh env CARGO_TARGET_DIR=../review-1109-build \
+  CARGO_TARGET_DIR=../review-1109-build \
     cargo build --locked -p oce-cli --bin oce -p oce-author --example loaded_exchange
 )
-../../open-control-engine/.agents/heavy.sh bash -se <<'SH'
 target/review-1109-build/debug/oce --version
 target/review-1109-build/debug/oce doc --help
 python3 - <<'PY'
@@ -159,7 +169,6 @@ from tools.lint.tests.semantic_candidate import prove
 build = Path("target/review-1109-build/debug")
 prove(build / "oce", build / "examples/loaded_exchange")
 PY
-SH
 ```
 
 The explicit paths select the candidate `oce 0.12.0` for every `doc --json`
