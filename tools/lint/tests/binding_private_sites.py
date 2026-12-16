@@ -1,7 +1,12 @@
 """Complete replacement rows for site controls. Other rows are literal baseline copies."""
 
-from tools.lint.tests.binding_literals import SITE, TERMS, rows, unique
-from tools.lint.tests.binding_private import result
+import json
+
+from tools.lint.tests.binding_literals import SITE, TERMS, digest, encoded, rows, unique
+from tools.lint.tests.binding_private import ANSWERS, result
+from tools.lint.tests.binding_sites import check_requests
+
+ENVELOPES_SHA256 = "6aa065ec386173bc6b90fe51cb297bf7663657583deee0440a6aad92806e2aa3"
 
 
 def replacement(report, key, candidates, decision, winner, reasons, facts):
@@ -115,3 +120,38 @@ def site_results():
 
 
 SITE_RESULTS = unique(site_results())
+
+
+def check_answers(requests, envelopes):
+    check_requests(requests)
+    if requests.keys() != envelopes.keys():
+        raise ValueError("answer keys differ")
+    for key, raw in envelopes.items():
+        envelope = json.loads(raw, object_pairs_hook=unique)
+        body = envelope["result"]
+        if key != (body["bundle"], body["scenario"]):
+            raise ValueError("reassigned answer")
+        if envelope["request_sha256"] != digest(requests[key]):
+            raise ValueError("answer request digest mismatch")
+    if digest(b"".join(envelopes[k] for k in sorted(envelopes))) != ENVELOPES_SHA256:
+        raise ValueError("frozen envelope digest mismatch")
+
+
+def frozen_answers(requests):
+    """Wrap reviewed literals only after verifying the original request bytes."""
+    check_requests(requests)
+    bodies = [result(bundle) for bundle in ANSWERS]
+    bodies.extend(SITE_RESULTS.values())
+    indexed = unique(((r["bundle"], r["scenario"]), r) for r in bodies)
+    envelopes = {
+        key: encoded(
+            {
+                "schema": "ocl/binding-answers/v1",
+                "request_sha256": digest(requests[key]),
+                "result": body,
+            }
+        )
+        for key, body in indexed.items()
+    }
+    check_answers(requests, envelopes)
+    return envelopes

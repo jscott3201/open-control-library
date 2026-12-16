@@ -185,11 +185,3 @@ def result(bundle):
         "rows": sorted(records.values(), key=lambda r: r["input"]),
         "eligible": {"yes": True, "no": False}[eligibility],
     }
-
-
-def answer(bundle, request_sha256):
-    return {
-        "schema": "ocl/binding-answers/v1",
-        "request_sha256": request_sha256,
-        "result": result(bundle),
-    }

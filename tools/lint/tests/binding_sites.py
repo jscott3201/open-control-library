@@ -1,13 +1,47 @@
 """Independent request edits for real, unchanged subjects. Reset for every case."""
 
+import json
+
+from tools.lint.tests.binding_index import INDEX_SHA256, verify_index
 from tools.lint.tests.binding_literals import (
     BRICK,
     SITE,
     TERMS,
     TYPE,
+    digest,
+    encoded,
     iri,
+    unique,
 )
-from tools.lint.tests.binding_requests import domain, request
+from tools.lint.tests.binding_requests import REQUESTS, domain, request
+
+REQUESTS_SHA256 = "3e5d0003bf154522d847c1d6d68d3b2e4bdec76eeb917d8d5ba4262134b93846"
+
+
+def check_requests(requests):
+    """Bind exact original bytes to each key, independent of the answer book."""
+    for key, raw in requests.items():
+        req = json.loads(raw, object_pairs_hook=unique)
+        if key != (req["bundle"], req["scenario"]):
+            raise ValueError("reassigned request")
+        if req["index_sha256"] != INDEX_SHA256:
+            raise ValueError("request index mismatch")
+        if raw != encoded(req):
+            raise ValueError("noncanonical request bytes")
+    if digest(b"".join(requests[k] for k in sorted(requests))) != REQUESTS_SHA256:
+        raise ValueError("frozen request digest mismatch")
+
+
+def frozen_requests(index_bytes):
+    """Return the complete, verified public byte set. No private imports."""
+    verify_index(index_bytes)
+    requests = [request(bundle) for bundle in REQUESTS]
+    requests.extend(fan_site(case) for case in FAN_CASES)
+    requests.extend(other_sites())
+    raw = unique(((r["bundle"], r["scenario"]), encoded(r)) for r in requests)
+    check_requests(raw)
+    return raw
+
 
 FAN = "AHU-0031"
 FAN_CASES = (
@@ -28,8 +62,8 @@ FAN_CASES = (
 )
 
 
-def fan_site(case, index):
-    req = request(FAN, index)
+def fan_site(case):
+    req = request(FAN)
     req["scenario"] = case
     triples = req["triples"]
     domains = req["host"]["domains"]
@@ -85,13 +119,13 @@ def fan_site(case, index):
     return req
 
 
-def other_sites(index):
+def other_sites():
     for case, class_name in (
         ("zone-damper", "Zone_Damper"),
         ("fan-damper", "Supply_Fan"),
     ):
         # Additional synthetic commissioning requirement, not a card claim.
-        req = request("VAV-0005", index)
+        req = request("VAV-0005")
         req["scenario"] = case
         req["sources"].append(
             [
@@ -108,7 +142,7 @@ def other_sites(index):
         next(t for t in req["triples"] if t[0] == "tv")[3] = iri(class_name)
         yield req
     for case in ("feeds-loop", "opposed-feeds"):
-        req = request("HW-0003", index)
+        req = request("HW-0003")
         req["scenario"] = case
         req["triples"].append(["wl", SITE + "w", BRICK + "feeds", SITE + "l"])
         if case == "feeds-loop":
@@ -117,7 +151,7 @@ def other_sites(index):
             req["host"]["service"][0][3] = False
         yield req
     for case, service in (("unserved", False), ("unknown-service", None)):
-        req = request("HW-0003", index)
+        req = request("HW-0003")
         req["scenario"] = case
         if service is None:
             req["host"]["service"].clear()
@@ -125,7 +159,7 @@ def other_sites(index):
             req["host"]["service"][0][3] = service
         yield req
     for case, proof in (("denied", False), ("uncommissioned", None)):
-        req = request("AHU-0039", index)
+        req = request("AHU-0039")
         req["scenario"] = case
         if proof is None:
             req["host"]["pairings"].clear()

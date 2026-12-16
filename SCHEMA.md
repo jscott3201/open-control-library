@@ -790,12 +790,15 @@ checks host input selection against the prose.
 [fixture key](tools/lint/tests/fixtures/binding/README.md) defines the
 literal abbreviations used here. Baselines count inputs once per bundle,
 including unlisted inputs; controls count separately. The private answers
-are never producer inputs. `tools/lint/tests/test_binding_evidence.py`
-checks source identity, coverage, claim transcriptions, witness references,
-counts and sensitivity. `tools/lint/tests/test_binding_synthetic.py` checks
+are never producer inputs. The [frozen byte locks](tools/lint/tests/fixtures/binding/README.md#reproduce-the-freeze)
+cover the independently reproduced equipment index, 139 baseline and 22
+site requests and all 161 private envelopes, each bound by `request_sha256`
+to its exact request. `tools/lint/tests/test_binding_evidence.py` checks
+these hashes, source identity, coverage, claim transcriptions, witness
+references, counts and sensitivity. `tools/lint/tests/test_binding_synthetic.py` checks
 the detached synthetic declaration and decision fixtures; only Engine can
-provide synthetic subjects for the wire exchange. A second reader checks quantity citations, site
-facts, each decision and joint eligibility before freeze. No binding or
+provide synthetic subjects for the wire exchange. Independent review covers
+quantity citations, site facts, each decision and joint eligibility. No binding or
 deployment qualification follows from these checks.
 
 ## Registries

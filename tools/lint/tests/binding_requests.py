@@ -2,6 +2,7 @@
 
 import re
 
+from tools.lint.tests.binding_index import INDEX_SHA256
 from tools.lint.tests.binding_literals import (
     BASE,
     BRICK,
@@ -174,7 +175,7 @@ def site(bundle, term, location, point, host, triples):
     return [None if s == "-" else s for s in (context, anchor, served)]
 
 
-def request(bundle, index_sha256) -> dict:
+def request(bundle) -> dict:
     host = {name: [] for name in ARRAYS.split()}
     triples, proposals, sources = {}, [], {"g", "c"}
     for token in REQUESTS[bundle]:
@@ -246,7 +247,7 @@ def request(bundle, index_sha256) -> dict:
         "bundle": bundle,
         "root": root(bundle),
         "cxf_sha256": source(bundle, "g")[3],
-        "index_sha256": index_sha256,
+        "index_sha256": INDEX_SHA256,
         "sources": [source(bundle, s) for s in sorted(sources)],
         "triples": [[key, *value] for key, value in triples.items()],
         "host": host,

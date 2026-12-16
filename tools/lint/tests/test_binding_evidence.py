@@ -7,6 +7,13 @@ from collections import Counter
 
 import yaml
 
+from tools.lint.tests.binding_index import (
+    INDEX_SHA256,
+    PIN_FILE,
+    PIN_HASH,
+    checked,
+    pinned_equipment,
+)
 from tools.lint.tests.binding_literals import (
     BRICK,
     DATA,
@@ -22,15 +29,20 @@ from tools.lint.tests.binding_literals import (
     root,
     unique,
 )
-from tools.lint.tests.binding_private import ANSWERS, answer
-from tools.lint.tests.binding_private_sites import SITE_RESULTS
+from tools.lint.tests.binding_private import ANSWERS, result
+from tools.lint.tests.binding_private_sites import (
+    SITE_RESULTS,
+    check_answers,
+    frozen_answers,
+)
 from tools.lint.tests.binding_references import check_references
 from tools.lint.tests.binding_requests import REQUESTS, request
-from tools.lint.tests.binding_sites import FAN_CASES, fan_site, other_sites
-
-# Structural checks before the independently reviewed equipment digest exists.
-# Never send these bytes to a producer.
-STAND_IN = "0" * 64
+from tools.lint.tests.binding_sites import (
+    FAN_CASES,
+    fan_site,
+    frozen_requests,
+    other_sites,
+)
 
 
 def compare(expected, actual):
@@ -109,10 +121,68 @@ def check_dictionary(test, row, dictionary, point, use):
 
 
 class BindingEvidence(unittest.TestCase):
-    def test_separate_site_controls(self):
-        sites = [fan_site(case, STAND_IN) for case in FAN_CASES] + list(
-            other_sites(STAND_IN)
+    @classmethod
+    def setUpClass(cls):
+        cls.index = pinned_equipment()
+        cls.requests = frozen_requests(cls.index)
+        cls.envelopes = frozen_answers(cls.requests)
+
+    def test_frozen_equipment_and_envelopes(self):
+        pins = json.loads(checked(PIN_FILE, PIN_HASH))
+        document = json.loads(self.index)
+        self.assertEqual(document["brick_sha256"], pins["brick"]["sha256"])
+        self.assertEqual(document["oco_sha256"], pins["oco"]["sha256"])
+        self.assertEqual(len(self.index), 49390)
+        self.assertEqual(len(document["edges"]), 442)
+        self.assertEqual(len({c for c, _ in document["edges"]}), 369)
+        self.assertEqual(len(self.requests), 161)
+        self.assertEqual(
+            digest(self.requests["AHU-0031", "base"]),
+            "d1c06c2d8f4830cb6fc36579cc75879338304f5eb02556543afe85143a03924d",
         )
+        for key, raw in self.requests.items():
+            envelope = json.loads(self.envelopes[key])
+            self.assertEqual(envelope["schema"], "ocl/binding-answers/v1")
+            self.assertEqual(envelope["request_sha256"], digest(raw))
+            self.assertEqual(json.loads(raw)["index_sha256"], INDEX_SHA256)
+            bundle, case = key
+            compare(
+                result(bundle) if case == "base" else SITE_RESULTS[case],
+                envelope["result"],
+            )
+
+    def test_frozen_bytes_cannot_be_rebound(self):
+        key, other = ("AHU-0031", "base"), ("AHU-0031", "tie")
+        altered = json.loads(self.index)
+        altered["edges"].pop()
+        for bad_index in (self.index.rstrip(), encoded(altered)):
+            with self.assertRaisesRegex(ValueError, "equipment index digest"):
+                frozen_requests(bad_index)
+            req = json.loads(self.requests[key])
+            req["index_sha256"] = digest(bad_index)
+            with self.assertRaisesRegex(ValueError, "request index"):
+                frozen_answers({**self.requests, key: encoded(req)})
+        req = json.loads(self.requests[key])
+        req["host"]["domains"][0][3][1] = "kPa"
+        with self.assertRaisesRegex(ValueError, "frozen request digest"):
+            frozen_answers({**self.requests, key: encoded(req)})
+        with self.assertRaisesRegex(ValueError, "noncanonical request"):
+            frozen_answers({**self.requests, key: self.requests[key] + b" "})
+        with self.assertRaisesRegex(ValueError, "reassigned request"):
+            frozen_answers({**self.requests, key: self.requests[other]})
+        with self.assertRaisesRegex(ValueError, "reassigned answer"):
+            check_answers(self.requests, {**self.envelopes, key: self.envelopes[other]})
+        book = json.loads(self.envelopes[key])
+        book["request_sha256"] = digest(self.requests[other])
+        with self.assertRaisesRegex(ValueError, "answer request digest"):
+            check_answers(self.requests, {**self.envelopes, key: encoded(book)})
+        book = json.loads(self.envelopes[key])
+        book["result"]["eligible"] = True
+        with self.assertRaisesRegex(ValueError, "frozen envelope digest"):
+            check_answers(self.requests, {**self.envelopes, key: encoded(book)})
+
+    def test_separate_site_controls(self):
+        sites = [fan_site(case) for case in FAN_CASES] + list(other_sites())
         self.assertEqual(len(sites), 22)
         self.assertEqual(sum(r["eligible"] for r in SITE_RESULTS.values()), 2)
         self.assertEqual(
@@ -120,7 +190,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(encoded(sites)),
-            "3546eae8972a0d4f254f653f21bd7f36d71482acdc9f971a27a21eaf6568b469",
+            "2c760568b9b8e449444065c6c98d81ec60a7b6711f98dd88de128c0d20673144",
         )
         self.assertEqual(
             digest(encoded(SITE_RESULTS)),
@@ -180,11 +250,11 @@ class BindingEvidence(unittest.TestCase):
             digest((DATA / "damper-commissioning.txt").read_bytes()),
             "386b4e926c0f1a64357eec3f10ec4c215ecfe1fc575543dac83f90db6dea8dae",
         )
-        baseline = request("VAV-0005", STAND_IN)
+        baseline = request("VAV-0005")
         self.assertEqual([s[0] for s in baseline["sources"]], ["c", "d", "g"])
         self.assertIsNone(baseline["host"]["uses"][0][6][0])
         self.assertEqual(baseline["host"]["uses"][0][8], [])
-        sites = {s["scenario"]: s for s in other_sites(STAND_IN)}
+        sites = {s["scenario"]: s for s in other_sites()}
         for scenario in ("zone-damper", "fan-damper"):
             req = sites[scenario]
             self.assertIn(
@@ -211,7 +281,7 @@ class BindingEvidence(unittest.TestCase):
             self.assertEqual(req["host"]["domains"], baseline["host"]["domains"])
 
     def test_permutations_and_mutations(self):
-        site = fan_site("foreign", STAND_IN)
+        site = fan_site("foreign")
         original = digest(encoded(site))
         permuted = copy.deepcopy(site)
         permuted["triples"].reverse()
@@ -233,19 +303,13 @@ class BindingEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             facts(site)
 
-    def test_pre_review_transcription_locks(self):
-        # Locks cover decoded notation as well as the expansion code. These
-        # are not the final request hashes or the equipment index digest.
+    def test_baseline_transcription_locks(self):
         self.assertEqual(
-            digest(b"".join(encoded(request(b, STAND_IN)) for b in sorted(REQUESTS))),
-            "a1af74df36ed2f7c364ac8e94f33ec24a8c8d8f9617dd4fcd61aa03630039645",
+            digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
+            "370115aeb5524651228a7aaf720a5766d0e697b7fc9ae2a802faac77e8644a09",
         )
         self.assertEqual(
-            digest(
-                b"".join(
-                    encoded(answer(b, STAND_IN)["result"]) for b in sorted(ANSWERS)
-                )
-            ),
+            digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
             "17918cad3bf0be480436493f7fd25158bb298567ecd1238042df69699faa8646",
         )
 
@@ -289,9 +353,9 @@ class BindingEvidence(unittest.TestCase):
         definitions = set()
         for bundle, b in registry.items():
             with self.subTest(bundle=bundle):
-                req = request(bundle, STAND_IN)
+                req = json.loads(self.requests[bundle, "base"])
                 check_references(req)
-                book = answer(bundle, digest(encoded(req)))
+                book = json.loads(self.envelopes[bundle, "base"])
                 result = book["result"]
                 directory = ROOT / b["path"]
                 card = yaml.safe_load(
@@ -428,7 +492,7 @@ class BindingEvidence(unittest.TestCase):
         )
 
     def test_exact_result_comparator(self):
-        expected = answer("AHU-0031", STAND_IN)["result"]
+        expected = json.loads(self.envelopes["AHU-0031", "base"])["result"]
         compare(expected, json.loads(encoded(expected)))
 
         def exchange_pressure_decisions(payload):

@@ -1,12 +1,13 @@
 # Reading the binding evidence
 
 Start with [AHU-0031](../../../../docs/design/binding-exchange.md#worked-baseline-ahu-0031).
-This is a **pre-freeze transcription**, not producer output. `5ce3e70e` through
+This is **frozen Library evidence**, not producer output. `5ce3e70e` through
 `a783d847` differs only in the exchange note and its changelog entry. Source
 checks pin the registry (including card and CXF hashes) and the sorted
 `sha256␠␠path LF` listing of 15 dictionaries and two interfaces. No annotation
-or prior subject table supplies answers. One reader must still independently
-trace each row before freeze. Never bless a difference by rerunning a writer.
+or prior subject table supplies answers. Two reviewers cleared the independently
+authored decisions at `376f320` before the index and envelope freeze. Never
+bless a difference by rerunning a writer.
 
 | Baseline | Bundles | Determinate | Insufficient | Incompatible | Ambiguous | Eligible |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -208,22 +209,53 @@ The two control sets total **110 scenarios, 189 decisions** (38 determinate,
 scope, site and host references. Instance endpoints, scope nodes and recipe
 outputs declare site nodes; a type object's class IRI does not.
 
-## Reproduce before freeze
+## Reproduce the freeze
 
 In the gate Python environment with the pinned `target/ontology/Brick.ttl`
 cache, run `python -m unittest discover -s tools/lint/tests -p 'test_binding*.py'`.
-For inspection use `request(bundle, index_sha256)` in `binding_requests`
-and separately `answer(bundle, digest(encoded(req)))` in `binding_private`
-under `tools.lint.tests`. `encoded` is compact sorted-key UTF-8 JSON plus LF.
-Tests use 64 zeroes in place of the unreviewed index hash only for local
-transcription locks. Never send that stand-in. Permutations compare the
-same result, not the request digest.
-
+The ordinary tests rebuild the index from the two already pinned source
+files. For full offline reproduction, additionally supply `pins/upstream.json`
+from `jscott3201/open-control-ontology` at `3fcde558b71e05a68a8fc29bbb829bd22198f3da`
+(SHA-256 `dfb1581137c848adb44279575894de342746dbd76ecd87c9a37f189a56634af6`).
 Run `python -m tools.lint.tests.binding_index target/ontology/Brick.ttl PATH_TO_UPSTREAM_JSON`
-with `pins/upstream.json` from OCO `3fcde558`, redirecting stdout to scratch.
-Both inputs and the tracked extension are checked before parsing. Compare
-442 explicit edges and exact bytes against an independent extraction before
-reviewing the separate digest. No synthetic cycle belongs in these bytes.
+and redirect stdout to scratch. The extractor checks the manifest and raw
+hashes before parsing and rejects changed output before writing bytes.
+
+| Frozen bytes | SHA-256 |
+| --- | --- |
+| Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
+| OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
+| Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
+| 161 complete requests | `3e5d0003bf154522d847c1d6d68d3b2e4bdec76eeb917d8d5ba4262134b93846` |
+| 161 private answer envelopes | `6aa065ec386173bc6b90fe51cb297bf7663657583deee0440a6aad92806e2aa3` |
+
+Inspect the two byte sets separately in the gate Python environment:
+
+```python
+from tools.lint.tests.binding_index import pinned_equipment
+from tools.lint.tests.binding_sites import frozen_requests
+
+requests = frozen_requests(pinned_equipment())
+original = requests["AHU-0031", "base"]
+
+# Library tests only; never pass these answers to a producer.
+from tools.lint.tests.binding_private_sites import frozen_answers
+
+answers = frozen_answers(requests)
+private = answers["AHU-0031", "base"]
+```
+
+Each object uses `encoded`: compact recursively sorted-key UTF-8 JSON,
+literal Unicode, no BOM, exactly one final LF. Each `request_sha256`
+hashes that single original request including its LF. For each aggregate,
+sort the 139 baseline and 22 site keys together by `(bundle, scenario)`
+in UTF-8 order. Concatenate the corresponding encoded objects without
+another delimiter or array wrapper, then SHA-256 the whole stream. The
+answer stream includes schema, request digest and complete reviewed result.
+The 88 detached controls retain their own locks. Permutations compare the
+same result without replacing the original request bytes or digest.
+
+No synthetic cycle belongs in these bytes.
 Producer key reconciliation (`required_inputs`, `oce doc --json`), native
 boundary admission and actual result comparison require Engine or a separately
 qualified pin. The private cycle and shared-path counters cannot be exercised
