@@ -1,7 +1,7 @@
 sequence hw_0001
 derived_from none
-in Run_Status : Boolean
-out yFault : Boolean
+in Run_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Run_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"boiler_status\",\"name\":\"Run_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Boiler via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the number of boiler starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay")
 block start = CDL.Logical.Edge
 block pulseInt = CDL.Conversions.BooleanToInteger
 block pulseReal = CDL.Conversions.IntegerToReal

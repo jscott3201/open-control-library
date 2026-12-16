@@ -25,7 +25,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0027.staleOvr",
@@ -153,6 +153,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Overridden_Status\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"override_active\\\",\\\"name\\\":\\\"Overridden_Status\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-OperatingMode\\\"],\\\"enumerationkind\\\":\\\"Binary-Logical\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty with hasEnumerationKind Binary-Logical on the overridden Equipment\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0027.staleOvr.u"
@@ -164,7 +165,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True once override_active has been held continuously for max_override_duration plus alarm_delay\"}]"
     }
   ]
 }

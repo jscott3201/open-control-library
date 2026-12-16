@@ -1,8 +1,8 @@
 sequence vav_0001
 derived_from none
-in Min_Air_Flow_Setpoint_Limit : Real
-in Valve_Position_Command__Reheat_Valve : Real
-out yFault : Boolean
+in Min_Air_Flow_Setpoint_Limit : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Min_Air_Flow_Setpoint_Limit\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\",\"label\":\"zone_airflow_sp_min\",\"name\":\"Min_Air_Flow_Setpoint_Limit\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Fluid-Air\",\"pattern\":\"QuantifiableActuatableProperty (configuration limit) on the VAV box via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+in Valve_Position_Command__Reheat_Valve : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Valve_Position_Command\",\"component\":\"https://brickschema.org/schema/Brick#Reheat_Valve\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\",\"label\":\"rht_vlv_cmd\",\"name\":\"Valve_Position_Command__Reheat_Valve\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[\"Binary-Position\"],\"medium\":null,\"pattern\":\"QuantifiableActuatableProperty on the reheat Valve via hasProperty; Actuator actuates the valve\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the programmed minimum exceeds the scaled ventilation requirement with reheat active, continuously for at least alarm_delay")
 block ventReq = CDL.Reals.Sources.Constant(k = 70.0)
 block scaled = CDL.Reals.MultiplyByParameter(k = 1.5)
 block spHigh = CDL.Reals.Greater

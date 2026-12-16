@@ -40,7 +40,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:pmp_0002.dpHigh",
@@ -292,6 +292,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Pump_On_Off_Status\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Pump\\\",\\\"label\\\":\\\"pump_status\\\",\\\"name\\\":\\\"Pump_On_Off_Status\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty on the Pump via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:pmp_0002.gate.u1"
@@ -304,6 +305,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Water_Differential_Pressure_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Pump\\\",\\\"label\\\":\\\"pump_dp\\\",\\\"name\\\":\\\"Water_Differential_Pressure_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[\\\"differential\\\"],\\\"medium\\\":\\\"Water\\\",\\\"pattern\\\":\\\"QuantifiableObservableProperty across the Pump via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Pressure\\\",\\\"unit\\\":\\\"KiloPA\\\"},\\\"sourceUnit\\\":\\\"kPa\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloPA\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:pmp_0002.dpHigh.u"
@@ -316,6 +318,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Water_Flow_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Pump\\\",\\\"label\\\":\\\"pump_flow\\\",\\\"name\\\":\\\"Water_Flow_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Water\\\",\\\"pattern\\\":\\\"QuantifiableObservableProperty on the Pump's discharge segment via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"VolumeFlowRate\\\",\\\"unit\\\":\\\"L-PER-SEC\\\"},\\\"sourceUnit\\\":\\\"L/s\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/L-PER-SEC\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:pmp_0002.lowFlow.u"
@@ -327,7 +330,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the pump has been proven running with its differential pressure above deadhead_dp_threshold and its flow below deadhead_flow_threshold, continuously for at least alarm_delay\"}]"
     }
   ]
 }

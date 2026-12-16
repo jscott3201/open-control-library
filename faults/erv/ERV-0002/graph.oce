@@ -1,9 +1,9 @@
 sequence erv_0002
 derived_from none
-in Outside_Air_Temperature_Sensor : Real
-in Frost_Protection_Status : Boolean
-in Enable_Status : Boolean
-out yFault : Boolean
+in Outside_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"belonging\":\"site\",\"class\":\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\",\"equipment\":\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\",\"label\":\"oat\",\"name\":\"Outside_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-OutdoorAirIntake\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Frost_Protection_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Frost_Protection_Status\",\"equipment\":\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\",\"label\":\"erv_frost_prot\",\"name\":\"Frost_Protection_Status\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"EnumeratedObservableProperty (Binary-OnOff) on the frost-protection sequence\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Enable_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Enable_Status\",\"equipment\":\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\",\"label\":\"erv_enabled\",\"name\":\"Enable_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"EnumeratedObservableProperty (Binary-OnOff) on the ERV via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the ERV is enabled and outdoor air is below frost_threshold with the frost sequence reporting inactive, continuously for at least alarm_delay")
 block coldOat = CDL.Reals.LessThreshold(t = -10.0)
 block noFrost = CDL.Logical.Not
 block unprotected = CDL.Logical.And

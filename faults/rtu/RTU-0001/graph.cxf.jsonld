@@ -40,7 +40,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:rtu_0001.start",
@@ -367,6 +367,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#On_Off_Status\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Compressor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Rooftop_Unit\\\",\\\"label\\\":\\\"comp_status\\\",\\\"name\\\":\\\"On_Off_Status__Compressor\\\",\\\"provisional\\\":true,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty on the Compressor via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:rtu_0001.start.u"
@@ -378,7 +379,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the number of compressor starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay\"}]"
     }
   ]
 }

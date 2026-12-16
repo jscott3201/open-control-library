@@ -68,7 +68,7 @@ validation:
     notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and the graph copy uses count_scale=60. Cycles completed inside 120 s remain unobservable"
 verified:
   content_id: "oce:canon1:0ff5e41137f7b667663c4d7e5d6798e6b9432bb383a8d191141cf254d291bebc"
-  engine_version: "0.11.0"
+  engine_version: "0.12.0"
   spec_id: "spec:fnv1a128:1b0e40c4dd9a2bceaaf5fff495a7d52a"
   mutants: { caught: 3, total: 3 }
 ---

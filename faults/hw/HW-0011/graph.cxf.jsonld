@@ -115,7 +115,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0011.muFiring",
@@ -1377,6 +1377,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Firing_Rate_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Boiler\\\",\\\"label\\\":\\\"boiler_firing_rate\\\",\\\"name\\\":\\\"Firing_Rate_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"QuantifiableObservableProperty on the Boiler via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hw_0011.muFiring.u"
@@ -1395,6 +1396,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Boiler\\\",\\\"label\\\":\\\"hws_temp\\\",\\\"name\\\":\\\"Leaving_Hot_Water_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Water-HotWater\\\",\\\"pattern\\\":\\\"TemperatureSensor observes a QuantifiableObservableProperty at the hot-water plant or boiler outlet ConnectionPoint\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"degC\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hw_0011.temperatureError.u1"
@@ -1407,6 +1409,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Temperature_Setpoint\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Boiler\\\",\\\"label\\\":\\\"hws_temp_sp\\\",\\\"name\\\":\\\"Leaving_Hot_Water_Temperature_Setpoint\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Setpoint\\\"],\\\"medium\\\":\\\"Water-HotWater\\\",\\\"pattern\\\":\\\"QuantifiableActuatableProperty with Aspect-Setpoint controlling the hot-water plant or boiler outlet ConnectionPoint\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"degC\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hw_0011.temperatureError.u2"
@@ -1418,21 +1421,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after material firing-rate hunting and unstable temperature regulation overlap continuously for alarm_persistence\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0011.yFiringRateHunting",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFiringRateHunting\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate diagnostic; true when rolling firing-rate mean crossings and rolling MAD both exceed their strict limits\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0011.yTemperatureUnstable",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yTemperatureUnstable\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate diagnostic; true when temperature-error mean crossings and rolling MAE from setpoint both exceed their strict limits\"}]"
     }
   ]
 }

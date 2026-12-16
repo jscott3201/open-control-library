@@ -1,8 +1,8 @@
 sequence ahu_0004
 derived_from none
 
-in Operating_Mode_Status : Integer
-out yFault : Boolean
+in Operating_Mode_Status : Integer @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Operating_Mode_Status\",\"derivation\":{\"computation\":\"Read the BAS mode/state enumeration directly or derive it per G36 Section 5.16.14 (OS#1–OS#5). The direct binding requires no input points, so the input list is empty.\",\"inputs\":[]},\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"operating_state\",\"name\":\"Operating_Mode_Status\",\"provisional\":true,\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay")
 
 block chg = CDL.Integers.Change(pre_u_start = 0)
 block pulseInt = CDL.Conversions.BooleanToInteger

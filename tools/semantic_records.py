@@ -1,8 +1,4 @@
-"""Derive Library metadata for existing scalar declarations, never graph logic.
-
-The caller supplies an unannotated canonical source and sends the result to oce.
-No write-back, graph loading or dependency on the test oracle.
-"""
+"""Check derived scalar boundary records without loading graphs or writing files."""
 
 import json
 import re
@@ -247,6 +243,14 @@ def annotate(
     return "\n".join(lines)
 
 
+def plain_source(text: bytes) -> bytes:
+    """Remove declaration suffixes in memory for the independent plain-ID control."""
+    return b"\n".join(
+        line.partition(b" @record(")[0] if line.startswith((b"in ", b"out ")) else line
+        for line in text.split(b"\n")
+    )
+
+
 def annotated_source(
     directory: Path, corpus: PointCorpus, *, repo: Path = ROOT, row: dict | None = None
 ) -> bytes:
@@ -258,5 +262,11 @@ def annotated_source(
         row = matches[0]
     card = registered_card(directory, repo, row)
     evidence = annotations(directory, card, corpus)
-    original = (directory / "graph.oce").read_bytes().decode("utf-8")
-    return annotate(original, card["id"], evidence).encode()
+    tracked = (directory / "graph.oce").read_bytes()
+    expected = annotate(plain_source(tracked).decode(), card["id"], evidence)
+    if tracked != expected.encode():
+        raise ValueError(f"{card['id']}: missing or stale boundary records (G-9/G-11)")
+    for mutant in (directory / "mutants").glob("*.oce"):
+        if re.search(rb"@(?:record|brick|s223|qudt|haystack)\b", mutant.read_bytes()):
+            raise ValueError(f"{mutant.name}: annotated mutant (G-11)")
+    return tracked

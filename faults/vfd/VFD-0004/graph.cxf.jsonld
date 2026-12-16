@@ -115,7 +115,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:vfd_0004.muSpeed",
@@ -1377,6 +1377,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Motor_Speed_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\\\",\\\"label\\\":\\\"vfd_speed\\\",\\\"name\\\":\\\"Motor_Speed_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty on the driven motor via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vfd_0004.muSpeed.u"
@@ -1395,6 +1396,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\\\",\\\"label\\\":\\\"vfd_process_value\\\",\\\"name\\\":\\\"Sensor__process\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.\\\",\\\"name\\\":\\\"process\\\"},\\\"sourceUnit\\\":\\\"1\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vfd_0004.pvErr.u1"
@@ -1407,6 +1409,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Setpoint\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\\\",\\\"label\\\":\\\"vfd_process_sp\\\",\\\"name\\\":\\\"Setpoint__process\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.\\\",\\\"name\\\":\\\"process\\\"},\\\"sourceUnit\\\":\\\"1\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vfd_0004.pvErr.u2"
@@ -1418,21 +1421,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after both the material speed-hunting and unstable-process subconditions remain active continuously for alarm_persistence\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:vfd_0004.ySpeedHunting",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"ySpeedHunting\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate diagnostic; true when rolling speed mean-crossing count and rolling speed MAD both exceed their strict limits\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:vfd_0004.yProcessUnstable",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yProcessUnstable\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate diagnostic; true when process-error mean crossings exceed the count limit and rolling mean absolute error from setpoint exceeds pv_allowance_band\"}]"
     }
   ]
 }

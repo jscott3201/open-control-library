@@ -1,13 +1,14 @@
 # Semantic records for library boundaries
 
-**Scratch exchange checkpoint · [GitHub #251](https://github.com/jscott3201/open-control-library/issues/251)
+**Pinned boundary exchange · [GitHub #251](https://github.com/jscott3201/open-control-library/issues/251)
 under [GitHub #204](https://github.com/jscott3201/open-control-library/issues/204).**
 [Justin approved the 916-tuple plan and proof routes](https://github.com/jscott3201/open-control-library/issues/251#issuecomment-7776603926):
 650 typed records plus 266 opaque descriptions. The independent oracle landed in
 [GitHub #253](https://github.com/jscott3201/open-control-library/pull/253). The
 [engine design](https://github.com/jscott3201/open-control-engine/blob/2fe104f3/docs/design/semantic-records.md)
-defines exchange, not what this library can assert. `2fe104f3` is the implementation
-examined here; `ENGINE_PIN` is still `ae0c91e4`.
+defines exchange, not what this library can assert. The library uses the landed
+[Engine PR #1109](https://github.com/jscott3201/open-control-engine/pull/1109)
+commit `7be709bcf7049dc3c9b9870656b8c7c8a231f2af` (0.12.0).
 
 ## What we can say
 
@@ -114,9 +115,9 @@ hand transcriptions, source-drift cases and synthetic comparator failures.
 Run `python3 -m unittest tools.lint.tests.test_semantic_expectations -v` in the
 gate's Python environment. This proves **source agreement only**. The author and
 loaded round trips, endpoint/link and execution controls, canonical re-emission
-and `oce doc --json` projection checks below still require the qualified producer.
+and `oce doc --json` projection checks below run with the pinned producer.
 
-### Scratch rehearsal
+### Reproduce the pinned exchange
 
 [`tools/semantic_records.py`](../../tools/semantic_records.py) uses the library
 resolver, defining dictionary namespaces checked against the pins, raw card
@@ -124,56 +125,30 @@ descriptions and routine interface types checked by RB-2. Even for a single
 bundle, the path must match the registry and the card must agree on ID, kind,
 equipment, status and verification stamp. Only stamped verified faults and
 reference routines qualify. The generator rejects duplicate YAML keys at every
-level independently of the test oracle. It appends only ordered
-`@record` suffixes to existing declarations in memory. A wrong sequence, a
-missing, extra or mismatched declaration, an unsupported interface or existing
-records stop generation. There is no write-back or fixture input. The
+level independently of the test oracle. It removes declaration suffixes in memory,
+derives them again from source evidence and requires the result to equal the
+tracked bytes. Missing or stale records, annotated mutants, legacy tags and
+unsupported declarations fail the check. There is no write-back or fixture input. The
 [source tests](../../tools/lint/tests/test_semantic_records.py) compare every
-suffix to the frozen rows and every other byte to the original, including logic,
-spacing, order and routine attributes. They run in normal lint test discovery.
+suffix to the frozen rows. They run in normal lint test discovery.
 
-For the **non-qualifying** rehearsal of [Engine PR #1109](https://github.com/jscott3201/open-control-engine/pull/1109),
-build both executables from the same archived commit. Run this Bash block from
-the Library root with the gate Python environment active and both scratch paths
-unused. The engine checkout defaults to `../open-control-engine`. For a nested
-Library worktree, set `export ENGINE_DIR=../../open-control-engine` or supply
-an absolute path. Building inside the archive selects its pinned Rust 1.97.1
-toolchain.
-
-A fresh clone after a squash merge may lack the original candidate commit.
-If needed, the block fetches GitHub's PR head ref and checks that the exact
-candidate is available before archiving it. It never substitutes a newer head.
+Run from a fresh Library checkout with a dedicated sibling directory for
+pinned sources. The [gate](../../.agents/gate.sh) checks `../open-control`
+against `ENGINE_PIN`, selects its Rust toolchain and builds both `oce-cli`'s
+`oce` and `oce-author`'s repository-only `loaded_exchange` in release mode.
+Use the landed commit, not the PR ref. To reproduce the complete check:
 
 ```bash
-set -eo pipefail
-engine=$(cd "${ENGINE_DIR:-../open-control-engine}" && pwd -P)
-candidate=3b69e22b265ecd115629bf23811119a52c8c0b8a
-if ! git -C "$engine" cat-file -e "$candidate^{commit}" 2>/dev/null; then
-  git -C "$engine" fetch https://github.com/jscott3201/open-control-engine.git refs/pull/1109/head
-  git -C "$engine" cat-file -e "$candidate^{commit}"
-fi
-mkdir -p target
-mkdir target/review-1109-source target/review-1109-build
-git -C "$engine" archive "$candidate" |
-  tar -xf - -C target/review-1109-source
-(
-  cd target/review-1109-source
-  CARGO_TARGET_DIR=../review-1109-build \
-    cargo build --locked -p oce-cli --bin oce -p oce-author --example loaded_exchange
-)
-target/review-1109-build/debug/oce --version
-target/review-1109-build/debug/oce doc --help
-python3 - <<'PY'
-from pathlib import Path
-from tools.lint.tests.semantic_candidate import prove
-build = Path("target/review-1109-build/debug")
-prove(build / "oce", build / "examples/loaded_exchange")
-PY
+set -e
+bash .github/scripts/pinned-sources.sh fetch
+bash .agents/gate.sh full
 ```
 
-The explicit paths select the candidate `oce 0.12.0` for every `doc --json`
-call and its matching loaded exporter. This does not refresh `ENGINE_PIN`,
-checked-in graphs, the registry or receipts.
+To repeat just the proof after that build, run
+`target/gate-venv/bin/python3 -m tools.lint.tests.semantic_candidate`.
+It uses `target/gate/oce-tools/bin/oce` and
+`target/oce-build/release/examples/loaded_exchange`. Both checks are read-only
+with respect to shipped artifacts.
 
 The [exchange check](../../tools/lint/tests/semantic_exchange.py) requires
 canonical annotated text and a fresh namespaced emit. Since `oce import --wire`
@@ -235,7 +210,7 @@ corpus coverage. This rehearsal supplies neither replay evidence nor a site bind
    resolves nothing. No binding credit: the independent Brick/OCO compatibility
    table belongs to [engine #1012](https://github.com/jscott3201/open-control-engine/issues/1012).
 
-## Conditions for a consumer pin
+## Producer qualification
 
 The [engine test](https://github.com/jscott3201/open-control-engine/blob/2fe104f3/crates/leverage/oce-author/tests/semantic_seam.rs)
 uses Rust APIs. The [CLI](https://github.com/jscott3201/open-control-engine/blob/2fe104f3/crates/leverage/oce-cli/src/lib.rs)
@@ -264,14 +239,23 @@ digests separately; isolate connector propagation with before/after engine
 controls, including units and input domains. Record-only changes must preserve
 execution IDs, receipts and results. Stop on unexplained drift or failed scenarios.
 
-At the qualified pin, revise SCHEMA's graph stance, G-9/G-11, card and derivation
-wording and lints together: allow only the exact derived records on subject
-boundaries, not legacy tags or mutant annotations. Keep graph logic authored
-and CXF engine-emitted. Replace the one-time scratch insertion check with a
-read-only comparison of tracked suffixes against fresh source evidence and
-the independent table. Never silently repair stale evidence. Wire the two
-producer builds and route checks into CI, the local gate and workflow-rule
-checks in the repository's required order. Advance the sole pin, repeat name-limit
-probes, regenerate subject and mutant CXF, receipts, stamps, registry and package
-table, record pin and any approved identity breaks with migration, and run the
-full gate on the final head. No research or behavior changes are part of this work.
+### Results for `7be709bc`
+
+The plain baseline is Library `04a41c35` at `ae0c91e4` (0.11.0).
+Re-emitting the same 139 subjects and 501 mutants with `7be709bc` changed
+only `S231:translationSoftwareVersion`. All 139 receipt IDs changed; the only
+other receipt differences were the engine version and 501 mutant byte digests.
+For connector propagation, `oce check` on the same 640 plain CXF files gave
+identical reports at the old pin, immediately before and after
+[Engine #1098](https://github.com/jscott3201/open-control-engine/pull/1098)
+(`9947a0e5` and `b712d769`), and at the landed pin. This includes units,
+input bounds and execution IDs.
+
+Adding only the reviewed subject records at the landed pin preserved all
+139 receipts byte for byte, including all 501 catches and first failures.
+Across all three legs the vectors, content and spec IDs, 1,885 passing
+scenarios, 277,357 executed frames and 500,268 passed instants agreed.
+There were no load or replay warnings. No identity migration is needed.
+Both exchange routes preserved the 916 tuples. Projection matched 182
+confirmed, 162 provisional and 306 unspecified subjects. The nine mixed
+controls are separate from those counts.

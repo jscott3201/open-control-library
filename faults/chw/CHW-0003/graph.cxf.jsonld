@@ -49,7 +49,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:chw_0003.spRef",
@@ -503,6 +503,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Chilled_Water_Differential_Pressure_Setpoint\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Chiller\\\",\\\"label\\\":\\\"dp_sp\\\",\\\"name\\\":\\\"Chilled_Water_Differential_Pressure_Setpoint\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Delta\\\",\\\"Aspect-Setpoint\\\"],\\\"medium\\\":\\\"Water-ChilledWater\\\",\\\"pattern\\\":\\\"QuantifiableActuatableProperty on the CHW loop via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"Pressure\\\",\\\"unit\\\":\\\"KiloPA\\\"},\\\"sourceUnit\\\":\\\"kPa\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloPA\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:chw_0003.spRef.u"
@@ -518,6 +519,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Max_Chilled_Water_Coil_Valve_Position\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#MaximumValue\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Valve_Position_Command\\\",\\\"https://brickschema.org/schema/Brick#Valve_Position_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Chiller\\\",\\\"label\\\":\\\"chw_valve_max\\\",\\\"name\\\":\\\"Max_Chilled_Water_Coil_Valve_Position\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Maximum\\\"],\\\"medium\\\":null,\\\"pattern\\\":\\\"Host Function hasOutput QuantifiableProperty; no single physical point\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:chw_0003.vlvLow.u"
@@ -529,7 +531,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the CHW loop differential-pressure setpoint has stayed flat over the evaluation window with every served coil valve below high_valve_threshold, for at least alarm_delay\"}]"
     }
   ]
 }

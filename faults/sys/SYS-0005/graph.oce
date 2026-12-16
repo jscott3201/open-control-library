@@ -1,8 +1,8 @@
 sequence sys_0005
 derived_from none
-in Sensor__primary : Real
-in Sensor__redundant : Real
-out yFault : Boolean
+in Sensor__primary : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Sensor\",\"label\":\"sensor_value_a\",\"name\":\"Sensor__primary\",\"provisional\":true,\"role\":{\"binds\":\"SYS-0005: Name the redundant pair, common units and conditions under which both see the same quantity.\",\"name\":\"primary\"},\"sourceUnit\":\"varies\"}")
+in Sensor__redundant : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Sensor\",\"label\":\"sensor_value_b\",\"name\":\"Sensor__redundant\",\"provisional\":true,\"role\":{\"binds\":\"SYS-0005: Name the redundant pair, common units and conditions under which both see the same quantity.\",\"name\":\"redundant\"},\"sourceUnit\":\"varies\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the two bound sensors have stayed more than drift_threshold apart, in the bound points' units, continuously for drift_duration plus alarm_delay. Which member drifted is not determined — see adjudicates.verdict")
 block diff = CDL.Reals.Subtract
 block absDiff = CDL.Reals.Abs
 block driftHigh = CDL.Reals.GreaterThreshold(t = 2.0)

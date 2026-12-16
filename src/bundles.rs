@@ -5,7 +5,7 @@
 use crate::Bundle;
 
 /// The engine commit named by `ENGINE_PIN` at the commit this package was built from.
-pub(crate) const ENGINE_PIN: &str = "ae0c91e42f491fc08f2c685111229ed7243a09a3";
+pub(crate) const ENGINE_PIN: &str = "7be709bcf7049dc3c9b9870656b8c7c8a231f2af";
 
 /// The bundle index, `registry.json`, as tracked.
 pub(crate) const REGISTRY: &[u8] = include_bytes!("../registry.json");

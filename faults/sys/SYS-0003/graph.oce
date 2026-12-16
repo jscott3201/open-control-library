@@ -1,9 +1,9 @@
 sequence sys_0003
 derived_from none
-in On_Off_Status__Lighting_Equipment : Boolean
-in Occupancy_Sensor : Boolean
-in Occupied_Mode_Status : Boolean
-out yFault : Boolean
+in On_Off_Status__Lighting_Equipment : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Lighting_Equipment\",\"label\":\"lighting_status\",\"name\":\"On_Off_Status__Lighting_Equipment\",\"relation\":\"own equipment\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the lighting Equipment via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Occupancy_Sensor : Boolean @record("OCE-Point","1","application/json","{\"belonging\":\"space\",\"class\":\"https://brickschema.org/schema/Brick#Occupancy_Sensor\",\"label\":\"occ_sensor\",\"name\":\"Occupancy_Sensor\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OccupiedUnoccupied\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the occupancy Sensor via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Occupied_Mode_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Occupied_Mode_Status\",\"derivation\":{\"computation\":\"Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time.\",\"inputs\":[\"https://brickschema.org/schema/Brick#Occupancy_Command\"]},\"label\":\"occ_scheduled\",\"name\":\"Occupied_Mode_Status\",\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the lighting circuit has been energized with the occupancy sensor unoccupied and the schedule closed, continuously for alarm_delay")
 block notSensed = CDL.Logical.Not
 block notSched = CDL.Logical.Not
 block unoccupied = CDL.Logical.And

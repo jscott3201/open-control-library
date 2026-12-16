@@ -52,7 +52,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:pmp_0006.baselineOk",
@@ -396,6 +396,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Pump_On_Off_Status\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Pump\\\",\\\"label\\\":\\\"pump_status\\\",\\\"name\\\":\\\"Pump_On_Off_Status\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty on the Pump via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:pmp_0006.runningHigh.u1"
@@ -408,6 +409,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Active_Power_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Pump\\\",\\\"label\\\":\\\"pump_kw\\\",\\\"name\\\":\\\"Active_Power_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"ElectricityMeter reports a QuantifiableObservableProperty with ActivePower and KiloW at the pump motor/VFD electrical Connection or ConnectionPoint; the deployment associates that circuit with the Pump\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"ActivePower\\\",\\\"unit\\\":\\\"KiloW\\\"},\\\"sourceUnit\\\":\\\"kW\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloW\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:pmp_0006.residual.u1"
@@ -420,6 +422,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Expected_Pump_Power\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#SiteFittedBaseline\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Pump_On_Off_Status\\\",\\\"https://brickschema.org/schema/Brick#Speed_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Speed_Setpoint\\\",\\\"https://brickschema.org/schema/Brick#Stages_Status\\\",\\\"https://brickschema.org/schema/Brick#Water_Differential_Pressure_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Water_Flow_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Pump\\\",\\\"label\\\":\\\"pump_kw_expected\\\",\\\"name\\\":\\\"Expected_Pump_Power\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"Host model represented as a Function whose hasOutput is a QuantifiableProperty for ActivePower\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"ActivePower\\\",\\\"unit\\\":\\\"KiloW\\\"},\\\"sourceUnit\\\":\\\"kW\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloW\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:pmp_0006.baselineOk.u"
@@ -437,21 +440,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while a running pump's measured input power has remained above the valid expected baseline by more than the allowed fraction for sustained_duration\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:pmp_0006.yBaselineOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yBaselineOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability flag \u2014 true only when expected power is above minimum_expected_kw; false means NO_EVAL\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:pmp_0006.yPowerHigh",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yPowerHigh\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Diagnostic direction flag \u2014 true when a numerically valid baseline has a positive residual above allowance; status is not part of this flag\"}]"
     }
   ]
 }

@@ -1,10 +1,10 @@
 sequence erv_0004
 derived_from none
-in Start_Stop_Command__Energy_Recovery_Device : Boolean
-in On_Off_Status__Energy_Recovery_Device : Boolean
-out yFault : Boolean
-out yFailToStart : Boolean
-out yUnexpectedRun : Boolean
+in Start_Stop_Command__Energy_Recovery_Device : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Start_Stop_Command\",\"component\":\"https://w3id.org/open-control/brick#Energy_Recovery_Device\",\"equipment\":\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\",\"label\":\"erv_recovery_cmd\",\"name\":\"Start_Stop_Command__Energy_Recovery_Device\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedActuatableProperty on the active recovery component via hasProperty\",\"property_class\":\"EnumeratedActuatableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in On_Off_Status__Energy_Recovery_Device : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#On_Off_Status\",\"component\":\"https://w3id.org/open-control/brick#Energy_Recovery_Device\",\"equipment\":\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\",\"label\":\"erv_recovery_status\",\"name\":\"On_Off_Status__Energy_Recovery_Device\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the active recovery component via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while either independently timed command/status mismatch direction is active")
+out yFailToStart : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFailToStart\"}") @record("OCL-Output","1","text/plain","Diagnostic flag — command true and independent status false continuously for start_proof_time")
+out yUnexpectedRun : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yUnexpectedRun\"}") @record("OCL-Output","1","text/plain","Diagnostic flag — status true and command false continuously for stop_proof_time")
 block notStatus = CDL.Logical.Not
 block notCmd = CDL.Logical.Not
 block startMismatch = CDL.Logical.And

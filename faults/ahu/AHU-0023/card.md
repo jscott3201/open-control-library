@@ -55,7 +55,7 @@ emissions:
   method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:a8fac1e8bbd181e49b8d1a3da6f485d49b240a6cc1ee7cc5732bbd5cf11511b2"
-  engine_version: "0.11.0"
+  engine_version: "0.12.0"
   spec_id: "spec:fnv1a128:8347000551553b816604c3fa9164dea5"
   mutants: { caught: 9, total: 9 }
 ---

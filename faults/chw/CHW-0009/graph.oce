@@ -1,7 +1,7 @@
 sequence chw_0009
 derived_from none
-in Run_Status : Boolean
-out yFault : Boolean
+in Run_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Run_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"label\":\"chiller_status\",\"name\":\"Run_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Chiller via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the observed per-machine rising-edge count is strictly above max_starts in the trailing evaluation_window")
 block start = CDL.Logical.Edge(pre_u_start = false)
 block pulseInt = CDL.Conversions.BooleanToInteger
 block pulseReal = CDL.Conversions.IntegerToReal

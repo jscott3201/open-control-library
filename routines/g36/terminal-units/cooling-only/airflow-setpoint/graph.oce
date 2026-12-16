@@ -1,17 +1,17 @@
 sequence g36_05_05_cooling_airflow_setpoint
 derived_from none
 
-in group_mode : Integer
-in cooling : Boolean
-in cooling_loop : Real @unit 1 @min 0 @max 1
-in occupied_min_flow : Real @unit m3/s @min 0
-in cooling_max_flow : Real @unit m3/s @min 0
-in supply_temperature : Real @unit K @min 0
-in zone_temperature : Real @unit K @min 0
-out active_min_flow : Real @unit m3/s @min 0
-out active_max_flow : Real @unit m3/s @min 0
-out airflow_setpoint : Real @unit m3/s @min 0
-out warm_supply_air : Boolean
+in group_mode : Integer @record("OCE-Point","1","application/json","{\"name\":\"group_mode\"}")
+in cooling : Boolean @record("OCE-Point","1","application/json","{\"name\":\"cooling\"}")
+in cooling_loop : Real @unit 1 @min 0 @max 1 @record("OCE-Point","1","application/json","{\"name\":\"cooling_loop\",\"sourceUnit\":\"1\"}")
+in occupied_min_flow : Real @unit m3/s @min 0 @record("OCE-Point","1","application/json","{\"name\":\"occupied_min_flow\",\"sourceUnit\":\"m3/s\"}")
+in cooling_max_flow : Real @unit m3/s @min 0 @record("OCE-Point","1","application/json","{\"name\":\"cooling_max_flow\",\"sourceUnit\":\"m3/s\"}")
+in supply_temperature : Real @unit K @min 0 @record("OCE-Point","1","application/json","{\"name\":\"supply_temperature\",\"sourceUnit\":\"K\"}")
+in zone_temperature : Real @unit K @min 0 @record("OCE-Point","1","application/json","{\"name\":\"zone_temperature\",\"sourceUnit\":\"K\"}")
+out active_min_flow : Real @unit m3/s @min 0 @record("OCE-Point","1","application/json","{\"name\":\"active_min_flow\",\"sourceUnit\":\"m3/s\"}")
+out active_max_flow : Real @unit m3/s @min 0 @record("OCE-Point","1","application/json","{\"name\":\"active_max_flow\",\"sourceUnit\":\"m3/s\"}")
+out airflow_setpoint : Real @unit m3/s @min 0 @record("OCE-Point","1","application/json","{\"name\":\"airflow_setpoint\",\"sourceUnit\":\"m3/s\"}")
+out warm_supply_air : Boolean @record("OCE-Point","1","application/json","{\"name\":\"warm_supply_air\"}")
 
 block occupied_code = CDL.Integers.Sources.Constant(k = 1)
 block cooldown_code = CDL.Integers.Sources.Constant(k = 2)

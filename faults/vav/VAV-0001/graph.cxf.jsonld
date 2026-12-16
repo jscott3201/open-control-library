@@ -40,7 +40,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:vav_0001.ventReq",
@@ -329,6 +329,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Min_Air_Flow_Setpoint_Limit\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\\\",\\\"label\\\":\\\"zone_airflow_sp_min\\\",\\\"name\\\":\\\"Min_Air_Flow_Setpoint_Limit\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Setpoint\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"QuantifiableActuatableProperty (configuration limit) on the VAV box via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"VolumeFlowRate\\\",\\\"unit\\\":\\\"L-PER-SEC\\\"},\\\"sourceUnit\\\":\\\"L/s\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/L-PER-SEC\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vav_0001.spHigh.u1"
@@ -341,6 +342,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Valve_Position_Command\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Reheat_Valve\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\\\",\\\"label\\\":\\\"rht_vlv_cmd\\\",\\\"name\\\":\\\"Valve_Position_Command__Reheat_Valve\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[\\\"Binary-Position\\\"],\\\"medium\\\":null,\\\"pattern\\\":\\\"QuantifiableActuatableProperty on the reheat Valve via hasProperty; Actuator actuates the valve\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vav_0001.rhtOn.u"
@@ -352,7 +354,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the programmed minimum exceeds the scaled ventilation requirement with reheat active, continuously for at least alarm_delay\"}]"
     }
   ]
 }

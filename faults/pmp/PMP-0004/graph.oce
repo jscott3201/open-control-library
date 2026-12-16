@@ -1,7 +1,7 @@
 sequence pmp_0004
 derived_from none
-in Pump_On_Off_Status : Boolean
-out yFault : Boolean
+in Pump_On_Off_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Pump_On_Off_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Pump\",\"label\":\"pump_status\",\"name\":\"Pump_On_Off_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Pump via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True when the rolling start count exceeds max_starts; during the first evaluation_window the raw output uses an extrapolated count and the host reports NO_EVAL")
 block start = CDL.Logical.Edge(pre_u_start = false)
 block pulseInt = CDL.Conversions.BooleanToInteger
 block pulseReal = CDL.Conversions.IntegerToReal

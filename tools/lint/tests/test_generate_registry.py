@@ -23,7 +23,7 @@ class GenerateRegistryTests(unittest.TestCase):
             shutil.copytree(registry.ROOT / directory.relative_to(self.root), directory)
 
     def generate(self):
-        return registry.generate(self.root, "0.11.0")
+        return registry.generate(self.root, "0.12.0")
 
     def test_canonical_rows_and_complete_manifests(self):
         index = self.generate()

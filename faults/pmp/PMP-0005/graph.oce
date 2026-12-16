@@ -1,10 +1,10 @@
 sequence pmp_0005
 derived_from none
-in Pump_On_Off_Status : Boolean
-in Water_Flow_Sensor : Real
-out yFault : Boolean
-out yForwardFlow : Boolean
-out yReverseFlow : Boolean
+in Pump_On_Off_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Pump_On_Off_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Pump\",\"label\":\"pump_status\",\"name\":\"Pump_On_Off_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Pump via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Water_Flow_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Water_Flow_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Pump\",\"label\":\"pump_flow\",\"name\":\"Water_Flow_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Water\",\"pattern\":\"QuantifiableObservableProperty on the Pump's discharge segment via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True when out-of-band flow through a stopped pump has persisted for at least sustained_duration, including across a direct change of direction")
+out yForwardFlow : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yForwardFlow\"}") @record("OCL-Output","1","text/plain","Diagnostic direction flag — true while a stopped pump has signed positive suction-to-discharge flow above the allowance; unavailable on magnitude-only bindings and false is not an evaluability verdict")
+out yReverseFlow : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yReverseFlow\"}") @record("OCL-Output","1","text/plain","Diagnostic direction flag — true while a stopped pump has signed negative flow beyond the allowance; unavailable on magnitude-only bindings")
 block off = CDL.Logical.Not
 block forward = CDL.Reals.GreaterThreshold(t = 1.0)
 block negate = CDL.Reals.MultiplyByParameter(k = -1.0)

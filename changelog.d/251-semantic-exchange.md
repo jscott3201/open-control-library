@@ -1,4 +1,6 @@
 ---
 section: Added
 ---
-- Derive semantic annotations in scratch and check both engine exchange routes and projected claims against independent source evidence. The rehearsal covers all 139 bundles without changing the shipped graphs (#251).
+- Carry 916 ordered semantic records on 650 boundary declarations across 139 bundles.
+  Check both author and loaded exchange and projected claims against independent
+  source evidence. Records do not establish site bindings (#251).

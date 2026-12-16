@@ -1,8 +1,8 @@
 sequence sys_0010
 derived_from none
-in Sensor__subject : Real
-out yFault : Boolean
-out yHistoryOk : Boolean
+in Sensor__subject : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Sensor\",\"label\":\"sensor_value\",\"name\":\"Sensor__subject\",\"provisional\":true,\"role\":{\"binds\":\"SYS-0009: Sensor and active status belong to the same equipment, a part of it, or the equipment serving it. SYS-0010: Bind the live sensor being checked for spikes.\",\"name\":\"subject\"},\"sourceUnit\":\"varies\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True on each tick where the reading moved further from the previous sample than max_step_per_sample, once the startup inhibit has expired. Momentary by construction — a single-sample outlier asserts for two ticks, a level shift for one — and the host owns any dwell it wants on top")
+out yHistoryOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yHistoryOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — false for the first history_warmup after load, the worst-case window in which Discrete.UnitDelay is still emitting its y_start seed and the computed step is a fabrication. False means NO_EVAL and the host must ignore yFault")
 block prev = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
 block step = CDL.Reals.Subtract
 block stepAbs = CDL.Reals.Abs

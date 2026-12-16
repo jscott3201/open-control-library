@@ -70,7 +70,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:fpb_0006.actualRise",
@@ -552,6 +552,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Valve_Position_Command\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Reheat_Valve\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"rht_vlv_cmd\\\",\\\"name\\\":\\\"Valve_Position_Command__Reheat_Valve\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[\\\"Binary-Position\\\"],\\\"medium\\\":null,\\\"pattern\\\":\\\"QuantifiableActuatableProperty with Binary-Position on the hydronic reheat Valve; actuator and Role-Heating/topology identify the coil branch\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:fpb_0006.fullHeat.u"
@@ -564,6 +565,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"rht_coil_entering_temp\\\",\\\"name\\\":\\\"Reheat_Coil_Entering_Air_Temperature_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"TemperatureSensor observes a QuantifiableObservableProperty of Fluid-Air at the reheat coil inlet ConnectionPoint: downstream of the SFPU fan or inside the PFPU fan/reheat branch\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"degC\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:fpb_0006.actualRise.u2"
@@ -576,6 +578,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"rht_coil_leaving_temp\\\",\\\"name\\\":\\\"Reheat_Coil_Leaving_Air_Temperature_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"TemperatureSensor observes a QuantifiableObservableProperty of Fluid-Air at the reheat coil outlet ConnectionPoint before downstream mixing\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"degC\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:fpb_0006.actualRise.u1"
@@ -588,6 +591,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#SiteFittedBaseline\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Air_Flow_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Entering_Hot_Water_Temperature_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\\\",\\\"https://brickschema.org/schema/Brick#Hot_Water_Differential_Pressure_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Hot_Water_Flow_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Temperature_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Speed_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Supply_Hot_Water_Temperature_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Valve_Position_Command\\\",\\\"https://brickschema.org/schema/Brick#Valve_Position_Sensor\\\",\\\"https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"rht_delta_t_expected\\\",\\\"name\\\":\\\"Expected_Reheat_Coil_Air_Temperature_Rise\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Host model represented as a Function whose hasOutput is a QuantifiableProperty for Fluid-Air TemperatureDifference\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"TemperatureDifference\\\",\\\"unit\\\":\\\"K\\\"},\\\"sourceUnit\\\":\\\"K\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/K\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:fpb_0006.baselineOk.u"
@@ -606,6 +610,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Fan\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"fan_status\\\",\\\"name\\\":\\\"Fan_On_Off_Status__Fan\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty with Binary-OnOff on the same Fan contained by the FanPoweredTerminal via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:fpb_0006.fanHeat.u1"
@@ -617,28 +622,32 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after proven fan operation, near-full heat command, a valid expected rise, and material actual-rise deficit persist for sustained_duration\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:fpb_0006.yBaselineOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yBaselineOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability flag \u2014 true only when rht_delta_t_expected is strictly above minimum_expected_delta_t. FALSE MEANS NO_EVAL\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:fpb_0006.yFullHeatCommand",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFullHeatCommand\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Diagnostic sub-condition flag; true when rht_vlv_cmd is strictly above full_command_threshold. False never means NO_EVAL\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:fpb_0006.yTemperatureRiseLow",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yTemperatureRiseLow\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Diagnostic sub-condition flag; true when a numerically valid expected rise exceeds actual coil rise by more than the allowed fraction. False never means NO_EVAL\"}]"
     }
   ]
 }

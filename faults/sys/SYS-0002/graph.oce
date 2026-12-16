@@ -1,8 +1,8 @@
 sequence sys_0002
 derived_from none
-in Leaving_Hot_Water_Flow_Sensor : Real
-in Max_Heating_Valve_Commanded_Position : Real
-out yFault : Boolean
+in Leaving_Hot_Water_Flow_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Flow_Sensor\",\"label\":\"hw_flow\",\"name\":\"Leaving_Hot_Water_Flow_Sensor\",\"s223\":{\"aspects\":[],\"medium\":\"Water-HotWater\",\"pattern\":\"Sensor observes QuantifiableObservableProperty on the HW supply segment\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+in Max_Heating_Valve_Commanded_Position : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Max_Heating_Valve_Commanded_Position\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#MaximumValue\",\"inputs\":[\"https://brickschema.org/schema/Brick#Valve_Position_Command\"]},\"label\":\"ahu_htg_vlv_max\",\"name\":\"Max_Heating_Valve_Commanded_Position\",\"s223\":{\"aspects\":[\"aggregate-max\"],\"medium\":null,\"pattern\":\"host-derived aggregate; no single physical point\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the HW distribution loop has carried more than no_demand_flow_threshold with every served heating valve commanded below valve_closed_threshold, continuously for at least alarm_delay")
 block flowHigh = CDL.Reals.GreaterThreshold(t = 5.0)
 block valvesShut = CDL.Reals.LessThreshold(t = 2.0)
 block both = CDL.Logical.And

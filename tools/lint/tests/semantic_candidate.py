@@ -1,4 +1,4 @@
-"""Explicit scratch proof, separate from the gate until the combined producer is pinned."""
+"""Exercise tracked boundaries with both writers and the pinned documentation CLI."""
 
 import subprocess
 from collections import Counter
@@ -8,7 +8,7 @@ from pathlib import Path
 from tools.lint.tests.semantic_exchange import bundles, decode, exchange, run
 from tools.lint.tests.semantic_expectations import NS, ROOT, Record, Subject
 from tools.lint.tests.semantic_projection import projection
-from tools.semantic_records import record_suffix
+from tools.semantic_records import plain_source, record_suffix
 
 
 def mixed_cases():
@@ -101,7 +101,7 @@ def rejected_description(oce: Path, text: bytes) -> None:
 def prove(oce: Path, runner: Path) -> None:
     counts = Counter()
     for bundle, directory, text, rows in bundles():
-        original = (directory / "graph.oce").read_bytes()
+        original = plain_source(text)
         try:
             plain_id = (
                 run(oce, original, "id", "--from", "text", "--namespace", NS, "-")
@@ -109,6 +109,8 @@ def prove(oce: Path, runner: Path) -> None:
                 .strip()
             )
             products = exchange(oce, runner, text, rows)
+            if products[0] != (directory / "graph.cxf.jsonld").read_bytes():
+                raise ValueError("fresh annotated emit differs from tracked CXF")
             check_products(oce, products, rows, plain_id)
             if bundle == "AHU-0023":
                 rejected_description(oce, text)
@@ -146,5 +148,7 @@ def prove(oce: Path, runner: Path) -> None:
 
 
 if __name__ == "__main__":
-    build = ROOT / "target/candidate/debug"
-    prove(build / "oce", build / "examples/loaded_exchange")
+    prove(
+        ROOT / "target/gate/oce-tools/bin/oce",
+        ROOT / "target/oce-build/release/examples/loaded_exchange",
+    )

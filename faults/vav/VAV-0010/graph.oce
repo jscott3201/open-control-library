@@ -1,10 +1,10 @@
 sequence vav_0010
 derived_from none
-in Zone_Air_Temperature_Sensor : Real
-in Median_Neighbor_Zone_Air_Temperature : Real
-out yFault : Boolean
-out yHigh : Boolean
-out yLow : Boolean
+in Zone_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"belonging\":\"space\",\"class\":\"https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor\",\"label\":\"zone_temp\",\"name\":\"Zone_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty on the Zone (DomainSpace) via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Median_Neighbor_Zone_Air_Temperature : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Median_Neighbor_Zone_Air_Temperature\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#MedianExcludingSubject\",\"inputs\":[\"https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor\"]},\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\",\"label\":\"zone_temp_neighbor_median\",\"name\":\"Median_Neighbor_Zone_Air_Temperature\",\"s223\":{\"aspects\":[\"derived\"],\"medium\":\"Air\",\"pattern\":\"QuantifiableObservableProperty, host-computed aggregate\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"degC\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while this zone's temperature has stayed more than drift_threshold from its neighbor median, in either direction, continuously for persist_time. The verdict names THIS zone's sensor — see adjudicates")
+out yHigh : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yHigh\"}") @record("OCL-Output","1","text/plain","Sub-condition flag, undelayed — the zone reads above the median by more than drift_threshold right now. Not an evaluability output; false never means NO_EVAL")
+out yLow : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yLow\"}") @record("OCL-Output","1","text/plain","Sub-condition flag, undelayed — the zone reads below the median by more than drift_threshold. Same kind as yHigh")
 block err = CDL.Reals.Subtract
 block highCmp = CDL.Reals.GreaterThreshold(t = 3.0)
 block negErr = CDL.Reals.MultiplyByParameter(k = -1.0)

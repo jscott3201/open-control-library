@@ -149,12 +149,14 @@ PR_GATE = {
         EXPORT_TOOLCHAIN,
         INSTALL_OCE,
         "python3 tools/dataset_harness/record_build.py",
+        "cargo build --locked --release --manifest-path ../open-control/Cargo.toml --target-dir target/oce-build -p oce-author --example loaded_exchange",
         INSTALL_REQUIREMENTS,
         "bash .github/scripts/pinned-sources.sh ontology",
         "python3 tools/lint/point_semantics.py",
         "python3 -m unittest tools.lint.tests.pinned_input_limit -v",
         "python3 tools/generate_registry.py --check",
         "python3 tools/lint/verification_coverage.py",
+        "python3 -m tools.lint.tests.semantic_candidate",
         (
             "python3 tools/lint/g36_source.py --check"
             " --release-root ../modelica-buildings-release"

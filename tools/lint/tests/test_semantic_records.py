@@ -1,4 +1,4 @@
-"""Source annotation and exchange controls that need no candidate engine."""
+"""Source annotation and exchange controls that need no engine."""
 
 import copy
 import json
@@ -27,6 +27,7 @@ from tools.semantic_records import (
     annotations,
     checked_points,
     fault_input,
+    plain_source,
     record_suffix,
 )
 
@@ -106,11 +107,42 @@ class SourceAnnotationTests(unittest.TestCase):
             ):
                 annotated_source(directory, corpus, repo=repo)
 
+    def test_tracked_source_must_match_without_repair(self):
+        repo, directory, _ = self.scratch_bundle("AHU-0023")
+        corpus = checked_points(ROOT)
+        path = directory / "graph.oce"
+        original = path.read_bytes()
+        for changed, error in [
+            (plain_source(original), "missing or stale"),
+            (original.replace(b"OCE-Point", b"OCE-Stale", 1), "missing or stale"),
+            (
+                original.replace(b" @record(", b" @brick x @record(", 1),
+                "unsupported declaration",
+            ),
+            (original + b" @record(x)\n", "expected unannotated"),
+        ]:
+            self.assertNotEqual(changed, original)
+            path.write_bytes(changed)
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                annotated_source(directory, corpus, repo=repo)
+            self.assertEqual(path.read_bytes(), changed)
+        path.write_bytes(original)
+        mutants = directory / "mutants"
+        mutants.mkdir()
+        for tag in (b"@record(x)", b"@brick", b"@s223", b"@qudt", b"@haystack"):
+            (mutants / "stale.oce").write_bytes(b"in x : Boolean " + tag + b"\n")
+            with (
+                self.subTest(tag=tag),
+                self.assertRaisesRegex(ValueError, "annotated mutant"),
+            ):
+                annotated_source(directory, corpus, repo=repo)
+
     def test_only_expected_declarations_gain_records(self):
         counts = [0, 0, 0]
         for bundle, directory, text, expected in bundles():
             with self.subTest(bundle=bundle):
-                original = (directory / "graph.oce").read_bytes()
+                self.assertEqual(text, (directory / "graph.oce").read_bytes())
+                original = plain_source(text)
                 pending = {(s.direction, s.iri.rsplit(".", 1)[1]): s for s in expected}
                 for before, after in zip(
                     original.split(b"\n"), text.split(b"\n"), strict=True
@@ -137,7 +169,7 @@ class SourceAnnotationTests(unittest.TestCase):
     def test_no_implicit_repair_or_partial_coverage(self):
         directory = ROOT / "faults/ahu/AHU-0023"
         card, _ = read_card(directory)
-        text = (directory / "graph.oce").read_text()
+        text = plain_source((directory / "graph.oce").read_bytes()).decode()
         source = annotations(directory, card, checked_points(ROOT))
         for change, error in [
             (text.replace("ahu_0023", "ahu_0024"), "wrong sequence"),
