@@ -23,6 +23,7 @@ from tools.lint.tests.binding_literals import (
 )
 from tools.lint.tests.binding_private import ANSWERS, answer
 from tools.lint.tests.binding_private_sites import SITE_RESULTS
+from tools.lint.tests.binding_references import check_references
 from tools.lint.tests.binding_requests import REQUESTS, request
 from tools.lint.tests.binding_sites import FAN_CASES, fan_site, other_sites
 
@@ -125,6 +126,7 @@ class BindingEvidence(unittest.TestCase):
         )
         counts = Counter()
         for site in sites:
+            check_references(site)
             report = SITE_RESULTS[site["scenario"]]
             self.assertEqual(site["bundle"], report["bundle"])
             self.assertEqual(
@@ -230,6 +232,7 @@ class BindingEvidence(unittest.TestCase):
         for bundle, b in registry.items():
             with self.subTest(bundle=bundle):
                 req = request(bundle, STAND_IN)
+                check_references(req)
                 book = answer(bundle, digest(encoded(req)))
                 result = book["result"]
                 directory = ROOT / b["path"]

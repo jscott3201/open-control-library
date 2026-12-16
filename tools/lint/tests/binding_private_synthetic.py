@@ -27,9 +27,9 @@ WITNESSES = {
     "actuatorMissing": "A X tn xDevicex xDevicey tx ty dx dy ux uy r",
     "process": "A L tn lx ly tx ty dx dy ux uy r yes1",
     "processMissing": "A L tn lx ly tx ty dx dy ux uy r",
-    "space": "A E Z tn tf nf te exx fy roomz tx ty tz dx dy dz ux uy uz r yes1 serva serve",
-    "denied": "A E Z tn tf nf te exx fy roomz tx ty tz dx dy dz ux uy uz r serva serve",
-    "unknown": "A E Z tn tf nf te exx fy roomz tx ty tz dx dy dz ux uy uz r yes1 serve",
+    "space": "A E Z tf nf te exx fy roomz tx ty tz dx dy dz ux uy uz r yes1 serva serve",
+    "denied": "A E Z tf nf te exx fy roomz tx ty tz dx dy dz ux uy uz r serva serve",
+    "unknown": "A E Z tf nf te exx fy roomz tx ty tz dx dy dz ux uy uz r yes1 serve",
     "joint": (
         "A tn ux uy uz nx ny nz nx2 ny2 nz2 tx ty tz tx2 ty2 tz2 dx dy dz dx2 dy2 dz2 "
         "xy yz zx xy0 xy1 xy2 xy3 yz0 yz1 yz2 yz3 zx0 zx1 zx2 zx3"
@@ -48,6 +48,14 @@ AHU = iri("Air_Handling_Unit")
 OWN = {"kind": "component", "component": AHU, "relation": "own equipment"}
 CUSTOM = {
     "temp": [iri("Supply_Air_Temperature_Sensor"), AHU, None, "K", UNIT + "K", None],
+    "difference": [
+        iri("Water_Differential_Temperature_Sensor"),
+        AHU,
+        None,
+        "K",
+        UNIT + "K",
+        None,
+    ],
     "ratio": [iri("Position_Command"), AHU, None, "%", UNIT + "PERCENT", None],
     "native": [iri("Operating_Mode_Status"), AHU, None, None, None, None],
     "mode": [iri("Operating_Mode_Status"), AHU, None, None, None, None],

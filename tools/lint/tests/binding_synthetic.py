@@ -8,7 +8,6 @@ from tools.lint.tests.binding_literals import (
     FIELDS,
     MODE,
     OCO,
-    SCALES,
     SITE,
     TERMS,
     TYPE,
@@ -18,11 +17,13 @@ from tools.lint.tests.binding_literals import (
     rows,
     unique,
 )
-from tools.lint.tests.binding_requests import ARRAYS, domain
+from tools.lint.tests.binding_requests import ARRAYS
 
 SUBJECTS = unique((k, parts) for k, *parts in rows("subjects.txt"))
 DECLARATIONS = unique((k, parts) for k, *parts in rows("declarations.txt"))
 MODELS = unique((k, parts) for k, *parts in rows("models.txt"))
+REQUIREMENTS = unique((k, parts) for k, *parts in rows("requirements.txt"))
+DELIVERIES = unique((k, parts) for k, *parts in rows("deliveries.txt"))
 CASES = unique((k, parts) for k, *parts in rows("synthetic.txt"))
 POLICY = unique(
     line.split(" ", 1)
@@ -31,6 +32,7 @@ POLICY = unique(
 CLASSES = {
     "temp": "Supply_Air_Temperature_Sensor",
     "bare": "Supply_Air_Temperature_Sensor",
+    "difference": "Water_Differential_Temperature_Sensor",
     "ratio": "Position_Command",
     "mode": "Operating_Mode_Status",
     "native": "Operating_Mode_Status",
@@ -84,26 +86,27 @@ BOUNDS = {
 }
 
 
-def engineering(scale):
-    if scale in ("mode", "native"):
-        return [None, None, None, deepcopy(MODE) if scale == "mode" else None]
-    quantity = {
-        "K": "ThermodynamicTemperature",
-        "°C": "ThermodynamicTemperature",
-        "%": "dimensionless",
-        "ratio": "dimensionless",
-    }.get(scale)
-    return [quantity, *SCALES[scale], None]
+def engineering(quantity, scale, qudt, enum):
+    """Expand four literal slots; none implies any other."""
+    return [
+        None if quantity == "-" else quantity,
+        None if scale == "-" else scale,
+        None if qudt == "-" else UNIT + qudt,
+        {"-": None, "mode": deepcopy(MODE)}[enum],
+    ]
 
 
-def delivery(scale):
-    if scale == "K":
-        return {"kind": "Real", "min": BOUNDS["0"], "max": BOUNDS["400"]}
-    if scale == "mode":
-        return {"kind": "Integer", "min": "1", "max": "6"}
-    if scale == "native":
-        return {"kind": "Enum", "class": "Mode", "min": 1, "max": 6}
-    return domain(scale)
+def delivery(point, channel):
+    kind, *values = DELIVERIES[channel]
+    native = {
+        "boolean": {"kind": "Boolean"},
+        "bounded": {"kind": "Real", "min": BOUNDS["0"], "max": BOUNDS["400"]},
+        "real": {"kind": "Real", "min": None, "max": None},
+        "integer": {"kind": "Integer", "min": "0", "max": "2147483647"},
+        "codes": {"kind": "Integer", "min": "1", "max": "6"},
+        "native": {"kind": "Enum", "class": "Mode", "min": 1, "max": 6},
+    }[kind]
+    return ["d" + point, SITE + point, native, engineering(*values)]
 
 
 def source_point(triples, point, cls, owner):
@@ -122,6 +125,14 @@ def recipe(model, host, triples, paths):
             "damper": ("A", "Damper_Position_Sensor", "Damper_Position_Sensor"),
             "commands": ("L", "Valve_Position_Command", "Valve_Position_Command"),
         }[model]
+        member_type = iri("Damper" if model == "damper" else "Valve")
+        # Membership survives removal or reassignment of a source owner.
+        triples.extend(
+            [
+                ["ta", SITE + "a", TYPE, member_type],
+                ["tb", SITE + "b", TYPE, member_type],
+            ]
+        )
         source_point(triples, "p", sensor, "a")
         source_point(triples, "q", other, "b")
         fallback = "feedback-absent" if model == "mixed" else "none"
@@ -218,9 +229,7 @@ def recipe(model, host, triples, paths):
 def joint(host, triples, paths):
     for x in paths:
         source_point(triples, x + "2", "Run_Status", "n")
-        host["domains"].append(
-            ["d" + x + "2", SITE + x + "2", domain("bool"), engineering("bool")]
-        )
+        host["domains"].append(delivery(x + "2", "run"))
     for r, left, right, answers in (
         ("xy", "x", "y", [True, False, False, True]),
         ("yz", "y", "z", [True, False, False, True]),
@@ -261,29 +270,26 @@ def synthetic(case):
         elif token in ("daily", "lookup") or token.startswith("maximum:"):
             recipe(model, host, triples, paths)
         else:
-            x, subject, location, scale, fields = token.split(":")
+            x, subject, location, channel, fields = token.split(":")
             declarations[x] = subject
             paths[x] = root(bundle) + "." + x
             scopes_str, owner = LOCATION[location]
             scopes.update(scopes_str.replace("-", ""))
             ids = [None if s == "-" else s for s in scopes_str]
-            refs = ["g"] if model == "temp" else ["fixture"]
-            eng = engineering(scale)
+            *values, quantity_ref, scale_ref = REQUIREMENTS[subject]
             host["uses"].append(
                 [
                     "u" + x,
                     paths[x],
                     *ids,
                     [FIELDS["cesuqd".index(f)] for f in fields],
-                    eng,
+                    engineering(*values),
                     ["fixture", "g"],
-                    refs if eng[0] else [],
-                    refs if eng[1] else [],
+                    [] if quantity_ref == "-" else [quantity_ref],
+                    [] if scale_ref == "-" else [scale_ref],
                 ]
             )
-            host["domains"].append(
-                ["d" + x, SITE + x, delivery(scale), engineering(scale)]
-            )
+            host["domains"].append(delivery(x, channel))
             triples.append(["t" + x, SITE + x, TYPE, iri(CLASSES[subject])])
             if "d" not in fields:
                 triples.append([owner + x, SITE + owner, BRICK + "hasPoint", SITE + x])
@@ -336,7 +342,9 @@ def change(edit, host, triples, paths, proposals, declarations):
     elif op in ("require", "deliver"):
         slot, value = args[1:]
         eng = ids["u" + x][6] if op == "require" else ids["d" + x][3]
-        eng[int(slot)] = {"-": None, "DEG_C": UNIT + "DEG_C"}.get(value, value)
+        eng[int(slot)] = (
+            None if value == "-" else UNIT + value if slot == "2" else value
+        )
     elif op == "bounds":
         d = ids["d" + x][2]
         for k, v in zip(("min", "max"), args[1:], strict=True):
@@ -400,6 +408,8 @@ def change(edit, host, triples, paths, proposals, declarations):
         ids["t" + x][3] = iri(args[1])
     elif op == "owner":
         ids[x][1] = SITE + args[1]
+    elif op == "part":
+        triples.append(["nc", SITE + "n", BRICK + "hasPart", SITE + x])
     elif op == "installed":
         ids["fb"][3] = True
     elif op == "opposing":

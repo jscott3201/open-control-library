@@ -15,6 +15,8 @@ uncited-scale temp no temp t:temp:I:missing-scale-requirement
 missing-quantity temp no temp t:temp:I:missing-quantity@
 missing-scale temp no temp t:temp:I:missing-scale@
 wrong-temperature temp no temp t:temp:R:wrong-quantity@
+temperature-drop difference yes direct x:difference:P:unique
+absolute-as-drop difference no direct x:difference:R:wrong-quantity@
 wrong-qudt temp no temp t:temp:R:wrong-scale@
 outside-range temp no temp t:temp:R:wrong-bounds@
 fraction ratio no direct x:ratio:R:wrong-scale@
@@ -29,6 +31,7 @@ complete pair yes pair x:first:P:unique y:second:P:unique
 missing-first pair no blocked x:missing:I:missing-claim y:second:I:missing-assignment
 empty-first pair no empty x:first:E:no-candidate y:second:I:missing-assignment
 uncited-first pair no blocked x:first:I:missing-quantity-requirement y:second:I:missing-assignment
+omitted-first pair no blocked x:first:I:missing-quantity-requirement y:second:I:missing-assignment
 both-gaps pair no blocked x:first:I:missing-quantity-requirement y:second:I:missing-quantity-requirement
 actuator actuator yes actuator x:16:P:unique y:17:P:unique
 crossed-actuator actuator no actuator x:16:R:no-assignment@,wrong-role@ y:17:R:no-assignment@,wrong-role@
@@ -44,6 +47,8 @@ disjoint joint no joint x:31:J:no-assignment@,wrong-pair@ y:31:J:no-assignment@,
 zone-maximum damper yes damper x:14:Drecipe:unique
 command-maximum commands yes commands x:143:Drecipe:unique
 mixed-maximum mixed yes mixed x:38:Drecipe:unique
+missing-quantity-mixed mixed no mixed x:38:I:missing-quantity-requirement
+missing-quantity-and-recipe mixed no noRecipe x:38:I:missing-derivation@,missing-quantity-requirement
 absent-recipe mixed no noRecipe x:38:I:missing-derivation@
 absent-both mixed no noMethod x:38:I:missing-derivation@
 wrong-function mixed no mixed x:38:R:wrong-derivation@
@@ -70,6 +75,8 @@ missing-feedback mixed no mixed-fb x:38:I:missing-feedback@
 installed-feedback mixed no mixed x:38:R:wrong-feedback@
 conflicting-feedback mixed no mixed+fb2 x:38:I:fact-conflict@
 lookup evaporator yes lookup x:81:Drecipe:unique
+part-source evaporator yes lookup+nc x:81:Drecipe:unique
+outside-source evaporator no lookup x:81:R:wrong-ownership@
 coil-proxy evaporator yes proxy x:81:Drecipe:unique
 mixed-features evaporator no lookup+tq+nq x:81:R:wrong-derivation@
 lost-source evaporator no lookup-np x:81:I:missing-ownership@

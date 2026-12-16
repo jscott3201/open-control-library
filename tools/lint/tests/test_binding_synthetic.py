@@ -8,12 +8,14 @@ from tools.lint.tests.binding_literals import (
     OCO,
     SCALES,
     SITE,
+    UNIT,
     digest,
     encoded,
     iri,
     unique,
 )
 from tools.lint.tests.binding_private_synthetic import PRIVATE, synthetic_result
+from tools.lint.tests.binding_references import check_references
 from tools.lint.tests.binding_synthetic import (
     CASES,
     DECLARATIONS,
@@ -27,11 +29,12 @@ from tools.lint.tests.test_binding_evidence import facts
 class SyntheticBinding(unittest.TestCase):
     def test_controls_are_separate_and_complete(self):
         self.assertEqual(CASES.keys(), PRIVATE.keys())
-        self.assertEqual(len(CASES), 78)
+        self.assertEqual(len(CASES), 85)
         counts, plans = Counter(), Counter()
         for case in CASES:
             with self.subTest(case=case):
                 req, report = synthetic(case), synthetic_result(case)
+                check_references(req)
                 self.assertEqual(req["root"], report["root"])
                 self.assertEqual(req["bundle"], report["bundle"])
                 self.assertIn(CASES[case][0], POLICY)
@@ -63,9 +66,148 @@ class SyntheticBinding(unittest.TestCase):
                         self.assertIn(hit, [d[1] for d in req["host"]["domains"]])
                     self.check_records(req["declarations"][point], row["claims"])
         self.assertEqual(
-            counts, {"incompatible": 43, "insufficient": 36, "determinate": 23}
+            counts, {"incompatible": 45, "insufficient": 40, "determinate": 25}
         )
-        self.assertEqual(plans, {False: 61, True: 17})
+        self.assertEqual(plans, {False: 66, True: 19})
+
+    def test_reference_closure_mutations(self):
+        for case, kind, array, index, value in (
+            ("missing-source-owner", "node", "populations", 2, [iri("Valve")]),
+            ("mixed-maximum", "node", "feedback", 2, SITE + "unknown"),
+            ("mixed-maximum", "population", "feedback", 1, "recipe"),
+            (
+                "lookup",
+                "node",
+                "derivations",
+                5,
+                [[None, "lookup", "none", [SITE + "lost"]]],
+            ),
+            ("lookup", "method", "derivations", 3, "pop"),
+            ("lookup", "source", "methods", 5, ["method"]),
+            ("lookup", "scope", "uses", 3, "missing"),
+            ("lookup", "citation", "uses", 8, ["method"]),
+            ("lookup", "node", "domains", 1, iri("Pressure_Sensor")),
+            ("complete", "input", "constraints", 3, ["urn:wrong", "urn:other"]),
+            ("complete", "constraint", "pairings", 1, "yes1"),
+            ("complete", "node", "pairings", 2, [SITE + "gone", SITE + "y"]),
+            ("exhaust-space", "node", "service", 1, SITE + "missing"),
+        ):
+            with self.subTest(case=case, array=array, index=index):
+                req = synthetic(case)
+                req["host"][array][0][index] = value
+                with self.assertRaisesRegex(ValueError, "dangling " + kind):
+                    check_references(req)
+        for case in ("missing-source-owner", "crossed-source", "foreign-source"):
+            req = synthetic(case)
+            req["triples"] = [t for t in req["triples"] if t[0] != "ta"]
+            with self.assertRaisesRegex(ValueError, "dangling node: urn:example:a"):
+                check_references(req)
+        req = synthetic("calendar")
+        # A host output and a scope are declarations even without triples.
+        req["triples"] = [t for t in req["triples"] if t[0] != "tx"]
+        req["host"]["scope"].append(["B", "unit", SITE + "other"])
+        req["proposals"][0][1].append(SITE + "other")
+        check_references(req)
+        req["proposals"][0][1].append(iri("Supply_Fan"))
+        with self.assertRaisesRegex(ValueError, "dangling node"):
+            check_references(req)
+
+    def test_independent_real_requirements(self):
+        # Transcribed from each cited commission or graph slot. No delivery
+        # participates in these assertions, even in negative delivery cases.
+        absolute = ("ThermodynamicTemperature", "K", UNIT + "K")
+        relative = ("dimensionless", "%", UNIT + "PERCENT")
+        requirements = {
+            "temp": (*absolute, "g", "g"),
+            "difference": ("TemperatureDifference", "K", UNIT + "K", "g", "g"),
+            "pair": (*absolute, "fixture", "fixture"),
+            "ratio": (*relative, "fixture", "fixture"),
+            "actuator": (*relative, "fixture", "fixture"),
+            "damper": (*relative, "fixture", "fixture"),
+            "mixed": (*relative, "fixture", "fixture"),
+            "commands": (*relative, "fixture", "fixture"),
+            "process": ("dimensionless", "1", None, "fixture", "fixture"),
+            "evaporator": (
+                "ThermodynamicTemperature",
+                "°C",
+                UNIT + "DEG_C",
+                "fixture",
+                "fixture",
+            ),
+        }
+        for case, (model, *_) in CASES.items():
+            req = synthetic(case)
+            for use in req["host"]["uses"]:
+                subject = req["declarations"][use[0][1:]]
+                if SUBJECTS[subject][0] != "Real":
+                    continue
+                with self.subTest(case=case, subject=subject):
+                    quantity, scale, unit, q, s = requirements[model]
+                    if case == "no-graph-slots":
+                        q = s = "fixture"
+                    if case == "contradict-quantity":
+                        quantity = "TemperatureDifference"
+                    if case == "contradict-scale":
+                        scale = "degC"
+                    if case == "omit-quantity":
+                        quantity = None
+                    if case == "omit-scale":
+                        scale = None
+                    if case == "uncited-scale":
+                        s = None
+                    if case in ("uncited-quantity", "both-gaps") or (
+                        case == "uncited-first" and subject == "first"
+                    ):
+                        q = None
+                    if case in (
+                        "missing-quantity-mixed",
+                        "missing-quantity-and-recipe",
+                    ) or (case == "omitted-first" and subject == "first"):
+                        quantity = q = None
+                    self.assertEqual(use[6], [quantity, scale, unit, None])
+                    self.assertEqual(use[7], ["fixture", "g"])
+                    self.assertEqual(use[8], [q] if q else [])
+                    self.assertEqual(use[9], [s] if s else [])
+        self.assertEqual(
+            facts(synthetic("fraction"))["dx"][3],
+            ["dimensionless", "1", UNIT + "UNITLESS", None],
+        )
+        self.assertEqual(
+            facts(synthetic("absolute-as-drop"))["dx"][3],
+            ["ThermodynamicTemperature", "K", UNIT + "K", None],
+        )
+        self.assertEqual(
+            facts(synthetic("omitted-first"))["dx"][3],
+            ["ThermodynamicTemperature", "K", UNIT + "K", None],
+        )
+
+    def test_mixed_maximum_and_gap_witnesses(self):
+        mixed = facts(synthetic("mixed-maximum"))
+        self.assertEqual(mixed["fb"], ["fb", "pop", SITE + "b", False])
+        self.assertEqual(
+            mixed["recipe"][5],
+            [
+                [SITE + "a", "a", "none", [SITE + "p"]],
+                [SITE + "b", "b", "feedback-absent", [SITE + "q"]],
+            ],
+        )
+        self.assertEqual(mixed["tp"][3], iri("Valve_Position_Sensor"))
+        self.assertEqual(mixed["tq"][3], iri("Valve_Position_Command"))
+        row = synthetic_result("missing-quantity-and-recipe")["rows"][0]
+        self.assertEqual(
+            row["reasons"],
+            [
+                ["missing-derivation", SITE + "x"],
+                ["missing-quantity-requirement", None],
+            ],
+        )
+        self.assertNotIn("recipe", row["facts"])
+        self.assertIn(
+            "recipe", synthetic_result("missing-quantity-mixed")["rows"][0]["facts"]
+        )
+        for case in ("exhaust-space", "other-space", "unknown-space"):
+            for row in synthetic_result(case)["rows"]:
+                self.assertNotIn("tn", row["facts"])
 
     def check_records(self, subject, claims):
         records = SUBJECTS[subject][5:]
@@ -112,11 +254,11 @@ class SyntheticBinding(unittest.TestCase):
         data = [DECLARATIONS, SUBJECTS, POLICY, [synthetic(c) for c in CASES]]
         self.assertEqual(
             digest(encoded(data)),
-            "03003d2045dbaa45de4a019e4f0cfb62d5b9985a02db444be67d0bd7050fe4c4",
+            "8fb936489e194adaf09a7b1102c6995169c29ec421726f7eda73f9fc4272223c",
         )
         self.assertEqual(
             digest(encoded([synthetic_result(c) for c in PRIVATE])),
-            "d0d431056d0652b1ddcf949e0b6ca4e927e701eddb06a3d84a1d0933ffff4935",
+            "71423d907d78a794f006488580bfcf4db0aabe3492e36d0d16be481ec1bc95f2",
         )
 
     def test_proposal_and_discovery_are_distinct(self):

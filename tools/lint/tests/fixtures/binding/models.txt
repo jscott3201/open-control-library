@@ -1,17 +1,18 @@
-# template; independent use declarations: point:subject:location:requirements:fields
+# template; independent use declarations: point:subject:location:delivery:fields
 # then optional constraints and commissioned methods. See binding_synthetic.py.
-fan s:fan:fan:bool:cesu
-temp t:temp:unit:K:ceuq
-ratio x:ratio:unit:%:ceuq
-mode x:mode:unit:mode:ce
-native x:native:unit:native:ce
-pair x:first:unit:K:cesuq y:second:unit:K:ceuq pair:A
-actuator x:cmd:device:%:cesuq y:pos:device:%:cesuq role:X
-process x:value:loop:ratio:cesu y:target:loop:ratio:cesu role:L
-space x:exhaust:exhaust:bool:csu y:supply:supply:bool:csu z:schedule:space:bool:cu pair:Z
-joint x:status:unit:bool:ceu y:status:unit:bool:ceu z:status:unit:bool:ceu joint
-damper x:damper:unit:%:ceuqd maximum:damper
-commands x:commands:plant:%:cuqd maximum:commands
-mixed x:mixed:chiller:%:ceuqd maximum:mixed
-evaporator x:evaporator:hp:°C:ceuqd lookup
-daily x:date:unit:int:cesuqd y:sample:unit:bool:cesud role:A daily
+fan s:fan:fan:proof:cesu
+temp t:temp:unit:inlet:ceuq
+difference x:difference:unit:drop:ceuq
+ratio x:ratio:unit:travel:ceuq
+mode x:mode:unit:codes:ce
+native x:native:unit:state:ce
+pair x:first:unit:supplyAir:cesuq y:second:unit:returnAir:ceuq pair:A
+actuator x:cmd:device:drive:cesuq y:pos:device:position:cesuq role:X
+process x:value:loop:process:cesu y:target:loop:setpoint:cesu role:L
+space x:exhaust:exhaust:exhaustFan:csu y:supply:supply:supplyFan:csu z:schedule:space:occupied:cu pair:Z
+joint x:status:unit:run:ceu y:status:unit:run:ceu z:status:unit:run:ceu joint
+damper x:damper:unit:maxMeasured:ceuqd maximum:damper
+commands x:commands:plant:maxCommands:cuqd maximum:commands
+mixed x:mixed:chiller:maxMixed:ceuqd maximum:mixed
+evaporator x:evaporator:hp:saturation:ceuqd lookup
+daily x:date:unit:ordinal:cesuqd y:sample:unit:quality:cesud role:A daily

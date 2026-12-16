@@ -103,8 +103,8 @@ to the equipment index.
 
 ## Detached synthetic subjects
 
-The other **78 controls** (102 input decisions: 23 determinate, 36
-insufficient, 43 incompatible, 0 ambiguous; 17 eligible plans) are
+The other **85 controls** (110 input decisions: 25 determinate, 40
+insufficient, 45 incompatible, 0 ambiguous; 19 eligible plans) are
 independent synthetic contracts, not alterations to registered subjects.
 They specifically need mappings, bounds, claims or native types absent
 from the real corpus. `binding_synthetic.synthetic(case)` gives a detached
@@ -124,7 +124,14 @@ the registered graph or send these fragments as completed requests.
   and continue with ordered input classes. `commissioning.txt` supplies
   exact computation and role text (`process-role` for process), and
   independent engineering, branch and population policy by model.
-* `models.txt`: template followed by `point:subject:location:scale:fields`.
+* `models.txt`: template followed by `point:subject:location:delivery:fields`.
+  `requirements.txt` independently states each subject's required quantity,
+  scale, QUDT unit, enum, quantity citation and scale citation. `deliveries.txt`
+  specifies each site channel's native domain and four engineering slots;
+  neither table fills gaps in the other. `bounded` is Real [0,400], `real`
+  has no bounds, `integer` is [0,2147483647], `codes` and `native` are
+  Integer and native Enum Mode respectively with bounds 1–6. `mode` in the
+  enum slot denotes the interface tuple, not the native class.
   `cesuqd` means class, equipment, selector, sourceUnit, unit and derivation.
   `role` and `pair` cite their constraint scope. `joint` supplies three
   binary tables on six points: equality, equality and inequality. The
@@ -138,9 +145,14 @@ the registered graph or send these fragments as completed requests.
   including the exact fact IDs. No scenario depends on the previous one.
   `fixture` means this synthetic contract (`commissioning.txt` for use and
   commissioning evidence), `g` the corresponding future Engine subject.
-  `temp` cites `g` for both graph slots except `no-graph-slots`, which cites
-  `fixture`. The latter uses the same independently specified temperature
-  even with both slots absent.
+  `temp` and `difference` cite `g` for both graph slots except the explicit
+  citation mutations and `no-graph-slots`, which cites `fixture`. The latter
+  uses the same independently specified absolute temperature even with both
+  slots absent. The hydronic drop and absolute readings are both in K but
+  require different quantities. `omitted-first` removes both quantity and
+  citation; `uncited-first` removes just the citation. The mixed maximum
+  with a quantity gap retains the recipe's witnesses when present and
+  reports missing derivation alongside the gap when absent.
 * `private/synthetic.txt`: scenario, model, eligible, explicit witness
   phrase, then `point:claim:outcome:reasons`. The claim handle names a
   literal in `binding_private_synthetic.py` or a C-form phrasebook entry.
@@ -155,6 +167,11 @@ the registered graph or send these fragments as completed requests.
   tuple is different from a blocked component: partners get no invented
   local diagnostic. A rejected local choice cannot contribute a tested
   pairing. The conflict and dissent examples count opaque record zero.
+  In `space`, `tn` types the anchor/server only, so is not a witness.
+  Independent member type facts `ta,tb` declare the aggregate population
+  even without ownership links. They are not selected source type facts.
+  `part-source` and `outside-source` both place pressure on `coil` (ownership
+  ID `np`); only the former cites the explicit `nc` part edge.
 
 The root is `urn:open-control-library:bundle:syn_<model>` with `.x`, `.y`,
 `.z`, `.s` or `.t` appended for each input. Use `SYN-<uppercase model>` as
@@ -162,6 +179,12 @@ the synthetic bundle ID. These are not registry entries. Synthetic method
 selection never computes a signal. No implicit substitution of a proxy
 after loss of pressure, inference of feedback absence or dropping of a
 missing population member is allowed.
+
+The two control sets total **105 scenarios, 178 decisions** (31 determinate,
+93 insufficient, 52 incompatible, 2 ambiguous; 20 eligible plans).
+`binding_references.py` checks every request for dangling input, source,
+scope, site and host references. Instance endpoints, scope nodes and recipe
+outputs declare site nodes; a type object's class IRI does not.
 
 ## Reproduce before freeze
 

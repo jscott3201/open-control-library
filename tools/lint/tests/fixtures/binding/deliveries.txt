@@ -1,0 +1,23 @@
+# Independent site channel, native domain, delivered quantity, scale, QUDT, enum
+proof boolean - bool - -
+inlet bounded ThermodynamicTemperature K K -
+drop real TemperatureDifference K K -
+travel real dimensionless % PERCENT -
+codes codes - - - mode
+state native - - - -
+supplyAir bounded ThermodynamicTemperature K K -
+returnAir bounded ThermodynamicTemperature K K -
+drive real dimensionless % PERCENT -
+position real dimensionless % PERCENT -
+process real dimensionless 1 - -
+setpoint real dimensionless 1 - -
+exhaustFan boolean - bool - -
+supplyFan boolean - bool - -
+occupied boolean - bool - -
+run boolean - bool - -
+maxMeasured real dimensionless % PERCENT -
+maxMixed real dimensionless % PERCENT -
+maxCommands real dimensionless % PERCENT -
+saturation real ThermodynamicTemperature °C DEG_C -
+ordinal integer - 1 UNITLESS -
+quality boolean - bool - -
