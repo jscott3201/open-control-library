@@ -1,9 +1,10 @@
 # Semantic records for library boundaries
 
-**Source expectations for review · [GitHub #251](https://github.com/jscott3201/open-control-library/issues/251)
+**Scratch exchange checkpoint · [GitHub #251](https://github.com/jscott3201/open-control-library/issues/251)
 under [GitHub #204](https://github.com/jscott3201/open-control-library/issues/204).**
 [Justin approved the 916-tuple plan and proof routes](https://github.com/jscott3201/open-control-library/issues/251#issuecomment-7776603926):
-650 typed records plus 266 opaque descriptions. Review the independent oracle before annotation. The
+650 typed records plus 266 opaque descriptions. The independent oracle landed in
+[GitHub #253](https://github.com/jscott3201/open-control-library/pull/253). The
 [engine design](https://github.com/jscott3201/open-control-engine/blob/2fe104f3/docs/design/semantic-records.md)
 defines exchange, not what this library can assert. `2fe104f3` is the implementation
 examined here; `ENGINE_PIN` is still `ae0c91e4`.
@@ -115,6 +116,44 @@ gate's Python environment. This proves **source agreement only**. The author and
 loaded round trips, endpoint/link and execution controls, canonical re-emission
 and `oce doc --json` projection checks below still require the qualified producer.
 
+### Scratch rehearsal
+
+[`tools/semantic_records.py`](../../tools/semantic_records.py) uses the library
+resolver, defining dictionary namespaces checked against the pins, raw card
+descriptions and routine interface types checked by RB-2. It appends only ordered
+`@record` suffixes to existing declarations in memory. A wrong sequence, a
+missing, extra or mismatched declaration, an unsupported interface or existing
+records stop generation. There is no write-back or fixture input. The
+[source tests](../../tools/lint/tests/test_semantic_records.py) compare every
+suffix to the frozen rows and every other byte to the original, including logic,
+spacing, order and routine attributes. They run in normal lint test discovery.
+
+For an explicit, **non-qualifying** rehearsal, build `oce-cli`'s `oce` binary and
+`oce-author`'s `loaded_exchange` example together from the candidate engine tree
+with locked dependencies and the Library's `target/candidate` as Cargo target
+directory (debug profile). Run `python3 -m tools.lint.tests.semantic_candidate`
+from the Library in the gate Python environment. This does not select an engine
+for verification. It requires both executables, uses stdin/stdout only and fails
+on any refusal of a positive case. No checked-in graph, registry, receipt or
+pin is refreshed.
+
+The [exchange check](../../tools/lint/tests/semantic_exchange.py) requires
+canonical annotated text and a fresh namespaced emit. Since `oce import --wire`
+takes CXF, bridge formatted imported text to wire with an engine emit, then
+require wire formatting to reproduce the text and both author emits to agree.
+Require literal record placement on root declarations alone. The loaded writer
+can spell a singleton reference as an object and omit connector `@type`; check
+direction from the root reference and primitive from `S231:isOfDataType` on
+both routes. Only the engine verifies links and graph identity.
+
+The [projection check](../../tools/lint/tests/semantic_projection.py) compares
+fresh, author and loaded products with the same source table and compares their
+reported IDs with the same build's unannotated ID. Separate scratch controls on
+AHU-0023 exercise repeated opaque future versions, ordered conflicting and mixed
+claims and a refused typed description. That refusal occurs during author text
+admission, before the output namespace is applied. Controls do not count toward
+corpus coverage. This rehearsal supplies neither replay evidence nor a site binding.
+
 ### Acceptance across stages
 
 1. Freeze a reviewed table outside bundles keyed by `(bundle id, direction,
@@ -185,9 +224,14 @@ digests separately; isolate connector propagation with before/after engine
 controls, including units and input domains. Record-only changes must preserve
 execution IDs, receipts and results. Stop on unexplained drift or failed scenarios.
 
-Only after review, revise SCHEMA's graph stance, G-9/G-11, card and derivation
-wording and lints together: allow derived records, not legacy tags. Keep graph
-logic authored and CXF engine-emitted. Advance the sole pin, repeat name-limit
+At the qualified pin, revise SCHEMA's graph stance, G-9/G-11, card and derivation
+wording and lints together: allow only the exact derived records on subject
+boundaries, not legacy tags or mutant annotations. Keep graph logic authored
+and CXF engine-emitted. Replace the one-time scratch insertion check with a
+read-only comparison of tracked suffixes against fresh source evidence and
+the independent table. Never silently repair stale evidence. Wire the two
+producer builds and route checks into CI, the local gate and workflow-rule
+checks in the repository's required order. Advance the sole pin, repeat name-limit
 probes, regenerate subject and mutant CXF, receipts, stamps, registry and package
 table, record pin and any approved identity breaks with migration, and run the
 full gate on the final head. No research or behavior changes are part of this work.
