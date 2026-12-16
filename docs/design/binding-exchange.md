@@ -8,6 +8,11 @@ The [reviewed plan](https://github.com/jscott3201/open-control-engine/blob/0462b
 asks one question per required input: **which point, if any, can we justify?**
 AHU-0031 has four plausible points but only one justified match. That blocks a plan.
 
+The Library describes a synthetic site. Engine checks the evidence and reports
+its choices, including why it rejected alternatives. Only the Library sees the
+independently written answers. Start with [the four-point example](#worked-baseline-ahu-0031);
+the tables below specify the proposed revision-1 exchange.
+
 ## Freeze the evidence first
 
 At [Library 5ce3e70e](https://github.com/jscott3201/open-control-library/tree/5ce3e70e)
@@ -47,48 +52,128 @@ literals in triples, imports, inference or general RDF reader in Engine.
    Sources are `[id,commit,path,sha256]` (40 and 64 lowercase hex respectively;
    all hashes below are raw-byte SHA-256 in that spelling). Library verifies
    these files at freeze. Triples are `[id,subject,predicate,object]`; allow only
-   RDF `type`, Brick `hasPoint`, `hasPart` and `feeds` in the stated direction.
+   RDF `type` (instance → class), Brick `hasPoint` (owner → point), `hasPart`
+   (owner → part) and `feeds` (server → served). No inverse or transitive inference.
    Instance endpoints declare site nodes; type objects are class IRIs. Proposals
    are `[input,[point,…]]`, at most one list per required input; absent means
    discover, present means evaluate exactly that list, even `[]`.
 3. Index `{schema:"oce/equipment/v1",brick_sha256,oco_sha256,edges}`. Outside
    Engine, verify [the pins](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/routines/ontology/ontology-pins.json)
    including Brick 1.5.0, [OCO 3fcde558 upstream manifest](https://github.com/jscott3201/open-control-ontology/blob/3fcde558/pins/upstream.json)
-   and extension bytes. Extract distinct explicit IRI `rdfs:subClassOf`
-   `[child,parent]` edges on paths to Brick `Equipment`, no inferred edges.
-   Sort pairs by UTF-8 bytes; compact sorted-key UTF-8 JSON, literal Unicode,
-   final LF. Independently regenerate and verify the whole edge set and freeze
-   the file digest with its source hashes. **Proposed trust anchor:** ship the
-   reviewed digest and source hashes with the producer, independent of requests.
-   Check actual bytes against that allowlist and the request before use. A digest
-   supplied by the site alone proves nothing. No site subclass predicate. The
-   index digest is to be measured at freeze, not the hash of either ontology.
+   and these raw files:
+
+| Field | File | SHA-256 |
+| --- | --- | --- |
+| `brick_sha256` | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
+| `oco_sha256` | OCO `dist/brick-extension.nt` = Library `routines/ontology/brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
+
+From their union keep each explicit IRI `rdfs:subClassOf` pair `[child,parent]`
+once iff `parent` reaches Brick `Equipment` in zero or more such steps. No
+closure edges. Sort by child then parent in decoded UTF-8 byte order. Encode
+keys `brick_sha256,edges,oco_sha256,schema` in that order, compact UTF-8 JSON
+without BOM, literal Unicode, no optional escapes, one final LF.
+Independently regenerate and compare the edge set and bytes; measure and review
+the **separate index digest only at freeze**. By [owner decision](https://github.com/jscott3201/open-control-library/issues/255#issuecomment-7785349753),
+both embedded producer and CLI ship that digest and both source hashes. Require
+the supplied bytes' digest and request `index_sha256` to equal the shipped digest,
+and both fields to match shipped hashes. No override or site subclass edges.
+A pin change needs a reviewed producer update. Synthetic cycles enter only a
+private traversal unit test, never either public entry point.
 
 ### Host facts, separate from triples
 
-`host` has these arrays. IDs are nonempty strings unique across sources, triples
-and host rows. Input means expanded required subject; point includes a host
-output IRI. Source references cite the obligation, not a preferred candidate.
+`host` has exactly these arrays, empty when unused. IDs are nonempty strings
+unique across sources, triples and host rows; reserve the prefix `index:`.
+Input means expanded required subject. A derivation row declares its output
+IRI as a site node; it still needs explicit type and domain. References to
+scope rows use their IDs. `yes` below is a JSON Boolean, never a default.
 
 | Array | Row and meaning |
 | --- | --- |
-| `scope` | `[id,kind,node]` selects a `unit`, `site`, `space` or `loop` by instance IRI. |
-| `uses` | `[id,input,scope_id,quantity,scale,source_ids]` gives the card/interface anchor and required engineering meaning. Null means unspecified. |
-| `domains` | `[id,point,domain,quantity,scale,members]` gives the delivered range in the [engineering domain shape](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/leverage/oce-cli/engineering.md#reading-the-reports); members are ordered `[id,symbol]` pairs for an interface enum, otherwise null. |
-| `constraints` | `[id,relation,scope_id,inputs,source_ids]` requires `service`, `pair`, `role` or `distinct` over ordered uses, in a shared context. |
-| `pairings` | `[id,constraint_id,points]` records a commissioned point tuple in that order, independent of proposals. `distinct` just tests different IRIs. |
+| `scope` | `[id,kind,node]` selects a `unit`, `site`, `space`, `device` or `loop` by instance IRI. |
+| `uses` | `[id,input,context,anchor,served,required_fields,engineering,source_ids]` — one per required path. The three scope IDs are independently nullable. |
+| `domains` | `[id,point,domain,engineering]` describes delivered values. |
+| `constraints` | `[id,relation,scope_id,inputs,source_ids]` requires `pair`, `role` or `distinct` over ordered uses, in a shared context. |
+| `pairings` | `[id,constraint_id,points,yes]` affirms or denies that ordered tuple in the constraint scope. `distinct` instead tests different IRIs directly. |
+| `service` | `[id,server,served_scope_id,yes]` affirms or denies service, including service to a space. |
 | `populations` | `[id,scope_id,members]` declares the complete commissioned set of member IRIs. |
-| `derivations` | `[id,output,scope_id,method,branch,population_id,inputs,fallback,source_ids]` records the function IRI or exact computation text, commissioned alternative, nullable population, `[member_or_null,point]` inputs and explicit fallback policy. |
-| `methods` | `[id,input,alternatives,source_ids]` lists allowed `[branch,fallback,input_classes]` tuples for a use with alternatives. |
+| `feedback` | `[id,population_id,member,yes]` says whether feedback is installed for that member. |
+| `methods` | `[id,input,method,aggregate,alternatives,source_ids]` — at most one per input; method `["function",IRI]` or `["computation",text]`; Boolean `aggregate`; alternatives `[branch,fallback,classes]` unique by branch. |
+| `derivations` | `[id,output,scope_id,method_id,population_id,groups,source_ids]` — one commissioned recipe per output, nullable population; groups `[member_or_null,branch,fallback,points]`. |
 
-One use per required path; a null scope ID there means missing scope. Use
-source IDs on every use (CXF, card and defining dictionary or interface);
-cite additional obligations on constraints and methods. Commissioned branch and
-fallback are reviewed policy strings, not executable prose. Preserve class
-order per alternative. Check selected source types against that branch and the
-whole claim. OCO `inputClass` is a union, not a requirement to use every option.
-For aggregates check every declared member once, with explicit source ownership
-and scope. Missing population evidence differs from a proven partial set.
+`source_ids` cite the CXF, card and defining dictionary or interface on each use;
+cite the relevant sources on constraints and methods. These are requirements,
+not proposed answers.
+
+### What the host must establish
+
+Check `equipment` against the **context** type, never the point's owner by
+default. No context is inherited from a consuming family on import. For context
+and component types only, [N-B7](https://github.com/jscott3201/open-control-engine/issues/1092#issuecomment-7755755676)
+allows equality or upward traversal in the verified index. Require an explicit
+`owner hasPoint point` for direct inputs. Check these relations:
+
+| Selector | Owner and scope |
+| --- | --- |
+| Absent | Owner is the stated anchor, even when that is a loop. Never default to context. |
+| `site` / `space` | Owner is the anchor of that kind. |
+| `own equipment` | Owner is the anchor and has the component type. |
+| `part` | Anchor `hasPart` owner of the component type. |
+| `serving equipment` | Owner has the component type and serves `served`; no part edge required. |
+| `role` | Direct owner is the anchor; require a `role` constraint and reviewed tuple implementing the whole `binds` instruction, also for derived roles. |
+
+For any non-null served scope check owner service (`part`: anchor service)
+by `feeds` or positive `service`. A negative for that same relationship disproves
+it; service elsewhere alone does not. A different recorded owner or part parent
+with no matching one is `wrong-scope`; no recorded link is `missing-ownership`.
+Null where context, anchor or served scope is required gives `missing-scope`.
+Constraint scope identifies the shared instance, not every point's owner.
+For example, HW-0003's site OAT and loop-serving pump both have Boiler context;
+the site owns OAT, the pump owns proof. CHW-0003's DP setpoint has Chiller
+context and loop anchor. The imported zone reading uses its own space.
+
+### Required versus delivered values
+
+Use the [native domain shapes](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/leverage/oce-cli/engineering.md#reading-the-reports).
+Required kind and inclusive bounds come from frame admission, not a sink.
+Require the same delivered kind and a contained range; null Real endpoints
+mean unbounded. Native Enum requires identical class and ordinal range.
+`engineering` on both sides is `[quantity,scale,qudt_unit,enum]`, nullable
+entries; the last is `[identity,[[code,id,symbol],…]]` in declared order.
+Interface/card requirements can narrow an Integer ABI: [airflow group_mode](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/routines/g36/terminal-units/cooling-only/airflow-setpoint/card.md)
+uses identity `G36-05-05-COOLING-AIRFLOW-SETPOINT.group_mode`, codes 1–6 for
+occupied, cooldown, setup, warmup, setback, unoccupied (uppercase symbols).
+The Integer graph alone cannot supply that identity, order or range. Require
+equal identity and ordered triples, and delivered bounds within those codes.
+
+Require exact equality per non-null requirement: graph quantity/unit and
+reviewed use quantity/scale in their respective slots, confirmed `sourceUnit`
+in scale, confirmed `unit` in the separate QUDT IRI slot. Contradictory
+requirements are `fact-conflict`, not a conversion request. `s223`, display
+units, labels and other metadata supply no admission requirement. Missing
+delivery for a required slot is missing evidence; unequal is wrong (`scale`
+includes QUDT). `%` versus `1` is wrong scale; absolute versus difference
+is wrong quantity even in K. No implicit conversion or offset for differences.
+
+### Derived outputs
+
+A method must equal the complete confirmed function IRI or computation text.
+Preserve claim input order; each alternative lists an ordered selection from
+that union, not necessarily all classes. Match the use's method ID, output
+scope = anchor, exact commissioned branch and fallback strings and corresponding
+point types in order. Prose never runs. A scalar has one null-member group,
+no population; calendar `[]` still needs a recipe with `points:[]`.
+An aggregate needs a complete population at the anchor and one group per
+member, each member owning its selected sources via `hasPoint`. Scalar sources
+need `hasPoint` at the anchor or its explicit parts. Missing list
+is unknown; omitted or extra members against a declared list are wrong.
+Command fallback `feedback-absent` requires `feedback:false` for that member;
+true disproves it, silence does not. A recipe replaces direct ownership,
+never class, domain, pairing or scope checks. Select the recipe ID for a
+derived use, the point IRI otherwise; no direct shortcut for a required recipe.
+Missing method or recipe gives `missing-derivation`; mismatched method, output
+scope, branch, fallback or source list gives `wrong-derivation`. Missing source
+types or ownership give `missing-class` or `missing-ownership` on the output.
 
 ## Decisions and the private answer
 
@@ -104,48 +189,103 @@ rejections. Cite traversed index edges by zero-based sorted edge position as
 preserve record, member, pairing and method order. Permuting triples cannot change
 the report; the private digest binds the original request bytes only.
 
-For each binding field (`class`, `equipment`, `selector`, `sourceUnit`, `unit`,
-`derivation` when present or required), `claims` records
-`[field,effective_source,effective_ordinal,origins]`, origins in evidence order
-`[source_index,record_ordinal,provisional]`. Indices start at zero. Missing flag
-is null; missing required field has `null,null,[]`. `effective_source` indexes
-that field's sources; its ordinal indexes **all** records, including opaque ones.
-Only `OCE-Point`, `1`, `application/json` with explicit false confirms. Keep
-selector and derivation whole. Apply the [confirmed-claim rule](https://github.com/jscott3201/open-control-engine/issues/1092#issuecomment-7755709262):
+### Which points enter the search?
 
-1. Conflicting confirmations → `insufficient` (`claim-conflict`); absent class
-   → `no-confirmed-mapping`; tentative-only → `provisional` or `unspecified`.
-   Other required gaps → `missing-claim`. Report `tentative-dissent` without
-   displacing confirmation. With no confirmed class, exact tentative hits or
-   proposed points are leads only. With confirmation discover exact point types
-   or retain explicit proposals, even wrong ones. No candidates after confirmed
-   discovery → `insufficient/no-candidate`. No guessing from labels, kinds or `__`.
-2. Check `hasPoint` on the selected anchor for unqualified, own-equipment,
-   site and space uses; `part` requires the anchor's `hasPart` edge to the owner.
-   Serving equipment needs `feeds` to the selected scope or commissioned
-   `service` evidence for that scope. Check declared
-   equipment and component types; [N-B7](https://github.com/jscott3201/open-control-engine/issues/1092#issuecomment-7755755676)
-   allows equality or upward index traversal **only for equipment qualifiers**.
-   Require reviewed tuples for `role.binds` and card pairings even without roles.
-   Check native kind, delivered range contained in inclusive frame admission
-   bounds (not one sink), enum class/order, quantity and scale. Respect graph
-   units and confirmed evidence; never convert implicitly, equate percent with
-   fraction or offset a temperature difference. Absent optional metadata is
-   not a requirement. Missing required facts are `missing-X`, explicit failures
-   `wrong-X` for `class`, `equipment`, `scope`, `ownership`, `service`, `pair`,
-   `role`, `distinct`, `kind`, `bounds`, `enum`, `quantity`, `scale`, `derivation`
-   or `population`. Contradictory facts → `fact-conflict`. Retain all applicable
-   reasons; do not cascade checks whose prerequisites are absent.
-3. Evaluate complete assignments over each connected set of constrained uses;
-   independent uses stand alone. Join all applicable tuples, not separate
-   pairwise winners. An absent tuple is unknown unless explicit evidence rules
-   it out. Project surviving assignments back to each use. An unresolved
-   alternative that could change the selection → `insufficient`; a nonempty
-   candidate set with every choice disproved → `incompatible`. Otherwise multiple
-   valid choices → `ambiguous/multiple`, one → `determinate/unique`. Use
-   `no-assignment` for a jointly impossible combination. A missing partner
-   leaves the dependent use insufficient, not incompatible. Never choose first.
-   `eligible` requires every required use determinate in a consistent assignment.
+Emit six `claims` tuples in order: `class`, `equipment`, `selector`,
+`sourceUnit`, `unit`, `derivation`. `required_fields` lists source obligations
+from those six, always including class. Also require every present binding
+field; the request cannot waive one. An absent optional field imposes nothing.
+Each tuple is `[field,effective_source,effective_ordinal,origins]`, with origins
+`[source_index,record_ordinal,provisional,value]` in evidence order. Copy
+`value` as the [whole CLI claim object](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/leverage/oce-cli/src/commands/inventory/evidence.rs),
+including selector or derivation; never splice records. A missing flag is null.
+`effective_source` indexes that field's sources; `effective_ordinal` indexes
+**all** records including opaque ones, both zero-based. Both null if unresolved;
+absent fields always have `null,null,[]`.
+
+Only `OCE-Point`, `1`, `application/json` with explicit false confirms
+([decision](https://github.com/jscott3201/open-control-engine/issues/1092#issuecomment-7755709262)).
+Use proposals if present; otherwise discover all exact `type` hits for
+the effective class, or the union of asserted class values if none is effective.
+No point subclasses. Put that set entirely in candidates if class is confirmed,
+otherwise entirely in leads. No class assertions and no proposal means both
+empty. Dissent adds no hits. Never infer a mapping from a label, kind or `__`.
+
+### Reasons and precedence
+
+Collect all applicable reason pairs once. `x` means the candidate or lead IRI.
+If class is absent, report only `no-confirmed-mapping` (keep all six evidence
+tuples). Claim gaps block selection before site checks; retain hits and facts but
+do not score them. One diagnostic exception: for an asserted derivation with no
+recipe report `missing-derivation` on each hit, even tentative `m`. This
+does not authorize the method.
+
+| Condition | Reason | Target | Effect |
+| --- | --- | --- | --- |
+| Conflicting confirmations for a binding field | `claim-conflict` | null | gap |
+| Class absent, including opaque-only | `no-confirmed-mapping` | null | gap |
+| Other required field absent | `missing-claim` | null | gap |
+| Tentative-only field with true / absent flag | `provisional` / `unspecified` (both if mixed) | null | gap |
+| Confirmed field with tentative disagreement | `tentative-dissent` | null | diagnostic only |
+| All claims ready, empty candidates | `no-candidate` | null | gap |
+| Contradictory requirements / contradictory facts for one test | `fact-conflict` | null / x | gap / unknown |
+| Required host test X unproved / disproved | `missing-X` / `wrong-X` | x | unknown / reject |
+| No partner candidate or partner claim gap | `missing-assignment` | null | unknown |
+| Locally possible but all combinations rejected | `no-assignment` | x | reject |
+| Multiple / unique proven choices per rule below | `multiple` / `unique` | null / winner | final |
+
+X is `class`, `equipment` (including component), `scope`, `ownership`, `service`,
+`pair`, `role`, `distinct`, `kind`, `bounds`, `enum`, `quantity`, `scale`,
+`derivation`, `population` or `feedback`. Use `missing-kind` for no domain.
+No cascading: stop local checks at a failed or unknown point class; no owner
+means no component test; no recipe means no branch or population checks;
+wrong or unknown kind suppresses bounds, enum, quantity and scale. Otherwise
+check independent obligations even on rejected choices. Multiple types or
+paths are alternatives: one proof suffices, absent type is unknown, only
+nonmatching types disprove. Opposing assertions for the same tuple, or
+different deliveries for one point, produce conflict instead of choosing one.
+
+### Whole assignments
+
+Evaluate each connected component of uses linked by constraints independently.
+For every complete tuple check **all** constraints in declared input order.
+For `pair` and `role`, true proves, false rejects, neither leaves unknown;
+both conflict. Tuple arity must equal constraint arity. Attribute
+each failed constraint to each participant at its own point. A missing role
+constraint is `missing-role`. Any rejection defeats unknown for that tuple.
+If a partner has a requirement gap or empty search, leave locally possible choices unresolved;
+do not invent a tuple. Otherwise project complete tuples onto each use:
+a choice is proven if any tuple proves it, unresolved if none proves it but
+one remains unknown, rejected otherwise. Retain rejection and uncertainty
+diagnostics even when another tuple proves the choice.
+
+| First applicable condition for this use | Decision |
+| --- | --- |
+| Claim or requirement gap, or no candidates | `insufficient` |
+| At least two proven choices, even with more unresolved | `ambiguous` |
+| Any unresolved choice | `insufficient` |
+| One proven choice (even with dissent or rejected alternatives) | `determinate` |
+| Nonempty set, all rejected | `incompatible` |
+
+`eligible` requires all required rows determinate in one consistent assignment.
+An unrelated refusal cannot erase a local match.
+
+### Witnesses
+
+`facts` is the sorted union of IDs, never invented absence markers. Include:
+
+* The use, its referenced scopes and all context types. For every hit, including
+  leads and rejected points, include its types, domains and incoming `hasPoint`
+  IDs, owner types and incoming `hasPart` IDs for part checks, relevant service
+  facts and `feeds` to the tested scope. Empty discovery adds no point facts.
+* Include linked method, recipe, population, feedback and selected input type
+  and ownership IDs, including linking part edges. For equipment include the shortest proof per matching
+  asserted type (tie: smallest IRI sequence); equality needs no edge. On failure
+  include all reachable edge IDs. Retain all direct witnesses, not a first hit.
+* For joint checks union local facts across the component plus its constraint
+  and scope IDs and all pairing IDs for tested tuples, positive and negative.
+  `sources` is exactly the union of `source_ids` on included rows. Missing facts
+  contribute no IDs; the requirement and reason witness the gap.
 
 ## Worked baseline: AHU-0031
 
@@ -154,8 +294,13 @@ Append `.` and the exact suffix below for each input. Sources at
 `5ce3e70ef562035edfbd274a1d06609708a92802` are `g` and `c` for
 [graph.cxf.jsonld and card.md](https://github.com/jscott3201/open-control-library/tree/5ce3e70e/faults/ahu/AHU-0031)
 and `d` for [points/ahu.points.json](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/points/ahu.points.json).
-Use their file hashes (`cxf_sha256` = `g` =
-`e521706828fadb07f596bd390a8533f032f905f9df5a15e3d379deda5f7b00a6`).
+
+| Source | SHA-256 |
+| --- | --- |
+| `g` = `cxf_sha256` | `e521706828fadb07f596bd390a8533f032f905f9df5a15e3d379deda5f7b00a6` |
+| `c` | `1d9ba1f6fdcb6f1e414a2a7d0568d9df6ec7b67a42b1ef1b569ac3eb83dae10e` |
+| `d` | `8d5ba95009b5ff53e3492c00beb8c81a557a90e44f73b0679d6d689cb3213c26` |
+
 Here only, instances expand under `urn:example:`, `type` under
 `http://www.w3.org/1999/02/22-rdf-syntax-ns#`, other terms under
 `https://brickschema.org/schema/Brick#`, except `oco:` under `https://w3id.org/open-control/brick#`.
@@ -169,10 +314,13 @@ at a hasPoint t                   tt t type Supply_Air_Static_Pressure_Setpoint
 am a hasPoint m                   tm m type oco:Max_Zone_Damper_Position
 ```
 
-Scope `["A","unit",a]`; for each point `x` below use `["uX",input,"A",q,k,["c","d","g"]]`
-and `["dX",x,domain,q,k,null]` (replace `X` by the lowercase point).
-`s`: `{"kind":"Boolean"}`, null, `bool`; `p,t`: `{"kind":"Real","min":null,"max":null}`,
-`Pressure`, `Pa`; `m`: same Real, `dimensionless`, `%`. All other arrays empty.
+Scope `["A","unit",a]`; for each point `x` below use
+`["uX",input,"A","A",null,fields,E,["c","d","g"]]` and `["dX",x,domain,E]`
+(replace `X` by the lowercase point). `fields` lists non-absent fields in
+claim order. For `s`, domain `{"kind":"Boolean"}`, E `[null,"bool",null,null]`.
+For `p,t,m`, domain `{"kind":"Real","min":null,"max":null}`. E for `p,t` is
+`["Pressure","Pa","http://qudt.org/vocab/unit/PA",null]`; for `m` it is
+`["dimensionless","%","http://qudt.org/vocab/unit/PERCENT",null]`. Other arrays empty.
 The shorthand describes synthetic facts, not installed wiring.
 
 | Suffix | Candidates / leads | Decision, reason codes | Facts (also `A`, `uX`, `dX`, `ta`) |
@@ -183,46 +331,86 @@ The shorthand describes synthetic facts, not installed wiring.
 | `Supply_Air_Static_Pressure_Setpoint` | `[] / [t]` | insufficient, `provisional` | `at tt` |
 
 All rows cite `c,d,g`. `unique` refers to `s`, `missing-derivation` to `m`,
-other reasons to null. Select only `{"point":"urn:example:s"}`. Fan `class`,
-`equipment`, `selector` (`part`, `Supply_Fan`) and `sourceUnit` each have
-`0,0,[[0,0,false]]`. Real `class`, `equipment`, `sourceUnit`, `unit` and,
-for `m`, `derivation`, each have `null,null,[[0,0,true]]`. No evidence proves
+other reasons to null. Select only `{"point":"urn:example:s"}`. Exact tuples
+below use `C(v)` = `[field,0,0,[[0,0,false,v]]]`, `T(v)` =
+`[field,null,null,[[0,0,true,v]]]`, `–` = `[field,null,null,[]]`.
+Wrap scalar values as `{"kind":"text","value":v}` after expansion.
+
+| Field | `s` | `m` |
+| --- | --- | --- |
+| `class` | `C(Fan_On_Off_Status)` | `T(oco:Max_Zone_Damper_Position)` |
+| `equipment` | `C(Air_Handling_Unit)` | `T(Air_Handling_Unit)` |
+| `selector` | `C({"component":Supply_Fan,"kind":"component","relation":"part"})` | – |
+| `sourceUnit` | `C("bool")` | `T("%")` |
+| `unit` | – | `T("http://qudt.org/vocab/unit/PERCENT")` |
+| `derivation` | – | `T({"function":oco:MaximumValue,"inputs":[Damper_Position_Sensor],"kind":"function"})` |
+
+For `p,t` use the `m` column with the respective Brick class above, `"Pa"`,
+`"http://qudt.org/vocab/unit/PA"` and absent derivation. No evidence proves
 `oco:MaximumValue` over measured `Damper_Position_Sensor` for **all** served
 zones. Even adding that evidence cannot confirm the mapping. **1 determinate,
 3 insufficient, 0 incompatible, 0 ambiguous; `eligible:false`.**
 
-### Independent controls
+### Mandatory independent controls
 
 Reset to baseline each time. Other three decisions stand; eligibility stays false.
 
 | One change to the fan case | Candidates → decision / reason |
 | --- | --- |
-| Add a second identical Boolean status `s2` on `f` | `[s,s2]` → ambiguous / `multiple` |
-| Deliver `s` as Real | `[s]` → incompatible / `wrong-kind` |
+| Add `ts2 s2 type Fan_On_Off_Status`, `fs2 f hasPoint s2`, `ds2` copying `ds` for `s2` | `[s,s2]` → ambiguous / `multiple` |
+| Replace `ds` domain with the Real domain above | `[s]` → incompatible / `wrong-kind` only |
 | Remove `af` | `[s]` → insufficient / `missing-ownership` |
 | Omit `s` and its facts | `[]` → insufficient / `no-candidate` |
 | Retype Boolean `s` solely as `Start_Stop_Command` | proposal `[s]` → incompatible / `wrong-class`; discovery `[]` → insufficient / `no-candidate` |
 | Retype solely as a synthetic strict subclass of `Fan_On_Off_Status` | same two outcomes; never traverse point ancestry |
 
-A proven different AHU's fan cannot resolve a tie: adding its status to the
-base discovery set leaves `s` unique (`wrong-scope` for the other status).
+All refusal selections are null. Candidate failures target `s`, set reasons
+target null. Facts add `ds2,fs2,ts2` for the tie, lose `af` for missing part,
+and reduce to `A,ta,us` for empty discovery (remove `ds,fs,ts` when omitting
+`s`). Retyping in place keeps IDs under proposal. For a different AHU add
+the `s2` facts but with owner `f2`, `tf2 f2 type Supply_Fan`, `bf2 b hasPart f2`,
+`tb b type Air_Handling_Unit`. Include `tf2,bf2` but not unrelated `tb`;
+`[s,s2]` leaves `s` unique (`wrong-scope` for `s2`). A foreign fan never
+resolves a tie.
 For `Damper`, accept
 `Zone_Damper`, reject `Supply_Fan`; a synthetic index cycle in an isolated test
 with a visited set terminates and proves nothing by itself. Test leading opaque
 records, missing evidence, conflicting confirmations, tentative dissent, missing
 versus contradictory domains and changed evidence at equal content ID.
+For example, opaque record 0 then confirmed class 1 and dissenting tentative
+class 2 gives `(effective_source,effective_ordinal)=(0,1)`, `unique(s)` plus
+`tentative-dissent(null)`; two conflicting confirmations instead give null
+indices, leads only and `claim-conflict(null)`. Remove the required selector
+only: `[s]`, `missing-claim(null)`. Remove `ds` only: `missing-kind(s)`.
+Add a conflicting delivery: `fact-conflict(s)`. Add an unresolved second
+status: insufficient; two proven plus a third unresolved: ambiguous.
 
 * HW-0003: the pump serves the commissioned plant loop, not necessarily a boiler.
   SYS-0008: exhaust fan owns its proof; pair the supply fan's AHU to the exhausted
   space and its schedule. Reject a different space; correct pairing still leaves
   three unspecified mappings. AHU-0020 needs one actuator; VFD-0002 one process
   loop and matching units. Test valid, crossed, missing and disjoint assignments.
+  Illustrative tuples: `["r","role","actuator",[cmd,pos],["c"]]` with
+  `["yes1","r",[command,feedback],true]` and `["no1","r",[command,other],false]`.
+  Use a loop-scoped tuple with the same required scale on both VFD uses
+  and a space-scoped `pair` for SYS plus
+  `[id,ahu,space,true]` or `[id,ahu,space,false]` service. Omission is unknown.
+  Exercise those outcomes on confirmed synthetic counterparts; the actual
+  tentative leads still stop at the claim gap.
+  Require a joint negative where every pair has a solution but no complete
+  tuple survives; all locally viable points get `no-assignment`.
 * HP-0004: refrigerant-specific pressure lookup **or** commissioned coil proxy,
   never mix or switch on loss (four provisional). CHW-0003: all modulating
   two-way coil valves on the setpoint loop, feedback preferred, command only
   where absence and fallback are documented. Only the maximum is provisional.
   AHU-0023: pair the `sample_ok` quality/fan gate with `local_day` civil calendar;
   `inputs:[]` needs calendar evidence, no invented sensor.
+* None of the 185 dictionary entries confirms a role or derivation. Require
+  **synthetic confirmed successes** for same-device roles, named maximum
+  (including per-member feedback absence), alternative methods and prose
+  with and without inputs. Also test wrong branch, partial population, absent
+  versus contradicted fallback, enum order, inclusive bounds, percent versus
+  fraction, and temperature quantity. Never promote a baseline to make a control.
 * Each routine row: `[] / []`, null selection, `insufficient/no-confirmed-mapping`,
   both plans ineligible. Zone state: `heating_loop`, `cooling_loop`. Cooling
   airflow setpoint: `group_mode`, `cooling`, `cooling_loop`, `occupied_min_flow`,
@@ -257,19 +445,27 @@ oce bind base.json --json
    `errors:[{"code":"binding-limit","detail":"request-bytes","span":null}]`.
 5. Exit 2, missing required options: usage on stderr only, empty stdout.
 
-Inclusive limits per invocation, in check order: request 4 MiB, CXF 16 MiB,
-index 4 MiB (raw, read at most one extra byte each); 1,024 UTF-8 bytes per
-decoded IRI, 65,536 distinct request/index IRIs combined, 16,384 site triples,
-32,768 index edges, 262,144 subclass edge examinations, 1,048,576 assignment
-extensions attempted (including rejected prefixes), 32 MiB encoded stdout
-including escapes and LF. Traverse breadth-first in sorted order, visited once
-per start class, cache ancestors; extend in input then candidate order per
-connected group. Test exactly at and one past each limit. Limit details in order:
-`request-bytes`, `subject-bytes`, `index-bytes`, `term-bytes`, `terms`, `triples`,
-`edges`, `traversal`, `assignments`; output uses `report-too-large`.
+Inclusive limits per invocation, in check order:
+
+| `binding-limit` detail | Count |
+| --- | --- |
+| `request-bytes`, `subject-bytes`, `index-bytes` | Raw 4 MiB, [8 MiB `oce_api::MAX_CXF_BYTES`](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/oce-api/src/admission.rs), 4 MiB respectively; read at most one extra byte each. |
+| `term-bytes`, `terms` | 1,024 UTF-8 bytes per decoded IRI; 65,536 distinct across request and index together. Count every IRI slot including predicates, root, inputs, points, function, class and QUDT IRIs once by exact bytes; exclude IDs, text, paths and CXF internals. |
+| `triples`, `edges` | 16,384 site rows, 32,768 index pairs before deduplication. |
+| `traversal` | 262,144 edge examinations. For each distinct asserted type needing a non-equal equipment test, in byte order, exhaust upward FIFO breadth-first once; mark visited on enqueue, parents sorted. Charge before each edge, even to visited nodes. Cache by start type across uses. Equality and cache hits cost zero. |
+| `assignments` | 1,048,576 extensions. Components by first input, inputs then candidates in byte order. Depth-first, charge before appending each candidate to each surviving prefix, including the first and locally rejected attempts. Prune only local rejection; keep unknowns. Check joint constraints only at full depth. Skip blocked/empty components; no early winner. |
+| Separate code `report-too-large` | 32 MiB encoded stdout including escapes and final LF. |
+
+Mandatory controls isolate each counter at its limit (normal 0/1 completion)
+and one beyond (atomic exit 2, named code, no `result`). Use private counter
+tests where valid pinned bytes cannot hit a boundary. Permute triples and
+fact rows, including cyclic and shared-path traversal tests; require identical
+charges, witnesses and outcomes. Test untrusted index replacement even with
+a matching request digest.
 
 After raw bounds, check JSON and structural limits before matching. Reject
-malformed JSON/shape, duplicate keys, IDs, triples,
+malformed JSON/shape, duplicate keys, IDs, triples, use/proposal/method keys,
+recipe outputs, alternative branches,
 edges or set entries, unknown fields/tags/predicates, dangling references,
 then identity/index mismatch before matching. Use `invalid-request` with detail
 `malformed`, `duplicate`, `unknown`, `dangling` or `mismatch` in that priority.
