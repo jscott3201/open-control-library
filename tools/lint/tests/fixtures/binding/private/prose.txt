@@ -1,0 +1,17 @@
+16,17 AHU-0020: Both command and position `brick:isPointOf` the same actuator.
+19,20 AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively.
+135 SYS-0009: Sensor and active status belong to the same equipment, a part of it, or the equipment serving it. SYS-0010: Bind the live sensor being checked for spikes.
+136,137 SYS-0005: Name the redundant pair, common units and conditions under which both see the same quantity.
+138 SYS-0009: Sensor and active status belong to the same equipment, a part of it, or the equipment serving it.
+139,140 SYS-0006: Name the physical sensor and its independent virtual estimate.
+177,178 VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.
+calendar Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse.
+gate Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point.
+ahu Read the BAS mode/state enumeration directly or derive it per G36 Section 5.16.14 (OS#1–OS#5). The direct binding requires no input points, so the input list is empty.
+fcu Read the BAS mode/state enumeration directly or derive it per G36 Section 5.22 (OS#1–OS#4). The direct binding requires no input points, so the input list is empty.
+useful Compute useful heating or cooling output from air-side or water-side mass flow, specific heat and temperature difference. Record the flow conversion, mode sign convention, averaging and sensor provenance. A physical thermal meter is a separate observable binding.
+heat HOST-DERIVED for this canonical contract: aligned HW flow x leaving/entering delta-T x density x specific heat, with sign and unit conventions recorded. PPR2.1 provides Function/hasOutput/QuantifiableProperty but no exact derived-useful-heat aspect. A physical BTU meter is an alternative source, but its observable sensor model is distinct from this calculation. HW-0002 efficiency numerator.
+transfer HOST-DERIVED signed value. Primary-side estimate is rho*cp*flow*(primary entering-primary leaving); secondary-side estimate is rho*cp*flow*(secondary leaving-secondary entering). Reconcile only after timestamp, fluid-property, flow, and energy-balance checks; otherwise report NO_EVAL. HX-0003 uses the absolute magnitude, so heating and cooling are symmetric.
+regression Predict the bound physical sensor at each tick with a regression trained over a learning period on three or more correlated features. Select independent features and record their classes in the deployment manifest.
+schedule Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time.
+wet Compute outdoor wet bulb from dry bulb, relative humidity and station pressure, or bind a physical wet-bulb sensor directly.

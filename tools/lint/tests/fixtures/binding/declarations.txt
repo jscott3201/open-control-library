@@ -1,0 +1,27 @@
+# Synthetic OCE-Point binding fields: token class equipment selector scale derivation.
+# No record is copied from a baseline graph. The synthetic flag is in subjects.txt.
+9 Fan_On_Off_Status Air_Handling_Unit +Supply_Fan bool -
+9-no-selector Fan_On_Off_Status Air_Handling_Unit - bool -
+command Start_Stop_Command - - - -
+temp Supply_Air_Temperature_Sensor Air_Handling_Unit - K -
+difference Water_Differential_Temperature_Sensor Air_Handling_Unit - K -
+ratio Position_Command Air_Handling_Unit - % -
+mode Operating_Mode_Status Air_Handling_Unit - - -
+native Operating_Mode_Status Air_Handling_Unit - - -
+first Supply_Air_Temperature_Sensor Air_Handling_Unit =Air_Handling_Unit K -
+first-no-selector Supply_Air_Temperature_Sensor Air_Handling_Unit - K -
+second Return_Air_Temperature_Sensor Air_Handling_Unit - K -
+16 Position_Command Air_Handling_Unit :subject % -
+17 Position_Sensor Air_Handling_Unit :subject % -
+177 Sensor Variable_Frequency_Drive :process ratio -
+178 Setpoint Variable_Frequency_Drive :process ratio -
+147 Fan_On_Off_Status - =Exhaust_Fan bool -
+148 Fan_On_Off_Status - +Supply_Fan bool -
+schedule Occupied_Mode_Status - - bool -
+14 o:Max_Zone_Damper_Position Air_Handling_Unit - % MaximumValue,Damper_Position_Sensor
+38 o:Max_Chilled_Water_Coil_Valve_Position Chiller - % MaximumValue,Valve_Position_Command,Valve_Position_Sensor
+143 o:Max_Cooling_Valve_Commanded_Position - - % MaximumValue,Valve_Position_Command
+81 o:Evaporating_Refrigerant_Saturation_Temperature HVAC_Equipment - °C EvaporatingSaturationTemperature,Pressure_Sensor,Temperature_Sensor
+19 o:SoftwareSignal Air_Handling_Unit :local_day int :calendar
+20 o:SoftwareSignal Air_Handling_Unit :sample_ok bool :gate,Supply_Air_Temperature_Setpoint,Supply_Air_Static_Pressure_Setpoint,Fan_On_Off_Status,Speed_Sensor
+31 Run_Status Chiller - bool -

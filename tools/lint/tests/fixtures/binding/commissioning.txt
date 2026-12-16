@@ -1,0 +1,23 @@
+calendar Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse.
+gate Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point.
+damper Maximum measured relative damper travel over the complete served zone list a,b. Dimensionless, % (PERCENT), 0 closed to 100 fully open.
+mixed Maximum relative valve travel over the complete modulating two-way valve list a,b on this chiller loop. Dimensionless, % (PERCENT), 0 closed to 100 fully open. Use feedback; only where not installed use the documented command fallback.
+commands Maximum commanded relative valve travel over the complete system list a,b. Dimensionless, % (PERCENT), 0 closed to 100 fully open. Commands only, without a feedback precondition.
+evaporator Absolute thermodynamic refrigerant saturation temperature in °C (DEG_C), not a temperature difference. Select exactly one commissioned R-410A pressure lookup or commissioned evaporator coil temperature proxy. No automatic switch on loss.
+daily Pair instance-local date and supply temperature setpoint gate with independent fan proof.
+actuator Command and feedback are relative travel on the same device xDevice. Both dimensionless, % (PERCENT), 0 closed to 100 fully open.
+process Single VFD loop l. Both process measurement and target are dimensionless normalized fractions of the same commissioned span, scale 1 (0 to 1), not percent.
+space Supply AHU serves exhausted space z with this schedule; exhaust owns its proof.
+pair Both supply and return readings are absolute thermodynamic air temperatures in K (QUDT K) on the same AHU. First requires explicit own-equipment type.
+joint x and y agree, y and z agree, z and x differ. Each relation separately satisfiable.
+distinct Require two different run proof point IRIs on the same chiller; reusing a single proof for both inputs is prohibited.
+temp Absolute thermodynamic air temperature in K, QUDT K, inclusive 0 through 400.
+difference Signed hydronic coil water temperature drop (entering minus leaving) at this AHU. TemperatureDifference in K (QUDT K), no absolute offset.
+ratio Dimensionless relative actuator travel, % (PERCENT), 0 closed to 100 fully open. A fraction of full stroke on scale 1 (UNITLESS) is not interchangeable.
+mode Six local modes in the order and encoding of G36-05-05-COOLING-AIRFLOW-SETPOINT.group_mode.
+native Native Enum Mode with six ordinals.
+fan Fan proof on a supply fan part. StrictFanProof is stipulated strictly below Fan_On_Off_Status, not an index edge.
+subject AHU-0020: Both command and position `brick:isPointOf` the same actuator.
+process-role VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.
+local_day AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively.
+sample_ok AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively.

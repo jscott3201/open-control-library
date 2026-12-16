@@ -1,0 +1,13 @@
+Synthetic commissioning requirement for VAV-0005 controls only
+
+For zone-damper and fan-damper, require the measured position of the
+specified damper as relative travel from fully closed to fully open.
+The quantity is dimensionless (ratio of present opening to full opening).
+Require scale % and QUDT PERCENT: 0 means closed, 100 means fully open.
+Do not substitute an actuator command, angle or absolute displacement.
+
+Basis: Brick 1.5.0 Brick.ttl, brick:Damper_Position_Sensor skos:definition,
+which describes position as percent of fully open. The pinned Brick bytes
+have SHA-256 f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9.
+This fixture specifies the engineering contract before inspecting delivery.
+It is not an assertion about an installed controller or the baseline card.

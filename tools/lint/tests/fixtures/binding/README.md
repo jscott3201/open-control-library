@@ -1,0 +1,268 @@
+# Reading the binding evidence
+
+Start with [AHU-0031](../../../../../docs/design/binding-exchange.md#worked-baseline-ahu-0031).
+This is **frozen Library evidence**, not producer output. `5ce3e70e` through
+`a783d847` differs only in the exchange note and its changelog entry. Source
+checks pin the registry (including card and CXF hashes) and the sorted
+`sha256␠␠path LF` listing of 15 dictionaries and two interfaces. No annotation
+or prior subject table supplies answers. Two reviewers cleared the independently
+authored decisions at `376f320` before the index and envelope freeze. Never
+bless a difference by rerunning a writer.
+
+| Baseline | Bundles | Determinate | Insufficient | Incompatible | Ambiguous | Eligible |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Verified faults | 137 | 164 | 203 | 0 | 0 | 22 |
+| Reference routines | 2 | 0 | 9 | 0 | 0 | 0 |
+
+The 203 include 162 provisional, 23 unspecified and 18 confirmed uses
+without a cited quantity. Missing recipes are additional diagnostics on 50
+uses, not additional inputs. The plans describe offline selection only.
+
+## Literal notation
+
+UTF-8, LF, space-separated; skip blank lines and lines starting with `#`.
+`terms.txt` is a shared phrasebook, not read from a graph. `@` names the
+defining family and equipment (`-` absent). Decimal keys are stable handles
+for the 179 used definitions; mnemonic keys name interface inputs. The
+columns are key, literal class (interface: connector id), selector, scale
+and method handle. Expand `o:` under OCO, other classes under Brick.
+`+`, `=`, `>` mark part, own and serving components; `:` marks a role.
+These four include the following local word as `__` qualifier in the
+boundary name. `site` and `space` are unqualified. No parsing names for
+semantics. See `binding_literals.py` for all fixed spelling pairs, including
+integer `int`/`count`, non-QUDT `ratio`, enum identity and routine aliases.
+Root and direction follow this contract; append `.` and the input name.
+
+**Requests.** Read `requests.txt` in card or interface order. AHU-0031
+spells `key:point:location:requirement/delivery` in full. Elsewhere a
+decimal key also names the synthetic instance under `urn:example:`; the
+next letter is the location, the optional final letter the quantity.
+`!` proposes that singleton instead of discovery. Interface handles have no
+site hits. Each fault site uses the literal class and scale pair of the
+chosen phrase, one type `t<point>`, domain `d<point>`, incoming
+`<owner><point>` (`supply148` for owner `u` to avoid a use-ID collision)
+and use `u<point>`. Uses require every stated field plus
+class. `binding_requests.py` lists exact scope triples in `LOCATIONS` and
+device types. `A` is unit, `O` site, `Z` space, `L` loop, `X`, `Q`, `Y`
+devices; lowercase names are their nodes. `a` is unit-owned, `o` site,
+`l` loop, `w` serving pump, `j` serving AHU, `z` imported space with no
+equipment. `f,h,c,b,k,r,e,i,v` are unit parts. `x` is the AHU actuator.
+SYS `m,n,d,t` use loop, space, device, site; `q,y,u` serve the space and
+`p` is a reheat valve part. `role:scope:keys` and `pair:scope:keys` are
+constraint `r` and positive ordered commissioning `yes1`. Blocked tuples
+are not tested. Sources `c,g,d,z,i` are card, CXF, family dictionary,
+imported zone dictionary and interface respectively, at the full base
+commit. Each input cites `c,g` and its defining source.
+
+**Quantity review.** Lowercase `t,p,d,w,v,k` gives *only delivery* of
+absolute temperature, pressure, dimensionless, power, volume flow or
+temperature difference; omission gives none. Uppercase supplies a separate
+requirement and a same-valued synthetic delivery. The citations below are
+to `description` of the specified defining record, not `s223`, the scale,
+the class name or the delivered value. Check the description alongside
+each card's `points` entry.
+
+* `T` (`ThermodynamicTemperature`): air and active setpoint readings
+  1,2,4,5,41,43,44,54–56,72,73,89,117,118,120,121,159,170–172,182–184;
+  water stream temperatures and targets 32–34,36,90–92,152,153. These state
+  temperatures at particular locations or targets, not rises or splits.
+* `W` (`Power`): 28,71,115 explicitly describe electrical input power.
+* `D` (`dimensionless`): 8,63,122,167 describe relative actuator travel,
+  with endpoints closed and fully open. Baseline 166 leaves quantity open:
+  VAV-0005's oscillation amplitude does not define the travel reference.
+  Only `zone-damper` and `fan-damper` add `stroke`. Unlike the Library
+  base sources, it resolves at `jscott3201/open-control-ontology` v0.1.0,
+  [third_party/Brick.ttl](https://github.com/jscott3201/open-control-ontology/blob/3fcde558b71e05a68a8fc29bbb829bd22198f3da/third_party/Brick.ttl#L13287-L13292).
+  The separately authored [commissioning requirement](damper-commissioning.txt)
+  explicitly chooses dimensionless opening relative to fully open, citing
+  Brick 1.5.0 `Damper_Position_Sensor`'s `skos:definition`. The scale
+  citation stays `d` and delivery is unchanged. `ontology-pins.json`
+  pins the Ontology commit, its upstream manifest and the Brick digest.
+  Tests verify the cached Brick bytes, cited definition and separate local
+  commissioning text digest. Neither the site nor a point name supplies
+  this requirement.
+* No generic pressure versus differential or mass versus volume choice
+  from a unit. Leave 37,49,50,61,62,66,94,113,163–166 uncited. Also leave
+  tentative fault quantities open. The interface explicitly names the
+  seven routine Real quantities. All fault scales cite the defining row,
+  routine Real scales the interface. No silent conversion.
+
+**Private answers.** `private/answers.txt` states eligibility independently.
+Full form `key:outcome:hit:proof`; shorthand `key outcome proof` concatenated
+uses that key itself as the literal hit. `C,T,U` stand for the six claim
+tuples in design order: present values have source/record 0/0, flag false,
+true or null respectively, only C effective; absent fields have no origins.
+`private/methods.txt` lists OCO function (or `-` for prose) and ordered input
+classes, even empty. `private/prose.txt` is keys then exact remainder.
+
+| Macro | Candidates / leads | Decision and selected | Reasons |
+| --- | --- | --- | --- |
+| `C+` | hit / – | determinate, point hit | unique(hit) |
+| `C-` | hit / – | insufficient, null | missing-quantity-requirement(null) |
+| `T?`, `U?` | – / hit | insufficient, null | provisional or unspecified(null) |
+| `T*`, `U*` | – / hit | insufficient, null | as above plus missing-derivation(hit) |
+| `U0` | – / – | insufficient, null | no-confirmed-mapping(null) |
+
+`binding_private.py` lists the literal `PROOFS` (substitute hit for `@`,
+add use, type and domain; `U0` just use). `&scope:keys` means copy the
+union of those witnesses, `r`, scope and their citations to every member;
+`&scope+:keys` additionally cites `yes1`. No scoring, lookup of site hits
+or propagation of outcomes. The 22 real-subject site controls are separate
+(`binding_sites.py`, `private/fan.txt`, `binding_private_sites.py`):
+74 rows, 11 determinate, 54 insufficient, 7 incompatible, 2 ambiguous,
+2 eligible plans. `feeds-loop` witnesses HW pump service by `wl` alone;
+`opposed-feeds` retains both `wl` and the contradicting `servw`.
+The strict subclass is a synthetic stipulation only; never add point edges
+to the equipment index.
+
+## Detached synthetic subjects
+
+The other **88 controls** (115 input decisions: 27 determinate, 41
+insufficient, 47 incompatible, 0 ambiguous; 20 eligible plans) are
+independent synthetic contracts, not alterations to registered subjects.
+They specifically need mappings, bounds, claims or native types absent
+from the real corpus. `binding_synthetic.synthetic(case)` gives a detached
+subject reference and request fields. It deliberately has no CXF bytes,
+hash or invented source commit. `binding_private_synthetic.synthetic_result(case)`
+expands only the separately written answer. At qualification Engine must
+supply a faithful synthetic subject or exercise the declaration seam
+privately. Check the declaration and raw hash independently, never substitute
+the registered graph or send these fragments as completed requests.
+
+* `subjects.txt`: key, native kind (Enum includes class), min, max, graph
+  quantity, graph unit, ordered records. `-` is absent. `opaque` is
+  `OCL-Output,1,text/plain,"synthetic"`; `C`, `T`, `U` are OCE-Point version
+  1 JSON, flag false, true or absent respectively. `mixed-tentative` keeps
+  both tentative origins and both gap reasons. `declarations.txt` gives binding fields
+  in order: key, exact class, equipment, selector, scale, derivation. Same
+  spelling rules as above. Comma lists start with OCO function or `:prose`
+  and continue with ordered input classes. `commissioning.txt` supplies
+  exact computation and role text (`process-role` for process), and
+  independent engineering, branch and population policy by model.
+* `models.txt`: template followed by `point:subject:location:delivery:fields`.
+  `requirements.txt` independently states each subject's required quantity,
+  scale, QUDT unit, enum, quantity citation and scale citation. `deliveries.txt`
+  specifies each site channel's native domain and four engineering slots;
+  neither table fills gaps in the other. `bounded` is Real [0,400], `real`
+  has no bounds, `integer` is [0,2147483647], `codes` and `native` are
+  Integer and native Enum Mode respectively with bounds 1–6. `mode` in the
+  enum slot denotes the interface tuple, not the native class.
+  `cesuqd` means class, equipment, selector, sourceUnit, unit and derivation.
+  `role` and `pair` cite their constraint scope. `joint` supplies three
+  binary tables on six points: equality, equality and inequality. The
+  ordered truth tables are literal; no search runs. `maximum`, `lookup`
+  and `daily` identify the commissioned recipes. For the two shared-class
+  pairs (fan proof and software signals), propose the two intended points
+  explicitly. `joint` proposes two per use. `distinct` proposes individual
+  run proofs, then reuses `x` for both inputs in its negative control; the
+  constraint checks IRIs directly without pairings. Other uses discover unless
+  the control names an empty proposal.
+* `synthetic.txt` names the scenario and model followed by request edits
+  (or `-`). Reset each time. `binding_synthetic.py` spells out each edit,
+  including the exact fact IDs. No scenario depends on the previous one.
+  `fixture` means this synthetic contract (`commissioning.txt` for use and
+  commissioning evidence), `g` the corresponding future Engine subject.
+  `temp` and `difference` cite `g` for both graph slots except the explicit
+  citation mutations and `no-graph-slots`, which cites `fixture`. The latter
+  uses the same independently specified absolute temperature even with both
+  slots absent. The hydronic drop and absolute readings are both in K but
+  require different quantities. `omitted-first` removes both quantity and
+  citation; `uncited-first` removes just the citation. The mixed maximum
+  with a quantity gap retains the recipe's witnesses when present and
+  reports missing derivation alongside the gap when absent.
+* `private/synthetic.txt`: scenario, model, eligible, explicit witness
+  phrase, then `point:claim:outcome:reasons[:hit]` (an explicit hit overrides
+  the point shorthand for the second `reused-proof` input). The claim handle names a
+  literal in `binding_private_synthetic.py` or a C-form phrasebook entry.
+  `P` selects the point, `Dname` the named recipe; `I` insufficient and
+  `R` incompatible retain the singleton candidate. `E` is empty search
+  and `L` a singleton lead; both insufficient. `J` rejects the two
+  candidates (point and point2). Reasons target null except `unique` and
+  those marked `@` (each stated point); `-` is no local reason. Witness
+  phrases are exact ID lists with optional `-id` or `+id` edits. All rows
+  cite `fixture,g`. Constraint groups share the entire witness list.
+  A missing local service or recipe in a component that actually tests a
+  tuple is different from a blocked component: partners get no invented
+  local diagnostic. A rejected local choice cannot contribute a tested
+  pairing. The conflict and dissent examples count opaque record zero.
+  In `space`, `tn` types the anchor/server only, so is not a witness.
+  Independent member type facts `ta,tb` declare the aggregate population
+  even without ownership links. They are not selected source type facts.
+  In `other-population` the [witness rule](../../../../../docs/design/binding-exchange.md#witnesses)
+  includes use scopes `A,L`, linked `recipe` and `pop`. `pop` names `B`
+  instead of `recipe`'s `L`, establishing the mismatch by scope ID. `B`
+  itself is neither a use nor a constraint scope; the rule does not call
+  for following every population reference transitively.
+  `part-source` and `outside-source` both place pressure on `coil` (ownership
+  ID `np`); only the former cites the explicit `nc` part edge.
+
+The root is `urn:open-control-library:bundle:syn_<model>` with `.x`, `.y`,
+`.z`, `.s` or `.t` appended for each input. Use `SYN-<uppercase model>` as
+the synthetic bundle ID. These are not registry entries. Synthetic method
+selection never computes a signal. No implicit substitution of a proxy
+after loss of pressure, inference of feedback absence or dropping of a
+missing population member is allowed.
+
+The two control sets total **110 scenarios, 189 decisions** (38 determinate,
+95 insufficient, 54 incompatible, 2 ambiguous; 22 eligible plans).
+`binding_references.py` checks every request for dangling input, source,
+scope, site and host references. Instance endpoints, scope nodes and recipe
+outputs declare site nodes; a type object's class IRI does not.
+
+## Reproduce the freeze
+
+In the gate Python environment with the pinned `target/ontology/Brick.ttl`
+cache, run `python -m unittest discover -s tools/lint/tests -p 'test_binding*.py'`.
+The ordinary tests rebuild the index from the two already pinned source
+files. For full offline reproduction, additionally supply `pins/upstream.json`
+from `jscott3201/open-control-ontology` at `3fcde558b71e05a68a8fc29bbb829bd22198f3da`
+(SHA-256 `dfb1581137c848adb44279575894de342746dbd76ecd87c9a37f189a56634af6`).
+Run `python -m tools.lint.tests.binding_index target/ontology/Brick.ttl PATH_TO_UPSTREAM_JSON`
+and redirect stdout to scratch. The extractor checks the manifest and raw
+hashes before parsing and rejects changed output before writing bytes.
+
+| Frozen bytes | SHA-256 |
+| --- | --- |
+| Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
+| OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
+| Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
+| 161 complete requests | `3e5d0003bf154522d847c1d6d68d3b2e4bdec76eeb917d8d5ba4262134b93846` |
+| 161 private answer envelopes | `6aa065ec386173bc6b90fe51cb297bf7663657583deee0440a6aad92806e2aa3` |
+
+Inspect the two byte sets separately in the gate Python environment:
+
+```python
+from tools.lint.tests.binding_index import pinned_equipment
+from tools.lint.tests.binding_sites import frozen_requests
+
+requests = frozen_requests(pinned_equipment())
+original = requests["AHU-0031", "base"]
+
+# Library tests only; never pass these answers to a producer.
+from tools.lint.tests.binding_private_sites import frozen_answers
+
+answers = frozen_answers(requests)
+private = answers["AHU-0031", "base"]
+```
+
+Each object uses `encoded`: compact recursively sorted-key UTF-8 JSON,
+literal Unicode, no BOM, exactly one final LF. Each `request_sha256`
+hashes that single original request including its LF. For each aggregate,
+sort the 139 baseline and 22 site keys together by `(bundle, scenario)`
+in UTF-8 order. Concatenate the corresponding encoded objects without
+another delimiter or array wrapper, then SHA-256 the whole stream. The
+answer stream includes schema, request digest and complete reviewed result.
+The 88 detached controls retain their own locks. Permutations compare the
+same result without replacing the original request bytes or digest.
+
+No synthetic cycle belongs in these bytes.
+Producer key reconciliation (`required_inputs`, `oce doc --json`), native
+boundary admission and actual result comparison require Engine or a separately
+qualified pin. The private cycle and shared-path counters cannot be exercised
+by replacing the public pinned index. The Engine owns public index replacement
+refusal, duplicate or dangling request rejection (including deleting a still
+referenced method), byte/term/traversal/assignment/report limits, CLI exits
+and atomic failure. Only that implementation can measure charges and emitted
+bytes, prove equal content ID across record edits, or prove permutation
+invariance of its decisions. The local tests check permutation of fact
+references, request hash sensitivity and answer integrity, not those claims.

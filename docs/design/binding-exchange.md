@@ -1,17 +1,17 @@
 # Offline binding: what goes in, what comes back
 
-**Draft for review, not shipped.** [Library #255](https://github.com/jscott3201/open-control-library/issues/255)
+**Reviewed Library evidence; Engine binding is not shipped.** [Library #255](https://github.com/jscott3201/open-control-library/issues/255)
 under [#204](https://github.com/jscott3201/open-control-library/issues/204) and
 [Engine #1113](https://github.com/jscott3201/open-control-engine/issues/1113) share
-this proposal. The [owner chose explicit triples](https://github.com/jscott3201/open-control-library/issues/255#issuecomment-7784966148).
+this contract. The [owner chose explicit triples](https://github.com/jscott3201/open-control-library/issues/255#issuecomment-7784966148).
 The [reviewed plan](https://github.com/jscott3201/open-control-engine/blob/0462b0c5aef9fb006d9a84e55ffc19e9b2033040/docs/design/brick-binding.md)
 asks one question per required input: **which point, if any, can we justify?**
 AHU-0031 has four plausible points but only one justified match. That blocks a plan.
 
-The Library describes a synthetic site. Engine checks the evidence and reports
+The Library describes a synthetic site. The future Engine producer checks the evidence and reports
 its choices, including why it rejected alternatives. Only the Library sees the
 independently written answers. Start with [the four-point example](#worked-baseline-ahu-0031);
-the tables below specify the proposed revision-1 exchange.
+the tables below specify the revision-1 exchange.
 
 ## Freeze the evidence first
 
@@ -25,12 +25,18 @@ required keys of `oce doc --json`. Exclude children, outputs and mutants. All
 accounts for 367 uses of 179 rows in 137 faults (182 confirmed, 162 provisional,
 23 unspecified) and nine uses in two reference routines. This counts inputs, not matches.
 
-Review this exchange before bulk work. A Library author independent of both the
-annotation generator and binder implementer writes the answers by hand. A second
-reader traces **every** key, candidate, reason and plan to sources and facts.
-Freeze baselines and separately counted controls at a reviewed commit **before
-Engine implementation or comparison**. Neither annotation round trips nor producer
-output supply answers. Only Library tests open them. Later, qualify a reviewed
+An independent Library author wrote the answers by hand. Two reviewers cleared
+the baselines and 110 controls at `376f320` **before Engine implementation or
+comparison**. The [fixture key](../../tools/lint/tests/fixtures/binding/README.md)
+records the freeze: exact bytes for 139 baseline and 22 site requests and
+their private answer envelopes, plus 88 separately locked detached controls.
+The latter need Engine subjects or private seams; they are not wire requests.
+The 367 fault uses have 164 determinate and 203 insufficient decisions; all
+nine routine uses are insufficient. Neither group has an ambiguous or
+incompatible baseline decision. Only 22 fault plans are eligible.
+
+Neither annotation round trips nor producer output supply answers.
+Only Library tests open them. Later, qualify a reviewed
 producer in a separate pin change, recount and explain drift, compare exact rows
 and eligibility, and run the full gate. Fail duplicate, missing, extra, reassigned
 or changed results. Reconcile all four outcomes separately to 367 and nine.
@@ -51,7 +57,13 @@ literals in triples, imports, inference or general RDF reader in Engine.
    sources,triples,host,proposals}`. Scenario and bundle are nonempty strings.
    Sources are `[id,commit,path,sha256]` (40 and 64 lowercase hex respectively;
    all hashes below are raw-byte SHA-256 in that spelling). Library verifies
-   these files at freeze. Triples are `[id,subject,predicate,object]`; allow only
+   these files at freeze. Baseline sources resolve in this Library. Only the
+   `zone-damper` and `fan-damper` controls add `stroke`, resolved at the
+   [pinned Ontology release](https://github.com/jscott3201/open-control-ontology/blob/3fcde558b71e05a68a8fc29bbb829bd22198f3da/third_party/Brick.ttl#L13287-L13292)
+   (`oco.repository` and `oco.commit` in `routines/ontology/ontology-pins.json`,
+   path `third_party/Brick.ttl`, raw Brick hash below). The separately pinned
+   commissioning text chooses relative opening from that definition. VAV-0005
+   itself has no cited required quantity. Triples are `[id,subject,predicate,object]`; allow only
    RDF `type` (instance → class), Brick `hasPoint` (owner → point), `hasPart`
    (owner → part) and `feeds` (server → served). No inverse or transitive inference.
    Instance endpoints declare site nodes; type objects are class IRIs. Proposals
@@ -72,9 +84,12 @@ once iff `parent` reaches Brick `Equipment` in zero or more such steps. No
 closure edges. Sort by child then parent in decoded UTF-8 byte order. Encode
 keys `brick_sha256,edges,oco_sha256,schema` in that order, compact UTF-8 JSON
 without BOM, literal Unicode, no optional escapes, one final LF.
-Independently regenerate and compare the edge set and bytes; measure and review
-the **separate index digest only at freeze**. By [owner decision](https://github.com/jscott3201/open-control-library/issues/255#issuecomment-7785349753),
-both embedded producer and CLI ship that digest and both source hashes. Require
+Independent regeneration agreed on **49,390 bytes, 442 edges, 369 distinct
+children**. The frozen `index_sha256` is
+`4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4`,
+over the entire encoded index including the final LF. It is distinct from
+both raw source hashes above. By [owner decision](https://github.com/jscott3201/open-control-library/issues/255#issuecomment-7785349753),
+both embedded producer and CLI must ship that digest and both source hashes. Require
 the supplied bytes' digest and request `index_sha256` to equal the shipped digest,
 and both fields to match shipped hashes. No override or site subclass edges.
 A pin change needs a reviewed producer update. Synthetic cycles enter only a
@@ -357,7 +372,11 @@ An unrelated refusal cannot erase a local match.
   asserted type (tie: smallest IRI sequence); equality needs no edge. On failure
   include all reachable edge IDs. Retain all direct witnesses, not a first hit.
 * Every row, even in a blocked component, gets the union of local facts
-  plus constraint and scope IDs. Add pairing IDs only for tested tuples,
+  plus constraint IDs and the scope IDs referenced by uses and constraints.
+  Do not transitively include a scope just because a population names it.
+  In `other-population`, `recipe` and `pop` witness `L` versus `B`;
+  include use scopes `A,L` but not the separate `B` scope row.
+  Add pairing IDs only for tested tuples,
   positive and negative; blocked components therefore include none.
   `sources` is exactly the union of `source_ids` on included rows. Missing facts
   contribute no IDs; the requirement and reason witness the gap.
