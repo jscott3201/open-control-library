@@ -2,7 +2,8 @@
 
 **Draft for review · [GitHub #251](https://github.com/jscott3201/open-control-library/issues/251)
 under [GitHub #204](https://github.com/jscott3201/open-control-library/issues/204).**
-Review the source choices and independent oracle below before annotation. The
+[Justin approved the 916-tuple plan and proof routes](https://github.com/jscott3201/open-control-library/issues/251#issuecomment-7776603926):
+650 typed records plus 266 opaque descriptions. Review the independent oracle before annotation. The
 [engine design](https://github.com/jscott3201/open-control-engine/blob/2fe104f3/docs/design/semantic-records.md)
 defines exchange, not what this library can assert. `2fe104f3` is the implementation
 examined here; `ENGINE_PIN` is still `ae0c91e4`.
@@ -14,12 +15,12 @@ root CXF `hasInput`/`hasOutput` references and typed nodes gives **650 scalar su
 in 139 bundles**, with no change from the issue. Count uses, not sinks or unique names.
 Exclude mutants, internal ports and unused dictionary rows.
 
-| Source | Inputs | Outputs | Proposed evidence |
+| Source | Inputs | Outputs | Approved evidence |
 | --- | ---: | ---: | --- |
 | 137 verified faults: card `points` → dictionary | 367 | — | 182 explicit false, 162 true, 23 absent `provisional` |
-| Same faults: card `outputs` | — | 266 | Boolean; name and opaque description, status absent |
-| Reference zone state | 2 | 4 | Two Real units, four Boolean names only |
-| Reference cooling airflow setpoint | 7 | 4 | Eight Real units, two Boolean names and one enum name only |
+| Same faults: card `outputs` | — | 266 | Boolean; name and opaque description, no `provisional` flag |
+| Reference zone state | 2 | 4 | Two Real units, four Boolean names only; no `provisional` flag |
+| Reference cooling airflow setpoint | 7 | 4 | Eight Real units, two Boolean names and one enum name only; no `provisional` flag |
 
 Write one `@record` per tuple in order. The first is always `OCE-Point`, `1`,
 `application/json`. Use compact UTF-8 JSON, recursively sorted keys, literal Unicode,
@@ -57,7 +58,7 @@ Dictionary descriptions, notes, schema, versions and provenance stay at source;
 
 ### Fault outputs and routine connectors
 
-**Choice for review:** pair `{"name":"yDayOk"}` with a second, opaque
+Pair `{"name":"yDayOk"}` with a second, opaque
 `OCL-Output`, `1`, `text/plain` tuple carrying the exact decoded card description:
 “True for the close tick of a sufficiently sampled previous day; otherwise there is no daily verdict.”
 AHU-0023's `yFault` instead reports the flat range on an evaluable close. Retain
@@ -67,14 +68,20 @@ not labels (longest 327 bytes; typed label limit 256). No class, selector or
 typed verdict policy follows. This adds 266 opaque records, **916 tuples** total.
 
 Join `interface.json` by connector id and direction, checking scalar, always
-present and primitive after local type resolution. Both files actually declare
+present and type after local resolution. Direct `boolean` maps to Boolean;
+`fraction`, `volume_flow` and `temperature` resolve through their alias
+`primitive` to Real. For the local `group_mode` enum, match ordered member ids
+to the card's `integer_codes.group_mode` (occupied 1 through unoccupied 6)
+and check the Integer boundary. Both files actually declare
 `cxf-library/routine-interface/v3`; use the current files, not the target identifier
 in SCHEMA's table or synthetic profiles. Copy id to `name`, and alias unit to
 `sourceUnit` for ten Reals (`1` × 3, `m3/s` × 5, `K` × 2), e.g.
 `{"name":"airflow_setpoint","sourceUnit":"m3/s"}`. Check against `@unit`.
-The six Booleans and Integer `group_mode` have identity only: no unit or point
-mapping is declared. Quantity, bounds, enum members and local codes stay in
-their native contracts; no QUDT inference. All 17 lack status. Both routines
+For the six Booleans and Integer `group_mode`, the connector id is the only
+supported claim: no unit or point mapping is declared. These seven name-only
+records preserve exact source identity without asserting a mapping or confirmation.
+Quantity, bounds, enum members and local codes stay in their native contracts;
+no QUDT inference. All 17 omit `provisional`. Both routines
 remain references with an empty deployment registry.
 
 ## Independent evidence before bulk writing
@@ -93,16 +100,25 @@ remain references with an empty deployment registry.
    duplicate keys before indexing. On both routes compare root, direction, full
    IRI, count and every ordinal's four decoded UTF-8 strings from the literal
    `urn:oce:semantic-records` string. Never parse and reserialize payloads for
-   byte comparison. Fail missing, extra, repeated unexpectedly, swapped, moved,
-   reordered or byte-changed evidence, including whitespace and namespace changes.
+   byte comparison. Require an independent negative fixture per comparator failure:
+   remove or add a subject or record, duplicate a key, change root or namespace,
+   reverse direction, assign evidence to the wrong subject, swap lists, or alter
+   each header and the payload (including whitespace only). From a hand-written
+   passing `[A,B,A]` list, separately drop, add and reorder repeated records.
+   Run each through the comparator with one change at a time and require the
+   intended mismatch, not a parse failure. Likewise inject a lost link, changed
+   endpoint or execution ID, unstable canonical bytes and incorrect projection
+   fields, source ordinals, flags, effective values or conflict diagnostics.
 3. **Author:** fresh library-namespace emit → CXF import → formatted text →
    wire → emit preserving origins, no rebase. **Loaded:** independently load
-   that fresh CXF, inspect `semantic_interface()`, require `export_cxf()` and
-   `complete()`, reload and recheck declarations and original endpoints. Repeat
+   that fresh CXF, require `export_cxf()` and `complete()`, reload and recheck
+   declarations, execution IDs and original endpoint identities and links
+   (including pass-throughs), never arena indices. Repeat
    each route to byte stability in its own canonical form; do not require the two
    writers' layouts to match. Exercise fan-out, distinct aliases, stale origins,
    malformed known payloads, opaque repetitions and escaped Unicode.
-4. Report transport separately from typed sources, ordinals, effective values and
+4. Compare `oce doc --json` on original and re-emitted CXF against the library
+   oracle. Report transport separately from typed sources, ordinals, effective values and
    conflicts per field. Expect 182 subjects with confirmed claims, 162 provisional
    and 306 unspecified. Test both orders: false A plus true/absent B keeps A with
    disagreement; false A plus false B resolves neither; tentative agreement alone
@@ -113,12 +129,21 @@ remain references with an empty deployment registry.
 
 The [engine test](https://github.com/jscott3201/open-control-engine/blob/2fe104f3/crates/leverage/oce-author/tests/semantic_seam.rs)
 uses Rust APIs. The [CLI](https://github.com/jscott3201/open-control-engine/blob/2fe104f3/crates/leverage/oce-cli/src/lib.rs)
-has import (including wire) and emit, but no loaded export or projection report.
-Require an engine-owned runnable proof surface for the corpus before pinning;
-neither DTO rewriting nor a library graph loader satisfies X-3. Qualify a clean
-commit containing both routes **and** [engine #1087](https://github.com/jscott3201/open-control-engine/issues/1087):
-require refusal with no bytes on lost endpoints, including an unannotated loss
-and one lost fan-out target. A surviving subject or a partial export is insufficient.
+at `2fe104f3` has import (including wire) and emit, but no loaded export or
+projection report. DTO rewriting is not a loaded round trip. A library graph
+loader violates X-3. Qualify **one clean producer commit** containing both routes
+([engine #1104](https://github.com/jscott3201/open-control-engine/pull/1104),
+[engine #1105](https://github.com/jscott3201/open-control-engine/pull/1105)) and all three prerequisites:
+
+- [Engine #1087](https://github.com/jscott3201/open-control-engine/issues/1087):
+  refuse lost endpoints with no bytes, including unannotated loss and one lost fan-out target.
+- [Engine #1106](https://github.com/jscott3201/open-control-engine/issues/1106):
+  build the engine-owned repository-only loaded proof runner from that commit.
+  Account for all 139 outcomes; require complete export, reload and stable
+  re-export. A refusal or partial result blocks qualification.
+- [Engine #1091](https://github.com/jscott3201/open-control-engine/issues/1091):
+  build `oce doc --json` from the same commit for separate projection evidence.
+  The library owns the expectations for both routes and the projection.
 
 Follow [GitHub #250](https://github.com/jscott3201/open-control-library/pull/250).
 Compare old pin/plain, candidate/plain and same candidate/annotated on identical
