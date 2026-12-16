@@ -1,6 +1,6 @@
 # Semantic records for library boundaries
 
-**Draft for review · [GitHub #251](https://github.com/jscott3201/open-control-library/issues/251)
+**Source expectations for review · [GitHub #251](https://github.com/jscott3201/open-control-library/issues/251)
 under [GitHub #204](https://github.com/jscott3201/open-control-library/issues/204).**
 [Justin approved the 916-tuple plan and proof routes](https://github.com/jscott3201/open-control-library/issues/251#issuecomment-7776603926):
 650 typed records plus 266 opaque descriptions. Review the independent oracle before annotation. The
@@ -85,6 +85,37 @@ no QUDT inference. All 17 omit `provisional`. Both routines
 remain references with an empty deployment registry.
 
 ## Independent evidence before bulk writing
+
+### Frozen source table
+
+The [test fixture](../../tools/lint/tests/fixtures/semantic-subjects.tsv) freezes the
+`d25ec445` inventory. Each LF-terminated UTF-8 line is one use. Read the first five
+tab-separated fields as bundle id, `in`/`out`, expanded subject IRI, primitive
+and `path#row` (point name, card output name or connector id). The final dot of
+the IRI separates the expanded root from the local name. Each following group of
+four fields is one literal language, version, format and payload, in ordinal order.
+There is no header, quoting layer or trimming. Tabs and line breaks do not occur
+in these fields; review the fixture representation before accepting one. Rows
+are sorted for review; tuple order within a row is evidence.
+
+The first payload spells the complete expected claim set, including nested nulls.
+Missing keys mean omitted, not inferred. Only fault outputs have a second tuple.
+For example, read the two AHU-0023 output lines side by side to see why yesterday's
+evaluation gate and verdict cannot exchange descriptions. Review source changes
+against every affected use, including imported points. Change expected rows by
+reviewed edits only. The table is test data, never input to production tools.
+
+The [source check](../../tools/lint/tests/semantic_expectations.py) derives the
+other side directly from raw cards, dictionaries, ontology pins and interfaces.
+It cross-checks registered paths, declaration lines and flat CXF boundary references.
+The [tests](../../tools/lint/tests/test_semantic_expectations.py) include separate
+hand transcriptions, source-drift cases and synthetic comparator failures.
+Run `python3 -m unittest tools.lint.tests.test_semantic_expectations -v` in the
+gate's Python environment. This proves **source agreement only**. The author and
+loaded round trips, endpoint/link and execution controls, canonical re-emission
+and `oce doc --json` projection checks below still require the qualified producer.
+
+### Acceptance across stages
 
 1. Freeze a reviewed table outside bundles keyed by `(bundle id, direction,
    expanded subject IRI)`, retaining root, primitive, source path and row key,
