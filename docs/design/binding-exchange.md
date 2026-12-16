@@ -101,9 +101,9 @@ scope rows use their IDs. `yes` below is a JSON Boolean, never a default.
 | `methods` | `[id,input,method,aggregate,alternatives,source_ids]` — at most one per input; method `["function",IRI]` or `["computation",text]`; Boolean `aggregate`; alternatives `[branch,fallback,classes]` unique by branch. |
 | `derivations` | `[id,output,scope_id,method_id,population_id,groups,source_ids]` — one commissioned recipe per output, nullable population; groups `[member_or_null,branch,fallback,points]`. |
 
-`source_ids` cite the CXF, card and defining dictionary or interface on each use;
-cite the relevant sources on constraints and methods. These are requirements,
-not proposed answers.
+`source_ids` cite the CXF, card and defining dictionary or interface on each use.
+Constraints, methods and recipes cite their own obligations, including the
+recipe's branch, population and fallback policy. Citations do not prove delivery.
 
 ### What the host must establish
 
@@ -135,11 +135,19 @@ context and loop anchor. The imported zone reading uses its own space.
 ### Required versus delivered values
 
 Use the [native domain shapes](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/leverage/oce-cli/engineering.md#reading-the-reports).
-Required kind and inclusive bounds come from frame admission, not a sink.
+Join `engine.io().required_inputs()` (`InputDefinition.value_type,min,max`)
+by exact `path` to [`engine.topology().boundary_inputs`](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/oce-api/src/topology.rs#L86-L119)
+(`DeclaredInput.quantity,unit`). Use effective spellings, never a sink,
+list position or [display unit](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/oce-api/src/io.rs#L108-L122).
 Require the same delivered kind and a contained range; null Real endpoints
 mean unbounded. Native Enum requires identical class and ordinal range.
 `engineering` on both sides is `[quantity,scale,qudt_unit,enum]`, nullable
 entries; the last is `[identity,[[code,id,symbol],…]]` in declared order.
+Real requires quantity and scale. Boolean, Integer and native Enum require
+neither by default. For every kind check non-null use slots and confirmed
+claims (thus `bool` scale but no fan quantity). Require QUDT only when stated
+by the use or confirmed `unit`, and the enum tuple only for an explicit
+interface enumeration, separate from native Enum class and bounds.
 Interface/card requirements can narrow an Integer ABI: [airflow group_mode](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/routines/g36/terminal-units/cooling-only/airflow-setpoint/card.md)
 uses identity `G36-05-05-COOLING-AIRFLOW-SETPOINT.group_mode`, codes 1–6 for
 occupied, cooldown, setup, warmup, setback, unoccupied (uppercase symbols).
@@ -150,7 +158,8 @@ By [owner decision](https://github.com/jscott3201/open-control-library/issues/25
 every Real use requires explicit quantity and scale **independent of delivery**,
 even without graph quantity. `quantity_refs` and `scale_refs` are subsets of
 the use's `source_ids` citing each requirement; review their support at freeze.
-Use `[]` for no citation. A null or uncited requirement is a gap even if
+The CXF itself may be cited for a present effective quantity or unit.
+Use `[]` for no citation. A null or uncited Real requirement is a gap even if
 delivery is also null. Never fill it from labels, units, `s223` or site facts.
 
 Check exact agreement with any graph quantity/unit, confirmed `sourceUnit`
@@ -166,23 +175,50 @@ have null `s223.quantitykind`. Neither pattern supplies the required quantity.
 
 ### Derived outputs
 
-A method must equal the complete confirmed function IRI or computation text.
-Preserve claim input order; each alternative lists an ordered selection from
-that union, not necessarily all classes. Match the use's method ID, output
-scope = anchor, exact commissioned branch and fallback strings and corresponding
-point types in order. Prose never runs. A scalar has one null-member group,
-no population; calendar `[]` still needs a recipe with `points:[]`.
-An aggregate needs a complete population at the anchor and one group per
-member, each member owning its selected sources via `hasPoint`. Scalar sources
-need `hasPoint` at the anchor or its explicit parts. Missing list
-is unknown; omitted or extra members against a declared list are wrong.
-Command fallback `feedback-absent` requires `feedback:false` for that member;
-true disproves it, silence does not. A recipe replaces direct ownership,
-never class, domain, pairing or scope checks. Select the recipe ID for a
-derived use, the point IRI otherwise; no direct shortcut for a required recipe.
-Missing method or recipe gives `missing-derivation`; mismatched method, output
-scope, branch, fallback or source list gives `wrong-derivation`. Missing source
-types or ownership give `missing-class` or `missing-ownership` on the output.
+For a confirmed derivation, select the recipe ID, never the output as a direct
+point. The recipe's scope node replaces only `owner hasPoint output` as proof
+of owner. Apply the selector table to that owner, including anchor kind,
+component type, part and service edges. Keep context, class, domain and all
+commissioned constraints (use the output IRI in role and pairing tuples).
+Direct uses select point IRIs; recipes cannot supply their ownership proof.
+
+Join the unique method by input and the unique recipe by output; require
+its `method_id` to reference that row. Match the confirmed function IRI or
+exact computation text, then branch, fallback and ordered point types against
+the selected alternative. Preserve claim order; alternatives select from the
+claim's union of classes. Prose never runs. Scalars have one null-member group,
+no population and sources owned by the anchor or its explicit parts. An
+empty-input calendar still requires a recipe with `points:[]`.
+
+Aggregates require a nonempty complete population in the recipe scope and one
+group per member. Each member must own its nonempty selected sources via
+`hasPoint`; each selected point must match its corresponding exact claim
+class. `MaximumValue` requires an aggregate and one point per member.
+Fallback is exactly `none` or `feedback-absent` in both method and group;
+unknown tags are invalid requests. For a maximum whose **confirmed input
+classes** include both `Valve_Position_Sensor` and `Valve_Position_Command`,
+every command selection requires `feedback-absent` and a member-specific
+`feedback:false`, regardless of branch name or omitted sensor alternatives.
+All other selections use `none`. Test all three cases on confirmed controls:
+[CHW](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/points/chw.points.json)
+mixed feedback/command, [SYS](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/points/sys.points.json)
+command-only maxima without absence proof, and AHU-0031 measured
+`Damper_Position_Sensor` only.
+
+Mandatory single-change controls on a confirmed, otherwise unique valid recipe
+(`unique` on success). Each reason targets the **output IRI**. Stop dependent
+checks at the first failing stage; check all members at a reached stage.
+
+| Change | Reason | Decision |
+| --- | --- | --- |
+| No method or recipe | `missing-derivation` | insufficient |
+| Wrong method link, function, text or aggregate mode | `wrong-derivation` | incompatible |
+| Aggregate population ID null | `missing-population` | insufficient |
+| Empty population, population scope mismatch, missing, repeated or extra group member | `wrong-population` | incompatible |
+| Empty aggregate source list, wrong count, branch, class or fallback (even `none` on both sides for a mixed maximum's command) | `wrong-derivation` | incompatible |
+| Source type or ownership unproved | `missing-class` or `missing-ownership` | insufficient |
+| Source owned only by another member | `wrong-ownership` | incompatible |
+| Required feedback fact absent / true / contradictory | `missing-feedback` / `wrong-feedback` / `fact-conflict` | insufficient / incompatible / insufficient |
 
 ## Decisions and the private answer
 
@@ -243,9 +279,9 @@ report missing delivery or `no-candidate` for that use.
 | Required quantity / scale absent from an otherwise kind-matched delivery | `missing-quantity` / `missing-scale` | x | unknown |
 | Contradictory requirements / contradictory facts for one test | `fact-conflict` | null / x | gap / unknown |
 | Required host test X unproved / disproved | `missing-X` / `wrong-X` | x | unknown / reject |
-| No partner candidate or partner claim gap | `missing-assignment` | null | unknown |
-| Locally possible but all combinations rejected | `no-assignment` | x | reject |
-| Multiple / unique proven choices per rule below | `multiple` / `unique` | null / winner | final |
+| Otherwise viable use in a blocked component | `missing-assignment` | null | unknown |
+| Locally possible but all combinations rejected in an unblocked component | `no-assignment` | x | reject |
+| Final decision ambiguous / determinate only | `multiple` / `unique` | null / winner | final |
 
 X is `class`, `equipment` (including component), `scope`, `ownership`, `service`,
 `pair`, `role`, `distinct`, `kind`, `bounds`, `enum`, `quantity`, `scale`,
@@ -261,13 +297,26 @@ different deliveries for one point, produce conflict instead of choosing one.
 ### Whole assignments
 
 Evaluate each connected component of uses linked by constraints independently.
+Any claim gap, requirement gap or empty candidate set **blocks the component**.
+Keep each blocker’s own reasons only. Run local checks on remaining uses;
+add `missing-assignment(null)` once to each with at least one non-rejected
+choice, leaving those choices unresolved. Locally rejected choices stay
+rejected. Charge zero extensions, test no tuples and never add `no-assignment`.
+
+Control: start with a proven pair of single choices. On the first use alone
+remove required selector, propose `[]`, or omit the Real quantity requirement.
+Expect respectively `missing-claim(null)`, `no-candidate(null)` or
+`missing-quantity-requirement(null)` there and only `missing-assignment(null)`
+on the second. Both insufficient, null selections, ineligible. If both have
+their own gaps neither gets a partner reason.
+
+In an unblocked component, prune locally rejected choices.
 For every complete tuple check **all** constraints in declared input order.
 For `pair` and `role`, true proves, false rejects, neither leaves unknown;
 both conflict. Tuple arity must equal constraint arity. Attribute
 each failed constraint to each participant at its own point. A missing role
 constraint is `missing-role`. Any rejection defeats unknown for that tuple.
-If a partner has a requirement gap or empty search, leave locally possible choices unresolved;
-do not invent a tuple. Otherwise project complete tuples onto each use:
+Project complete tuples onto each use:
 a choice is proven if any tuple proves it, unresolved if none proves it but
 one remains unknown, rejected otherwise. Retain rejection and uncertainty
 diagnostics even when another tuple proves the choice.
@@ -287,10 +336,13 @@ An unrelated refusal cannot erase a local match.
 
 `facts` is the sorted union of IDs, never invented absence markers. Include:
 
-* The use, its referenced scopes and all context types. For every hit, including
-  leads and rejected points, include its types, domains and incoming `hasPoint`
-  IDs, owner types and incoming `hasPart` IDs for part checks, relevant service
-  facts and `feeds` to the tested scope. Empty discovery adds no point facts.
+* The use, its referenced scopes and all context types. For every hit, even
+  on a gap or rejection, include all types, domains and incoming `hasPoint`
+  IDs. Include types of every such owner and linked recipe scope node. Include
+  their incoming `hasPart` IDs iff **any** selector origin says `part`, even
+  tentative or disputed; absent selector adds none. For a served scope include
+  all `service` and `feeds` facts from the indicated server to that scope.
+  Empty discovery adds no point facts.
 * Include linked method, recipe, population, feedback and selected input type
   and ownership IDs, including linking part edges. For equipment include the shortest proof per matching
   asserted type (tie: smallest IRI sequence); equality needs no edge. On failure
@@ -330,11 +382,14 @@ am a hasPoint m                   tm m type oco:Max_Zone_Damper_Position
 Scope `["A","unit",a]`; for each point `x` below use
 `["uX",input,"A","A",null,fields,R,["c","d","g"],Q,S]` and `["dX",x,domain,D]`
 (replace `X` by the lowercase point). `fields` lists non-absent fields in
-claim order. Here independent requirements `R` and deliveries `D` agree.
+claim order. `R` records requirements; `D` describes synthetic delivery.
 For `s`, `Q=[]`, `S=["d"]`, domain `{"kind":"Boolean"}`, both `[null,"bool",null,null]`.
-For `p,t,m`, `Q=S=["c","d"]`, domain `{"kind":"Real","min":null,"max":null}`. Each array for `p,t` is
-`["Pressure","Pa","http://qudt.org/vocab/unit/PA",null]`; for `m` it is
-`["dimensionless","%","http://qudt.org/vocab/unit/PERCENT",null]`. Other arrays empty.
+For `p,t,m`, `Q=[]`, `S=["d"]`, domain `{"kind":"Real","min":null,"max":null}`.
+For `p,t`, `R=[null,"Pa","http://qudt.org/vocab/unit/PA",null]`; for `m`,
+`R=[null,"%","http://qudt.org/vocab/unit/PERCENT",null]`. `D` has the same
+slots except synthetic quantity `Pressure` for `p,t` and `dimensionless` for
+`m`. Leave required quantities uncited and null: provisional claims stop
+these rows before requirement checks. Other arrays empty.
 The shorthand describes synthetic facts, not installed wiring.
 
 | Suffix | Candidates / leads | Decision, reason codes | Facts (also `A`, `uX`, `dX`, `ta`) |
@@ -394,10 +449,22 @@ versus contradictory domains and changed evidence at equal content ID.
 For example, opaque record 0 then confirmed class 1 and dissenting tentative
 class 2 gives `(effective_source,effective_ordinal)=(0,1)`, `unique(s)` plus
 `tentative-dissent(null)`; two conflicting confirmations instead give null
-indices, leads only and `claim-conflict(null)`. Remove the required selector
-only: `[s]`, `missing-claim(null)`. Remove `ds` only: `missing-kind(s)`.
-Add a conflicting delivery: `fact-conflict(s)`. Add an unresolved second
-status: insufficient; two proven plus a third unresolved: ambiguous.
+indices, leads only and `claim-conflict(null)` (same facts in both cases).
+Remove the required selector claim only: `[s]`, `missing-claim(null)`, drop
+`af` but retain `tf`. Remove `ds` only: `missing-kind(s)`, drop `ds`.
+Add conflicting delivery `dsBad`: `fact-conflict(s)`, add `dsBad`.
+Add `fs2,ts2` without `ds2`: insufficient, only `missing-kind(s2)`, no
+`unique`. Add `fs3,ts3` analogously to the proven tie: ambiguous,
+`missing-kind(s3)` and `multiple(null)`. Each adds just the named facts.
+
+* Confirmed Real control: cite the CXF for effective `ThermodynamicTemperature`
+  and `K`, with matching use, delivery and `sourceUnit` (`K`) and separately
+  matched QUDT IRI: determinate. Disagree with either graph slot in the use:
+  `fact-conflict(null)`. Omit either Real requirement or its citation even
+  with graph evidence: `missing-quantity-requirement(null)` or
+  `missing-scale-requirement(null)`. Omit delivery quantity or scale instead:
+  `missing-quantity(x)` or `missing-scale(x)`. Each is insufficient. With
+  graph slots absent, matching independently cited requirements still suffice.
 
 * HW-0003: the pump serves the commissioned plant loop, not necessarily a boiler.
   SYS-0008: exhaust fan owns its proof; pair the supply fan's AHU to the exhausted
@@ -425,7 +492,7 @@ status: insufficient; two proven plus a third unresolved: ambiguous.
   with and without inputs. Also test wrong branch, partial population, absent
   versus contradicted fallback, enum order, inclusive bounds, percent versus
   fraction, and temperature quantity. Never promote a baseline to make a control.
-* Each routine row: `[] / []`, null selection, `insufficient/no-confirmed-mapping`,
+* Each routine input row: `[] / []`, null selection, `insufficient/no-confirmed-mapping`,
   both plans ineligible. Zone state: `heating_loop`, `cooling_loop`. Cooling
   airflow setpoint: `group_mode`, `cooling`, `cooling_loop`, `occupied_min_flow`,
   `cooling_max_flow`, `supply_temperature`, `zone_temperature`. Keep interface
@@ -467,7 +534,7 @@ Inclusive limits per invocation, in check order:
 | `term-bytes`, `terms` | 1,024 UTF-8 bytes per decoded IRI; 65,536 distinct across request and index together. Count every IRI slot including predicates, root, inputs, points, function, class and QUDT IRIs once by exact bytes; exclude IDs, text, paths and CXF internals. |
 | `triples`, `edges` | 16,384 site rows, 32,768 index pairs before deduplication. |
 | `traversal` | 262,144 edge examinations. For each distinct asserted type needing a non-equal equipment test, in byte order, exhaust upward FIFO breadth-first once; mark visited on enqueue, parents sorted. Charge before each edge, even to visited nodes. Cache by start type across uses. Equality and cache hits cost zero. |
-| `assignments` | 1,048,576 extensions. Components by first input, inputs then candidates in byte order. Depth-first, charge before appending each candidate to each surviving prefix, including the first and locally rejected attempts. Prune only local rejection; keep unknowns. Check joint constraints only at full depth. Skip blocked/empty components; no early winner. |
+| `assignments` | 1,048,576 extensions. Skip components blocked by claims, requirements or empty search. Components by first input, inputs then candidates in byte order. Depth-first, charge before appending each candidate to each surviving prefix, including the first and locally rejected attempts. Prune only local rejection; keep unknowns. Check joint constraints only at full depth; no early winner. |
 | Separate code `report-too-large` | 32 MiB encoded stdout including escapes and final LF. |
 
 Mandatory controls isolate each counter at its limit (normal 0/1 completion)
