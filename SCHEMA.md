@@ -785,12 +785,12 @@ checks host input selection against the prose.
 ## Offline binding evidence
 
 `tools/lint/tests/fixtures/binding/` is test data only. The revision-1
-[exchange](docs/design/binding-exchange.md) defines `oce/bind/v1`,
+[exchange](https://github.com/jscott3201/open-control-library/blob/development/docs/design/binding-exchange.md) defines `oce/bind/v1`,
 `oce/equipment/v1` and `ocl/binding-answers/v1`; the
-[fixture key](tools/lint/tests/fixtures/binding/README.md) defines the
+[fixture key](https://github.com/jscott3201/open-control-library/blob/development/tools/lint/tests/fixtures/binding/README.md) defines the
 literal abbreviations used here. Baselines count inputs once per bundle,
 including unlisted inputs; controls count separately. The private answers
-are never producer inputs. The [frozen byte locks](tools/lint/tests/fixtures/binding/README.md#reproduce-the-freeze)
+are never producer inputs. The [frozen byte locks](https://github.com/jscott3201/open-control-library/blob/development/tools/lint/tests/fixtures/binding/README.md#reproduce-the-freeze)
 cover the independently reproduced equipment index, 139 baseline and 22
 site requests and all 161 private envelopes, each bound by `request_sha256`
 to its exact request. `tools/lint/tests/test_binding_evidence.py` checks
