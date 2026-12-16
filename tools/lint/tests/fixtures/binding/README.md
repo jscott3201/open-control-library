@@ -69,13 +69,17 @@ each card's `points` entry.
 * `D` (`dimensionless`): 8,63,122,167 describe relative actuator travel,
   with endpoints closed and fully open. Baseline 166 leaves quantity open:
   VAV-0005's oscillation amplitude does not define the travel reference.
-  Only `zone-damper` and `fan-damper` add the synthetic `stroke` citation,
-  [damper-commissioning.txt](damper-commissioning.txt) at `467f2a3a`.
-  It requires dimensionless opening relative to fully open, consistent
-  with Brick 1.5.0 `Damper_Position_Sensor`'s `skos:definition`. The scale
-  citation stays `d` and delivery is unchanged. Verify the source bytes
-  at freeze; retain the cited commit or re-anchor this identical file to
-  a reviewed durable commit before qualification.
+  Only `zone-damper` and `fan-damper` add `stroke`. Unlike the Library
+  base sources, it resolves at `jscott3201/open-control-ontology` v0.1.0,
+  [third_party/Brick.ttl](https://github.com/jscott3201/open-control-ontology/blob/3fcde558b71e05a68a8fc29bbb829bd22198f3da/third_party/Brick.ttl#L13287-L13292).
+  The separately authored [commissioning requirement](damper-commissioning.txt)
+  explicitly chooses dimensionless opening relative to fully open, citing
+  Brick 1.5.0 `Damper_Position_Sensor`'s `skos:definition`. The scale
+  citation stays `d` and delivery is unchanged. `ontology-pins.json`
+  pins the Ontology commit, its upstream manifest and the Brick digest.
+  Tests verify the cached Brick bytes, cited definition and separate local
+  commissioning text digest. Neither the site nor a point name supplies
+  this requirement.
 * No generic pressure versus differential or mass versus volume choice
   from a unit. Leave 37,49,50,61,62,66,94,113,163–166 uncited. Also leave
   tentative fault quantities open. The interface explicitly names the
@@ -206,7 +210,8 @@ outputs declare site nodes; a type object's class IRI does not.
 
 ## Reproduce before freeze
 
-In the gate Python environment, run `python -m unittest discover -s tools/lint/tests -p 'test_binding*.py'`.
+In the gate Python environment with the pinned `target/ontology/Brick.ttl`
+cache, run `python -m unittest discover -s tools/lint/tests -p 'test_binding*.py'`.
 For inspection use `request(bundle, index_sha256)` in `binding_requests`
 and separately `answer(bundle, digest(encoded(req)))` in `binding_private`
 under `tools.lint.tests`. `encoded` is compact sorted-key UTF-8 JSON plus LF.

@@ -2,12 +2,9 @@
 
 from tools.lint.tests.binding_literals import (
     BRICK,
-    DATA,
-    ROOT,
     SITE,
     TERMS,
     TYPE,
-    digest,
     iri,
 )
 from tools.lint.tests.binding_requests import domain, request
@@ -96,13 +93,12 @@ def other_sites(index):
         # Additional synthetic commissioning requirement, not a card claim.
         req = request("VAV-0005", index)
         req["scenario"] = case
-        policy = DATA / "damper-commissioning.txt"
         req["sources"].append(
             [
                 "stroke",
-                "467f2a3a493ebea2eab044ec59bda99348638c2f",
-                str(policy.relative_to(ROOT)),
-                digest(policy.read_bytes()),
+                "3fcde558b71e05a68a8fc29bbb829bd22198f3da",
+                "third_party/Brick.ttl",
+                "f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9",
             ]
         )
         use = req["host"]["uses"][0]

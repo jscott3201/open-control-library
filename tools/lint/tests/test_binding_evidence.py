@@ -9,6 +9,7 @@ import yaml
 
 from tools.lint.tests.binding_literals import (
     BRICK,
+    DATA,
     FIELDS,
     MODE,
     OCO,
@@ -119,7 +120,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(encoded(sites)),
-            "e211395b39bb88c2c908932d1a81ceba162f94148b4c1be8f419f15a2812a361",
+            "3546eae8972a0d4f254f653f21bd7f36d71482acdc9f971a27a21eaf6568b469",
         )
         self.assertEqual(
             digest(encoded(SITE_RESULTS)),
@@ -154,7 +155,33 @@ class BindingEvidence(unittest.TestCase):
         )
 
     def test_damper_commissioning_only_in_controls(self):
+        pins = read_json("routines/ontology/ontology-pins.json")
+        self.assertEqual(pins["oco"]["repository"], "jscott3201/open-control-ontology")
+        self.assertEqual(pins["oco"]["release"], "v0.1.0")
+        self.assertEqual(
+            pins["oco"]["commit"], "3fcde558b71e05a68a8fc29bbb829bd22198f3da"
+        )
+        brick = (ROOT / "target/ontology/Brick.ttl").read_bytes()
+        self.assertEqual(digest(brick), pins["brick"]["sha256"])
+        self.assertEqual(
+            digest(brick),
+            "f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9",
+        )
+        # Pin the cited text in these verified bytes, without interpreting
+        # other ontology fields or inferring a quantity from the site.
+        definition = brick.split(b"\nbrick:Damper_Position_Sensor a owl:Class,", 1)[
+            1
+        ].split(b"\n\n", 1)[0]
+        self.assertIn(
+            b'skos:definition "Measures the current position of a damper in terms of the percent of fully open"@en',
+            definition,
+        )
+        self.assertEqual(
+            digest((DATA / "damper-commissioning.txt").read_bytes()),
+            "386b4e926c0f1a64357eec3f10ec4c215ecfe1fc575543dac83f90db6dea8dae",
+        )
         baseline = request("VAV-0005", STAND_IN)
+        self.assertEqual([s[0] for s in baseline["sources"]], ["c", "d", "g"])
         self.assertIsNone(baseline["host"]["uses"][0][6][0])
         self.assertEqual(baseline["host"]["uses"][0][8], [])
         sites = {s["scenario"]: s for s in other_sites(STAND_IN)}
@@ -163,9 +190,9 @@ class BindingEvidence(unittest.TestCase):
             self.assertIn(
                 [
                     "stroke",
-                    "467f2a3a493ebea2eab044ec59bda99348638c2f",
-                    "tools/lint/tests/fixtures/binding/damper-commissioning.txt",
-                    "386b4e926c0f1a64357eec3f10ec4c215ecfe1fc575543dac83f90db6dea8dae",
+                    "3fcde558b71e05a68a8fc29bbb829bd22198f3da",
+                    "third_party/Brick.ttl",
+                    "f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9",
                 ],
                 req["sources"],
             )

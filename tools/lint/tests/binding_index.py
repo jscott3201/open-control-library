@@ -27,6 +27,8 @@ def equipment(brick_path, upstream_path):
     if (
         upstream["brick"]["sha256"] != brick["sha256"]
         or upstream["brick"]["version"] != "1.5.0"
+        or upstream["brick"]["path"] != "third_party/Brick.ttl"
+        or oco["repository"] != "jscott3201/open-control-ontology"
         or oco["commit"] != "3fcde558b71e05a68a8fc29bbb829bd22198f3da"
     ):
         raise ValueError("ontology release mismatch")
