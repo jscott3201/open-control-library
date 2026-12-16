@@ -1,6 +1,6 @@
 # Reading the binding evidence
 
-Start with [AHU-0031](../../../../docs/design/binding-exchange.md#worked-baseline-ahu-0031).
+Start with [AHU-0031](../../../../../docs/design/binding-exchange.md#worked-baseline-ahu-0031).
 This is **frozen Library evidence**, not producer output. `5ce3e70e` through
 `a783d847` differs only in the exchange note and its changelog entry. Source
 checks pin the registry (including card and CXF hashes) and the sorted
@@ -188,7 +188,7 @@ the registered graph or send these fragments as completed requests.
   In `space`, `tn` types the anchor/server only, so is not a witness.
   Independent member type facts `ta,tb` declare the aggregate population
   even without ownership links. They are not selected source type facts.
-  In `other-population` the [witness rule](../../../../docs/design/binding-exchange.md#witnesses)
+  In `other-population` the [witness rule](../../../../../docs/design/binding-exchange.md#witnesses)
   includes use scopes `A,L`, linked `recipe` and `pop`. `pop` names `B`
   instead of `recipe`'s `L`, establishing the mismatch by scope ID. `B`
   itself is neither a use nor a constraint scope; the rule does not call
