@@ -71,7 +71,12 @@ def check_products(oce: Path, products, expected, plain_id: str):
 
 def rejected_description(oce: Path, text: bytes) -> None:
     """A card description is not an OCE-Point field, even next to a valid name."""
-    invalid = text.replace(b'{\\"name\\":\\"yDayOk\\"}', b'{\\"description\\":\\"x\\"}')
+    original = b'{\\"name\\":\\"yDayOk\\"}'
+    if text.count(original) != 1:
+        raise ValueError("expected exactly one yDayOk name for refusal control")
+    invalid = text.replace(
+        original, b'{\\"name\\":\\"yDayOk\\",\\"description\\":\\"x\\"}'
+    )
     result = subprocess.run(
         [oce, "emit", "--from", "text", "--namespace", NS, "-"],
         check=False,

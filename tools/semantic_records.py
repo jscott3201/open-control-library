@@ -9,11 +9,48 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+import yaml
+
 from tools.lint import point_semantics, routine_bundle
-from tools.lint.fault_bundle import CARD_SCHEMA, read_card
+from tools.lint.fault_bundle import CARD_SCHEMA
+from tools.lint.registry import read_rows
 from tools.point_resolution import PointCorpus, load_point_corpus, read_json_object
 
 Record = tuple[str, str, str, str]
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class EvidenceLoader(yaml.SafeLoader):
+    """Refuse shadowed evidence without altering any other card reader."""
+
+    def construct_mapping(self, node, deep=False):
+        self.flatten_mapping(node)
+        result = {}
+        for key, value in self.construct_pairs(node, deep=deep):
+            if key in result:
+                raise ValueError(f"duplicate card key: {key}")
+            result[key] = value
+        return result
+
+
+def registered_card(directory: Path, repo: Path, row: dict) -> dict:
+    relative = directory.relative_to(repo).as_posix()
+    if row["path"] != relative or directory.resolve() != repo.resolve() / relative:
+        raise ValueError(f"{relative}: registry path mismatch")
+    opening, front, _ = (directory / "card.md").read_text().split("---\n", 2)
+    card = yaml.load(front, Loader=EvidenceLoader)
+    if opening or not isinstance(card, dict):
+        raise ValueError(f"{relative}: invalid card front matter")
+    for field in ("id", "kind", "status", "equipment", "verified"):
+        if card.get(field) != row.get(field):
+            raise ValueError(f"{relative}: registry/card {field} mismatch")
+    if card["kind"] == "fault":
+        expected = f"faults/{card['equipment']}/{card['id']}"
+        if relative != expected:
+            raise ValueError(f"{relative}: wrong fault location")
+    elif not relative.startswith("routines/g36/"):
+        raise ValueError(f"{relative}: wrong routine location")
+    return card
 
 
 @dataclass(frozen=True)
@@ -107,6 +144,11 @@ def annotations(
 
     if card["schema"] != CARD_SCHEMA:
         raise ValueError("unsupported card schema")
+    if (card["kind"], card["status"]) not in {
+        ("fault", "verified"),
+        ("routine", "reference"),
+    } or not card.get("verified"):
+        raise ValueError("expected a stamped verified fault or reference routine")
     if card["kind"] == "fault":
         for name in card["points"]:
             add("in", name, fault_input(corpus, card["equipment"], name))
@@ -205,7 +247,16 @@ def annotate(
     return "\n".join(lines)
 
 
-def annotated_source(directory: Path, corpus: PointCorpus) -> bytes:
-    card, _ = read_card(directory)
+def annotated_source(
+    directory: Path, corpus: PointCorpus, *, repo: Path = ROOT, row: dict | None = None
+) -> bytes:
+    """Check one registered source, with an optional pre-read row for corpus runs."""
+    if row is None:
+        matches = [r for r in read_rows(repo) if repo / r["path"] == directory]
+        if len(matches) != 1:
+            raise ValueError(f"{directory.name}: expected exactly one registry path")
+        row = matches[0]
+    card = registered_card(directory, repo, row)
+    evidence = annotations(directory, card, corpus)
     original = (directory / "graph.oce").read_bytes().decode("utf-8")
-    return annotate(original, card["id"], annotations(directory, card, corpus)).encode()
+    return annotate(original, card["id"], evidence).encode()

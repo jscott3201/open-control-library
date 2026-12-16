@@ -6,14 +6,17 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.lint.fault_bundle import read_card
-from tools.lint.tests.semantic_candidate import mixed_cases
+from tools.lint.registry import read_rows
+from tools.lint.tests.semantic_candidate import mixed_cases, rejected_description
 from tools.lint.tests.semantic_exchange import (
     PROPERTY,
     bundles,
     check_cxf,
     check_wire,
+    exchange,
     records,
 )
 from tools.lint.tests.semantic_expectations import ROOT, Subject, frozen
@@ -29,6 +32,80 @@ from tools.semantic_records import (
 
 
 class SourceAnnotationTests(unittest.TestCase):
+    def scratch_bundle(self, bundle):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        repo = Path(temporary.name)
+        row = next(r for r in read_rows(ROOT) if r["id"] == bundle)
+        directory = repo / row["path"]
+        directory.mkdir(parents=True)
+        for name in ("graph.oce", "graph.cxf.jsonld", "card.md"):
+            source = ROOT / row["path"] / name
+            (directory / name).write_bytes(source.read_bytes())
+        (repo / "registry.json").write_text(json.dumps({"bundles": [row]}))
+        return repo, directory, row
+
+    def test_registry_identity_and_location_precede_generation(self):
+        repo, directory, row = self.scratch_bundle("AHU-0023")
+        corpus = checked_points(ROOT)
+        self.assertIn(b"@record", annotated_source(directory, corpus, repo=repo))
+        for field, other in [
+            ("id", "AHU-0024"),
+            ("kind", "routine"),
+            ("equipment", "vav"),
+            ("status", "draft"),
+            ("verified", None),
+        ]:
+            changed = {**row, field: other}
+            (repo / "registry.json").write_text(json.dumps({"bundles": [changed]}))
+            with (
+                self.subTest(field=field),
+                self.assertRaisesRegex(ValueError, f"registry/card {field} mismatch"),
+            ):
+                annotated_source(directory, corpus, repo=repo)
+        wrong = {**row, "path": "faults/ahu/AHU-0024"}
+        with self.assertRaisesRegex(ValueError, "registry path mismatch"):
+            annotated_source(directory, corpus, repo=repo, row=wrong)
+        (repo / "registry.json").write_text(json.dumps({"bundles": [wrong]}))
+        with self.assertRaisesRegex(ValueError, "exactly one registry path"):
+            annotated_source(directory, corpus, repo=repo)
+
+    def test_ineligible_status_even_when_registry_and_card_agree(self):
+        corpus = checked_points(ROOT)
+        for bundle, status in (
+            ("AHU-0023", "draft"),
+            ("G36-05-03-ZONE-STATE", "verified"),
+        ):
+            repo, directory, row = self.scratch_bundle(bundle)
+            card = directory / "card.md"
+            card.write_text(
+                card.read_text().replace(
+                    f"status: {row['status']}", f"status: {status}"
+                )
+            )
+            row["status"] = status
+            (repo / "registry.json").write_text(json.dumps({"bundles": [row]}))
+            with (
+                self.subTest(bundle=bundle),
+                self.assertRaisesRegex(
+                    ValueError, "stamped verified fault or reference routine"
+                ),
+            ):
+                annotated_source(directory, corpus, repo=repo)
+
+    def test_duplicate_yaml_evidence_is_not_last_value_wins(self):
+        repo, directory, _ = self.scratch_bundle("AHU-0023")
+        corpus = checked_points(ROOT)
+        card = directory / "card.md"
+        original = card.read_text()
+        for key, prefix in (("status", "status:"), ("description", "    description:")):
+            card.write_text(original.replace(prefix, prefix + " hidden\n" + prefix, 1))
+            with (
+                self.subTest(key=key),
+                self.assertRaisesRegex(ValueError, "duplicate card key: " + key),
+            ):
+                annotated_source(directory, corpus, repo=repo)
+
     def test_only_expected_declarations_gain_records(self):
         counts = [0, 0, 0]
         for bundle, directory, text, expected in bundles():
@@ -98,21 +175,18 @@ class SourceAnnotationTests(unittest.TestCase):
     def test_refuse_unknown_schema_and_unmapped_connector(self):
         source = ROOT / "routines/g36/zones/thermal/zone-state"
         corpus = checked_points(ROOT)
-        with tempfile.TemporaryDirectory() as tmp:
-            scratch = Path(tmp)
-            for name in ("graph.oce", "graph.cxf.jsonld", "card.md"):
-                (scratch / name).write_bytes((source / name).read_bytes())
-            path = scratch / "interface.json"
-            interface = json.loads((source / "interface.json").read_bytes())
-            path.write_text(
-                json.dumps({**interface, "schema": "cxf-library/routine-interface/v4"})
-            )
-            with self.assertRaisesRegex(ValueError, "unsupported routine interface"):
-                annotated_source(scratch, corpus)
-            interface["connectors"][0]["id"] = "unmapped"
-            path.write_text(json.dumps(interface))
-            with self.assertRaisesRegex(ValueError, "interface/graph input mismatch"):
-                annotated_source(scratch, corpus)
+        repo, scratch, _ = self.scratch_bundle("G36-05-03-ZONE-STATE")
+        path = scratch / "interface.json"
+        interface = json.loads((source / "interface.json").read_bytes())
+        path.write_text(
+            json.dumps({**interface, "schema": "cxf-library/routine-interface/v4"})
+        )
+        with self.assertRaisesRegex(ValueError, "unsupported routine interface"):
+            annotated_source(scratch, corpus, repo=repo)
+        interface["connectors"][0]["id"] = "unmapped"
+        path.write_text(json.dumps(interface))
+        with self.assertRaisesRegex(ValueError, "interface/graph input mismatch"):
+            annotated_source(scratch, corpus, repo=repo)
 
     def test_opaque_controls_preserve_literal_backslashes(self):
         suffix = record_suffix(
@@ -125,6 +199,59 @@ class SourceAnnotationTests(unittest.TestCase):
 
 
 class TransportTests(unittest.TestCase):
+    def test_non_record_drift_on_first_author_emit_is_not_a_new_baseline(self):
+        row = Subject(
+            "A",
+            "out",
+            "urn:a.y",
+            "Boolean",
+            "card.md#y",
+            (("V", "1", "text/plain", "x"),),
+        )
+        doc = {
+            "@context": {"S231": "http://data.ashrae.org/S231#"},
+            "@graph": [
+                {
+                    "@id": "urn:a",
+                    "@type": "S231:Block",
+                    "S231:hasInput": [],
+                    "S231:hasOutput": [{"@id": "urn:a.y"}],
+                    "S231:translationSoftwareVersion": "original",
+                },
+                {
+                    "@id": "urn:a.y",
+                    "@type": "S231:BooleanOutput",
+                    "S231:isOfDataType": {"@id": "S231:Boolean"},
+                    PROPERTY: '[{"language":"V","version":"1","format":"text/plain","payload":"x"}]',
+                },
+            ],
+        }
+        fresh = json.dumps(doc).encode()
+        for changed in (fresh.replace(b"original", b"changed"), fresh + b"\n"):
+            with (
+                patch(
+                    "tools.lint.tests.semantic_exchange.run",
+                    side_effect=[b"text", fresh, b"imported", b"formatted", changed],
+                ),
+                self.assertRaisesRegex(ValueError, "fresh CXF differs"),
+            ):
+                exchange(Path("oce"), Path("runner"), b"text", [row])
+
+    def test_unsupported_description_control_requires_one_valid_name(self):
+        name = b'{\\"name\\":\\"yDayOk\\"}'
+        for source in (b"", name + name):
+            with self.assertRaisesRegex(ValueError, "exactly one yDayOk"):
+                rejected_description(Path("oce"), source)
+        with patch("tools.lint.tests.semantic_candidate.subprocess.run") as command:
+            command.return_value.stdout = b'{"ok":true}'
+            command.return_value.returncode = 0
+            with self.assertRaisesRegex(ValueError, "did not refuse"):
+                rejected_description(Path("oce"), name)
+            self.assertEqual(
+                command.call_args.kwargs["input"],
+                b'{\\"name\\":\\"yDayOk\\",\\"description\\":\\"x\\"}',
+            )
+
     def test_wire_provenance_cannot_be_replaced_by_matching_locals(self):
         row = Subject(
             "A", "in", "urn:a.x", "Boolean", "x", (("V", "1", "text/plain", "x"),)

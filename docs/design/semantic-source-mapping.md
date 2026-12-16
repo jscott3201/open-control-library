@@ -120,7 +120,11 @@ and `oce doc --json` projection checks below still require the qualified produce
 
 [`tools/semantic_records.py`](../../tools/semantic_records.py) uses the library
 resolver, defining dictionary namespaces checked against the pins, raw card
-descriptions and routine interface types checked by RB-2. It appends only ordered
+descriptions and routine interface types checked by RB-2. Even for a single
+bundle, the path must match the registry and the card must agree on ID, kind,
+equipment, status and verification stamp. Only stamped verified faults and
+reference routines qualify. The generator rejects duplicate YAML keys at every
+level independently of the test oracle. It appends only ordered
 `@record` suffixes to existing declarations in memory. A wrong sequence, a
 missing, extra or mismatched declaration, an unsupported interface or existing
 records stop generation. There is no write-back or fixture input. The
@@ -128,19 +132,45 @@ records stop generation. There is no write-back or fixture input. The
 suffix to the frozen rows and every other byte to the original, including logic,
 spacing, order and routine attributes. They run in normal lint test discovery.
 
-For an explicit, **non-qualifying** rehearsal, build `oce-cli`'s `oce` binary and
-`oce-author`'s `loaded_exchange` example together from the candidate engine tree
-with locked dependencies and the Library's `target/candidate` as Cargo target
-directory (debug profile). Run `python3 -m tools.lint.tests.semantic_candidate`
-from the Library in the gate Python environment. This does not select an engine
-for verification. It requires both executables, uses stdin/stdout only and fails
-on any refusal of a positive case. No checked-in graph, registry, receipt or
-pin is refreshed.
+For the **non-qualifying** rehearsal of [Engine PR #1109](https://github.com/jscott3201/open-control-engine/pull/1109),
+build both executables from the same archived commit. Run this Bash block from
+the Library root with the gate Python environment active, the engine checkout
+at `../../open-control-engine` containing the commit, and both scratch paths
+unused. Building inside the archive selects its pinned Rust 1.97.1 toolchain.
+
+```bash
+set -eo pipefail
+candidate=3b69e22b265ecd115629bf23811119a52c8c0b8a
+mkdir -p target
+mkdir target/review-1109-source target/review-1109-build
+git -C ../../open-control-engine archive "$candidate" |
+  tar -xf - -C target/review-1109-source
+(
+  cd target/review-1109-source
+  ../../../../open-control-engine/.agents/heavy.sh env CARGO_TARGET_DIR=../review-1109-build \
+    cargo build --locked -p oce-cli --bin oce -p oce-author --example loaded_exchange
+)
+../../open-control-engine/.agents/heavy.sh bash -se <<'SH'
+target/review-1109-build/debug/oce --version
+target/review-1109-build/debug/oce doc --help
+python3 - <<'PY'
+from pathlib import Path
+from tools.lint.tests.semantic_candidate import prove
+build = Path("target/review-1109-build/debug")
+prove(build / "oce", build / "examples/loaded_exchange")
+PY
+SH
+```
+
+The explicit paths select the candidate `oce 0.12.0` for every `doc --json`
+call and its matching loaded exporter. This does not refresh `ENGINE_PIN`,
+checked-in graphs, the registry or receipts.
 
 The [exchange check](../../tools/lint/tests/semantic_exchange.py) requires
 canonical annotated text and a fresh namespaced emit. Since `oce import --wire`
 takes CXF, bridge formatted imported text to wire with an engine emit, then
-require wire formatting to reproduce the text and both author emits to agree.
+require wire formatting to reproduce the text. Both the text and wire author
+emits must match the fresh CXF byte for byte, including non-record data.
 Require literal record placement on root declarations alone. The loaded writer
 can spell a singleton reference as an object and omit connector `@type`; check
 direction from the root reference and primitive from `S231:isOfDataType` on
@@ -150,7 +180,8 @@ The [projection check](../../tools/lint/tests/semantic_projection.py) compares
 fresh, author and loaded products with the same source table and compares their
 reported IDs with the same build's unannotated ID. Separate scratch controls on
 AHU-0023 exercise repeated opaque future versions, ordered conflicting and mixed
-claims and a refused typed description. That refusal occurs during author text
+claims and a refused typed description added alongside a valid `name`. That
+refusal occurs during author text
 admission, before the output namespace is applied. Controls do not count toward
 corpus coverage. This rehearsal supplies neither replay evidence nor a site binding.
 

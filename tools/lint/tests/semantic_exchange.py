@@ -154,6 +154,8 @@ def exchange(oce: Path, runner: Path, text: bytes, expected: list[Subject]):
     formatted = run(oce, imported, "fmt", "--from", "text", "-")
     via_text = run(oce, formatted, "emit", "--from", "text", "-")
     check_cxf(via_text, expected, loaded=False)
+    if fresh != via_text:
+        raise ValueError("fresh CXF differs from canonical text re-emission")
     # The CLI produces wire from CXF, not from text. Bridge with the actual text emit.
     wire = run(oce, via_text, "import", "--wire", "-")
     check_wire(wire, expected)
@@ -176,8 +178,14 @@ def bundles():
     for subject in frozen():
         groups[subject.bundle].append(subject)
     rows = unique((r["id"], r) for r in read_rows(ROOT))
+    unique((row["path"], row) for row in rows.values())
     if rows.keys() != groups.keys() or len(rows) != 139:
         raise ValueError("bundle inventory differs from frozen evidence")
     for bundle, row in rows.items():
         directory = ROOT / row["path"]
-        yield bundle, directory, annotated_source(directory, points), groups[bundle]
+        yield (
+            bundle,
+            directory,
+            annotated_source(directory, points, row=row),
+            groups[bundle],
+        )
