@@ -91,7 +91,7 @@ scope rows use their IDs. `yes` below is a JSON Boolean, never a default.
 | Array | Row and meaning |
 | --- | --- |
 | `scope` | `[id,kind,node]` selects a `unit`, `site`, `space`, `device` or `loop` by instance IRI. |
-| `uses` | `[id,input,context,anchor,served,required_fields,engineering,source_ids]` — one per required path. The three scope IDs are independently nullable. |
+| `uses` | `[id,input,context,anchor,served,required_fields,engineering,source_ids,quantity_refs,scale_refs]` — one per required path. The three scope IDs are independently nullable. |
 | `domains` | `[id,point,domain,engineering]` describes delivered values. |
 | `constraints` | `[id,relation,scope_id,inputs,source_ids]` requires `pair`, `role` or `distinct` over ordered uses, in a shared context. |
 | `pairings` | `[id,constraint_id,points,yes]` affirms or denies that ordered tuple in the constraint scope. `distinct` instead tests different IRIs directly. |
@@ -146,14 +146,23 @@ occupied, cooldown, setup, warmup, setback, unoccupied (uppercase symbols).
 The Integer graph alone cannot supply that identity, order or range. Require
 equal identity and ordered triples, and delivered bounds within those codes.
 
-Require exact equality per non-null requirement: graph quantity/unit and
-reviewed use quantity/scale in their respective slots, confirmed `sourceUnit`
-in scale, confirmed `unit` in the separate QUDT IRI slot. Contradictory
-requirements are `fact-conflict`, not a conversion request. `s223`, display
-units, labels and other metadata supply no admission requirement. Missing
-delivery for a required slot is missing evidence; unequal is wrong (`scale`
-includes QUDT). `%` versus `1` is wrong scale; absolute versus difference
+By [owner decision](https://github.com/jscott3201/open-control-library/issues/255#issuecomment-7785803977),
+every Real use requires explicit quantity and scale **independent of delivery**,
+even without graph quantity. `quantity_refs` and `scale_refs` are subsets of
+the use's `source_ids` citing each requirement; review their support at freeze.
+Use `[]` for no citation. A null or uncited requirement is a gap even if
+delivery is also null. Never fill it from labels, units, `s223` or site facts.
+
+Check exact agreement with any graph quantity/unit, confirmed `sourceUnit`
+in scale and confirmed `unit` in the separate QUDT IRI slot. Contradictory
+requirements give `fact-conflict`. Graph quantity normalization is separate.
+With requirements established, missing delivery is unknown; unequal is wrong
+(`scale` includes QUDT). `%` versus `1` is wrong scale; absolute versus difference
 is wrong quantity even in K. No implicit conversion or offset for differences.
+
+For example, CHW-0003 and HW-0006 differential setpoints carry `Pressure`
+with `Aspect-Delta`; ERV-0001's confirmed outside-air inlet and exhaust sensors
+have null `s223.quantitykind`. Neither pattern supplies the required quantity.
 
 ### Derived outputs
 
@@ -218,7 +227,9 @@ If class is absent, report only `no-confirmed-mapping` (keep all six evidence
 tuples). Claim gaps block selection before site checks; retain hits and facts but
 do not score them. One diagnostic exception: for an asserted derivation with no
 recipe report `missing-derivation` on each hit, even tentative `m`. This
-does not authorize the method.
+does not authorize the method. After claims pass, check use requirements
+before candidate tests. A requirement gap gives `insufficient`; do not also
+report missing delivery or `no-candidate` for that use.
 
 | Condition | Reason | Target | Effect |
 | --- | --- | --- | --- |
@@ -227,7 +238,9 @@ does not authorize the method.
 | Other required field absent | `missing-claim` | null | gap |
 | Tentative-only field with true / absent flag | `provisional` / `unspecified` (both if mixed) | null | gap |
 | Confirmed field with tentative disagreement | `tentative-dissent` | null | diagnostic only |
-| All claims ready, empty candidates | `no-candidate` | null | gap |
+| Real quantity / scale requirement null or uncited | `missing-quantity-requirement` / `missing-scale-requirement` | null | gap |
+| Claims and requirements ready, empty candidates | `no-candidate` | null | gap |
+| Required quantity / scale absent from an otherwise kind-matched delivery | `missing-quantity` / `missing-scale` | x | unknown |
 | Contradictory requirements / contradictory facts for one test | `fact-conflict` | null / x | gap / unknown |
 | Required host test X unproved / disproved | `missing-X` / `wrong-X` | x | unknown / reject |
 | No partner candidate or partner claim gap | `missing-assignment` | null | unknown |
@@ -315,10 +328,11 @@ am a hasPoint m                   tm m type oco:Max_Zone_Damper_Position
 ```
 
 Scope `["A","unit",a]`; for each point `x` below use
-`["uX",input,"A","A",null,fields,E,["c","d","g"]]` and `["dX",x,domain,E]`
+`["uX",input,"A","A",null,fields,R,["c","d","g"],Q,S]` and `["dX",x,domain,D]`
 (replace `X` by the lowercase point). `fields` lists non-absent fields in
-claim order. For `s`, domain `{"kind":"Boolean"}`, E `[null,"bool",null,null]`.
-For `p,t,m`, domain `{"kind":"Real","min":null,"max":null}`. E for `p,t` is
+claim order. Here independent requirements `R` and deliveries `D` agree.
+For `s`, `Q=[]`, `S=["d"]`, domain `{"kind":"Boolean"}`, both `[null,"bool",null,null]`.
+For `p,t,m`, `Q=S=["c","d"]`, domain `{"kind":"Real","min":null,"max":null}`. Each array for `p,t` is
 `["Pressure","Pa","http://qudt.org/vocab/unit/PA",null]`; for `m` it is
 `["dimensionless","%","http://qudt.org/vocab/unit/PERCENT",null]`. Other arrays empty.
 The shorthand describes synthetic facts, not installed wiring.
