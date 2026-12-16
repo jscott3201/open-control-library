@@ -396,7 +396,7 @@ as described under [The content id](#the-content-id). The pin advances only unde
   and `operating_states` before it trusts `yFault`.
 - **Boundary records copy source evidence.** The defining point dictionary, card outputs and
   routine interface remain authoritative. Only verified fault and reference routine subjects
-  carry the ordered [source mapping](docs/design/semantic-source-mapping.md). A record is
+  carry the ordered [source mapping](https://github.com/jscott3201/open-control-library/blob/development/docs/design/semantic-source-mapping.md). A record is
   neither a host binding nor a conversion. Only explicit `provisional: false` confirms a claim.
 
 ### Rules
