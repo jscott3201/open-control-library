@@ -1,9 +1,9 @@
 sequence pmp_0002
 derived_from none
-in Pump_On_Off_Status : Boolean
-in Water_Differential_Pressure_Sensor : Real
-in Water_Flow_Sensor : Real
-out yFault : Boolean
+in Pump_On_Off_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Pump_On_Off_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Pump\",\"label\":\"pump_status\",\"name\":\"Pump_On_Off_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Pump via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Water_Differential_Pressure_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Water_Differential_Pressure_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Pump\",\"label\":\"pump_dp\",\"name\":\"Water_Differential_Pressure_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[\"differential\"],\"medium\":\"Water\",\"pattern\":\"QuantifiableObservableProperty across the Pump via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Pressure\",\"unit\":\"KiloPA\"},\"sourceUnit\":\"kPa\",\"unit\":\"http://qudt.org/vocab/unit/KiloPA\"}")
+in Water_Flow_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Water_Flow_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Pump\",\"label\":\"pump_flow\",\"name\":\"Water_Flow_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Water\",\"pattern\":\"QuantifiableObservableProperty on the Pump's discharge segment via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the pump has been proven running with its differential pressure above deadhead_dp_threshold and its flow below deadhead_flow_threshold, continuously for at least alarm_delay")
 block dpHigh = CDL.Reals.GreaterThreshold(t = 300.0)
 block lowFlow = CDL.Reals.LessThreshold(t = 2.0)
 block hydraulic = CDL.Logical.And

@@ -1,13 +1,13 @@
 sequence vav_0008
 derived_from none
-in Zone_Air_Temperature_Sensor : Real
-in Cooling_Zone_Air_Temperature_Setpoint : Real
-in Heating_Zone_Air_Temperature_Setpoint : Real
-in Occupied_Mode_Status : Boolean
-out yFault : Boolean
-out yHigh : Boolean
-out yLow : Boolean
-out yArmedOk : Boolean
+in Zone_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"belonging\":\"space\",\"class\":\"https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor\",\"label\":\"zone_temp\",\"name\":\"Zone_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty on the Zone (DomainSpace) via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Cooling_Zone_Air_Temperature_Setpoint : Real @record("OCE-Point","1","application/json","{\"belonging\":\"space\",\"class\":\"https://brickschema.org/schema/Brick#Cooling_Zone_Air_Temperature_Setpoint\",\"label\":\"zone_temp_sp_clg\",\"name\":\"Cooling_Zone_Air_Temperature_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Fluid-Air\",\"pattern\":\"QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Heating_Zone_Air_Temperature_Setpoint : Real @record("OCE-Point","1","application/json","{\"belonging\":\"space\",\"class\":\"https://brickschema.org/schema/Brick#Heating_Zone_Air_Temperature_Setpoint\",\"label\":\"zone_temp_sp_htg\",\"name\":\"Heating_Zone_Air_Temperature_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Fluid-Air\",\"pattern\":\"QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Occupied_Mode_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Occupied_Mode_Status\",\"derivation\":{\"computation\":\"Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time.\",\"inputs\":[\"https://brickschema.org/schema/Brick#Occupancy_Command\"]},\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\",\"label\":\"occ_scheduled\",\"name\":\"Occupied_Mode_Status\",\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while either cumulative sum is strictly above alarm_limit_h — the zone has been outside its occupied deadband, in one direction, for long enough that the accumulated normalized error passed the limit")
+out yHigh : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yHigh\"}") @record("OCL-Output","1","text/plain","Sub-condition flag, undelayed — the S (upper) chart is above the limit: the zone has been riding above its cooling setpoint. Not an evaluability output; a false yHigh never means NO_EVAL")
+out yLow : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yLow\"}") @record("OCL-Output","1","text/plain","Sub-condition flag, undelayed — the T (lower) chart is above the limit: the zone has been riding below its heating setpoint. Not an evaluability output")
+out yArmedOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yArmedOk\"}") @record("OCL-Output","1","text/plain","Evaluability flag — true only while the schedule is occupied AND exclusion_time has elapsed since it went occupied. FALSE MEANS NO_EVAL: the accumulators are held at zero and yFault is silent by construction, not by evidence")
 block zero = CDL.Reals.Sources.Constant(k = 0.0)
 block errClg = CDL.Reals.Subtract
 block errHtg = CDL.Reals.Subtract

@@ -52,7 +52,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0002.eff",
@@ -448,6 +448,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Thermal_Power_Sensor\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"HOST-DERIVED for this canonical contract: aligned HW flow x leaving/entering delta-T x density x specific heat, with sign and unit conventions recorded. PPR2.1 provides Function/hasOutput/QuantifiableProperty but no exact derived-useful-heat aspect. A physical BTU meter is an alternative source, but its observable sensor model is distinct from this calculation. HW-0002 efficiency numerator.\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Hot_Water_Flow_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Temperature_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Entering_Hot_Water_Temperature_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Boiler\\\",\\\"label\\\":\\\"thermal_power\\\",\\\"name\\\":\\\"Thermal_Power_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"Host Function hasOutput a QuantifiableProperty for useful boiler HeatFlowRate\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"HeatFlowRate\\\",\\\"unit\\\":\\\"KiloW\\\"},\\\"sourceUnit\\\":\\\"kW\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloW\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hw_0002.eff.u1"
@@ -460,6 +461,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Fuel_Input_Power\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#FuelInputPower\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Natural_Gas_Flow_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Boiler\\\",\\\"label\\\":\\\"fuel_power\\\",\\\"name\\\":\\\"Fuel_Input_Power\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-NaturalGas\\\",\\\"pattern\\\":\\\"Host Function hasOutput a QuantifiableProperty for fuel input Power derived from fuel flow and heating value\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"Power\\\",\\\"unit\\\":\\\"KiloW\\\"},\\\"sourceUnit\\\":\\\"kW\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloW\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hw_0002.eff.u2"
@@ -475,6 +477,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Firing_Rate_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Boiler\\\",\\\"label\\\":\\\"boiler_firing_rate\\\",\\\"name\\\":\\\"Firing_Rate_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"QuantifiableObservableProperty on the Boiler via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hw_0002.fireSlope.u"
@@ -486,14 +489,16 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the measured efficiency has stayed more than efficiency_threshold below the fitted baseline for the current firing rate, continuously for at least alarm_delay\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0002.yFuelOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFuelOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability signal \u2014 true when fuel_power is above fuel_power_min, the floor below which the efficiency quotient is meaningless. False means NO_EVAL and the host must ignore yFault\"}]"
     }
   ]
 }

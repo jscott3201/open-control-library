@@ -34,7 +34,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0032.gap",
@@ -243,6 +243,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"sat\\\",\\\"name\\\":\\\"Supply_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Role-Supply\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0032.gap.u1"
@@ -255,6 +256,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Return_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"rat\\\",\\\"name\\\":\\\"Return_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Role-Return\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0032.gap.u2"
@@ -266,7 +268,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while supply air has stayed more than epsilon_t above the return-air temperature corrected for return_fan_rise, continuously for at least alarm_delay. The rule's only output \u2014 it has no evaluability flag, because it has no in-rule gate; every condition under which the verdict is NO_EVAL is a host precondition\"}]"
     }
   ]
 }

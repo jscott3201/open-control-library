@@ -1,8 +1,8 @@
 sequence fcu_0001
 derived_from none
-in Operating_Mode_Status : Integer
-out yFault : Boolean
-out yWindowFull : Boolean
+in Operating_Mode_Status : Integer @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Operating_Mode_Status\",\"derivation\":{\"computation\":\"Read the BAS mode/state enumeration directly or derive it per G36 Section 5.22 (OS#1–OS#4). The direct binding requires no input points, so the input list is empty.\",\"inputs\":[]},\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"operating_state\",\"name\":\"Operating_Mode_Status\",\"provisional\":true,\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay, counted over a window that has actually filled")
+out yWindowFull : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yWindowFull\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true once model time has reached count_window, which is the tick the moving average starts dividing by the window rather than by elapsed time; false means NO_EVAL and the host must ignore yFault")
 block chg = CDL.Integers.Change(pre_u_start = 0)
 block pulseInt = CDL.Conversions.BooleanToInteger
 block pulseReal = CDL.Conversions.IntegerToReal

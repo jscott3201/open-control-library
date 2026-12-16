@@ -49,7 +49,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:tower_0004.notStatus",
@@ -378,6 +378,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Start_Stop_Command\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Tower_Fan\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Tower\\\",\\\"label\\\":\\\"tower_fan_cmd\\\",\\\"name\\\":\\\"Start_Stop_Command__Cooling_Tower_Fan\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedActuatableProperty on the CoolingTower Fan via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedActuatableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:tower_0004.failCandidate.u1"
@@ -393,6 +394,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Tower_Fan\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Tower\\\",\\\"label\\\":\\\"tower_fan_status\\\",\\\"name\\\":\\\"Fan_On_Off_Status__Cooling_Tower_Fan\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty on the CoolingTower Fan via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:tower_0004.notStatus.u"
@@ -407,21 +409,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while either independent command/status mismatch has matured through its own proof timer\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:tower_0004.yFailToStart",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFailToStart\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after a final per-fan start command remains unproved for start_proof_time\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:tower_0004.yUnexpectedRun",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yUnexpectedRun\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after independent fan operation continues without a final per-fan command for stop_proof_time\"}]"
     }
   ]
 }

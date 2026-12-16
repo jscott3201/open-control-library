@@ -1,9 +1,9 @@
 sequence sys_0004
 derived_from none
-in Fan_On_Off_Status__Exhaust_Fan : Boolean
-in Occupied_Mode_Status : Boolean
-in Demand_Override_Status : Boolean
-out yFault : Boolean
+in Fan_On_Off_Status__Exhaust_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Exhaust_Fan\",\"label\":\"ef_status\",\"name\":\"Fan_On_Off_Status__Exhaust_Fan\",\"relation\":\"own equipment\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Exhaust Fan via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Occupied_Mode_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Occupied_Mode_Status\",\"derivation\":{\"computation\":\"Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time.\",\"inputs\":[\"https://brickschema.org/schema/Brick#Occupancy_Command\"]},\"label\":\"occ_scheduled\",\"name\":\"Occupied_Mode_Status\",\"sourceUnit\":\"bool\"}")
+in Demand_Override_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Demand_Override_Status\",\"label\":\"demand_override_active\",\"name\":\"Demand_Override_Status\",\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the exhaust fan has been proven running outside the occupied schedule with no demand override active, continuously for alarm_delay")
 block notSched = CDL.Logical.Not
 block notOvr = CDL.Logical.Not
 block fanUnocc = CDL.Logical.And

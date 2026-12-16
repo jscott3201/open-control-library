@@ -1,11 +1,11 @@
 sequence fpb_0005
 derived_from none
-in Supply_Air_Flow_Sensor : Real
-in Primary_Air_Flow_Reference : Real
-out yFault : Boolean
-out yReferenceOk : Boolean
-out yPositiveBias : Boolean
-out yNegativeBias : Boolean
+in Supply_Air_Flow_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Flow_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Terminal_Unit\",\"label\":\"primary_airflow\",\"name\":\"Supply_Air_Flow_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"FlowSensor observes a QuantifiableObservableProperty at the FanPoweredTerminal primary inlet ConnectionPoint whose hasRole is Role-Primary\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+in Primary_Air_Flow_Reference : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Primary_Air_Flow_Reference\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#IndependentAirFlowReference\",\"inputs\":[\"https://brickschema.org/schema/Brick#Air_Differential_Pressure_Sensor\",\"https://brickschema.org/schema/Brick#Air_Flow_Sensor\",\"https://brickschema.org/schema/Brick#Air_Static_Pressure_Sensor\",\"https://brickschema.org/schema/Brick#Damper_Position_Command\",\"https://brickschema.org/schema/Brick#Damper_Position_Sensor\"]},\"equipment\":\"https://brickschema.org/schema/Brick#Terminal_Unit\",\"label\":\"primary_airflow_reference\",\"name\":\"Primary_Air_Flow_Reference\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"Independent host Function hasOutput a QuantifiableProperty for Fluid-Air VolumeFlowRate at the FanPoweredTerminal primary inlet\",\"property_class\":\"QuantifiableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True after the primary airflow measurement and independent reference remain more than the allowed fraction apart for sustained_duration; the verdict does not prove which value is wrong")
+out yReferenceOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yReferenceOk\"}") @record("OCL-Output","1","text/plain","Evaluability flag — true only when primary_airflow_reference is strictly above minimum_reference_airflow. FALSE MEANS NO_EVAL")
+out yPositiveBias : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yPositiveBias\"}") @record("OCL-Output","1","text/plain","Diagnostic direction flag; true when the measurement is above the valid reference by more than the allowed fraction. False never means NO_EVAL")
+out yNegativeBias : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yNegativeBias\"}") @record("OCL-Output","1","text/plain","Diagnostic direction flag; true when the measurement is below the valid reference by more than the allowed fraction. False never means NO_EVAL")
 block referenceOk = CDL.Reals.GreaterThreshold(t = 50.0)
 block positiveResidual = CDL.Reals.Subtract
 block negativeResidual = CDL.Reals.Subtract

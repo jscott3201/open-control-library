@@ -1,7 +1,7 @@
 sequence tower_0003
 derived_from none
-in Fan_On_Off_Status__Cooling_Tower_Fan : Boolean
-out yFault : Boolean
+in Fan_On_Off_Status__Cooling_Tower_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Cooling_Tower_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Cooling_Tower\",\"label\":\"tower_fan_status\",\"name\":\"Fan_On_Off_Status__Cooling_Tower_Fan\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the CoolingTower Fan via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the number of tower fan starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay")
 block start = CDL.Logical.Edge(pre_u_start = false)
 block pulseInt = CDL.Conversions.BooleanToInteger
 block pulseReal = CDL.Conversions.IntegerToReal

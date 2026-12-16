@@ -40,7 +40,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0004.chg",
@@ -387,6 +387,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Integer"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Operating_Mode_Status\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"Read the BAS mode/state enumeration directly or derive it per G36 Section 5.16.14 (OS#1\u2013OS#5). The direct binding requires no input points, so the input list is empty.\\\",\\\"inputs\\\":[]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"operating_state\\\",\\\"name\\\":\\\"Operating_Mode_Status\\\",\\\"provisional\\\":true,\\\"sourceUnit\\\":\\\"1\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/UNITLESS\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0004.chg.u"
@@ -398,7 +399,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay\"}]"
     }
   ]
 }

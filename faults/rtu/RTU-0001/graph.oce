@@ -1,7 +1,7 @@
 sequence rtu_0001
 derived_from none
-in On_Off_Status__Compressor : Boolean
-out yFault : Boolean
+in On_Off_Status__Compressor : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Compressor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"comp_status\",\"name\":\"On_Off_Status__Compressor\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Compressor via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the number of compressor starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay")
 block start = CDL.Logical.Edge(pre_u_start = false)
 block pulseInt = CDL.Conversions.BooleanToInteger
 block pulseReal = CDL.Conversions.IntegerToReal

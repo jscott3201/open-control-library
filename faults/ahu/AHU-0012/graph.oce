@@ -1,8 +1,8 @@
 sequence ahu_0012
 derived_from none
-in Supply_Air_Temperature_Sensor : Real
-in Mixed_Air_Temperature_Sensor : Real
-out yFault : Boolean
+in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Mixed_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Mixed_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"mat\",\"name\":\"Mixed_Air_Temperature_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty located topologically downstream of the OA/RA mixing junction via hasObservationLocation\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while SAT has stayed more than sat_mat_gap_threshold above MAT for at least alarm_delay")
 block gap = CDL.Reals.Subtract
 block gapBig = CDL.Reals.GreaterThreshold(t = 5.0)
 block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)

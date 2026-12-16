@@ -55,7 +55,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:rtu_0004.oatLow",
@@ -534,6 +534,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Rooftop_Unit\\\",\\\"label\\\":\\\"oat\\\",\\\"name\\\":\\\"Outside_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Role-OutdoorAirIntake\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:rtu_0004.oatLow.u"
@@ -549,6 +550,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Damper_Position_Command\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Outside_Damper\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Rooftop_Unit\\\",\\\"label\\\":\\\"oa_dmpr_cmd\\\",\\\"name\\\":\\\"Damper_Position_Command__Outside_Damper\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[\\\"Binary-Position\\\"],\\\"medium\\\":null,\\\"pattern\\\":\\\"QuantifiableActuatableProperty on the Damper via hasProperty; Actuator actuates the damper\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:rtu_0004.dmprLow.u"
@@ -564,6 +566,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#On_Off_Status\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Compressor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Rooftop_Unit\\\",\\\"label\\\":\\\"comp_status\\\",\\\"name\\\":\\\"On_Off_Status__Compressor\\\",\\\"provisional\\\":true,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty on the Compressor via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:rtu_0004.favClg.u2"
@@ -578,7 +581,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while either economizer fault condition \u2014 damper at minimum while free cooling is available, or damper open while the economizer should be locked out \u2014 has held continuously with the compressor running for at least alarm_delay\"}]"
     }
   ]
 }

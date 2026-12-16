@@ -1,9 +1,9 @@
 sequence ahu_0001
 derived_from none
-in Supply_Air_Static_Pressure_Sensor : Real
-in Supply_Air_Static_Pressure_Setpoint : Real
-in Speed_Sensor__Supply_Fan : Real
-out yFault : Boolean
+in Supply_Air_Static_Pressure_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Static_Pressure_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"dsp\",\"name\":\"Supply_Air_Static_Pressure_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty on the supply duct Connection/ConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Pressure\",\"unit\":\"PA\"},\"sourceUnit\":\"Pa\",\"unit\":\"http://qudt.org/vocab/unit/PA\"}")
+in Supply_Air_Static_Pressure_Setpoint : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Static_Pressure_Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"dsp_sp\",\"name\":\"Supply_Air_Static_Pressure_Setpoint\",\"provisional\":true,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Fluid-Air\",\"pattern\":\"QuantifiableActuatableProperty on the supply duct ConnectionPoint, linked via hasSetpoint from dsp\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Pressure\",\"unit\":\"PA\"},\"sourceUnit\":\"Pa\",\"unit\":\"http://qudt.org/vocab/unit/PA\"}")
+in Speed_Sensor__Supply_Fan : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Speed_Sensor\",\"component\":\"https://brickschema.org/schema/Brick#Supply_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sf_speed\",\"name\":\"Speed_Sensor__Supply_Fan\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"QuantifiableObservableProperty on the Fan via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while duct static pressure has stayed more than dsp_error_threshold below its setpoint with the fan above speed_full_threshold, for at least alarm_delay")
 block press_gap = CDL.Reals.Subtract
 block gapBig = CDL.Reals.GreaterThreshold(t = 25.0)
 block spdFull = CDL.Reals.GreaterThreshold(t = 99.0)

@@ -1,10 +1,10 @@
 sequence hw_0009
 derived_from none
-in Start_Stop_Command : Boolean
-in Run_Status : Boolean
-out yFault : Boolean
-out yFailToStart : Boolean
-out yUnexpectedRun : Boolean
+in Start_Stop_Command : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Start_Stop_Command\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"boiler_cmd\",\"name\":\"Start_Stop_Command\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedActuatableProperty on the Boiler via hasProperty\",\"property_class\":\"EnumeratedActuatableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Run_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Run_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"boiler_status\",\"name\":\"Run_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Boiler via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while either direction has been asserting — the boiler has failed to prove firing, or is firing unbidden. The two directions are mutually exclusive, so yFault names one of them and the flags say which")
+out yFailToStart : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFailToStart\"}") @record("OCL-Output","1","text/plain","Sub-condition flag — enabled with no proven flame, continuously for start_proof_time. Not an evaluability output: false never means NO_EVAL")
+out yUnexpectedRun : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yUnexpectedRun\"}") @record("OCL-Output","1","text/plain","Sub-condition flag — proven firing with no enable, continuously for stop_proof_time. Same kind as yFailToStart")
 block notStatus = CDL.Logical.Not
 block startMiss = CDL.Logical.And
 block startProof = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)

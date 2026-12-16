@@ -1,8 +1,8 @@
 sequence hp_0003
 derived_from none
-in Mode_Command : Integer
-in Supply_Air_Temperature_Sensor : Real
-out yFault : Boolean
+in Mode_Command : Integer @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Mode_Command\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"mode_command\",\"name\":\"Mode_Command\",\"provisional\":true,\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the discharge temperature has contradicted a settled mode command continuously for at least alarm_delay")
 block kHeat = CDL.Integers.Sources.Constant(k = 1)
 block kCool = CDL.Integers.Sources.Constant(k = 2)
 block isHeat = CDL.Integers.Equal

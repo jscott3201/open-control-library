@@ -1,10 +1,10 @@
 sequence rtu_0002
 derived_from none
-in Return_Air_Temperature_Sensor : Real
-in Supply_Air_Temperature_Sensor : Real
-in Stages_Status__Compressor : Integer
-out yFault : Boolean
-out yStageOk : Boolean
+in Return_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Return_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"rat\",\"name\":\"Return_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Return\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Stages_Status__Compressor : Integer @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Stages_Status\",\"component\":\"https://brickschema.org/schema/Brick#Compressor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"comp_stage\",\"name\":\"Stages_Status__Compressor\",\"provisional\":true,\"relation\":\"part\",\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the measured temperature split has stayed more than split_degradation_threshold below the baseline for the running stage, for at least alarm_delay")
+out yStageOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yStageOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true only when comp_stage is an exact integer 1-4 and the baseline commissioned for that stage is positive; false means NO_EVAL and the host must ignore yFault (which stays false)")
 block split = CDL.Reals.Subtract
 block unmapped = CDL.Reals.Sources.Constant(k = 0.0)
 block code1 = CDL.Integers.Sources.Constant(k = 1)

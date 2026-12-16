@@ -1,8 +1,8 @@
 sequence vav_0002
 derived_from none
-in Cooling_Demand_Sensor : Real
-in Satisfied_Zone_Fraction : Real
-out yFault : Boolean
+in Cooling_Demand_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Cooling_Demand_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\",\"label\":\"zone_clg_request\",\"name\":\"Cooling_Demand_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"QuantifiableObservableProperty on the Zone via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+in Satisfied_Zone_Fraction : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Satisfied_Zone_Fraction\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#SatisfiedFraction\",\"inputs\":[\"https://brickschema.org/schema/Brick#Cooling_Zone_Air_Temperature_Setpoint\",\"https://brickschema.org/schema/Brick#Heating_Zone_Air_Temperature_Setpoint\",\"https://brickschema.org/schema/Brick#Target_Zone_Air_Temperature_Setpoint\",\"https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor\"]},\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\",\"label\":\"satisfied_zone_fraction\",\"name\":\"Satisfied_Zone_Fraction\",\"provisional\":true,\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True once this zone's cooling request has been saturated with more than satisfied_threshold of sibling zones satisfied, continuously for rogue_duration plus alarm_delay")
 block reqMax = CDL.Reals.GreaterThreshold(t = 99.0)
 block mostHappy = CDL.Reals.GreaterThreshold(t = 0.8)
 block both = CDL.Logical.And

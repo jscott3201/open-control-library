@@ -45,8 +45,8 @@ shape is added. The point resolver requires the single dictionary shape.
 | `reader` | No tool can enforce the rule. A reviewer does. |
 
 **The bundle lint** reads front matter, JSON and file names. It reads the graph boundary from
-emitted CXF, held byte-equal to a fresh emit, and matches the `derived_from` line of canonical
-text. It does not evaluate blocks. A check under this contract applies to converted bundles;
+emitted CXF, held byte-equal to a fresh emit, and matches the `derived_from` line and
+declaration suffixes of canonical text. It does not evaluate blocks. A check under this contract applies to converted bundles;
 a `reader` rule applies wherever the files it speaks of exist.
 
 A check that names an `oce` command gives the command and, where the engine refuses with a code,
@@ -143,7 +143,7 @@ A converted bundle directory holds these files and no others.
 ```
 <bundle>/
 ├── card.md                     # authored; its verified block is copied from receipt.json
-├── graph.oce                   # authored: the logic, in the engine's text form
+├── graph.oce                   # authored logic with derived boundary records
 ├── graph.cxf.jsonld            # generated from graph.oce
 ├── vectors.json                # authored: scenarios and expected outputs
 ├── mutants/<name>.oce          # authored: the logic with one deliberate mistake
@@ -154,8 +154,8 @@ A converted bundle directory holds these files and no others.
 
 | File | Origin | How it is made | What checks it | What a reader may rely on |
 |---|---|---|---|---|
-| `card.md` | Authored. Its `verified` block is generated. | A person writes it. The `verified` block is copied field for field from `receipt.json`. | The card rules (C). The stamp: V-5 and V-6. | What the logic is for, what it needs from a host, and which engine run stands behind it. Nothing in the card reaches the engine. |
-| `graph.oce` | Authored. | Written in the engine's text form. `oce fmt --write graph.oce` makes it canonical. | `oce fmt --check` and `oce validate` (G-1, G-2). | It is the logic. Every other form of the logic in the bundle is derived from it. |
+| `card.md` | Authored. Its `verified` block is generated. | A person writes it. The `verified` block is copied field for field from `receipt.json`. | The card rules (C). The stamp: V-5 and V-6. | The engine does not read the card. Fault output names and descriptions travel as boundary evidence, not executable logic. |
+| `graph.oce` | Authored logic; derived `@record` suffixes. | Written in the engine's text form. `oce fmt --write graph.oce` makes it canonical. | G-1, G-2, G-9 and G-11. | Every other form of the logic in the bundle is derived from it. |
 | `graph.cxf.jsonld` | Generated. | `oce emit graph.oce --namespace urn:open-control-library:bundle: -o graph.cxf.jsonld` | Byte equality with a fresh emit (G-3). `oce id` of it equals the stamp (V-6). | It is the document a host loads, and it loads with no warning on the pinned engine. Its bytes are reproducible at `ENGINE_PIN`. They change when the pin moves to another engine version, because the document names the tool version that wrote it; the content id does not change for that reason. |
 | `vectors.json` | Authored. | Written in `oce/vectors/v1`. | `oce verify` reads it strictly and refuses anything the format does not define (T rules). | The scenarios, and the outputs the logic must produce in them, compared exactly. |
 | `mutants/<name>.oce` | Authored. | Written as `graph.oce` is, with one mistake put in on purpose. | `oce fmt --check`, `oce validate` (M-2). | What mistake the vectors are known to catch. |
@@ -232,7 +232,7 @@ The content id is the engine's `oce:canon1:` id: the tag and 64 lower-case hexad
 - **The sequence name is inside every name it hashes.** Renaming a bundle therefore changes its
   content id.
 - **It does not cover** the namespace, the order in which the text form lists things, comments,
-  the `derived_from` statement, semantic tags, the card, the vectors, the mutants or the diagram.
+  the `derived_from` statement, semantic records, the card, the vectors, the mutants or the diagram.
 - **It is not an engine identity.** The same content id on two engine versions does not promise
   the same behaviour, which is why the stamp carries the engine version beside it. A new engine
   build that changes the signature of a class the graph uses changes the content id with no edit
@@ -253,7 +253,7 @@ from `receipt.json`, and the names of the receipt fields are those of `docs/desi
 ```yaml
 verified:
   content_id: "oce:canon1:<64 hex digits>"
-  engine_version: "0.11.0"
+  engine_version: "0.12.0"
   spec_id: "spec:fnv1a128:<32 hex digits>"
   mutants: { caught: 2, total: 2 }
 ```
@@ -394,8 +394,10 @@ as described under [The content id](#the-content-id). The pin advances only unde
   operating-state gating, suppression and energy accumulation are the host's, declared in the card
   and never encoded in the graph. The engine does not read status; a host enforces `preconditions`
   and `operating_states` before it trusts `yFault`.
-- **Semantics live in the point dictionary,** keyed by canonical point name. A graph carries no
-  Brick, ASHRAE 223 or QUDT term.
+- **Boundary records copy source evidence.** The defining point dictionary, card outputs and
+  routine interface remain authoritative. Only verified fault and reference routine subjects
+  carry the ordered [source mapping](https://github.com/jscott3201/open-control-library/blob/development/docs/design/semantic-source-mapping.md). A record is
+  neither a host binding nor a conversion. Only explicit `provisional: false` confirms a claim.
 
 ### Rules
 
@@ -409,9 +411,9 @@ as described under [The content id](#the-content-id). The pin advances only unde
 | G-6 | Every block class is one the engine's catalog lists as authorable. | G-2, `class-not-found`, `class-not-authorable` |
 | G-7 | Kind `fault`: the boundary inputs of the graph are exactly the card's `points`, with the same bare names, and the boundary outputs are exactly the names in the card's `outputs`. | `tools/lint/fault_bundle.py` |
 | G-8 | Kind `fault`: every boundary output is Boolean, and one of them is named `yFault`. | not yet checked (L3): the bundle lint |
-| G-9 | Kind `fault`: a boundary declaration carries no tag. Units are those of the point dictionary, the host feeds them, and the graph converts none. | not yet checked (L3): the bundle lint |
+| G-9 | Verified fault: each input carries exactly one `OCE-Point/1` record derived from its defining dictionary. Each output carries its `OCE-Point/1` name followed by its opaque `OCL-Output/1` description. The host supplies dictionary units; the graph converts none. | `tools/semantic_records.py` and the independent source table |
 | G-10 | Kind `fault`: an instance of a catalog class assigns a parameter only when its value differs from the class default or a card `params` entry names it. Sequence-level parameter declarations have no class default. When converting an inherited explicit assignment equal to the default, preserve the binding and name it in `params`; the binding contributes to the content id. | `tools/lint/verification_coverage.py` checks literal defaults from pinned `oce catalog --json`, including enum members qualified with their enumeration type as in `oce emit`; `reader` for derived defaults (none assigned in the corpus; [#178](https://github.com/jscott3201/open-control-library/issues/178)) |
-| G-11 | No boundary declaration of any kind carries `@brick`, `@s223`, `@qudt` or `@haystack`. | not yet checked (L3): the bundle lint |
+| G-11 | Only exact derived `@record` suffixes on root inputs and outputs are allowed (G-9; reference routines: one `OCE-Point/1` name and source unit where declared). No records on mutants or internal ports. No legacy `@brick`, `@s223`, `@qudt` or `@haystack` tags. | `tools/semantic_records.py`, `tools/lint/tests/semantic_exchange.py`, G-2 and G-3 |
 | G-12 | No graph has a conditional component, a nested composite or an array connector. The text form cannot write one. | G-2 refuses what the grammar does not have |
 
 For example, `AHU-0004` retains `params.initial_state` at `chg.pre_u_start = 0`. It is an
@@ -538,7 +540,9 @@ first needs it.
 
 - **`points`.** Each entry is a bare name that resolves in `points/<equipment>.points.json`, as a
   concrete point of that dictionary or one of its explicit imports. The graph's boundary input keeps that
-  exact bare name.
+  exact bare name. Record evidence comes from the defining dictionary, including for imports.
+- **`outputs`.** Preserve the exact name and description separately in declaration order
+  within each output's record list. A verdict and its evaluation gate are distinct subjects.
 - **`params.<name>.cxf`** is the path of the block parameter the card parameter sets, written
   `<block>.<parameter>` with the block name and the parameter name `graph.oce` uses
   (`persist.delayTime`). A host retunes a loaded rule by setting that path. It is a list of paths
@@ -773,8 +777,9 @@ computations, `function` references the declared `oco:derivationFunction` indivi
 computed Brick entries and three host-computed roles, `function` is null and `computation`
 describes the host calculation. `inputs` lists distinct Point class references, not dictionary
 keys. Only the AHU local date and the AHU and FCU sequence state enumerations have no point
-inputs. The host selects features and supplies the entry’s unit. The graph carries no tags
-or derivation. `tools/lint/brick_inputs.py` checks structure and ontology agreement; a reader
+inputs. The host selects features and supplies the entry’s unit. Input records preserve the
+active derivation branch and ordered input class IRIs, including an empty list. The graph
+does not execute that derivation. `tools/lint/brick_inputs.py` checks structure and ontology agreement; a reader
 checks host input selection against the prose.
 
 ## Registries
@@ -1251,8 +1256,9 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`ae0c91e4`, engine version `0.11.0`) the authoring and vector formats, canonical content id, mutant
-scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, the `S231#` vocabulary and the
+At `ENGINE_PIN` (`7be709bc`, engine version `0.12.0`) the authoring and vector formats, canonical content id, mutant
+scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CXF export,
+`oce doc --json`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;
 no contract here relies on an unpinned engine branch. The routines were written by hand,
 without importing `hasInstance`. Port spelling follows the pinned catalog (G-5).

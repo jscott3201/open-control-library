@@ -43,7 +43,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:hx_0003.valveClosed",
@@ -291,6 +291,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Valve_Position_Command\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Isolation_Valve\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Heat_Exchanger\\\",\\\"label\\\":\\\"control_valve_cmd\\\",\\\"name\\\":\\\"Valve_Position_Command__Isolation_Valve\\\",\\\"provisional\\\":true,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[\\\"Binary-Position\\\"],\\\"medium\\\":null,\\\"pattern\\\":\\\"QuantifiableActuatableProperty with Binary-Position on the adjacent hydronic Valve that isolates the monitored HX path\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hx_0003.valveClosed.u"
@@ -303,6 +304,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Thermal_Power_Sensor\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"HOST-DERIVED signed value. Primary-side estimate is rho*cp*flow*(primary entering-primary leaving); secondary-side estimate is rho*cp*flow*(secondary leaving-secondary entering). Reconcile only after timestamp, fluid-property, flow, and energy-balance checks; otherwise report NO_EVAL. HX-0003 uses the absolute magnitude, so heating and cooling are symmetric.\\\",\\\"inputs\\\":[\\\"https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor\\\",\\\"https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Heat_Exchanger\\\",\\\"label\\\":\\\"heat_transfer_rate\\\",\\\"name\\\":\\\"Thermal_Power_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"Host calculation represented as a Function whose hasOutput is a QuantifiableProperty for HeatFlowRate in KiloW\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"HeatFlowRate\\\",\\\"unit\\\":\\\"KiloW\\\"},\\\"sourceUnit\\\":\\\"kW\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloW\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hx_0003.absTransfer.u"
@@ -314,21 +316,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after absolute heat transfer remains above the commissioned no-load limit with the isolating valve command below its closed limit for alarm_delay\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hx_0003.yValveClosed",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yValveClosed\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate diagnostic sub-condition; false never means NO_EVAL\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hx_0003.yTransferPresent",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yTransferPresent\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate direction-independent diagnostic sub-condition based on absolute signed transfer; false never means NO_EVAL\"}]"
     }
   ]
 }

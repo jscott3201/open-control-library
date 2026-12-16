@@ -62,7 +62,7 @@ validation:
     notes: "winter-only: fleet publishes one constant cooling-oriented SAT setpoint, so heating-season tracking error is real per the rule but the setpoint no longer means the active mode's target; per-mode setpoint binding required at deployment"
 verified:
   content_id: "oce:canon1:24569c61fa46e15e2c7136f36adaf31e1831227fd7747a52ae4b60d04d25bca7"
-  engine_version: "0.11.0"
+  engine_version: "0.12.0"
   spec_id: "spec:fnv1a128:092559e2047617d52d9c64ce7dd805a9"
   mutants: { caught: 3, total: 3 }
 ---

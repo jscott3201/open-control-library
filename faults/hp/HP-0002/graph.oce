@@ -1,8 +1,8 @@
 sequence hp_0002
 derived_from none
-in Defrost_Status : Boolean
-in Outside_Air_Temperature_Sensor : Real
-out yFault : Boolean
+in Defrost_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Defrost_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"defrost_status\",\"name\":\"Defrost_Status\",\"provisional\":true,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty (Binary-OnOff) on the defrost sequence via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Outside_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"oat\",\"name\":\"Outside_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-OutdoorAirIntake\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the combined defrost-anomaly signal has held continuously for alarm_delay. Too many starts in the trailing hour, a cycle reaching max_defrost_duration, or defrost at mild outdoor temperature can keep that signal true")
 block dfStart = CDL.Logical.Edge
 block pulseInt = CDL.Conversions.BooleanToInteger
 block pulseReal = CDL.Conversions.IntegerToReal

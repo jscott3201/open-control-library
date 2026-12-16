@@ -1,10 +1,10 @@
 sequence fcu_0004
 derived_from none
-in Valve_Position_Command__Cooling_Valve : Real
-in Supply_Air_Temperature_Sensor : Real
-in Return_Air_Temperature_Sensor : Real
-out yFault : Boolean
-out yCmdOk : Boolean
+in Valve_Position_Command__Cooling_Valve : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Valve_Position_Command\",\"component\":\"https://brickschema.org/schema/Brick#Cooling_Valve\",\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"clg_vlv_cmd\",\"name\":\"Valve_Position_Command__Cooling_Valve\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[\"Binary-Position\"],\"medium\":null,\"pattern\":\"QuantifiableActuatableProperty on the chilled-water Valve via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Return_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Return_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"rat\",\"name\":\"Return_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Return\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the valve has been commanded shut and sat has stayed more than inactive_coil_threshold below rat, continuously for at least alarm_delay")
+out yCmdOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yCmdOk\"}") @record("OCL-Output","1","text/plain","True while clg_vlv_cmd is below cmd_closed_threshold — the coil is commanded shut and the drop across it is therefore interpretable. False means the coil is allowed to be cooling and this rule has no verdict; the host reports NO_EVAL, not healthy")
 block vlvShut = CDL.Reals.LessThreshold(t = 1.0)
 block drop = CDL.Reals.Subtract
 block dropBig = CDL.Reals.GreaterThreshold(t = 3.0)

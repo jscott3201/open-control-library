@@ -85,7 +85,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:erv_0005.absSupply",
@@ -874,6 +874,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Supply_Air_Flow_Sensor\\\",\\\"equipment\\\":\\\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\\\",\\\"label\\\":\\\"erv_supply_airflow\\\",\\\"name\\\":\\\"Supply_Air_Flow_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"FlowSensor observes QuantifiableObservableProperty at the ERV connection point with hasRole Role-Supply\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"VolumeFlowRate\\\",\\\"unit\\\":\\\"L-PER-SEC\\\"},\\\"sourceUnit\\\":\\\"L/s\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/L-PER-SEC\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:erv_0005.absSupply.u"
@@ -892,6 +893,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Exhaust_Air_Flow_Sensor\\\",\\\"equipment\\\":\\\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\\\",\\\"label\\\":\\\"erv_exhaust_airflow\\\",\\\"name\\\":\\\"Exhaust_Air_Flow_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"FlowSensor observes QuantifiableObservableProperty at the ERV connection point with hasRole Role-Exhaust\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"VolumeFlowRate\\\",\\\"unit\\\":\\\"L-PER-SEC\\\"},\\\"sourceUnit\\\":\\\"L/s\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/L-PER-SEC\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:erv_0005.absExhaust.u"
@@ -910,6 +912,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Enable_Status\\\",\\\"equipment\\\":\\\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\\\",\\\"label\\\":\\\"erv_enabled\\\",\\\"name\\\":\\\"Enable_Status\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty (Binary-OnOff) on the ERV via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:erv_0005.supplyArmed.u2"
@@ -924,28 +927,32 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while one evaluable directional imbalance remains active and enabled continuously for sustained_duration\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:erv_0005.yFlowOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFlowOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability flag \u2014 true only when mean absolute flow exceeds minimum_evaluable_flow; false means NO_EVAL and the host must ignore yFault\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:erv_0005.ySupplyHigh",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"ySupplyHigh\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate diagnostic flag \u2014 evaluable supply flow exceeds exhaust by more than max_imbalance_fraction of mean flow\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:erv_0005.yExhaustHigh",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yExhaustHigh\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate diagnostic flag \u2014 evaluable exhaust flow exceeds supply by more than max_imbalance_fraction of mean flow\"}]"
     }
   ]
 }

@@ -1,12 +1,12 @@
 sequence hw_0010
 derived_from none
-in Leaving_Hot_Water_Temperature_Sensor : Real
-in Leaving_Hot_Water_Temperature_Setpoint : Real
-in Run_Status : Boolean
-in Pump_On_Off_Status__Hot_Water_Pump : Boolean
-out yFault : Boolean
-out yTooCold : Boolean
-out yTooHot : Boolean
+in Leaving_Hot_Water_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"hws_temp\",\"name\":\"Leaving_Hot_Water_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Water-HotWater\",\"pattern\":\"TemperatureSensor observes a QuantifiableObservableProperty at the hot-water plant or boiler outlet ConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"degC\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Leaving_Hot_Water_Temperature_Setpoint : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Temperature_Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"hws_temp_sp\",\"name\":\"Leaving_Hot_Water_Temperature_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Water-HotWater\",\"pattern\":\"QuantifiableActuatableProperty with Aspect-Setpoint controlling the hot-water plant or boiler outlet ConnectionPoint\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"degC\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Run_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Run_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"boiler_status\",\"name\":\"Run_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Boiler via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Pump_On_Off_Status__Hot_Water_Pump : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Pump_On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Hot_Water_Pump\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"hw_pump_status\",\"name\":\"Pump_On_Off_Status__Hot_Water_Pump\",\"provisional\":false,\"relation\":\"serving equipment\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Pump via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True after the active plant remains more than tracking_error above or below its final HWS target continuously for sustained_duration")
+out yTooCold : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yTooCold\"}") @record("OCL-Output","1","text/plain","Immediate direction flag; true while the active plant is more than tracking_error below setpoint")
+out yTooHot : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yTooHot\"}") @record("OCL-Output","1","text/plain","Immediate direction flag; true while the active plant is more than tracking_error above setpoint")
 block temperatureError = CDL.Reals.Subtract
 block tooHot = CDL.Reals.GreaterThreshold(t = 2.0)
 block negateError = CDL.Reals.MultiplyByParameter(k = -1.0)

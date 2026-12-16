@@ -1,12 +1,12 @@
 sequence erv_0005
 derived_from none
-in Supply_Air_Flow_Sensor : Real
-in Exhaust_Air_Flow_Sensor : Real
-in Enable_Status : Boolean
-out yFault : Boolean
-out yFlowOk : Boolean
-out ySupplyHigh : Boolean
-out yExhaustHigh : Boolean
+in Supply_Air_Flow_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Flow_Sensor\",\"equipment\":\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\",\"label\":\"erv_supply_airflow\",\"name\":\"Supply_Air_Flow_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"FlowSensor observes QuantifiableObservableProperty at the ERV connection point with hasRole Role-Supply\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+in Exhaust_Air_Flow_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Exhaust_Air_Flow_Sensor\",\"equipment\":\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\",\"label\":\"erv_exhaust_airflow\",\"name\":\"Exhaust_Air_Flow_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"FlowSensor observes QuantifiableObservableProperty at the ERV connection point with hasRole Role-Exhaust\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+in Enable_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Enable_Status\",\"equipment\":\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\",\"label\":\"erv_enabled\",\"name\":\"Enable_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"EnumeratedObservableProperty (Binary-OnOff) on the ERV via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while one evaluable directional imbalance remains active and enabled continuously for sustained_duration")
+out yFlowOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFlowOk\"}") @record("OCL-Output","1","text/plain","Evaluability flag — true only when mean absolute flow exceeds minimum_evaluable_flow; false means NO_EVAL and the host must ignore yFault")
+out ySupplyHigh : Boolean @record("OCE-Point","1","application/json","{\"name\":\"ySupplyHigh\"}") @record("OCL-Output","1","text/plain","Immediate diagnostic flag — evaluable supply flow exceeds exhaust by more than max_imbalance_fraction of mean flow")
+out yExhaustHigh : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yExhaustHigh\"}") @record("OCL-Output","1","text/plain","Immediate diagnostic flag — evaluable exhaust flow exceeds supply by more than max_imbalance_fraction of mean flow")
 block absSupply = CDL.Reals.Abs
 block absExhaust = CDL.Reals.Abs
 block flowSum = CDL.Reals.Add

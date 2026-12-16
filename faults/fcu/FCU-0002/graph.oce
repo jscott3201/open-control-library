@@ -1,10 +1,10 @@
 sequence fcu_0002
 derived_from none
-in Supply_Air_Temperature_Sensor : Real
-in Supply_Air_Temperature_Setpoint : Real
-in Valve_Position_Command__Heating_Valve : Real
-out yFault : Boolean
-out yHtgFullOk : Boolean
+in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Supply_Air_Temperature_Setpoint : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"sat_sp\",\"name\":\"Supply_Air_Temperature_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Fluid-Air\",\"pattern\":\"QuantifiableActuatableProperty linked from the observed property via hasSetpoint\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Valve_Position_Command__Heating_Valve : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Valve_Position_Command\",\"component\":\"https://brickschema.org/schema/Brick#Heating_Valve\",\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"htg_vlv_cmd\",\"name\":\"Valve_Position_Command__Heating_Valve\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[\"Binary-Position\"],\"medium\":null,\"pattern\":\"QuantifiableActuatableProperty on the hot-water Valve via hasProperty; Actuator actuatedByProperty this command and actuates the valve\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while sat has stayed more than epsilon_sat below sat_sp with the heating valve commanded above hc_full_threshold, for at least alarm_delay")
+out yHtgFullOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yHtgFullOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true when htg_vlv_cmd exceeds hc_full_threshold, i.e. the coil has no capacity left to give; false means the unit is not in full heating, so the verdict is NO_EVAL and the host must ignore yFault")
 block spGap = CDL.Reals.Subtract
 block spMiss = CDL.Reals.GreaterThreshold(t = 1.0)
 block htgFull = CDL.Reals.GreaterThreshold(t = 99.0)

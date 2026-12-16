@@ -1,9 +1,9 @@
 sequence vfd_0001
 derived_from none
-in Speed_Setpoint : Real
-in Motor_Speed_Sensor : Real
-out yFault : Boolean
-out yCmdOk : Boolean
+in Speed_Setpoint : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Speed_Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\",\"label\":\"vfd_speed_cmd\",\"name\":\"Speed_Setpoint\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"QuantifiableActuatableProperty on the VFD via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+in Motor_Speed_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Motor_Speed_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\",\"label\":\"vfd_speed\",\"name\":\"Motor_Speed_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"Sensor observes QuantifiableObservableProperty on the driven motor via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the drive is commanded above min_cmd_for_eval and its feedback has stayed more than speed_error_threshold away from the command, for deviation_duration plus alarm_delay")
+out yCmdOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yCmdOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true when vfd_speed_cmd exceeds min_cmd_for_eval; false means NO_EVAL and the host must ignore yFault")
 block err = CDL.Reals.Subtract
 block absErr = CDL.Reals.Abs
 block devHigh = CDL.Reals.GreaterThreshold(t = 5.0)

@@ -100,7 +100,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.11.0"
+      "S231:translationSoftwareVersion": "0.12.0"
     },
     {
       "@id": "urn:open-control-library:bundle:g36_05_05_cooling_airflow_setpoint.occupied_code",
@@ -906,6 +906,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Integer"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"group_mode\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:g36_05_05_cooling_airflow_setpoint.occupied.u1"
@@ -924,6 +925,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"cooling\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:g36_05_05_cooling_airflow_setpoint.can_cool.u1"
@@ -937,6 +939,7 @@
         "@id": "S231:Real"
       },
       "S231:unit": "1",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"cooling_loop\\\",\\\"sourceUnit\\\":\\\"1\\\"}\"}]",
       "S231:min": {
         "@value": "0.0",
         "@type": "http://www.w3.org/2001/XMLSchema#double"
@@ -958,6 +961,7 @@
         "@id": "S231:Real"
       },
       "S231:unit": "m3/s",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"occupied_min_flow\\\",\\\"sourceUnit\\\":\\\"m3/s\\\"}\"}]",
       "S231:min": {
         "@value": "0.0",
         "@type": "http://www.w3.org/2001/XMLSchema#double"
@@ -975,6 +979,7 @@
         "@id": "S231:Real"
       },
       "S231:unit": "m3/s",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"cooling_max_flow\\\",\\\"sourceUnit\\\":\\\"m3/s\\\"}\"}]",
       "S231:min": {
         "@value": "0.0",
         "@type": "http://www.w3.org/2001/XMLSchema#double"
@@ -992,6 +997,7 @@
         "@id": "S231:Real"
       },
       "S231:unit": "K",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"supply_temperature\\\",\\\"sourceUnit\\\":\\\"K\\\"}\"}]",
       "S231:min": {
         "@value": "0.0",
         "@type": "http://www.w3.org/2001/XMLSchema#double"
@@ -1009,6 +1015,7 @@
         "@id": "S231:Real"
       },
       "S231:unit": "K",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"zone_temperature\\\",\\\"sourceUnit\\\":\\\"K\\\"}\"}]",
       "S231:min": {
         "@value": "0.0",
         "@type": "http://www.w3.org/2001/XMLSchema#double"
@@ -1026,6 +1033,7 @@
         "@id": "S231:Real"
       },
       "S231:unit": "m3/s",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"active_min_flow\\\",\\\"sourceUnit\\\":\\\"m3/s\\\"}\"}]",
       "S231:min": {
         "@value": "0.0",
         "@type": "http://www.w3.org/2001/XMLSchema#double"
@@ -1038,6 +1046,7 @@
         "@id": "S231:Real"
       },
       "S231:unit": "m3/s",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"active_max_flow\\\",\\\"sourceUnit\\\":\\\"m3/s\\\"}\"}]",
       "S231:min": {
         "@value": "0.0",
         "@type": "http://www.w3.org/2001/XMLSchema#double"
@@ -1050,6 +1059,7 @@
         "@id": "S231:Real"
       },
       "S231:unit": "m3/s",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"airflow_setpoint\\\",\\\"sourceUnit\\\":\\\"m3/s\\\"}\"}]",
       "S231:min": {
         "@value": "0.0",
         "@type": "http://www.w3.org/2001/XMLSchema#double"
@@ -1060,7 +1070,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"warm_supply_air\\\"}\"}]"
     }
   ]
 }

@@ -1,9 +1,9 @@
 sequence hw_0005
 derived_from none
-in Motor_Speed_Sensor__Hot_Water_Pump : Real
-in Outside_Air_Temperature_Sensor : Real
-out yFault : Boolean
-out yMildWeather : Boolean
+in Motor_Speed_Sensor__Hot_Water_Pump : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Motor_Speed_Sensor\",\"component\":\"https://brickschema.org/schema/Brick#Hot_Water_Pump\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"hw_pump_vfd_speed\",\"name\":\"Motor_Speed_Sensor__Hot_Water_Pump\",\"provisional\":true,\"relation\":\"serving equipment\",\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"QuantifiableObservableProperty on the equipment via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+in Outside_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"belonging\":\"site\",\"class\":\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"oat\",\"name\":\"Outside_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"TemperatureSensor observes a QuantifiableObservableProperty in an OutdoorPhysicalSpace representative of the plant\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"degC\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the HW distribution pumps have run above high_pump_speed with outdoor air above mild_weather_oat, continuously for at least alarm_delay")
+out yMildWeather : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yMildWeather\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true when oat is above mild_weather_oat, the weather above which a hard-working distribution pump has no load to justify it. False means NO_EVAL and the host must ignore yFault")
 block pumpHigh = CDL.Reals.GreaterThreshold(t = 45.0)
 block mildOat = CDL.Reals.GreaterThreshold(t = 15.6)
 block gate = CDL.Logical.And
