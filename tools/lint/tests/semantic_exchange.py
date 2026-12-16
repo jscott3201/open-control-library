@@ -27,7 +27,7 @@ def decode(data):
 
 def records(value):
     if not isinstance(value, str):
-        raise ValueError("expected a string envelope")
+        raise TypeError("expected a string envelope")
     return record_list(decode(value))
 
 
@@ -89,7 +89,7 @@ def check_cxf(data: bytes, expected: list[Subject], *, loaded: bool) -> None:
         if loaded and isinstance(refs, dict):
             refs = [refs]
         if not isinstance(refs, list):
-            raise ValueError(f"invalid {side} references")
+            raise TypeError(f"invalid {side} references")
         for ref in refs:
             iri = ref["@id"]
             key = (expected[0].bundle, side, iri)
@@ -130,7 +130,9 @@ def check_cxf(data: bytes, expected: list[Subject], *, loaded: bool) -> None:
 
 
 def run(tool: Path, data: bytes, *args: str) -> bytes:
-    result = subprocess.run([tool, *args], input=data, capture_output=True, timeout=30)
+    result = subprocess.run(
+        [tool, *args], check=False, input=data, capture_output=True, timeout=30
+    )
     if result.returncode or not result.stdout:
         raise ValueError(
             f"{tool.name} {args} exited {result.returncode}: "

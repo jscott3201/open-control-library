@@ -74,6 +74,7 @@ def rejected_description(oce: Path, text: bytes) -> None:
     invalid = text.replace(b'{\\"name\\":\\"yDayOk\\"}', b'{\\"description\\":\\"x\\"}')
     result = subprocess.run(
         [oce, "emit", "--from", "text", "--namespace", NS, "-"],
+        check=False,
         input=invalid,
         capture_output=True,
         timeout=30,
@@ -114,7 +115,7 @@ def prove(oce: Path, runner: Path) -> None:
                         plain_id,
                     )
                     counts["mixed"] += 1
-        except ValueError as error:
+        except (TypeError, ValueError) as error:
             raise ValueError(f"{bundle}: {error}") from error
         counts["bundles"] += 1
         for row in rows:

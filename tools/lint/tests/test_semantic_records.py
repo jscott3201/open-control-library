@@ -157,8 +157,9 @@ class TransportTests(unittest.TestCase):
                 check_wire(json.dumps(wire).encode(), [row])
 
     def test_envelope_is_not_an_array_or_an_open_mapping(self):
+        with self.assertRaisesRegex(TypeError, "string envelope"):
+            records([])
         for invalid, error in [
-            ([], "string envelope"),
             ("[]", "nonempty record array"),
             ('[{"payload":"first","payload":"last"}]', "duplicate key"),
             (
@@ -207,7 +208,7 @@ class TransportTests(unittest.TestCase):
                 "@graph": [root, port, child],
             }
 
-            def check():
+            def check(doc=doc, loaded=loaded):
                 check_cxf(json.dumps(doc).encode(), [row], loaded=loaded)
 
             check()
@@ -220,7 +221,7 @@ class TransportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "record 0 payload mismatch"):
                 check()
             del port[PROPERTY]
-            with self.assertRaisesRegex(ValueError, "string envelope"):
+            with self.assertRaisesRegex(TypeError, "string envelope"):
                 check()
 
 
