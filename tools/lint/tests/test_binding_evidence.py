@@ -1,0 +1,395 @@
+"""Cross-check independently written baselines against raw source declarations."""
+
+import copy
+import json
+import unittest
+from collections import Counter
+
+import yaml
+
+from tools.lint.tests.binding_literals import (
+    BRICK,
+    FIELDS,
+    MODE,
+    OCO,
+    ROOT,
+    SITE,
+    UNIT,
+    digest,
+    encoded,
+    read_json,
+    root,
+    unique,
+)
+from tools.lint.tests.binding_private import ANSWERS, answer
+from tools.lint.tests.binding_private_sites import SITE_RESULTS
+from tools.lint.tests.binding_requests import REQUESTS, request
+from tools.lint.tests.binding_sites import FAN_CASES, fan_site, other_sites
+
+# Structural checks before the independently reviewed equipment digest exists.
+# Never send these bytes to a producer.
+STAND_IN = "0" * 64
+
+
+def compare(expected, actual):
+    """Exact JSON types, order, multiplicity, plan, identities and witnesses."""
+    for payload in (expected, actual):
+        unique((r["input"], r) for r in payload["rows"])
+    if encoded(expected) != encoded(actual):
+        raise ValueError("binding result differs")
+
+
+def facts(req):
+    return unique(
+        (row[0], row)
+        for array in [req["triples"], *req["host"].values()]
+        for row in array
+    )
+
+
+def evidence(test, row, flag):
+    test.assertEqual([c[0] for c in row["claims"]], FIELDS)
+    values = {}
+    for field, source, ordinal, origins in row["claims"]:
+        if not origins:
+            test.assertIsNone(source)
+            test.assertIsNone(ordinal)
+            continue
+        [(index, record, provisional, obj)] = origins
+        test.assertIs(provisional, flag)
+        test.assertEqual((index, record), (0, 0))
+        test.assertEqual((source, ordinal), (0, 0) if flag is False else (None, None))
+        if obj["kind"] == "text":
+            test.assertEqual(set(obj), {"kind", "value"})
+            values[field] = obj["value"]
+        else:
+            values[field] = obj
+    return values
+
+
+def check_dictionary(test, row, dictionary, point, use):
+    def expand(ref):
+        return dictionary["namespaces"][ref["ontology"]]["iri"] + ref["name"]
+
+    values = evidence(test, row, point.get("provisional"))
+    test.assertEqual(use[5], list(values))
+    test.assertEqual(values.pop("class"), expand(point["class"]))
+    if dictionary["equipment_class"]:
+        test.assertEqual(values.pop("equipment"), expand(dictionary["equipment_class"]))
+    test.assertEqual(values.pop("sourceUnit"), point["unit"])
+    test.assertEqual(use[6][1], point["unit"])
+    if point["qudt_unit"]:
+        test.assertEqual(values.pop("unit"), UNIT + point["qudt_unit"])
+        test.assertEqual(use[6][2], UNIT + point["qudt_unit"])
+    if component := point["component"]:
+        test.assertEqual(
+            values.pop("selector"),
+            {
+                "kind": "component",
+                "component": expand(component),
+                "relation": component["relation"],
+            },
+        )
+    if role := point.get("role"):
+        test.assertEqual(values.pop("selector"), {"kind": "role", **role})
+    if scope := point["belonging"]:
+        test.assertEqual(values.pop("selector"), {"kind": "scope", "value": scope})
+    if method := point.get("derivation"):
+        claim = values.pop("derivation")
+        test.assertEqual(claim["inputs"], [expand(ref) for ref in method["inputs"]])
+        branch = "function" if method["function"] else "computation"
+        test.assertEqual(claim["kind"], branch)
+        test.assertEqual(
+            claim[branch],
+            expand(method[branch]) if branch == "function" else method[branch],
+        )
+    test.assertFalse(values)
+
+
+class BindingEvidence(unittest.TestCase):
+    def test_separate_site_controls(self):
+        sites = [fan_site(case, STAND_IN) for case in FAN_CASES] + list(
+            other_sites(STAND_IN)
+        )
+        self.assertEqual(len(sites), 20)
+        self.assertEqual(
+            set(unique((s["scenario"], s) for s in sites)), set(SITE_RESULTS)
+        )
+        self.assertEqual(
+            digest(encoded(sites)),
+            "ae1ec450e888cacc87c1c6b5837f0aac38695e88fc1bae36d1c28c7f5626f368",
+        )
+        self.assertEqual(
+            digest(encoded(SITE_RESULTS)),
+            "ec72071a9b07f142430e3238d47da39879ced53dfda5dadee7615c65ddc2191d",
+        )
+        counts = Counter()
+        for site in sites:
+            report = SITE_RESULTS[site["scenario"]]
+            self.assertEqual(site["bundle"], report["bundle"])
+            self.assertEqual(
+                sorted(use[1] for use in site["host"]["uses"]),
+                [r["input"] for r in report["rows"]],
+            )
+            known = set(facts(site)) | {
+                "index:414",
+                "index:168",
+                "index:193",
+                "index:360",
+            }
+            for row in report["rows"]:
+                counts[row["decision"]] += 1
+                self.assertEqual(row["facts"], sorted(set(row["facts"])))
+                self.assertTrue(set(row["facts"]) <= known)
+            self.assertEqual(
+                report["eligible"],
+                all(r["decision"] == "determinate" for r in report["rows"]),
+            )
+        self.assertEqual(
+            counts,
+            {"determinate": 6, "ambiguous": 2, "incompatible": 7, "insufficient": 53},
+        )
+
+    def test_permutations_and_mutations(self):
+        site = fan_site("foreign", STAND_IN)
+        original = digest(encoded(site))
+        permuted = copy.deepcopy(site)
+        permuted["triples"].reverse()
+        for array in permuted["host"].values():
+            array.reverse()
+        self.assertNotEqual(original, digest(encoded(permuted)))
+        self.assertEqual(facts(site), facts(permuted))
+        for mutation in (
+            lambda r: r["triples"][0].__setitem__(3, BRICK + "Pump"),
+            lambda r: r["host"]["domains"][0][3].__setitem__(1, "kPa"),
+            lambda r: r["host"]["uses"][0][5].remove("unit"),
+            lambda r: r["host"]["uses"][0][9].clear(),
+        ):
+            changed = copy.deepcopy(site)
+            mutation(changed)
+            self.assertNotEqual(original, digest(encoded(changed)))
+            self.assertNotEqual(facts(site), facts(changed))
+        site["triples"].append(site["triples"][0])
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            facts(site)
+
+    def test_pre_review_transcription_locks(self):
+        # Locks cover decoded notation as well as the expansion code. These
+        # are not the final request hashes or the equipment index digest.
+        self.assertEqual(
+            digest(b"".join(encoded(request(b, STAND_IN)) for b in sorted(REQUESTS))),
+            "36dad5865d8666111cfeef23da20ca8a689b9d0e9b099e907a0ad23652ac92aa",
+        )
+        self.assertEqual(
+            digest(
+                b"".join(
+                    encoded(answer(b, STAND_IN)["result"]) for b in sorted(ANSWERS)
+                )
+            ),
+            "1301a0b7f09a52457c99908aa722dadcd1ad4727568fa08e11e8233b2afa48a5",
+        )
+
+    def test_pinned_sources(self):
+        self.assertEqual(
+            digest((ROOT / "registry.json").read_bytes()),
+            "20b58ed4731a837c0fd4d41457cc5f49566c46cb570cffb5f413891b3ffa04ac",
+        )
+        paths = sorted(
+            [
+                *ROOT.glob("points/*.points.json"),
+                *ROOT.glob("routines/g36/**/interface.json"),
+            ]
+        )
+        listing = "".join(
+            f"{digest(p.read_bytes())}  {p.relative_to(ROOT)}\n" for p in paths
+        )
+        self.assertEqual(
+            digest(listing.encode()),
+            "074152d7dc4e666c777f92d38f5d5799a225d14ebaab40920792036d0a1858d4",
+        )
+        for b in read_json("registry.json")["bundles"]:
+            for f in b["files"]:
+                if f["path"] in ("card.md", "graph.cxf.jsonld"):
+                    self.assertEqual(
+                        digest((ROOT / b["path"] / f["path"]).read_bytes()), f["sha256"]
+                    )
+
+    def test_all_required_uses(self):
+        registry = unique((b["id"], b) for b in read_json("registry.json")["bundles"])
+        self.assertEqual(set(registry), set(REQUESTS))
+        self.assertEqual(set(registry), set(ANSWERS))
+        dictionaries = {
+            str(p.relative_to(ROOT)): read_json(p)
+            for p in ROOT.glob("points/*.points.json")
+        }
+        for d in dictionaries.values():
+            for key, ns in (("brick", BRICK), ("oco", OCO), ("unit", UNIT)):
+                self.assertEqual(d["namespaces"][key]["iri"], ns)
+        flags, outcomes, plans, imports = Counter(), Counter(), Counter(), Counter()
+        definitions = set()
+        for bundle, b in registry.items():
+            with self.subTest(bundle=bundle):
+                req = request(bundle, STAND_IN)
+                book = answer(bundle, digest(encoded(req)))
+                result = book["result"]
+                directory = ROOT / b["path"]
+                card = yaml.safe_load(
+                    (directory / "card.md").read_text().split("---")[1]
+                )
+                self.assertEqual(card["id"], bundle)
+                self.assertEqual(
+                    card["status"],
+                    {"fault": "verified", "routine": "reference"}[b["kind"]],
+                )
+                family = ""
+                points, aliases, connectors = {}, {}, {}
+                if b["kind"] == "fault":
+                    family = f"points/{card['equipment']}.points.json"
+                    visible = [family, *dictionaries[family]["imports"]]
+                    points = unique(
+                        (p["name"], (path, p))
+                        for path in visible
+                        for p in dictionaries[path]["points"]
+                    )
+                    names = card["points"]
+                else:
+                    interface = read_json(directory / "interface.json")
+                    aliases = unique((x["id"], x) for x in interface["types"])
+                    connectors = unique(
+                        (x["id"], x)
+                        for x in interface["connectors"]
+                        if x["direction"] == "input"
+                    )
+                    names = list(connectors)
+                paths = unique((root(bundle) + "." + name, name) for name in names)
+                uses = unique((u[1], u) for u in req["host"]["uses"])
+                records = unique((r["input"], r) for r in result["rows"])
+                self.assertEqual(list(uses), list(paths))
+                self.assertEqual(list(records), sorted(paths))
+                self.assertEqual(req["root"], result["root"])
+                nodes = unique(
+                    (n["@id"], n)
+                    for n in read_json(directory / "graph.cxf.jsonld")["@graph"]
+                )
+                self.assertCountEqual(
+                    [ref["@id"] for ref in nodes[root(bundle)]["S231:hasInput"]],
+                    paths.keys(),
+                )
+                ids = facts(req)
+                src = unique((s[0], s[2]) for s in req["sources"])
+                self.assertTrue(ids.keys().isdisjoint(src))
+                self.assertEqual(
+                    result["eligible"],
+                    all(r["decision"] == "determinate" for r in records.values()),
+                )
+                plans[b["kind"], result["eligible"]] += 1
+                for path, name in paths.items():
+                    row, use, node = records[path], uses[path], nodes[path]
+                    self.assertNotIn("urn:oce:io", node)
+                    self.assertIn(use[0], row["facts"])
+                    self.assertEqual(sorted(set(row["facts"])), row["facts"])
+                    self.assertTrue(set(row["facts"]) <= ids.keys())
+                    self.assertTrue(set(use[8] + use[9]) <= set(use[7]))
+                    self.assertEqual(bool(use[6][0]), bool(use[8]))
+                    self.assertEqual(bool(use[6][1]), bool(use[9]))
+                    self.assertEqual(
+                        row["sources"],
+                        sorted(
+                            {
+                                s
+                                for u in uses.values()
+                                if u[0] in row["facts"]
+                                for s in u[7]
+                            }
+                        ),
+                    )
+                    outcomes[b["kind"], row["decision"]] += 1
+                    if b["kind"] == "fault":
+                        source, point = points[name]
+                        self.assertIn(source, [src[k] for k in use[7]])
+                        definitions.add((source, name))
+                        if source != family:
+                            imports[card["equipment"], source] += 1
+                        flags[point.get("provisional")] += 1
+                        check_dictionary(self, row, dictionaries[source], point, use)
+                        kind = {"real": "Real", "bool": "Boolean", "int": "Integer"}[
+                            point["kind"]
+                        ]
+                        self.assertEqual(ids["d" + use[0][1:]][2]["kind"], kind)
+                        self.assertNotIn("S231:unit", node)
+                        self.assertNotIn("S231:quantity", node)
+                    else:
+                        connector = connectors[name]
+                        self.assertEqual(connector["shape"], {"kind": "scalar"})
+                        self.assertEqual(connector["presence"], {"kind": "always"})
+                        dtype = connector["type"]
+                        alias = aliases[dtype["type"]] if "type" in dtype else dtype
+                        kind = alias.get("primitive", "integer").capitalize()
+                        values = evidence(self, row, None)
+                        self.assertEqual(
+                            use[6][:2], [alias.get("quantity"), alias.get("unit")]
+                        )
+                        self.assertEqual(node.get("S231:unit"), alias.get("unit"))
+                        self.assertEqual(
+                            values,
+                            {"sourceUnit": alias["unit"]} if "unit" in alias else {},
+                        )
+                        if kind == "Integer":
+                            codes = card["integer_codes"][name]
+                            self.assertEqual(use[6][3], MODE)
+                            self.assertEqual(
+                                MODE[1],
+                                [
+                                    [codes[m["id"]], m["id"], m["symbol"]]
+                                    for m in alias["members"]
+                                ],
+                            )
+                    self.assertEqual(node["S231:isOfDataType"]["@id"], "S231:" + kind)
+        self.assertEqual(len(definitions), 179)
+        self.assertEqual(flags, {False: 182, True: 162, None: 23})
+        self.assertEqual(
+            imports,
+            {
+                ("vav", "points/zone.points.json"): 7,
+                ("sys", "points/zone.points.json"): 1,
+            },
+        )
+        self.assertEqual(
+            outcomes,
+            {
+                ("fault", "determinate"): 164,
+                ("fault", "insufficient"): 203,
+                ("routine", "insufficient"): 9,
+            },
+        )
+        self.assertEqual(
+            plans, {("fault", True): 22, ("fault", False): 115, ("routine", False): 2}
+        )
+
+    def test_exact_result_comparator(self):
+        expected = answer("AHU-0031", STAND_IN)["result"]
+        compare(expected, json.loads(encoded(expected)))
+        for operation in (
+            lambda a: a["rows"].pop(),
+            lambda a: a["rows"].append(dict(a["rows"][0], input="urn:extra")),
+            lambda a: a["rows"].append(a["rows"][0]),
+            lambda a: a["rows"].reverse(),
+            lambda a: a.update(eligible=True),
+            lambda a: a.update(eligible=0),
+            lambda a: a.update(bundle="AHU-0001"),
+            lambda a: a["rows"][0].update(input="urn:wrong"),
+            lambda a: a["rows"][0].update(decision="ambiguous"),
+            lambda a: a["rows"][0].update(selected=None),
+            lambda a: a["rows"][0]["candidates"].append(SITE + "s"),
+            lambda a: a["rows"][1]["leads"].clear(),
+            lambda a: a["rows"][1]["reasons"].pop(),
+            lambda a: a["rows"][1]["facts"].pop(),
+            lambda a: a["rows"][1]["sources"].remove("d"),
+            lambda a: a["rows"][0]["claims"][0].__setitem__(2, 1),
+            lambda a: a["rows"][0]["claims"][0][3][0].__setitem__(2, 0),
+            lambda a: a["rows"][0]["claims"][0][3][0][3].update(value=BRICK + "Point"),
+        ):
+            actual = copy.deepcopy(expected)
+            operation(actual)
+            with self.assertRaisesRegex(ValueError, "duplicate|result differs"):
+                compare(expected, actual)
