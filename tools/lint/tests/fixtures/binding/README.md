@@ -39,7 +39,8 @@ next letter is the location, the optional final letter the quantity.
 `!` proposes that singleton instead of discovery. Interface handles have no
 site hits. Each fault site uses the literal class and scale pair of the
 chosen phrase, one type `t<point>`, domain `d<point>`, incoming
-`<owner><point>` and use `u<point>`. Uses require every stated field plus
+`<owner><point>` (`supply148` for owner `u` to avoid a use-ID collision)
+and use `u<point>`. Uses require every stated field plus
 class. `binding_requests.py` lists exact scope triples in `LOCATIONS` and
 device types. `A` is unit, `O` site, `Z` space, `L` loop, `X`, `Q`, `Y`
 devices; lowercase names are their nodes. `a` is unit-owned, `o` site,

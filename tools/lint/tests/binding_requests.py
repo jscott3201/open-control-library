@@ -169,7 +169,8 @@ def site(bundle, term, location, point, host, triples):
         )
         host["service"].append(["serv" + server, SITE + server, served, True])
     typed(point, term.word)
-    triples[owner + point] = [SITE + owner, BRICK + "hasPoint", SITE + point]
+    ownership = "supply" if owner == "u" else owner
+    triples[ownership + point] = [SITE + owner, BRICK + "hasPoint", SITE + point]
     return [None if s == "-" else s for s in (context, anchor, served)]
 
 

@@ -178,7 +178,7 @@ class BindingEvidence(unittest.TestCase):
         # are not the final request hashes or the equipment index digest.
         self.assertEqual(
             digest(b"".join(encoded(request(b, STAND_IN)) for b in sorted(REQUESTS))),
-            "36dad5865d8666111cfeef23da20ca8a689b9d0e9b099e907a0ad23652ac92aa",
+            "a1af74df36ed2f7c364ac8e94f33ec24a8c8d8f9617dd4fcd61aa03630039645",
         )
         self.assertEqual(
             digest(
@@ -186,7 +186,7 @@ class BindingEvidence(unittest.TestCase):
                     encoded(answer(b, STAND_IN)["result"]) for b in sorted(ANSWERS)
                 )
             ),
-            "1301a0b7f09a52457c99908aa722dadcd1ad4727568fa08e11e8233b2afa48a5",
+            "17918cad3bf0be480436493f7fd25158bb298567ecd1238042df69699faa8646",
         )
 
     def test_pinned_sources(self):

@@ -101,7 +101,7 @@ PROOFS = {
     "d": "X x@",
     "y": "Y Z ty servy y@",
     "q": "Q Z tq servq q@",
-    "u": "A Z au tu serva u@",
+    "u": "A Z au tu serva supply@",
     "p": "A ap tp p@",
 }
 # Candidates, leads, decision, selection and reasons are one literal per macro.
