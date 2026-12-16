@@ -1,0 +1,17 @@
+# template; independent use declarations: point:subject:location:requirements:fields
+# then optional constraints and commissioned methods. See binding_synthetic.py.
+fan s:fan:fan:bool:cesu
+temp t:temp:unit:K:ceuq
+ratio x:ratio:unit:%:ceuq
+mode x:mode:unit:mode:ce
+native x:native:unit:native:ce
+pair x:first:unit:K:cesuq y:second:unit:K:ceuq pair:A
+actuator x:cmd:device:%:cesuq y:pos:device:%:cesuq role:X
+process x:value:loop:ratio:cesu y:target:loop:ratio:cesu role:L
+space x:exhaust:exhaust:bool:csu y:supply:supply:bool:csu z:schedule:space:bool:cu pair:Z
+joint x:status:unit:bool:ceu y:status:unit:bool:ceu z:status:unit:bool:ceu joint
+damper x:damper:unit:%:ceuqd maximum:damper
+commands x:commands:plant:%:cuqd maximum:commands
+mixed x:mixed:chiller:%:ceuqd maximum:mixed
+evaporator x:evaporator:hp:°C:ceuqd lookup
+daily x:date:unit:int:cesuqd y:sample:unit:bool:cesud role:A daily

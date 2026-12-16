@@ -101,9 +101,71 @@ or propagation of outcomes. The 20 real-subject site controls are separate
 The strict subclass is a synthetic stipulation only; never add point edges
 to the equipment index.
 
+## Detached synthetic subjects
+
+The other **78 controls** (102 input decisions: 23 determinate, 36
+insufficient, 43 incompatible, 0 ambiguous; 17 eligible plans) are
+independent synthetic contracts, not alterations to registered subjects.
+They specifically need mappings, bounds, claims or native types absent
+from the real corpus. `binding_synthetic.synthetic(case)` gives a detached
+subject reference and request fields. It deliberately has no CXF bytes,
+hash or invented source commit. `binding_private_synthetic.synthetic_result(case)`
+expands only the separately written answer. At qualification Engine must
+supply a faithful synthetic subject or exercise the declaration seam
+privately. Check the declaration and raw hash independently, never substitute
+the registered graph or send these fragments as completed requests.
+
+* `subjects.txt`: key, native kind (Enum includes class), min, max, graph
+  quantity, graph unit, ordered records. `-` is absent. `opaque` is
+  `OCL-Output,1,text/plain,"synthetic"`; `C` and `T` are OCE-Point version
+  1 JSON, explicit false and true. `declarations.txt` gives binding fields
+  in order: key, exact class, equipment, selector, scale, derivation. Same
+  spelling rules as above. Comma lists start with OCO function or `:prose`
+  and continue with ordered input classes. `commissioning.txt` supplies
+  exact computation and role text (`process-role` for process), and
+  independent engineering, branch and population policy by model.
+* `models.txt`: template followed by `point:subject:location:scale:fields`.
+  `cesuqd` means class, equipment, selector, sourceUnit, unit and derivation.
+  `role` and `pair` cite their constraint scope. `joint` supplies three
+  binary tables on six points: equality, equality and inequality. The
+  ordered truth tables are literal; no search runs. `maximum`, `lookup`
+  and `daily` identify the commissioned recipes. For the two shared-class
+  pairs (fan proof and software signals), propose the two intended points
+  explicitly. `joint` proposes two per use. All other uses discover unless
+  the control names an empty proposal.
+* `synthetic.txt` names the scenario and model followed by request edits
+  (or `-`). Reset each time. `binding_synthetic.py` spells out each edit,
+  including the exact fact IDs. No scenario depends on the previous one.
+  `fixture` means this synthetic contract (`commissioning.txt` for use and
+  commissioning evidence), `g` the corresponding future Engine subject.
+  `temp` cites `g` for both graph slots except `no-graph-slots`, which cites
+  `fixture`. The latter uses the same independently specified temperature
+  even with both slots absent.
+* `private/synthetic.txt`: scenario, model, eligible, explicit witness
+  phrase, then `point:claim:outcome:reasons`. The claim handle names a
+  literal in `binding_private_synthetic.py` or a C-form phrasebook entry.
+  `P` selects the point, `Dname` the named recipe; `I` insufficient and
+  `R` incompatible retain the singleton candidate. `E` is empty search
+  and `L` a singleton lead; both insufficient. `J` rejects the two
+  candidates (point and point2). Reasons target null except `unique` and
+  those marked `@` (each stated point); `-` is no local reason. Witness
+  phrases are exact ID lists with optional `-id` or `+id` edits. All rows
+  cite `fixture,g`. Constraint groups share the entire witness list.
+  A missing local service or recipe in a component that actually tests a
+  tuple is different from a blocked component: partners get no invented
+  local diagnostic. A rejected local choice cannot contribute a tested
+  pairing. The conflict and dissent examples count opaque record zero.
+
+The root is `urn:open-control-library:bundle:syn_<model>` with `.x`, `.y`,
+`.z`, `.s` or `.t` appended for each input. Use `SYN-<uppercase model>` as
+the synthetic bundle ID. These are not registry entries. Synthetic method
+selection never computes a signal. No implicit substitution of a proxy
+after loss of pressure, inference of feedback absence or dropping of a
+missing population member is allowed.
+
 ## Reproduce before freeze
 
-In the gate Python environment, run `python -m unittest tools.lint.tests.test_binding_evidence`.
+In the gate Python environment, run `python -m unittest discover -s tools/lint/tests -p 'test_binding*.py'`.
 For inspection use `request(bundle, index_sha256)` in `binding_requests`
 and separately `answer(bundle, digest(encoded(req)))` in `binding_private`
 under `tools.lint.tests`. `encoded` is compact sorted-key UTF-8 JSON plus LF.
@@ -117,6 +179,12 @@ Both inputs and the tracked extension are checked before parsing. Compare
 442 explicit edges and exact bytes against an independent extraction before
 reviewing the separate digest. No synthetic cycle belongs in these bytes.
 Producer key reconciliation (`required_inputs`, `oce doc --json`), native
-boundary and counter tests, cyclic traversal, CLI refusals and actual result
-comparison require Engine or a separately qualified pin. No producer runs
-in this fixture check.
+boundary admission and actual result comparison require Engine or a separately
+qualified pin. The private cycle and shared-path counters cannot be exercised
+by replacing the public pinned index. The Engine owns public index replacement
+refusal, duplicate or dangling request rejection (including deleting a still
+referenced method), byte/term/traversal/assignment/report limits, CLI exits
+and atomic failure. Only that implementation can measure charges and emitted
+bytes, prove equal content ID across record edits, or prove permutation
+invariance of its decisions. The local tests check permutation of fact
+references, request hash sensitivity and answer integrity, not those claims.

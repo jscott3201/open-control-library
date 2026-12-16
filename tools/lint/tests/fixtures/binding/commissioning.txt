@@ -1,0 +1,21 @@
+calendar Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse.
+gate Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point.
+damper Complete served zone list a,b. Use measured positions only.
+mixed Complete modulating two-way valve list a,b on this chiller loop. Use feedback; only where not installed use the documented command fallback.
+commands Complete system list a,b. Use commands only, without a feedback precondition.
+evaporator Select exactly one commissioned R-410A pressure lookup or commissioned evaporator coil temperature proxy. No automatic switch on loss.
+daily Pair instance-local date and supply temperature setpoint gate with independent fan proof.
+actuator Both points on the same device xDevice, normalized closed-to-open travel.
+process A single process loop l with a normalized process and target.
+space Supply AHU serves exhausted space z with this schedule; exhaust owns its proof.
+pair Both temperatures belong to the same AHU. First requires explicit own-equipment type.
+joint x and y agree, y and z agree, z and x differ. Each relation separately satisfiable.
+temp Absolute thermodynamic air temperature in K, QUDT K, inclusive 0 through 400.
+ratio Relative actuator travel, percent of full stroke.
+mode Six local modes in the order and encoding of G36-05-05-COOLING-AIRFLOW-SETPOINT.group_mode.
+native Native Enum Mode with six ordinals.
+fan Fan proof on a supply fan part. StrictFanProof is stipulated strictly below Fan_On_Off_Status, not an index edge.
+subject AHU-0020: Both command and position `brick:isPointOf` the same actuator.
+process-role VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.
+local_day AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively.
+sample_ok AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively.

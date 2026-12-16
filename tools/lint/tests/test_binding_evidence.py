@@ -369,7 +369,16 @@ class BindingEvidence(unittest.TestCase):
     def test_exact_result_comparator(self):
         expected = answer("AHU-0031", STAND_IN)["result"]
         compare(expected, json.loads(encoded(expected)))
+
+        def exchange_pressure_decisions(payload):
+            # Same decision, flag, scale, reason, set of keys and row order.
+            # Only the identity-to-evidence association changes.
+            sensor, setpoint = payload["rows"][2:]
+            sensor["input"], setpoint["input"] = setpoint["input"], sensor["input"]
+            payload["rows"][2:] = [setpoint, sensor]
+
         for operation in (
+            exchange_pressure_decisions,
             lambda a: a["rows"].pop(),
             lambda a: a["rows"].append(dict(a["rows"][0], input="urn:extra")),
             lambda a: a["rows"].append(a["rows"][0]),
@@ -377,6 +386,9 @@ class BindingEvidence(unittest.TestCase):
             lambda a: a.update(eligible=True),
             lambda a: a.update(eligible=0),
             lambda a: a.update(bundle="AHU-0001"),
+            lambda a: a.update(direction="out"),
+            lambda a: a.update(scenario="tie"),
+            lambda a: a.update(root="urn:wrong"),
             lambda a: a["rows"][0].update(input="urn:wrong"),
             lambda a: a["rows"][0].update(decision="ambiguous"),
             lambda a: a["rows"][0].update(selected=None),
