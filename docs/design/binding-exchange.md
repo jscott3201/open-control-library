@@ -267,8 +267,8 @@ Collect all applicable reason pairs once. `x` means the candidate or lead IRI.
 If class is absent, report only `no-confirmed-mapping` (keep all six evidence
 tuples). Claim gaps block selection before site checks; retain hits and facts but
 do not score them. One diagnostic exception: for an asserted derivation with no
-recipe report `missing-derivation` on each hit, even tentative `m`. This
-does not authorize the method. Missing requirements remain gaps on tentative
+recipe, report `missing-derivation` on each hit even across a claim or
+requirement gap. This does not authorize the method. Missing requirements remain gaps on tentative
 rows, but emit no requirement diagnostics until claims pass. Then check requirements
 before candidate tests. A requirement gap gives `insufficient`; do not also
 report missing delivery or `no-candidate` for that use.
@@ -400,8 +400,10 @@ For `p,t`, `R=[null,"Pa","http://qudt.org/vocab/unit/PA",null]`; for `m`,
 slots except synthetic quantity `Pressure` for `p,t` and `dimensionless` for
 `m`. Leave required quantities uncited and null: provisional claims stop
 these rows before requirement checks. Hypothetically confirming the claims
-alone with `Q=[]` still gives `insufficient` on all three Real inputs:
-`missing-quantity-requirement(null)`. Other arrays empty.
+alone with `Q=[]` still gives `insufficient` on all three Real inputs.
+The exact reasons are `missing-quantity-requirement(null)` alone for `p`
+and `t`, and both `missing-derivation(m)` and `missing-quantity-requirement(null)`
+for `m` because its recipe is absent. Other arrays empty.
 The shorthand describes synthetic facts, not installed wiring.
 
 | Suffix | Candidates / leads | Decision, reason codes | Facts (also `A`, `uX`, `dX`, `ta`) |
