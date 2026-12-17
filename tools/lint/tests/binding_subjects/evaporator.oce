@@ -1,0 +1,7 @@
+sequence syn_evaporator
+derived_from none
+in x : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Evaporating_Refrigerant_Saturation_Temperature\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#EvaporatingSaturationTemperature\",\"inputs\":[\"https://brickschema.org/schema/Brick#Pressure_Sensor\",\"https://brickschema.org/schema/Brick#Temperature_Sensor\"]},\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"name\":\"x\",\"provisional\":false,\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+out result_x : Real
+block use_x = CDL.Reals.Abs
+x -> use_x.u
+use_x.y -> result_x

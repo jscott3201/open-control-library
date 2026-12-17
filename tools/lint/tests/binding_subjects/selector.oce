@@ -1,0 +1,7 @@
+sequence syn_fan
+derived_from none
+in s : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"s\",\"provisional\":false,\"sourceUnit\":\"bool\"}")
+out result_s : Boolean
+block use_s = CDL.Logical.Not
+s -> use_s.u
+use_s.y -> result_s
