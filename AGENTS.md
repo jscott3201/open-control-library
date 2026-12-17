@@ -27,8 +27,8 @@ Read in this order, every session, before the first change:
    rule in it names the check that enforces it, or says `not yet checked (L<n>)`, or says `reader`
    where only a reviewer can enforce it.
 3. [`Handoff.md`](Handoff.md), "Boundaries to preserve": what the routine bundles are and are not.
-4. The GitHub issue you are assigned, then its milestone's tracking issue (the issue labelled
-   `tracking` lists the order and the hard dependencies).
+4. The issue you are assigned (Linear team `OCL`, mirrored to GitHub Issues), then its project and
+   milestone; see "Planning and tracking" below.
 5. [Changelog fragments](changelog.d/README.md), for how changes are recorded and cited.
 
 Decisions recorded in an issue or the tracking issue are settled. Do not re-litigate one inside a
@@ -36,13 +36,35 @@ pull request: comment on the issue and keep building.
 
 ---
 
+## Planning and tracking
+
+Since 2026-12-17 the tracker is **Linear** (workspace `aionforgelabs`), team **`OCL`**, which this
+repository shares with `open-control-ontology`. GitHub Issues stay public and sync both ways; GitHub
+Milestones are no longer kept.
+
+- Issues, status, priority and estimates live in Linear. A workstream is a Linear project, and a
+  release is a milestone of the release's name inside the project.
+- `#N` always means the GitHub issue or pull request; a Linear issue is `OCL-N`. Issues open on
+  2026-12-17 kept their number (`OCL-204` is `#204`); later ones differ, and the Linear issue links
+  its GitHub twin. Changelog fragments keep citing the GitHub number.
+- Statuses are Triage, Backlog, **Ready**, In Progress, In Review and Done. Ready means shaped and
+  unblocked, and replaces the `agent-ready` label. Blocked is a "blocked by" relation.
+- An issue labelled `Needs decision` is not started. The answer is a comment that begins
+  "Decision (owner, date)".
+- Only the lead session writes to Linear. Other agents get the issue text in their brief.
+- An `OCL` issue or comment appears on public GitHub: keep absolute paths and private detail out.
+
+The Linear team document "How agents work in Open Control" has the full conventions.
+
+---
+
 ## Milestone work: issue → branch → pull request → merge
 
 Work is executed by agents starting cold, so the process is the same for every work item.
 
-**Pick up.** Work only from an open issue in the current milestone. An issue labelled
-`agent-ready` names its entry points, acceptance checks and a "do not touch" list: those are the
-contract. An issue labelled `blocked` waits on another; read the body. An issue labelled
+**Pick up.** Work only from an issue in status **Ready** in the current milestone. A Ready issue
+names its entry points, acceptance checks and a "do not touch" list: those are the contract. An
+issue that is blocked by another waits on it; read the body. An issue labelled
 `design-note-first` gets a short design note as a **draft pull request** first, and the build waits
 for a review comment.
 
@@ -240,7 +262,7 @@ that shadows a command all pass.
 | `.agents/gate.sh` | The gate. |
 | `.github/scripts/` | The workflow rules check, the `CI OK` result check, the tracked-file scan, the pinned-sources script and their fixtures. |
 
-GitHub is the host: branches, pull requests, issues, milestones and CI live there; use `gh`. Pull
+GitHub is the host: branches, pull requests and CI live there, and its Issues mirror Linear; use `gh`. Pull
 requests merged on the retired Forgejo host share numbers with GitHub's, so cite a pull request or
 issue on GitHub as `(GitHub #N)` outside changelog fragments. Fragments use `(#N)`.
 Released `CHANGELOG.md` sections stay as written.
