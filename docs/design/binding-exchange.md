@@ -1,6 +1,6 @@
 # Offline binding: what goes in, what comes back
 
-**Reviewed Library evidence; Engine binding is not shipped.** [Library #255](https://github.com/jscott3201/open-control-library/issues/255)
+**Offline qualification at the reviewed Engine pin.** [Library #255](https://github.com/jscott3201/open-control-library/issues/255)
 under [#204](https://github.com/jscott3201/open-control-library/issues/204) and
 [Engine #1113](https://github.com/jscott3201/open-control-engine/issues/1113) share
 this contract. The [owner chose explicit triples](https://github.com/jscott3201/open-control-library/issues/255#issuecomment-7784966148).
@@ -8,7 +8,7 @@ The [reviewed plan](https://github.com/jscott3201/open-control-engine/blob/0462b
 asks one question per required input: **which point, if any, can we justify?**
 AHU-0031 has four plausible points but only one justified match. That blocks a plan.
 
-The Library describes a synthetic site. The future Engine producer checks the evidence and reports
+The Library describes a synthetic site. The pinned Engine checks the evidence and reports
 its choices, including why it rejected alternatives. Only the Library sees the
 independently written answers. Start with [the four-point example](#worked-baseline-ahu-0031);
 the tables below specify the revision-1 exchange.
@@ -36,10 +36,51 @@ nine routine uses are insufficient. Neither group has an ambiguous or
 incompatible baseline decision. Only 22 fault plans are eligible.
 
 Neither annotation round trips nor producer output supply answers.
-Only Library tests open them. Later, qualify a reviewed
-producer in a separate pin change, recount and explain drift, compare exact rows
-and eligibility, and run the full gate. Fail duplicate, missing, extra, reassigned
-or changed results. Reconcile all four outcomes separately to 367 and nine.
+Only Library tests open them.
+
+## Qualification against Engine 2fc24871
+
+The [independent freeze](https://github.com/jscott3201/open-control-library/tree/a33e7a54343699719ef4fc425517bcbcb21e6900)
+precedes [Engine #1122](https://github.com/jscott3201/open-control-engine/pull/1122).
+At that squash (`2fc24871`, still 0.12.0), all 376 unlisted required keys
+reconcile by path to `oce doc --json`. Re-emitting 139 graphs and 501 mutants,
+replaying all 1,885 scenarios and comparing fresh receipts and stamps left
+the registered files and registry byte-identical. Only the engine commit in
+`ENGINE_PIN` and the generated package constant changed among pin-dependent data.
+
+| Group | Cases | Inputs | Determinate | Insufficient | Incompatible | Ambiguous | Eligible plans |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Verified faults | 137 | 367 | 164 | 203 | 0 | 0 | 22 |
+| Reference routines | 2 | 9 | 0 | 9 | 0 | 0 | 0 |
+| Registered-subject controls | 22 | 74 | 11 | 54 | 7 | 2 | 2 |
+| Detached controls | 88 | 115 | 27 | 41 | 47 | 0 | 20 |
+
+The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
+16 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
+`bea36f2dee06ece6b7a57700811d931fb701bc5330eb27bcde93e4ce48721794`).
+It sends only subject, public request and pinned index to `oce bind`. It
+compares the exact result, ordered refusal findings and exit twice for 246
+cases: original, then reversed triples, host rows and proposal rows. It rejects
+missing, extra, duplicate, reassigned or altered decisions, witnesses and plans.
+An untrusted index even with a matching request hash, stale subject digest,
+duplicate key and dangling method must fail atomically.
+
+For 85 detached requests, [23 test-only subjects](../../tools/lint/tests/binding_subjects)
+use the public declaration keys in input order as filenames. Each input drives
+a block solely to make it required. The [input checks](../../tools/lint/tests/binding_inputs.py)
+compare literal records, quantity, scale, kind and bounds to the public tables,
+then check effective domains. Six fan variants have different bytes and one
+computation identity. `fixture` cites `commissioning.txt` at the freeze;
+`g` cites the actual checked-out Library commit and raw CXF digest. Fresh
+emission, the checkout and `git show` at that commit must agree. These
+ephemeral requests never replace frozen data.
+
+The remaining three cases compare separate `detached_native_enum_reports`
+results from the pinned `oce-bind` private test. The closed public catalog
+has no synthetic Enum `Mode`; these are not wire cases. Engine equipment
+tests exercise cycles and shared paths privately. No synthetic hierarchy
+enters the public index. Eligibility here proves neither installed wiring
+nor permission to run a controller.
 
 ## Three inputs to the producer
 
@@ -533,7 +574,7 @@ Add `fs2,ts2` without `ds2`: insufficient, only `missing-kind(s2)`, no
   members travel as Integer. Seven Reals have name and source unit, the others
   only name. No class or provisional flag. Neither routine is deployable.
 
-## Proposed CLI and hard stops
+## CLI and hard stops
 
 Extend [oce-report/1](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/leverage/oce-cli/README.md#the-json-report-schema-oce-report1)
 with `command:"bind"`. JSON stdout has `tool:"oce"`, `schema:"oce-report/1"`,

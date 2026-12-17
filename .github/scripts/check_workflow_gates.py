@@ -157,6 +157,8 @@ PR_GATE = {
         "python3 tools/generate_registry.py --check",
         "python3 tools/lint/verification_coverage.py",
         "python3 -m tools.lint.tests.semantic_candidate",
+        "cargo test --locked --manifest-path ../open-control/Cargo.toml --target-dir target/oce-build -p oce-bind --lib equipment::",
+        "python3 -m tools.lint.tests.binding_qualification",
         (
             "python3 tools/lint/g36_source.py --check"
             " --release-root ../modelica-buildings-release"

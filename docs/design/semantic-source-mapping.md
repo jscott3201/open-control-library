@@ -6,9 +6,11 @@ under [GitHub #204](https://github.com/jscott3201/open-control-library/issues/20
 650 typed records plus 266 opaque descriptions. The independent oracle landed in
 [GitHub #253](https://github.com/jscott3201/open-control-library/pull/253). The
 [engine design](https://github.com/jscott3201/open-control-engine/blob/2fe104f3/docs/design/semantic-records.md)
-defines exchange, not what this library can assert. The library uses the landed
+defines exchange, not what this library can assert. The original qualification used
 [Engine PR #1109](https://github.com/jscott3201/open-control-engine/pull/1109)
 commit `7be709bcf7049dc3c9b9870656b8c7c8a231f2af` (0.12.0).
+The [binding qualification](binding-exchange.md#qualification-against-engine-2fc24871)
+advanced the pin without changing the source mapping.
 
 ## What we can say
 

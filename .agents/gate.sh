@@ -181,6 +181,8 @@ engine_step 'probe pinned oce input identifier limit' python3 -m unittest tools.
 engine_step 'bundle index matches pinned schema, cards and files' python3 tools/generate_registry.py --check
 engine_step 'every registered bundle verified with pinned oce' python3 tools/lint/verification_coverage.py
 engine_step 'boundary records, author and loaded exchanges and projection' python3 -m tools.lint.tests.semantic_candidate
+engine_step 'equipment traversal including cycles and shared paths' cargo test --locked --manifest-path ../open-control/Cargo.toml --target-dir target/oce-build -p oce-bind --lib equipment::
+engine_step 'offline binding reports against independent evidence' python3 -m tools.lint.tests.binding_qualification
 
 engine_step 'G36 source inventory' \
   python3 tools/lint/g36_source.py --check \
@@ -227,6 +229,9 @@ PY
     sed 's/^/  /' target/gate/verification-coverage.txt
   else
     echo '  verifier coverage: no completed report'
+  fi
+  if [ -s target/gate/binding-qualification.txt ]; then
+    sed 's/^/  /' target/gate/binding-qualification.txt
   fi
 }
 
