@@ -1,0 +1,81 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:syn_evaporator",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_evaporator.x"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_evaporator.result_x"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_evaporator.use_x"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.12.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_evaporator.use_x",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Abs",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_evaporator.use_x.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_evaporator.use_x.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_evaporator.use_x.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_evaporator.use_x.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_evaporator.result_x"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_evaporator.x",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Evaporating_Refrigerant_Saturation_Temperature\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#EvaporatingSaturationTemperature\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Pressure_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Temperature_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#HVAC_Equipment\\\",\\\"name\\\":\\\"x\\\",\\\"provisional\\\":false,\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_evaporator.use_x.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_evaporator.result_x",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

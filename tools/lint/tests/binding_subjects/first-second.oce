@@ -1,0 +1,12 @@
+sequence syn_pair
+derived_from none
+in x : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"component\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"x\",\"provisional\":false,\"relation\":\"own equipment\",\"sourceUnit\":\"K\",\"unit\":\"http://qudt.org/vocab/unit/K\"}")
+in y : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Return_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"y\",\"provisional\":false,\"sourceUnit\":\"K\",\"unit\":\"http://qudt.org/vocab/unit/K\"}")
+out result_x : Real
+out result_y : Real
+block use_x = CDL.Reals.Abs
+block use_y = CDL.Reals.Abs
+x -> use_x.u
+use_x.y -> result_x
+y -> use_y.u
+use_y.y -> result_y

@@ -1,0 +1,7 @@
+sequence syn_commands
+derived_from none
+in x : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Max_Cooling_Valve_Commanded_Position\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#MaximumValue\",\"inputs\":[\"https://brickschema.org/schema/Brick#Valve_Position_Command\"]},\"name\":\"x\",\"provisional\":false,\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out result_x : Real
+block use_x = CDL.Reals.Abs
+x -> use_x.u
+use_x.y -> result_x

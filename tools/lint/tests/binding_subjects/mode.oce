@@ -1,0 +1,7 @@
+sequence syn_mode
+derived_from none
+in x : Integer @min 1 @max 6 @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Operating_Mode_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"x\",\"provisional\":false}")
+out result_x : Integer
+block use_x = CDL.Integers.Abs
+x -> use_x.u
+use_x.y -> result_x

@@ -215,6 +215,12 @@ jobs:
       - name: Check boundary records through author and loaded exchange and documentation
         run: python3 -m tools.lint.tests.semantic_candidate
 
+      - name: Exercise pinned equipment traversal including cycles and shared paths
+        run: python3 -m tools.lint.tests.binding_traversal
+
+      - name: Compare offline binding reports with independent Library evidence
+        run: python3 -m tools.lint.tests.binding_qualification
+
       - name: Verify G36 source inventory
         run: |
           python3 tools/lint/g36_source.py --check \

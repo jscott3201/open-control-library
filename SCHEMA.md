@@ -796,10 +796,16 @@ site requests and all 161 private envelopes, each bound by `request_sha256`
 to its exact request. `tools/lint/tests/test_binding_evidence.py` checks
 these hashes, source identity, coverage, claim transcriptions, witness
 references, counts and sensitivity. `tools/lint/tests/test_binding_synthetic.py` checks
-the detached synthetic declaration and decision fixtures; only Engine can
-provide synthetic subjects for the wire exchange. Independent review covers
-quantity citations, site facts, each decision and joint eligibility. No binding or
-deployment qualification follows from these checks.
+the detached synthetic declaration and decision fixtures. Independent review covers
+quantity citations, site facts, each decision and joint eligibility.
+
+`tools/lint/tests/binding_qualification.py` compares all 249 results (565 inputs)
+and plans to the frozen answers. It checks 246 CLI cases including permutations,
+plus three native Enum cases through the pinned Engine's private test seam.
+`tools/lint/tests/binding_inputs.py` checks required paths and the 23 test-only
+subjects against their public declarations, fresh Engine emission and committed
+bytes. See [qualification and counts](https://github.com/jscott3201/open-control-library/blob/development/docs/design/binding-exchange.md#qualification-against-engine-2fc24871).
+This is synthetic offline evidence only. Neither reference routine is deployable.
 
 ## Registries
 
@@ -1275,9 +1281,9 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`7be709bc`, engine version `0.12.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`2fc24871`, engine version `0.12.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CXF export,
-`oce doc --json`, the `S231#` vocabulary and the
+`oce doc --json`, `oce bind`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;
 no contract here relies on an unpinned engine branch. The routines were written by hand,
 without importing `hasInstance`. Port spelling follows the pinned catalog (G-5).

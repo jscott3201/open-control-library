@@ -1,0 +1,7 @@
+sequence syn_damper
+derived_from none
+in x : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Max_Zone_Damper_Position\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#MaximumValue\",\"inputs\":[\"https://brickschema.org/schema/Brick#Damper_Position_Sensor\"]},\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"x\",\"provisional\":false,\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out result_x : Real
+block use_x = CDL.Reals.Abs
+x -> use_x.u
+use_x.y -> result_x

@@ -1,0 +1,12 @@
+sequence syn_daily
+derived_from none
+in x : Integer @min 0 @max 2147483647 @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#SoftwareSignal\",\"derivation\":{\"computation\":\"Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse.\",\"inputs\":[]},\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"x\",\"provisional\":false,\"role\":{\"binds\":\"AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively.\",\"name\":\"local_day\"},\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+in y : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#SoftwareSignal\",\"derivation\":{\"computation\":\"Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point.\",\"inputs\":[\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Setpoint\",\"https://brickschema.org/schema/Brick#Supply_Air_Static_Pressure_Setpoint\",\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\",\"https://brickschema.org/schema/Brick#Speed_Sensor\"]},\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"y\",\"provisional\":false,\"role\":{\"binds\":\"AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively.\",\"name\":\"sample_ok\"},\"sourceUnit\":\"bool\"}")
+out result_x : Integer
+out result_y : Boolean
+block use_x = CDL.Integers.Abs
+block use_y = CDL.Logical.Not
+x -> use_x.u
+use_x.y -> result_x
+y -> use_y.u
+use_y.y -> result_y

@@ -1,0 +1,12 @@
+sequence syn_actuator
+derived_from none
+in x : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Position_Command\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"x\",\"provisional\":false,\"role\":{\"binds\":\"AHU-0020: Both command and position `brick:isPointOf` the same actuator.\",\"name\":\"subject\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+in y : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Position_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"y\",\"provisional\":false,\"role\":{\"binds\":\"AHU-0020: Both command and position `brick:isPointOf` the same actuator.\",\"name\":\"subject\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out result_x : Real
+out result_y : Real
+block use_x = CDL.Reals.Abs
+block use_y = CDL.Reals.Abs
+x -> use_x.u
+use_x.y -> result_x
+y -> use_y.u
+use_y.y -> result_y
