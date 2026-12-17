@@ -79,7 +79,10 @@ def check_cli(process, expected=None, *, error=None):
             ],
         )
         status = 0 if expected["eligible"] else 1
-    if process.returncode != status or encoded(report) != encoded(envelope):
+    expected_stdout = (
+        json.dumps(envelope, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    ).encode("utf-8")
+    if process.returncode != status or process.stdout != expected_stdout:
         raise ValueError(
             f"unexpected bind exit {process.returncode} or envelope: {report}"
         )

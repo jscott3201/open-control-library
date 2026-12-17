@@ -63,7 +63,9 @@ compares the exact result, ordered refusal findings and exit twice for 246
 cases: original, then reversed triples, host rows and proposal rows. It rejects
 missing, extra, duplicate, reassigned or altered decisions, witnesses and plans.
 An untrusted index even with a matching request hash, stale subject digest,
-duplicate key and dangling method must fail atomically.
+duplicate key and dangling method must fail atomically. For exits 0, 1 and 2,
+the consumer checks JSON stdout byte for byte: literal UTF-8, sorted keys,
+two-space indentation and exactly one final LF.
 
 For 85 detached requests, [23 test-only subjects](../../tools/lint/tests/binding_subjects)
 use the public declaration keys in input order as filenames. Each input drives

@@ -1,5 +1,6 @@
 """Negative controls for the consumer, without running a producer."""
 
+import json
 import unittest
 from copy import deepcopy
 from subprocess import CompletedProcess
@@ -9,6 +10,12 @@ from tools.lint.tests.binding_literals import encoded, read_json
 from tools.lint.tests.binding_private_synthetic import synthetic_result
 from tools.lint.tests.binding_qualification import check_cli, enum_reports
 from tools.lint.tests.binding_synthetic import BOUNDS, synthetic
+
+
+def stdout(report):
+    return (
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    ).encode()
 
 
 class BindingQualification(unittest.TestCase):
@@ -54,7 +61,7 @@ class BindingQualification(unittest.TestCase):
             "findings": [],
             "result": answer,
         }
-        raw = encoded(report)
+        raw = stdout(report)
 
         def check(data, status=0):
             check_cli(CompletedProcess([], status, data), answer)
@@ -62,8 +69,8 @@ class BindingQualification(unittest.TestCase):
         check(raw)
         with self.assertRaises(ValueError):
             check(raw, 1)
-        with self.assertRaises(ValueError):
-            check(b'{"ok":false,' + raw[1:])
+        with self.assertRaisesRegex(ValueError, "duplicate ok"):
+            check(raw.replace(b'  "ok": true,', b'  "ok": false,\n  "ok": true,'))
         for edit in (
             lambda r: r.update(ok=1),
             lambda r: r.update(findings=[{}]),
@@ -83,7 +90,48 @@ class BindingQualification(unittest.TestCase):
             changed = deepcopy(report)
             edit(changed)
             with self.assertRaises(ValueError):
-                check(encoded(changed))
+                check(stdout(changed))
+
+    def test_error_stdout_requires_sorted_two_space_json_and_one_lf(self):
+        raw = b"""{
+  "command": "bind",
+  "errors": [
+    {
+      "code": "invalid-request",
+      "detail": "duplicate",
+      "span": null
+    }
+  ],
+  "findings": [],
+  "input": "request.json",
+  "ok": false,
+  "schema": "oce-report/1",
+  "tool": "oce"
+}
+"""
+
+        def check(data):
+            check_cli(
+                CompletedProcess([], 2, data), error=("invalid-request", "duplicate")
+            )
+
+        check(raw)
+        for defect, changed in (
+            (
+                "key order",
+                raw.replace(
+                    b'  "schema": "oce-report/1",\n  "tool": "oce"',
+                    b'  "tool": "oce",\n  "schema": "oce-report/1"',
+                ),
+            ),
+            ("indent", raw.replace(b'      "span"', b'    "span"')),
+            ("missing LF", raw[:-1]),
+            ("extra LF", raw + b"\n"),
+        ):
+            with self.subTest(defect=defect):
+                self.assertEqual(json.loads(changed), json.loads(raw))
+                with self.assertRaises(ValueError):
+                    check(changed)
 
     def test_atomic_error_cannot_carry_decisions(self):
         report = {
@@ -98,10 +146,10 @@ class BindingQualification(unittest.TestCase):
             "findings": [],
         }
         error = ("invalid-request", "duplicate")
-        check_cli(CompletedProcess([], 2, encoded(report)), error=error)
+        check_cli(CompletedProcess([], 2, stdout(report)), error=error)
         report["result"] = synthetic_result("fan-proof")
         with self.assertRaises(ValueError):
-            check_cli(CompletedProcess([], 2, encoded(report)), error=error)
+            check_cli(CompletedProcess([], 2, stdout(report)), error=error)
 
     def test_refusal_must_identify_the_right_input_and_decision(self):
         answer = synthetic_result("conflicting-classes")
@@ -123,7 +171,7 @@ class BindingQualification(unittest.TestCase):
             "findings": [finding],
             "result": answer,
         }
-        check_cli(CompletedProcess([], 1, encoded(report)), answer)
+        check_cli(CompletedProcess([], 1, stdout(report)), answer)
         for findings in (
             [],
             [finding, finding],
@@ -132,7 +180,7 @@ class BindingQualification(unittest.TestCase):
         ):
             report["findings"] = findings
             with self.assertRaises(ValueError):
-                check_cli(CompletedProcess([], 1, encoded(report)), answer)
+                check_cli(CompletedProcess([], 1, stdout(report)), answer)
 
     def test_private_seam_reports_exactly_once(self):
         cases = ["enum-class", "enum-range", "enum-equal"]
