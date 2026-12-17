@@ -3,13 +3,23 @@
 import json
 import unittest
 from copy import deepcopy
+from pathlib import Path
 from subprocess import CompletedProcess
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from tools.lint.tests.binding_inputs import SUBJECTS_DIR, check_declarations
+from tools.lint.tests import binding_inputs
+from tools.lint.tests.binding_inputs import (
+    SUBJECTS_DIR,
+    VerifiedSubject,
+    check_declarations,
+    detached,
+)
 from tools.lint.tests.binding_literals import encoded, read_json
 from tools.lint.tests.binding_private_synthetic import synthetic_result
 from tools.lint.tests.binding_qualification import check_cli, enum_reports
 from tools.lint.tests.binding_synthetic import BOUNDS, synthetic
+from tools.lint.tests.binding_traversal import CONTROLS, check_traversal
 
 
 def stdout(report):
@@ -19,6 +29,45 @@ def stdout(report):
 
 
 class BindingQualification(unittest.TestCase):
+    def test_traversal_requires_each_named_pass_even_on_successful_exit(self):
+        passes = [f"test equipment::tests::{name} ... ok" for name in CONTROLS]
+        check_traversal("\n".join(reversed(passes)))
+        with self.assertRaises(ValueError):
+            check_traversal("running 0 tests\ntest result: ok. 0 passed; 0 failed")
+        for line in passes:
+            for replacement in (
+                "",
+                line.replace("... ok", "... ignored"),
+                line + "\n" + line,
+            ):
+                with self.assertRaises(ValueError):
+                    check_traversal("\n".join(passes).replace(line, replacement))
+
+    def test_commissioning_is_pinned_independently_of_the_listing(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "commissioning.txt"
+            path.write_bytes(binding_inputs.COMMISSION.read_bytes() + b"\n")
+            with (
+                patch.object(binding_inputs, "COMMISSION", path),
+                self.assertRaisesRegex(ValueError, "source digest mismatch"),
+            ):
+                detached("temperature", "HEAD", Path(tmp), {})
+
+    def test_cached_subject_cannot_cover_a_different_root_or_input_key(self):
+        req = synthetic("temperature")
+        identity = ("HEAD", req["root"], (("t", "temp"),), (req["root"] + ".t",))
+        cache = {"temp": VerifiedSubject(identity, "unused", "unused")}
+        subject, _ = detached("temperature", "HEAD", Path("."), cache)
+        self.assertEqual(subject.name, "temp.cxf.jsonld")
+        for change in ({"root": "urn:other"}, {"declarations": {"other": "temp"}}):
+            with (
+                patch.object(
+                    binding_inputs, "synthetic", return_value={**req, **change}
+                ),
+                self.assertRaisesRegex(ValueError, "identity collision"),
+            ):
+                detached("temperature", "HEAD", Path("."), cache)
+
     def test_emitted_literals_and_effective_bounds_must_both_match(self):
         request = synthetic("temperature")
         root = request["root"]

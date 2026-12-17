@@ -20,6 +20,7 @@ from tools.lint.tests.binding_private_sites import frozen_answers
 from tools.lint.tests.binding_private_synthetic import synthetic_result
 from tools.lint.tests.binding_sites import frozen_requests
 from tools.lint.tests.binding_synthetic import CASES
+from tools.lint.tests.binding_traversal import engine_tests
 from tools.lint.tests.test_binding_evidence import compare
 
 TOTALS = {
@@ -142,26 +143,7 @@ def enum_reports(output):
 
 def native():
     # Run only after the standalone Engine build/test steps release their Cargo locks.
-    return enum_reports(
-        subprocess.check_output(
-            [
-                "cargo",
-                "test",
-                "--locked",
-                "--manifest-path",
-                "../open-control/Cargo.toml",
-                "--target-dir",
-                "target/oce-build",
-                "-p",
-                "oce-bind",
-                "--lib",
-                "detached_native_enum_reports",
-                "--",
-                "--nocapture",
-            ],
-            cwd=ROOT,
-        )
-    )
+    return enum_reports(engine_tests("detached_native_enum_reports", "--nocapture"))
 
 
 def summary(groups):
@@ -259,11 +241,13 @@ def prove(scratch):
             groups["detached controls"].append(actual)
         except Exception as exc:
             raise ValueError(f"{case}: {exc}") from exc
+    if len(verified) != 23:
+        raise ValueError("unexpected detached subject count")
     fan = [
         verified[k]
         for k in ("fan", "opaque", "dissent", "conflict", "tentative", "selector")
     ]
-    if len({raw for raw, _ in fan}) != len(fan) or len({cid for _, cid in fan}) != 1:
+    if len({v.sha for v in fan}) != len(fan) or len({v.content for v in fan}) != 1:
         raise ValueError(
             "record mutations must change bytes at equal computation identity"
         )

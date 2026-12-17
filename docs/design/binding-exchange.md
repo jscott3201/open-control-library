@@ -72,7 +72,10 @@ use the public declaration keys in input order as filenames. Each input drives
 a block solely to make it required. The [input checks](../../tools/lint/tests/binding_inputs.py)
 compare literal records, quantity, scale, kind and bounds to the public tables,
 then check effective domains. Six fan variants have different bytes and one
-computation identity. `fixture` cites `commissioning.txt` at the freeze;
+computation identity. `fixture` cites `commissioning.txt` at `a33e7a54`.
+The consumer independently verifies its raw SHA-256
+`f0ae3d40d6ee2a3ead49449b59a37aa294f1a91f5cc427aa71c302557d033aef`
+without fetching history, even if the aggregate listing changes.
 `g` cites the actual checked-out Library commit and raw CXF digest. Fresh
 emission, the checkout and `git show` at that commit must agree. These
 ephemeral requests never replace frozen data.
@@ -80,8 +83,10 @@ ephemeral requests never replace frozen data.
 The remaining three cases compare separate `detached_native_enum_reports`
 results from the pinned `oce-bind` private test. The closed public catalog
 has no synthetic Enum `Mode`; these are not wire cases. Engine equipment
-tests exercise cycles and shared paths privately. No synthetic hierarchy
-enters the public index. Eligibility here proves neither installed wiring
+tests exercise cycles and shared paths privately. The gate requires all three
+named traversal controls to report a pass, including the visited-edge charge
+test. No synthetic hierarchy enters the public index.
+Eligibility here proves neither installed wiring
 nor permission to run a controller.
 
 ## Three inputs to the producer
@@ -193,11 +198,11 @@ context and loop anchor. The imported zone reading uses its own space.
 
 ### Required versus delivered values
 
-Use the [native domain shapes](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/leverage/oce-cli/engineering.md#reading-the-reports).
+Use the [native domain shapes](https://github.com/jscott3201/open-control-engine/blob/2fc248710b028aa5656e33e05a996dbf603b7d40/crates/leverage/oce-cli/engineering.md#reading-the-reports).
 Join `engine.io().required_inputs()` (`InputDefinition.value_type,min,max`)
-by exact `path` to [`engine.topology().boundary_inputs`](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/oce-api/src/topology.rs#L86-L119)
+by exact `path` to [`engine.topology().boundary_inputs`](https://github.com/jscott3201/open-control-engine/blob/2fc248710b028aa5656e33e05a996dbf603b7d40/crates/oce-api/src/topology.rs#L69-L119)
 (`DeclaredInput.quantity,unit`). Use effective spellings, never a sink,
-list position or [display unit](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/oce-api/src/io.rs#L108-L122).
+list position or [display unit](https://github.com/jscott3201/open-control-engine/blob/2fc248710b028aa5656e33e05a996dbf603b7d40/crates/oce-api/src/io.rs#L108-L122).
 Require the same delivered kind and a contained range; null Real endpoints
 mean unbounded. Native Enum requires identical class and ordinal range.
 `engineering` on both sides is `[quantity,scale,qudt_unit,enum]`, nullable
@@ -305,7 +310,7 @@ from those six, always including class. Also require every present binding
 field; the request cannot waive one. An absent optional field imposes nothing.
 Each tuple is `[field,effective_source,effective_ordinal,origins]`, with origins
 `[source_index,record_ordinal,provisional,value]` in evidence order. Copy
-`value` as the [whole CLI claim object](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/leverage/oce-cli/src/commands/inventory/evidence.rs),
+`value` as the [whole CLI claim object](https://github.com/jscott3201/open-control-engine/blob/2fc248710b028aa5656e33e05a996dbf603b7d40/crates/leverage/oce-cli/src/commands/inventory/evidence.rs#L29-L75),
 including selector or derivation; never splice records. A missing flag is null.
 `effective_source` indexes that field's sources; `effective_ordinal` indexes
 **all** records including opaque ones, both zero-based. Both null if unresolved;
@@ -578,8 +583,8 @@ Add `fs2,ts2` without `ds2`: insufficient, only `missing-kind(s2)`, no
 
 ## CLI and hard stops
 
-Extend [oce-report/1](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/leverage/oce-cli/README.md#the-json-report-schema-oce-report1)
-with `command:"bind"`. JSON stdout has `tool:"oce"`, `schema:"oce-report/1"`,
+The [oce-report/1 envelope](https://github.com/jscott3201/open-control-engine/blob/2fc248710b028aa5656e33e05a996dbf603b7d40/crates/leverage/oce-cli/README.md#the-json-report-schema-oce-report1)
+uses `command:"bind"`. JSON stdout has `tool:"oce"`, `schema:"oce-report/1"`,
 `input` exactly the request path, `command`, `ok`, `findings`, `errors` and,
 only on completion, `result` above. Sorted keys, two spaces, final LF.
 Examples use a synthetic confirmed fan-only case and the four-use case above:
@@ -606,7 +611,7 @@ Inclusive limits per invocation, in check order:
 
 | `binding-limit` detail | Count |
 | --- | --- |
-| `request-bytes`, `subject-bytes`, `index-bytes` | Raw 4 MiB, [8 MiB `oce_api::MAX_CXF_BYTES`](https://github.com/jscott3201/open-control-engine/blob/7be709bc/crates/oce-api/src/admission.rs), 4 MiB respectively; read at most one extra byte each. |
+| `request-bytes`, `subject-bytes`, `index-bytes` | Raw 4 MiB, [8 MiB `oce_api::MAX_CXF_BYTES`](https://github.com/jscott3201/open-control-engine/blob/2fc248710b028aa5656e33e05a996dbf603b7d40/crates/oce-api/src/admission.rs#L22), 4 MiB respectively; read at most one extra byte each. |
 | `term-bytes`, `terms` | 1,024 UTF-8 bytes per decoded IRI; 65,536 distinct across request and index together. Count every IRI slot including predicates, root, inputs, points, function, class and QUDT IRIs once by exact bytes; exclude IDs, text, paths and CXF internals. |
 | `triples`, `edges` | 16,384 site rows, 32,768 index pairs before deduplication. |
 | `traversal` | 262,144 edge examinations. For each distinct asserted type needing a non-equal equipment test, in byte order, exhaust upward FIFO breadth-first once; mark visited on enqueue, parents sorted. Charge before each edge, even to visited nodes. Cache by start type across uses. Equality and cache hits cost zero. |

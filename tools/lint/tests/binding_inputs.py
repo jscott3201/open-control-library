@@ -3,8 +3,9 @@
 import json
 import subprocess
 from pathlib import Path
+from typing import NamedTuple
 
-from tools.lint.tests.binding_index import INDEX_SHA256
+from tools.lint.tests.binding_index import INDEX_SHA256, checked
 from tools.lint.tests.binding_literals import (
     DATA,
     OCO,
@@ -28,6 +29,13 @@ OCE = ROOT / "target/gate/oce-tools/bin/oce"
 SUBJECTS_DIR = Path(__file__).parent / "binding_subjects"
 FREEZE = "a33e7a54343699719ef4fc425517bcbcb21e6900"
 COMMISSION = DATA / "commissioning.txt"
+COMMISSION_SHA256 = "f0ae3d40d6ee2a3ead49449b59a37aa294f1a91f5cc427aa71c302557d033aef"
+
+
+class VerifiedSubject(NamedTuple):
+    identity: tuple
+    sha: str
+    content: str
 
 
 def inventory(subject, request):
@@ -141,12 +149,22 @@ def check_declarations(data, root, declarations, inventory_rows):
 
 
 def detached(case, commit, scratch, verified):
+    checked(COMMISSION, COMMISSION_SHA256)
     request = synthetic(case)
     declarations = request.pop("declarations")
     stem = "-".join(declarations.values())
+    identity = (
+        commit,
+        request["root"],
+        tuple(declarations.items()),
+        tuple(use[1] for use in request["host"]["uses"]),
+    )
     subject = SUBJECTS_DIR / (stem + ".cxf.jsonld")
     path = subject.relative_to(ROOT).as_posix()
-    if stem not in verified:
+    if stem in verified:
+        if verified[stem].identity != identity:
+            raise ValueError(f"{stem}: detached subject identity collision")
+    else:
         source = SUBJECTS_DIR / (stem + ".oce")
         emitted = scratch / subject.name
         subprocess.run(
@@ -167,8 +185,8 @@ def detached(case, commit, scratch, verified):
             raise ValueError(f"{path}: commit, checkout and fresh emission disagree")
         content, inputs = inventory(subject, request)
         check_declarations(raw, request["root"], declarations, inputs)
-        verified[stem] = digest(raw), content
-    sha, _ = verified[stem]
+        verified[stem] = VerifiedSubject(identity, digest(raw), content)
+    sha = verified[stem].sha
     request.update(
         schema="oce/bind/v1",
         cxf_sha256=sha,
@@ -178,7 +196,7 @@ def detached(case, commit, scratch, verified):
                 "fixture",
                 FREEZE,
                 COMMISSION.relative_to(ROOT).as_posix(),
-                digest(COMMISSION.read_bytes()),
+                COMMISSION_SHA256,
             ],
             ["g", commit, path, sha],
         ],
