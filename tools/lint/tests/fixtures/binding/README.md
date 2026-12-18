@@ -6,8 +6,9 @@ This is **frozen Library evidence**, not producer output. `5ce3e70e` through
 checks pin the registry (including card and CXF hashes) and the sorted
 `sha256␠␠path LF` listing of 15 dictionaries and two interfaces. No annotation
 or prior subject table supplies answers. Two reviewers cleared the independently
-authored decisions at `376f320` before the index and envelope freeze. Never
-bless a difference by rerunning a writer.
+authored decisions at `376f320` before the index and envelope freeze. A bundle
+change that an issue calls for re-pins by the steps under [Re-pins](#re-pins).
+Never bless any other difference by rerunning a writer.
 
 | Baseline | Bundles | Determinate | Insufficient | Incompatible | Ambiguous | Eligible |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -209,6 +210,36 @@ The two control sets total **110 scenarios, 189 decisions** (38 determinate,
 scope, site and host references. Instance endpoints, scope nodes and recipe
 outputs declare site nodes; a type object's class IRI does not.
 
+## Re-pins
+
+A bundle change that an issue calls for moves the requests that cite that
+bundle. Re-pin in four steps, and record them in the table below.
+
+1. Measure an export of the base commit and the branch with
+   `python3 tools/lint/tests/binding_locks.py BASE_ROOT BRANCH_ROOT`. On the
+   base it must reproduce every committed lock.
+2. Show the 161 answer bodies byte-identical, or list each one that moved and
+   why.
+3. Cite each changed source at the branch commit that introduced its bytes,
+   in `REPINS` (`binding_literals.py`). The request format needs a 40-hex
+   commit, the squash commit is unknown before the merge, and GitHub keeps
+   the branch commit under the pull request's head ref. Every other source
+   keeps `5ce3e70e`.
+4. In the same change, update every lock that moved: the two aggregates
+   below, also in `binding_sites.py` and `binding_private_sites.py`; the
+   baseline request and `registry.json` digests in `test_binding_evidence.py`;
+   and, because this file changes, the fixture listing digest in
+   `binding_qualification.py` and the exchange note.
+
+| Issue | Requests that moved | Fields that moved | Answer bodies | Cited commit |
+| --- | --- | --- | --- | --- |
+| [#266](https://github.com/jscott3201/open-control-library/issues/266) | `AHU-0004` and `FCU-0001`, `base` | `cxf_sha256`; commit and digest of `c` and `g`; the envelopes' `request_sha256` | 161 of 161 byte-identical | `76388feb`, reachable from the head ref of the pull request that closes #266 |
+
+For #266, which moved both rules to sampled counters, the script reproduced
+all six committed locks on base `48bc61c`. On the branch only the two `base`
+requests and their envelopes moved. Their `d` source and every other request
+are byte-identical, and the baseline answer digest is still `17918cad`.
+
 ## Reproduce the freeze
 
 In the gate Python environment with the pinned `target/ontology/Brick.ttl`
@@ -226,8 +257,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `3e5d0003bf154522d847c1d6d68d3b2e4bdec76eeb917d8d5ba4262134b93846` |
-| 161 private answer envelopes | `6aa065ec386173bc6b90fe51cb297bf7663657583deee0440a6aad92806e2aa3` |
+| 161 complete requests | `8e023ded026a3fa2b832ee77d7e69e6bada299e2e533fe3df2b59936cc6e1f02` |
+| 161 private answer envelopes | `98781ef4622c122255498ceb5808fa8131d0b289a924a503d1bc9eea6ddc639f` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

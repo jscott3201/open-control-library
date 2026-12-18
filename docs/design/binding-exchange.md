@@ -57,7 +57,7 @@ the registered files and registry byte-identical. Only the engine commit in
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 16 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`bea36f2dee06ece6b7a57700811d931fb701bc5330eb27bcde93e4ce48721794`).
+`d9b11aca5ba35c124fdce04797ff712ea651a3d891d946fa9f704eb892a7a28b`).
 It sends only subject, public request and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 246
 cases: original, then reversed triples, host rows and proposal rows. It rejects
