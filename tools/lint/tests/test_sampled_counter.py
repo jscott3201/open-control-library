@@ -5,25 +5,30 @@ import contextlib
 import io
 import json
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest import mock
 
+from tools import sampled_counter
 from tools.sampled_counter import (
     GUARD_SHIFT,
-    MAX_LIMIT,
-    MAX_STAGES,
     WINDOW_VALID,
     Counter,
     CounterError,
     Lane,
     block,
+    check_size,
     main,
     real,
     write,
 )
 
+ROOT = Path(__file__).resolve().parents[3]
+TOOL = ROOT / "tools/sampled_counter.py"
 FIXTURE = Path(__file__).resolve().parent / "fixtures/sampled_counter/pmp_0004"
 PMP_BASE = (FIXTURE / "base.oce").read_text()
 START = Lane("start", "Pump_On_Off_Status", 4, "cntHigh", ("yFault",))
@@ -126,6 +131,11 @@ class WrittenText(unittest.TestCase):
         for mutant in written.mutants:
             path = FIXTURE / f"written/mutants/{mutant.name}.oce"
             self.assertEqual(mutant.text, path.read_text(), mutant.name)
+        # The bypass is equivalent at the bundle's clock: only a faster-clock witness kills it.
+        self.assertEqual(
+            [mutant.caught_by for mutant in written.mutants],
+            ["vectors", "vectors", "clock-witness"],
+        )
 
     def test_cli_writes_the_fixture_and_prints_the_mutant_list(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -164,13 +174,57 @@ class WrittenText(unittest.TestCase):
             summary = json.loads(stdout.getvalue())
             self.assertEqual(summary["stages"], 60)
             self.assertEqual(
-                [entry["path"] for entry in summary["mutants"]],
+                [(entry["path"], entry["caught_by"]) for entry in summary["mutants"]],
                 [
-                    f"mutants/start_{kind}.cxf.jsonld"
-                    for kind in ("one_stage_short", "one_stage_extra", "sampler_bypassed")
+                    ("mutants/start_one_stage_short.cxf.jsonld", "vectors"),
+                    ("mutants/start_one_stage_extra.cxf.jsonld", "vectors"),
+                    ("mutants/start_sampler_bypassed.cxf.jsonld", "clock-witness"),
                 ],
             )
             self.assertTrue(all(entry["description"].endswith(".") for entry in summary["mutants"]))
+
+    def test_tool_runs_on_the_standard_library_alone(self):
+        # -I ignores the environment and the user's site, -S the installed packages; the working
+        # folder is not the repository, so nothing of it is importable but the tool itself.
+        with tempfile.TemporaryDirectory() as temporary:
+            out = Path(temporary) / "out"
+            result = subprocess.run(
+                [
+                    sys.executable, "-I", "-S", str(TOOL),
+                    "--base", str(FIXTURE / "base.oce"), "--out", str(out),
+                    "--sample-period", "60", "--window", "3600",
+                    "--lane", "start", "Pump_On_Off_Status", "4", "cntHigh", "yFault",
+                ],
+                cwd=temporary, capture_output=True, text=True, check=False,
+            )  # fmt: skip
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(
+                (out / "graph.oce").read_bytes(), (FIXTURE / "written/graph.oce").read_bytes()
+            )
+            probe = (
+                "import json, runpy, sys\n"
+                f"runpy.run_path({str(TOOL)!r})\n"
+                "print(json.dumps(sorted({name.partition('.')[0] for name in sys.modules})))\n"
+            )
+            result = subprocess.run(
+                [sys.executable, "-I", "-S", "-c", probe],
+                cwd=temporary, capture_output=True, text=True, check=False,
+            )  # fmt: skip
+            self.assertEqual(result.returncode, 0, result.stderr)
+            imported = set(json.loads(result.stdout)) - {"__main__"}
+            self.assertEqual(imported - sys.stdlib_module_names, set())
+
+    def test_boundary_records_are_stripped_as_the_annotator_strips_them(self):
+        from tools.semantic_records import plain_source
+
+        record = '@record("OCE-Point","1","application/json","{\\"name\\":\\"yFault\\"}")'
+        text = (
+            f"sequence s\nderived_from none\nin Status : Boolean {record}\n"
+            f"out yFault : Boolean {record}\nblock a = CDL.Logical.Not\n"
+            f"Status -> a.u\na.y -> yFault\n"
+        )
+        self.assertEqual(sampled_counter.plain_source(text), plain_source(text.encode()).decode())
+        self.assertNotIn("@record", sampled_counter.plain_source(text))
 
     def test_base_lines_are_kept_and_new_lines_go_to_their_sections(self):
         written = write(TWO_LANE_BASE, TWO_LANE)
@@ -457,16 +511,72 @@ class Refusals(unittest.TestCase):
         for window in (60.0, 0.0, -3600.0):
             with self.subTest(window=window):
                 self.refused(replace(PMP, window=window), message="at least 2 stages")
-        self.refused(replace(PMP, sample_period=0.1, window=0.3), message="not a whole number")
+        # 3 × 0.1 is 0.30000000000000004 in binary64, not 0.3.
+        self.refused(replace(PMP, sample_period=0.1, window=0.3), message="exactly in binary64")
+        self.assertEqual(write(PMP_BASE, replace(PMP, sample_period=0.25, window=0.75)).stages, 3)
+
+    def test_bounds_are_the_engine_limits_at_the_pin(self):
+        # 65,536 CXF nodes over four per stage; a 32-bit Integer; the text form's 4 MiB and
+        # 100,000 lines. Literal here, so a changed constant fails this test.
+        self.assertEqual(
+            (
+                sampled_counter.MAX_STAGES,
+                sampled_counter.MAX_LIMIT,
+                sampled_counter.MAX_TEXT_BYTES,
+                sampled_counter.MAX_TEXT_LINES,
+            ),
+            (16_384, 2_147_483_647, 4_194_304, 100_000),
+        )
 
     def test_register_that_could_never_load_is_refused_before_it_is_written(self):
+        # A necessary bound: 16,384 stages are 65,536 CXF nodes before any other block, so the
+        # writer refuses that register outright. One it writes may still be too large to emit:
+        # that is `oce validate`'s judgement, not this tool's.
         self.refused(replace(PMP, sample_period=0.001, window=1e6), message="never load")
+        self.refused(replace(PMP, sample_period=1.0, window=16_384.0), message="never load")
+        longest = write(PMP_BASE, replace(PMP, sample_period=1.0, window=16_383.0))
+        self.assertEqual(longest.stages, 16_383)
+        self.assertEqual(len(lane_stages(longest.mutants[1].text, "start")), 16_384)
+
+    def test_text_the_text_form_could_never_read_is_refused(self):
+        self.assertEqual(check_size("x" * 99 + "\n", "t"), "x" * 99 + "\n")
+        at_bytes = "x" * (4_194_304 - 1) + "\n"
+        self.assertEqual(check_size(at_bytes, "t"), at_bytes)
+        at_lines = "\n" * 100_000
+        self.assertEqual(check_size(at_lines, "t"), at_lines)
+        for text in ("x" * 4_194_304 + "\n", "\n" * 100_001):
+            with self.subTest(size=len(text)), self.assertRaises(CounterError) as caught:
+                check_size(text, "the graph")
+            self.assertIn(
+                "the text form reads at most 4194304 bytes and 100000 lines", str(caught.exception)
+            )
+        # 117-byte lane names put about 430 bytes on the text per stage: past 4 MiB long before
+        # the stage bound.
         self.refused(
-            replace(PMP, sample_period=1.0, window=float(MAX_STAGES)), message="never load"
+            replace(
+                PMP, sample_period=1.0, window=16_383.0, lanes=(replace(START, name="l" * 117),)
+            ),
+            message="the text form reads at most",
         )
-        longest = write(PMP_BASE, replace(PMP, sample_period=1.0, window=float(MAX_STAGES - 1)))
-        self.assertEqual(longest.stages, MAX_STAGES - 1)
-        self.assertEqual(len(lane_stages(longest.mutants[1].text, "start")), MAX_STAGES)
+        # The graph keeps the base's boundary records and the mutants do not (G-11), so a large
+        # record makes the graph alone too large.
+        record = '@record("OCE-Point","1","application/json","' + "x" * 4_194_304 + '")'
+        recorded = PMP_BASE.replace("out yFault : Boolean", f"out yFault : Boolean {record}")
+        self.refused(PMP, recorded, message="the graph is")
+
+    def test_every_written_text_is_held_to_the_text_bounds(self):
+        with mock.patch.object(
+            sampled_counter, "check_size", wraps=sampled_counter.check_size
+        ) as spy:
+            written = write(TWO_LANE_BASE, TWO_LANE)
+        checked = {call.args[1]: call.args[0] for call in spy.call_args_list}
+        self.assertEqual(
+            checked,
+            {
+                "the graph": written.graph,
+                **{f"mutant {mutant.name}": mutant.text for mutant in written.mutants},
+            },
+        )
 
     def test_times_must_be_finite_numbers_in_range(self):
         for field, value, message in (
@@ -481,16 +591,28 @@ class Refusals(unittest.TestCase):
             ("persistence", float("inf"), "finite"),
             ("persistence", True, "number of seconds"),
             ("window", "3600", "number of seconds"),
+            ("sample_period", 10**400, "finite in binary64"),
+            ("window", 10**400, "finite in binary64"),
+            ("persistence", 10**400, "finite in binary64"),
         ):
             with self.subTest(field=field, value=value):
                 self.refused(replace(PMP, **{field: value}), message=message)
         self.assertEqual(write(PMP_BASE, replace(PMP, sample_period=0.001, window=0.002)).stages, 2)
+        self.assertEqual(write(PMP_BASE, replace(PMP, sample_period=60, window=3600)).stages, 60)
+
+    def test_held_delay_must_be_finite(self):
+        # W = 2 × 5e307 is exact; W + P overflows to infinity, which the text cannot spell.
+        huge = replace(PMP, sample_period=5e307, window=1e308)
+        self.assertEqual(write(PMP_BASE, huge).stages, 2)
+        self.refused(replace(huge, persistence=1e308), message="the held delay, is not finite")
+        held = write(PMP_BASE, replace(huge, persistence=7e307)).graph
+        self.assertIn("guardNoSkipHeld = CDL.Logical.TrueDelay(delayTime = 1.7e308)", held)
 
     def test_limit_is_a_32_bit_integer_not_below_zero(self):
-        for limit in (-1, MAX_LIMIT + 1, 4.0, True, "4"):
+        for limit in (-1, 2_147_483_648, 10**400, 4.0, True, "4"):
             with self.subTest(limit=limit):
                 self.refused(replace(PMP, lanes=(replace(START, limit=limit),)))
-        for limit in (0, MAX_LIMIT):
+        for limit in (0, 2_147_483_647):
             blocks, _ = statements(
                 write(PMP_BASE, replace(PMP, lanes=(replace(START, limit=limit),))).graph
             )
@@ -518,6 +640,49 @@ class Refusals(unittest.TestCase):
             with self.subTest(lanes=lanes):
                 self.refused(replace(PMP, lanes=lanes), message=message)
         self.refused(replace(PMP, no_skip_delay_on_init=1), message="Boolean")
+
+    def test_lanes_whose_mutant_files_would_share_a_name_are_refused(self):
+        # `aBC` and `aBc` are two lanes, but both mutant prefixes are `a_bc`.
+        with_y2 = PMP_BASE.replace(
+            "out yFault : Boolean\n", "out yFault : Boolean\nout y2 : Boolean\n"
+        )
+        first = Lane("aBC", "Pump_On_Off_Status", 4, "highOne", ("yFault",))
+        second = Lane("aBc", "Pump_On_Off_Status", 4, "highTwo", ("y2",))
+        self.refused(replace(PMP, lanes=(first, second)), with_y2, "already written")
+        written = write(with_y2, replace(PMP, lanes=(first, replace(second, name="aBd"))))
+        self.assertEqual(len({m.name for m in written.mutants}), 6)
+        # A digit before a capital is a word break too: `pump2Start` is `pump2_start`.
+        digits = write(PMP_BASE, replace(PMP, lanes=(replace(START, name="pump2Start"),)))
+        self.assertEqual(digits.mutants[0].name, "pump2_start_one_stage_short")
+
+    def test_declared_names_are_no_reserved_word_or_keyword(self):
+        # The lists of oce-author `identifier.rs` at ENGINE_PIN (`check_declared_name`).
+        for high, message in (
+            ("in", "Modelica reserved word"),
+            ("block", "Modelica reserved word"),
+            ("end", "Modelica reserved word"),
+            ("model", "Modelica reserved word"),
+            ("sequence", "text-form keyword"),
+            ("derived_from", "text-form keyword"),
+            ("none", "text-form keyword"),
+            ("out", "text-form keyword"),
+            ("Real", "text-form keyword"),
+            ("NaN", "text-form keyword"),
+            ("INF", "text-form keyword"),
+            ("Infinity", "text-form keyword"),
+        ):
+            with self.subTest(high=high):
+                self.refused(
+                    replace(PMP, lanes=(replace(START, high=high),)),
+                    message=f"lane start: the high {high!r} is a {message}",
+                )
+        self.assertEqual(len(sampled_counter.MODELICA_RESERVED_WORDS), 59)
+        self.assertEqual(len(sampled_counter.TEXT_FORM_KEYWORDS), 14)
+        for high in ("End", "real", "nanny", "inflow"):
+            with self.subTest(high=high):
+                self.assertEqual(
+                    write(PMP_BASE, replace(PMP, lanes=(replace(START, high=high),))).stages, 60
+                )
 
     def test_generated_names_stay_within_128_bytes(self):
         # The longest suffix is `InWindowInt`, 11 bytes: a 117-byte lane name just fits.
@@ -652,6 +817,82 @@ class CommandLine(unittest.TestCase):
                 self.assertEqual(stdout, "")
                 self.assertIn(message, stderr)
                 self.assertFalse(out.exists())
+
+    def pmp_arguments(self, limit: str = "4") -> list[str]:
+        return [
+            "--base", str(FIXTURE / "base.oce"), "--sample-period", "60", "--window", "3600",
+            "--lane", "start", "Pump_On_Off_Status", limit, "cntHigh", "yFault",
+        ]  # fmt: skip
+
+    def test_limit_is_plain_decimal_digits(self):
+        for limit in ("4_0", " 4", "4 ", "+4", "-1", "0x4", "\u0664", "", "4.0"):
+            with self.subTest(limit=limit):
+                status, stdout, stderr, out = self.run_main(*self.pmp_arguments(limit))
+                self.assertEqual((status, stdout), (1, ""))
+                self.assertIn("is not an Integer of digits", stderr)
+                self.assertFalse(out.exists())
+        for limit in ("0", "04", "2147483647"):
+            with self.subTest(limit=limit):
+                status, _, stderr, out = self.run_main(*self.pmp_arguments(limit))
+                self.assertEqual(status, 0, stderr)
+                self.assertIn(
+                    f"GreaterThreshold(t = {int(limit)})", (out / "graph.oce").read_text()
+                )
+        status, _, stderr, _ = self.run_main(*self.pmp_arguments("2147483648"))
+        self.assertEqual(status, 1)
+        self.assertIn("outside 0 to 2147483647", stderr)
+
+    def test_output_must_be_new_or_empty_and_keeps_no_earlier_file(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        arguments = self.pmp_arguments()
+
+        def run(out: Path) -> tuple[int, str]:
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                status = main(["--out", str(out), *arguments])
+            if status:
+                self.assertEqual(stdout.getvalue(), "")
+            return status, stderr.getvalue()
+
+        stale = root / "stale"
+        (stale / "mutants").mkdir(parents=True)
+        (stale / "mutants/start_old_name.oce").write_text("old\n")
+        a_file = root / "a_file"
+        a_file.write_text("keep\n")
+        link = root / "link"
+        link.symlink_to(root / "empty_target", target_is_directory=True)
+        for out in (stale, a_file, link):
+            with self.subTest(out=out.name):
+                status, stderr = run(out)
+                self.assertEqual(status, 1)
+                self.assertIn("must not exist or be an empty folder", stderr)
+        self.assertEqual((stale / "mutants/start_old_name.oce").read_text(), "old\n")
+        self.assertEqual(a_file.read_text(), "keep\n")
+
+        status, stderr = run(a_file / "out")
+        self.assertEqual(status, 1)
+        self.assertIn("cannot write the output", stderr)
+
+        empty = root / "empty"
+        empty.mkdir()
+        self.assertEqual(run(empty), (0, ""))
+        self.assertEqual(
+            sorted(p.name for p in (empty / "mutants").iterdir()),
+            sorted(p.name for p in (FIXTURE / "written/mutants").iterdir()),
+        )
+        self.assertEqual(run(root / "new/nested"), (0, ""))
+        self.assertEqual(run(root / "new/nested")[0], 1)
+
+        # A failure after the files are written leaves neither the output nor the staging folder.
+        failing = root / "failing"
+        with mock.patch.object(sampled_counter.os, "rename", side_effect=OSError("disk full")):
+            status, stderr = run(failing)
+        self.assertEqual(status, 1)
+        self.assertIn("disk full", stderr)
+        self.assertFalse(failing.exists())
+        self.assertEqual(sorted(p.name for p in root.iterdir() if p.name.startswith(".")), [])
 
     def test_feeds_split_on_commas_and_options_reach_the_writer(self):
         status, stdout, stderr, out = self.run_main(

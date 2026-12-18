@@ -7,7 +7,7 @@ mutant, G-10 on the emitted graph, and the verdicts that
 than 4 starts): the committed vectors, the register mutants, the burst case under three sample
 periods, and the strict guard on dropped frames, a slow and a fast host, a restart, float noise
 and jittered clocks. A second rule shape, PMP-0004's lane behind a 900 s persistence, pins the
-persistence term: a skip reads NO_EVAL for W + Ts + P.
+persistence term (a skip reads NO_EVAL for W + Ts + P) and the alarm the persistence delays.
 """
 
 import json
@@ -376,6 +376,23 @@ class SampledCounterReplay(unittest.TestCase):
         times, out = self.replay(directory, rows(dropped, []))
         self.assertEqual(spans(times, out["yWindowValid"]), [(3600, 6300), (11460, 14400)])
         self.assertEqual(11460 - 6900, W + TS + 900)
+
+    def test_persistent_rule_alarms_once_the_high_outlasts_the_persistence(self):
+        # Five starts 120 s apart: the window count passes 4 at the fifth (4500 s) and drops back
+        # to 4 when the first leaves the window (4020 + W = 7620 s). The high holds 3120 s, so the
+        # 900 s persistence raises yFault from 4500 + 900 = 5400 s until the high falls.
+        starts = [4020, 4140, 4260, 4380, 4500]
+        frames = rows(range(0, 10801, 60), starts, on=60)
+        times, out = self.replay(self.emit(PERSISTENT, PERSISTENT_BASE, "persistent"), frames)
+        self.assertEqual(spans(times, out["yWindowValid"]), [(3600, 10800)])
+        self.assertEqual(spans(times, out["yFault"]), [(4500 + 900, 7620 - TS)])
+        # Without the persistence the same register alarms at the fifth start.
+        times, out = self.replay(self.emit(pmp(), name="unpersisted"), frames)
+        self.assertEqual(spans(times, out["yFault"]), [(4500, 7620 - TS)])
+        # A burst whose high lasts less than the persistence never raises it.
+        short = rows(range(0, 10801, 60), [4200, 5100, 6000, 6900, 7740], on=60)
+        times, out = self.replay(self.emit(PERSISTENT, PERSISTENT_BASE, "short"), short)
+        self.assertEqual(spans(times, out["yFault"]), [])
 
 
 if __name__ == "__main__":

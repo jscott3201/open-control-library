@@ -16,7 +16,13 @@ form the bundles use:
   false for W + Ts + P after a skip, P being the persistence on the counting lanes' path.
 - **the boundary output `yWindowValid`.**
 - **three register mutants per lane:** one stage short, one stage extra, and the `Sampler`
-  bypassed.
+  bypassed. Each mutates one lane and leaves the others as written; the note's kill counts for
+  the two-lane rules were measured with both lanes mutated together, so a rule-group step
+  measures its own. The bypass is an equivalent mutant at a clock equal to Ts, where every frame
+  is a sample instant: no scenario at the bundle's clock kills it, and only a faster-clock witness
+  (the clock witnesses step, #264) does. `Mutant.caught_by` and the summary's `caught_by` say
+  which: `vectors` for the two stage mutants, `clock-witness` for the bypass, which does not
+  belong in `vectors.json`.
 
 The **base** is the rule's graph with the old counting lanes taken out: its `sequence`,
 `derived_from`, inputs and outputs, every block that is not part of a lane, and their
@@ -28,10 +34,13 @@ the end. Mutants are written without boundary records (G-11).
 
 What it is not. It writes text, and reads only the base text it is given, line by line: it knows
 no class, port or parameter beyond those it writes. It loads, validates, emits and replays
-nothing; the pinned `oce` does (G-1, G-2, G-3, V-3). Its own lines are canonical, and so is the
-whole when the base is, which `oce fmt --check` confirms. It accepts only the flat form the fault
-bundles use: one statement per line, no comment, no `param`, `port` or `origin_root` statement and
-no `@if` guard.
+nothing; the pinned `oce` does (G-1, G-2, G-3, V-3), which is the carve-out of AGENTS.md rule 5.
+Its own lines are canonical, and so is the whole when the base is, which `oce fmt --check`
+confirms. It accepts only the flat form the fault bundles use: one statement per line, no
+comment, no `param`, `port` or `origin_root` statement and no `@if` guard. Its bounds on what it
+writes are necessary, not sufficient: a text it refuses could never load, but one it writes can
+still be too large for the Engine, which only `oce validate` judges. It needs the Python standard
+library alone.
 
 **Open before the first rule-group step** (recorded on #260): the measured design leaves the two
 "no skip" delays at the class default, `delayOnInit = false`, so that a rule with no skip is valid
@@ -45,23 +54,22 @@ Usage, from the repository root:
         --sample-period 60 --window 3600 --persistence 0 \\
         --lane start Pump_On_Off_Status 4 cntHigh yFault
 
-writes `DIR/graph.oce` and `DIR/mutants/<name>.oce`, and prints the mutant list for
-`vectors.json` as JSON on stdout. It exits 1, writing nothing, when it refuses its input.
+writes `DIR/graph.oce` and `DIR/mutants/<name>.oce`, and prints the mutant list as JSON on
+stdout, each entry with its `caught_by`. `DIR` must not exist or be an empty folder: the files
+are written to a new folder beside it, which is then renamed, so no file of an earlier run is
+left among them. It exits 1, writing nothing, when it refuses its input or cannot write.
 """
 
 import argparse
 import json
 import math
+import os
 import re
+import shutil
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools.semantic_records import plain_source  # noqa: E402
 
 WINDOW_VALID = "yWindowValid"
 NO_RESET = "noReset"
@@ -80,14 +88,38 @@ GUARD_STEP_LIMIT = 1.5
 MIN_SAMPLE_PERIOD = 0.001
 # A Modelica Integer is guaranteed 32 bits.
 MAX_LIMIT = 2**31 - 1
-# A `UnitDelay` stage emits four `@graph` nodes (the block, `samplePeriod`, `u` and `y`), and the
-# Engine loads at most 65,536, so a longer register, the one-stage-extra mutant's included, can
-# never load. The bound also keeps the writer's own work bounded.
+# Necessary bounds, not sufficient ones. A `UnitDelay` stage emits four `@graph` nodes (the
+# block, `samplePeriod`, `u` and `y`), and a CXF document holds at most 65,536
+# (`MAX_DOCUMENT_NODES`, oce-cxf `document_budget.rs` at ENGINE_PIN), so a register of
+# `MAX_STAGES` stages or more, the one-stage-extra mutant's included, can never load. The text
+# form reads at most 4 MiB and 100,000 lines (`MAX_TEXT_BYTES`, `MAX_TEXT_LINES`, oce-author
+# `text/codes.rs`), so a longer written text can never be read. The emitted CXF must also fit
+# 8 MiB (`MAX_CXF_BYTES`, oce-api `admission.rs`), which this tool cannot judge: that bound binds
+# first (with PMP-0004's names, between 5,000 and 6,000 stages), and only `oce validate` reports
+# it (`document-too-large`). The stage bound also keeps the writer's own work bounded.
 MAX_STAGES = 65_536 // 4
+MAX_TEXT_BYTES = 4 * 1024 * 1024
+MAX_TEXT_LINES = 100_000
 # The printer's widest one-line block (`MAX_ONE_LINE_COLUMNS` of the engine's canonical printer).
 MAX_ONE_LINE_COLUMNS = 100
 # An authored name is an identifier of at most 128 bytes (I-6).
 MAX_NAME_BYTES = 128
+# A declared name is none of these (oce-author `identifier.rs` at ENGINE_PIN,
+# `check_declared_name`): the Modelica 3.6 reserved words (`MODELICA_RESERVED_WORDS`), the
+# text-form keywords (`TEXT_FORM_KEYWORDS`), and the non-finite words in any case
+# (`NON_FINITE_WORDS`).
+MODELICA_RESERVED_WORDS = frozenset(
+    "algorithm and annotation block break class connect connector constant constrainedby der"
+    " discrete each else elseif elsewhen encapsulated end enumeration equation expandable extends"
+    " external false final flow for function if import impure in initial inner input loop model"
+    " not operator or outer output package parameter partial protected public pure record"
+    " redeclare replaceable return stream then true type when while within".split()
+)
+TEXT_FORM_KEYWORDS = frozenset(
+    "sequence derived_from origin_root none param in out block port true false Real Integer"
+    " Boolean".split()
+)
+NON_FINITE_WORDS = frozenset(("nan", "inf", "infinity"))
 
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 LANE_NAME = re.compile(r"[a-z][A-Za-z0-9]*")
@@ -139,11 +171,14 @@ class Counter:
 
 @dataclass(frozen=True)
 class Mutant:
-    """One register mutant: its name, its one-sentence description (M-4) and its text."""
+    """One register mutant: its name, its one-sentence description (M-4), its text, and what
+    catches it: `vectors` at the bundle's clock, or `clock-witness`, a faster clock only (#264).
+    """
 
     name: str
     description: str
     text: str
+    caught_by: str
 
 
 @dataclass(frozen=True)
@@ -190,8 +225,12 @@ def stages(counter: Counter) -> int:
     ):
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise CounterError(f"the {label} must be a number of seconds, not {value!r}")
-        if not math.isfinite(value):
-            raise CounterError(f"the {label} must be finite, not {value!r}")
+        try:
+            finite = math.isfinite(value)
+        except OverflowError:
+            finite = False
+        if not finite:
+            raise CounterError(f"the {label} must be finite in binary64, not {value!r}")
     if counter.sample_period < MIN_SAMPLE_PERIOD:
         raise CounterError(
             f"the sample period {counter.sample_period!r} s is below the catalog minimum"
@@ -199,6 +238,11 @@ def stages(counter: Counter) -> int:
         )
     if counter.persistence < 0:
         raise CounterError(f"the persistence {counter.persistence!r} s is negative")
+    if not math.isfinite(float(counter.window) + float(counter.persistence)):
+        raise CounterError(
+            f"the window {counter.window!r} s plus the persistence {counter.persistence!r} s,"
+            " the held delay, is not finite in binary64"
+        )
     quotient = counter.window / counter.sample_period
     if quotient + 1 > MAX_STAGES:
         raise CounterError(
@@ -209,7 +253,7 @@ def stages(counter: Counter) -> int:
     if n * float(counter.sample_period) != counter.window:
         raise CounterError(
             f"the window {counter.window!r} s is not a whole number of sample periods"
-            f" of {counter.sample_period!r} s"
+            f" of {counter.sample_period!r} s: no n has n * Ts == W exactly in binary64"
         )
     if n < 2:
         raise CounterError(
@@ -224,6 +268,16 @@ def check_name(name: object, what: str, pattern: re.Pattern = NAME) -> str:
         raise CounterError(f"{what} {name!r} is not a valid name")
     if len(name.encode()) > MAX_NAME_BYTES:
         raise CounterError(f"{what} {name!r} is longer than {MAX_NAME_BYTES} bytes")
+    return name
+
+
+def check_declared(name: object, what: str) -> str:
+    """A name the written text declares: an identifier, and no reserved word or keyword."""
+    check_name(name, what)
+    if name in MODELICA_RESERVED_WORDS:
+        raise CounterError(f"{what} {name!r} is a Modelica reserved word")
+    if name in TEXT_FORM_KEYWORDS or name.lower() in NON_FINITE_WORDS:
+        raise CounterError(f"{what} {name!r} is a text-form keyword")
     return name
 
 
@@ -244,7 +298,7 @@ def check_lanes(counter: Counter) -> None:
     seen_names, seen_mutants, seen_feeds = set(), set(), set()
     for lane in counter.lanes:
         check_name(lane.name, "the lane name", LANE_NAME)
-        check_name(lane.high, f"lane {lane.name}: the high")
+        check_declared(lane.high, f"lane {lane.name}: the high")
         if lane.name in seen_names or snake(lane.name) in seen_mutants:
             raise CounterError(f"lane {lane.name}: a lane of that name is already written")
         seen_names.add(lane.name)
@@ -463,6 +517,8 @@ def check_names(base: Base, counter: Counter, n: int) -> None:
     names = [NO_RESET, WINDOW_VALID, *declared(written_blocks)]
     taken = base.inputs | base.outputs | base.blocks
     seen: set[str] = set()
+    # Only a lane's `high` can be a reserved word or keyword, and `check_lanes` refuses that: every
+    # other written name is fixed or ends in a fixed suffix (`Count`, `Delay1`, `Guarded`, ...).
     for name in names:
         check_name(name, "the written name")
         if name in taken or name in seen:
@@ -491,45 +547,68 @@ def check_names(base: Base, counter: Counter, n: int) -> None:
                 )
 
 
+def plain_source(text: str) -> str:
+    """The text without its boundary records (G-11), as `tools/semantic_records.py`'s
+    `plain_source` strips them: everything from ` @record(` on an `in` or `out` line."""
+    return "\n".join(
+        line.partition(" @record(")[0] if line.startswith(("in ", "out ")) else line
+        for line in text.split("\n")
+    )
+
+
+def check_size(text: str, what: str) -> str:
+    """Refuse a written text the text form could never read."""
+    size, lines = len(text.encode()), text.count("\n")
+    if size > MAX_TEXT_BYTES or lines > MAX_TEXT_LINES:
+        raise CounterError(
+            f"{what} is {size} bytes and {lines} lines; the text form reads at most"
+            f" {MAX_TEXT_BYTES} bytes and {MAX_TEXT_LINES} lines"
+        )
+    return text
+
+
 def write(base_text: str, counter: Counter) -> Written:
     """Write the graph and its register mutants; refuse invalid input with `CounterError`."""
     n = stages(counter)
     check_lanes(counter)
     base = read_base(base_text)
     check_names(base, counter, n)
-    plain = read_base(plain_source(base_text.encode()).decode())
+    plain = read_base(plain_source(base_text))
     mutants = []
     for lane in counter.lanes:
         prefix = snake(lane.name)
-        for kind, description in (
+        for kind, caught_by, description in (
             (
                 "one_stage_short",
+                "vectors",
                 f"The {lane.name} register holds {n - 1} stages instead of {n}, so its window"
                 " is one sample period short.",
             ),
             (
                 "one_stage_extra",
+                "vectors",
                 f"The {lane.name} register holds {n + 1} stages instead of {n}, so its window"
                 " is one sample period long.",
             ),
             (
                 "sampler_bypassed",
+                "clock-witness",
                 f"The {lane.name} window reads the live count instead of its sampled copy, so"
                 " an event between sample instants enters the window early.",
             ),
         ):
-            text = assemble(plain, counter, n, (lane.name, kind))
-            mutants.append(Mutant(f"{prefix}_{kind}", description, text))
-    return Written(assemble(base, counter, n), tuple(mutants), n)
+            name = f"{prefix}_{kind}"
+            text = check_size(assemble(plain, counter, n, (lane.name, kind)), f"mutant {name}")
+            mutants.append(Mutant(name, description, text, caught_by))
+    graph = check_size(assemble(base, counter, n), "the graph")
+    return Written(graph, tuple(mutants), n)
 
 
 def lane_argument(values: list[str]) -> Lane:
     name, trigger, limit, high, feeds = values
-    try:
-        limit_value = int(limit)
-    except ValueError:
-        raise CounterError(f"lane {name}: the limit {limit!r} is not an Integer") from None
-    return Lane(name, trigger, limit_value, high, tuple(feeds.split(",")))
+    if not re.fullmatch(r"[0-9]+", limit):
+        raise CounterError(f"lane {name}: the limit {limit!r} is not an Integer of digits")
+    return Lane(name, trigger, int(limit), high, tuple(feeds.split(",")))
 
 
 def seconds(text: str) -> float:
@@ -590,23 +669,51 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, UnicodeDecodeError) as error:
             raise CounterError(f"{args.base}: {error}") from None
         written = write(base_text, counter)
+        save(written, args.out)
     except CounterError as error:
         print(f"sampled_counter: {error}", file=sys.stderr)
         return 1
-    (args.out / "mutants").mkdir(parents=True, exist_ok=True)
-    (args.out / "graph.oce").write_text(written.graph, encoding="utf-8")
-    for mutant in written.mutants:
-        (args.out / "mutants" / f"{mutant.name}.oce").write_text(mutant.text, encoding="utf-8")
     summary = {
         "stages": written.stages,
         "graph": "graph.oce",
         "mutants": [
-            {"path": f"mutants/{mutant.name}.cxf.jsonld", "description": mutant.description}
+            {
+                "path": f"mutants/{mutant.name}.cxf.jsonld",
+                "description": mutant.description,
+                "caught_by": mutant.caught_by,
+            }
             for mutant in written.mutants
         ],
     }
     print(json.dumps(summary, indent=2))
     return 0
+
+
+def save(written: Written, out: Path) -> None:
+    """Write `graph.oce` and `mutants/` as the folder `out`, which must not exist or be empty.
+
+    The files go to a new folder beside `out`, which is then renamed, so `out` never holds a
+    partial set or a file of an earlier run. A file system error is a `CounterError`.
+    """
+    staging = None
+    try:
+        if out.is_symlink() or out.exists() and (not out.is_dir() or any(out.iterdir())):
+            raise CounterError(f"{out}: the output must not exist or be an empty folder")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.", dir=out.parent))
+        (staging / "mutants").mkdir()
+        (staging / "graph.oce").write_text(written.graph, encoding="utf-8")
+        for mutant in written.mutants:
+            (staging / "mutants" / f"{mutant.name}.oce").write_text(mutant.text, encoding="utf-8")
+        if out.exists():
+            out.rmdir()
+        os.rename(staging, out)
+        staging = None
+    except OSError as error:
+        raise CounterError(f"{out}: cannot write the output: {error}") from None
+    finally:
+        if staging is not None:
+            shutil.rmtree(staging, ignore_errors=True)
 
 
 if __name__ == "__main__":
