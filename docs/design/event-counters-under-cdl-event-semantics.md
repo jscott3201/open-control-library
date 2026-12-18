@@ -718,6 +718,16 @@ p = 0.5 and again with K and δ:
 - W after a start at t = 0;
 - up to W + 2·Ts after a start or a restart without a snapshot at any other
   time.
+  - *Erratum (2026-12-18, #267).* W + 2·Ts (plus P) bounds a host that
+    frames every Ts. The window counts from the first frame at or after the
+    second sample instant, and the delay expires at a frame, so on a faster
+    host NO_EVAL can last up to two of its frame intervals longer: on
+    PMP-0004, a start at 50099 s with 59 s frames reads valid 3776 s later.
+    After a skip it is W + Ts + P on a host at Ts, and on a faster host
+    within W + P + Ts plus two frame intervals: 3630 to 3717 s on PMP-0004
+    and 4530 to 4602 s on RTU-0001 at 30 to 59.5 s frames. A start inside the
+    first sample period is a start at another time, not at 0: from 30 s
+    with 60 s frames PMP-0004 reads valid at 3750 s.
 
 Like today's card preconditions, it applies to the whole rule. That hides
 HP-0002's defrost-duration alarm from 2700 to 3600 s in its committed
@@ -1191,6 +1201,10 @@ committed frame list, the `oce replay` trace and the expected outputs.
     `And(status, SampleTrigger(Ts))`. That form was not run, and
     `SampleTrigger`'s semantics move with engine #1187 and slice 13, so
     step 9 checks it again.
+  - *Erratum (2026-12-18, #267).* Now run at the pin: the form is caught by
+    `first_sample_true_is_inert` at 240 s and ships under its old name.
+    The four 60 s rules land first, as the split by tick allows; HP-0002
+    and HW-0001 follow in their own pull request.
   - HP-0002's defrost-duration branch reads NO_EVAL with the rule.
   - If review repeats, the step splits by tick, into the four 60 s rules
     and the two 300 s rules.
@@ -1323,6 +1337,8 @@ These claims are argued, not measured:
 - **The mutant mapping.** The existing mutants' new forms were not run.
   PMP-0004's `count_running_samples` maps onto `SampleTrigger`, whose
   event-iteration semantics change with slice 13 and the pin advance.
+  - *Erratum (2026-12-18, #267).* Now run for the four 60 s rules; every
+    new form is caught by the re-blessed vectors.
 - **Sizes.** 23 of the 50 mutants' sizes are estimates at their graph's
   size. The register mutants' 3.7 MB is an estimate.
 - **The diagnostic.** The proposed Engine diagnostic, and what it would

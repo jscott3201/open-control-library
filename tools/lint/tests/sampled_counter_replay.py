@@ -183,24 +183,23 @@ class SampledCounterReplay(unittest.TestCase):
         card = {"params": {"max_starts": {"default": 4, "cxf": "cntHigh.t"}}}
         check_default_bindings(directory, card, catalog_defaults(OCE))
 
-    # The committed vectors, at the committed 60 s clock (the note's migration table).
+    # The committed vectors, at the committed 60 s clock. Before the bundle moved to this graph
+    # its moving-average vectors failed here only on warmup_single_start_asserts_raw, the
+    # scenario the move re-blessed as warmup_single_start_stays_clear.
 
-    def committed(self, keep=lambda name: True) -> dict:
+    def committed(self) -> dict:
         document = json.loads((BUNDLE / "vectors.json").read_text())
-        return {
-            "clock": document["clock"],
-            "scenarios": [s for s in document["scenarios"] if keep(s["name"])],
-        }
+        return {"clock": document["clock"], "scenarios": document["scenarios"]}
 
-    def test_committed_vectors_change_only_the_extrapolated_warmup_start(self):
+    def test_committed_vectors_pass_on_the_written_graph(self):
         status, receipt = self.verify(self.emit(pmp()), self.committed())
-        self.assertEqual(status, 1)
+        self.assertEqual(status, 0)
         failed = {s["name"] for s in receipt["body"]["scenarios"] if s["status"] != "pass"}
-        self.assertEqual(failed, {"warmup_single_start_asserts_raw"})
-        self.assertEqual(receipt["body"]["totals"]["scenarios"]["pass"], 12)
+        self.assertEqual(failed, set())
+        self.assertEqual(receipt["body"]["totals"]["scenarios"]["pass"], 15)
 
     def test_committed_vectors_kill_the_short_and_long_registers_not_the_bypass(self):
-        document = self.committed(lambda name: name != "warmup_single_start_asserts_raw")
+        document = self.committed()
         status, receipt = self.verify(
             self.emit(pmp()), document, ("one_stage_short", "one_stage_extra", "sampler_bypassed")
         )

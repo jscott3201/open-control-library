@@ -15,7 +15,7 @@ estimation_method: QUALITATIVE_ONLY
 source:
   - "DOE/Hydraulic Institute, Improving Pumping System Performance: A Sourcebook for Industry, 2nd ed., PDF p.50 / printed p.48 — repeated starts wear controllers, contacts, seals, and bearings"
   - "Library-authored executable adaptation; no cited source publishes a portable starts-per-hour limit for every hydronic pump"
-  - "Library graph precedents TOWER-0003, RTU-0001, HW-0001, and HP-0002 — rising-edge pulse integrated into a rolling event count"
+  - "Library graph precedents CHW-0009, TOWER-0003 and RTU-0001 — a start count sampled at 60 s instants over a trailing hour"
 g36: null
 clusters: []
 suppresses: []
@@ -23,33 +23,20 @@ suppressed_by: []
 related: [PMP-0003, VFD-0004]
 playbooks: [vfd-pump-faults]
 operating_states: "all plant states in which this individual pump may legitimately be started; seasonal lockout with no starts is a valid clear result"
-preconditions: "Bind pump_status to independent per-pump proof of actual motor operation, not a command or an OR across a lead/lag fleet. Status transitions must represent real starts rather than communication loss, COV replay, or a changing software encoding. The host must report NO_EVAL for the first evaluation_window after engine load or state reset: the MovingAverage publishes an extrapolated pace while its window fills, so even one early start can raise the raw graph. Acquire fast enough to observe the shortest OFF/ON cycle, then evaluate on a fixed tick in the legal 57.2–360 s band at the defaults; 60 s is recommended and count_scale must equal evaluation_window/tick. Exclude approved exercise, commissioning, and functional-test sequences. When any obligation is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Bind pump_status to independent per-pump proof of actual motor operation, not a command or an OR across a lead/lag fleet. Status transitions must represent real starts rather than communication loss, COV replay, or a changing software encoding. The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until a window has passed from the next sample: 3660 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 3720 s after a start at any other time without a snapshot, one inside the first sample period included (3660 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. Acquire fast enough to observe the shortest OFF/ON cycle. Exclude approved exercise, commissioning, and functional-test sequences. When any obligation is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Pump_On_Off_Status
 outputs:
   - name: yFault
-    description: True when the rolling start count exceeds max_starts; during the first evaluation_window the raw output uses an extrapolated count and the host reports NO_EVAL
+    description: True while more than max_starts pump starts fall in the trailing hour, counted at 60 s sample instants; read it only while yWindowValid is true
+  - name: yWindowValid
+    description: Evaluability output; true once the first hour's window has filled and no 60 s sample instant has been skipped for the window. False means NO_EVAL and yFault is uninterpretable
 params:
-  initial_running_status:
-    default: false
-    unit: "1"
-    description: Previous value of pump_status used for the first sample.
-    cxf: start.pre_u_start
-  evaluation_window:
-    default: 3600.0
-    unit: s
-    description: "Trailing start-count window. LIBRARY_PRECEDENT: one hour follows the verified short-cycling family, not a universal pump requirement. Retuning it also requires retuning count_scale."
-    cxf: rate.delta
   max_starts:
-    default: 4.0
-    unit: "1/window"
-    description: "Allowed starts per evaluation_window. ADOPTED_TUNABLE commissioning placeholder; the pump/motor manufacturer and plant sequence are authoritative. The strict comparison leaves exactly four clear and faults at five."
+    default: 4
+    unit: "1/h"
+    description: "Allowed starts per hour. ADOPTED_TUNABLE commissioning placeholder; the pump/motor manufacturer and plant sequence are authoritative. The count is an integer and the comparison strict, so exactly four starts in an hour read clear and five fault."
     cxf: cntHigh.t
-  count_scale:
-    default: 60.0
-    unit: "1"
-    description: "Derived coupling evaluation_window/evaluator_tick. The default is 3600/60 and is correct only at a 60 s fixed tick; update it whenever the window or tick changes."
-    cxf: count.k
 energy_impact:
   affected_subsystem: Pump motor, VFD/starter, coupling, seals, and hydronic staging
   savings_range: "No portable kWh or avoided-maintenance value; the dominant benefit is reduced starts and component wear"
@@ -65,12 +52,12 @@ validation:
     fleet: "EnergyPlus 25.1 OfficeLarge STD2019 Denver, one July + one January week, one individual HW pump, plant mode at 60 s"
     scenarios: 2
     failures: 0
-    notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and the graph copy uses count_scale=60. Cycles completed inside 120 s remain unobservable"
+    notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and the graph copy uses count_scale=60. Cycles completed inside 120 s remain unobservable. This run measured the rule's earlier moving-average graph; the sampled graph has not been re-swept"
 verified:
-  content_id: "oce:canon1:0ff5e41137f7b667663c4d7e5d6798e6b9432bb383a8d191141cf254d291bebc"
+  content_id: "oce:canon1:22fe7b90c05504caeaae0dc998567fad5c2efdb5bbff9c0290867847a2ea5162"
   engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:1b0e40c4dd9a2bceaaf5fff495a7d52a"
-  mutants: { caught: 3, total: 3 }
+  spec_id: "spec:fnv1a128:c908df87512d90df29f06e7fedfc1848"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -85,19 +72,41 @@ sequence-specific.
 ## Detection Logic
 
 ```
-start  = rising edge of pump_status
-count  = MovingAverage(start, evaluation_window) × count_scale
-yFault = count > max_starts
+count        = starts of pump_status in ((k − 60)·60 s, k·60 s],
+               held from the sample instant k·60 s to the next
+yFault       = count > max_starts, unless a skip was read in the last 3660 s
+yWindowValid = an hour since start, and no skip read in the last 3660 s
+                                                    (false ⇒ host reports NO_EVAL)
 ```
 
 ![PMP-0004 block graph](diagram.svg)
 
-`Logical.Edge` counts OFF-to-ON proof transitions only. Its initialization pulse
-has zero area at the first tick, but the partially filled moving-average window
-is an extrapolated event pace; the first full window is therefore host-gated.
-The comparison is strict and has no added persistence: the fifth observed start
-inside the default trailing hour raises the raw verdict. `count_scale` is
-load-bearing because the moving average integrates one-tick pulses.
+`startCount`, an `Integers.OnCounter` whose reset is a constant false, counts
+every OFF-to-ON proof transition since start; the status drives its trigger
+directly, so stops and run durations are not counted. `startNow` samples that
+count at each 60 s instant and the sixty `UnitDelay` stages hold it one to sixty
+instants back, so `startInWindow`, the count now less the count sixty instants
+ago, is the number of starts in the trailing hour as of the latest sample
+instant. It is a difference of two whole counts, exact, and `cntHigh` compares
+it as an Integer and strictly: exactly four starts in an hour read clear and
+five fault. There is no added persistence: the fifth start inside the trailing
+hour raises `yFault` at the first sample instant at or after it.
+
+The second chain is the guard. `guardIndex` turns the host's clock into the
+index of the current 60 s sample period, and `guardStep` is how far that index
+moved between two samples: 1 when every sample instant got its frame. A frame
+interval that holds two sample instants shifts the register once for both, so
+the oldest stage is older than an hour and the window can over-count until the
+gap has left it. The guard reads that step of 2 or more as a skip.
+`guardNoSkip` turns true a full window after the next sample, so it keeps the
+count off `yFault` and holds `yWindowValid` false for 3660 s from the frame that
+reads the skip on a host that frames every 60 s; the preconditions give the
+bound on a faster host.
+
+The sample period (60 s), the sixty stages and the window (3600 s) are literals
+in the graph, not card parameters: a sample period changed on its own would
+silently give a window of sixty times the new period. A site that needs another
+sample period or window asks for a variant of this rule.
 
 ## Possible Diagnoses
 
@@ -126,22 +135,70 @@ term is computable from run proof alone.
 ## Deviations
 
 - **The four-start limit is adopted, not source-transcribed.** Pump and motor
-  manufacturers publish application-specific limits; `4/window` is an
+  manufacturers publish application-specific limits; four an hour is an
   executable commissioning placeholder and must be reviewed per asset.
-- **`count_scale` is added to the planning table.** The engine's continuous-time
-  MovingAverage returns a pulse rate, so `evaluation_window/tick` is required to
-  recover an event count. Leaving 60 at a 300 s tick reports five times too many.
+- **A trailing-hour count read at 60 s sample instants, because the block set
+  has no windowed counter.** `Integers.OnCounter` counts from start, and the
+  register differences it against its own samples, so the count is rolling, not
+  the tumbling count a host-driven hourly reset would give. A start enters the
+  count at the first sample instant at or after it and leaves sixty instants
+  later. On a host that frames faster than 60 s, an onset or a clear is
+  therefore reported up to one sample period, less one frame, late.
+- **The counting window is half-open.** A start exactly an hour old has just
+  left it, so a fifth start exactly one window after the first leaves the count
+  at four (`half_open_window_boundary_clear`), while five that span one sample
+  less share a window for that one sample instant
+  (`five_starts_spanning_window_less_one_sample`). It matters only on the
+  threshold, and it errs toward silence.
+- **The clock condition replaces `count_scale` and its evaluator band.** The
+  host must deliver a frame at every 60 s sample instant or more often
+  (preconditions). A faster host keeps the 60 s resolution and needs no
+  setting, so the silent failure of a `count_scale` left at 60 on another tick
+  is gone, and `evaluation_window` and `count_scale` are retired. A slower host
+  or a dropped frame skips a sample instant, and the count can over-count until
+  the gap has left the register, so a clear verdict stays trustworthy and an
+  alarm does not. The guard reads the skip, withholds the alarm and reports
+  NO_EVAL for 3660 s. A host that frames exactly every 60 s with timestamps that
+  jitter across the sample instants reads a skip on every other frame and
+  NO_EVAL for good: it fails safe, and `replay-jitter_across_grid` shows it. The
+  witnesses under `evidence/PMP-0004/witnesses/` run the rule at 30 s, 61 s and
+  300 s frames, and replay one and two dropped frames, a gap, a start lost in a
+  dropped frame, a restart, jitter and float noise.
+- **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
+  3600 s. A start at any other time reads as a skip, and when it falls between
+  two sample instants so does the first frame after the next one, because
+  `guardIndexPrev` holds its start value until then; a start inside the first
+  sample period is no exception. `yWindowValid` then turns true a window after
+  the first frame at or after the second sample instant from the start: 3660 s
+  after a start on a sample instant and up to 3720 s after one between two, on
+  a host that frames every 60 s (`replay-restart`).
+- **The first hour is a lower bound, not an extrapolation.** Every stage starts
+  at zero, so until an hour has passed the window counts the starts since start
+  and never extrapolates a rate: one start at 300 s reads one
+  (`warmup_single_start_stays_clear`). The rule's earlier moving-average counter
+  read that start as a pace above four an hour and raised `yFault` from 420 s to
+  840 s, on a count its preconditions told the host to discard. Five real starts
+  in the first 25 minutes still raise `yFault` at 1500 s
+  (`warmup_rate_raw_asserts`), while `yWindowValid` is false and the host
+  reports NO_EVAL. Model reload still loses all prior start history.
+- **Frame 0 is not counted.** `OnCounter` does not count a trigger that is
+  already true at initialisation, the execution profile's frame-0 rule, so a
+  pump already running when the rule loads is not a start
+  (`first_sample_true_is_inert`). The card parameter `initial_running_status`,
+  which named the old edge block's start value, is retired with that block.
 - **No alarm delay is copied from the sibling cards.** The PR brief defines
   `yFault = count > max_starts`; adding TOWER-0003's persistence would change the
   event-window semantics and introduce an unrequested parameter.
-- **The first full window is NO_EVAL.** Partial-window extrapolation is pinned in
-  vectors rather than hidden; model reload also loses all prior start history.
-- **The evaluator band is `[evaluation_window/63,
-  evaluation_window/(2×(max_starts+1)))`.** The lower bound protects the
-  64-sample MovingAverage ring; the upper bound keeps the first integer count
-  above the strict threshold observable. Defaults yield 57.2–360 s, with 60 s
-  recommended. The evaluator must also resolve the shortest real OFF/ON dwell.
-- **Confidence is MEDIUM rather than the brief's proposed HIGH.** Rising-edge
+- `five_starts_spanning_window_less_one_sample` asserts the exact 3600 s expiry
+  tick of `guardFull`.
+- `guardFull.delayOnInit = true` (the CDL default is `false`), the library's
+  standing choice: at `false` its constant-true input would pass on frame 0 and
+  the window would read full when it was empty. `guardNoSkip` keeps the class
+  default `false`, the exception SCHEMA.md states for the guard's no-skip
+  delays: its input is the absence of a skip, which a start at t = 0 has from
+  its first frame and a start at any other time reads as a skip. At `true` it
+  would hold the count back for the first hour.
+- **Confidence is MEDIUM rather than the brief's proposed HIGH.** Start
   detection is direct, but the shipped start limit has no portable source and a
   status point can be a proof/communications artifact until commissioned.
 - **No Pump Delivery Failure cluster is added.** Cycling has no single trigger

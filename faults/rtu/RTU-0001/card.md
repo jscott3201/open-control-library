@@ -23,38 +23,20 @@ suppressed_by: []
 related: [RTU-0002, RTU-0010, RTU-0011, HP-0007]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "all active modes (any cooling or heating call)"
-preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start: while the moving average's window fills, its divisor is elapsed time plus 0.001 s, so the output is an extrapolated rate rather than a completed-hour count. Unlike AHU-0004 this gate is load-bearing — alarm_delay (15 min) is shorter than count_window, so delayOnInit does not cover the warm-up window and two starts inside the first few minutes can reach a verdict (`warmup_rate_asserts` pins it). The unit must be enabled and calling for cooling or heating: a compressor idle because there is no load produces zero starts, and reporting that as healthy cycling is the opposite of information. comp_status must be bound per compressor — on a two-compressor unit the OR of both statuses hides every start that happens while the other circuit is already running, and undercounts the cycling of each. Use a regular tick shorter than 300 s with count_scale set to match; the vectors exercise 60 s (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4560 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 4620 s after a start at any other time without a snapshot, one inside the first sample period included (4560 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The unit must be enabled and calling for cooling or heating: a compressor idle because there is no load produces zero starts, and reporting that as healthy cycling is the opposite of information. comp_status must be bound per compressor — on a two-compressor unit the OR of both statuses hides every start that happens while the other circuit is already running, and undercounts the cycling of each. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - On_Off_Status__Compressor
 outputs:
   - name: yFault
-    description: True while the number of compressor starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay
+    description: True while more than max_starts_per_hour compressor starts in the trailing hour, counted at 60 s sample instants, have held for 900 s; read it only while yWindowValid is true
+  - name: yWindowValid
+    description: Evaluability output; true once the first hour's window has filled and no 60 s sample instant has been skipped for the window plus the alarm delay. False means NO_EVAL and yFault is uninterpretable
 params:
-  initial_running_status:
-    default: false
-    unit: "1"
-    description: Previous value of comp_status used for the first sample.
-    cxf: start.pre_u_start
   max_starts_per_hour:
-    default: 6.0
+    default: 6
     unit: "1/h"
-    description: Starts per hour above which cycling counts as short-cycling rather than load-following; the reference's ceiling, equivalent to a 10-minute minimum interval between starts
+    description: Starts per hour above which cycling counts as short-cycling rather than load-following; the reference's ceiling, equivalent to a 10-minute minimum interval between starts. The count is an integer and the comparison strict, so six starts in an hour read clear and seven alarm
     cxf: cntHigh.t
-  count_window:
-    default: 3600.0
-    unit: s
-    description: Trailing window the starts are counted over (1 h). It also fixes the units of max_starts_per_hour; a host that shortens it must retune count_scale with it and read max_starts_per_hour as starts per window rather than per hour
-    cxf: rate.delta
-  count_scale:
-    default: 60.0
-    unit: "1"
-    description: "Rescales the moving average of the one-tick pulse train back into a start count: k = count_window / host tick interval in seconds. The default 60.0 is 3600/60, correct only at a 60 s tick; a host on a different tick MUST retune this or every count is wrong by the ratio of the two intervals"
-    cxf: count.k
-  alarm_delay:
-    default: 900.0
-    unit: s
-    description: Continuous fault persistence required before the alarm asserts (15 min)
-    cxf: persist.delayTime
 energy_impact:
   affected_subsystem: RTU compressor and refrigeration circuit
   savings_range: 3-5% efficiency loss while cycling; avoided compressor replacement of $2,000-$8,000
@@ -64,10 +46,10 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:51293e1aaff3320af4b0c5e345e006b61d021af421b3c79bfb86ef80ebe714cd"
+  content_id: "oce:canon1:8fd8d0a745a3cc0252fffa0a920c645830101d9968831410dc1e14d5f1b7afc1"
   engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:104144ba1ac7f89e471233e7a86635c9"
-  mutants: { caught: 4, total: 4 }
+  spec_id: "spec:fnv1a128:8c27b76bf8310306e22ad10a09db7d3d"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -86,28 +68,57 @@ compressor is being asked to start too often and the service call decides why.
 ## Detection Logic
 
 ```
-start  = rising edge of comp_status                       one tick wide
-count  = MovingAverage(start, count_window) × count_scale  starts in the trailing hour
-yFault = count > max_starts_per_hour, sustained continuously for alarm_delay
+count        = starts of comp_status in ((k − 60)·60 s, k·60 s],
+               held from the sample instant k·60 s to the next
+high         = count > max_starts_per_hour, unless a skip was read
+               in the last 3660 s
+yFault       = high, sustained continuously for 900 s
+yWindowValid = an hour since start, and no skip read in the last 4560 s
+                                                    (false ⇒ host reports NO_EVAL)
 ```
 
 Block graph (`graph.cxf.jsonld`):
 
 ![RTU-0001 block graph](diagram.svg)
 
-`Logical.Edge` emits `u ∧ ¬pre(u)`, one tick wide, on every OFF→ON transition —
-stops and run durations are not counted. `Reals.MovingAverage` is a
-continuous-time integral mean, so a one-tick pulse of height 1.0 encloses one
-tick interval of area and `n` starts inside the window give
-`rate = n · dt / count_window`; multiplying by `count_scale = count_window / dt`
-recovers `n`. That makes `count_scale` a function of the host's tick interval,
-and this rule is tighter about the tick than the rest of the library — see the
-first three Deviations before deploying. The comparison is strict, so exactly
-six starts an hour reads clear and seven alarms; on an integer-valued count that
-boundary is unambiguous. `persist` then requires the count to stay above the
-ceiling for 15 minutes — two to three more starts on a unit already cycling hard
-— which rides out a defrost sequence or a one-off pressure trip without leaving
-a compressor tearing itself apart for an hour. `delayOnInit = true` starts a fresh persistence interval after reinitialization.
+`startCount`, an `Integers.OnCounter` whose reset is a constant false, counts
+every OFF→ON transition of `comp_status` since start — stops and run durations
+are not counted. `startNow` samples that count at each 60 s instant and the
+sixty `UnitDelay` stages hold it one to sixty instants back, so
+`startInWindow`, the count now less the count sixty instants ago, is the number
+of starts in the trailing hour as of the latest sample instant. It is a
+difference of two whole counts, exact, and `cntHigh` compares it as an Integer
+and strictly, so exactly six starts an hour reads clear and seven alarms.
+`persist` then requires the count to stay above the ceiling for 15 minutes —
+two to three more starts on a unit already cycling hard — which rides out a
+defrost sequence or a one-off pressure trip without leaving a compressor
+tearing itself apart for an hour. `delayOnInit = true` starts a fresh
+persistence interval after reinitialization.
+
+The second chain is the guard. `guardIndex` turns the host's clock into the
+index of the current 60 s sample period, and `guardStep` is how far that index
+moved between two samples: 1 when every sample instant got its frame. A frame
+interval that holds two sample instants shifts the register once for both, so
+the oldest stage is older than an hour and the window can over-count until the
+gap has left it. The guard reads that step of 2 or more as a skip.
+`guardNoSkip` keeps the count's high off `persist` until a window has passed
+from the next sample, 3660 s from the frame that reads the skip, and
+`guardNoSkipHeld` holds `yWindowValid` false for the window, one sample period
+and the alarm delay, 4560 s, so a persistence timer that the skip restarted
+cannot report clear while the true verdict is an alarm. Those are the figures
+on a host that frames every 60 s; the preconditions give the bound on a faster
+host.
+
+The sample period (60 s), the sixty stages, the window (3600 s) and the alarm
+delay (900 s) are literals in the graph, not card parameters. A sample period
+on its own would silently give a window of sixty times the new period, and the
+guard's held delay, `guardNoSkipHeld`, is the window plus the alarm delay,
+4500 s: an alarm delay retuned on its own would leave `yWindowValid` true for
+the difference while a restarted timer reads clear. A site that needs another
+sample period, window or alarm delay asks for a variant of this rule.
+[Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228)
+asks for the derived parameter that would let one card parameter set both
+delays.
 
 ## Possible Diagnoses
 
@@ -146,56 +157,86 @@ Avoided-emissions basis: N/A.
 
 ## Deviations
 
-- **This rule needs a faster tick than the rest of the library, and the reason
-  is Nyquist.** A start is visible only if the compressor is seen OFF on one
-  tick and ON on the next, so the fastest observable cycling is `1800/dt` starts
-  per hour; at the library's usual 300 s tick that ceiling is exactly 6/h — the
-  threshold itself — and the rule could never fire. The default `count_scale` is
-  therefore 60.0 (a 60 s tick) rather than AHU-0004's 12.0. The default ceiling requires `dt < 300 s` to observe a sustained rate above six starts per hour;
-  60 s is the interval exercised here.
-- **`count_scale` is coupled to the host's tick interval and the failure is
-  silent.** `k = count_window / dt`, so a host ticking every 120 s must set
-  `count_scale` to 30.0; left at 60.0 it reports double the true count and
-  alarms on four starts an hour. AHU-0004's deployment constraint verbatim.
-- **Moving-average history.** At `count_window = 3600 s` the pinned engine
-  allocates 7,204 checkpoint slots with a history resolution of 0.5 s.
-  Denser ticks can coalesce; the history still spans the full hour. There is
-  no 57.2 s floor from a fixed-size ring.
+- **This rule needs frames at least every 60 s, and the reason is Nyquist.** A
+  start is visible only if the compressor is seen OFF on one frame and ON on a
+  later one, so the fastest observable cycling is `1800/dt` starts per hour; at
+  the library's usual 300 s tick that ceiling is exactly 6/h — the threshold
+  itself — and the rule could never fire. The counter samples every 60 s, where
+  the ceiling is 30/h, and the clock condition asks for a frame at every sample
+  instant.
+- **The clock condition replaces `count_scale`.** The host must deliver a frame
+  at every 60 s sample instant or more often (preconditions). A faster host
+  keeps the 60 s resolution and needs no setting, so the silent failure of a
+  `count_scale` left at 60 on a 120 s tick, which read double the true count, is
+  gone, and `count_window` and `count_scale` are retired. A slower host or a
+  dropped frame skips a sample instant, and the count can over-count until the
+  gap has left the register, so a clear verdict stays trustworthy and an alarm
+  does not. The guard reads the skip, withholds the alarm and reports NO_EVAL
+  for 4560 s. A host that frames exactly every 60 s with timestamps that jitter
+  across the sample instants reads a skip on every other frame and NO_EVAL for
+  good: it fails safe, and `replay-jitter_across_grid` shows it. The witnesses
+  under `evidence/RTU-0001/witnesses/` run the rule at 30 s, 61 s and 300 s
+  frames, and replay one and two dropped frames, a gap, a start lost in a
+  dropped frame, a restart, jitter and float noise.
+- **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
+  3600 s. A start at any other time reads as a skip, and when it falls between
+  two sample instants so does the first frame after the next one, because
+  `guardIndexPrev` holds its start value until then; a start inside the first
+  sample period is no exception. `yWindowValid` then turns true the window and
+  the alarm delay after the first frame at or after the second sample instant
+  from the start: 4560 s after a start on a sample instant and up to 4620 s
+  after one between two, on a host that frames every 60 s (`replay-restart`).
 - **`min_run_time` is not in the graph.** The reference lists it as a 5-minute
   tunable but its printed equation is `comp_starts_per_hour >
   max_starts_per_hour` and nothing else, and the starts-per-hour ceiling
   subsumes the protective intent: ten 2-minute runs is both a min-run-time
   violation and 10 starts an hour. A site wanting the stricter per-cycle test
   can add a companion rule.
-- **Rolling count built from a moving average, because the block set has no
-  windowed counter.** `Integers.OnCounter` counts monotonically from a reset, so
-  a trailing-hour count would need a host-driven hourly reset — a tumbling
-  count whose verdict depends on where the hour boundary fell. AHU-0004's
-  trade, taken again.
-- **Startup artifact (a): a spurious first-tick pulse, which costs nothing.**
-  `Logical.Edge` compares `u` against `pre_u_start` on the first tick, so a unit
-  already running at load registers a start at t = 0. It encloses no area (`dt`
-  is zero on the first tick) and never reaches the count, and the card exposes `start.pre_u_start` as `initial_running_status`, default `false`.
-- **Startup artifact (b): the first hour reads as a rate, and here it can reach
-  a verdict.** While `t < count_window` the moving average divides by elapsed
-  time plus 0.001 s, so two starts in the first three minutes read as about 40/h — the pace,
-  extrapolated. Unlike AHU-0004, `alarm_delay` (15 min) is shorter than the
-  window, so that rate can assert (`warmup_rate_asserts` pins it). The host
-  NO_EVAL precondition for the first `count_window` is not optional.
+- **A trailing-hour count read at 60 s sample instants, because the block set
+  has no windowed counter.** `Integers.OnCounter` counts from start, and the
+  register differences it against its own samples, so the count is rolling, not
+  the tumbling count a host-driven hourly reset would give, whose verdict would
+  depend on where the hour boundary fell. A start enters the count at the first
+  sample instant at or after it and leaves sixty instants later. On a host that
+  frames faster than 60 s, an onset or a clear is therefore reported up to one
+  sample period, less one frame, late.
+- **Frame 0 is not counted.** `OnCounter` does not count a trigger that is
+  already true at initialisation, the execution profile's frame-0 rule, so a
+  unit already running at load is not a start (`startup_pulse_is_inert`). The
+  card parameter `initial_running_status`, which named the old edge block's
+  start value, is retired with that block.
+- **The first hour is a lower bound, not an extrapolation.** Every stage starts
+  at zero, so until an hour has passed the window counts the starts since start
+  and never extrapolates a rate: two starts in the first three minutes read two
+  (`warmup_two_starts_stay_clear`), and a single start one frame after the load
+  reads one (`single_start_after_load_stays_clear`). The rule's earlier
+  moving-average counter read the two starts as a pace near 40 an hour, and
+  because the 900 s alarm delay expired long before its window filled, it raised
+  `yFault` at 960 s on the strength of two starts; that scenario now stays
+  clear. A count above the ceiling in the first hour is seven real starts, so
+  the persistence timer may start on it, while `yWindowValid` is false and the
+  host reports NO_EVAL.
 - **Strict `>` on a discrete count.** Exactly six starts an hour is clear and
-  seven alarms, the reference's `> max_starts_per_hour` read literally. The
-  boundary is exact in IEEE-754: `60.0 × (6 × 60 / 3600)` evaluates to precisely
-  6.0, so the six-start case is a real pin and not a near-miss.
-- **The counting window is half-open.** `rate` compares the accumulated integral
-  now against its value one `count_window` ago, so a start exactly
-  `count_window` old has just left the window. The reference is silent; it
-  matters only on the threshold and it errs toward silence.
-- **How long a crossing survives is `count_window` minus the span of the starts
+  seven alarms, the reference's `> max_starts_per_hour` read literally, and the
+  comparison is on an Integer, exact at the boundary.
+- **The counting window is half-open.** A start exactly an hour old has just
+  left it, so a compressor starting every 10 minutes holds six starts in every
+  trailing hour and reads clear (`six_starts_per_hour_stays_clear`). The
+  reference is silent; it matters only on the threshold and it errs toward
+  silence.
+- **How long a crossing survives is the window minus the span of the starts
   that caused it.** Seven starts packed into ten minutes hold `cntHigh` for
   nearly an hour and always alarm; seven spread across 54 minutes hold it for
-  360 s and never do — same starts per hour, opposite verdicts, and the
-  difference is not visible in the printed equation. What the rule reports is
+  360 s and never do (`spread_burst_clears_before_delay`) — same starts per
+  hour, opposite verdicts, and the difference is not visible in the printed
+  equation. Seven starts spanning 2640 s hold it for exactly the alarm delay
+  and alarm for one sample instant (`seven_starts_alarm_for_one_tick`); the
+  same starts one sample period wider never alarm
+  (`seven_starts_one_sample_wider_stay_clear`). What the rule reports is
   cycling sustained above the ceiling, not every excursion through it.
+- **The alarm delay is fixed at 900 s.** The card offered it as the parameter
+  `alarm_delay`; here it is a literal, for the reason under Detection Logic,
+  and a site that retunes it asks for a variant.
 - **The reference tags this fault for both RTU and HP.** This card is the
   RTU-family instance (AHU-0025 precedent); the heat-pump sibling would
   restate the graph against a heat-pump compressor status and would have to say
@@ -206,9 +247,19 @@ Avoided-emissions basis: N/A.
   clause.
 - Operating states are declared, not gated: the reference marks the fault
   applicable in every active mode, and the graph has nothing to exclude.
-- `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
-  standing choice: a count already above the ceiling at load waits out the full
-  15 minutes instead of alarming on the first tick after a restart.
+- `seven_starts_alarm_for_one_tick` asserts the exact expiry ticks of
+  `guardFull` at 3600 s and of `persist` at 7740 s.
+- `persist.delayOnInit = true` and `guardFull.delayOnInit = true` (the
+  Modelica/CDL default is `false`), the library's standing choice: a count
+  already above the ceiling at load waits out the full 15 minutes instead of
+  alarming on the first frame after a restart, and at `false` `guardFull`'s
+  constant-true input would pass on frame 0 and the window would read full when
+  it was empty. `guardNoSkip` and `guardNoSkipHeld` keep the class default
+  `false`, the exception SCHEMA.md states for the guard's no-skip delays: their
+  input is the absence of a skip, which a start at t = 0 has from its first
+  frame and a start at any other time reads as a skip. At `true` they would hold
+  the count back for the first hour and keep `yWindowValid` false for the first
+  4500 s.
 
 ## Notes
 

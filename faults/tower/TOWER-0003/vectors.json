@@ -16,12 +16,20 @@
     {
       "path": "mutants/count_fan_stops.cxf.jsonld",
       "description": "Accumulates fan stops instead of starts in the trailing count window."
+    },
+    {
+      "path": "mutants/start_one_stage_short.cxf.jsonld",
+      "description": "The start register holds 59 stages instead of 60, so its window is one sample period short."
+    },
+    {
+      "path": "mutants/start_one_stage_extra.cxf.jsonld",
+      "description": "The start register holds 61 stages instead of 60, so its window is one sample period long."
     }
   ],
   "scenarios": [
     {
       "name": "three_starts_per_hour",
-      "description": "Normal staging: the tower cell is idle for the first 20 minutes, then runs 8 minutes and rests 12 \u2014 a 20-minute cycle, three starts an hour against a 5/h ceiling. During warm-up the pace is zero before the first start and never exceeds 3/h. Once the window fills, every trailing hour contains exactly three starts.",
+      "description": "Normal staging: the tower cell is idle for the first 20 minutes, then runs 8 minutes and rests 12, a 20-minute cycle, three starts an hour against a ceiling of five. No trailing hour holds more than three starts.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
@@ -128,12 +136,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "single_long_run",
-      "description": "One start, one long run: the fan starts at t = 1200 s and runs to the horizon. count peaks at 3.0 (the warm-up extrapolation of one start in 20 minutes) and decays from there; one start can never reach the 5/h ceiling.",
+      "description": "One start, one long run: the fan starts at 1200 s and runs to the horizon. The count is one for an hour, then zero; one start can never reach the ceiling.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
@@ -152,12 +172,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "startup_pulse_is_inert",
-      "description": "Startup artifact: tower_fan_status is already true when the rule loads, so Logical.Edge sees u true against pre_u_start = false and emits a rising edge on tick 0. It costs nothing \u2014 MovingAverage integrates u*dt and dt is zero on the first tick, so the pulse encloses no area and count stays at 0.0 for the whole run.",
+      "description": "The fan is already running when the rule loads. OnCounter does not count a trigger that is already true on frame 0, so the run the fan loads in is not a start and the count stays at zero.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": true
       },
@@ -167,12 +199,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "short_cycling_ten_per_hour",
-      "description": "The fault: the fan is off for the first hour (so the verdict rests on a completed-window count, not on the warm-up extrapolation), then runs 2 minutes and rests 4 \u2014 a 6-minute cycle, ten starts an hour. The sixth start enters the trailing hour at t = 5400 s and count steps to 6.0; yFault follows one alarm_delay later at t = 6300 s, and the count settles at exactly 10.0.",
+      "description": "The fault: the fan is off for the first hour, then runs 2 minutes and rests 4, a 6-minute cycle, ten starts an hour. The sixth start, at 5400 s, makes the count six, over the limit; yFault follows one alarm delay later, at 6300 s, and the count settles at ten.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
@@ -437,12 +481,24 @@
           "from_s": 6360,
           "to_s": 14400,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "five_starts_per_hour_stays_clear",
-      "description": "Boundary, low side. After an idle first hour the fan runs 2 minutes every 12 \u2014 exactly five starts an hour, the top of the sources' 4-5/h band met exactly. count lands on exactly 5.0 (60.0 x 5 x 60 / 3600 is exact in IEEE-754) and max_starts_per_hour is a strict `>`, so five starts an hour reads clear.",
+      "description": "Boundary, low side. After an idle first hour the fan runs 2 minutes every 12, exactly five starts an hour, the top of the sources' band of four to five met exactly. No trailing hour holds more than five, and the strict Integer comparison reads five as clear.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
@@ -581,12 +637,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "six_starts_per_hour_trips",
-      "description": "Boundary, high side. Same shape with one more start folded into each hour: 2 minutes on, 8 off, six starts an hour repeating on a 3600 s pattern so every trailing hour holds exactly six. count steps to 6.0 at t = 6600 s and yFault asserts one alarm_delay later at t = 7500 s.",
+      "description": "Boundary, high side. The same shape with one more start folded into each hour: 2 minutes on and 8 off from 3600 s, six starts an hour, repeating every 3600 s. The count reaches six at 6600 s, and yFault asserts one alarm delay later, at 7500 s.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
@@ -755,12 +823,24 @@
           "from_s": 7560,
           "to_s": 14400,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "cycling_stops_alarm_clears",
-      "description": "Recovery. Ten short cycles between t = 3600 s and t = 6840 s push count to 10.0 and yFault asserts at t = 6300 s; then the fan settles into one long run. The count does not drop at once \u2014 it decays as starts age out of the trailing hour, one per 360 s \u2014 and reaches 5.0 at t = 8640 s, where the strict threshold goes false and the alarm clears on that same tick, since TrueDelay has no off-delay.",
+      "description": "Recovery. Ten short cycles between 3600 s and 6840 s push the count to ten, and yFault asserts at 6300 s; then the fan settles into one long run. The count falls by one as each start leaves the trailing hour, 360 s apart, and reaches five at 8640 s, where the strict threshold goes false and the alarm clears on that sample instant, since TrueDelay has no off-delay.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
@@ -863,12 +943,24 @@
           "from_s": 8700,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
-      "name": "warmup_rate_asserts",
-      "description": "Startup artifact, and the reason the host must report NO_EVAL for the first count_window: two starts two minutes apart read as a 40/h pace, because the growing-window divisor is elapsed time rather than count_window. cntHigh is true from t = 60 s and alarm_delay (900 s) expires long before the window fills, so yFault asserts at t = 960 s on the strength of two starts. The reading decays as the window grows and reaches exactly 5.0 at t = 1440 s, clearing the alarm.",
+      "name": "warmup_two_starts_stay_clear",
+      "description": "Two starts two minutes apart just after the load. The first window counts the starts since the run began, a lower bound that never extrapolates, so the count reads two and yFault stays false. The rule's moving-average counter read them as a pace of 40 an hour, and its alarm delay, which expired long before the window filled, raised yFault at 960 s on two starts and cleared it at 1440 s.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
@@ -893,26 +985,26 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 900,
-          "equals": false
-        },
-        {
-          "output": "yFault",
-          "from_s": 1020,
-          "to_s": 1380,
-          "equals": true
-        },
-        {
-          "output": "yFault",
-          "from_s": 1500,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
-      "name": "startup_spike_clears",
-      "description": "Transient shorter than alarm_delay. A single start one tick after load extrapolates to a 60/h pace, so cntHigh is true from t = 60 s, but the reading decays with the growing window and reaches exactly 5.0 at t = 720 s. cntHigh held for 660 s against a 900 s alarm_delay, so nothing asserts \u2014 the same single-start history as single_long_run, seen from inside the warm-up window.",
+      "name": "single_start_after_load_stays_clear",
+      "description": "A single start one frame after the load counts one, far below the ceiling. The rule's moving-average counter read it as a pace of 60 an hour that fell to the ceiling before the alarm delay expired.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
@@ -931,12 +1023,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "spread_burst_clears_before_delay",
-      "description": "Transient in the steady-state regime, and the contrast case for six_starts_per_hour_trips: the same six starts 600 s apart, but the burst stops after the sixth. count reaches 6.0 at t = 6600 s and falls back to 5.0 at t = 7200 s when the first start leaves the trailing hour, so cntHigh held 600 s against a 900 s alarm_delay and nothing asserts. How long a crossing survives is count_window minus the span of the starts that caused it.",
+      "description": "Transient in the steady state, and the contrast case for six_starts_per_hour_trips: the same six starts 600 s apart, but the burst stops after the sixth. The count is six from 6600 s until the first start leaves the trailing hour at 7200 s, 600 s against the 900 s alarm delay, so nothing asserts. How long a crossing lasts is the window less the span of the starts that caused it.",
       "inputs": {
         "Fan_On_Off_Status__Cooling_Tower_Fan": [
           {
@@ -995,6 +1099,342 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "six_starts_alarm_for_one_tick",
+      "description": "Six starts spanning 2640 s, the window less the alarm delay and one sample period. The count is six from 6840 s until the first start leaves the window at 7800 s, so the high holds for 900 s and yFault is true at the sample instant 7740 s alone. The windows assert the transition ticks themselves, the first full window at 3600 s and each change of yFault, so a register, guard or alarm delay one sample period short or long fails here.",
+      "inputs": {
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 4200,
+            "value": true
+          },
+          {
+            "t": 4320,
+            "value": false
+          },
+          {
+            "t": 4740,
+            "value": true
+          },
+          {
+            "t": 4860,
+            "value": false
+          },
+          {
+            "t": 5280,
+            "value": true
+          },
+          {
+            "t": 5400,
+            "value": false
+          },
+          {
+            "t": 5760,
+            "value": true
+          },
+          {
+            "t": 5880,
+            "value": false
+          },
+          {
+            "t": 6300,
+            "value": true
+          },
+          {
+            "t": 6420,
+            "value": false
+          },
+          {
+            "t": 6840,
+            "value": true
+          },
+          {
+            "t": 6960,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 7680,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 7740,
+          "to_s": 7740,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 7800,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "six_starts_one_sample_wider_stay_clear",
+      "description": "The same six starts with the last one sample period later, spanning 2700 s. The count is six from 6900 s until 7800 s, 840 s, short of the 900 s alarm delay, so yFault never rises.",
+      "inputs": {
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 4200,
+            "value": true
+          },
+          {
+            "t": 4320,
+            "value": false
+          },
+          {
+            "t": 4740,
+            "value": true
+          },
+          {
+            "t": 4860,
+            "value": false
+          },
+          {
+            "t": 5280,
+            "value": true
+          },
+          {
+            "t": 5400,
+            "value": false
+          },
+          {
+            "t": 5760,
+            "value": true
+          },
+          {
+            "t": 5880,
+            "value": false
+          },
+          {
+            "t": 6300,
+            "value": true
+          },
+          {
+            "t": 6420,
+            "value": false
+          },
+          {
+            "t": 6900,
+            "value": true
+          },
+          {
+            "t": 7020,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "alarm_clears_and_returns",
+      "description": "Six starts 300 s apart from 4200 s make the count six at 5700 s, and yFault rises 900 s later, at 6600 s, and clears at 7800 s, when the first start leaves the window. Six more from 9000 s raise it again at 11400 s, and it clears at 12600 s.",
+      "inputs": {
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 4200,
+            "value": true
+          },
+          {
+            "t": 4320,
+            "value": false
+          },
+          {
+            "t": 4500,
+            "value": true
+          },
+          {
+            "t": 4620,
+            "value": false
+          },
+          {
+            "t": 4800,
+            "value": true
+          },
+          {
+            "t": 4920,
+            "value": false
+          },
+          {
+            "t": 5100,
+            "value": true
+          },
+          {
+            "t": 5220,
+            "value": false
+          },
+          {
+            "t": 5400,
+            "value": true
+          },
+          {
+            "t": 5520,
+            "value": false
+          },
+          {
+            "t": 5700,
+            "value": true
+          },
+          {
+            "t": 5820,
+            "value": false
+          },
+          {
+            "t": 9000,
+            "value": true
+          },
+          {
+            "t": 9120,
+            "value": false
+          },
+          {
+            "t": 9300,
+            "value": true
+          },
+          {
+            "t": 9420,
+            "value": false
+          },
+          {
+            "t": 9600,
+            "value": true
+          },
+          {
+            "t": 9720,
+            "value": false
+          },
+          {
+            "t": 9900,
+            "value": true
+          },
+          {
+            "t": 10020,
+            "value": false
+          },
+          {
+            "t": 10200,
+            "value": true
+          },
+          {
+            "t": 10320,
+            "value": false
+          },
+          {
+            "t": 10500,
+            "value": true
+          },
+          {
+            "t": 10620,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 6540,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 6660,
+          "to_s": 7740,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 7860,
+          "to_s": 11340,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 11460,
+          "to_s": 12540,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 12660,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     }

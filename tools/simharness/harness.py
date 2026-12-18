@@ -424,9 +424,20 @@ def write_case(directory: Path, rule_dir: Path, horizon: int, scenario: dict) ->
         "clock": {"step_s": STEP_S, "horizon_s": horizon},
         "scenarios": [scenario],
     }
-    if rule_dir.name in {"PMP-0004", "CHW-0009"}:
-        vectors["params"] = {"count.k": 3600.0 / STEP_S}
     (directory / "vectors.json").write_text(json.dumps(vectors))
+
+
+def sampled_start_note(rid: str) -> str:
+    """Say what the replay step means for a rule that counts starts at 60 s sample instants."""
+    if STEP_S > 60:
+        return (
+            f"{rid} counts starts at 60 s sample instants and needs a frame at each, so at the "
+            f"{STEP_S}s replay step it reads NO_EVAL throughout and its yFault expectation is vacuous."
+        )
+    return (
+        f"{rid} counts starts at 60 s sample instants; cycles completed between two "
+        f"{STEP_S}s replay frames remain unobservable."
+    )
 
 
 def emit_and_replay(building: str, loops_pts: dict, rules: dict, out: Path):
@@ -1038,10 +1049,7 @@ def main():
                 d = replay / f"{rid}__{safe_name}"
                 d.mkdir(parents=True)
                 if rid == "CHW-0009":
-                    rule_note = (
-                        f"The generated scenario uses count_scale={3600.0 / STEP_S:g} at the "
-                        f"{STEP_S}s replay tick; sub-10-minute cycles remain unobservable."
-                    )
+                    rule_note = sampled_start_note(rid)
                 else:
                     rule_note = (
                         "Tracking expectations are limited to intervals beginning 1800 s after this "
@@ -1076,9 +1084,9 @@ def main():
                     "description": (
                         f"Healthy-baseline EnergyPlus week ({bdir.name}), per pump {pump_name}; "
                         "strictly positive pump power is a disclosed run-status proxy and kg/s is converted to "
-                        f"nonnegative L/s at {WATER_DENSITY_KG_M3} kg/m3. PMP-0004 uses "
-                        f"count_scale={3600.0 / STEP_S:g} at the {STEP_S}s replay tick; "
-                        "cycles completed between ticks and reverse flow are not observable."
+                        f"nonnegative L/s at {WATER_DENSITY_KG_M3} kg/m3. "
+                        + (sampled_start_note(rid) + " " if rid == "PMP-0004" else "")
+                        + "Reverse flow is not observable."
                     ),
                     "inputs": {p: to_steps(pts[p]) for p in r["points"]},
                     "expect": [{"output": "yFault", "from_s": a, "to_s": b_,

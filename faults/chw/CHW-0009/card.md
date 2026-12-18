@@ -14,7 +14,7 @@ confidence: MEDIUM
 estimation_method: QUALITATIVE_ONLY
 source:
   - "PNNL-29078, Building Re-Tuning Training Guide: Central Utility Plant Heating and Cooling Control Guide, PDF pp.90-91 (§10.1) — low-load inability to turn down can overshoot the internal setpoint and short-cycle a chiller"
-  - "Library graph precedents PMP-0004, TOWER-0003, RTU-0001, and HW-0001 — rising-edge pulse integrated into a rolling event count"
+  - "Library graph precedents PMP-0004, TOWER-0003 and RTU-0001 — a start count sampled at 60 s instants over a trailing hour"
   - "Library-authored threshold adaptation; the chiller manufacturer and plant sequence, not this source, define acceptable starts and minimum off time"
 g36: null
 clusters: []
@@ -23,33 +23,20 @@ suppressed_by: []
 related: [CHW-0001, CHW-0007, CHW-0008]
 playbooks: [chiller-efficiency]
 operating_states: "all plant states in which this individual chiller may legitimately start; seasonal shutdown with no starts is a valid clear result"
-preconditions: "Bind chiller_status to independent per-machine proof of capacity-producing operation, not availability, command, a fleet OR, or an enumeration that changes while continuously running. Status edges must represent real machine starts rather than communication loss or integration replay. The host reports NO_EVAL for the first evaluation_window after engine load/state reset because MovingAverage extrapolates an event pace while history fills. Acquire fast enough to observe the shortest real OFF/ON dwell, then evaluate on a fixed tick satisfying evaluation_window/63 <= tick < evaluation_window/(2*max_starts); defaults permit about 57.2 to under 600 s, with 60 s recommended. count_scale must equal evaluation_window/tick. Exclude approved exercise, tests, seasonal switchover, and maintenance. Commission max_starts and minimum on/off behavior against the chiller manufacturer's limits and the actual staging sequence."
+preconditions: "Bind chiller_status to independent per-machine proof of capacity-producing operation, not availability, command, a fleet OR, or an enumeration that changes while continuously running. Status edges must represent real machine starts rather than communication loss or integration replay. The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until a window has passed from the next sample: 3660 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 3720 s after a start at any other time without a snapshot, one inside the first sample period included (3660 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. Acquire fast enough to observe the shortest real OFF/ON dwell. Exclude approved exercise, tests, seasonal switchover, and maintenance. Commission max_starts and minimum on/off behavior against the chiller manufacturer's limits and the actual staging sequence."
 points:
   - Run_Status
 outputs:
   - name: yFault
-    description: True while the observed per-machine rising-edge count is strictly above max_starts in the trailing evaluation_window
+    description: True while more than max_starts chiller starts fall in the trailing hour, counted at 60 s sample instants; read it only while yWindowValid is true
+  - name: yWindowValid
+    description: Evaluability output; true once the first hour's window has filled and no 60 s sample instant has been skipped for the window. False means NO_EVAL and yFault is uninterpretable
 params:
-  initial_running_status:
-    default: false
-    unit: "1"
-    description: Previous value of chiller_status used for the first sample.
-    cxf: start.pre_u_start
-  evaluation_window:
-    default: 3600.0
-    unit: s
-    description: "Trailing start-count window. LIBRARY_PRECEDENT: one hour is an executable observation window, not a universal manufacturer requirement."
-    cxf: rate.delta
   max_starts:
-    default: 3.0
-    unit: "1/window"
-    description: "Allowed starts per window. ADOPTED_TUNABLE commissioning placeholder; strict comparison leaves exactly three clear and faults at four."
+    default: 3
+    unit: "1/h"
+    description: "Allowed starts per hour. ADOPTED_TUNABLE commissioning placeholder; the count is an integer and the comparison strict, so exactly three starts in an hour read clear and four fault."
     cxf: cntHigh.t
-  count_scale:
-    default: 60.0
-    unit: "1"
-    description: "Derived coupling evaluation_window/evaluator_tick. The default 3600/60 is valid only at a 60 s fixed tick and must change with window or cadence."
-    cxf: count.k
 energy_impact:
   affected_subsystem: Chiller compressor, starter/drive, oil system, refrigerant cycle, and plant staging
   savings_range: "No portable kWh or avoided-maintenance value; primary benefit is protection from destructive cycling and correction of low-load staging"
@@ -65,17 +52,17 @@ validation:
     fleet: "EnergyPlus 25.1 OfficeLarge STD2019 Denver, July + January weeks, two individual parallel chillers, plant mode at 60 s"
     scenarios: 4
     failures: 1
-    notes: "single RunPeriod with timeline/cadence validation; graph copies use count_scale=60. Both January machines and one July machine are clear; the other July power-based status series contains repeated sampled starts and correctly raises the raw cycling finding. Cycles completed inside 120 s remain unobservable and no OEM damage claim is inferred"
+    notes: "single RunPeriod with timeline/cadence validation; graph copies use count_scale=60. Both January machines and one July machine are clear; the other July power-based status series contains repeated sampled starts and correctly raises the raw cycling finding. Cycles completed inside 120 s remain unobservable and no OEM damage claim is inferred. This run measured the rule's earlier moving-average graph; the sampled graph has not been re-swept"
 verified:
-  content_id: "oce:canon1:345430e86c533370bfd46012c840d4ef34b96c7ad425d14fee42c4cdcd62c7cb"
+  content_id: "oce:canon1:cea475e9ba58b43ae30d02d003eabce1830aa5784b58e35d763052b4d80459cf"
   engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:15f68b87a8aa4d8d12366fb5caf3f58d"
-  mutants: { caught: 3, total: 3 }
+  spec_id: "spec:fnv1a128:dea043fd57992562dcf2005da727b69d"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
 
-This rule counts starts of one chiller over a trailing window. PNNL identifies
+This rule counts starts of one chiller over the trailing hour. PNNL identifies
 low-load inability to turn down as a common mechanism: the machine quickly
 overshoots its internal target and shuts off, then restarts when load returns.
 Unstable staging, narrow deadbands, missing storage, safety trips, or unreliable
@@ -84,19 +71,41 @@ proof can create the same observable signature.
 ## Detection Logic
 
 ```
-start = rising edge of chiller_status
-count = MovingAverage(start, evaluation_window) × count_scale
-
-yFault = count > max_starts
+count        = starts of chiller_status in ((k − 60)·60 s, k·60 s],
+               held from the sample instant k·60 s to the next
+yFault       = count > max_starts, unless a skip was read in the last 3660 s
+yWindowValid = an hour since start, and no skip read in the last 3660 s
+                                                    (false ⇒ host reports NO_EVAL)
 ```
 
 ![CHW-0009 block graph](diagram.svg)
 
-`Logical.Edge` counts OFF-to-ON proof transitions. The initialization pulse has
-zero area, but the partially filled moving-average window extrapolates a pace;
-the first complete window is therefore host-NO_EVAL. The fourth observed start
-inside the default trailing hour raises the immediate raw verdict, with no
-additional delay.
+`startCount`, an `Integers.OnCounter` whose reset is a constant false, counts
+every rise of `chiller_status` since start; the status drives its trigger
+directly, so stops and run durations are not counted. `startNow` samples that
+count at each 60 s instant and the sixty `UnitDelay` stages hold it one to sixty
+instants back, so `startInWindow`, the count now less the count sixty instants
+ago, is the number of starts in the trailing hour as of the latest sample
+instant. It is a difference of two whole counts, exact, and `cntHigh` compares
+it as an Integer and strictly: exactly three starts in an hour read clear and
+four fault. There is no added delay: the fourth start inside the trailing hour
+raises `yFault` at the first sample instant at or after it.
+
+The second chain is the guard. `guardIndex` turns the host's clock into the
+index of the current 60 s sample period, and `guardStep` is how far that index
+moved between two samples: 1 when every sample instant got its frame. A frame
+interval that holds two sample instants shifts the register once for both, so
+the oldest stage is older than an hour and the window can over-count until the
+gap has left it. The guard reads that step of 2 or more as a skip.
+`guardNoSkip` turns true a full window after the next sample, so it keeps the
+count off `yFault` and holds `yWindowValid` false for 3660 s from the frame that
+reads the skip on a host that frames every 60 s; the preconditions give the
+bound on a faster host.
+
+The sample period (60 s), the sixty stages and the window (3600 s) are literals
+in the graph, not card parameters: a sample period changed on its own would
+silently give a window of sixty times the new period. A site that needs another
+sample period or window asks for a variant of this rule.
 
 ## Possible Diagnoses
 
@@ -124,15 +133,65 @@ replacement are not inferable from status edges alone.
 
 - **The three-start limit is adopted, not source-transcribed.** The OEM minimum
   on/off and starts-per-hour limits are authoritative for each machine.
-- **`count_scale` is added to the brief's parameter table.** MovingAverage
-  returns pulse rate; multiplying by `evaluation_window/tick` recovers count.
-- **The first full window is NO_EVAL.** Partial-window event pace and reload
-  history loss are exposed in vectors rather than hidden.
-- **The legal evaluator band is `[evaluation_window/63,
-  evaluation_window/(2×max_starts))`.** The lower edge preserves the card's specified host cadence; it is not a
-  64-sample limit of the pinned engine. The upper edge preserves observability of the first integer count above
-  a strict threshold. Real OFF/ON dwell may require faster acquisition still.
-- **Confidence is MEDIUM rather than the brief's proposed HIGH.** Edge counting
+- **A trailing-hour count read at 60 s sample instants, because the block set
+  has no windowed counter.** `Integers.OnCounter` counts from start, and the
+  register differences it against its own samples, so the count is rolling, not
+  the tumbling count a host-driven hourly reset would give. A start enters the
+  count at the first sample instant at or after it and leaves sixty instants
+  later. On a host that frames faster than 60 s, an onset or a clear is
+  therefore reported up to one sample period, less one frame, late.
+- **The counting window is half-open.** A start exactly an hour old has just
+  left it, and four starts that span exactly an hour never share a window
+  (`half_open_window_boundary_clear`), while four that span one sample less do,
+  for that one sample instant (`four_starts_spanning_window_less_one_sample`).
+  It matters only on the threshold, and it errs toward silence.
+- **The clock condition replaces `count_scale` and its evaluator band.** The
+  host must deliver a frame at every 60 s sample instant or more often
+  (preconditions). A faster host keeps the 60 s resolution and needs no
+  setting, so the silent failure of a `count_scale` left at 60 on another tick
+  is gone, and `evaluation_window` and `count_scale` are retired. A slower host
+  or a dropped frame skips a sample instant, and the count can over-count until
+  the gap has left the register, so a clear verdict stays trustworthy and an
+  alarm does not. The guard reads the skip, withholds the alarm and reports
+  NO_EVAL for 3660 s. A host that frames exactly every 60 s with timestamps that
+  jitter across the sample instants reads a skip on every other frame and
+  NO_EVAL for good: it fails safe, and `replay-jitter_across_grid` shows it. The
+  witnesses under `evidence/CHW-0009/witnesses/` run the rule at 30 s, 61 s and
+  300 s frames, and replay one and two dropped frames, a gap, a start lost in a
+  dropped frame, a restart, jitter and float noise.
+- **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
+  3600 s. A start at any other time reads as a skip, and when it falls between
+  two sample instants so does the first frame after the next one, because
+  `guardIndexPrev` holds its start value until then; a start inside the first
+  sample period is no exception. `yWindowValid` then turns true a window after
+  the first frame at or after the second sample instant from the start: 3660 s
+  after a start on a sample instant and up to 3720 s after one between two, on
+  a host that frames every 60 s (`replay-restart`).
+- **The first hour is a lower bound, not an extrapolation.** Every stage starts
+  at zero, so until an hour has passed the window counts the starts since start
+  and never extrapolates a rate: one start at 300 s reads one
+  (`warmup_single_start_stays_clear`). The rule's earlier moving-average counter
+  read that start as a pace above three an hour and raised `yFault` from 420 s
+  to 1080 s, on a count its preconditions told the host to discard. Four real
+  starts in the first 20 minutes still raise `yFault` at 1200 s
+  (`warmup_four_starts_assert_raw`), while `yWindowValid` is false and the host
+  reports NO_EVAL. Reload still loses the history before it
+  (`reload_running_loses_prior_history`).
+- **Frame 0 is not counted.** `OnCounter` does not count a trigger that is
+  already true at initialisation, the execution profile's frame-0 rule, so a
+  chiller already running when the rule loads is not a start
+  (`first_sample_true_is_inert`). The card parameter `initial_running_status`,
+  which named the old edge block's start value, is retired with that block.
+- `four_starts_spanning_window_less_one_sample` asserts the exact 3600 s expiry
+  tick of `guardFull`.
+- `guardFull.delayOnInit = true` (the CDL default is `false`), the library's
+  standing choice: at `false` its constant-true input would pass on frame 0 and
+  the window would read full when it was empty. `guardNoSkip` keeps the class
+  default `false`, the exception SCHEMA.md states for the guard's no-skip
+  delays: its input is the absence of a skip, which a start at t = 0 has from
+  its first frame and a start at any other time reads as a skip. At `true` it
+  would hold the count back for the first hour.
+- **Confidence is MEDIUM rather than the brief's proposed HIGH.** Start counting
   is direct, but the shipped count and status quality require commissioning.
 - **A fleet OR is invalid.** Two chillers can cycle independently while the OR
   remains continuously true, making every lag-machine start invisible.
