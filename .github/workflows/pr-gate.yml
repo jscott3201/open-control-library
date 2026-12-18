@@ -9,8 +9,8 @@
 # so a skipped job is a failure, and so is a cancelled one.
 #
 # What it runs: the workflow rules and their fixtures, the tracked-file scan, the lints and unit
-# tests, pinned oce verification, supplemental routine matrices, G36 source inventory, the data
-# package and the book build. That is the whole gate today, in about five minutes. A check that outgrows that budget moves to
+# tests, pinned oce verification and the evidence witnesses, supplemental routine matrices, G36
+# source inventory, the data package and the book build. That is the whole gate today, in about five minutes. A check that outgrows that budget moves to
 # release-gate.yml by editing both files and .agents/gate.sh together.
 #
 # `bash .agents/gate.sh` is the local mirror of this file: the same commands in the same form.
@@ -124,6 +124,9 @@ jobs:
       - name: Lint fault registry, cards, CXF, vectors and point references
         run: python3 tools/lint/registry.py
 
+      - name: Lint the evidence witnesses
+        run: python3 tools/lint/witnesses.py
+
       - name: catalog relationship lint
         run: python3 tools/lint/catalog.py
 
@@ -212,6 +215,9 @@ jobs:
       - name: Verify every registered bundle with pinned oce
         run: python3 tools/lint/verification_coverage.py
 
+      - name: Run every evidence witness with pinned oce
+        run: python3 tools/lint/witnesses.py --oce target/gate/oce-tools/bin/oce
+
       - name: Check boundary records through author and loaded exchange and documentation
         run: python3 -m tools.lint.tests.semantic_candidate
 
@@ -238,6 +244,9 @@ jobs:
 
       - name: Replay the sampled-counter writer's PMP-0004 output with pinned oce
         run: python3 -m unittest tools.lint.tests.sampled_counter_replay -v
+
+      - name: Run the clock witness fixture with pinned oce
+        run: python3 -m unittest tools.lint.tests.pinned_clock_witnesses -v
 
       - name: Test the data package
         run: cargo test --locked

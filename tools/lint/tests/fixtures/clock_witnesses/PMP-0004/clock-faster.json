@@ -1,0 +1,171 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 30,
+    "horizon_s": 14400
+  },
+  "mutants": [
+    {
+      "path": "mutants/start_sampler_bypassed.cxf.jsonld",
+      "description": "The start window reads the live count instead of its sampled copy, so an event between sample instants enters the window early."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "burst_spanning_exactly_window_off_grid",
+      "description": "Five 2 min starts 900 s apart, each 30 s after a 60 s sample instant, span exactly W = 3600 s. No sampled window holds all five, so the rule stays clear, and the 30 s host stays valid from the end of the first window. A window that reads the live count holds the fifth start at 7830 s while the first is still in it.",
+      "inputs": {
+        "Pump_On_Off_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 4230,
+            "value": true
+          },
+          {
+            "t": 4350,
+            "value": false
+          },
+          {
+            "t": 5130,
+            "value": true
+          },
+          {
+            "t": 5250,
+            "value": false
+          },
+          {
+            "t": 6030,
+            "value": true
+          },
+          {
+            "t": 6150,
+            "value": false
+          },
+          {
+            "t": 6930,
+            "value": true
+          },
+          {
+            "t": 7050,
+            "value": false
+          },
+          {
+            "t": 7830,
+            "value": true
+          },
+          {
+            "t": 7950,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3570,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 14400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "burst_alarms_at_the_next_sample_instant",
+      "description": "Five 2 min starts 300 s apart, each 30 s after a sample instant. The count passes 4 at the sample instant after the fifth start, 5460 s, not at the start itself, and falls back at 7860 s, when the first start leaves the window: a faster host keeps the tick's resolution.",
+      "inputs": {
+        "Pump_On_Off_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 4230,
+            "value": true
+          },
+          {
+            "t": 4350,
+            "value": false
+          },
+          {
+            "t": 4530,
+            "value": true
+          },
+          {
+            "t": 4650,
+            "value": false
+          },
+          {
+            "t": 4830,
+            "value": true
+          },
+          {
+            "t": 4950,
+            "value": false
+          },
+          {
+            "t": 5130,
+            "value": true
+          },
+          {
+            "t": 5250,
+            "value": false
+          },
+          {
+            "t": 5430,
+            "value": true
+          },
+          {
+            "t": 5550,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3570,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 14400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 5430,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 5460,
+          "to_s": 7830,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 7860,
+          "to_s": 14400,
+          "equals": false
+        }
+      ]
+    }
+  ]
+}
