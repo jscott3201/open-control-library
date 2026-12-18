@@ -14,18 +14,22 @@
       "description": "Allows ten minutes of excessive cycling instead of fifteen."
     },
     {
-      "path": "mutants/short_count_window.cxf.jsonld",
-      "description": "Drops the oldest five minutes of the one-hour integration window while retaining the commissioned scale."
-    },
-    {
       "path": "mutants/count_stops_as_starts.cxf.jsonld",
       "description": "Counts transitions to off as additional burner starts."
+    },
+    {
+      "path": "mutants/start_one_stage_short.cxf.jsonld",
+      "description": "The start register holds 11 stages instead of 12, so its window is one sample period short."
+    },
+    {
+      "path": "mutants/start_one_stage_extra.cxf.jsonld",
+      "description": "The start register holds 13 stages instead of 12, so its window is one sample period long."
     }
   ],
   "scenarios": [
     {
       "name": "boiler_off_all_day",
-      "description": "The boiler never fires. No rising edges, no count, no verdict — the baseline case that shows the counter reads zero rather than drifting.",
+      "description": "The boiler never fires. No start, no count, no verdict: the baseline case that shows the count stays at zero.",
       "inputs": {
         "Run_Status": false
       },
@@ -35,12 +39,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "steady_firing_never_counts",
-      "description": "The boiler is firing continuously from the moment the rule loads and never stops. `Logical.Edge` registers one rising edge at t = 0 against its `pre_u_start` default, and that pulse encloses no area because the moving average's first tick has dt = 0, so the count stays at zero. A boiler that holds fire for four hours is the opposite of short-cycling and reads as such.",
+      "description": "The boiler is firing when the rule loads and never stops. OnCounter does not count a trigger that is already true on frame 0, so the run the boiler loads in is not a start and the count stays at zero. A boiler that holds fire for four hours is the opposite of short-cycling and reads as such.",
       "inputs": {
         "Run_Status": true
       },
@@ -50,12 +66,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "three_starts_per_hour",
-      "description": "Healthy load-following: a 5-minute fire every 20 minutes, three starts an hour against a ceiling of four. The cadence begins at t = 3600 s so the reading is a completed-hour count rather than the warm-up extrapolation.",
+      "description": "Healthy load-following: a 5-minute fire every 20 minutes from 3600 s, three starts in every trailing hour against a ceiling of four.",
       "inputs": {
         "Run_Status": [
           {
@@ -146,12 +174,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "four_starts_per_hour_is_exactly_the_threshold",
-      "description": "Threshold edge from below: a 5-minute fire every 15 minutes puts exactly four starts in every trailing hour. The count evaluates to precisely 4.0 in IEEE-754 (12.0 x 1200/3600), so the strict `>` keeps it clear — this is a real boundary pin, not a near miss.",
+      "description": "Threshold edge from below: a 5-minute fire every 15 minutes puts exactly four starts in every trailing hour from 6300 s. The count is an Integer and the comparison strict, so four reads clear: a real boundary pin, not a near miss.",
       "inputs": {
         "Run_Status": [
           {
@@ -266,12 +306,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "five_starts_per_hour_is_the_first_faulted_cadence",
-      "description": "Threshold edge from above, and the first excessive hourly count that a 300 s tick can resolve: a repeating 600/600/600/900/900 s spacing puts exactly five rising edges in every trailing hour. The count clears 4 at t = 6300 s (the fifth start) and the alarm follows one alarm_delay later at 7200 s.",
+      "description": "Threshold edge from above, and the first excessive hourly count: a repeating 600/600/600/900/900 s spacing puts exactly five starts in every trailing hour. The count reaches five at 6300 s, the fifth start, and the alarm follows 900 s later, at 7200 s.",
       "inputs": {
         "Run_Status": [
           {
@@ -416,12 +468,24 @@
           "from_s": 7500,
           "to_s": 14400,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "six_starts_per_hour_is_the_fastest_resolvable_cadence",
-      "description": "A boiler cycling on a 10-minute period — five minutes of fire, five minutes off — which at the 300 s tick these vectors run is the Nyquist ceiling: one start per two ticks, 6/h. The count crosses 4 at t = 6000 s and the alarm lands at 6900 s.",
+      "description": "A boiler cycling on a 10-minute period, five minutes of fire and five off, which at 300 s frames is one start every two frames: the most starts a 300 s host can see, six an hour. The count reaches five at 6000 s and the alarm follows at 6900 s.",
       "inputs": {
         "Run_Status": [
           {
@@ -590,12 +654,24 @@
           "from_s": 7200,
           "to_s": 14400,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "five_starts_in_forty_minutes_alarms_for_one_tick",
-      "description": "Delay edge from above: five starts packed into 2400 s hold the count above the ceiling from t = 6000 s until the first of them ages out of the trailing hour at 7200 s — 1200 s, one tick longer than alarm_delay. The alarm asserts at exactly 6900 s and falls again at 7200 s.",
+      "description": "Delay edge from above, the zero-margin case: five starts spanning 2400 s, the window less the alarm delay and one sample period. The count is five from 6000 s until the first start leaves the window at 7200 s, so the high holds for 1200 s, one sample period longer than the 900 s alarm delay, and yFault is true at the sample instant 6900 s alone. The windows assert the transition ticks themselves, the first full window at 3600 s and each change of yFault, so a register, guard or alarm delay one sample period short or long fails here.",
       "inputs": {
         "Run_Status": [
           {
@@ -662,12 +738,24 @@
           "from_s": 7200,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "five_starts_in_forty_five_minutes_release_on_the_maturity_tick",
-      "description": "Delay edge from below, and the same five starts: spreading them over 2700 s holds the count above the ceiling for exactly alarm_delay (t = 6300 s to 7200 s). `persist` matures at 7200 s, the tick the fifth start's window has already dropped the first, so the input is false when the timer comes due and nothing is ever reported. Three hundred seconds of burst spacing is the whole difference between this scenario and the one above.",
+      "description": "Delay edge from below, and the same five starts one sample period wider, spanning 2700 s: the count is five from 6300 s until 7200 s, exactly the 900 s alarm delay. `persist` matures at 7200 s, the sample instant at which the first start has left the window, so its input is already false and nothing is reported. Three hundred seconds of burst spacing is the whole difference between this scenario and the one above.",
       "inputs": {
         "Run_Status": [
           {
@@ -722,12 +810,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "five_starts_in_fifty_five_minutes_never_alarms",
-      "description": "The rolling counter's blind spot, stated as a vector: five starts spread across 3300 s reach the same five-per-hour count, but only for the 300 s between the fifth start and the first one ageing out. Same starts in the same hour as the two scenarios above, no alarm — what the rule reports is cycling sustained above the ceiling, not every excursion through it.",
+      "description": "Five starts spread across 3300 s reach the same count of five, but only for the 300 s between the fifth start and the first one leaving the window. Same starts in the same hour as the two scenarios above, no alarm: what the rule reports is cycling sustained above the ceiling, not every excursion through it.",
       "inputs": {
         "Run_Status": [
           {
@@ -782,12 +882,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "cycling_stops_alarm_clears",
-      "description": "Recovery: the boiler cycles at 6/h from t = 3600 s and the aquastat differential is widened after the twelfth start (t = 10200 s). The alarm holds from 6900 s until 11100 s and clears at 11400 s, the tick the trailing hour first holds four starts rather than five. The clear lags the last start by 1200 s here, and by up to a full count_window when the cycling stops after a shorter burst — the counter has to forget.",
+      "description": "Recovery: the boiler cycles at six an hour from 3600 s and the aquastat differential is widened after the twelfth start, at 10200 s. The alarm holds from 6900 s to 11100 s and clears at 11400 s, the sample instant at which the trailing hour first holds four starts rather than five. The clear lags the last start by 1200 s here, and by up to the whole window when the cycling stops after a shorter burst: the count has to forget.",
       "inputs": {
         "Run_Status": [
           {
@@ -910,12 +1022,24 @@
           "from_s": 11400,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
-      "name": "warmup_pace_asserts_on_two_starts",
-      "description": "The warm-up artifact, and why the host NO_EVAL precondition is not optional. Two starts inside the first fifteen minutes (t = 300 s and 900 s) are read against elapsed time plus 0.001 s rather than against the full window, so the count reports the extrapolated pace — well above four — and `persist` matures at 1200 s on the strength of two starts. The verdict decays with the growing divisor and clears at 1800 s. A single start from cold does not do this, and neither does a healthy 2/h or 3/h cadence; the two starts here are ten minutes apart.",
+      "name": "warmup_two_starts_stay_clear",
+      "description": "Two starts in the first fifteen minutes, at 300 s and 900 s. The first window counts the starts since the run began, a lower bound that never extrapolates, so the count reads two and yFault stays false. The rule's moving-average counter read them against elapsed time as a pace well above four an hour, and because its 900 s alarm delay expired long before its window filled, it raised yFault from 1200 s to 1500 s on two starts.",
       "inputs": {
         "Run_Status": [
           {
@@ -944,20 +1068,172 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 900,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "alarm_clears_and_returns",
+      "description": "Six starts 600 s apart from 3900 s make the count five at 6300 s, and yFault rises 900 s later, at 7200 s, and clears at 8100 s, when the second start leaves the window. Six more from 9000 s make it five again at 11400 s, raise yFault at 12300 s, and it clears at 13200 s.",
+      "inputs": {
+        "Run_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 3900,
+            "value": true
+          },
+          {
+            "t": 4200,
+            "value": false
+          },
+          {
+            "t": 4500,
+            "value": true
+          },
+          {
+            "t": 4800,
+            "value": false
+          },
+          {
+            "t": 5100,
+            "value": true
+          },
+          {
+            "t": 5400,
+            "value": false
+          },
+          {
+            "t": 5700,
+            "value": true
+          },
+          {
+            "t": 6000,
+            "value": false
+          },
+          {
+            "t": 6300,
+            "value": true
+          },
+          {
+            "t": 6600,
+            "value": false
+          },
+          {
+            "t": 6900,
+            "value": true
+          },
+          {
+            "t": 7200,
+            "value": false
+          },
+          {
+            "t": 9000,
+            "value": true
+          },
+          {
+            "t": 9300,
+            "value": false
+          },
+          {
+            "t": 9600,
+            "value": true
+          },
+          {
+            "t": 9900,
+            "value": false
+          },
+          {
+            "t": 10200,
+            "value": true
+          },
+          {
+            "t": 10500,
+            "value": false
+          },
+          {
+            "t": 10800,
+            "value": true
+          },
+          {
+            "t": 11100,
+            "value": false
+          },
+          {
+            "t": 11400,
+            "value": true
+          },
+          {
+            "t": 11700,
+            "value": false
+          },
+          {
+            "t": 12000,
+            "value": true
+          },
+          {
+            "t": 12300,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 6900,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 1200,
-          "to_s": 1500,
+          "from_s": 7500,
+          "to_s": 7800,
           "equals": true
         },
         {
           "output": "yFault",
-          "from_s": 1800,
+          "from_s": 8400,
+          "to_s": 12000,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 12600,
+          "to_s": 12900,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 13500,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     }

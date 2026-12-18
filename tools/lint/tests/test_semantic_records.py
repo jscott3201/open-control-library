@@ -164,7 +164,7 @@ class SourceAnnotationTests(unittest.TestCase):
                     counts[2] += len(row.records)
                 self.assertFalse(pending)
                 counts[0] += 1
-        self.assertEqual(counts, [139, 655, 926])
+        self.assertEqual(counts, [139, 657, 930])
 
     def test_no_implicit_repair_or_partial_coverage(self):
         directory = ROOT / "faults/ahu/AHU-0023"

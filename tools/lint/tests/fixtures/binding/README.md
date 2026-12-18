@@ -245,6 +245,9 @@ bundle. Re-pin in four steps, and record them in the table below.
 | [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `PMP-0004` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
 | [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `RTU-0001` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
 | [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `TOWER-0003` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
+| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#281](https://github.com/jscott3201/open-control-library/pull/281) | `HP-0002` | `base` | `c`, `g` | `6ea84444183e02b1b1ed48d5a6ecf948d5e4715f` |
+| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#281](https://github.com/jscott3201/open-control-library/pull/281) | `HW-0001` | `base` | `c`, `g` | `6ea84444183e02b1b1ed48d5a6ecf948d5e4715f` |
+| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#281](https://github.com/jscott3201/open-control-library/pull/281) | `HW-0012` | `base` | `c` | `6ea84444183e02b1b1ed48d5a6ecf948d5e4715f` |
 
 For #266, which moved both rules to sampled counters, the script reproduced
 all six committed locks on base `48bc61c`. On the branch only the two `base`
@@ -261,11 +264,21 @@ digest moved with their new content IDs. Every other request is
 byte-identical, and so are all 161 answer bodies (the baseline answer digest
 is still `17918cad`).
 
+For #267's second half, which moved HP-0002 and HW-0001 to sampled start
+counters and corrected one sentence of HW-0012's card, the script reproduced
+all six committed locks on base `885a71a`. On the branch only those three
+rules' `base` requests and their envelopes moved: `cxf_sha256` and the `c`
+and `g` sources for HP-0002 and HW-0001, and the `c` source alone for
+HW-0012, whose CXF is unchanged. The registry digest moved with them. Every
+other request is byte-identical, and so are all 161 answer bodies (the
+baseline answer digest is still `17918cad`).
+
 Each cited commit is on the branch of its pull request, and GitHub keeps it
 under `refs/pull/<number>/head` after the squash merge. Fetch it with
 `git fetch origin refs/pull/278/head`, then read a cited file with
 `git show 76388feb:faults/ahu/AHU-0004/card.md`; #267's commit
-`99ab4bdc` is under `refs/pull/280/head`. Nothing in the repository
+`99ab4bdc` is under `refs/pull/280/head`, and `6ea84444` under
+`refs/pull/281/head`. Nothing in the repository
 resolves a cited commit: the tests digest the files in the tree, so a clone
 without it passes every check.
 
@@ -286,8 +299,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `5f4382be50e70fe0b613065e01b2caed2eb1a3a673d20c2cde34ef48b0ca6689` |
-| 161 private answer envelopes | `f2998c6d6f2bec2c0f16994bc0d95093942a50ac603934f045018b1b8f05c695` |
+| 161 complete requests | `05e5663f7e1ef930deaa0264e6eb623b1bfc514360e2e264b0ee18430a0653da` |
+| 161 private answer envelopes | `4247b65f57057f7e949804eac4aa760bee27412872ffc337c97b69fb783448d8` |
 
 Inspect the two byte sets separately in the gate Python environment:
 
