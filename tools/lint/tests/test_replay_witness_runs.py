@@ -1,14 +1,17 @@
-"""The run side of the replay rules without an engine: W-17's judgement of a receipt, and how the
-calls of `oce verify` read exit statuses, on synthetic receipts. A stub stands in for `oce`: it
-writes the receipt a test plans for the file it is given and exits with the planned status, so
-the branches a consistent engine never takes are run too. `pinned_replay_witnesses.py` runs the
-same functions with the pinned `oce`."""
+"""The run side of the replay rules without an engine: W-17's judgement of a receipt, how the
+calls of `oce verify` read exit statuses, on synthetic receipts, and which mutants W-12 runs. A
+stub stands in for `oce`: it writes the receipt a test plans for the file it is given and exits
+with the planned status, so the branches a consistent engine never takes are run too.
+`pinned_replay_witnesses.py` runs the same functions with the pinned `oce`."""
 
+import dataclasses
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -19,6 +22,7 @@ from tools.lint.witnesses import (
     WitnessError,
     check_replay_only,
     replay_only_findings,
+    run,
     run_replay,
     survey,
 )
@@ -117,6 +121,19 @@ class ReplayOnlyReceipt(unittest.TestCase):
                 " the replay-only mutants (W-17)"
             ],
         )
+
+    def test_a_receipt_passed_only_with_its_flag_and_its_status(self):
+        for passed, status in ((True, "fail"), (False, "pass"), (None, "pass"), (1, "pass")):
+            with self.subTest(passed=passed, status=status):
+                receipt = vectors("survived", "survived")
+                receipt["passed"], receipt["body"]["status"] = passed, status
+                self.assertEqual(
+                    replay_only_findings(receipt, LISTED),
+                    [
+                        f"its scenarios did not pass on the graph (status {status!r}), so it"
+                        " shows nothing of the replay-only mutants (W-17)"
+                    ],
+                )
 
     def test_another_receipt_or_shape_is_one_finding(self):
         self.assertEqual(
@@ -258,6 +275,43 @@ class StubRuns(unittest.TestCase):
         )
         kills = run_replay(self.stub, self.root, self.folder, replay, self.scratch)
         self.assertEqual(kills, [("guard_tolerance_removed", "yWindowValid", 3.5)])
+
+
+class EquivalenceSelection(unittest.TestCase):
+    """W-12 runs the bundle's vectors on each bypass and guard mutant and on each mutant a replay
+    witness names, whatever its name, and on no other. The calls of `oce` are stood in for, so
+    only `run`'s choice is under test."""
+
+    def test_replay_named_mutants_are_shown_equivalent_and_clock_only_ones_are_not(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            build(root, replays=True)
+            (folder,) = survey(root).folders
+            # A replay names `fault_stuck_true`, neither a bypass nor a guard mutant; the folder
+            # also holds `clock_only`, which only a clock witness names.
+            first = folder.replays[0]
+            named = (*first.mutants, "mutants/fault_stuck_true.cxf.jsonld")
+            folder = dataclasses.replace(
+                folder,
+                mutants=(*folder.mutants, "clock_only", "fault_stuck_true"),
+                replays=(dataclasses.replace(first, mutants=named), *folder.replays[1:]),
+            )
+            shown: list[str] = []
+            stand_ins = {
+                "check_mutant": mock.Mock(return_value=None),
+                "check_equivalent": mock.Mock(side_effect=lambda *call: shown.append(call[3])),
+                "run_witness": mock.Mock(return_value=(0, 0)),
+                "run_replay": mock.Mock(return_value=[]),
+                "check_replay_only": mock.Mock(return_value=None),
+            }
+            with mock.patch.multiple("tools.lint.witnesses", **stand_ins):
+                with redirect_stdout(io.StringIO()):
+                    totals, problems = run(root, Path(sys.executable), [folder])
+        self.assertEqual(problems, [])
+        expected = [name for name in folder.mutants if name != "clock_only"]
+        self.assertIn("fault_stuck_true", expected)
+        self.assertEqual(shown, expected)
+        self.assertEqual(totals.equivalent, len(expected))
 
 
 if __name__ == "__main__":

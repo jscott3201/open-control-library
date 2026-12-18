@@ -1187,6 +1187,9 @@ committed frame list, the `oce replay` trace and the expected outputs.
   - *Erratum (2026-12-17, #264).* Each rule that lands without its
     witnesses takes an entry in `evidence/witness-deferrals.json`, naming
     the issue that owes them (SCHEMA W-10). Step 9 removes the entries.
+  - *Erratum (2026-12-18, #265).* An entry also names the rules it defers,
+    W-10 for the clock witnesses, W-18 for the persistence mutant, or both;
+    a deferral of one does not excuse the other.
 
 **7. OpenModelica cross-check.** Waits for engine #1187, so that the
 committed rows are taken once, on the image the Engine's tables use.

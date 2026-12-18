@@ -11,6 +11,7 @@ from tools.lint.fault_bundle import (
     check_bundle_files,
     check_provenance,
     check_stamp,
+    check_unconditional,
     read_graph,
 )
 
@@ -349,6 +350,7 @@ def lint_routine(
     )
     paths = check_bundle_files(directory, vectors, True, CLASS_FILES)
     check_provenance(directory, card)
+    check_unconditional(directory, paths)
     for path in paths:
         read_graph(directory / path, card["id"].lower().replace("-", "_"))
     require("verified" in card, "reference card requires a verified stamp (V-8)")

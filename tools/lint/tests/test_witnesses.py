@@ -41,7 +41,7 @@ UNEVEN = "clock-just_slower.json"
 BYPASS_PATH = "mutants/start_sampler_bypassed.cxf.jsonld"
 CARD = BUNDLE / "card.md"
 # Every refusal is one line: a file, a colon, the reason, and the rule in parentheses.
-REFUSAL = re.compile(r"\A[^\s:]+: [^\n]+ \(W-\d+(, W-\d+)*\)\Z")
+REFUSAL = re.compile(r"\A[^\s:]+: [^\n]+ \([WG]-\d+(, [WG]-\d+)*\)\Z")
 
 
 class Tree(unittest.TestCase):
@@ -138,7 +138,8 @@ class FixtureTree(Tree):
         self.assertEqual(
             out.getvalue(),
             "evidence witnesses: 3 clock witnesses and 0 replay witnesses of 1 rule, shape only"
-            " (W-1 to W-7, W-10, W-13, W-14, W-18); 1 rule declares yWindowValid, 0 deferred\n",
+            " (W-1 to W-7, W-10, W-13, W-14, W-18, G-12); 1 rule declares yWindowValid,"
+            " 0 deferred\n",
         )
 
     def test_repository_tree_passes(self):
@@ -668,6 +669,24 @@ class Mutants(Tree):
         (self.folder / "mutants/guard_delay_removed.cxf.jsonld").write_text("{}")
         self.refused(f"{FOLDER}/mutants/guard_delay_removed.oce: is missing (W-7)")
 
+    def test_conditional_component_in_a_witness_mutant_is_refused(self):
+        # G-12, read as text in the shape pass: an `@if` guard on any line of a mutant's source;
+        # a comment line is no guard.
+        path = self.folder / "mutants/guard_delay_removed.oce"
+        text = path.read_text()
+        block = "block guardValid = CDL.Logical.And\n"
+        line = text.split("\n").index(block.strip()) + 1
+        path.write_text(text.replace(block, block.strip() + ' @if "enabled"\n'))
+        self.assertEqual(
+            self.problems(),
+            [
+                f"{FOLDER}/mutants/guard_delay_removed.oce: line {line} carries an @if guard, a"
+                " conditional component (G-12)"
+            ],
+        )
+        path.write_text(text.replace(block, f'# {block.strip()} @if "enabled"\n{block}'))
+        self.assertEqual(self.problems(), [])
+
     def test_one_mutant_may_be_named_by_two_witnesses(self):
         document = self.witness(SLOWER)
         document["mutants"].append(self.witness(UNEVEN)["mutants"][0])
@@ -910,14 +929,15 @@ class Obligation(Tree):
 
 
 class Deferrals(Tree):
-    """W-10: evidence/witness-deferrals.json defers a rule's witnesses to an issue."""
+    """W-10: evidence/witness-deferrals.json defers a rule's witnesses to an issue, naming the
+    rules it defers."""
 
     def without_witnesses(self) -> None:
         (self.root / "evidence/PMP-0004/witnesses").rename(self.root / "elsewhere")
 
     def test_deferred_rule_passes_and_the_deferral_is_printed(self):
         self.without_witnesses()
-        self.defer({"id": "PMP-0004", "issue": 268})
+        self.defer({"id": "PMP-0004", "issue": 268, "rules": ["W-10"]})
         out = io.StringIO()
         with redirect_stdout(out):
             status = witnesses.main(["--root", str(self.root)])
@@ -926,12 +946,13 @@ class Deferrals(Tree):
             out.getvalue(),
             "evidence witnesses: PMP-0004 deferred to #268 (W-10)\n"
             "evidence witnesses: 0 clock witnesses and 0 replay witnesses of 0 rules, shape only"
-            " (W-1 to W-7, W-10, W-13, W-14, W-18); 1 rule declares yWindowValid, 1 deferred\n",
+            " (W-1 to W-7, W-10, W-13, W-14, W-18, G-12); 1 rule declares yWindowValid,"
+            " 1 deferred\n",
         )
 
     def test_deferral_is_printed_even_when_the_tree_is_refused(self):
         self.without_witnesses()
-        self.defer({"id": "PMP-0004", "issue": 268})
+        self.defer({"id": "PMP-0004", "issue": 268, "rules": ["W-10"]})
         (self.root / "evidence/clock-x.json").write_text("{}")
         out = io.StringIO()
         with redirect_stdout(out):
@@ -941,22 +962,22 @@ class Deferrals(Tree):
 
     def test_deferred_rule_with_partial_witnesses_passes(self):
         Obligation.remove_slower_witnesses(self)
-        self.defer({"id": "PMP-0004", "issue": 268})
+        self.defer({"id": "PMP-0004", "issue": 268, "rules": ["W-10"]})
         self.assertEqual(self.problems(), [])
 
     def test_stale_deferral_is_refused(self):
-        self.defer({"id": "PMP-0004", "issue": 268})
+        self.defer({"id": "PMP-0004", "issue": 268, "rules": ["W-10"]})
         self.assertEqual(
             self.problems(),
             [
-                f"{DEFERRALS}: PMP-0004 is deferred, but its witnesses meet W-10 and W-18;"
-                " remove the entry (W-10)"
+                f"{DEFERRALS}: PMP-0004 is deferred for W-10, but its witnesses meet W-10;"
+                " remove W-10 from the entry (W-10)"
             ],
         )
 
     def test_deferral_of_a_rule_that_owes_nothing_is_refused(self):
         self.drop_window_flag()
-        self.defer({"id": "PMP-0004", "issue": 268})
+        self.defer({"id": "PMP-0004", "issue": 268, "rules": ["W-10"]})
         self.assertEqual(
             self.problems(),
             [
@@ -966,15 +987,28 @@ class Deferrals(Tree):
         )
 
     def test_malformed_deferrals_are_refused(self):
-        entry = {"id": "PMP-0004", "issue": 268}
+        entry = {"id": "PMP-0004", "issue": 268, "rules": ["W-10"]}
+        fields = "deferrals[0] is not an object of id, issue and rules (W-10)"
+        rules = (
+            'deferrals[0]: rules is not "W-10", "W-18" or both, each once and in that order, the'
+            " rules a deferral can defer (W-10)"
+        )
         cases = (
-            ({"id": "PMP-0099", "issue": 268}, "PMP-0099 is not a fault in registry.json (W-10)"),
-            ({"id": "pmp-0004", "issue": 268}, "deferrals[0]: id is not a rule id (W-10)"),
-            ({"id": "PMP-0004", "issue": 0}, "issue is not an issue number (W-10)"),
-            ({"id": "PMP-0004", "issue": True}, "issue is not an issue number (W-10)"),
-            ({"id": "PMP-0004", "issue": "#268"}, "issue is not an issue number (W-10)"),
-            ({**entry, "reason": "x"}, "deferrals[0] is not an object of id and issue (W-10)"),
-            ([entry], "deferrals[0] is not an object of id and issue (W-10)"),
+            ({**entry, "id": "PMP-0099"}, "PMP-0099 is not a fault in registry.json (W-10)"),
+            ({**entry, "id": "pmp-0004"}, "deferrals[0]: id is not a rule id (W-10)"),
+            ({**entry, "issue": 0}, "issue is not an issue number (W-10)"),
+            ({**entry, "issue": True}, "issue is not an issue number (W-10)"),
+            ({**entry, "issue": "#268"}, "issue is not an issue number (W-10)"),
+            ({**entry, "reason": "x"}, fields),
+            ({"id": "PMP-0004", "issue": 268}, fields),
+            ([entry], fields),
+            ({**entry, "rules": []}, rules),
+            ({**entry, "rules": "W-10"}, rules),
+            ({**entry, "rules": ["W-18", "W-10"]}, rules),
+            ({**entry, "rules": ["W-10", "W-10"]}, rules),
+            ({**entry, "rules": ["W-10", "W-11"]}, rules),
+            ({**entry, "rules": ["W-9"]}, rules),
+            ({**entry, "rules": [10]}, rules),
         )
         self.without_witnesses()
         for listed, message in cases:
@@ -986,7 +1020,7 @@ class Deferrals(Tree):
         registry = json.loads((self.root / "registry.json").read_text())
         registry["bundles"].append({"id": "GDL-0001", "kind": "routine", "path": "routines/g"})
         (self.root / "registry.json").write_text(json.dumps(registry))
-        self.defer({"id": "GDL-0001", "issue": 268})
+        self.defer({"id": "GDL-0001", "issue": 268, "rules": ["W-10"]})
         self.refused(f"{DEFERRALS}: deferrals[0]: GDL-0001 is not a fault in registry.json (W-10)")
         for text in ('{"schema": "x", "deferrals": []}', '{"deferrals": []}', "[", "{}"):
             with self.subTest(text=text):

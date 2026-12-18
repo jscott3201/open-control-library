@@ -87,6 +87,16 @@ class RoutineBundleTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, rule):
                     self.lint(self.directory, self.row)
 
+    def test_conditional_component_is_refused(self):
+        # G-12, as the fault lint reads it: an `@if` guard on any line of graph.oce.
+        path = self.directory / "graph.oce"
+        text = path.read_text()
+        line = next(i for i, row in enumerate(text.split("\n"), 1) if row.startswith("block "))
+        row = text.split("\n")[line - 1]
+        path.write_text(text.replace(row, row + ' @if "fitted"', 1))
+        with self.assertRaisesRegex(ValueError, f"^graph.oce: line {line} carries an @if guard"):
+            self.lint(self.directory, self.row)
+
     def test_duplicate_cxf_node_cannot_shadow_boundary(self):
         path = self.directory / "graph.cxf.jsonld"
         graph = json.loads(path.read_bytes())

@@ -208,6 +208,30 @@ def check_provenance(directory: Path, card: dict) -> None:
         raise ValueError("graph.oce: derived_from differs from the card (G-4)")
 
 
+def conditional_line(text: str) -> int | None:
+    """The number of the first line of a text-form source that carries an `@if` guard, which
+    makes its block or boundary a conditional component (G-12); None when no line does. A
+    comment line is skipped. It reads text and interprets nothing: the printer writes a guard as
+    ` @if ` and a string literal, and escapes each `"` inside a literal, so only a literal that
+    ends with ` @if ` can read as a guard, and that is refused too."""
+    for number, line in enumerate(text.split("\n"), start=1):
+        if ' @if "' in line and not line.lstrip().startswith("#"):
+            return number
+    return None
+
+
+def check_unconditional(directory: Path, paths: set[str]) -> None:
+    """G-12's conditional components: neither `graph.oce` nor the source of a mutant in `paths`
+    carries an `@if` guard."""
+    sources = ["graph.oce", *sorted(path.removesuffix(".cxf.jsonld") + ".oce" for path in paths)]
+    for source in sources:
+        line = conditional_line((directory / source).read_text())
+        if line is not None:
+            raise ValueError(
+                f"{source}: line {line} carries an @if guard, a conditional component (G-12)"
+            )
+
+
 def read_card(directory: Path) -> tuple[dict, str]:
     text = (directory / "card.md").read_text()
     opening, front, body = text.split("---\n", 2)
@@ -265,6 +289,7 @@ def lint_fault(directory: Path, status: str, corpus: PointCorpus) -> dict:
     for path in paths:
         read_graph(directory / path, sequence)
     check_provenance(directory, card)
+    check_unconditional(directory, paths)
     outputs = {row["name"] for row in card["outputs"]}
     prefix = root["@id"] + "."
     for field, bare in (("S231:hasInput", card["points"]), ("S231:hasOutput", outputs)):

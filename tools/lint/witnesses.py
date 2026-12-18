@@ -10,20 +10,20 @@ clock, states `yFault` and `yWindowValid` at every frame, and names the mutants 
 input values at each frame, a dropped frame, a gap, a restart or jitter among them, with `yFault`
 and `yWindowValid` stated at every frame, and the mutants it must kill, in the same `mutants/`.
 
-    python3 tools/lint/witnesses.py                # W-1 to W-7, W-10, W-13, W-14, W-18
+    python3 tools/lint/witnesses.py                # W-1 to W-7, W-10, W-13, W-14, W-18, G-12
     python3 tools/lint/witnesses.py --oce OCE      # also W-8, W-9, W-12, W-15 to W-17
 
 The first form runs in the lint job. It checks the files' shape, and W-10: a rule whose card
 declares the output `yWindowValid` owes a faster witness that names every lane's
-`<lane>_sampler_bypassed` mutant and a slower witness that states the NO_EVAL and names a
-`guard_` mutant, unless `evidence/witness-deferrals.json` defers it to an issue. And W-18: such a
-rule whose `graph.oce` declares `guardNoSkipHeld`, the held delay `tools/sampled_counter.py`
-writes only for a persistence P > 0, holds the writer's `guard_persistence_dropped` mutant,
-which W-7 then requires a witness to name and W-9 or W-16 to kill. The second form
-runs in the verify job: every witness mutant is checked with `oce fmt --check`, `oce validate` and
-`oce emit` (its committed CXF must equal a fresh emit); every bypass and guard mutant, and every
-mutant a replay witness names, must pass the bundle's own `vectors.json` as its subject, which
-shows it equivalent at the bundle's clock (W-12); every clock witness runs with
+`<lane>_sampler_bypassed` mutant and a slower witness that states the NO_EVAL and names a `guard_`
+mutant. And W-18: such a rule whose `graph.oce` declares `guardNoSkipHeld`, the held delay
+`tools/sampled_counter.py` writes only for a persistence P > 0, holds the writer's
+`guard_persistence_dropped` mutant, which W-7 then requires a witness to name and W-9 or W-16 to
+kill. An entry of `evidence/witness-deferrals.json` defers W-10, W-18 or both to an issue. The
+second form runs in the verify job: every witness mutant is checked with `oce fmt --check`,
+`oce validate` and `oce emit` (its committed CXF must equal a fresh emit); every bypass and guard
+mutant, and every mutant a replay witness names, must pass the bundle's own `vectors.json` as its
+subject, which shows it equivalent at the bundle's clock (W-12); every clock witness runs with
 `oce verify --require-mutants-caught` against the bundle's committed `graph.cxf.jsonld`; every
 replay witness runs with `oce verify --commission`, which replays the frames at their recorded
 times and compares both outputs exactly at every frame, on the graph and on each mutant it names;
@@ -31,7 +31,8 @@ and each mutant that only replay witnesses name runs under every clock witness, 
 kill it. The gate keeps no receipt: it reads the ones `oce verify` writes into a scratch folder.
 
 What it is not. It loads, replays and compares no graph: it reads JSON, card front matter, file
-names and the statements of `graph.oce` and one mutant as lines of text (W-18), writes the frames
+names, the statements of `graph.oce` and one mutant as lines of text (W-18), and each witness
+mutant's source for an `@if` guard, a conditional component G-12 forbids. It writes the frames
 and stated outputs a replay witness holds into the trend files and the commissioning spec `oce`
 reads, calls the pinned `oce`, and reads the reports and receipts `oce` writes. It computes no
 expected output. The trend files and the spec are an adapter: the engine's vector format runs
@@ -57,7 +58,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.lint.fault_bundle import NAMESPACE, read_graph  # noqa: E402
+from tools.lint.fault_bundle import NAMESPACE, conditional_line, read_graph  # noqa: E402
 from tools.lint.registry import read_rows  # noqa: E402
 from tools.sampled_counter import (  # noqa: E402
     NO_SKIP,
@@ -123,6 +124,19 @@ BUNDLE_PATH = re.compile(r"faults/[a-z]+/([A-Z]+-[0-9]{4})")
 STAGE_MUTANT = re.compile(r"([a-z][a-z0-9_]*)_one_stage_(short|extra)")
 BYPASS_MUTANT = re.compile(r"([a-z][a-z0-9_]*)_sampler_bypassed")
 GUARD_MUTANT = re.compile(r"guard_[a-z0-9_]+")
+# How the canonical printer at `ENGINE_PIN` writes what W-18 reads (`oce-author`'s
+# `text/printer.rs` and `text/parser/mod.rs`): the words that open a statement, a connection, the
+# closing line of a block spread over several lines, `)` alone or `)` and the block's `@if`
+# guard, a string literal with `"`, `\` and line feed escaped, and the two delays' heads.
+STATEMENT_WORDS = (
+    "sequence ", "derived_from ", "origin_root ", "param ", "in ", "out ", "block ", "port "
+)
+CONNECTION = re.compile(r"[^\s#]+ -> [^\s#]+")
+BLOCK_CLOSE = re.compile(r'\)(?: @if "(?:[^"\\\n]|\\.)*")?')
+HELD_HEAD = f"block {NO_SKIP_HELD} = "
+NO_SKIP_HEAD = f"block {NO_SKIP} = "
+# The rules a deferral can defer, in the order an entry lists them.
+DEFERRABLE = ("W-10", "W-18")
 # M-6: a mutant counts as caught only when an expectation rejected it.
 CAUGHT_BY_EXPECTATION = ("value-mismatch", "diagnostic-missing")
 # A window that is compared within a band, or only where `when` holds, does not state an output
@@ -193,11 +207,12 @@ class Folder:
 
 @dataclass(frozen=True)
 class Deferral:
-    """One entry of `evidence/witness-deferrals.json`: a rule, and the issue that owes its
-    witnesses."""
+    """One entry of `evidence/witness-deferrals.json`: a rule, the issue that owes its
+    witnesses, and the rules it defers, W-10, W-18 or both, in that order."""
 
     id: str
     issue: int
+    rules: tuple[str, ...]
 
 
 @dataclass
@@ -601,7 +616,7 @@ def check_replay_document(
     if ticks:
         raise WitnessError(
             f"{what}: its frames are the ticks of the bundle's {bundle_step!r} s clock from 0, none"
-            " dropped, a run the bundle's vectors.json holds (W-14)"
+            " dropped, a run the bundle's vectors.json can state as a scenario (W-14)"
         )
     return Replay(path, inputs, frames, mutants)
 
@@ -739,8 +754,8 @@ def walk_evidence(root: Path, problems: list[str]) -> list[Path]:
 def check_folder(
     root: Path, directory: Path, bundle: Bundle, problems: list[str]
 ) -> Folder | None:
-    """W-2 and W-7 for one witness folder, W-3 to W-7 for each clock witness in it, and W-7,
-    W-13 and W-14 for each replay witness."""
+    """W-2, W-7 and G-12 for one witness folder, W-3 to W-7 for each clock witness in it, and
+    W-7, W-13 and W-14 for each replay witness."""
     what = label(root, directory)
     try:
         files, replay_files, pairs = [], [], {}
@@ -767,6 +782,13 @@ def check_folder(
             if suffixes != {"oce", "cxf.jsonld"}:
                 missing = ({"oce", "cxf.jsonld"} - suffixes).pop()
                 raise WitnessError(f"{what}/{MUTANTS}/{name}.{missing}: is missing (W-7)")
+            source = f"{what}/{MUTANTS}/{name}.oce"
+            data = read_bounded(directory / MUTANTS / f"{name}.oce", MAX_TEXT_BYTES, source, "G-12")
+            line = conditional_line(data.decode("utf-8", "replace"))
+            if line is not None:
+                raise WitnessError(
+                    f"{source}: line {line} carries an @if guard, a conditional component (G-12)"
+                )
     except WitnessError as error:
         problems.append(str(error))
         return None
@@ -861,74 +883,129 @@ def obligation(root: Path, bundle: Bundle, folder: Folder | None) -> list[str]:
     return lacks
 
 
-def source_statements(data: bytes, what: str) -> list[str]:
-    """The statements of a text-form source, without its boundary records (G-11), each on one
-    line: a block the canonical printer spreads over several lines (its head ending `(`, one
-    assignment a line, then `)`) is joined as the printer writes a short one. It reads lines and
-    interprets nothing (W-18)."""
+@dataclass(frozen=True)
+class Statement:
+    """One statement of a text-form source as `source_statements` reads it: the number of its
+    first line, and its lines as written. A blank line and a comment line are each one."""
+
+    line: int
+    lines: tuple[str, ...]
+
+    def flat(self) -> str:
+        """The statement on one line: a block spread over several lines is joined as the printer
+        writes a short one, its head, its assignments separated by `, `, and its closing line."""
+        if len(self.lines) == 1:
+            return self.lines[0]
+        items = [line.strip().removesuffix(",") for line in self.lines[1:-1] if line.strip()]
+        return f"{self.lines[0]}{', '.join(items)}{self.lines[-1]}"
+
+
+def source_statements(data: bytes, what: str) -> list[Statement]:
+    """The statements of a text-form source, without its boundary records (G-11), in their order.
+    Every line is classified or refused, so a layout the reader does not know is refused rather
+    than read as something else: a blank line; a comment, `#` first; a statement that opens with
+    a word of the text form at `ENGINE_PIN` (`sequence`, `derived_from`, `origin_root`, `param`,
+    `in`, `out`, `block`, `port`); a connection `a.y -> b.u`; or a block the canonical printer
+    spreads over several lines. That is its head, ending `(`; then lines indented two spaces or
+    blank, its assignments, their comments and an array's rows; then its closing line, in one of
+    the printer's two forms: `)` alone, or `)` and the block's `@if` guard. It interprets nothing
+    (W-18)."""
     try:
         lines = plain_source(data.decode("utf-8")).split("\n")
     except UnicodeDecodeError:
         raise WitnessError(f"{what}: not UTF-8 (W-18)") from None
     found, index = [], 0
     while index < len(lines):
-        line = lines[index]
+        start, line = index, lines[index]
         index += 1
         if line.startswith("block ") and line.endswith("("):
-            items = []
-            while index < len(lines) and lines[index] != ")":
-                items.append(lines[index].strip().removesuffix(","))
+            while index < len(lines) and (not lines[index] or lines[index].startswith("  ")):
                 index += 1
+            if index == len(lines):
+                raise WitnessError(
+                    f"{what}: the block line {start + 1} opens has no closing line (W-18)"
+                )
+            if not BLOCK_CLOSE.fullmatch(lines[index]):
+                raise WitnessError(
+                    f"{what}: line {index + 1} ends the block line {start + 1} opens, and is not"
+                    " `)` alone or `)` and the block's `@if` guard, the printer's closing lines:"
+                    f" {lines[index][:80]!r} (W-18)"
+                )
             index += 1
-            line = f"{line}{', '.join(items)})"
-        if line.strip():
-            found.append(line)
+        elif line and not line.startswith(("#", *STATEMENT_WORDS)) and not CONNECTION.fullmatch(
+            line
+        ):
+            raise WitnessError(
+                f"{what}: line {start + 1} is not a blank line, a comment, a statement or a"
+                f" connection the reader can classify: {line[:80]!r} (W-18)"
+            )
+        found.append(Statement(start + 1, tuple(lines[start:index])))
     return found
 
 
 def persistence_obligation(root: Path, bundle: Bundle, folder: Folder | None) -> list[str]:
     """W-18 for a rule whose card declares `yWindowValid`: a graph that declares the held no-skip
     delay, which `tools/sampled_counter.py` writes only for a persistence P > 0, owes the
-    mutant that drops only P, the graph's text with that one delay set to the no-skip delay's.
-    W-7 then requires a witness to name it, and W-9 or W-16 to kill it. Empty when the graph
-    declares no held delay, or when its witness folder is missing or refused, which W-10 or the
-    shape rules report."""
-    if folder is None:
-        return []
+    mutant that drops only P. Its text is the graph's, line for line, with only the held delay's
+    statement given the no-skip delay's parameters. W-7 then requires a witness to name it, and
+    W-9 or W-16 to kill it. What the rule's witnesses lack, one sentence each; empty when they
+    meet it or the graph does not name the held delay.
+
+    It fails closed: a graph whose text names `guardNoSkipHeld` anywhere, a comment or a record
+    included, owes the mutant unless the reader finds the held delay declared exactly once
+    beside exactly one no-skip delay; a line the reader cannot classify, in the graph or the
+    mutant, is refused. Those refusals raise, and no deferral excuses them."""
     what = f"{label(root, bundle.directory)}/graph.oce"
     source = read_bounded(bundle.directory / "graph.oce", MAX_TEXT_BYTES, what, "W-18")
-    graph = source_statements(source, what)
-    held_head, no_skip_head = f"block {NO_SKIP_HELD} = ", f"block {NO_SKIP} = "
-    held = [index for index, line in enumerate(graph) if line.startswith(held_head)]
-    if not held:
+    try:
+        named = NO_SKIP_HELD in source.decode("utf-8")
+    except UnicodeDecodeError:
+        raise WitnessError(f"{what}: not UTF-8 (W-18)") from None
+    if not named:
         return []
-    no_skip = [line for line in graph if line.startswith(no_skip_head)]
+    graph = source_statements(source, what)
+    held = [i for i, statement in enumerate(graph) if statement.lines[0].startswith(HELD_HEAD)]
+    no_skip = [statement for statement in graph if statement.lines[0].startswith(NO_SKIP_HEAD)]
     if len(held) != 1 or len(no_skip) != 1:
-        return [
-            f"{what}: declares {NO_SKIP_HELD} {len(held)} times and {NO_SKIP} {len(no_skip)}"
-            " times, not once each as tools/sampled_counter.py writes them (W-18)"
-        ]
+        raise WitnessError(
+            f"{what}: names {NO_SKIP_HELD}, and declares it {len(held)} times and {NO_SKIP}"
+            f" {len(no_skip)} times, not once each as tools/sampled_counter.py writes them (W-18)"
+        )
     where = f"{EVIDENCE}/{bundle.id}/{WITNESSES}/{MUTANTS}"
+    owes = (
+        f"{what}: declares {NO_SKIP_HELD}, the guard's delay held for a persistence, so {where}/"
+        f" owes {PERSISTENCE_DROPPED}, which a witness names and kills"
+    )
+    if folder is None:
+        return [f"{owes}; the rule has no witness folder (W-18)"]
     if PERSISTENCE_DROPPED not in folder.mutants:
-        return [
-            f"{what}: declares {NO_SKIP_HELD}, the guard's delay held for a persistence, so"
-            f" {where}/ owes {PERSISTENCE_DROPPED}, which a witness names and kills; it holds"
-            " none (W-18)"
-        ]
-    expected = list(graph)
-    expected[held[0]] = held_head + no_skip[0].removeprefix(no_skip_head)
+        return [f"{owes}; it holds none (W-18)"]
     path = folder.directory / MUTANTS / f"{PERSISTENCE_DROPPED}.oce"
-    mutant = source_statements(read_bounded(path, MAX_TEXT_BYTES, label(root, path), "W-18"), what)
-    if mutant != expected:
-        return [
-            f"{label(root, path)}: is not {what} with only {NO_SKIP_HELD} given the delay of"
-            f" {NO_SKIP}, the mutant tools/sampled_counter.py writes (W-18)"
-        ]
-    return []
+    data = read_bounded(path, MAX_TEXT_BYTES, label(root, path), "W-18")
+    mutant = source_statements(data, label(root, path))
+    at, expected = held[0], HELD_HEAD + no_skip[0].flat().removeprefix(NO_SKIP_HEAD)
+
+    def same(index: int) -> bool:
+        if index == at:
+            return mutant[index].flat() == expected
+        return mutant[index].lines == graph[index].lines
+
+    common = min(len(graph), len(mutant))
+    first = next((index for index in range(common) if not same(index)), common)
+    if first == len(graph) == len(mutant):
+        return []
+    line = mutant[first].line if first < len(mutant) else mutant[-1].line + len(mutant[-1].lines)
+    return [
+        f"{label(root, path)}: is not {what} with only the {NO_SKIP_HELD} statement given the"
+        f" parameters of {NO_SKIP}, every other line the graph's in its order, comments and blank"
+        f" lines included, the mutant tools/sampled_counter.py writes; it first differs at its line"
+        f" {line} (W-18)"
+    ]
 
 
 def read_deferrals(root: Path, rows: dict[str, dict]) -> list[Deferral]:
-    """The committed list of rules whose witnesses an issue owes (W-10); absent reads as empty."""
+    """The committed list of rules whose witnesses an issue owes, each entry naming the rules it
+    defers (W-10, W-18); absent reads as empty."""
     path = root / DEFERRALS
     if not path.exists() and not path.is_symlink():
         return []
@@ -943,19 +1020,25 @@ def read_deferrals(root: Path, rows: dict[str, dict]) -> list[Deferral]:
     found: list[Deferral] = []
     for index, entry in enumerate(listed):
         at = f"{DEFERRALS}: deferrals[{index}]"
-        if not isinstance(entry, dict) or set(entry) != {"id", "issue"}:
-            raise WitnessError(f"{at} is not an object of id and issue (W-10)")
-        bundle, issue = entry["id"], entry["issue"]
+        if not isinstance(entry, dict) or set(entry) != {"id", "issue", "rules"}:
+            raise WitnessError(f"{at} is not an object of id, issue and rules (W-10)")
+        bundle, issue, rules = entry["id"], entry["issue"], entry["rules"]
         if not isinstance(bundle, str) or not BUNDLE_ID.fullmatch(bundle):
             raise WitnessError(f"{at}: id is not a rule id (W-10)")
         if isinstance(issue, bool) or not isinstance(issue, int) or issue <= 0:
             raise WitnessError(f"{at}: issue is not an issue number (W-10)")
+        known = [rule for rule in DEFERRABLE if isinstance(rules, list) and rule in rules]
+        if not known or rules != known:
+            raise WitnessError(
+                f"{at}: rules is not \"W-10\", \"W-18\" or both, each once and in that order,"
+                " the rules a deferral can defer (W-10)"
+            )
         row = rows.get(bundle)
         if row is None or row.get("kind") != "fault":
             raise WitnessError(f"{at}: {bundle} is not a fault in registry.json (W-10)")
         if any(deferral.id == bundle for deferral in found):
             raise WitnessError(f"{at}: {bundle} is deferred twice (W-10)")
-        found.append(Deferral(bundle, issue))
+        found.append(Deferral(bundle, issue, tuple(rules)))
     return found
 
 
@@ -996,7 +1079,7 @@ def survey(root: Path) -> Survey:
         result.deferrals = read_deferrals(root, rows)
     except WitnessError as error:
         problems.append(str(error))
-    deferred = {deferral.id for deferral in result.deferrals}
+    deferred = {deferral.id: deferral.rules for deferral in result.deferrals}
 
     folders: dict[str, Folder | None] = {}
     for directory in candidates:
@@ -1028,21 +1111,21 @@ def survey(root: Path) -> Survey:
         folder = folders.get(bundle)
         try:
             info = folder.bundle if folder is not None else bundle_of(root, row)
+            lacks = {
+                "W-10": obligation(root, info, folder),
+                "W-18": persistence_obligation(root, info, folder),
+            }
         except WitnessError as error:
             problems.append(str(error))
             continue
-        try:
-            lacks = obligation(root, info, folder) + persistence_obligation(root, info, folder)
-        except WitnessError as error:
-            problems.append(str(error))
-            continue
-        if bundle not in deferred:
-            problems.extend(lacks)
-        elif not lacks:
-            problems.append(
-                f"{DEFERRALS}: {bundle} is deferred, but its witnesses meet W-10 and W-18; remove"
-                " the entry (W-10)"
-            )
+        for rule, lacking in lacks.items():
+            if rule not in deferred.get(bundle, ()):
+                problems.extend(lacking)
+            elif not lacking:
+                problems.append(
+                    f"{DEFERRALS}: {bundle} is deferred for {rule}, but its witnesses meet"
+                    f" {rule}; remove {rule} from the entry ({rule})"
+                )
     return result
 
 
@@ -1420,7 +1503,7 @@ def check_replay_receipt(receipt: dict, replay: Replay) -> list[str]:
                 )
         if not findings and (receipt["passed"] is not True or body["status"] != "pass"):
             findings.append(f"the run did not pass: status {body['status']!r} (W-15)")
-    except (KeyError, TypeError, AttributeError):
+    except (KeyError, TypeError):
         return ["the receipt does not have the oce/receipt/v1 commissioning shape (W-15)"]
     return findings
 
@@ -1437,7 +1520,7 @@ def kill_of(receipt: dict, replay: Replay) -> tuple[str, object]:
             for output, record in stated_records(body).items()
             if record["status"] == "fail"
         ]
-    except (KeyError, TypeError, AttributeError):
+    except (KeyError, TypeError):
         raise WitnessError(
             "the receipt does not have the oce/receipt/v1 commissioning shape"
         ) from None
@@ -1579,7 +1662,7 @@ def replay_only_findings(receipt: dict, listed: tuple[str, ...]) -> list[str]:
                 findings.append(
                     f"{entry['path']} was {entry['status']!r}, not shown to survive it (W-17)"
                 )
-    except (KeyError, TypeError, AttributeError):
+    except (KeyError, TypeError):
         return ["the receipt does not have the oce/receipt/v1 vector shape (W-17)"]
     return findings
 
@@ -1677,7 +1760,8 @@ def main(argv: list[str] | None = None) -> int:
     root = args.root.resolve()
     found = survey(root)
     for deferral in found.deferrals:
-        print(f"evidence witnesses: {deferral.id} deferred to #{deferral.issue} (W-10)")
+        rules = ", ".join(deferral.rules)
+        print(f"evidence witnesses: {deferral.id} deferred to #{deferral.issue} ({rules})")
     if found.problems:
         print("\n".join(found.problems))
         return 1
@@ -1689,7 +1773,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"evidence witnesses: {count(clock, 'clock witness')} and"
             f" {count(replay, 'replay witness')} of {count(len(found.folders), 'rule')}, shape"
-            f" only (W-1 to W-7, W-10, W-13, W-14, W-18); {owing}"
+            f" only (W-1 to W-7, W-10, W-13, W-14, W-18, G-12); {owing}"
         )
         return 0
     totals, problems = run(root, args.oce, found.folders)

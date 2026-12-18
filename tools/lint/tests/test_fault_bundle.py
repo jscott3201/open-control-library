@@ -161,6 +161,32 @@ class FaultBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "G-4"):
             lint_fault(self.bundle, "verified", self.corpus)
 
+    def test_conditional_component_is_refused_in_the_graph_and_its_mutants(self):
+        # G-12: an `@if` guard on a block or a boundary, read as text; a comment is no guard.
+        block = "block bothOpen = CDL.Logical.And\n"
+        guarded = 'block bothOpen = CDL.Logical.And @if "enabled"\n'
+        for source, line in (("graph.oce", 10), ("mutants/no_persistence.oce", 10)):
+            with self.subTest(source=source):
+                path = self.bundle / source
+                text = path.read_text()
+                self.assertEqual(text.split("\n")[line - 1] + "\n", block)
+                path.write_text(text.replace(block, guarded))
+                message = f"^{source}: line {line} carries an @if guard, a conditional component"
+                with self.assertRaisesRegex(ValueError, message + r" \(G-12\)$"):
+                    lint_fault(self.bundle, "verified", self.corpus)
+                path.write_text(text.replace(block, f"# {guarded.strip()}\n{block}"))
+                lint_fault(self.bundle, "verified", self.corpus)
+                path.write_text(text)
+        path = self.bundle / "graph.oce"
+        text = path.read_text()
+        # The printer writes a boundary's guard before its records.
+        boundary = text.split("\n")[3]
+        self.assertTrue(boundary.startswith("in ") and " @record(" in boundary, boundary)
+        guarded = boundary.replace(" @record(", ' @if "fitted" @record(', 1)
+        path.write_text(text.replace(boundary, guarded, 1))
+        with self.assertRaisesRegex(ValueError, "^graph.oce: line 4 carries an @if guard"):
+            lint_fault(self.bundle, "verified", self.corpus)
+
     def test_unlisted_mutant_pair_is_refused(self):
         vectors = json.loads(self.vectors.read_bytes())
         vectors["mutants"].pop()
