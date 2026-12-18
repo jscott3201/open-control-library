@@ -1,0 +1,203 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 60,
+    "horizon_s": 14400
+  },
+  "mutants": [
+    {
+      "path": "mutants/start_sampler_bypassed.cxf.jsonld",
+      "description": "The start window reads the live count instead of its sampled copy, so an event between sample instants enters the window early."
+    },
+    {
+      "path": "mutants/start_sampler_period_one_second_long.cxf.jsonld",
+      "description": "The start sampler runs every 301 s instead of 300 s, so on a 60 s host it samples the count 60 s after each of the register's sample instants and counts a start at the wrong frame."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "starts_between_sample_instants_enter_at_the_next",
+      "description": "A 60 s host against the 300 s sample period. After a quiet hour the boiler starts every 600 s, 60 s after a sample instant, from 3660 s, six starts of 2 min each. Each start enters the count at the next sample instant, so the count first exceeds four at 6300 s, with the start at 6060 s, and yFault rises at 7200 s and clears at 8100 s, when the start counted at 4500 s leaves the window. The window that reads the live count takes the fifth start at once and alarms at 6960 s, and so does a start sampler running every 301 s, which samples 60 s after each instant. yWindowValid is true from 3600 s, as at the bundle's clock.",
+      "inputs": {
+        "Run_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 3660,
+            "value": true
+          },
+          {
+            "t": 3780,
+            "value": false
+          },
+          {
+            "t": 4260,
+            "value": true
+          },
+          {
+            "t": 4380,
+            "value": false
+          },
+          {
+            "t": 4860,
+            "value": true
+          },
+          {
+            "t": 4980,
+            "value": false
+          },
+          {
+            "t": 5460,
+            "value": true
+          },
+          {
+            "t": 5580,
+            "value": false
+          },
+          {
+            "t": 6060,
+            "value": true
+          },
+          {
+            "t": 6180,
+            "value": false
+          },
+          {
+            "t": 6660,
+            "value": true
+          },
+          {
+            "t": 6780,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 7140,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 7200,
+          "to_s": 8040,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 8100,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "starts_on_sample_instants",
+      "description": "A 60 s host. After a quiet hour the boiler starts on six sample instants 600 s apart, from 3600 s to 6600 s, 2 min each. A start on an instant is counted at that instant, so the count first exceeds four at 6000 s, and yFault rises at 6900 s and clears at 7800 s, when the start at 4200 s leaves the window. A start sampler running every 301 s samples 60 s after each instant, counts the fifth start at 6060 s and alarms at 6960 s; the window that reads the live count matches the graph here.",
+      "inputs": {
+        "Run_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 3600,
+            "value": true
+          },
+          {
+            "t": 3720,
+            "value": false
+          },
+          {
+            "t": 4200,
+            "value": true
+          },
+          {
+            "t": 4320,
+            "value": false
+          },
+          {
+            "t": 4800,
+            "value": true
+          },
+          {
+            "t": 4920,
+            "value": false
+          },
+          {
+            "t": 5400,
+            "value": true
+          },
+          {
+            "t": 5520,
+            "value": false
+          },
+          {
+            "t": 6000,
+            "value": true
+          },
+          {
+            "t": 6120,
+            "value": false
+          },
+          {
+            "t": 6600,
+            "value": true
+          },
+          {
+            "t": 6720,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 6840,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 6900,
+          "to_s": 7740,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 7800,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    }
+  ]
+}

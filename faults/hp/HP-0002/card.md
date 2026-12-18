@@ -23,29 +23,21 @@ suppressed_by: []
 related: [HP-0001, HP-0003, HP-0007, HP-0008]
 playbooks: [heat-pump-faults]
 operating_states: "heating mode"
-preconditions: "The unit must be in heating mode with the compressor running — the reference's operating state, and outside it defrost_status carries no information this rule can read. The host must report NO_EVAL for the first count_window (1 h) after engine start: while the moving average's window fills, its divisor is elapsed time rather than the window, so the frequency branch reads an extrapolated rate instead of a completed-hour count, and alarm_delay (30 min) is too short to cover that hour on its own. The host tick interval must sit inside the band the count arithmetic and the edge counter jointly allow, and count_scale must be retuned with it (see Deviations). defrost_status must be the unit's own defrost-active flag sampled faster than its shortest cycle; a defrost shorter than one tick is invisible to the counter."
+preconditions: "The unit must be in heating mode with the compressor running — the reference's operating state, and outside it defrost_status carries no information this rule can read. The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL for the whole rule, its duration and mild-weather branches included, while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 5700 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 6000 s after a start at any other time without a snapshot, one inside the first sample period included (5700 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. defrost_status must be the unit's own defrost-active flag, framed faster than its shortest cycle; a defrost shorter than one frame interval is invisible to the counter."
 points:
   - Defrost_Status
   - Outside_Air_Temperature_Sensor
 outputs:
   - name: yFault
-    description: True while the combined defrost-anomaly signal has held continuously for alarm_delay. Too many starts in the trailing hour, a cycle reaching max_defrost_duration, or defrost at mild outdoor temperature can keep that signal true
+    description: True while the combined defrost-anomaly signal has held continuously for 1800 s. More than max_defrost_frequency defrost starts in the trailing hour, counted at 300 s sample instants, a cycle reaching max_defrost_duration, or defrost at mild outdoor temperature can keep that signal true; read it only while yWindowValid is true
+  - name: yWindowValid
+    description: Evaluability output; true once the first hour's window has filled and no 300 s sample instant has been skipped for the window plus the alarm delay. False means NO_EVAL for the whole rule, its duration and mild-weather branches included, and yFault is uninterpretable
 params:
   max_defrost_frequency:
-    default: 4.0
+    default: 4
     unit: "1/h"
-    description: Defrost cycles per hour above which the cadence counts as excessive. Must stay strictly below the edge counter's Nyquist ceiling of count_window / (2 × host tick) — 6/h at the default 3600 s window and 300 s tick
+    description: Defrost cycles per hour above which the cadence counts as excessive. The count is an integer and the comparison strict, so four cycles in an hour read clear and five alarm. It must stay below six, the most starts a 300 s frame can show in an hour
     cxf: freqHigh.t
-  count_window:
-    default: 3600.0
-    unit: s
-    description: Trailing window the defrost starts are counted over (1 h). It also fixes the units of max_defrost_frequency; a host that shortens it must retune count_scale with it and read the limit as cycles per window
-    cxf: rate.delta
-  count_scale:
-    default: 12.0
-    unit: "1"
-    description: "Rescales the moving average of the one-tick pulse train back into a cycle count: k = count_window / host tick interval in seconds. The default 12.0 is 3600/300, correct only at a 300 s tick; a host on a different tick MUST retune this or every count is wrong by the ratio of the two intervals"
-    cxf: count.k
   max_defrost_duration:
     default: 900.0
     unit: s
@@ -56,11 +48,6 @@ params:
     unit: "°C"
     description: Outdoor temperature above which a coil should not need defrosting at all, so a cycle running here indicts the defrost sensor or board. Adopted from the reference's remediation playbook, not from its tunables table
     cxf: mildOat.t
-  alarm_delay:
-    default: 1800.0
-    unit: s
-    description: Continuous fault persistence required before the alarm asserts (30 min)
-    cxf: persist.delayTime
 energy_impact:
   affected_subsystem: HP heating efficiency during defrost
   savings_range: 3-10% heating energy from excessive defrost
@@ -70,10 +57,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:34b2114c8e93d25ed821c8f51986562dbfa04735fc76c3541b49a8adeea1e6ce"
+  content_id: "oce:canon1:96fe2ea560bea702022ce200513277b662b7f316aaabfe84bb93de84a88fea6c"
   engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:23bbad34106b63f478fec75aaa4570b9"
-  mutants: { caught: 4, total: 4 }
+  spec_id: "spec:fnv1a128:c84ae2ed5f59d27f551050c22b4a3efc"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -92,28 +79,49 @@ it is visible from the space, which is what makes this a metered-energy fault.
 ## Detection Logic
 
 ```
-starts   = rising edges of defrost_status
-count    = MovingAverage(starts, count_window) × count_scale     cycles in the trailing hour
+count     = starts of defrost_status in ((k − 12)·300 s, k·300 s],
+            held from the sample instant k·300 s to the next
 
-too_often = count > max_defrost_frequency
+too_often = count > max_defrost_frequency, unless a skip was read
+            in the last 3900 s
 too_long  = defrost_status held continuously for max_defrost_duration
 needless  = defrost_status AND oat > defrost_unnecessary_temp
 
-yFault    = (too_often OR too_long OR needless) sustained continuously for alarm_delay
+yFault       = (too_often OR too_long OR needless) sustained continuously for 1800 s
+yWindowValid = an hour since start, and no skip read in the last 5700 s
+                          (false ⇒ host reports NO_EVAL for the whole rule)
 ```
 
 Block graph (`graph.cxf.jsonld`):
 
 ![HP-0002 block graph](diagram.svg)
 
-The frequency branch is AHU-0004's counter idiom applied to a boolean point:
-`dfStart` reduces each cycle to a one-tick pulse and `rate`, a continuous-time
-mean of `u·dt` over the window, returns `n · dt / count_window`, which
-`count_scale = count_window / dt` = 3600/300 = 12 turns back into `n`. The count
-is therefore tied to the host's tick interval in two ways a deployer must
-honour: `count_scale` retunes with the tick, and because the pulses are *edges*
-the fastest observable cadence is `count_window / (2 × dt)` — 6/h at the
-defaults, inside a legal tick band of 57.1–450 s (see Deviations).
+The frequency branch is the sampled start counter RTU-0001 uses, at a 300 s
+sample period. `startCount`, an `Integers.OnCounter` whose reset is a constant
+false, counts every rise of `defrost_status` since start; `startNow` samples
+that count at each 300 s instant and the twelve `UnitDelay` stages hold it one
+to twelve instants back, so `startInWindow`, the count now less the count
+twelve instants ago, is the number of defrost starts in the trailing hour as of
+the latest sample instant. It is a difference of two whole counts, exact, and
+`freqHigh` compares it as an Integer and strictly, so four cycles an hour read
+clear and five alarm. Because a start needs a frame without defrost before a
+frame with it, the fastest observable cadence is one start every two frames,
+6/h at a 300 s frame.
+
+The guard reads a frame interval that holds two sample instants as a skip, as
+RTU-0001's does: such an interval shifts the register once for both, so the
+oldest stage is older than an hour and the window can over-count until the gap
+has left it. `guardNoSkip` keeps the frequency branch off the `Or` tree until a
+window has passed from the next sample, 3900 s from the frame that reads the
+skip, and `guardNoSkipHeld` holds `yWindowValid` false for the window, one
+sample period and the alarm delay, 5700 s, so a persistence timer that the skip
+restarted cannot report clear while the true verdict is an alarm. Those are the
+figures on a host that frames every 300 s; the preconditions give the bound on a
+faster host. The guard gates only the frequency branch, but `yWindowValid`
+covers the whole rule: the duration and mild-weather branches read no count,
+and still report NO_EVAL with it. `defrost_overlong` alarms at 2700 s, inside
+the first hour, and the host reports that alarm from 3600 s. Per-branch
+validity is a follow-up the design note records.
 
 `tooLong` needs no counting: a `TrueDelay` on `defrost_status` matures when one
 cycle has run continuously for `max_defrost_duration` and falls the instant the
@@ -123,6 +131,17 @@ matters: a mild outdoor temperature is not a fault and a defrost cycle is not a
 fault; a defrost cycle *at* a mild outdoor temperature is. `persist` applies the
 reference's single 30-minute delay once, after the `Or` tree, so the branches
 accumulate rather than each having to persist alone.
+
+The sample period (300 s), the twelve stages, the window (3600 s) and the alarm
+delay (1800 s) are literals in the graph, not card parameters. A sample period
+on its own would silently give a window of twelve times the new period, and the
+guard's held delay, `guardNoSkipHeld`, is the window plus the alarm delay,
+5400 s: an alarm delay retuned on its own would leave `yWindowValid` true for
+the difference while a restarted timer reads clear. A site that needs another
+sample period, window or alarm delay asks for a variant of this rule.
+[Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228)
+asks for the derived parameter that would let one card parameter set both
+delays.
 
 ## Possible Diagnoses
 
@@ -170,76 +189,118 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
   three. The 7.0 °C shipped here comes from the same document's remediation
   playbooks; the library's heat-pump playbook repeats it in Step 1, item 4
   (defrost should not be needed above 7 °C / 45 °F).
-- **The rolling count is built from a moving average, because the block set has
-  no windowed counter.** `Integers.OnCounter` counts monotonically from a reset,
-  so "cycles in the trailing hour" would need a host-driven hourly reset — a
-  tumbling window whose verdict depends on where the boundary fell. AHU-0004
-  established the idiom; `Logical.Edge` replaces `Integers.Change` because the
-  counted signal is boolean.
-- **`count_scale` is coupled to the host's tick interval:** `k = count_window /
-  dt`, and the default 12.0 is correct only at the 300 s tick the vectors use. A
-  host ticking every 60 s must set 60.0; leaving it at 12.0 reports a fifth of
-  the true cadence: at the default limit, it would take more than 20 starts per hour to trip the branch. The failure is silent — a mis-set
-  scale still produces a plausible number — so it belongs on any deployment
-  checklist.
-- **The tick interval has a legal band, and its ceiling is half what a level
-  counter would give.** A rising edge needs one false sample between two true
-  ones, so the most cycles observable in a window is `count_window / (2 × dt)` —
-  6/h at the defaults, and `max_defrost_frequency` must sit strictly below it
-  (the shipped 4/h needs `dt < 450 s`). The floor is `Reals.MovingAverage`'s
-  fixed 64-checkpoint ring: `dt ≥ count_window / 63 ≈ 57.1 s`.
-- **Sampling floor on the point itself.** A defrost cycle shorter than one tick
-  is invisible to the edge counter — the point may never be sampled true. The
-  point dictionary flags this on `defrost_status`; at a 300 s tick against a
-  5–10 minute cycle the margin is thin, and a host that can afford a 60 s tick
-  should take it (and set `count_scale = 60.0`).
-- **The first hour reads as a rate, not a count, and `alarm_delay` does not
-  cover it.** While `t < count_window` the moving average divides by elapsed time
-  rather than by the window, so a first start at 300 s reads as 12/h;
-  a later first start in that hour gives a lower extrapolated rate. AHU-0004's `alarm_delay` equals its `count_window`,
-  so `delayOnInit` blocks any verdict until the window fills; here it is 1800 s
-  against 3600 s and does not, which is why the frontmatter requires the host to
-  report NO_EVAL for the first hour.
+- **A trailing-hour count read at 300 s sample instants, because the block set
+  has no windowed counter.** `Integers.OnCounter` counts from start, and the
+  register differences it against its own samples, so "cycles in the trailing
+  hour" is a rolling count, not the tumbling count a host-driven hourly reset
+  would give, whose verdict would depend on where the boundary fell. A defrost
+  start enters the count at the first sample instant at or after it and leaves
+  twelve instants later. On a host that frames faster than 300 s, an onset or a
+  clear is therefore reported up to one sample period, less one frame, late.
+  RTU-0001, AHU-0004 and FCU-0001 count with the same register and guard,
+  written by `tools/sampled_counter.py`.
+- **The clock condition replaces `count_scale`.** The host must deliver a frame
+  at every 300 s sample instant or more often (preconditions). A faster host
+  keeps the 300 s resolution and needs no setting, so the silent failure of a
+  `count_scale` left at 12.0 on a 60 s tick, which read a fifth of the true
+  cadence, is gone, and `count_window` and `count_scale` are retired. The rule
+  formerly accepted ticks from 57.1 s, the floor of the moving average's
+  64-checkpoint ring, to 450 s with `count_scale` retuned; a faster host is now
+  valid below 57.1 s too, while a host on a regular tick between 300 and 450 s
+  skips often enough to read NO_EVAL most of the time, and in a 100-hour run
+  one at 325 s or slower never reads valid. A slower host or a dropped frame
+  skips a sample instant, and the count can over-count until the gap has left
+  the register, so a clear verdict stays trustworthy and an alarm does not. The
+  guard reads the skip, withholds the alarm and reports NO_EVAL for 5700 s. A
+  host that frames exactly every 300 s with timestamps that jitter across the
+  sample instants reads a skip on every other frame and NO_EVAL for good: it
+  fails safe, and `replay-jitter_across_grid` shows it. The witnesses under
+  `evidence/HP-0002/witnesses/` run the rule at 60 s, 306 s and 600 s frames,
+  and replay one and two dropped frames, a gap, a start lost in a dropped frame,
+  a restart, jitter and float noise.
+- **Sampling floor on the point itself.** A defrost cycle shorter than one
+  frame interval is invisible to the counter — the point may never be sampled
+  true. The point dictionary flags this on `defrost_status`; at a 300 s frame
+  against a 5–10 minute cycle the margin is thin, and a host that can afford a
+  60 s frame should take it, which needs no setting.
+- **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
+  3600 s. A start at any other time reads a skip: on a sample instant at its
+  first frame; between two instants at its first frame and again at the first
+  frame after the next instant, because `guardIndexPrev` holds its start value
+  until then; inside the first sample period at that later frame only, so it is
+  a start at another time, not at 0. `yWindowValid` then turns true the window
+  and the alarm delay, 5400 s, after the first sample that reads no skip: 5700 s
+  after a start on a sample instant and 6000 s after one between two or inside
+  the first sample period, on a host that frames every 300 s
+  (`replay-restart`, `replay-jitter_half_tick`), and less than two of its frame
+  intervals later on a faster host.
+- **The first hour is a lower bound, not an extrapolation.** Every stage starts
+  at zero, so until an hour has passed the window counts the defrost starts
+  since start and never extrapolates a rate: a first start at 300 s reads one.
+  The rule's earlier moving-average counter divided by elapsed time and read
+  that start as 12/h, and it relied on the host's first-hour NO_EVAL to hide the
+  extrapolated rate; `yWindowValid` now carries that NO_EVAL. No scenario's
+  verdict moved with the counter.
 - **The duration branch is inclusive at its boundary, where the reference is
   strict.** The reference writes `defrost_duration > max_defrost_duration`, but
   `Logical.TrueDelay` asserts when accumulated true-time *reaches* `delayTime`,
-  so the realized test is `≥`. Observable resolution is one tick either way, and
-  the timer restarts from the next rising edge rather than resuming.
-- **Strict `>` on the other two thresholds.** CDL Reals has no `GreaterEqual`,
-  so exactly 4 cycles an hour reads clear and 5 alarms, and a cycle at exactly
-  7.0 °C does not count as needless. The frequency boundary is unambiguous rather
-  than measure-zero — the recovered count takes integer values in steady state —
-  while the temperature boundary is measure-zero on a real-valued signal.
+  so the realized test is `≥`. Observable resolution is one frame either way,
+  and the timer restarts from the next rising edge rather than resuming.
+- **Strict `>` on the other two thresholds.** The frequency comparison is on an
+  Integer, exact at the boundary: exactly 4 cycles an hour reads clear and 5
+  alarms. CDL Reals has no `GreaterEqual`, so a cycle at exactly 7.0 °C does not
+  count as needless, a measure-zero boundary on a real-valued signal.
 - **The third branch cannot reach a verdict on its own at the reference's
   defaults**, and that is arithmetic rather than a wiring choice. `needless` is
-  true only while a cycle runs, the single `AlarmDelay` is 30 minutes, and a
+  true only while a cycle runs, the single alarm delay is 30 minutes, and a
   normal defrost is 5–15, so a cycle long enough to fill the persistence window
   has already tripped the duration branch. What the branch contributes is
   timing — it starts the clock at the beginning of a mild-weather cycle, landing
   the alarm 900 s sooner — which is why repeated mild-weather defrosting is
   reported through the frequency branch instead. Calling unnecessary defrost on
-  its own evidence needs `alarm_delay` below a typical cycle length, at the cost
-  of twitchier other branches.
-- **One `AlarmDelay` on the disjunction, not three.** The reference states a
+  its own evidence needs an alarm delay below a typical cycle length, at the
+  cost of twitchier other branches, and the delay is now a literal, so that is a
+  variant of this rule.
+- **One alarm delay on the disjunction, not three.** The reference states a
   single 30-minute delay for the card and this rule applies it once, after the
   `Or` tree, so a cycle that is both overlong and needless does not need each
   branch to persist separately — only their union.
-- **`Logical.Edge`'s `pre_u_start` is left at the CDL default (`false`)**, since
-  the CXF contract sets only non-default parameters. The consequence is a
-  spurious rising edge if the unit is already in defrost at controller start, and
-  it costs nothing: the moving average integrates `u·dt` and `dt` is zero on the
-  first tick, so that pulse encloses no area and never reaches the count.
-- `delayOnInit = true` on both `TrueDelay` instances (CDL default is `false`),
-  the library's standing choice. On `persist` a unit already faulted at load
-  waits out the full 30 minutes; on `tooLong` a defrost already running is timed
-  from the controller start rather than assumed to have run forever.
+- **Frame 0 is not counted.** `OnCounter` does not count a trigger that is
+  already true at initialisation, the execution profile's frame-0 rule, so a
+  unit already in defrost at load is not a start (`defrost_overlong`). The
+  rule's earlier `Logical.Edge`, whose `pre_u_start` gave a spurious start at
+  load, is gone with the moving average.
+- **The alarm delay is fixed at 1800 s.** The card offered it as the parameter
+  `alarm_delay`; here it is a literal, for the reason under Detection Logic, and
+  a site that retunes it asks for a variant.
+- `delayOnInit = true` on `persist` and `tooLong` (CDL default `false`), the
+  library's standing choice, and both matter here. On `tooLong` a defrost
+  already running at load is timed from the controller start rather than
+  assumed to have run forever: at `false` `defrost_overlong` would alarm at
+  1800 s instead of 2700 s. On `persist` a unit already in defrost at a mild
+  outdoor temperature at load waits out the full 30 minutes: at `false`
+  `mild_oat_advances_the_alarm` would alarm on the first frame. The count cannot
+  reach `persist` at load, since it is zero on the first frame.
+  `guardFull.delayOnInit = true` matters too: at `false` its constant-true input
+  would pass on frame 0 and the window would read full when it was empty.
+  `guardNoSkip` and `guardNoSkipHeld` keep the class default `false`, the
+  exception SCHEMA.md states for the guard's no-skip delays: their input is the
+  absence of a skip, which a start at t = 0 has from its first frame and a
+  start at any other time reads as a skip. At `true` they would hold the
+  frequency branch back for the first hour and keep `yWindowValid` false for
+  the first 5400 s.
 - Operating state (heating mode) is declared in frontmatter for host enforcement
   rather than encoded in the block graph. Severity 3 and `method: rule` are the
   reference's chapter 11 card; its §5.8.4 index carries no severity column.
 - The reference publishes no test vectors. Every scenario in `vectors.json` is
-  authored from the equation, and the pinned engine replays each assertion. The
-  start-versus-completion scenario waits for the counting window to fill,
-  so its timing follows directly from the starts in each trailing hour.
+  authored from the equation, and each window agrees with a model of the rule as
+  this card states it, written apart from the engine, and with a replay of the
+  graph at the pinned engine. The start-versus-completion scenario waits for the
+  counting window to fill, so its timing follows directly from the starts in
+  each trailing hour.
+- `seven_starts_alarm_for_one_tick` asserts the exact expiry ticks of
+  `guardFull` at 3600 s and of `persist` at 8400 s, and
+  `defrost_released_one_tick_later` that of `persist` at 2700 s.
 
 ## Notes
 

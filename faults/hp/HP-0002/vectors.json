@@ -7,7 +7,7 @@
   "mutants": [
     {
       "path": "mutants/inclusive_defrost_frequency.cxf.jsonld",
-      "description": "Treats exactly four starts in a completed hour as excess defrost frequency."
+      "description": "Treats exactly four starts in the trailing hour as excess defrost frequency."
     },
     {
       "path": "mutants/short_defrost_duration.cxf.jsonld",
@@ -20,12 +20,20 @@
     {
       "path": "mutants/count_defrost_completions.cxf.jsonld",
       "description": "Counts completed defrost cycles instead of starts in the trailing window."
+    },
+    {
+      "path": "mutants/start_one_stage_short.cxf.jsonld",
+      "description": "The start register holds 11 stages instead of 12, so its window is one sample period short."
+    },
+    {
+      "path": "mutants/start_one_stage_extra.cxf.jsonld",
+      "description": "The start register holds 13 stages instead of 12, so its window is one sample period long."
     }
   ],
   "scenarios": [
     {
       "name": "no_defrost_activity",
-      "description": "A cold day with the defrost sequence idle: no cycles, no duration, no mild-weather trigger. The rolling count sits at zero and all three branches stay down.",
+      "description": "A cold day with the defrost sequence idle: no cycles, no duration, no mild-weather trigger. The count stays at zero and all three branches stay down.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": false
@@ -36,12 +44,24 @@
           "from_s": 0,
           "to_s": 12000,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "normal_defrost_cadence",
-      "description": "Healthy winter operation: one 5-minute defrost every 30 minutes, so 2 cycles per hour against a limit of 4. The count reads 12/hr on the first pulse \u2014 the moving average divides by elapsed time until its window fills \u2014 but that artifact collapses within two ticks and never survives the 30-minute persistence.",
+      "description": "Healthy winter operation: one 5-minute defrost every 30 minutes, two cycles per hour against a limit of four. The first window counts the cycles since the run began, a lower bound, so the count reads one, then two, and never extrapolates a rate.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": [
@@ -113,12 +133,24 @@
           "from_s": 0,
           "to_s": 12000,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "four_cycles_per_hour_is_exactly_the_threshold",
-      "description": "Threshold edge: the unit settles into a defrost every 15 minutes \u2014 exactly max_defrost_frequency \u2014 starting after the counting window has filled, so the reading is a completed-hour count rather than an extrapolated rate. `count` holds at precisely 4.0 and the strict `>` keeps it clear.",
+      "description": "Threshold edge: the unit settles into a defrost every 15 minutes, exactly max_defrost_frequency, starting after the first window has filled. The count holds at four from 6600 s, and the strict Integer comparison keeps it clear.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": [
@@ -210,12 +242,24 @@
           "from_s": 0,
           "to_s": 12000,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "five_cycles_per_hour_is_the_first_faulted_cadence",
-      "description": "Threshold edge from the other side, and the finest step a 300 s tick can resolve: a repeating 600/600/600/900/900 s spacing puts exactly 5 rising edges in every trailing hour. The count clears 4 at t = 6600 s and the alarm follows one alarm_delay later.",
+      "description": "Threshold edge from the other side: a repeating 600/600/600/900/900 s spacing puts exactly five starts in every trailing hour. The count reaches five at 6600 s, the fifth start, and the alarm follows 1800 s later, at 8400 s.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": [
@@ -333,12 +377,24 @@
           "from_s": 8700,
           "to_s": 12000,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "excessive_defrost_frequency",
-      "description": "A coil icing up faster than it can be cleared: defrost every 10 minutes, 6 cycles per hour, beginning after the counting window has filled. The count crosses 4 at t = 6300 s \u2014 the fifth cycle of the run \u2014 and the alarm lands 1800 s after that.",
+      "description": "A coil icing up faster than it can be cleared: a defrost every 10 minutes, six cycles per hour, beginning after the first window has filled. The count reaches five at 6300 s, the fifth cycle of the run, and the alarm lands 1800 s after that, at 8100 s.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": [
@@ -472,12 +528,24 @@
           "from_s": 8400,
           "to_s": 12000,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "defrost_overlong",
-      "description": "One defrost cycle that never terminates. `tooLong` matures at 900 s and the alarm 1800 s after that, at t = 2700 s. The frequency branch contributes nothing: the single rising edge lands on tick 0, where the moving average's integrand encloses no area.",
+      "description": "One defrost cycle that never terminates. `tooLong` matures at 900 s and the alarm 1800 s after that, at 2700 s, while yWindowValid is still false: the host reports NO_EVAL until 3600 s and the alarm from then on. The frequency branch contributes nothing: the status is already true on frame 0, which OnCounter does not count.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": true
@@ -494,12 +562,24 @@
           "from_s": 3000,
           "to_s": 12000,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "defrost_released_on_the_maturity_tick",
-      "description": "Duration edge: the first cycle is observed true at t = 0, 300 and 600 s and false at 900 s \u2014 the tick the duration timer would have matured on \u2014 so it does not trip the branch. Defrost restarts at 1200 s and runs on, which matures `tooLong` at 2100 s and the alarm at 3900 s: 1200 s later than the uninterrupted case.",
+      "description": "Duration edge: the first cycle is observed true at 0, 300 and 600 s and false at 900 s, the frame the duration timer would have matured on, so it does not trip the branch. Defrost restarts at 1200 s and runs on, which matures `tooLong` at 2100 s and the alarm at 3900 s: 1200 s later than the uninterrupted case.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": [
@@ -529,12 +609,24 @@
           "from_s": 4200,
           "to_s": 12000,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "defrost_released_on_the_alarm_tick",
-      "description": "Persistence edge: a single defrost runs from t = 0 and ends at t = 2700 s, the exact tick the alarm would assert on. The input is already false when persist is evaluated, so nothing is ever reported \u2014 a 45-minute defrost that this rule declines to call.",
+      "description": "Persistence edge: a single defrost runs from 0 s and ends at 2700 s, the exact frame the alarm would assert on. The input is already false when `persist` is evaluated, so nothing is ever reported: a 45-minute defrost that this rule declines to call.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": [
@@ -554,12 +646,24 @@
           "from_s": 0,
           "to_s": 12000,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "defrost_released_one_tick_later",
-      "description": "Persistence edge from the other side: the same defrost held 300 s longer asserts at t = 2700 s and drops again at 3000 s when the cycle ends. One tick of difference in the input is one tick of alarm.",
+      "description": "Persistence edge from the other side: the same defrost held 300 s longer asserts at 2700 s and drops again at 3000 s when the cycle ends, both inside the first hour, which the host reports as NO_EVAL. One frame of difference in the input is one frame of alarm.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": [
@@ -591,12 +695,24 @@
           "from_s": 3000,
           "to_s": 12000,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "oat_exactly_at_the_mild_threshold",
-      "description": "Mild-weather edge: a continuous defrost at exactly defrost_unnecessary_temp (7.0 \u00b0C). The comparison is a strict `>`, so the third branch stays down and the alarm arrives on the duration branch's schedule at t = 2700 s.",
+      "description": "Mild-weather edge: a continuous defrost at exactly defrost_unnecessary_temp (7.0 \u00b0C). The comparison is a strict `>`, so the third branch stays down and the alarm arrives on the duration branch's schedule at 2700 s.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": 7.0,
         "Defrost_Status": true
@@ -613,12 +729,24 @@
           "from_s": 3000,
           "to_s": 12000,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "mild_oat_advances_the_alarm",
-      "description": "Mild-weather edge from the other side: one tenth of a degree warmer and the third branch is live from t = 0, so the alarm matures at 1800 s instead of 2700 s. Defrosting at 7.1 \u00b0C means the defrost sensor or board is calling for a cycle the coil cannot need.",
+      "description": "Mild-weather edge from the other side: one tenth of a degree warmer and the third branch is live from 0 s, so the alarm matures at 1800 s instead of 2700 s. Defrosting at 7.1 \u00b0C means the defrost sensor or board is calling for a cycle the coil cannot need.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": 7.1,
         "Defrost_Status": true
@@ -635,12 +763,24 @@
           "from_s": 2100,
           "to_s": 12000,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "mild_oat_short_cycles_never_persist",
-      "description": "The third branch's practical limit: 5-minute defrosts at 10 \u00b0C, twice an hour. Every cycle is needless and the branch says so, but it is true for one tick at a time and the 30-minute persistence never fills. On its own, branch 3 only reports a defrost that outlasts alarm_delay \u2014 see the card's Deviations.",
+      "description": "The third branch's practical limit: 5-minute defrosts at 10 \u00b0C, twice an hour. Every cycle is needless and the branch says so, but it is true for one frame at a time and the 30-minute persistence never fills. On its own, branch 3 only reports a defrost that outlasts the alarm delay; see the card's Deviations.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": 10.0,
         "Defrost_Status": [
@@ -712,12 +852,24 @@
           "from_s": 0,
           "to_s": 12000,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "alarm_clears_when_defrost_ends",
-      "description": "Recovery: a stuck defrost alarms at 2700 s and the cycle finally terminates at 5400 s (the defrost sensor was replaced, or the board was reset). Both timers fall immediately and the alarm clears on that tick.",
+      "description": "Recovery: a stuck defrost alarms at 2700 s and the cycle finally terminates at 5400 s (the defrost sensor was replaced, or the board was reset). Both timers fall at once and the alarm clears on that frame.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": -5.0,
         "Defrost_Status": [
@@ -749,12 +901,24 @@
           "from_s": 5400,
           "to_s": 12000,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     },
     {
       "name": "frequency_persistence_begins_with_fifth_start",
-      "description": "After an idle hour, seven cold-weather cycles last only 300 or 600 s each. The fifth starts at 6300 s but ends at 6900 s. Every trailing hour from 6300 through 8400 s contains at least five starts, so by 8400 s the start count has served the 1800 s delay. A completion count has served only 1500 s.",
+      "description": "After an idle hour, seven cold-weather cycles last only 300 or 600 s each. The fifth starts at 6300 s but ends at 6900 s. Every trailing hour from 6300 through 8400 s contains at least five starts, so the start count serves the 1800 s delay at 8100 s and yFault still holds at 8400 s. A completion count has served only 1500 s at 8400 s.",
       "inputs": {
         "Outside_Air_Temperature_Sensor": 0.0,
         "Defrost_Status": [
@@ -832,6 +996,377 @@
           "from_s": 9600,
           "to_s": 12000,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "seven_starts_alarm_for_one_tick",
+      "description": "The zero-margin case on the frequency branch: seven 5-minute defrosts from 3900 s, the fifth at 6600 s. The count is five or more from 6600 s until the third start, at 5100 s, leaves the window at 8700 s, so the high holds for 2100 s, one sample period longer than the 1800 s alarm delay, and yFault is true at the sample instant 8400 s alone. The windows assert the transition ticks themselves, the first full window at 3600 s and each change of yFault, so a register, guard or alarm delay one sample period short or long fails here.",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": -5.0,
+        "Defrost_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 3900,
+            "value": true
+          },
+          {
+            "t": 4200,
+            "value": false
+          },
+          {
+            "t": 4500,
+            "value": true
+          },
+          {
+            "t": 4800,
+            "value": false
+          },
+          {
+            "t": 5100,
+            "value": true
+          },
+          {
+            "t": 5400,
+            "value": false
+          },
+          {
+            "t": 5700,
+            "value": true
+          },
+          {
+            "t": 6000,
+            "value": false
+          },
+          {
+            "t": 6600,
+            "value": true
+          },
+          {
+            "t": 6900,
+            "value": false
+          },
+          {
+            "t": 7200,
+            "value": true
+          },
+          {
+            "t": 7500,
+            "value": false
+          },
+          {
+            "t": 7800,
+            "value": true
+          },
+          {
+            "t": 8100,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 8100,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 8400,
+          "to_s": 8400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 8700,
+          "to_s": 12000,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 12000,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "seven_starts_one_sample_later_stay_clear",
+      "description": "The same seven defrosts with the last three one sample period later, from 6900 s. The count is five from 6900 s until 8700 s, exactly the 1800 s alarm delay, so `persist` matures at 8700 s as its input falls and yFault never rises.",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": -5.0,
+        "Defrost_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 3900,
+            "value": true
+          },
+          {
+            "t": 4200,
+            "value": false
+          },
+          {
+            "t": 4500,
+            "value": true
+          },
+          {
+            "t": 4800,
+            "value": false
+          },
+          {
+            "t": 5100,
+            "value": true
+          },
+          {
+            "t": 5400,
+            "value": false
+          },
+          {
+            "t": 5700,
+            "value": true
+          },
+          {
+            "t": 6000,
+            "value": false
+          },
+          {
+            "t": 6900,
+            "value": true
+          },
+          {
+            "t": 7200,
+            "value": false
+          },
+          {
+            "t": 7500,
+            "value": true
+          },
+          {
+            "t": 7800,
+            "value": false
+          },
+          {
+            "t": 8100,
+            "value": true
+          },
+          {
+            "t": 8400,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 12000,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "alarm_clears_and_returns",
+      "description": "Seven 5-minute defrosts 600 s apart from 1800 s make the count five at 4200 s, inside the first window, which counts the starts since the run began. yFault rises 1800 s later, at 6000 s, and clears at 6600 s, when the third start leaves the window. Seven more from 6900 s make the count five again at 9300 s, raise yFault at 11100 s, and it clears at 11700 s.",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": -5.0,
+        "Defrost_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 1800,
+            "value": true
+          },
+          {
+            "t": 2100,
+            "value": false
+          },
+          {
+            "t": 2400,
+            "value": true
+          },
+          {
+            "t": 2700,
+            "value": false
+          },
+          {
+            "t": 3000,
+            "value": true
+          },
+          {
+            "t": 3300,
+            "value": false
+          },
+          {
+            "t": 3600,
+            "value": true
+          },
+          {
+            "t": 3900,
+            "value": false
+          },
+          {
+            "t": 4200,
+            "value": true
+          },
+          {
+            "t": 4500,
+            "value": false
+          },
+          {
+            "t": 4800,
+            "value": true
+          },
+          {
+            "t": 5100,
+            "value": false
+          },
+          {
+            "t": 5400,
+            "value": true
+          },
+          {
+            "t": 5700,
+            "value": false
+          },
+          {
+            "t": 6900,
+            "value": true
+          },
+          {
+            "t": 7200,
+            "value": false
+          },
+          {
+            "t": 7500,
+            "value": true
+          },
+          {
+            "t": 7800,
+            "value": false
+          },
+          {
+            "t": 8100,
+            "value": true
+          },
+          {
+            "t": 8400,
+            "value": false
+          },
+          {
+            "t": 8700,
+            "value": true
+          },
+          {
+            "t": 9000,
+            "value": false
+          },
+          {
+            "t": 9300,
+            "value": true
+          },
+          {
+            "t": 9600,
+            "value": false
+          },
+          {
+            "t": 9900,
+            "value": true
+          },
+          {
+            "t": 10200,
+            "value": false
+          },
+          {
+            "t": 10500,
+            "value": true
+          },
+          {
+            "t": 10800,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 5700,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 6300,
+          "to_s": 6300,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 6900,
+          "to_s": 10800,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 11400,
+          "to_s": 11400,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 12000,
+          "to_s": 12000,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3300,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3900,
+          "to_s": 12000,
+          "equals": true
         }
       ]
     }

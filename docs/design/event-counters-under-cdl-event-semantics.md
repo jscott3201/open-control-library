@@ -728,6 +728,13 @@ p = 0.5 and again with K and δ:
     and 4530 to 4602 s on RTU-0001 at 30 to 59.5 s frames. A start inside the
     first sample period is a start at another time, not at 0: from 30 s
     with 60 s frames PMP-0004 reads valid at 3750 s.
+  - *Erratum (2026-12-18, #267).* Measured on the two 300 s rules too. On a
+    host at Ts, a start between two instants or inside the first sample
+    period reads valid W + 2·Ts + P later, 5100 s on HW-0001 and 6000 s on
+    HP-0002, and a start on an instant W + Ts + P later, 4800 s and 5700 s.
+    In the cases measured, off-grid starts at 7 to 299 s frames read valid
+    4860 to 5382 s and 5760 to 6279 s later, and a skip at 7 to 300 s frames
+    4800 to 5083 s and 5700 to 5980 s later.
 
 Like today's card preconditions, it applies to the whole rule. That hides
 HP-0002's defrost-duration alarm from 2700 to 3600 s in its committed
@@ -1205,6 +1212,9 @@ committed frame list, the `oce replay` trace and the expected outputs.
     `first_sample_true_is_inert` at 240 s and ships under its old name.
     The four 60 s rules land first, as the split by tick allows; HP-0002
     and HW-0001 follow in their own pull request.
+  - *Erratum (2026-12-18, #267).* Confirmed for the two 300 s rules:
+    HW-0001's `warmup_pace_asserts_on_two_starts` moves, from an alarm at
+    1200 to 1500 s to clear, and none of HP-0002's 14 scenarios does.
   - HP-0002's defrost-duration branch reads NO_EVAL with the rule.
   - If review repeats, the step splits by tick, into the four 60 s rules
     and the two 300 s rules.
@@ -1339,6 +1349,9 @@ These claims are argued, not measured:
   event-iteration semantics change with slice 13 and the pin advance.
   - *Erratum (2026-12-18, #267).* Now run for the four 60 s rules; every
     new form is caught by the re-blessed vectors.
+  - *Erratum (2026-12-18, #267).* And for HP-0002 and HW-0001: every new
+    form is caught. HP-0002's one-stage-extra register needs a new
+    zero-margin scenario, as the table above predicts.
 - **Sizes.** 23 of the 50 mutants' sizes are estimates at their graph's
   size. The register mutants' 3.7 MB is an estimate.
 - **The diagnostic.** The proposed Engine diagnostic, and what it would
