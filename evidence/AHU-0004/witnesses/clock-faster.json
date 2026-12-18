@@ -1,0 +1,491 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 60,
+    "horizon_s": 21600
+  },
+  "mutants": [
+    {
+      "path": "mutants/change_sampler_bypassed.cxf.jsonld",
+      "description": "The change window reads the live count instead of its sampled copy, so an event between sample instants enters the window early."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "changes_between_sample_instants_enter_at_the_next",
+      "description": "A 60 s host against the 300 s sample period. After a quiet hour the state changes every 300 s, 60 s after each sample instant, from 3660 s. Each change enters the count at the next sample instant, so the count first exceeds seven at 6000 s, with the change at 5760 s, and yFault rises at 9600 s; the window that reads the live count takes that change at once and alarms at 9360 s. yWindowValid is true from 3600 s, as at the bundle's clock.",
+      "inputs": {
+        "Operating_Mode_Status": [
+          {
+            "t": 0,
+            "value": 1
+          },
+          {
+            "t": 3660,
+            "value": 2
+          },
+          {
+            "t": 3960,
+            "value": 1
+          },
+          {
+            "t": 4260,
+            "value": 2
+          },
+          {
+            "t": 4560,
+            "value": 1
+          },
+          {
+            "t": 4860,
+            "value": 2
+          },
+          {
+            "t": 5160,
+            "value": 1
+          },
+          {
+            "t": 5460,
+            "value": 2
+          },
+          {
+            "t": 5760,
+            "value": 1
+          },
+          {
+            "t": 6060,
+            "value": 2
+          },
+          {
+            "t": 6360,
+            "value": 1
+          },
+          {
+            "t": 6660,
+            "value": 2
+          },
+          {
+            "t": 6960,
+            "value": 1
+          },
+          {
+            "t": 7260,
+            "value": 2
+          },
+          {
+            "t": 7560,
+            "value": 1
+          },
+          {
+            "t": 7860,
+            "value": 2
+          },
+          {
+            "t": 8160,
+            "value": 1
+          },
+          {
+            "t": 8460,
+            "value": 2
+          },
+          {
+            "t": 8760,
+            "value": 1
+          },
+          {
+            "t": 9060,
+            "value": 2
+          },
+          {
+            "t": 9360,
+            "value": 1
+          },
+          {
+            "t": 9660,
+            "value": 2
+          },
+          {
+            "t": 9960,
+            "value": 1
+          },
+          {
+            "t": 10260,
+            "value": 2
+          },
+          {
+            "t": 10560,
+            "value": 1
+          },
+          {
+            "t": 10860,
+            "value": 2
+          },
+          {
+            "t": 11160,
+            "value": 1
+          },
+          {
+            "t": 11460,
+            "value": 2
+          },
+          {
+            "t": 11760,
+            "value": 1
+          },
+          {
+            "t": 12060,
+            "value": 2
+          },
+          {
+            "t": 12360,
+            "value": 1
+          },
+          {
+            "t": 12660,
+            "value": 2
+          },
+          {
+            "t": 12960,
+            "value": 1
+          },
+          {
+            "t": 13260,
+            "value": 2
+          },
+          {
+            "t": 13560,
+            "value": 1
+          },
+          {
+            "t": 13860,
+            "value": 2
+          },
+          {
+            "t": 14160,
+            "value": 1
+          },
+          {
+            "t": 14460,
+            "value": 2
+          },
+          {
+            "t": 14760,
+            "value": 1
+          },
+          {
+            "t": 15060,
+            "value": 2
+          },
+          {
+            "t": 15360,
+            "value": 1
+          },
+          {
+            "t": 15660,
+            "value": 2
+          },
+          {
+            "t": 15960,
+            "value": 1
+          },
+          {
+            "t": 16260,
+            "value": 2
+          },
+          {
+            "t": 16560,
+            "value": 1
+          },
+          {
+            "t": 16860,
+            "value": 2
+          },
+          {
+            "t": 17160,
+            "value": 1
+          },
+          {
+            "t": 17460,
+            "value": 2
+          },
+          {
+            "t": 17760,
+            "value": 1
+          },
+          {
+            "t": 18060,
+            "value": 2
+          },
+          {
+            "t": 18360,
+            "value": 1
+          },
+          {
+            "t": 18660,
+            "value": 2
+          },
+          {
+            "t": 18960,
+            "value": 1
+          },
+          {
+            "t": 19260,
+            "value": 2
+          },
+          {
+            "t": 19560,
+            "value": 1
+          },
+          {
+            "t": 19860,
+            "value": 2
+          },
+          {
+            "t": 20160,
+            "value": 1
+          },
+          {
+            "t": 20460,
+            "value": 2
+          },
+          {
+            "t": 20760,
+            "value": 1
+          },
+          {
+            "t": 21060,
+            "value": 2
+          },
+          {
+            "t": 21360,
+            "value": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 9540,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 9600,
+          "to_s": 21600,
+          "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 21600,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "eight_changes_an_hour_off_the_grid",
+      "description": "A 60 s host. Eight changes an hour, 120 s past the sample instants: from 3720 s, seven on consecutive sample periods and the eighth 3300 s after the first. Each enters the count at the next sample instant, so the count first reaches eight at 7200 s, with the change at 7020 s, and yFault rises at 10800 s; the window that reads the live count alarms at 10620 s.",
+      "inputs": {
+        "Operating_Mode_Status": [
+          {
+            "t": 0,
+            "value": 1
+          },
+          {
+            "t": 3720,
+            "value": 2
+          },
+          {
+            "t": 4020,
+            "value": 1
+          },
+          {
+            "t": 4320,
+            "value": 2
+          },
+          {
+            "t": 4620,
+            "value": 1
+          },
+          {
+            "t": 4920,
+            "value": 2
+          },
+          {
+            "t": 5220,
+            "value": 1
+          },
+          {
+            "t": 5520,
+            "value": 2
+          },
+          {
+            "t": 7020,
+            "value": 1
+          },
+          {
+            "t": 7320,
+            "value": 2
+          },
+          {
+            "t": 7620,
+            "value": 1
+          },
+          {
+            "t": 7920,
+            "value": 2
+          },
+          {
+            "t": 8220,
+            "value": 1
+          },
+          {
+            "t": 8520,
+            "value": 2
+          },
+          {
+            "t": 8820,
+            "value": 1
+          },
+          {
+            "t": 9120,
+            "value": 2
+          },
+          {
+            "t": 10620,
+            "value": 1
+          },
+          {
+            "t": 10920,
+            "value": 2
+          },
+          {
+            "t": 11220,
+            "value": 1
+          },
+          {
+            "t": 11520,
+            "value": 2
+          },
+          {
+            "t": 11820,
+            "value": 1
+          },
+          {
+            "t": 12120,
+            "value": 2
+          },
+          {
+            "t": 12420,
+            "value": 1
+          },
+          {
+            "t": 12720,
+            "value": 2
+          },
+          {
+            "t": 14220,
+            "value": 1
+          },
+          {
+            "t": 14520,
+            "value": 2
+          },
+          {
+            "t": 14820,
+            "value": 1
+          },
+          {
+            "t": 15120,
+            "value": 2
+          },
+          {
+            "t": 15420,
+            "value": 1
+          },
+          {
+            "t": 15720,
+            "value": 2
+          },
+          {
+            "t": 16020,
+            "value": 1
+          },
+          {
+            "t": 16320,
+            "value": 2
+          },
+          {
+            "t": 17820,
+            "value": 1
+          },
+          {
+            "t": 18120,
+            "value": 2
+          },
+          {
+            "t": 18420,
+            "value": 1
+          },
+          {
+            "t": 18720,
+            "value": 2
+          },
+          {
+            "t": 19020,
+            "value": 1
+          },
+          {
+            "t": 19320,
+            "value": 2
+          },
+          {
+            "t": 19620,
+            "value": 1
+          },
+          {
+            "t": 19920,
+            "value": 2
+          },
+          {
+            "t": 21420,
+            "value": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 10740,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 10800,
+          "to_s": 21600,
+          "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 21600,
+          "equals": true
+        }
+      ]
+    }
+  ]
+}

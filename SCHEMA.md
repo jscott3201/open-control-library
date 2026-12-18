@@ -418,9 +418,10 @@ as described under [The content id](#the-content-id). The pin advances only unde
 | G-11 | Only exact derived `@record` suffixes on root inputs and outputs are allowed (G-9; reference routines: one `OCE-Point/1` name and source unit where declared). No records on mutants or internal ports. No legacy `@brick`, `@s223`, `@qudt` or `@haystack` tags. | `tools/semantic_records.py`, `tools/lint/tests/semantic_exchange.py`, G-2 and G-3 |
 | G-12 | No graph has a conditional component, a nested composite or an array connector. The text form writes no nested composite or array connector; it writes a conditional component as an `@if` guard on a block or a boundary. | a conditional component: `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` refuse a line of `graph.oce` or of a mutant's source that carries ` @if "`, a comment line aside, and `tools/lint/witnesses.py` the same in a witness mutant's source; the rest: G-2 refuses what the grammar does not have |
 
-For example, `AHU-0004` retains `params.initial_state` at `chg.pre_u_start = 0`. It is an
-explicit binding to the class default. A different value can affect the first change pulse,
-but that pulse does not reach the count or change the verdict. It is not a sensitivity knob.
+For example, `HW-0012` binds `negativeLoad.t = 0.0`, the class default of
+`CDL.Reals.LessThreshold`. Its card names the binding as `params.minimum_valid_load_fraction`,
+the lower bound of a valid load fraction, which a site may retune, so the binding stays and
+contributes to the content id.
 
 `yFault` is true while the fault condition persists. A fault graph may have further Boolean
 outputs, each listed in the card's `outputs`, and they are of two kinds that the card's
@@ -438,8 +439,20 @@ output is, and whether a rule needs an evaluability flag, is a `reader` rule: no
 
 The library sets `delayOnInit = true` on every `CDL.Logical.TrueDelay`, against the class default,
 so that a condition already true at start-up still persists for the full delay. The emitter never
-fills a value the author did not write; the text form writes this one. This is a `reader` rule, and
-the engine's vocabulary records it as a convention note on the class.
+fills a value the author did not write; the text form writes this one. The exception is the strict
+guard's no-skip delays that `tools/sampled_counter.py` writes, `guardNoSkip` and, where P > 0,
+`guardNoSkipHeld`, which keep the class default `false`. Their input is the absence of a skip. A
+start at t = 0 has it from its first frame, and a start at any other time reads as a skip at its
+first sample, so neither delay mistakes a start for a quiet window. With `true` they would hold
+each lane's high back for the first W and keep `yWindowValid` false for W + P after start-up.
+Guard mutants that shorten or remove the held delay, or take the guard off `yWindowValid`, would
+then die at the bundle's own clock, which W-12 refuses for a witness mutant, W-18's
+`guard_persistence_dropped` among them, and a window gate such as FCU-0001's would become
+redundant (measured on AHU-0004 and FCU-0001,
+[#266](https://github.com/jscott3201/open-control-library/issues/266)). The guard's window-full
+delay, `guardFull`, keeps `true`. This is a `reader` rule, and the engine's vocabulary records it
+as a convention note on the class; amending that note for the exception is
+[Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228).
 
 ## Vectors: `vectors.json`
 

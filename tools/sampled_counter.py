@@ -48,11 +48,12 @@ writes are necessary, not sufficient: a text it refuses could never load, but on
 still be too large for the Engine, which only `oce validate` judges. It needs the Python standard
 library alone.
 
-**Open before the first rule-group step** (recorded on #260): the measured design leaves the two
-"no skip" delays at the class default, `delayOnInit = false`, so that a rule with no skip is valid
-from the end of the first window; SCHEMA's reader rule sets `delayOnInit = true` on every
-`TrueDelay`. `no_skip_delay_on_init` (`--no-skip-delay-on-init`) writes the second form. The
-default is the measured one.
+**Settled** (#266, 2026-12-18): the two "no skip" delays keep the class default,
+`delayOnInit = false`, so that a rule with no skip is valid from the end of the first window.
+SCHEMA records this as the exception to its reader rule that sets `delayOnInit = true` on every
+`TrueDelay`; `guardFull` keeps `true`. `no_skip_delay_on_init` (`--no-skip-delay-on-init`) writes
+the `true` form, which the library does not ship: measured on AHU-0004 and FCU-0001, it makes the
+guard mutants die at the bundle's own clock. The default is the shipped form.
 
 Usage, from the repository root:
 

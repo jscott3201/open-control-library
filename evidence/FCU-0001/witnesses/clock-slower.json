@@ -1,0 +1,285 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 360,
+    "horizon_s": 21600
+  },
+  "mutants": [
+    {
+      "path": "mutants/guard_removed_from_change_high.cxf.jsonld",
+      "description": "A constant true stands in for the guard's no-skip term on the change lane's high, so a skip no longer withholds the verdict."
+    },
+    {
+      "path": "mutants/guard_removed_from_valid.cxf.jsonld",
+      "description": "A constant true stands in for the guard's held no-skip term in yWindowValid, so the flag reads valid once the first window fills, whatever the host clock."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "slower_host_reads_no_evaluation",
+      "description": "A 360 s host against the 180 s sample period: every frame interval holds two sample instants, a skip, so yWindowValid is never true. The state flips on every frame, ten changes an hour; each frame shifts the register once, so its twenty stages span two hours and over-count, and the guard keeps that false alarm off yFault. Without the guard on the high it alarms at 7200 s, an hour after the window gate opens; without it on the flag, yWindowValid reads valid from 3600 s.",
+      "inputs": {
+        "Operating_Mode_Status": [
+          {
+            "t": 0,
+            "value": 1
+          },
+          {
+            "t": 360,
+            "value": 2
+          },
+          {
+            "t": 720,
+            "value": 1
+          },
+          {
+            "t": 1080,
+            "value": 2
+          },
+          {
+            "t": 1440,
+            "value": 1
+          },
+          {
+            "t": 1800,
+            "value": 2
+          },
+          {
+            "t": 2160,
+            "value": 1
+          },
+          {
+            "t": 2520,
+            "value": 2
+          },
+          {
+            "t": 2880,
+            "value": 1
+          },
+          {
+            "t": 3240,
+            "value": 2
+          },
+          {
+            "t": 3600,
+            "value": 1
+          },
+          {
+            "t": 3960,
+            "value": 2
+          },
+          {
+            "t": 4320,
+            "value": 1
+          },
+          {
+            "t": 4680,
+            "value": 2
+          },
+          {
+            "t": 5040,
+            "value": 1
+          },
+          {
+            "t": 5400,
+            "value": 2
+          },
+          {
+            "t": 5760,
+            "value": 1
+          },
+          {
+            "t": 6120,
+            "value": 2
+          },
+          {
+            "t": 6480,
+            "value": 1
+          },
+          {
+            "t": 6840,
+            "value": 2
+          },
+          {
+            "t": 7200,
+            "value": 1
+          },
+          {
+            "t": 7560,
+            "value": 2
+          },
+          {
+            "t": 7920,
+            "value": 1
+          },
+          {
+            "t": 8280,
+            "value": 2
+          },
+          {
+            "t": 8640,
+            "value": 1
+          },
+          {
+            "t": 9000,
+            "value": 2
+          },
+          {
+            "t": 9360,
+            "value": 1
+          },
+          {
+            "t": 9720,
+            "value": 2
+          },
+          {
+            "t": 10080,
+            "value": 1
+          },
+          {
+            "t": 10440,
+            "value": 2
+          },
+          {
+            "t": 10800,
+            "value": 1
+          },
+          {
+            "t": 11160,
+            "value": 2
+          },
+          {
+            "t": 11520,
+            "value": 1
+          },
+          {
+            "t": 11880,
+            "value": 2
+          },
+          {
+            "t": 12240,
+            "value": 1
+          },
+          {
+            "t": 12600,
+            "value": 2
+          },
+          {
+            "t": 12960,
+            "value": 1
+          },
+          {
+            "t": 13320,
+            "value": 2
+          },
+          {
+            "t": 13680,
+            "value": 1
+          },
+          {
+            "t": 14040,
+            "value": 2
+          },
+          {
+            "t": 14400,
+            "value": 1
+          },
+          {
+            "t": 14760,
+            "value": 2
+          },
+          {
+            "t": 15120,
+            "value": 1
+          },
+          {
+            "t": 15480,
+            "value": 2
+          },
+          {
+            "t": 15840,
+            "value": 1
+          },
+          {
+            "t": 16200,
+            "value": 2
+          },
+          {
+            "t": 16560,
+            "value": 1
+          },
+          {
+            "t": 16920,
+            "value": 2
+          },
+          {
+            "t": 17280,
+            "value": 1
+          },
+          {
+            "t": 17640,
+            "value": 2
+          },
+          {
+            "t": 18000,
+            "value": 1
+          },
+          {
+            "t": 18360,
+            "value": 2
+          },
+          {
+            "t": 18720,
+            "value": 1
+          },
+          {
+            "t": 19080,
+            "value": 2
+          },
+          {
+            "t": 19440,
+            "value": 1
+          },
+          {
+            "t": 19800,
+            "value": 2
+          },
+          {
+            "t": 20160,
+            "value": 1
+          },
+          {
+            "t": 20520,
+            "value": 2
+          },
+          {
+            "t": 20880,
+            "value": 1
+          },
+          {
+            "t": 21240,
+            "value": 2
+          },
+          {
+            "t": 21600,
+            "value": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 21600,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 21600,
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

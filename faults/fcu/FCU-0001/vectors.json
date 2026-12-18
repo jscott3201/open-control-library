@@ -11,25 +11,29 @@
     },
     {
       "path": "mutants/short_alarm_delay.cxf.jsonld",
-      "description": "Raises the cycling alarm one evaluation tick before an hour of sustained excess."
+      "description": "Raises the cycling alarm one 180 s sample before an hour of sustained excess."
     },
     {
       "path": "mutants/early_window_ready.cxf.jsonld",
-      "description": "Declares the history ready after 19 sample intervals instead of the full 20."
+      "description": "Declares the window full after 19 sample periods instead of 20, so yWindowValid and the window gate open one sample early."
     },
     {
-      "path": "mutants/oldest_interval_omitted.cxf.jsonld",
-      "description": "Sums only the most recent 19 sample intervals while the readiness output still denotes a full 20-interval window."
+      "path": "mutants/change_one_stage_short.cxf.jsonld",
+      "description": "The change register holds 19 stages instead of 20, so its window is one sample period short."
     },
     {
       "path": "mutants/window_gate_after_timer.cxf.jsonld",
-      "description": "Credits excess extrapolated pace toward alarm persistence before a full hour of history is available."
+      "description": "Gates the alarm after the persistence timer instead of before it, so a count above the limit in the first window starts the timer before the window has filled."
+    },
+    {
+      "path": "mutants/change_one_stage_extra.cxf.jsonld",
+      "description": "The change register holds 21 stages instead of 20, so its window is one sample period long."
     }
   ],
   "scenarios": [
     {
       "name": "stable_state",
-      "description": "The unit holds one operating state for the whole run. operating_state equals chg.pre_u_start, so Integers.Change never pulses and the rolling count sits at zero. yWindowFull is pinned on both sides of its only edge: false through 3420 s, true from exactly 3600 s, which is the tick the moving average's divisor becomes count_window rather than elapsed time",
+      "description": "The unit holds one operating state for the whole run, so Integers.Change never fires and the count stays at zero. yWindowValid is false through 3420 s and true from 3600 s, when the guard's window-full delay expires after the start at t = 0; the windows leave that sample out, and the window readied one sample early reads valid at 3420 s.",
       "inputs": {
         "Operating_Mode_Status": 0
       },
@@ -41,14 +45,14 @@
           "equals": false
         },
         {
-          "output": "yWindowFull",
+          "output": "yWindowValid",
           "from_s": 0,
           "to_s": 3420,
           "equals": false
         },
         {
-          "output": "yWindowFull",
-          "from_s": 3600,
+          "output": "yWindowValid",
+          "from_s": 3780,
           "to_s": 21600,
           "equals": true
         }
@@ -56,7 +60,7 @@
     },
     {
       "name": "startup_pulse_is_inert",
-      "description": "operating_state is a constant 3, which differs from chg.pre_u_start (0), so Integers.Change emits a spurious pulse on tick 0. It costs nothing: MovingAverage integrates u.dt and dt is zero on the first tick, so the pulse encloses no area and count stays at 0.0 for the whole run",
+      "description": "operating_state is a constant 3 from the start, a non-default state: Change's start value is 0, so it fires at initialisation, but OnCounter does not count a trigger already true at initialisation, and the count stays at zero for the whole run.",
       "inputs": {
         "Operating_Mode_Status": 3
       },
@@ -66,12 +70,24 @@
           "from_s": 0,
           "to_s": 21600,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3420,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3780,
+          "to_s": 21600,
+          "equals": true
         }
       ]
     },
     {
       "name": "four_transitions_per_hour",
-      "description": "The unit walks OS 1-2-3-4-1 every 900 s: four transitions an hour, ordinary for a zone tracking load. count holds at exactly 4.0 once the window has filled and yFault never rises",
+      "description": "The unit walks OS 1-2-3-4-1 every 900 s: four changes an hour, ordinary for a zone tracking load. The count never exceeds four and yFault never rises.",
       "inputs": {
         "Operating_Mode_Status": [
           {
@@ -182,12 +198,24 @@
           "from_s": 0,
           "to_s": 21600,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3420,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3780,
+          "to_s": 21600,
+          "equals": true
         }
       ]
     },
     {
       "name": "seven_per_hour_stays_clear",
-      "description": "Boundary, low side. Seven transitions on consecutive ticks at the top of every hour, so every completed trailing hour holds exactly seven. count lands on exactly 7.0 and os_max is a strict '>', so seven an hour reads clear forever. During warm-up the extrapolated pace reaches 20/h in the initial run of changes, then falls while the state holds. yWindowFull stays false until the first full hour",
+      "description": "Boundary, low side, and a burst spanning exactly the window. Seven changes on consecutive frames at the top of every hour, so the eighth change of any run comes exactly 3600 s after the first and the half-open window never holds both. The count tops out at exactly seven and os_max is strict, so seven an hour reads clear; the inclusive limit alarms.",
       "inputs": {
         "Operating_Mode_Status": [
           {
@@ -372,14 +400,14 @@
           "equals": false
         },
         {
-          "output": "yWindowFull",
+          "output": "yWindowValid",
           "from_s": 0,
           "to_s": 3420,
           "equals": false
         },
         {
-          "output": "yWindowFull",
-          "from_s": 3600,
+          "output": "yWindowValid",
+          "from_s": 3780,
           "to_s": 21600,
           "equals": true
         }
@@ -387,7 +415,7 @@
     },
     {
       "name": "eight_per_hour_trips",
-      "description": "Boundary, high side. The same shape with eight transitions an hour: count sits on exactly 8.0 from the first completed window. gate rises at 3600 s (the tick yWindowFull matures, cntHigh already being true) and yFault follows one alarm_delay later at exactly 7200 s - the earliest instant this rule can assert anything",
+      "description": "Boundary, high side. The same shape with eight changes an hour on consecutive frames. The count first reaches eight at 3600 s, as the second run starts and the window-full delay opens the gate, and yFault rises one hour later at 7200 s, the earliest instant this rule can assert. The register one stage short holds seven at times and never alarms.",
       "inputs": {
         "Operating_Mode_Status": [
           {
@@ -600,12 +628,24 @@
           "from_s": 7380,
           "to_s": 21600,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3420,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3780,
+          "to_s": 21600,
+          "equals": true
         }
       ]
     },
     {
       "name": "sustained_thrash_at_nyquist_ceiling",
-      "description": "operating_state alternates on every tick - 20 transitions an hour at the 180 s tick, which is exactly the change-counter ceiling count_window/dt. count reads 20.0 and cannot read higher however fast the real unit cycles; the rule still trips at 7200 s, the same instant as the eight-per-hour case, because the alarm path is limited by the window and the delay rather than by how far above os_max the count sits",
+      "description": "operating_state alternates on every frame from 180 s: twenty changes an hour, the most a 180 s sample period can count, so a unit that changes faster still reads twenty. The count exceeds seven from 1440 s, but the window gate holds the persistence timer until the window has filled at 3600 s, so yFault rises at 7200 s, the same instant as the eight-per-hour case; a gate placed after the timer alarms at 5040 s.",
       "inputs": {
         "Operating_Mode_Status": [
           {
@@ -1106,12 +1146,24 @@
           "from_s": 7380,
           "to_s": 21600,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3420,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3780,
+          "to_s": 21600,
+          "equals": true
         }
       ]
     },
     {
       "name": "warmup_burst_masked_by_window_gate",
-      "description": "Startup artifact: nine transitions inside the first half hour read as a 20/hr pace while the moving average is still dividing by elapsed time. cntHigh is true from the second tick, but yWindowFull is false until 3600 s so gate stays down. At 3600 s the completed window genuinely holds nine transitions and gate rises - then the burst ages out and the count falls to 7.0 by 3960 s, so gate was true at two ticks out of the 3600 s alarm_delay and nothing is ever reported",
+      "description": "Nine changes on consecutive frames inside the first half hour. The first window counts only the changes since the start, a lower bound, and the count exceeds seven from 1440 s. The window gate is closed until 3600 s, and by then the burst is ageing out: the count falls to seven at 3960 s, so the gate passed the high at two samples and nothing is reported.",
       "inputs": {
         "Operating_Mode_Status": [
           {
@@ -1164,14 +1216,14 @@
           "equals": false
         },
         {
-          "output": "yWindowFull",
+          "output": "yWindowValid",
           "from_s": 0,
           "to_s": 3420,
           "equals": false
         },
         {
-          "output": "yWindowFull",
-          "from_s": 3600,
+          "output": "yWindowValid",
+          "from_s": 3780,
           "to_s": 21600,
           "equals": true
         }
@@ -1179,7 +1231,7 @@
     },
     {
       "name": "thrash_stops_before_delay",
-      "description": "Transient: fourteen transitions from 3600 s to 5940 s, then the unit settles. count crosses os_max at 4860 s and decays back through 7.0 at 8280 s as the pulses leave the trailing hour, so the gate was true on [4860, 8280) s: 3420 s, one 180 s tick short of alarm_delay. The last true sample is at 8100 s and yFault never rises",
+      "description": "Transient: fourteen changes from 3600 s to 5940 s, then the unit settles. The count exceeds seven from 4860 s and falls back to seven at 8280 s as changes leave the window, so it was high on [4860, 8280) s, 3420 s, one sample short of the alarm delay, and yFault never rises.",
       "inputs": {
         "Operating_Mode_Status": [
           {
@@ -1250,12 +1302,24 @@
           "from_s": 0,
           "to_s": 21600,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3420,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3780,
+          "to_s": 21600,
+          "equals": true
         }
       ]
     },
     {
       "name": "burst_ages_out_of_window",
-      "description": "A two-hour thrash (3600 s to 10800 s) is long enough: gate rises at 4860 s and yFault asserts at 8460 s. When the thrash stops the count does not drop at once - it decays as pulses leave the trailing hour, reaching 7.0 at 13140 s, and the alarm clears on that tick because TrueDelay has no off-delay",
+      "description": "A two-hour thrash (3600 s to 10800 s) is long enough: the count exceeds seven from 4860 s and yFault rises at 8460 s. When the thrash stops the count falls as changes leave the window, reaching seven at 13140 s, and the alarm clears on that sample because TrueDelay has no off-delay.",
       "inputs": {
         "Operating_Mode_Status": [
           {
@@ -1438,7 +1502,7 @@
         {
           "output": "yFault",
           "from_s": 8640,
-          "to_s": 12780,
+          "to_s": 12960,
           "equals": true
         },
         {
@@ -1446,6 +1510,784 @@
           "from_s": 13320,
           "to_s": 21600,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3420,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3780,
+          "to_s": 21600,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "eight_changes_spanning_window_less_one_sample",
+      "description": "After a quiet hour, eight changes every hour from 3780 s: seven on consecutive frames and the eighth 3420 s after the first, one sample less than the window. Every trailing window then holds exactly eight; the count first reaches eight at 7200 s and yFault rises at 10800 s. The register one stage short drops the oldest change of each run and never holds eight for an hour.",
+      "inputs": {
+        "Operating_Mode_Status": [
+          {
+            "t": 0,
+            "value": 1
+          },
+          {
+            "t": 3780,
+            "value": 2
+          },
+          {
+            "t": 3960,
+            "value": 1
+          },
+          {
+            "t": 4140,
+            "value": 2
+          },
+          {
+            "t": 4320,
+            "value": 1
+          },
+          {
+            "t": 4500,
+            "value": 2
+          },
+          {
+            "t": 4680,
+            "value": 1
+          },
+          {
+            "t": 4860,
+            "value": 2
+          },
+          {
+            "t": 7200,
+            "value": 1
+          },
+          {
+            "t": 7380,
+            "value": 2
+          },
+          {
+            "t": 7560,
+            "value": 1
+          },
+          {
+            "t": 7740,
+            "value": 2
+          },
+          {
+            "t": 7920,
+            "value": 1
+          },
+          {
+            "t": 8100,
+            "value": 2
+          },
+          {
+            "t": 8280,
+            "value": 1
+          },
+          {
+            "t": 8460,
+            "value": 2
+          },
+          {
+            "t": 10800,
+            "value": 1
+          },
+          {
+            "t": 10980,
+            "value": 2
+          },
+          {
+            "t": 11160,
+            "value": 1
+          },
+          {
+            "t": 11340,
+            "value": 2
+          },
+          {
+            "t": 11520,
+            "value": 1
+          },
+          {
+            "t": 11700,
+            "value": 2
+          },
+          {
+            "t": 11880,
+            "value": 1
+          },
+          {
+            "t": 12060,
+            "value": 2
+          },
+          {
+            "t": 14400,
+            "value": 1
+          },
+          {
+            "t": 14580,
+            "value": 2
+          },
+          {
+            "t": 14760,
+            "value": 1
+          },
+          {
+            "t": 14940,
+            "value": 2
+          },
+          {
+            "t": 15120,
+            "value": 1
+          },
+          {
+            "t": 15300,
+            "value": 2
+          },
+          {
+            "t": 15480,
+            "value": 1
+          },
+          {
+            "t": 15660,
+            "value": 2
+          },
+          {
+            "t": 18000,
+            "value": 1
+          },
+          {
+            "t": 18180,
+            "value": 2
+          },
+          {
+            "t": 18360,
+            "value": 1
+          },
+          {
+            "t": 18540,
+            "value": 2
+          },
+          {
+            "t": 18720,
+            "value": 1
+          },
+          {
+            "t": 18900,
+            "value": 2
+          },
+          {
+            "t": 19080,
+            "value": 1
+          },
+          {
+            "t": 19260,
+            "value": 2
+          },
+          {
+            "t": 21600,
+            "value": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 10620,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 10980,
+          "to_s": 21600,
+          "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3420,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3780,
+          "to_s": 21600,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "eight_changes_spanning_exactly_window",
+      "description": "After a quiet hour, eight changes every 3780 s from 3780 s: seven on consecutive frames and the eighth exactly 3600 s after the first. The half-open window never holds a whole run; the count reaches eight only for 2340 s at a time, while one run's last change and the next run's first seven share a window, so yFault stays false. The register one stage long holds every run whole and alarms.",
+      "inputs": {
+        "Operating_Mode_Status": [
+          {
+            "t": 0,
+            "value": 1
+          },
+          {
+            "t": 3780,
+            "value": 2
+          },
+          {
+            "t": 3960,
+            "value": 1
+          },
+          {
+            "t": 4140,
+            "value": 2
+          },
+          {
+            "t": 4320,
+            "value": 1
+          },
+          {
+            "t": 4500,
+            "value": 2
+          },
+          {
+            "t": 4680,
+            "value": 1
+          },
+          {
+            "t": 4860,
+            "value": 2
+          },
+          {
+            "t": 7380,
+            "value": 1
+          },
+          {
+            "t": 7560,
+            "value": 2
+          },
+          {
+            "t": 7740,
+            "value": 1
+          },
+          {
+            "t": 7920,
+            "value": 2
+          },
+          {
+            "t": 8100,
+            "value": 1
+          },
+          {
+            "t": 8280,
+            "value": 2
+          },
+          {
+            "t": 8460,
+            "value": 1
+          },
+          {
+            "t": 8640,
+            "value": 2
+          },
+          {
+            "t": 11160,
+            "value": 1
+          },
+          {
+            "t": 11340,
+            "value": 2
+          },
+          {
+            "t": 11520,
+            "value": 1
+          },
+          {
+            "t": 11700,
+            "value": 2
+          },
+          {
+            "t": 11880,
+            "value": 1
+          },
+          {
+            "t": 12060,
+            "value": 2
+          },
+          {
+            "t": 12240,
+            "value": 1
+          },
+          {
+            "t": 12420,
+            "value": 2
+          },
+          {
+            "t": 14940,
+            "value": 1
+          },
+          {
+            "t": 15120,
+            "value": 2
+          },
+          {
+            "t": 15300,
+            "value": 1
+          },
+          {
+            "t": 15480,
+            "value": 2
+          },
+          {
+            "t": 15660,
+            "value": 1
+          },
+          {
+            "t": 15840,
+            "value": 2
+          },
+          {
+            "t": 16020,
+            "value": 1
+          },
+          {
+            "t": 16200,
+            "value": 2
+          },
+          {
+            "t": 18720,
+            "value": 1
+          },
+          {
+            "t": 18900,
+            "value": 2
+          },
+          {
+            "t": 19080,
+            "value": 1
+          },
+          {
+            "t": 19260,
+            "value": 2
+          },
+          {
+            "t": 19440,
+            "value": 1
+          },
+          {
+            "t": 19620,
+            "value": 2
+          },
+          {
+            "t": 19800,
+            "value": 1
+          },
+          {
+            "t": 19980,
+            "value": 2
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 21600,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3420,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3780,
+          "to_s": 21600,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "long_run_alarm_clears_and_returns",
+      "description": "Six hours: the state alternates on every frame from 180 s to 7200 s, holds for an hour, alternates again from 10800 s to 18000 s, then holds. The first thrash raises the alarm at 7200 s, once the gate has opened and the high has held an hour, and it clears at 9540 s, when the count has fallen to seven; the second raises it again at 15660 s and it clears at 20340 s. OnCounter's total grows through both runs and the window's count is the difference of two samples of it, so the second alarm comes at the same delay after its eighth change as the first.",
+      "inputs": {
+        "Operating_Mode_Status": [
+          {
+            "t": 0,
+            "value": 1
+          },
+          {
+            "t": 180,
+            "value": 2
+          },
+          {
+            "t": 360,
+            "value": 1
+          },
+          {
+            "t": 540,
+            "value": 2
+          },
+          {
+            "t": 720,
+            "value": 1
+          },
+          {
+            "t": 900,
+            "value": 2
+          },
+          {
+            "t": 1080,
+            "value": 1
+          },
+          {
+            "t": 1260,
+            "value": 2
+          },
+          {
+            "t": 1440,
+            "value": 1
+          },
+          {
+            "t": 1620,
+            "value": 2
+          },
+          {
+            "t": 1800,
+            "value": 1
+          },
+          {
+            "t": 1980,
+            "value": 2
+          },
+          {
+            "t": 2160,
+            "value": 1
+          },
+          {
+            "t": 2340,
+            "value": 2
+          },
+          {
+            "t": 2520,
+            "value": 1
+          },
+          {
+            "t": 2700,
+            "value": 2
+          },
+          {
+            "t": 2880,
+            "value": 1
+          },
+          {
+            "t": 3060,
+            "value": 2
+          },
+          {
+            "t": 3240,
+            "value": 1
+          },
+          {
+            "t": 3420,
+            "value": 2
+          },
+          {
+            "t": 3600,
+            "value": 1
+          },
+          {
+            "t": 3780,
+            "value": 2
+          },
+          {
+            "t": 3960,
+            "value": 1
+          },
+          {
+            "t": 4140,
+            "value": 2
+          },
+          {
+            "t": 4320,
+            "value": 1
+          },
+          {
+            "t": 4500,
+            "value": 2
+          },
+          {
+            "t": 4680,
+            "value": 1
+          },
+          {
+            "t": 4860,
+            "value": 2
+          },
+          {
+            "t": 5040,
+            "value": 1
+          },
+          {
+            "t": 5220,
+            "value": 2
+          },
+          {
+            "t": 5400,
+            "value": 1
+          },
+          {
+            "t": 5580,
+            "value": 2
+          },
+          {
+            "t": 5760,
+            "value": 1
+          },
+          {
+            "t": 5940,
+            "value": 2
+          },
+          {
+            "t": 6120,
+            "value": 1
+          },
+          {
+            "t": 6300,
+            "value": 2
+          },
+          {
+            "t": 6480,
+            "value": 1
+          },
+          {
+            "t": 6660,
+            "value": 2
+          },
+          {
+            "t": 6840,
+            "value": 1
+          },
+          {
+            "t": 7020,
+            "value": 2
+          },
+          {
+            "t": 7200,
+            "value": 1
+          },
+          {
+            "t": 10800,
+            "value": 2
+          },
+          {
+            "t": 10980,
+            "value": 1
+          },
+          {
+            "t": 11160,
+            "value": 2
+          },
+          {
+            "t": 11340,
+            "value": 1
+          },
+          {
+            "t": 11520,
+            "value": 2
+          },
+          {
+            "t": 11700,
+            "value": 1
+          },
+          {
+            "t": 11880,
+            "value": 2
+          },
+          {
+            "t": 12060,
+            "value": 1
+          },
+          {
+            "t": 12240,
+            "value": 2
+          },
+          {
+            "t": 12420,
+            "value": 1
+          },
+          {
+            "t": 12600,
+            "value": 2
+          },
+          {
+            "t": 12780,
+            "value": 1
+          },
+          {
+            "t": 12960,
+            "value": 2
+          },
+          {
+            "t": 13140,
+            "value": 1
+          },
+          {
+            "t": 13320,
+            "value": 2
+          },
+          {
+            "t": 13500,
+            "value": 1
+          },
+          {
+            "t": 13680,
+            "value": 2
+          },
+          {
+            "t": 13860,
+            "value": 1
+          },
+          {
+            "t": 14040,
+            "value": 2
+          },
+          {
+            "t": 14220,
+            "value": 1
+          },
+          {
+            "t": 14400,
+            "value": 2
+          },
+          {
+            "t": 14580,
+            "value": 1
+          },
+          {
+            "t": 14760,
+            "value": 2
+          },
+          {
+            "t": 14940,
+            "value": 1
+          },
+          {
+            "t": 15120,
+            "value": 2
+          },
+          {
+            "t": 15300,
+            "value": 1
+          },
+          {
+            "t": 15480,
+            "value": 2
+          },
+          {
+            "t": 15660,
+            "value": 1
+          },
+          {
+            "t": 15840,
+            "value": 2
+          },
+          {
+            "t": 16020,
+            "value": 1
+          },
+          {
+            "t": 16200,
+            "value": 2
+          },
+          {
+            "t": 16380,
+            "value": 1
+          },
+          {
+            "t": 16560,
+            "value": 2
+          },
+          {
+            "t": 16740,
+            "value": 1
+          },
+          {
+            "t": 16920,
+            "value": 2
+          },
+          {
+            "t": 17100,
+            "value": 1
+          },
+          {
+            "t": 17280,
+            "value": 2
+          },
+          {
+            "t": 17460,
+            "value": 1
+          },
+          {
+            "t": 17640,
+            "value": 2
+          },
+          {
+            "t": 17820,
+            "value": 1
+          },
+          {
+            "t": 18000,
+            "value": 2
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 7020,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 7380,
+          "to_s": 9360,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 9720,
+          "to_s": 15480,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 15840,
+          "to_s": 20160,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 20520,
+          "to_s": 21600,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3420,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3780,
+          "to_s": 21600,
+          "equals": true
         }
       ]
     }
