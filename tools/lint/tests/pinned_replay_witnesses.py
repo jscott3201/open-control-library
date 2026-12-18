@@ -11,9 +11,12 @@ pinned `oce`, in scratch folders, never in the repository's bundles. It shows wh
   9660 s, and only float noise kills the guard index without its tolerance lead;
 - the persistence tree, the same lane behind a 900 s persistence (P > 0), passes, and its two
   replays kill the three mutants that change only the persistence term and the gate's delay
-  removed, none of which its clock witnesses kill (W-17);
+  removed, none of which its clock witnesses kill (W-17); the writer's
+  `guard_persistence_dropped`, which W-18 requires, dies on the dropped frame alone and survives
+  the 61 s clock;
 - the persistence term at each clock (PERSISTENCE_TABLE): among eight clocks only 60.5 s, where
-  the frames between two skips span more than W + P, kills a mutant that drops only P;
+  the frames between two skips span more than W + P, kills a mutant that drops only P; and the
+  guard index without its tolerance lead survives all eight (TOLERANCE_TABLE);
 - a Real and an Integer input replay as the gate writes them;
 - a planted mutant that survives, a wrong expectation, a replay the engine refuses, a mutant whose
   run is refused, a replay-named mutant the bundle's vectors kill, and a replay-only mutant a
@@ -30,6 +33,7 @@ from pathlib import Path
 
 from tools.lint import witnesses
 from tools.lint.fault_bundle import NAMESPACE
+from tools.lint.tests.pinned_clock_witnesses import VALID_SPANS as CLOCK_VALID_SPANS
 from tools.lint.tests.witness_tree import (
     BUNDLE,
     FOLDER,
@@ -90,12 +94,12 @@ PERSISTENT_KILLS = {
         # With its gate's delay at 0 s the high returns on the frame after the skip, and the
         # persistence raises yFault 900 s later, where the graph's guard still withholds it.
         "guard_gate_delay_removed": ("yFault", 7020.0),
-        "guard_persistence_removed": ("yWindowValid", 9720.0),
+        "guard_persistence_dropped": ("yWindowValid", 9720.0),
         "guard_persistence_one_tick_short": ("yWindowValid", 10560.0),
         "guard_persistence_one_tick_long": ("yWindowValid", 10620.0),
     },
     RESTART: {
-        "guard_persistence_removed": ("yWindowValid", 53720.0),
+        "guard_persistence_dropped": ("yWindowValid", 53720.0),
         "guard_persistence_one_tick_short": ("yWindowValid", 54560.0),
         "guard_persistence_one_tick_long": ("yWindowValid", 54620.0),
     },
@@ -107,7 +111,7 @@ SURVIVES = ("survived",)
 # the output and first tick of the failure that catches it.
 PERSISTENCE_TABLE = {
     "guard_gate_delay_removed": {},
-    "guard_persistence_removed": {60.5: ("caught", "yWindowValid", 10950.5)},
+    "guard_persistence_dropped": {60.5: ("caught", "yWindowValid", 10950.5)},
     "guard_persistence_one_tick_short": {60.5: ("caught", "yWindowValid", 11797.5)},
     "guard_persistence_one_tick_long": {60.5: ("caught", "yWindowValid", 11858.0)},
 }
@@ -115,6 +119,9 @@ PERSISTENCE_TABLE = {
 # window at 60 s and faster; at 60.5 s, where one frame in 120 skips, from the first full window to
 # the first skip, and again W + Ts + P after the frame that reads it; never at a slower clock.
 VALID_SPANS = {60.5: ((3630.0, 7199.5), (11858.0, 14459.5))}
+# The replay tree's guard index without its lead over the lattice tolerance, at each clock on the
+# same starts: it survives every one; only float noise around the grid kills it.
+TOLERANCE_TABLE = {"guard_tolerance_removed": {}}
 
 
 def oce(*args, cwd: Path) -> subprocess.CompletedProcess:
@@ -156,6 +163,60 @@ class Gate(unittest.TestCase):
         (self.folder / f"mutants/{name}.oce").write_text(source)
         self.emit(self.folder, f"mutants/{name}.oce", f"mutants/{name}.cxf.jsonld")
 
+    # Where the graph reads yWindowValid true at a clock (at_clock); each tree sets its own.
+    valid_spans: dict = {}
+
+    def verify(self, document: dict, mutants: tuple[str, ...]) -> dict:
+        """The receipt of `oce verify` of a clock document naming `mutants` instead of its own."""
+        listed = [{"path": f"mutants/{m}.cxf.jsonld", "description": m} for m in mutants]
+        path = self.folder / "clock-probe.json"
+        path.write_text(json.dumps({**document, "mutants": listed}))
+        out = self.root / "probe"
+        out.mkdir(exist_ok=True)
+        graph = self.root / BUNDLE / "graph.cxf.jsonld"
+        result = oce("verify", path, "--subject", graph, "--out", out, cwd=self.folder)
+        path.unlink()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return json.loads((out / "receipt.json").read_text())
+
+    def at_clock(self, step: float) -> dict:
+        """The slower witness's starts at another clock, to its first tick at or after 14400 s,
+        with what the graph reads there: yFault false throughout, and yWindowValid true in the
+        spans `valid_spans` gives and false between them."""
+        document = self.document(SLOWER)
+        horizon = -(-14400 // step) * step
+        document["clock"] = {"step_s": step, "horizon_s": horizon}
+        spans = self.valid_spans.get(step, ((3600.0, horizon),) if step <= 60 else ())
+        expect, reach = [], 0.0
+        for start, end in spans:
+            expect.append({"from_s": reach, "to_s": start - step / 2, "equals": False})
+            expect.append({"from_s": start, "to_s": end, "equals": True})
+            reach = end + step / 2
+        if reach <= horizon:
+            expect.append({"from_s": reach, "to_s": horizon, "equals": False})
+        document["scenarios"][0]["expect"] = [
+            *({"output": "yWindowValid", **window} for window in expect),
+            {"output": "yFault", "from_s": 0, "to_s": horizon, "equals": False},
+        ]
+        return document
+
+    def at_each_clock(self, table: dict) -> None:
+        """Each clock of CLOCKS, its scenario passing on the graph, scores the mutants of
+        `table` as it says: the status, and the output and first tick of the failure."""
+        for step in CLOCKS:
+            with self.subTest(step=step):
+                receipt = self.verify(self.at_clock(step), tuple(table))
+                self.assertEqual(receipt["body"]["totals"]["scenarios"]["pass"], 1)
+                caught = {}
+                for entry in receipt["body"]["mutants"]["entries"]:
+                    failure = entry.get("failure", {})
+                    name = entry["path"].removeprefix("mutants/").removesuffix(".cxf.jsonld")
+                    where = (failure.get("output", "").rsplit(".", 1)[-1], failure.get("t"))
+                    caught[name] = (entry["status"], *where) if failure else (entry["status"],)
+                self.assertEqual(
+                    caught, {name: row.get(step, SURVIVES) for name, row in table.items()}
+                )
+
     def kills(self) -> dict[str, dict]:
         """What each replay witness kills: each mutant's output and first failing frame."""
         found = survey(self.root)
@@ -169,6 +230,8 @@ class Gate(unittest.TestCase):
 
 
 class ReplayWitnesses(Gate):
+    valid_spans = CLOCK_VALID_SPANS
+
     def setUp(self):
         super().setUp()
         self.folder = build(self.root, self.emit, replays=True)
@@ -218,6 +281,11 @@ class ReplayWitnesses(Gate):
         # skip, the flag's input is true again from 6120 s, and the short delay runs out a frame
         # before the window's. No clock in SCHEMA.md's guard-mutant table but 60.5 s kills it.
         self.assertEqual(self.kills(), REPLAY_KILLS)
+
+    def test_tolerance_lead_at_each_clock(self):
+        # Every frame of a uniform clock lies on or far from the sample grid, never within the
+        # lattice tolerance of it, so the index without its lead reads what the graph reads.
+        self.at_each_clock(TOLERANCE_TABLE)
 
     # What fails the gate.
 
@@ -290,8 +358,8 @@ class ReplayWitnesses(Gate):
                 f"{FOLDER}/{RESTART}: {mutant}.cxf.jsonld: oce verify --commission refused it"
                 " (exit 2): input-not-supplied; a refusal is not a kill (W-16)",
                 *(
-                    f"{FOLDER}/{name}: oce verify with the replay-only mutants exited 2:"
-                    " mutant-boundary-differs (W-17)"
+                    f"{FOLDER}/{name}: oce verify with the replay-only mutants was refused"
+                    " (exit 2): mutant-boundary-differs (W-17)"
                     for name in ("clock-faster.json", JUST_SLOWER, SLOWER)
                 ),
             ],
@@ -299,15 +367,16 @@ class ReplayWitnesses(Gate):
 
     def test_replay_named_mutant_the_bundles_vectors_kill_fails_the_gate(self):
         # A graph whose yFault is always true, named by a replay alone: the replay kills it, and
-        # so do the bundle's own vectors at its clock, so it belongs in vectors.json.
+        # so do the bundle's own vectors at its clock, so it belongs in vectors.json. Its name is
+        # neither a bypass's nor a guard mutant's: W-12 runs it because a replay names it.
         trivial = planted("guard_removed_from_valid").replace(
             "cntHighGuarded.y -> yFault\n", "guardOn.y -> yFault\n"
         )
-        self.plant("guard_fault_constant", trivial)
-        self.rewrite(self.name(self.document(DROPPED), "guard_fault_constant"), DROPPED)
+        self.plant("fault_stuck_true", trivial)
+        self.rewrite(self.name(self.document(DROPPED), "fault_stuck_true"), DROPPED)
         _, problems = self.gate()
         self.assertIn(
-            f"{FOLDER}/mutants/guard_fault_constant.oce: {BUNDLE}/vectors.json kills it at the"
+            f"{FOLDER}/mutants/fault_stuck_true.oce: {BUNDLE}/vectors.json kills it at the"
             " bundle's own clock (scenario 'burst_spanning_exactly_window_off_grid': yFault at"
             " t = 0.0: expected False, got True); a mutant the bundle's vectors catch belongs in"
             " vectors.json (W-12)",
@@ -338,43 +407,11 @@ class ReplayWitnesses(Gate):
 
 
 class PersistenceWitnesses(Gate):
+    valid_spans = VALID_SPANS
+
     def setUp(self):
         super().setUp()
         self.folder = build_persistent(self.root, self.emit)
-
-    def verify(self, document: dict, mutants: tuple[str, ...]) -> dict:
-        """The receipt of `oce verify` of a clock document naming `mutants` instead of its own."""
-        listed = [{"path": f"mutants/{m}.cxf.jsonld", "description": m} for m in mutants]
-        path = self.folder / "clock-probe.json"
-        path.write_text(json.dumps({**document, "mutants": listed}))
-        out = self.root / "probe"
-        out.mkdir(exist_ok=True)
-        graph = self.root / BUNDLE / "graph.cxf.jsonld"
-        result = oce("verify", path, "--subject", graph, "--out", out, cwd=self.folder)
-        path.unlink()
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        return json.loads((out / "receipt.json").read_text())
-
-    def at_clock(self, step: float) -> dict:
-        """The slower witness's starts at another clock, to its first tick at or after 14400 s,
-        with what the graph reads there: yFault false throughout, and yWindowValid true in the
-        spans VALID_SPANS gives and false between them."""
-        document = self.document(SLOWER)
-        horizon = -(-14400 // step) * step
-        document["clock"] = {"step_s": step, "horizon_s": horizon}
-        spans = VALID_SPANS.get(step, ((3600.0, horizon),) if step <= 60 else ())
-        expect, reach = [], 0.0
-        for start, end in spans:
-            expect.append({"from_s": reach, "to_s": start - step / 2, "equals": False})
-            expect.append({"from_s": start, "to_s": end, "equals": True})
-            reach = end + step / 2
-        if reach <= horizon:
-            expect.append({"from_s": reach, "to_s": horizon, "equals": False})
-        document["scenarios"][0]["expect"] = [
-            *({"output": "yWindowValid", **window} for window in expect),
-            {"output": "yFault", "from_s": 0, "to_s": horizon, "equals": False},
-        ]
-        return document
 
     def test_persistence_tree_passes_and_its_clocks_leave_the_replay_only_mutants(self):
         totals, problems = self.gate()
@@ -402,30 +439,28 @@ class PersistenceWitnesses(Gate):
         # Only where the frames between two skips span more than W + P, at 60.5 s here, does a
         # clock kill a mutant that changes only the persistence term; at 61 s, just above Ts,
         # neither delay runs out.
-        for step in CLOCKS:
-            with self.subTest(step=step):
-                receipt = self.verify(self.at_clock(step), tuple(PERSISTENCE_TABLE))
-                self.assertEqual(receipt["body"]["totals"]["scenarios"]["pass"], 1)
-                caught = {}
-                for entry in receipt["body"]["mutants"]["entries"]:
-                    failure = entry.get("failure", {})
-                    name = entry["path"].removeprefix("mutants/").removesuffix(".cxf.jsonld")
-                    where = (failure.get("output", "").rsplit(".", 1)[-1], failure.get("t"))
-                    caught[name] = (entry["status"], *where) if failure else (entry["status"],)
-                self.assertEqual(
-                    caught,
-                    {name: row.get(step, SURVIVES) for name, row in PERSISTENCE_TABLE.items()},
-                )
+        self.at_each_clock(PERSISTENCE_TABLE)
+
+    def test_dropped_frame_alone_kills_the_writers_persistence_mutant(self):
+        # W-18's mutant named by the dropped-frame replay alone: the gate passes.
+        document = self.document(RESTART)
+        document["mutants"] = [
+            entry for entry in document["mutants"] if "persistence_dropped" not in entry["path"]
+        ]
+        self.rewrite(document, RESTART)
+        totals, problems = self.gate()
+        self.assertEqual(problems, [])
+        self.assertEqual(totals.mutants, 10)
 
     def test_clock_just_above_the_tick_cannot_kill_the_persistence_dropped(self):
         # Named by the 61 s witness, the mutant that drops only P survives it, and the gate fails.
-        document = self.name(self.document(JUST_SLOWER), "guard_persistence_removed")
+        document = self.name(self.document(JUST_SLOWER), "guard_persistence_dropped")
         self.rewrite(document, JUST_SLOWER)
         _, problems = self.gate()
         self.assertEqual(
             problems,
             [
-                f"{FOLDER}/{JUST_SLOWER}: mutants/guard_persistence_removed.cxf.jsonld survived:"
+                f"{FOLDER}/{JUST_SLOWER}: mutants/guard_persistence_dropped.cxf.jsonld survived:"
                 " no scenario rejects it (W-9)"
             ],
         )

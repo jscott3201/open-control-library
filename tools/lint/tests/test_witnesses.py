@@ -138,7 +138,7 @@ class FixtureTree(Tree):
         self.assertEqual(
             out.getvalue(),
             "evidence witnesses: 3 clock witnesses and 0 replay witnesses of 1 rule, shape only"
-            " (W-1 to W-7, W-10, W-13, W-14); 1 rule declares yWindowValid, 0 deferred\n",
+            " (W-1 to W-7, W-10, W-13, W-14, W-18); 1 rule declares yWindowValid, 0 deferred\n",
         )
 
     def test_repository_tree_passes(self):
@@ -926,7 +926,7 @@ class Deferrals(Tree):
             out.getvalue(),
             "evidence witnesses: PMP-0004 deferred to #268 (W-10)\n"
             "evidence witnesses: 0 clock witnesses and 0 replay witnesses of 0 rules, shape only"
-            " (W-1 to W-7, W-10, W-13, W-14); 1 rule declares yWindowValid, 1 deferred\n",
+            " (W-1 to W-7, W-10, W-13, W-14, W-18); 1 rule declares yWindowValid, 1 deferred\n",
         )
 
     def test_deferral_is_printed_even_when_the_tree_is_refused(self):
@@ -949,8 +949,8 @@ class Deferrals(Tree):
         self.assertEqual(
             self.problems(),
             [
-                f"{DEFERRALS}: PMP-0004 is deferred, but its witnesses meet W-10; remove the"
-                " entry (W-10)"
+                f"{DEFERRALS}: PMP-0004 is deferred, but its witnesses meet W-10 and W-18;"
+                " remove the entry (W-10)"
             ],
         )
 

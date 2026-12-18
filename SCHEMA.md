@@ -1310,7 +1310,7 @@ evidence/
 |---|---|---|---|
 | `clock-<name>.json` | Authored. | Written in `oce/vectors/v1`, at the clock the witness runs at. | W-2 to W-7 and W-10; `oce verify` (W-9) |
 | `replay-<name>.json` | Authored. | Written in `ocl/replay-witness/v1`, below. | W-2, W-7, W-13, W-14; `oce verify --commission` (W-15, W-16); W-17 |
-| `mutants/<name>.oce` | Authored. | Written as a bundle mutant is (M-2, M-8). | W-8, W-12 |
+| `mutants/<name>.oce` | Authored, or written by `tools/sampled_counter.py` (a lane's bypass, and with P > 0 the persistence term dropped). | Written as a bundle mutant is (M-2, M-8). | W-8, W-12; W-18 for `guard_persistence_dropped` |
 | `mutants/<name>.cxf.jsonld` | Generated. | `oce emit mutants/<name>.oce --namespace urn:open-control-library:bundle: -o mutants/<name>.cxf.jsonld` | W-8 |
 | `witness-deferrals.json` | Authored. | Written in `ocl/witness-deferrals/v1`, below. | W-10 |
 
@@ -1353,7 +1353,11 @@ base is `recorded`), loads the reference in Reference execution as `oce verify` 
 and compares a Boolean output exactly at every frame, by change of value, outside any envelope. A
 mutant is killed when a stated output fails a frame; the receipt gives the first time it fails.
 The spec, the trend files and copies of the CXFs are written into scratch, because the engine
-resolves every path of a spec inside the spec's folder.
+resolves every path of a spec inside the spec's folder. The trend files and the spec are an
+adapter between the library's format and the engine's: the vector format runs only on a uniform
+grid. [Engine #1223](https://github.com/jscott3201/open-control-engine/issues/1223) asks for vector
+files that carry frames at irregular recorded times, after which a replay witness can be one and
+the lint writes nothing but scratch receipts (AGENTS rule 5).
 
 **Which witnesses a rule owes** (W-10). A rule whose card lists the output `yWindowValid` has a
 sampled counter and the strict guard, and owes two kinds of witness:
@@ -1369,6 +1373,22 @@ sampled counter and the strict guard, and owes two kinds of witness:
   every tick of a scenario. It kills a guard mutant, a mutant whose name begins `guard_`, such as
   the guard removed from a lane's high or from `yWindowValid`. Guard mutants are equivalent at the
   bundle's clock, so they too are shipped here and never in `vectors.json`.
+
+**The persistence term** (W-18). Where the counting lanes run behind a persistence P > 0, the
+writer holds `yWindowValid` false for W + Ts + P after a skip, through a second no-skip delay,
+`guardNoSkipHeld`, of W + P, which it declares only then. It also writes the mutant
+`guard_persistence_dropped`, that delay at W, marked `caught_by: replay-witness`. None of the
+witnesses W-10 requires kills it: a faster clock never skips, a slower clock at a multiple of Ts
+skips on every frame so neither delay runs out, and at the 61 s clock W-11 recommends the frames
+between two skips span less than W + P. Of the eight clocks measured only 60.5 s kills it, and a
+60.5 s witness shows no NO_EVAL, so it cannot be W-10's slower witness. A replay with a dropped
+frame or a restart kills it, W + Ts after the frame that reads the skip, so a replay witness is
+the practical route. W-18 therefore gates it by name: a rule whose `graph.oce` declares
+`guardNoSkipHeld` holds the writer's `guard_persistence_dropped`, W-7 requires a witness to name
+it, and W-9 or W-16 to kill it. The lint reads the graph's text and the mutant's as lines; it
+compares them and interprets neither. A persistence the writer did not write leaves no
+`guardNoSkipHeld`, and the lint cannot see it without interpreting the graph, so that case stays a
+reader rule (W-19).
 
 Both kinds rest on mutants the bundle's vectors cannot kill, so W-12 runs the bundle's own
 `vectors.json` with each bypass and guard mutant as its subject and requires every scenario to
@@ -1390,8 +1410,8 @@ them, when an issue owes them; the design lets the three hunting rules land befo
 second-clock evidence. It holds `{"schema": "ocl/witness-deferrals/v1", "deferrals": [...]}`, each
 entry `{"id": "<ID>", "issue": <N>}`: a registered fault rule, and the issue in this repository
 that owes its witnesses. An entry is refused when its rule is not a registered fault, is listed
-twice, does not list `yWindowValid`, or already meets W-10, so the list names only rules that owe
-witnesses and lack them. The lint prints every entry on every run. The list is empty while no rule
+twice, does not list `yWindowValid`, or already meets W-10 and W-18, so the list names only rules
+that owe witnesses and lack them. The lint prints every entry on every run. The list is empty while no rule
 is deferred.
 
 | # | Rule | Check |
@@ -1409,11 +1429,12 @@ is deferred.
 | W-11 | A rule's slower witnesses include, beside one at an integer multiple of the sample period Ts, one at a clock just above Ts, about 1.02 × Ts (61 s for a 60 s Ts). At an integer multiple every frame skips a sample instant, so the guard's delay never runs out and only a guard removed dies; just above Ts a skip comes once in many frames, and a guard whose delay is removed or halved reads valid in the frames between skips where the graph does not. Each scenario's `description` says what it shows. | reader |
 | W-12 | Each mutant in the folder named `<lane>_sampler_bypassed` or `guard_…`, the mutants W-10 relies on, and each mutant a replay witness names, is equivalent at the bundle's clock: `oce verify <bundle>/vectors.json --subject mutants/<name>.cxf.jsonld` exits 0, every scenario of the bundle passing with the mutant as its subject. A mutant the bundle's own vectors kill belongs in `vectors.json` and is refused here. | `tools/lint/witnesses.py --oce` |
 | W-13 | A replay witness is one UTF-8 JSON object of at most 4 MiB, read as W-3 reads a clock witness, with exactly the keys `schema`, `description`, `inputs`, `columns`, `mutants` and `frames`. Its `schema` is `ocl/replay-witness/v1` and its `description` is not blank. `inputs` lists from 1 to 256 inputs, each an object of exactly `name`, matching `[A-Za-z_][A-Za-z0-9_]*` and at most 128 characters, never `t`, `yFault` or `yWindowValid` and never repeated, and `type`, one of `Boolean`, `Integer` and `Real`. `columns` is `t`, the inputs' names in their order, `yFault` and `yWindowValid`. | `tools/lint/witnesses.py` |
-| W-14 | `frames` holds from 2 to 65,536 rows, each a list of one value per column. Each `t` is a finite number, read as a binary64, strictly greater than the previous frame's. Each input's value is of its type: `true` or `false`; an integer from −2³¹ to 2³¹ − 1; a finite number. `yFault` and `yWindowValid` are each `true` or `false` at every frame. | `tools/lint/witnesses.py` |
+| W-14 | `frames` holds from 2 to 65,536 rows, each a list of one value per column. Each `t` is a finite number, read as a binary64, strictly greater than the previous frame's. Each input's value is of its type: `true` or `false`; an integer from −2³¹ to 2³¹ − 1; a finite number. `yFault` and `yWindowValid` are each `true` or `false` at every frame. The frames are not the ticks `k · step_s` of the bundle's clock from 0 with none dropped, a run the bundle's `vectors.json` holds, as W-4 refuses a clock witness at the bundle's step. | `tools/lint/witnesses.py` |
 | W-15 | `oce verify --commission` of the frames on the bundle's `graph.cxf.jsonld` exits 0. Its receipt is a commissioning receipt that passed, on the `recorded` time base, with no load or run warning; it executed every frame and refused and substituted none; and `yFault` and `yWindowValid` are each a `boolean` output that passed, compared at every frame, none masked or uncovered. A spec the engine refuses, such as an input of the wrong type or one the graph lacks, fails the gate. | `tools/lint/witnesses.py --oce` |
 | W-16 | Each mutant a replay witness names is killed by it through an expectation: `oce verify --commission` with the mutant as the reference exits 1, every frame executed and none refused or substituted, and `yFault` or `yWindowValid` fails a frame. A mutant that matches every frame survives and fails the gate; a run the engine refuses, or one with a refused frame, kills nothing. | `tools/lint/witnesses.py --oce` |
 | W-17 | Each mutant that replay witnesses name and no clock witness names survives every clock witness of the folder: `oce verify` of a copy of each clock witness that names those mutants instead of its own exits 0, and its receipt scores each of them `survived`. A clock witness that kills one names it, and W-9 then gates that kill. | `tools/lint/witnesses.py --oce` |
-| W-18 | A rule whose card lists `yWindowValid` and whose lanes run behind a persistence P > 0 has a witness that names and kills the mutant whose held no-skip delay drops only P, W + P becoming W. A replay witness kills it on the frames after a dropped frame or a restart, W + Ts after the skip; a clock witness kills it only at a clock where the frames between two skips span more than W + P (60.5 s, but not 61 s, for Ts 60 s, W 3600 s and P 900 s). A replay witness that names it is the plain way to meet this. | reader |
+| W-18 | A rule whose card lists `yWindowValid` and whose `graph.oce` declares the block `guardNoSkipHeld`, the held no-skip delay `tools/sampled_counter.py` writes only for a persistence P > 0, holds `mutants/guard_persistence_dropped.oce` and its CXF in its witness folder, unless `evidence/witness-deferrals.json` defers the rule. Read without boundary records and with each block on one line, the mutant's text is the graph's with only the `guardNoSkipHeld` statement changed, to the parameters of the `guardNoSkip` statement: the held delay runs W instead of W + P, the mutant the writer writes. W-7 then requires a witness to name it, and W-9 or W-16 to kill it. | `tools/lint/witnesses.py` |
+| W-19 | A rule with a persistence on its counting lanes' path that `tools/sampled_counter.py` did not write, so that its graph declares no `guardNoSkipHeld`, has a witness that names and kills a mutant dropping only that persistence, as W-18 requires of a written one. The lint cannot tell such a persistence from the rest of the graph without interpreting it (AGENTS rule 5). | reader |
 
 Every refusal is one line that names the file and the rule.
 
@@ -1455,11 +1476,11 @@ by exactly K + 0.5 cells, without its δ = 10⁻⁶ cell lead over the engine's 
 second is PMP-0004's lane behind a 900 s persistence, written by `tools/sampled_counter.py`, with
 the three clock and two replay witnesses in
 `tools/lint/tests/fixtures/persistence_witnesses/PMP-0004/`. There the guard's flag reads a second
-`TrueDelay` of W + P = 4500 s, and seven mutants are planted: the guard removed from the high or
-from the flag, the flag's delay at 0 s, the high's delay at 0 s (`guard_gate_delay_removed`), and
-the flag's delay at W (`guard_persistence_removed`), at W + P − Ts and at W + P + Ts. Each cell
-gives the output and the first frame at which the replay kills the mutant; a mutant not named by
-that replay has no cell.
+`TrueDelay` of W + P = 4500 s. The folder holds the writer's `guard_persistence_dropped`, the
+flag's delay at W, which W-18 requires, and six planted mutants: the guard removed from the high
+or from the flag, the flag's delay at 0 s, the high's delay at 0 s (`guard_gate_delay_removed`),
+and the flag's delay at W + P − Ts and at W + P + Ts. Each cell gives the output and the first
+frame at which the replay kills the mutant; a mutant not named by that replay has no cell.
 
 | Replay (P = 0) | Frames | Graph's `yWindowValid` true | Kills |
 |---|---|---|---|
@@ -1483,16 +1504,19 @@ persistence tree's mutants at each clock, on the slower witnesses' starts
 
 | Mutant (P = 900 s) | 30 s | 60 s | 60.5 s | 61 s | 90 s | 100 s | 120 s | 300 s |
 |---|---|---|---|---|---|---|---|---|
-| `guard_persistence_removed`: the flag's delay W | survives | survives | `yWindowValid`, 10950.5 s | survives | survives | survives | survives | survives |
+| `guard_persistence_dropped`: the flag's delay W | survives | survives | `yWindowValid`, 10950.5 s | survives | survives | survives | survives | survives |
 | the flag's delay W + P − Ts | survives | survives | `yWindowValid`, 11797.5 s | survives | survives | survives | survives | survives |
 | the flag's delay W + P + Ts | survives | survives | `yWindowValid`, 11858 s | survives | survives | survives | survives | survives |
 | `guard_gate_delay_removed`: the high's delay 0 s | survives | survives | survives | survives | survives | survives | survives | survives |
 
-Two mutants die on no uniform clock at all: the guard's index without its lead dies only on float
+Two mutants die at none of the eight clocks measured, on those starts, and the gate pins both
+rows: the guard's index without its lead (`test_tolerance_lead_at_each_clock`) dies only on float
 noise, and the high's delay removed only once a skip lands while an alarm stands. The gate passes
-both trees, and a mutant a replay does not kill, a wrong expectation, a replay or a mutant run the
-engine refuses, a replay-named mutant the bundle's vectors kill, and a replay-only mutant a clock
-witness kills each fail it. A Real and an Integer input replay as the gate writes them.
+both trees, and the persistence tree with `guard_persistence_dropped` named by the dropped-frame
+replay alone. A mutant a replay does not kill, the persistence term dropped named only by the 61 s
+witness, a wrong expectation, a replay or a mutant run the engine refuses, a replay-named mutant
+the bundle's vectors kill, and a replay-only mutant a clock witness kills each fail it. A Real and
+an Integer input replay as the gate writes them.
 
 **Other files under `evidence/<ID>/`**, outside `witnesses/`, are supplemental records that a
 person replays by hand, such as the commissioning replays in `evidence/RTU-0002/`. No gate runs

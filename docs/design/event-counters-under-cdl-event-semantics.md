@@ -1095,8 +1095,13 @@ committed frame list, the `oce replay` trace and the expected outputs.
         delays one Ts short and long;
       - a replay with one dropped frame kills it at 9720 s, W + Ts after
         the frame that reads the skip, where the graph returns at 10620 s.
-      - A clock can kill it, so SCHEMA W-18 is a reader rule, and the gate
-        does not require a replay for P > 0.
+      - None of the clock witnesses a rule owes kills it: 60.5 s shows no
+        NO_EVAL, so it cannot be the slower witness, and 61 s survives it.
+        So `tools/sampled_counter.py` writes it for P > 0, as
+        `guard_persistence_dropped`, and SCHEMA W-18 gates it by name: a
+        graph that declares the held delay owes that mutant in its witness
+        folder, and a witness must name and kill it. A replay with a
+        dropped frame is the practical route.
       - The high's delay removed dies on no clock tried. It dies only once
         a skip lands while an alarm stands, at 7020 s on that replay.
 - **Vectors,** re-blessed at the commissioned tick. Per lane they add:

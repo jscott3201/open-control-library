@@ -17,9 +17,10 @@ the bundle's clock (W-12). Nothing is written into the repository's own bundles.
   only a replay kills: the guard's delay one sample period short or long, and the guard's index
   without its lead over the engine's lattice tolerance.
 - **The persistence tree** (`build_persistent`): the same lane behind a 900 s persistence, P > 0,
-  written by `tools/sampled_counter.py` at build time, with seven planted guard mutants, among them
-  the three that change only the persistence term of the guard's held delay, and the three clock
-  and two replay witnesses committed in `fixtures/persistence_witnesses/PMP-0004/`.
+  written by `tools/sampled_counter.py` at build time, with the writer's
+  `guard_persistence_dropped` (the guard's held delay at W, which W-18 requires), six planted
+  guard mutants, among them the held delay one sample period either side of W + P, and the three
+  clock and two replay witnesses committed in `fixtures/persistence_witnesses/PMP-0004/`.
 
 Each planted mutant makes one change to the written graph: one connection or one parameter.
 """
@@ -30,7 +31,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from tools.sampled_counter import Counter, Lane, write
+from tools.sampled_counter import PERSISTENCE_DROPPED, Counter, Lane, write
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 WRITTEN = FIXTURES / "sampled_counter/pmp_0004/written"
@@ -100,7 +101,6 @@ PERSISTENT_PLANTED = {
     ),
     "guard_delay_removed": (HELD, HELD.replace("4500.0", "0.0")),
     "guard_gate_delay_removed": PLANTED["guard_delay_removed"],
-    "guard_persistence_removed": (HELD, HELD.replace("4500.0", "3600.0")),
     "guard_persistence_one_tick_short": (HELD, HELD.replace("4500.0", "4440.0")),
     "guard_persistence_one_tick_long": (HELD, HELD.replace("4500.0", "4560.0")),
 }
@@ -123,7 +123,9 @@ outputs:
 @dataclass(frozen=True)
 class Rule:
     """One fixture rule: its written graph, the writer's mutants by name, the planted mutants as
-    one-line changes to the graph, and the committed witness files, the faster clock first."""
+    one-line changes to the graph, and the committed witness files, the faster clock first. The
+    writer's bypass, and its persistence term dropped when it writes one, go in the witness
+    folder; its stage mutants go in the bundle."""
 
     graph: str
     written: dict[str, str]
@@ -225,10 +227,12 @@ def build_rule(root: Path, rule: Rule, emit: Callable[[Path, str, str], None]) -
     (folder / "mutants").mkdir(parents=True)
     for path in rule.witnesses:
         shutil.copyfile(path, folder / path.name)
-    (folder / f"mutants/{BYPASS}.oce").write_text(rule.written[BYPASS])
+    shipped = [name for name in (BYPASS, PERSISTENCE_DROPPED) if name in rule.written]
+    for name in shipped:
+        (folder / f"mutants/{name}.oce").write_text(rule.written[name])
     for name, (old, new) in rule.planted.items():
         (folder / f"mutants/{name}.oce").write_text(change(rule.graph, old, new))
-    for name in (BYPASS, *rule.planted):
+    for name in (*shipped, *rule.planted):
         emit(folder, f"mutants/{name}.oce", f"mutants/{name}.cxf.jsonld")
     return folder
 

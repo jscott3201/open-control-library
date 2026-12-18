@@ -121,7 +121,7 @@ class FixtureTrees(ReplayTree):
         self.assertEqual(
             out.getvalue(),
             "evidence witnesses: 3 clock witnesses and 6 replay witnesses of 1 rule, shape only"
-            " (W-1 to W-7, W-10, W-13, W-14); 1 rule declares yWindowValid, 0 deferred\n",
+            " (W-1 to W-7, W-10, W-13, W-14, W-18); 1 rule declares yWindowValid, 0 deferred\n",
         )
 
     def test_persistence_tree_passes_the_shape_rules(self):
@@ -352,6 +352,29 @@ class Frames(ReplayTree):
         rows = [[t, False, False, False] for t in (-7200, -0.5, 1e300)]
         replay = check_replay_document(self.with_frames(rows), Path(DROPPED), WHAT)
         self.assertEqual([frame[0] for frame in replay.frames], [-7200.0, -0.5, 1e300])
+
+    def test_frames_on_the_bundles_own_clock_are_refused(self):
+        # Every tick k · 60 s from 0, none dropped, is a run the bundle's vectors hold, as a clock
+        # witness at the bundle's step is (W-4). Any other list is a replay's to show.
+        def rows(times):
+            return [[t, False, False, False] for t in times]
+
+        for times in ([0, 60], [0.0, 60.0, 120.0], range(0, 14401, 60)):
+            with self.subTest(times=times):
+                self.rewrite(self.with_frames(rows(times)))
+                text = self.refused()
+                self.assertEqual(
+                    text,
+                    f"{WHAT}: its frames are the ticks of the bundle's 60.0 s clock from 0, none"
+                    " dropped, a run the bundle's vectors.json holds (W-14)",
+                )
+        for times in ([60, 120], [0, 120], [0, 60, 121], [0, 30, 60], [50000, 50060], [-60, 0]):
+            with self.subTest(times=times):
+                self.rewrite(self.with_frames(rows(times)))
+                self.assertEqual(self.problems(), [])
+        # Checked alone, with no bundle, the shape rules do not know the bundle's clock.
+        replay = check_replay_document(self.with_frames(rows([0, 60])), Path(DROPPED), WHAT)
+        self.assertEqual(len(replay.frames), 2)
 
     def test_both_outputs_are_booleans_at_every_frame(self):
         for value in (0, 1, None, "false", [False]):

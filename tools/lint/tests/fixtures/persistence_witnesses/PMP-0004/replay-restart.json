@@ -15,8 +15,8 @@
   ],
   "mutants": [
     {
-      "path": "mutants/guard_persistence_removed.cxf.jsonld",
-      "description": "The guard's held TrueDelay holds for the window alone, 3600 s, without the 900 s persistence, so yWindowValid returns after a skip while a persisting high could still be stale."
+      "path": "mutants/guard_persistence_dropped.cxf.jsonld",
+      "description": "The guard's held no-skip delay runs 3600.0 s instead of 4500.0 s, so yWindowValid returns the persistence of 900.0 s early after a skip."
     },
     {
       "path": "mutants/guard_persistence_one_tick_short.cxf.jsonld",
