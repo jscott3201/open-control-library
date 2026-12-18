@@ -14,7 +14,7 @@ REPINS = {
     "AHU-0004": ("cg", "76388feb95e213005d476829350813192dd75409"),
     "FCU-0001": ("cg", "76388feb95e213005d476829350813192dd75409"),
 }
-BRICK ="https://brickschema.org/schema/Brick#"
+BRICK = "https://brickschema.org/schema/Brick#"
 OCO = "https://w3id.org/open-control/brick#"
 UNIT = "http://qudt.org/vocab/unit/"
 SITE = "urn:example:"

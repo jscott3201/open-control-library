@@ -7,8 +7,9 @@ checks pin the registry (including card and CXF hashes) and the sorted
 `sha256␠␠path LF` listing of 15 dictionaries and two interfaces. No annotation
 or prior subject table supplies answers. Two reviewers cleared the independently
 authored decisions at `376f320` before the index and envelope freeze. A bundle
-change that an issue calls for re-pins by the steps under [Re-pins](#re-pins).
-Never bless any other difference by rerunning a writer.
+change that an issue calls for, and that leaves every answer body
+byte-identical, re-pins by the steps under [Re-pins](#re-pins). Never bless
+any other difference by rerunning a writer.
 
 | Baseline | Bundles | Determinate | Insufficient | Incompatible | Ambiguous | Eligible |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -218,27 +219,42 @@ bundle. Re-pin in four steps, and record them in the table below.
 1. Measure an export of the base commit and the branch with
    `python3 tools/lint/tests/binding_locks.py BASE_ROOT BRANCH_ROOT`. On the
    base it must reproduce every committed lock.
-2. Show the 161 answer bodies byte-identical, or list each one that moved and
-   why.
+2. Show all 161 answer bodies byte-identical. A change that moves an answer
+   is not a re-pin; it needs a new decision on its issue. The answer bodies
+   never read bundle bytes, so this step shows only that no answer was
+   edited. The evidence that the Engine's behaviour is unchanged is CI's
+   comparison with the pinned `oce bind` (`binding_qualification.py`).
 3. Cite each changed source at the branch commit that introduced its bytes,
-   in `REPINS` (`binding_literals.py`). The request format needs a 40-hex
-   commit, the squash commit is unknown before the merge, and GitHub keeps
-   the branch commit under the pull request's head ref. Every other source
-   keeps `5ce3e70e`.
+   in `REPINS` (`binding_literals.py`), and add one row per bundle to the
+   table below; `test_binding_repins.py` checks that the table, `REPINS` and
+   the built requests agree. The request format needs a 40-hex commit, the
+   squash commit is unknown before the merge, and GitHub keeps the branch
+   commit under the pull request's head ref. Every other source keeps
+   `5ce3e70e`.
 4. In the same change, update every lock that moved: the two aggregates
    below, also in `binding_sites.py` and `binding_private_sites.py`; the
    baseline request and `registry.json` digests in `test_binding_evidence.py`;
    and, because this file changes, the fixture listing digest in
    `binding_qualification.py` and the exchange note.
 
-| Issue | Requests that moved | Fields that moved | Answer bodies | Cited commit |
-| --- | --- | --- | --- | --- |
-| [#266](https://github.com/jscott3201/open-control-library/issues/266) | `AHU-0004` and `FCU-0001`, `base` | `cxf_sha256`; commit and digest of `c` and `g`; the envelopes' `request_sha256` | 161 of 161 byte-identical | `76388feb`, reachable from the head ref of the pull request that closes #266 |
+| Issue | Pull request | Bundle | Requests | Sources | Cited commit |
+| --- | --- | --- | --- | --- | --- |
+| [#266](https://github.com/jscott3201/open-control-library/issues/266) | [#278](https://github.com/jscott3201/open-control-library/pull/278) | `AHU-0004` | `base` | `c`, `g` | `76388feb95e213005d476829350813192dd75409` |
+| [#266](https://github.com/jscott3201/open-control-library/issues/266) | [#278](https://github.com/jscott3201/open-control-library/pull/278) | `FCU-0001` | `base` | `c`, `g` | `76388feb95e213005d476829350813192dd75409` |
 
 For #266, which moved both rules to sampled counters, the script reproduced
 all six committed locks on base `48bc61c`. On the branch only the two `base`
-requests and their envelopes moved. Their `d` source and every other request
-are byte-identical, and the baseline answer digest is still `17918cad`.
+requests and their envelopes moved: `cxf_sha256`, the commit and digest of
+`c` and `g`, and the envelopes' `request_sha256`. Their `d` source and every
+other request are byte-identical, and so are all 161 answer bodies (the
+baseline answer digest is still `17918cad`).
+
+The cited commit is on the branch of pull request #278, and GitHub keeps it
+under `refs/pull/278/head` after the squash merge. Fetch it with
+`git fetch origin refs/pull/278/head`, then read a cited file with
+`git show 76388feb:faults/ahu/AHU-0004/card.md`. Nothing in the repository
+resolves the commit: the tests digest the files in the tree, so a clone
+without it passes every check.
 
 ## Reproduce the freeze
 

@@ -171,8 +171,9 @@ class Counter:
 
     `sample_period` is Ts, the tick the card is commissioned at, and `window` is W, in seconds;
     W must be a whole number n >= 2 of sample periods. `persistence` is P, the persistence on the
-    counting lanes' path, 0 when there is none. `no_skip_delay_on_init` is the open point recorded
-    on #260; False is the measured design.
+    counting lanes' path, 0 when there is none. `no_skip_delay_on_init` writes `delayOnInit =
+    true` on the two no-skip delays, a form the library does not ship (settled on #266); False is
+    the shipped design.
     """
 
     sample_period: float
@@ -688,7 +689,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--no-skip-delay-on-init",
         action="store_true",
-        help="write delayOnInit = true on the two no-skip delays (open on #260; not measured)",
+        help="write delayOnInit = true on the two no-skip delays (not shipped; settled on #266)",
     )
     args = parser.parse_args(argv)
     try:
