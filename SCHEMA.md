@@ -1285,8 +1285,11 @@ commissioned at, with every frame present, and some mistakes cannot show there:
   dropped frame, tells them apart.
 
 A **clock witness** runs the rule's stamped graph at another clock, states `yFault` and
-`yWindowValid` at every frame, and names the mutants it must kill. The witnesses are decision 6 of
-the
+`yWindowValid` at every frame, and names the mutants it must kill. A **replay witness** runs the
+graph on an explicit frame list, each frame a time and the inputs' values, so that it can hold
+what no uniform clock holds: an isolated dropped frame, a long gap, a restart at a time other than
+0, jittered instants or float noise. It states `yFault` and `yWindowValid` at every frame, and
+names the mutants it must kill. The witnesses are decision 6 of the
 [event-counter design](https://github.com/jscott3201/open-control-library/blob/development/docs/design/event-counters-under-cdl-event-semantics.md).
 
 A witness is not part of the stamp. The receipt and the card's `verified` block cover
@@ -1298,6 +1301,7 @@ evidence/
 ├── witness-deferrals.json      # authored: rules whose witnesses an issue owes (W-10)
 └── <ID>/witnesses/
     ├── clock-<name>.json           # authored: a clock witness, in oce/vectors/v1
+    ├── replay-<name>.json          # authored: a replay witness, in ocl/replay-witness/v1
     ├── mutants/<name>.oce          # authored: the rule's graph with one mistake a witness catches
     └── mutants/<name>.cxf.jsonld   # generated from mutants/<name>.oce
 ```
@@ -1305,6 +1309,7 @@ evidence/
 | File | Origin | How it is made | What checks it |
 |---|---|---|---|
 | `clock-<name>.json` | Authored. | Written in `oce/vectors/v1`, at the clock the witness runs at. | W-2 to W-7 and W-10; `oce verify` (W-9) |
+| `replay-<name>.json` | Authored. | Written in `ocl/replay-witness/v1`, below. | W-2, W-7, W-13, W-14; `oce verify --commission` (W-15, W-16); W-17 |
 | `mutants/<name>.oce` | Authored. | Written as a bundle mutant is (M-2, M-8). | W-8, W-12 |
 | `mutants/<name>.cxf.jsonld` | Generated. | `oce emit mutants/<name>.oce --namespace urn:open-control-library:bundle: -o mutants/<name>.cxf.jsonld` | W-8 |
 | `witness-deferrals.json` | Authored. | Written in `ocl/witness-deferrals/v1`, below. | W-10 |
@@ -1315,7 +1320,7 @@ defines every field; this table says how a witness uses them.
 | Field | In a clock witness |
 |---|---|
 | `clock.step_s` | The host clock period, other than the bundle's (W-4). |
-| `clock.horizon_s` | The last frame. The frames are every tick `k · step_s` from 0 to the horizon, all present, as the format generates them. A frame list with a dropped frame, a gap or jitter is a replay witness's (#265). A witness that names a bypass or `guard_` mutant runs at least to the bundle's horizon (W-10). |
+| `clock.horizon_s` | The last frame. The frames are every tick `k · step_s` from 0 to the horizon, all present, as the format generates them. A frame list with a dropped frame, a gap or jitter is a replay witness's, below. A witness that names a bypass or `guard_` mutant runs at least to the bundle's horizon (W-10). |
 | `scenarios[].inputs` | Step lists, each value held to the next step. A step takes effect at the first tick at or after it, so an event between two sample instants is a step on a tick that is not a sample instant. |
 | `scenarios[].expect` | `yFault` and `yWindowValid` at every tick, with exact `equals` (W-5, W-6). Other outputs may be stated as well. |
 | `mutants` | The mutants the witness must kill, each as `mutants/<name>.cxf.jsonld`, at most 256, the engine's bound. The engine resolves a mutant path inside the vector file's folder and never outside it, so a witness's mutants live beside it (W-7). |
@@ -1323,6 +1328,32 @@ defines every field; this table says how a witness uses them.
 
 The subject is the bundle's committed `graph.cxf.jsonld`, which G-3 and V-6 already hold to the
 stamp.
+
+**A replay witness, field by field.** The engine's vector format runs only on a uniform grid, so a
+replay witness is a library format, `ocl/replay-witness/v1`: one JSON object with exactly these
+keys, read as strictly as a clock witness (W-13).
+
+| Field | In a replay witness |
+|---|---|
+| `schema` | `ocl/replay-witness/v1`. |
+| `description` | What the frame list shows and where the graph's outputs change, in sentences. |
+| `inputs` | The inputs the frames drive, in column order, each `{"name": ..., "type": ...}`: the name of the graph's input as CDL names a connector, and `Boolean`, `Integer` or `Real`. Every input of the graph is listed; the engine refuses a replay that leaves one out (W-15). |
+| `columns` | `["t", <each input's name>, "yFault", "yWindowValid"]`, the order of every frame's values. |
+| `mutants` | As a clock witness's (W-7). |
+| `frames` | From 2 to 65,536 rows, each `[t, <each input's value>, <yFault>, <yWindowValid>]`: the time in seconds, finite and strictly after the previous frame's as a binary64; each input's value of its type, a `Boolean` `true` or `false`, an `Integer` within 32 bits, a `Real` finite; and the two outputs the graph reads at that frame, each `true` or `false` (W-14). A frame left out is a dropped frame; times need not be on any grid, and may begin anywhere, below 0 included. |
+
+The expected outputs are authored and committed, never computed by the lint. The gate writes the
+frames into two CSV trend files, the inputs and the stated outputs, each time as its shortest
+round trip so the engine reads back the same binary64, and an `oce/commissioning-spec/v1` document
+whose one reference maps each point to itself with its type on both sides, has the window from the
+first frame to the last, and has no `sampling`. It runs `oce verify --commission <spec> --data
+synthetic` once with the bundle's `graph.cxf.jsonld` as the reference and once with each named
+mutant. The commissioning verifier replays the frames at their recorded times (its receipt's time
+base is `recorded`), loads the reference in Reference execution as `oce verify` does for vectors,
+and compares a Boolean output exactly at every frame, by change of value, outside any envelope. A
+mutant is killed when a stated output fails a frame; the receipt gives the first time it fails.
+The spec, the trend files and copies of the CXFs are written into scratch, because the engine
+resolves every path of a spec inside the spec's folder.
 
 **Which witnesses a rule owes** (W-10). A rule whose card lists the output `yWindowValid` has a
 sampled counter and the strict guard, and owes two kinds of witness:
@@ -1341,10 +1372,18 @@ sampled counter and the strict guard, and owes two kinds of witness:
 
 Both kinds rest on mutants the bundle's vectors cannot kill, so W-12 runs the bundle's own
 `vectors.json` with each bypass and guard mutant as its subject and requires every scenario to
-pass. A witness that names one runs at least as long as the bundle's vectors, so that it can fill
-a window: the floor is the horizon of the bundle's `vectors.json`, to which every one of its
+pass. A clock witness that names one runs at least as long as the bundle's vectors, so that it can
+fill a window: the floor is the horizon of the bundle's `vectors.json`, to which every one of its
 scenarios runs, rather than W plus one tick, because the lint reads no window length; a card gives
-W only as a parameter under a name of its own.
+W only as a parameter under a name of its own. W-10 asks nothing of replay witnesses, and their
+frame lists have no such floor: a replay witness shows its mutants killed frame by frame.
+
+**Replay witnesses** kill what no clock witness the rule carries kills. W-12 requires each mutant
+a replay witness names to be equivalent at the bundle's clock, like a bypass or guard mutant.
+W-17 requires each mutant that only replay witnesses name to survive every clock witness of the
+folder: the gate runs each clock witness again with those mutants listed instead of its own, and
+a clock witness that kills one must name it, which makes that kill gated by W-9. A mutant both
+kinds kill is named by both.
 
 **Deferrals.** `evidence/witness-deferrals.json` lets a rule that owes witnesses land without
 them, when an issue owes them; the design lets the three hunting rules land before their
@@ -1357,18 +1396,24 @@ is deferred.
 
 | # | Rule | Check |
 |---|---|---|
-| W-1 | `evidence/<ID>/witnesses/` exists only for an `<ID>` that `registry.json` lists as a fault, whose row gives the path `faults/<family>/<ID>`, holding `vectors.json` and `graph.cxf.jsonld`. No witness folder lies at another depth under `evidence/`, no entry named `witnesses` is anything but a folder, no folder under `evidence/` is a symbolic link, and no file named `clock-*.json` lies outside a witness folder. | `tools/lint/witnesses.py` |
-| W-2 | The folder holds only clock witnesses, `clock-<name>.json` with `<name>` matching `[a-z0-9][a-z0-9_]*` and at most 64 characters, and a folder `mutants/` whose files are named as M-1 names a mutant's, the name at most 128 characters. It holds at least one clock witness, and no entry is a symbolic link. | `tools/lint/witnesses.py` |
-| W-3 | A witness is one UTF-8 JSON object of at most 4 MiB, the engine's bound for a vector file, with no repeated key and no number that is not a finite binary64 (`NaN`, `Infinity`, `1e999` and an integer past binary64's range are refused), and its `schema` is `oce/vectors/v1`. | `tools/lint/witnesses.py`; `oce verify` reads it strictly (W-9) |
+| W-1 | `evidence/<ID>/witnesses/` exists only for an `<ID>` that `registry.json` lists as a fault, whose row gives the path `faults/<family>/<ID>`, holding `vectors.json` and `graph.cxf.jsonld`. No witness folder lies at another depth under `evidence/`, no entry named `witnesses` is anything but a folder, no folder under `evidence/` is a symbolic link, and no file named `clock-*.json` or `replay-*.json` lies outside a witness folder. | `tools/lint/witnesses.py` |
+| W-2 | The folder holds only clock witnesses, `clock-<name>.json`, replay witnesses, `replay-<name>.json`, each `<name>` matching `[a-z0-9][a-z0-9_]*` and at most 64 characters, and a folder `mutants/` whose files are named as M-1 names a mutant's, the name at most 128 characters. It holds at least one witness of either kind, and no entry is a symbolic link. | `tools/lint/witnesses.py` |
+| W-3 | A clock witness is one UTF-8 JSON object of at most 4 MiB, the engine's bound for a vector file, with no repeated key and no number that is not a finite binary64 (`NaN`, `Infinity`, `1e999` and an integer past binary64's range are refused), and its `schema` is `oce/vectors/v1`. | `tools/lint/witnesses.py`; `oce verify` reads it strictly (W-9) |
 | W-4 | Its `clock.step_s` differs from that of the bundle's `vectors.json`, and its horizon is a tick of its clock. | `tools/lint/witnesses.py` |
 | W-5 | It has no `params`, at the set level or in a scenario, and no `envelope`. Every window has `equals`, and none has `within`, `of` or `when`. | `tools/lint/witnesses.py`; the receipt's `comparison.mode` is `exact` (W-9) |
 | W-6 | It has at least one scenario. Every scenario states `yFault` and `yWindowValid`, each as a Boolean, at every tick from 0 to the horizon: the windows of each output together contain every tick, counted as the engine counts them (tick k is `k · step_s` in binary64). | `tools/lint/witnesses.py` |
-| W-7 | Its `mutants` list names at least one mutant and at most 256, each once, as `mutants/<name>.cxf.jsonld`, with a one-sentence `description` (M-4). The mutants the folder's witnesses list are exactly the pairs `mutants/<name>.oce` and `mutants/<name>.cxf.jsonld` it holds: none is listed and missing, and none is held and listed by no witness. | `tools/lint/witnesses.py` |
+| W-7 | The `mutants` list of a clock or replay witness names at least one mutant and at most 256, each once, as `mutants/<name>.cxf.jsonld`, with a one-sentence `description` (M-4). The mutants the folder's witnesses of both kinds list are exactly the pairs `mutants/<name>.oce` and `mutants/<name>.cxf.jsonld` it holds: none is listed and missing, and none is held and listed by no witness. | `tools/lint/witnesses.py` |
 | W-8 | Each mutant is canonical and valid, its CXF equals what `oce emit mutants/<name>.oce --namespace urn:open-control-library:bundle:` writes, and its root is the bundle's sequence (M-2, M-3). | `tools/lint/witnesses.py --oce`: `oce fmt --check`, `oce validate`, `oce emit` and a byte comparison |
 | W-9 | `oce verify clock-<name>.json --subject <bundle>/graph.cxf.jsonld --require-mutants-caught` exits 0. The receipt it writes into scratch is an exact vector receipt that passed with no load warning, and every listed mutant in it was caught by an expectation, `value-mismatch` or `diagnostic-missing` (M-5, M-6). A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate (X-2). | `tools/lint/witnesses.py --oce` |
-| W-10 | A rule whose card lists the output `yWindowValid` has a witness folder, unless `evidence/witness-deferrals.json` defers it. Its lanes are each `<lane>` named by a `mutants/<lane>_one_stage_short.cxf.jsonld` or `mutants/<lane>_one_stage_extra.cxf.jsonld` that the bundle's `vectors.json` lists, or by a `<lane>_sampler_bypassed` mutant in the folder; it has at least one, and the bundle's `vectors.json` lists both stage mutants of each. One witness whose `step_s` is below the bundle's names `mutants/<lane>_sampler_bypassed.cxf.jsonld` for every lane. One witness whose `step_s` is above the bundle's has a scenario that states `yWindowValid` false at every tick, and names a mutant whose name begins `guard_`. Any witness that names a `<lane>_sampler_bypassed` or `guard_` mutant runs to at least the `clock.horizon_s` of the bundle's `vectors.json`. W-9 then requires each named mutant killed, and W-12 each of those mutants equivalent at the bundle's clock. A deferral names a registered fault that lists `yWindowValid` and does not meet this rule, at most once. | `tools/lint/witnesses.py` |
+| W-10 | A rule whose card lists the output `yWindowValid` has a witness folder, unless `evidence/witness-deferrals.json` defers it. Its lanes are each `<lane>` named by a `mutants/<lane>_one_stage_short.cxf.jsonld` or `mutants/<lane>_one_stage_extra.cxf.jsonld` that the bundle's `vectors.json` lists, or by a `<lane>_sampler_bypassed` mutant in the folder; it has at least one, and the bundle's `vectors.json` lists both stage mutants of each. One witness whose `step_s` is below the bundle's names `mutants/<lane>_sampler_bypassed.cxf.jsonld` for every lane. One witness whose `step_s` is above the bundle's has a scenario that states `yWindowValid` false at every tick, and names a mutant whose name begins `guard_`. Any clock witness that names a `<lane>_sampler_bypassed` or `guard_` mutant runs to at least the `clock.horizon_s` of the bundle's `vectors.json`. Replay witnesses count toward none of this. W-9 then requires each named mutant killed, and W-12 each of those mutants equivalent at the bundle's clock. A deferral names a registered fault that lists `yWindowValid` and does not meet this rule, at most once. | `tools/lint/witnesses.py` |
 | W-11 | A rule's slower witnesses include, beside one at an integer multiple of the sample period Ts, one at a clock just above Ts, about 1.02 × Ts (61 s for a 60 s Ts). At an integer multiple every frame skips a sample instant, so the guard's delay never runs out and only a guard removed dies; just above Ts a skip comes once in many frames, and a guard whose delay is removed or halved reads valid in the frames between skips where the graph does not. Each scenario's `description` says what it shows. | reader |
-| W-12 | Each mutant in the folder named `<lane>_sampler_bypassed` or `guard_…`, the mutants W-10 relies on, is equivalent at the bundle's clock: `oce verify <bundle>/vectors.json --subject mutants/<name>.cxf.jsonld` exits 0, every scenario of the bundle passing with the mutant as its subject. A mutant the bundle's own vectors kill belongs in `vectors.json` and is refused here. | `tools/lint/witnesses.py --oce` |
+| W-12 | Each mutant in the folder named `<lane>_sampler_bypassed` or `guard_…`, the mutants W-10 relies on, and each mutant a replay witness names, is equivalent at the bundle's clock: `oce verify <bundle>/vectors.json --subject mutants/<name>.cxf.jsonld` exits 0, every scenario of the bundle passing with the mutant as its subject. A mutant the bundle's own vectors kill belongs in `vectors.json` and is refused here. | `tools/lint/witnesses.py --oce` |
+| W-13 | A replay witness is one UTF-8 JSON object of at most 4 MiB, read as W-3 reads a clock witness, with exactly the keys `schema`, `description`, `inputs`, `columns`, `mutants` and `frames`. Its `schema` is `ocl/replay-witness/v1` and its `description` is not blank. `inputs` lists from 1 to 256 inputs, each an object of exactly `name`, matching `[A-Za-z_][A-Za-z0-9_]*` and at most 128 characters, never `t`, `yFault` or `yWindowValid` and never repeated, and `type`, one of `Boolean`, `Integer` and `Real`. `columns` is `t`, the inputs' names in their order, `yFault` and `yWindowValid`. | `tools/lint/witnesses.py` |
+| W-14 | `frames` holds from 2 to 65,536 rows, each a list of one value per column. Each `t` is a finite number, read as a binary64, strictly greater than the previous frame's. Each input's value is of its type: `true` or `false`; an integer from −2³¹ to 2³¹ − 1; a finite number. `yFault` and `yWindowValid` are each `true` or `false` at every frame. | `tools/lint/witnesses.py` |
+| W-15 | `oce verify --commission` of the frames on the bundle's `graph.cxf.jsonld` exits 0. Its receipt is a commissioning receipt that passed, on the `recorded` time base, with no load or run warning; it executed every frame and refused and substituted none; and `yFault` and `yWindowValid` are each a `boolean` output that passed, compared at every frame, none masked or uncovered. A spec the engine refuses, such as an input of the wrong type or one the graph lacks, fails the gate. | `tools/lint/witnesses.py --oce` |
+| W-16 | Each mutant a replay witness names is killed by it through an expectation: `oce verify --commission` with the mutant as the reference exits 1, every frame executed and none refused or substituted, and `yFault` or `yWindowValid` fails a frame. A mutant that matches every frame survives and fails the gate; a run the engine refuses, or one with a refused frame, kills nothing. | `tools/lint/witnesses.py --oce` |
+| W-17 | Each mutant that replay witnesses name and no clock witness names survives every clock witness of the folder: `oce verify` of a copy of each clock witness that names those mutants instead of its own exits 0, and its receipt scores each of them `survived`. A clock witness that kills one names it, and W-9 then gates that kill. | `tools/lint/witnesses.py --oce` |
+| W-18 | A rule whose card lists `yWindowValid` and whose lanes run behind a persistence P > 0 has a witness that names and kills the mutant whose held no-skip delay drops only P, W + P becoming W. A replay witness kills it on the frames after a dropped frame or a restart, W + Ts after the skip; a clock witness kills it only at a clock where the frames between two skips span more than W + P (60.5 s, but not 61 s, for Ts 60 s, W 3600 s and P 900 s). A replay witness that names it is the plain way to meet this. | reader |
 
 Every refusal is one line that names the file and the rule.
 
@@ -1402,11 +1447,52 @@ skips a sample instant, the frames between two skips span about 7200 s, more tha
 reads valid between skips, from 3630 s to 7199.5 s and from 10950.5 s. A witness there shows no
 NO_EVAL, but it is the one clock in the table that kills a delay one Ts short.
 
-**Replay witnesses** (#265) are defined by the pull request that adds them. They sit in the same
-folder and name their mutants in the same `mutants/`; W-2, W-7 and W-10 then count both kinds. A
-clock witness cannot show what only a replay can: an isolated dropped frame or a long gap followed
-by normal frames, which times the window's refill and the persistence term exactly; a restart
-without a snapshot at a time other than 0; and jittered instants.
+**Replay witnesses on the fixtures.** The gate step `tools/lint/tests/pinned_replay_witnesses.py`
+runs the replay rules on two trees. The first is the clock fixture above with the six replay
+witnesses in `tools/lint/tests/fixtures/replay_witnesses/PMP-0004/` and three more planted guard
+mutants: the delay one Ts short (3540 s) and one Ts long (3660 s), and the guard's index shifted
+by exactly K + 0.5 cells, without its δ = 10⁻⁶ cell lead over the engine's lattice tolerance. The
+second is PMP-0004's lane behind a 900 s persistence, written by `tools/sampled_counter.py`, with
+the three clock and two replay witnesses in
+`tools/lint/tests/fixtures/persistence_witnesses/PMP-0004/`. There the guard's flag reads a second
+`TrueDelay` of W + P = 4500 s, and seven mutants are planted: the guard removed from the high or
+from the flag, the flag's delay at 0 s, the high's delay at 0 s (`guard_gate_delay_removed`), and
+the flag's delay at W (`guard_persistence_removed`), at W + P − Ts and at W + P + Ts. Each cell
+gives the output and the first frame at which the replay kills the mutant; a mutant not named by
+that replay has no cell.
+
+| Replay (P = 0) | Frames | Graph's `yWindowValid` true | Kills |
+|---|---|---|---|
+| `replay-dropped_frame`: 0 s to 14400 s every 60 s, 6000 s dropped while an alarm stands | 240 | to 5940 s; from 9720 s | removed from the high, `yFault` 6060 s; removed from the flag 6060 s; delay removed 6120 s; delay one Ts short 9660 s; one Ts long 9720 s |
+| `replay-long_gap`: no frame from 6060 s to 9540 s | 242 | to 6000 s; from 13260 s | removed from the high, `yFault` 9600 s; removed from the flag 9600 s; one Ts short 13200 s; one Ts long 13260 s |
+| `replay-restart`: from 50000 s, without a snapshot | 241 | from 53720 s, W + 2 Ts after the restart | removed from the flag 53600 s; delay removed 53600 s; one Ts short 53660 s; one Ts long 53720 s |
+| `replay-jitter_half_tick`: within 29 s of each half tick, from 59 s | 241 | from 3779 s, W + 2 Ts after the first frame | removed from the flag 3659 s; delay removed 3659 s |
+| `replay-jitter_across_grid`: within 1 s of each sample instant | 241 | never | removed from the flag 3661 s |
+| `replay-float_noise`: 1e-8 s around each sample instant | 241 | from 3599.99999999 s | index without its lead, 3599.99999999 s |
+
+| Replay (P = 900 s) | Graph's `yWindowValid` true | Kills |
+|---|---|---|
+| `replay-dropped_frame` | to 5940 s; from 10620 s, W + Ts + P after the frame that reads the skip | high's delay removed, `yFault` 7020 s; persistence dropped 9720 s; W + P − Ts 10560 s; W + P + Ts 10620 s |
+| `replay-restart` | from 54620 s | persistence dropped 53720 s; W + P − Ts 54560 s; W + P + Ts 54620 s |
+
+Every kill but those marked `yFault` is through `yWindowValid`. Four mutants here survive every
+clock the tables measure but one: the delay one Ts short and the persistence dropped or shifted a
+Ts each die only at 60.5 s, where the frames between two skips span about 7200 s. The
+persistence tree's mutants at each clock, on the slower witnesses' starts
+(`test_persistence_term_at_each_clock`):
+
+| Mutant (P = 900 s) | 30 s | 60 s | 60.5 s | 61 s | 90 s | 100 s | 120 s | 300 s |
+|---|---|---|---|---|---|---|---|---|
+| `guard_persistence_removed`: the flag's delay W | survives | survives | `yWindowValid`, 10950.5 s | survives | survives | survives | survives | survives |
+| the flag's delay W + P − Ts | survives | survives | `yWindowValid`, 11797.5 s | survives | survives | survives | survives | survives |
+| the flag's delay W + P + Ts | survives | survives | `yWindowValid`, 11858 s | survives | survives | survives | survives | survives |
+| `guard_gate_delay_removed`: the high's delay 0 s | survives | survives | survives | survives | survives | survives | survives | survives |
+
+Two mutants die on no uniform clock at all: the guard's index without its lead dies only on float
+noise, and the high's delay removed only once a skip lands while an alarm stands. The gate passes
+both trees, and a mutant a replay does not kill, a wrong expectation, a replay or a mutant run the
+engine refuses, a replay-named mutant the bundle's vectors kill, and a replay-only mutant a clock
+witness kills each fail it. A Real and an Integer input replay as the gate writes them.
 
 **Other files under `evidence/<ID>/`**, outside `witnesses/`, are supplemental records that a
 person replays by hand, such as the commissioning replays in `evidence/RTU-0002/`. No gate runs
@@ -1432,8 +1518,8 @@ scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CX
 `derived_from` spelling are implemented. The gate consumes those features from the pin;
 no contract here relies on an unpinned engine branch. The routines were written by hand,
 without importing `hasInstance`. Port spelling follows the pinned catalog (G-5).
-`oce verify` selects Reference execution for both the subject and its mutants. The host
-default is Checked execution.
+`oce verify` selects Reference execution for both the subject and its mutants, and so does
+`oce verify --commission` for the reference it replays. The host default is Checked execution.
 
 | Dependency | Library boundary |
 |---|---|

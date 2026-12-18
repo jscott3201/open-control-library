@@ -248,6 +248,9 @@ jobs:
       - name: Run the clock witness fixture with pinned oce
         run: python3 -m unittest tools.lint.tests.pinned_clock_witnesses -v
 
+      - name: Run the replay witness fixtures with pinned oce
+        run: python3 -m unittest tools.lint.tests.pinned_replay_witnesses -v
+
       - name: Test the data package
         run: cargo test --locked
 

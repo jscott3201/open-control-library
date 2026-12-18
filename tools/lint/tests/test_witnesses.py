@@ -1,6 +1,6 @@
-"""The witness rules W-1 to W-7 and W-10, and the receipt check of W-9, without an engine
+"""The clock-witness rules W-1 to W-7 and W-10, and the receipt check of W-9, without an engine
 (SCHEMA.md, "Witnesses"). The engine half, W-8, W-9 and W-12, is `pinned_clock_witnesses.py`, a
-gate step."""
+gate step. The replay-witness rules are `test_replay_witnesses.py`."""
 
 import copy
 import io
@@ -137,8 +137,8 @@ class FixtureTree(Tree):
         self.assertEqual(status, 0)
         self.assertEqual(
             out.getvalue(),
-            "evidence witnesses: 3 clock witnesses of 1 rule, shape only (W-1 to W-7, W-10);"
-            " 1 rule declares yWindowValid, 0 deferred\n",
+            "evidence witnesses: 3 clock witnesses and 0 replay witnesses of 1 rule, shape only"
+            " (W-1 to W-7, W-10, W-13, W-14); 1 rule declares yWindowValid, 0 deferred\n",
         )
 
     def test_repository_tree_passes(self):
@@ -254,12 +254,14 @@ class Placement(Tree):
 
 
 class FolderContents(Tree):
-    """W-2: the folder holds clock witnesses and a mutants folder, and nothing else."""
+    """W-2: the folder holds clock and replay witnesses and a mutants folder, and nothing
+    else."""
 
     def test_unknown_entries_are_refused(self):
         # No name here differs from a fixture file only in case, which a case-insensitive file
         # system would write over.
-        for name in ("README.md", "receipt.json", "clock-A.json", "clock-.json", "replay-a.json"):
+        names = ("README.md", "receipt.json", "clock-A.json", "clock-.json", "replay-.json")
+        for name in (*names, "replay-B.json", "replays-a.json", "replay-a.jsonl"):
             with self.subTest(name=name):
                 (self.folder / name).write_text("{}")
                 self.refused(f"{FOLDER}/{name}: not a witness or the mutants folder (W-2)")
@@ -272,10 +274,10 @@ class FolderContents(Tree):
         os.symlink(self.folder / "mutants/guard_delay_removed.oce", self.folder / "mutants/l.oce")
         self.refused(f"{FOLDER}/mutants/l.oce: not a mutant file (W-2)")
 
-    def test_folder_without_a_clock_witness_is_refused(self):
+    def test_folder_without_a_witness_is_refused(self):
         for name in WITNESS_FILES:
             (self.folder / name).unlink()
-        self.refused(f"{FOLDER}: holds no clock witness (W-2)")
+        self.refused(f"{FOLDER}: holds no clock or replay witness (W-2)")
 
     def test_mutant_files_are_named_as_bundle_mutants(self):
         for name in ("Bad.oce", "x.json", "1st.oce", "a-b.cxf.jsonld"):
@@ -923,8 +925,8 @@ class Deferrals(Tree):
         self.assertEqual(
             out.getvalue(),
             "evidence witnesses: PMP-0004 deferred to #268 (W-10)\n"
-            "evidence witnesses: 0 clock witnesses of 0 rules, shape only (W-1 to W-7, W-10);"
-            " 1 rule declares yWindowValid, 1 deferred\n",
+            "evidence witnesses: 0 clock witnesses and 0 replay witnesses of 0 rules, shape only"
+            " (W-1 to W-7, W-10, W-13, W-14); 1 rule declares yWindowValid, 1 deferred\n",
         )
 
     def test_deferral_is_printed_even_when_the_tree_is_refused(self):
@@ -1020,7 +1022,7 @@ class CommandLine(Tree):
         with redirect_stdout(out):
             status = witnesses.main(["--root", str(self.root), "--oce", str(self.root / "no-oce")])
         self.assertEqual(status, 1)
-        self.assertIn("no-oce: not an executable oce (W-8, W-9, W-12)", out.getvalue())
+        self.assertIn("no-oce: not an executable oce (W-8, W-9, W-12, W-15)", out.getvalue())
 
 
 def receipt(**changes) -> dict:

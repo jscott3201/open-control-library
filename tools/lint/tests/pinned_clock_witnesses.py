@@ -16,6 +16,8 @@ bundles. It shows what SCHEMA.md, "Witnesses", claims of a clock witness:
 - a planted mutant that survives, a mutant the bundle's vectors kill, a wrong expectation, a stale,
   non-canonical or invalid mutant, a failed emit, a mutant of another sequence or with another
   boundary, and a rule whose bypass mutant is swapped for another each fail the gate.
+
+The replay witnesses beside them are `pinned_replay_witnesses.py`.
 """
 
 import io
@@ -180,11 +182,12 @@ class ClockWitnesses(unittest.TestCase):
             status = witnesses.main(["--root", str(self.root), "--oce", str(OCE)])
         self.assertEqual(status, 0, out.getvalue())
         summary = (
-            "evidence witnesses: 3 clock witnesses of 1 rule run with pinned oce;"
-            " 4 scenarios passed, 4 mutants killed, 4 equivalent at the bundle's clock;"
-            " 1 rule declares yWindowValid, 0 deferred\n"
+            "evidence witnesses: 3 clock witnesses and 0 replay witnesses of 1 rule run with"
+            " pinned oce; 4 scenarios and 0 frames passed, 4 mutants killed, 4 equivalent at the"
+            " bundle's clock, 0 replay-only surviving every clock witness; 1 rule declares"
+            " yWindowValid, 0 deferred\n"
         )
-        self.assertTrue(out.getvalue().endswith(summary))
+        self.assertTrue(out.getvalue().endswith(summary), out.getvalue())
         self.assertEqual((self.root / "target/gate/evidence-witnesses.txt").read_text(), summary)
 
     # What each witness kills, and where.

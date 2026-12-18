@@ -174,6 +174,7 @@ PR_GATE = {
         "python3 -m unittest tools.dataset_harness.tests.fixture_replay -v",
         "python3 -m unittest tools.lint.tests.sampled_counter_replay -v",
         "python3 -m unittest tools.lint.tests.pinned_clock_witnesses -v",
+        "python3 -m unittest tools.lint.tests.pinned_replay_witnesses -v",
         "cargo test --locked",
         "python3 tools/lint/package.py --cargo",
     ),
