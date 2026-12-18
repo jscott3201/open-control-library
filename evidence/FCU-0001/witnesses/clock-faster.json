@@ -1,0 +1,651 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 60,
+    "horizon_s": 21600
+  },
+  "mutants": [
+    {
+      "path": "mutants/change_sampler_bypassed.cxf.jsonld",
+      "description": "The change window reads the live count instead of its sampled copy, so an event between sample instants enters the window early."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "changes_between_sample_instants_enter_at_the_next",
+      "description": "A 60 s host against the 180 s sample period. After a quiet hour the state changes every 180 s, 60 s after each sample instant, from 3660 s. Each change enters the count at the next sample instant, so the count first exceeds seven at 5040 s, with the change at 4920 s, and yFault rises at 8640 s; the window that reads the live count takes that change at once and alarms at 8520 s. yWindowValid is true from 3600 s, as at the bundle's clock.",
+      "inputs": {
+        "Operating_Mode_Status": [
+          {
+            "t": 0,
+            "value": 1
+          },
+          {
+            "t": 3660,
+            "value": 2
+          },
+          {
+            "t": 3840,
+            "value": 1
+          },
+          {
+            "t": 4020,
+            "value": 2
+          },
+          {
+            "t": 4200,
+            "value": 1
+          },
+          {
+            "t": 4380,
+            "value": 2
+          },
+          {
+            "t": 4560,
+            "value": 1
+          },
+          {
+            "t": 4740,
+            "value": 2
+          },
+          {
+            "t": 4920,
+            "value": 1
+          },
+          {
+            "t": 5100,
+            "value": 2
+          },
+          {
+            "t": 5280,
+            "value": 1
+          },
+          {
+            "t": 5460,
+            "value": 2
+          },
+          {
+            "t": 5640,
+            "value": 1
+          },
+          {
+            "t": 5820,
+            "value": 2
+          },
+          {
+            "t": 6000,
+            "value": 1
+          },
+          {
+            "t": 6180,
+            "value": 2
+          },
+          {
+            "t": 6360,
+            "value": 1
+          },
+          {
+            "t": 6540,
+            "value": 2
+          },
+          {
+            "t": 6720,
+            "value": 1
+          },
+          {
+            "t": 6900,
+            "value": 2
+          },
+          {
+            "t": 7080,
+            "value": 1
+          },
+          {
+            "t": 7260,
+            "value": 2
+          },
+          {
+            "t": 7440,
+            "value": 1
+          },
+          {
+            "t": 7620,
+            "value": 2
+          },
+          {
+            "t": 7800,
+            "value": 1
+          },
+          {
+            "t": 7980,
+            "value": 2
+          },
+          {
+            "t": 8160,
+            "value": 1
+          },
+          {
+            "t": 8340,
+            "value": 2
+          },
+          {
+            "t": 8520,
+            "value": 1
+          },
+          {
+            "t": 8700,
+            "value": 2
+          },
+          {
+            "t": 8880,
+            "value": 1
+          },
+          {
+            "t": 9060,
+            "value": 2
+          },
+          {
+            "t": 9240,
+            "value": 1
+          },
+          {
+            "t": 9420,
+            "value": 2
+          },
+          {
+            "t": 9600,
+            "value": 1
+          },
+          {
+            "t": 9780,
+            "value": 2
+          },
+          {
+            "t": 9960,
+            "value": 1
+          },
+          {
+            "t": 10140,
+            "value": 2
+          },
+          {
+            "t": 10320,
+            "value": 1
+          },
+          {
+            "t": 10500,
+            "value": 2
+          },
+          {
+            "t": 10680,
+            "value": 1
+          },
+          {
+            "t": 10860,
+            "value": 2
+          },
+          {
+            "t": 11040,
+            "value": 1
+          },
+          {
+            "t": 11220,
+            "value": 2
+          },
+          {
+            "t": 11400,
+            "value": 1
+          },
+          {
+            "t": 11580,
+            "value": 2
+          },
+          {
+            "t": 11760,
+            "value": 1
+          },
+          {
+            "t": 11940,
+            "value": 2
+          },
+          {
+            "t": 12120,
+            "value": 1
+          },
+          {
+            "t": 12300,
+            "value": 2
+          },
+          {
+            "t": 12480,
+            "value": 1
+          },
+          {
+            "t": 12660,
+            "value": 2
+          },
+          {
+            "t": 12840,
+            "value": 1
+          },
+          {
+            "t": 13020,
+            "value": 2
+          },
+          {
+            "t": 13200,
+            "value": 1
+          },
+          {
+            "t": 13380,
+            "value": 2
+          },
+          {
+            "t": 13560,
+            "value": 1
+          },
+          {
+            "t": 13740,
+            "value": 2
+          },
+          {
+            "t": 13920,
+            "value": 1
+          },
+          {
+            "t": 14100,
+            "value": 2
+          },
+          {
+            "t": 14280,
+            "value": 1
+          },
+          {
+            "t": 14460,
+            "value": 2
+          },
+          {
+            "t": 14640,
+            "value": 1
+          },
+          {
+            "t": 14820,
+            "value": 2
+          },
+          {
+            "t": 15000,
+            "value": 1
+          },
+          {
+            "t": 15180,
+            "value": 2
+          },
+          {
+            "t": 15360,
+            "value": 1
+          },
+          {
+            "t": 15540,
+            "value": 2
+          },
+          {
+            "t": 15720,
+            "value": 1
+          },
+          {
+            "t": 15900,
+            "value": 2
+          },
+          {
+            "t": 16080,
+            "value": 1
+          },
+          {
+            "t": 16260,
+            "value": 2
+          },
+          {
+            "t": 16440,
+            "value": 1
+          },
+          {
+            "t": 16620,
+            "value": 2
+          },
+          {
+            "t": 16800,
+            "value": 1
+          },
+          {
+            "t": 16980,
+            "value": 2
+          },
+          {
+            "t": 17160,
+            "value": 1
+          },
+          {
+            "t": 17340,
+            "value": 2
+          },
+          {
+            "t": 17520,
+            "value": 1
+          },
+          {
+            "t": 17700,
+            "value": 2
+          },
+          {
+            "t": 17880,
+            "value": 1
+          },
+          {
+            "t": 18060,
+            "value": 2
+          },
+          {
+            "t": 18240,
+            "value": 1
+          },
+          {
+            "t": 18420,
+            "value": 2
+          },
+          {
+            "t": 18600,
+            "value": 1
+          },
+          {
+            "t": 18780,
+            "value": 2
+          },
+          {
+            "t": 18960,
+            "value": 1
+          },
+          {
+            "t": 19140,
+            "value": 2
+          },
+          {
+            "t": 19320,
+            "value": 1
+          },
+          {
+            "t": 19500,
+            "value": 2
+          },
+          {
+            "t": 19680,
+            "value": 1
+          },
+          {
+            "t": 19860,
+            "value": 2
+          },
+          {
+            "t": 20040,
+            "value": 1
+          },
+          {
+            "t": 20220,
+            "value": 2
+          },
+          {
+            "t": 20400,
+            "value": 1
+          },
+          {
+            "t": 20580,
+            "value": 2
+          },
+          {
+            "t": 20760,
+            "value": 1
+          },
+          {
+            "t": 20940,
+            "value": 2
+          },
+          {
+            "t": 21120,
+            "value": 1
+          },
+          {
+            "t": 21300,
+            "value": 2
+          },
+          {
+            "t": 21480,
+            "value": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 8580,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 8640,
+          "to_s": 21600,
+          "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 21600,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "eight_changes_an_hour_off_the_grid",
+      "description": "A 60 s host. Eight changes an hour, 120 s past the sample instants: from 3720 s, seven on consecutive sample periods and the eighth 3420 s after the first. Each enters the count at the next sample instant, so the count first reaches eight at 7200 s, with the change at 7140 s, and yFault rises at 10800 s; the window that reads the live count alarms at 10740 s.",
+      "inputs": {
+        "Operating_Mode_Status": [
+          {
+            "t": 0,
+            "value": 1
+          },
+          {
+            "t": 3720,
+            "value": 2
+          },
+          {
+            "t": 3900,
+            "value": 1
+          },
+          {
+            "t": 4080,
+            "value": 2
+          },
+          {
+            "t": 4260,
+            "value": 1
+          },
+          {
+            "t": 4440,
+            "value": 2
+          },
+          {
+            "t": 4620,
+            "value": 1
+          },
+          {
+            "t": 4800,
+            "value": 2
+          },
+          {
+            "t": 7140,
+            "value": 1
+          },
+          {
+            "t": 7320,
+            "value": 2
+          },
+          {
+            "t": 7500,
+            "value": 1
+          },
+          {
+            "t": 7680,
+            "value": 2
+          },
+          {
+            "t": 7860,
+            "value": 1
+          },
+          {
+            "t": 8040,
+            "value": 2
+          },
+          {
+            "t": 8220,
+            "value": 1
+          },
+          {
+            "t": 8400,
+            "value": 2
+          },
+          {
+            "t": 10740,
+            "value": 1
+          },
+          {
+            "t": 10920,
+            "value": 2
+          },
+          {
+            "t": 11100,
+            "value": 1
+          },
+          {
+            "t": 11280,
+            "value": 2
+          },
+          {
+            "t": 11460,
+            "value": 1
+          },
+          {
+            "t": 11640,
+            "value": 2
+          },
+          {
+            "t": 11820,
+            "value": 1
+          },
+          {
+            "t": 12000,
+            "value": 2
+          },
+          {
+            "t": 14340,
+            "value": 1
+          },
+          {
+            "t": 14520,
+            "value": 2
+          },
+          {
+            "t": 14700,
+            "value": 1
+          },
+          {
+            "t": 14880,
+            "value": 2
+          },
+          {
+            "t": 15060,
+            "value": 1
+          },
+          {
+            "t": 15240,
+            "value": 2
+          },
+          {
+            "t": 15420,
+            "value": 1
+          },
+          {
+            "t": 15600,
+            "value": 2
+          },
+          {
+            "t": 17940,
+            "value": 1
+          },
+          {
+            "t": 18120,
+            "value": 2
+          },
+          {
+            "t": 18300,
+            "value": 1
+          },
+          {
+            "t": 18480,
+            "value": 2
+          },
+          {
+            "t": 18660,
+            "value": 1
+          },
+          {
+            "t": 18840,
+            "value": 2
+          },
+          {
+            "t": 19020,
+            "value": 1
+          },
+          {
+            "t": 19200,
+            "value": 2
+          },
+          {
+            "t": 21540,
+            "value": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 10740,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 10800,
+          "to_s": 21600,
+          "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 21600,
+          "equals": true
+        }
+      ]
+    }
+  ]
+}

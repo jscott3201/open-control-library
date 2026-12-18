@@ -1,74 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 340" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 702" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8590"/>
     </marker>
   </defs>
 
-  <!-- boundary input -->
-  <rect x="12" y="54" width="150" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
-  <text x="87" y="73" text-anchor="middle" fill="#1e3a8a">operating_state</text>
+  <rect x="12" y="54" width="145" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="84" y="73" text-anchor="middle" fill="#1e3a8a">operating_state</text>
+  <rect x="187" y="40" width="127" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="250" y="62" text-anchor="middle" fill="#24292f" font-weight="bold">chg</text>
+  <text x="250" y="80" text-anchor="middle" fill="#57606a" font-size="11">Integers.Change</text>
+  <rect x="344" y="40" width="147" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="417" y="62" text-anchor="middle" fill="#24292f" font-weight="bold">changeCount</text>
+  <text x="417" y="80" text-anchor="middle" fill="#57606a" font-size="11">Integers.OnCounter</text>
+  <rect x="521" y="40" width="193" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="617" y="62" text-anchor="middle" fill="#24292f" font-weight="bold">changeCountReal</text>
+  <text x="617" y="80" text-anchor="middle" fill="#57606a" font-size="11">Conversions.IntegerToReal</text>
+  <rect x="754" y="40" width="186" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="847" y="62" text-anchor="middle" fill="#24292f" font-weight="bold">changeNow</text>
+  <text x="847" y="80" text-anchor="middle" fill="#57606a" font-size="11">Discrete.Sampler · 300 s</text>
+  <rect x="344" y="130" width="239" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="463" y="152" text-anchor="middle" fill="#24292f" font-weight="bold">noReset</text>
+  <text x="463" y="170" text-anchor="middle" fill="#57606a" font-size="11">Logical.Sources.Constant · false</text>
+  <rect x="754" y="130" width="266" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="887" y="152" text-anchor="middle" fill="#24292f" font-weight="bold">changeDelay1 … changeDelay12</text>
+  <text x="887" y="170" text-anchor="middle" fill="#57606a" font-size="11">Discrete.UnitDelay × 12 · 300 s each</text>
+  <rect x="187" y="230" width="220" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="297" y="252" text-anchor="middle" fill="#24292f" font-weight="bold">changeInWindow</text>
+  <text x="297" y="270" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract · now − oldest</text>
+  <rect x="437" y="230" width="193" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="533" y="252" text-anchor="middle" fill="#24292f" font-weight="bold">changeInWindowInt</text>
+  <text x="533" y="270" text-anchor="middle" fill="#57606a" font-size="11">Conversions.RealToInteger</text>
+  <rect x="660" y="230" width="246" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="783" y="252" text-anchor="middle" fill="#24292f" font-weight="bold">cntHigh</text>
+  <text x="783" y="270" text-anchor="middle" fill="#57606a" font-size="11">Integers.GreaterThreshold · t = 7</text>
+  <rect x="936" y="230" width="137" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1004" y="252" text-anchor="middle" fill="#24292f" font-weight="bold">cntHighGuarded</text>
+  <text x="1004" y="270" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+  <rect x="1103" y="230" width="233" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1219" y="252" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
+  <text x="1219" y="270" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 3600 s, delayOnInit</text>
+  <rect x="1366" y="244" width="74" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="1403" y="263" text-anchor="middle" fill="#7f1d1d">yFault</text>
+  <rect x="12" y="340" width="180" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="102" y="362" text-anchor="middle" fill="#24292f" font-weight="bold">guardTime</text>
+  <text x="102" y="380" text-anchor="middle" fill="#57606a" font-size="11">Reals.Sources.CivilTime</text>
+  <rect x="12" y="430" width="213" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="118" y="452" text-anchor="middle" fill="#24292f" font-weight="bold">guardPeriod</text>
+  <text x="118" y="470" text-anchor="middle" fill="#57606a" font-size="11">Reals.Sources.Constant · 300</text>
+  <rect x="255" y="340" width="107" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="308" y="362" text-anchor="middle" fill="#24292f" font-weight="bold">guardRatio</text>
+  <text x="308" y="380" text-anchor="middle" fill="#57606a" font-size="11">Reals.Divide</text>
+  <rect x="392" y="340" width="286" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="535" y="362" text-anchor="middle" fill="#24292f" font-weight="bold">guardShift</text>
+  <text x="535" y="380" text-anchor="middle" fill="#57606a" font-size="11">Reals.AddParameter · p = 1000000.500001</text>
+  <rect x="708" y="340" width="153" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="784" y="362" text-anchor="middle" fill="#24292f" font-weight="bold">guardIndex</text>
+  <text x="784" y="380" text-anchor="middle" fill="#57606a" font-size="11">Reals.Round · n = 0</text>
+  <rect x="901" y="340" width="186" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="994" y="362" text-anchor="middle" fill="#24292f" font-weight="bold">guardIndexNow</text>
+  <text x="994" y="380" text-anchor="middle" fill="#57606a" font-size="11">Discrete.Sampler · 300 s</text>
+  <rect x="901" y="430" width="299" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1050" y="452" text-anchor="middle" fill="#24292f" font-weight="bold">guardIndexPrev</text>
+  <text x="1050" y="470" text-anchor="middle" fill="#57606a" font-size="11">Discrete.UnitDelay · 300 s, y_start = 1e6</text>
+  <rect x="12" y="530" width="233" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="128" y="552" text-anchor="middle" fill="#24292f" font-weight="bold">guardStep</text>
+  <text x="128" y="570" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract · now − previous</text>
+  <rect x="275" y="530" width="220" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="385" y="552" text-anchor="middle" fill="#24292f" font-weight="bold">guardStepOk</text>
+  <text x="385" y="570" text-anchor="middle" fill="#57606a" font-size="11">Reals.LessThreshold · t = 1.5</text>
+  <rect x="535" y="530" width="147" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="608" y="552" text-anchor="middle" fill="#24292f" font-weight="bold">guardNoSkip</text>
+  <text x="608" y="570" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 3600 s</text>
+  <rect x="535" y="620" width="147" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="608" y="642" text-anchor="middle" fill="#24292f" font-weight="bold">guardNoSkipHeld</text>
+  <text x="608" y="660" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 7200 s</text>
+  <rect x="722" y="530" width="233" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="838" y="552" text-anchor="middle" fill="#24292f" font-weight="bold">guardOn</text>
+  <text x="838" y="570" text-anchor="middle" fill="#57606a" font-size="11">Logical.Sources.Constant · true</text>
+  <rect x="985" y="530" width="233" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1101" y="552" text-anchor="middle" fill="#24292f" font-weight="bold">guardFull</text>
+  <text x="1101" y="570" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 3600 s, delayOnInit</text>
+  <rect x="985" y="620" width="106" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1038" y="642" text-anchor="middle" fill="#24292f" font-weight="bold">guardValid</text>
+  <text x="1038" y="660" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+  <rect x="1121" y="634" width="121" height="30" rx="15" fill="#fef9c3" stroke="#ca8a04"/>
+  <text x="1181" y="653" text-anchor="middle" fill="#713f12">yWindowValid</text>
 
-  <!-- row 1: edge detection and rolling mean -->
-  <g>
-    <rect x="200" y="40" width="240" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="320" y="62" text-anchor="middle" fill="#24292f" font-weight="bold">chg</text>
-    <text x="320" y="80" text-anchor="middle" fill="#57606a" font-size="11">Integers.Change · pre_u_start = 0</text>
-
-    <rect x="470" y="40" width="200" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="570" y="62" text-anchor="middle" fill="#24292f" font-weight="bold">pulseInt</text>
-    <text x="570" y="80" text-anchor="middle" fill="#57606a" font-size="11">Conversions.BooleanToInteger</text>
-
-    <rect x="700" y="40" width="200" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="800" y="62" text-anchor="middle" fill="#24292f" font-weight="bold">pulseReal</text>
-    <text x="800" y="80" text-anchor="middle" fill="#57606a" font-size="11">Conversions.IntegerToReal</text>
-
-    <rect x="930" y="40" width="260" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="1060" y="62" text-anchor="middle" fill="#24292f" font-weight="bold">rate</text>
-    <text x="1060" y="80" text-anchor="middle" fill="#57606a" font-size="11">Reals.MovingAverage · delta = 3600 s</text>
-  </g>
-
-  <!-- row 2: rescale, threshold, persistence -->
-  <g>
-    <rect x="200" y="220" width="240" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="320" y="242" text-anchor="middle" fill="#24292f" font-weight="bold">count</text>
-    <text x="320" y="260" text-anchor="middle" fill="#57606a" font-size="11">Reals.MultiplyByParameter · k = 12</text>
-
-    <rect x="470" y="220" width="230" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="585" y="242" text-anchor="middle" fill="#24292f" font-weight="bold">cntHigh</text>
-    <text x="585" y="260" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 7</text>
-
-    <rect x="730" y="220" width="200" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="830" y="242" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
-    <text x="830" y="260" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 3600 s</text>
-  </g>
-
-  <!-- boundary output -->
-  <rect x="960" y="234" width="68" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
-  <text x="994" y="253" text-anchor="middle" fill="#7f1d1d">yFault</text>
-
-  <!-- wires -->
   <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
-    <path d="M 162 69 H 196"/>
-    <path d="M 440 69 H 466"/>
-    <path d="M 670 69 H 696"/>
-    <path d="M 900 69 H 926"/>
-
-    <path d="M 1190 69 H 1218 V 159 H 170 V 249 H 196"/>
-
-    <path d="M 440 249 H 466"/>
-    <path d="M 700 249 H 726"/>
-    <path d="M 930 249 H 956"/>
+    <path d="M 157 69 H 183"/>
+    <path d="M 314 69 H 340"/>
+    <path d="M 491 69 H 517"/>
+    <path d="M 714 69 H 750"/>
+    <path d="M 417 130 V 102"/>
+    <path d="M 728 69 V 159 H 750"/>
+    <path d="M 940 69 H 1036 V 216 H 267 V 226"/>
+    <path d="M 1020 159 H 1028 V 208 H 227 V 226"/>
+    <path d="M 407 259 H 433"/>
+    <path d="M 630 259 H 656"/>
+    <path d="M 906 259 H 932"/>
+    <path d="M 1073 259 H 1099"/>
+    <path d="M 1336 259 H 1362"/>
+    <path d="M 192 369 H 251"/>
+    <path d="M 225 459 H 241 V 384 H 251"/>
+    <path d="M 362 369 H 388"/>
+    <path d="M 678 369 H 704"/>
+    <path d="M 861 369 H 897"/>
+    <path d="M 875 369 V 459 H 897"/>
+    <path d="M 1087 369 H 1216 V 516 H 92 V 526"/>
+    <path d="M 1200 459 H 1208 V 508 H 52 V 526"/>
+    <path d="M 245 559 H 271"/>
+    <path d="M 495 559 H 531"/>
+    <path d="M 509 559 V 649 H 531"/>
+    <path d="M 682 559 H 701 V 320 H 1004 V 292"/>
+    <path d="M 955 559 H 981"/>
+    <path d="M 682 649 H 981"/>
+    <path d="M 1101 588 V 616"/>
+    <path d="M 1091 649 H 1117"/>
   </g>
 
-  <!-- signal type hints -->
-  <text x="168" y="60" fill="#7d8590" font-size="10">Int</text>
-  <text x="444" y="60" fill="#7d8590" font-size="10">Bool</text>
-  <text x="674" y="60" fill="#7d8590" font-size="10">Int</text>
-  <text x="904" y="60" fill="#7d8590" font-size="10">Real</text>
-  <text x="176" y="240" fill="#7d8590" font-size="10">Real</text>
-  <text x="704" y="240" fill="#7d8590" font-size="10">Bool</text>
-
-  <!-- wrap annotation -->
-  <text x="695" y="152" text-anchor="middle" fill="#7d8590" font-size="11">rolling mean of the pulse train (changes per second) continues below</text>
+  <text x="318" y="63" fill="#7d8590" font-size="11">Bool</text>
+  <text x="718" y="63" fill="#7d8590" font-size="11">Real</text>
+  <text x="12" y="164" fill="#7d8590" font-size="11">count: changes in the last 12 samples</text>
+  <text x="249" y="464" fill="#7d8590" font-size="11">skip: the sample index steps by 2 or more</text>
 </svg>

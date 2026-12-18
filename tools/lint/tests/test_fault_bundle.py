@@ -125,16 +125,19 @@ class FaultBundleTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "params.threshold.cxf.*C-7"):
                     lint_fault(self.bundle, "verified", self.corpus)
 
-    def test_initial_state_must_have_an_emitted_value(self):
-        directory = self.bundle.parent / "AHU-0004"
-        shutil.copytree(BUNDLE.parent / directory.name, directory)
+    def test_a_parameter_bound_at_its_class_default_must_have_an_emitted_value(self):
+        # HW-0012 binds negativeLoad.t = 0.0, the class default, and its card names it.
+        directory = self.repo / "faults/hw/HW-0012"
+        shutil.copytree(REPO / "faults/hw" / directory.name, directory)
+        (self.repo / "playbooks/hot-water-plant-faults.md").touch()
+        lint_fault(directory, "verified", self.corpus)
         graph = directory / "graph.cxf.jsonld"
         data = json.loads(graph.read_bytes())
-        node = next(n for n in data["@graph"] if n["@id"].endswith(".chg.pre_u_start"))
+        node = next(n for n in data["@graph"] if n["@id"].endswith(".negativeLoad.t"))
         del node["S231:value"]
         graph.write_text(json.dumps(data))
         with self.assertRaisesRegex(
-            ValueError, "params.initial_state.cxf.*chg.pre_u_start.*C-7"
+            ValueError, "params.minimum_valid_load_fraction.cxf.*negativeLoad.t.*C-7"
         ):
             lint_fault(directory, "verified", self.corpus)
 

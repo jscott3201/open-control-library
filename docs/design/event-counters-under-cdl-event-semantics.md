@@ -985,6 +985,18 @@ needs nothing from the Engine beyond the current `ENGINE_PIN`.
   - So either SCHEMA records an exception for delays that wait out the
     absence of a skip, or step 4 measures the `true` form on the committed
     scenarios.
+  - *Erratum (2026-12-18, #266).* Settled on `false`, measured on both
+    forms of AHU-0004 and FCU-0001. SCHEMA records the exception;
+    `guardFull` keeps `true`. With `true` on the two no-skip delays:
+    - W-18's `guard_persistence_dropped`, `guard_removed_from_valid` and
+      `guard_delay_removed` die at the bundle's own clock, which W-12
+      refuses;
+    - FCU-0001's `early_window_ready` and `window_gate_after_timer`
+      become equivalent everywhere, since the window gate is redundant;
+    - start-up NO_EVAL is W + P, not W, and AHU-0004's
+      `sustained_thrash` alarms at 7200 s, 55 min later, not 6000 s.
+    After a restart at t ≠ 0 the two forms are identical. Amending the
+    Engine's `TrueDelay` convention note is Engine #1228.
 - **Window parameters.** Under (iii) the counting window is n·Ts in the
   graph. A card parameter that sets it today can no longer do so:
   `count_window`, `evaluation_window` or `eval_window`.
@@ -1161,6 +1173,15 @@ committed frame list, the `oce replay` trace and the expected outputs.
     replaces it, so the rule has one evaluability flag.
   - The Engine then replaces its three `AHU-0004` fixtures from this step,
     before its slice 13.
+  - *Erratum (2026-12-18, #266).* FCU-0001's `oldest_interval_omitted` is
+    the same mistake as the writer's `change_one_stage_short`, a register
+    of 19 stages, so it ships only under the writer's name.
+  - *Erratum (2026-12-18, #266).* `alarm_delay` is fixed too, like the
+    window (owner decision). The guard's held delay is the literal
+    W + P, so a retuned `alarm_delay` would leave `yWindowValid` wrong
+    with no error. Both cards state the value and no longer offer it as a
+    parameter; Engine #1228 asks for a derived parameter that would let
+    it be tunable again.
 - **5. Start counters:** CHW-0009, PMP-0004, RTU-0001 and TOWER-0003 at
   60 s × 60; HP-0002 and HW-0001 at 300 s × 12.
   - One scenario changes in each of CHW-0009, HW-0001, PMP-0004, RTU-0001
@@ -1310,6 +1331,8 @@ These claims are argued, not measured:
   sources.
 - **The guard's delays with `delayOnInit = true`.** The start-up behaviour
   of that form, raised before step 4 of the build plan, was not run.
+  - *Erratum (2026-12-18, #266).* Now measured; see
+    [before step 4](#build-plan). The library keeps `false`.
 - **The G36 attributions.** AHU-0004's clause, and the statement that
   Addendum u to G36-2018 and Addendum p to G36-2021 keep the sliding hour,
   were read from licensed text that this repository cannot hold.

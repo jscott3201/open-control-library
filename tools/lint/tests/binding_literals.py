@@ -8,6 +8,12 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[3]
 DATA = Path(__file__).parent / "fixtures/binding"
 BASE = "5ce3e70ef562035edfbd274a1d06609708a92802"
+# Sources re-pinned after the freeze (fixture README, "Re-pins"): bundle -> source ids and the
+# branch commit that introduced their bytes. Every other source cites BASE.
+REPINS = {
+    "AHU-0004": ("cg", "76388feb95e213005d476829350813192dd75409"),
+    "FCU-0001": ("cg", "76388feb95e213005d476829350813192dd75409"),
+}
 BRICK = "https://brickschema.org/schema/Brick#"
 OCO = "https://w3id.org/open-control/brick#"
 UNIT = "http://qudt.org/vocab/unit/"

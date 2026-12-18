@@ -6,8 +6,10 @@ This is **frozen Library evidence**, not producer output. `5ce3e70e` through
 checks pin the registry (including card and CXF hashes) and the sorted
 `sha256␠␠path LF` listing of 15 dictionaries and two interfaces. No annotation
 or prior subject table supplies answers. Two reviewers cleared the independently
-authored decisions at `376f320` before the index and envelope freeze. Never
-bless a difference by rerunning a writer.
+authored decisions at `376f320` before the index and envelope freeze. A bundle
+change that an issue calls for, and that leaves every answer body
+byte-identical, re-pins by the steps under [Re-pins](#re-pins). Never bless
+any other difference by rerunning a writer.
 
 | Baseline | Bundles | Determinate | Insufficient | Incompatible | Ambiguous | Eligible |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -209,6 +211,51 @@ The two control sets total **110 scenarios, 189 decisions** (38 determinate,
 scope, site and host references. Instance endpoints, scope nodes and recipe
 outputs declare site nodes; a type object's class IRI does not.
 
+## Re-pins
+
+A bundle change that an issue calls for moves the requests that cite that
+bundle. Re-pin in four steps, and record them in the table below.
+
+1. Measure an export of the base commit and the branch with
+   `python3 tools/lint/tests/binding_locks.py BASE_ROOT BRANCH_ROOT`. On the
+   base it must reproduce every committed lock.
+2. Show all 161 answer bodies byte-identical. A change that moves an answer
+   is not a re-pin; it needs a new decision on its issue. The answer bodies
+   never read bundle bytes, so this step shows only that no answer was
+   edited. The evidence that the Engine's behaviour is unchanged is CI's
+   comparison with the pinned `oce bind` (`binding_qualification.py`).
+3. Cite each changed source at the branch commit that introduced its bytes,
+   in `REPINS` (`binding_literals.py`), and add one row per bundle to the
+   table below; `test_binding_repins.py` checks that the table, `REPINS` and
+   the built requests agree. The request format needs a 40-hex commit, the
+   squash commit is unknown before the merge, and GitHub keeps the branch
+   commit under the pull request's head ref. Every other source keeps
+   `5ce3e70e`.
+4. In the same change, update every lock that moved: the two aggregates
+   below, also in `binding_sites.py` and `binding_private_sites.py`; the
+   baseline request and `registry.json` digests in `test_binding_evidence.py`;
+   and, because this file changes, the fixture listing digest in
+   `binding_qualification.py` and the exchange note.
+
+| Issue | Pull request | Bundle | Requests | Sources | Cited commit |
+| --- | --- | --- | --- | --- | --- |
+| [#266](https://github.com/jscott3201/open-control-library/issues/266) | [#278](https://github.com/jscott3201/open-control-library/pull/278) | `AHU-0004` | `base` | `c`, `g` | `76388feb95e213005d476829350813192dd75409` |
+| [#266](https://github.com/jscott3201/open-control-library/issues/266) | [#278](https://github.com/jscott3201/open-control-library/pull/278) | `FCU-0001` | `base` | `c`, `g` | `76388feb95e213005d476829350813192dd75409` |
+
+For #266, which moved both rules to sampled counters, the script reproduced
+all six committed locks on base `48bc61c`. On the branch only the two `base`
+requests and their envelopes moved: `cxf_sha256`, the commit and digest of
+`c` and `g`, and the envelopes' `request_sha256`. Their `d` source and every
+other request are byte-identical, and so are all 161 answer bodies (the
+baseline answer digest is still `17918cad`).
+
+The cited commit is on the branch of pull request #278, and GitHub keeps it
+under `refs/pull/278/head` after the squash merge. Fetch it with
+`git fetch origin refs/pull/278/head`, then read a cited file with
+`git show 76388feb:faults/ahu/AHU-0004/card.md`. Nothing in the repository
+resolves the commit: the tests digest the files in the tree, so a clone
+without it passes every check.
+
 ## Reproduce the freeze
 
 In the gate Python environment with the pinned `target/ontology/Brick.ttl`
@@ -226,8 +273,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `3e5d0003bf154522d847c1d6d68d3b2e4bdec76eeb917d8d5ba4262134b93846` |
-| 161 private answer envelopes | `6aa065ec386173bc6b90fe51cb297bf7663657583deee0440a6aad92806e2aa3` |
+| 161 complete requests | `8e023ded026a3fa2b832ee77d7e69e6bada299e2e533fe3df2b59936cc6e1f02` |
+| 161 private answer envelopes | `98781ef4622c122255498ceb5808fa8131d0b289a924a503d1bc9eea6ddc639f` |
 
 Inspect the two byte sets separately in the gate Python environment:
 
