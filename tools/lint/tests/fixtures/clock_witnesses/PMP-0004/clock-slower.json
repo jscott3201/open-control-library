@@ -6,11 +6,11 @@
   },
   "mutants": [
     {
-      "path": "mutants/high_ungated.cxf.jsonld",
+      "path": "mutants/guard_removed_from_start_high.cxf.jsonld",
       "description": "A constant true stands in for the guard's no-skip term on the start lane's high, so a skip no longer withholds the verdict."
     },
     {
-      "path": "mutants/valid_ignores_skips.cxf.jsonld",
+      "path": "mutants/guard_removed_from_valid.cxf.jsonld",
       "description": "A constant true stands in for the guard's no-skip term in yWindowValid, so the flag reads valid once the first window fills, whatever the host clock."
     }
   ],

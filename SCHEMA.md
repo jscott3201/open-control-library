@@ -121,6 +121,7 @@ open-control-library/
 ├── faults/<family>/README.md         # chapter index for one equipment family
 ├── faults/<family>/<ID>/             # one bundle of kind fault
 ├── evidence/<ID>/witnesses/          # a fault rule's witnesses and the mutants they kill
+├── evidence/witness-deferrals.json   # rules whose witnesses an issue owes
 ├── routines/generated-registry.json  # deployment inventory, empty
 ├── routines/g36/<directory>/         # one bundle of kind routine
 ├── routines/g36/                     # source pins, source inventory, scope, coverage
@@ -475,8 +476,8 @@ from the graph only in a name proves nothing: the engine refuses the first two, 
 survives and fails the bar.
 
 A gap the vectors are known to leave is written in the card's `## Deviations`. It is not shipped
-as a mutant that survives. A mistake that only another clock shows, such as a bypassed `Sampler`,
-is shipped with the [witness](#witnesses) that kills it.
+as a mutant that survives. A mistake that only another clock shows, such as a bypassed `Sampler`
+or a guard removed, is shipped with the [witness](#witnesses) that kills it.
 
 | # | Rule | Check |
 |---|---|---|
@@ -1273,12 +1274,19 @@ its card says.
 
 A **witness** is gated evidence about a fault rule that the bundle's `vectors.json` cannot carry,
 kept in `evidence/<ID>/witnesses/`. The vectors run at one clock, the tick the card is
-commissioned at, and some mistakes cannot show there. At a clock equal to a register's sample
-period every frame is a sample instant, so a register whose `Sampler` is bypassed passes every
-scenario the bundle can hold; only a faster clock, with events between sample instants, tells the
-two apart. A slower host fails the card's clock condition and must read NO_EVAL. A **clock
-witness** runs the rule's stamped graph at another clock, states `yFault` and `yWindowValid` at
-every frame, and names the mutants it must kill. The witnesses are decision 6 of the
+commissioned at, with every frame present, and some mistakes cannot show there:
+
+- At a clock equal to a register's sample period every frame is a sample instant, so a register
+  whose `Sampler` is bypassed passes every scenario the bundle can hold. Only a faster clock, with
+  events between sample instants, tells the two apart.
+- With every frame present no frame skips a sample instant, so the strict guard never acts, and a
+  mutant that removes the guard or its delay passes every scenario too. Only a slower clock, where
+  frames skip sample instants and the host fails the card's clock condition, or a replay with a
+  dropped frame, tells them apart.
+
+A **clock witness** runs the rule's stamped graph at another clock, states `yFault` and
+`yWindowValid` at every frame, and names the mutants it must kill. The witnesses are decision 6 of
+the
 [event-counter design](https://github.com/jscott3201/open-control-library/blob/development/docs/design/event-counters-under-cdl-event-semantics.md).
 
 A witness is not part of the stamp. The receipt and the card's `verified` block cover
@@ -1286,17 +1294,20 @@ A witness is not part of the stamp. The receipt and the card's `verified` block 
 gate runs every witness on every pull request and keeps no receipt of one.
 
 ```
-evidence/<ID>/witnesses/
-├── clock-<name>.json           # authored: a clock witness, in oce/vectors/v1
-├── mutants/<name>.oce          # authored: the rule's graph with one mistake a witness catches
-└── mutants/<name>.cxf.jsonld   # generated from mutants/<name>.oce
+evidence/
+├── witness-deferrals.json      # authored: rules whose witnesses an issue owes (W-10)
+└── <ID>/witnesses/
+    ├── clock-<name>.json           # authored: a clock witness, in oce/vectors/v1
+    ├── mutants/<name>.oce          # authored: the rule's graph with one mistake a witness catches
+    └── mutants/<name>.cxf.jsonld   # generated from mutants/<name>.oce
 ```
 
 | File | Origin | How it is made | What checks it |
 |---|---|---|---|
-| `clock-<name>.json` | Authored. | Written in `oce/vectors/v1`, at the clock the witness runs at. | W-2 to W-7; `oce verify` (W-9) |
-| `mutants/<name>.oce` | Authored. | Written as a bundle mutant is (M-1, M-2, M-8). | W-8 |
+| `clock-<name>.json` | Authored. | Written in `oce/vectors/v1`, at the clock the witness runs at. | W-2 to W-7 and W-10; `oce verify` (W-9) |
+| `mutants/<name>.oce` | Authored. | Written as a bundle mutant is (M-2, M-8). | W-8 |
 | `mutants/<name>.cxf.jsonld` | Generated. | `oce emit mutants/<name>.oce --namespace urn:open-control-library:bundle: -o mutants/<name>.cxf.jsonld` | W-8 |
+| `witness-deferrals.json` | Authored. | Written in `ocl/witness-deferrals/v1`, below. | W-10 |
 
 **A clock witness, field by field.** It is one `oce/vectors/v1` document. The engine's format
 defines every field; this table says how a witness uses them.
@@ -1307,45 +1318,78 @@ defines every field; this table says how a witness uses them.
 | `clock.horizon_s` | The last frame. The frames are every tick `k · step_s` from 0 to the horizon, all present, as the format generates them. A frame list with a dropped frame, a gap or jitter is a replay witness's (#265). |
 | `scenarios[].inputs` | Step lists, each value held to the next step. A step takes effect at the first tick at or after it, so an event between two sample instants is a step on a tick that is not a sample instant. |
 | `scenarios[].expect` | `yFault` and `yWindowValid` at every tick, with exact `equals` (W-5, W-6). Other outputs may be stated as well. |
-| `mutants` | The mutants the witness must kill, each as `mutants/<name>.cxf.jsonld`. The engine resolves a mutant path inside the vector file's folder and never outside it, so a witness's mutants live beside it (W-7). |
+| `mutants` | The mutants the witness must kill, each as `mutants/<name>.cxf.jsonld`, at most 256, the engine's bound. The engine resolves a mutant path inside the vector file's folder and never outside it, so a witness's mutants live beside it (W-7). |
 | `params`, `envelope` | Absent: a witness runs the stamped graph and is compared exactly (W-5). |
 
 The subject is the bundle's committed `graph.cxf.jsonld`, which G-3 and V-6 already hold to the
 stamp.
 
-**Which witnesses a rule needs** is the reader's to check (W-10):
+**Which witnesses a rule owes** (W-10). A rule whose card lists the output `yWindowValid` has a
+sampled counter and the strict guard, and owes two kinds of witness:
 
-- **A faster clock**, a `step_s` below the commissioned tick, shows that the rule keeps evaluating
-  at the tick's resolution, and kills each lane's `sampler_bypassed` mutant with events off the
-  sample grid. `tools/sampled_counter.py` marks those mutants `caught_by: clock-witness`. They are
-  shipped here and named by a faster witness, never listed in `vectors.json`, where they would
-  survive (T-5, V-5).
-- **A slower clock** shows the NO_EVAL: `yWindowValid` false where the host fails the clock
-  condition, and a mutant killed whose verdict or flag a skip would otherwise reach.
+- **A faster clock**, a `step_s` below the bundle's, shows that the rule keeps evaluating at the
+  tick's resolution, and kills each lane's bypassed `Sampler` with events off the sample grid. The
+  rule's lanes are named by the register mutants `tools/sampled_counter.py` writes for each lane:
+  `<lane>_one_stage_short` and `<lane>_one_stage_extra`, listed in `vectors.json`, and
+  `<lane>_sampler_bypassed`, which it marks `caught_by: clock-witness`. That one is shipped here
+  and named by a faster witness, never listed in `vectors.json`, where it would survive (T-5, V-5).
+- **A slower clock**, a `step_s` above the bundle's, shows the NO_EVAL: `yWindowValid` false at
+  every tick of a scenario. It kills a guard mutant, a mutant whose name begins `guard_`, such as
+  the guard removed from a lane's high or from `yWindowValid`. Guard mutants are equivalent at the
+  bundle's clock, so they too are shipped here and never in `vectors.json`.
+
+**Deferrals.** `evidence/witness-deferrals.json` lets a rule that owes witnesses land without
+them, when an issue owes them; the design lets the three hunting rules land before their
+second-clock evidence. It holds `{"schema": "ocl/witness-deferrals/v1", "deferrals": [...]}`, each
+entry `{"id": "<ID>", "issue": <N>}`: a registered fault rule, and the issue in this repository
+that owes its witnesses. An entry is refused when its rule is not a registered fault, is listed
+twice, does not list `yWindowValid`, or already meets W-10, so the list names only rules that owe
+witnesses and lack them. The lint prints every entry on every run. The list is empty while no rule
+is deferred.
 
 | # | Rule | Check |
 |---|---|---|
-| W-1 | `evidence/<ID>/witnesses/` exists only for an `<ID>` that `registry.json` lists as a fault, whose row gives the path `faults/<family>/<ID>`, holding `vectors.json` and `graph.cxf.jsonld`. No witness folder lies at another depth under `evidence/`, and no file named `clock-*.json` lies outside a witness folder. | `tools/lint/witnesses.py` |
-| W-2 | The folder holds only clock witnesses, `clock-<name>.json` with `<name>` matching `[a-z0-9][a-z0-9_]*`, and a folder `mutants/` whose files are named as M-1 names a mutant's. It holds at least one witness, and no entry is a symbolic link. | `tools/lint/witnesses.py` |
-| W-3 | A witness is one UTF-8 JSON object of at most 4 MiB, the engine's bound for a vector file, with no repeated key and no non-finite number, and its `schema` is `oce/vectors/v1`. | `tools/lint/witnesses.py`; `oce verify` reads it strictly (W-9) |
+| W-1 | `evidence/<ID>/witnesses/` exists only for an `<ID>` that `registry.json` lists as a fault, whose row gives the path `faults/<family>/<ID>`, holding `vectors.json` and `graph.cxf.jsonld`. No witness folder lies at another depth under `evidence/`, no entry named `witnesses` is anything but a folder, no folder under `evidence/` is a symbolic link, and no file named `clock-*.json` lies outside a witness folder. | `tools/lint/witnesses.py` |
+| W-2 | The folder holds only clock witnesses, `clock-<name>.json` with `<name>` matching `[a-z0-9][a-z0-9_]*` and at most 64 characters, and a folder `mutants/` whose files are named as M-1 names a mutant's, the name at most 128 characters. It holds at least one clock witness, and no entry is a symbolic link. | `tools/lint/witnesses.py` |
+| W-3 | A witness is one UTF-8 JSON object of at most 4 MiB, the engine's bound for a vector file, with no repeated key and no number that is not a finite binary64 (`NaN`, `Infinity`, `1e999` and an integer past binary64's range are refused), and its `schema` is `oce/vectors/v1`. | `tools/lint/witnesses.py`; `oce verify` reads it strictly (W-9) |
 | W-4 | Its `clock.step_s` differs from that of the bundle's `vectors.json`, and its horizon is a tick of its clock. | `tools/lint/witnesses.py` |
 | W-5 | It has no `params`, at the set level or in a scenario, and no `envelope`. Every window has `equals`, and none has `within`, `of` or `when`. | `tools/lint/witnesses.py`; the receipt's `comparison.mode` is `exact` (W-9) |
-| W-6 | Every scenario states `yFault` and `yWindowValid`, each as a Boolean, at every tick from 0 to the horizon: the windows of each output together contain every tick, counted as the engine counts them (tick k is `k · step_s` in binary64). | `tools/lint/witnesses.py` |
-| W-7 | Its `mutants` list names at least one mutant, each once, as `mutants/<name>.cxf.jsonld`, with a one-sentence `description` (M-4). The mutants the folder's witnesses list are exactly the pairs `mutants/<name>.oce` and `mutants/<name>.cxf.jsonld` it holds: none is listed and missing, and none is held and listed by no witness. | `tools/lint/witnesses.py` |
+| W-6 | It has at least one scenario. Every scenario states `yFault` and `yWindowValid`, each as a Boolean, at every tick from 0 to the horizon: the windows of each output together contain every tick, counted as the engine counts them (tick k is `k · step_s` in binary64). | `tools/lint/witnesses.py` |
+| W-7 | Its `mutants` list names at least one mutant and at most 256, each once, as `mutants/<name>.cxf.jsonld`, with a one-sentence `description` (M-4). The mutants the folder's witnesses list are exactly the pairs `mutants/<name>.oce` and `mutants/<name>.cxf.jsonld` it holds: none is listed and missing, and none is held and listed by no witness. | `tools/lint/witnesses.py` |
 | W-8 | Each mutant is canonical and valid, its CXF equals what `oce emit mutants/<name>.oce --namespace urn:open-control-library:bundle:` writes, and its root is the bundle's sequence (M-2, M-3). | `tools/lint/witnesses.py --oce`: `oce fmt --check`, `oce validate`, `oce emit` and a byte comparison |
 | W-9 | `oce verify clock-<name>.json --subject <bundle>/graph.cxf.jsonld --require-mutants-caught` exits 0. The receipt it writes into scratch is an exact vector receipt that passed with no load warning, and every listed mutant in it was caught by an expectation, `value-mismatch` or `diagnostic-missing` (M-5, M-6). A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate (X-2). | `tools/lint/witnesses.py --oce` |
-| W-10 | A rule's witnesses kill the mutants its vectors cannot: a faster-clock witness names each `sampler_bypassed` mutant, and a slower-clock witness states the NO_EVAL. Each scenario's `description` says what it shows. | reader |
+| W-10 | A rule whose card lists the output `yWindowValid` has a witness folder, unless `evidence/witness-deferrals.json` defers it. Its lanes are the `<lane>` of each `mutants/<lane>_one_stage_short.cxf.jsonld` that the bundle's `vectors.json` lists, and it has at least one. One witness whose `step_s` is below the bundle's names `mutants/<lane>_sampler_bypassed.cxf.jsonld` for every lane, and no `<lane>_sampler_bypassed` mutant in the folder names another lane. One witness whose `step_s` is above the bundle's has a scenario that states `yWindowValid` false at every tick, and names a mutant whose name begins `guard_`. W-9 then requires each named mutant killed. A deferral names a registered fault that lists `yWindowValid` and does not meet this rule, at most once. | `tools/lint/witnesses.py` |
+| W-11 | A rule's slower witnesses include one at a clock that is not an integer multiple of the sample period, about 1.5 × Ts, as well as one at an integer multiple. At an integer multiple every frame skips a sample instant, so the guard's delay never matters; at 1.5 × Ts frames with and without a skip alternate, and a mutant that removes the guard's delay is killed. Each scenario's `description` says what it shows. | reader |
+
+Every refusal is one line that names the file and the rule.
 
 The gate step `tools/lint/tests/pinned_clock_witnesses.py` runs these rules on a fixture: the
-sampled-counter writer's PMP-0004 graph (60 s × 60) with the two witnesses in
-`tools/lint/tests/fixtures/clock_witnesses/PMP-0004/`. At 30 s the bypassed `Sampler` is killed
-where events fall off the sample grid, and survives the same scenarios at 60 s. At 300 s
-`yWindowValid` is false at every frame, and two planted guard mutants are killed, one through each
-output. A planted mutant that survives, a wrong expectation and a stale, non-canonical or
-mismatched mutant each fail the gate.
+sampled-counter writer's PMP-0004 graph (60 s × 60) with the three witnesses in
+`tools/lint/tests/fixtures/clock_witnesses/PMP-0004/` and three planted guard mutants. The 30 s
+witness kills `start_sampler_bypassed` through `yFault`, at 7830 s on a burst that spans exactly W
+off the sample grid, and the same scenarios at 60 s let it survive. The 300 s witness kills the two
+guards removed, and the 90 s witness the delay removed. A planted mutant that survives, a wrong
+expectation, a stale, non-canonical or invalid mutant, a failed emit, a mutant of another sequence
+or with another boundary, and a rule whose bypass mutant is swapped for another each fail the
+gate. Measured on the same graph with the slower witnesses' starts (five 5 min starts, 1500 s
+apart, to 10800 s; at 61 s to 10797 s), each cell the output and first tick that kill the mutant:
+
+| Guard mutant | 30 s | 60 s, the bundle's | 61 s | 90 s | 100 s | 120 s | 300 s |
+|---|---|---|---|---|---|---|---|
+| `guard_removed_from_start_high` | survives | survives | survives | survives | survives | `yFault`, 7560 s | `yFault`, 7500 s |
+| `guard_removed_from_valid` | survives | survives | `yWindowValid`, 3660 s | 3600 s | 3600 s | 3600 s | 3600 s |
+| `guard_delay_removed`: the `TrueDelay` at 0 s | survives | survives | `yWindowValid`, 3721 s | 3690 s | 3700 s | survives | survives |
+| the delay halved to 1800 s, not shipped | survives | survives | `yWindowValid`, 5551 s | survives | survives | survives | survives |
+| the delay one Ts short, 3540 s, not shipped | survives | survives | survives | survives | survives | survives | survives |
+
+The graph reads `yWindowValid` false at every tick at each clock above 60 s here, 61 s included.
 
 **Replay witnesses** (#265) are defined by the pull request that adds them. They sit in the same
-folder and name their mutants in the same `mutants/`; W-2 and W-7 then count both kinds.
+folder and name their mutants in the same `mutants/`; W-2, W-7 and W-10 then count both kinds. A
+clock witness cannot show what only a replay can: an isolated dropped frame or a long gap followed
+by normal frames, which times the window's refill and the persistence term exactly, so that a
+delay one Ts short, which survives every clock in the table, is killed; a restart without a
+snapshot at a time other than 0; and jittered instants.
 
 **Other files under `evidence/<ID>/`**, outside `witnesses/`, are supplemental records that a
 person replays by hand, such as the commissioning replays in `evidence/RTU-0002/`. No gate runs

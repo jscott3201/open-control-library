@@ -1020,6 +1020,23 @@ committed frame list, the `oce replay` trace and the expected outputs.
 - `yFault` and `yWindowValid` are given frame by frame.
 - A replay witness also names the mutants it must kill. Only a replay can
   express a skip, so only a replay can kill a guard mutant.
+  - *Erratum (2026-12-17, #264).* Too strong. A clock slower than Ts skips
+    sample instants on every frame or on every other frame, so a clock
+    witness kills guard mutants too. Measured on PMP-0004 (60 s × 60,
+    P = 0) with five 5 min starts 1500 s apart:
+    - the guard removed from `yWindowValid` is killed at 61, 90, 100, 120
+      and 300 s;
+    - the guard removed from the lane's high is killed at 120 and 300 s,
+      where the merged register over-counts, and survives at 61 to 100 s;
+    - the guard's delay removed (its `TrueDelay` at 0 s) is killed at 61,
+      90 and 100 s, and survives at 120 and 300 s, where every frame skips.
+  - So a slower clock at a non-integer multiple of Ts, about 1.5 × Ts,
+    exercises the guard's delay: frames with and without a skip alternate.
+    It kills the delay removed, not a delay shortened: halved, it was
+    killed only at 61 s; one Ts short, at no clock tried.
+  - What remains for replay witnesses: an isolated dropped frame or a long
+    gap followed by normal frames, which times the refill and P exactly; a
+    restart without a snapshot at t ≠ 0; and jittered instants.
 - **Proof:** a fixture witness with a dropped frame and a gap, which a
   planted mutant without the guard fails.
 
@@ -1042,6 +1059,14 @@ committed frame list, the `oce replay` trace and the expected outputs.
     [migration table](#migration).
   - The three register mutants per lane.
   - Two guard mutants: the guard removed, and the persistence term removed.
+    - *Erratum (2026-12-17, #264).* Not bundle mutants. With every frame
+      present no frame skips a sample instant, so every guard mutant is
+      equivalent at the bundle's clock (measured on PMP-0004), and
+      `vectors.json` cannot kill it. They ship in the rule's witness
+      folder, named `guard_…`, and a slower clock witness names them
+      (SCHEMA W-10). Where P > 0, a mutant that drops only P is not killed
+      at 1.5 × Ts, where neither delay runs out (argued, not measured); a
+      replay witness kills it.
 - **Vectors,** re-blessed at the commissioned tick. Per lane they add:
   - changes on consecutive frames;
   - a change on a sample instant;
@@ -1053,10 +1078,18 @@ committed frame list, the `oce replay` trace and the expected outputs.
     rules. Its scenarios include events off the Ts grid, and it kills the
     bypass mutants.
   - A slower clock, which reads NO_EVAL.
+  - *Erratum (2026-12-17, #264).* Two slower clocks: an integer multiple of
+    Ts, which kills the guard removed, and about 1.5 × Ts, which kills the
+    guard's delay removed. SCHEMA W-10 gates a faster witness that names
+    every lane's bypass mutant and a slower one that reads NO_EVAL and
+    names a guard mutant; W-11 recommends the 1.5 × Ts clock.
   - For the 8 rules without a continuous class, expectations agree at
     every shared instant.
 - **Replay witnesses (step 3).** Each states `yFault` and `yWindowValid`
   frame by frame. Together they kill the guard mutants. They cover:
+  - *Erratum (2026-12-17, #264):* the guard mutants a clock witness cannot
+    kill, such as a delay shortened or, where P > 0, the persistence term
+    dropped.
   - one dropped frame and two consecutive ones, before, during and after
     an alarm;
   - a gap of an hour or more;
