@@ -740,6 +740,12 @@ Like today's card preconditions, it applies to the whole rule. That hides
 HP-0002's defrost-duration alarm from 2700 to 3600 s in its committed
 scenario. Per-branch validity is a follow-up.
 
+- *Erratum (2026-12-18, #282).* Not only in the first hour: after a skip or
+  a start at another time the whole-rule NO_EVAL hides an overlong or
+  mild-weather defrost for up to 5700 to 6000 s. HP-0002's guard gates only
+  the counted branch, so its `yFault` is a lower bound at every frame;
+  [per-branch validity](#per-branch-validity) measures the options.
+
 **After slice 14,** a frame that spans several instants evaluates each one,
 up to the event budget, beyond which the Engine refuses with a typed error.
 A re-anchored gap does not shift the register, and the guard reads it as a
@@ -942,6 +948,9 @@ sections above hold the full tables.
 - **Per-branch validity for HP-0002.** It would keep the defrost-duration
   branch valid through a skip and the first window, for one more output and
   binding. Not now.
+  - *Erratum (2026-12-18, #282).* Revisited on the owner's decision of
+    2026-12-18. One option needs no output and no binding change: reading
+    today's outputs three-valued ([per-branch validity](#per-branch-validity)).
 
 **Tick bands** (decision 3):
 - **One bundle per supported tick** for every rule. It triples bundles,
@@ -1216,6 +1225,8 @@ committed frame list, the `oce replay` trace and the expected outputs.
     HW-0001's `warmup_pace_asserts_on_two_starts` moves, from an alarm at
     1200 to 1500 s to clear, and none of HP-0002's 14 scenarios does.
   - HP-0002's defrost-duration branch reads NO_EVAL with the rule.
+    - *Erratum (2026-12-18, #282).* The loss this causes, and the options
+      for it, are in [per-branch validity](#per-branch-validity).
   - If review repeats, the step splits by tick, into the four 60 s rules
     and the two 300 s rules.
 - **6. Hunting rules:** HW-0011 at 2 × 60 s × 30, VAV-0005 at 60 s × 30,
@@ -1279,7 +1290,9 @@ advance past it.
 **Follow-up issues, not steps:**
 - the hunting deadband (decision 8);
 - the enable input (decision 4);
-- per-branch validity for HP-0002;
+- per-branch validity for HP-0002, now
+  [#282](https://github.com/jscott3201/open-control-library/issues/282) and
+  [its section](#per-branch-validity);
 - per-scenario frames in the vector format, an Engine issue, only if
   wanted;
 - `UnitDelay del[n]` and SCHEMA G-12 when slice 17
@@ -1289,6 +1302,395 @@ advance past it.
 The merged-instant diagnostic is
 [engine #1181](https://github.com/jscott3201/open-control-engine/issues/1181).
 It complements the guard and is no dependency of any step.
+
+## Per-branch validity
+
+[Issue #282](https://github.com/jscott3201/open-control-library/issues/282).
+The owner decided on 2026-12-18 that #281 merges with whole-rule validity
+on HP-0002, and that per-branch validity is the next Library step, before the
+remaining counter rules. This section works the options through on HP-0002's
+graph and measures them. It changes no bundle, card or SCHEMA rule;
+[its build plan](#per-branch-build-plan) does.
+
+**The loss.** HP-0002 ORs three branches and persists the union once:
+
+```
+yFault = persist( (freqHigh ∧ guardNoSkip) ∨ tooLong ∨ (Defrost_Status ∧ mildOat) )
+```
+
+Only `freqHigh` reads the count. The card makes the host report the whole
+rule NO_EVAL while `yWindowValid` is false: 5700 s after a skip, and up to
+6000 s after a start at any time but 0, on a host at 300 s. A defrost long
+enough to alarm (45 minutes, or 30 at mild outdoor air) that starts and ends
+inside that time is never reported. The old rule, whose NO_EVAL was the
+first hour after a start, reported it.
+
+**What the graph already does.** The guard gates the counted branch and
+nothing else, and the other two branches read no count:
+
+- `guardNoSkip` keeps `freqHigh` off the `Or` tree from the frame that reads
+  a skip until the window has refilled, so the count reaches `persist` only
+  while it is exact. In the first hour after a start at t = 0 it is the
+  starts since the start, a lower bound of the trailing hour's.
+- `tooLong` and `persist` keep `delayOnInit = true`: a condition already true
+  at a start is timed from the start, never assumed to have run.
+- `Or`, `And` and `TrueDelay` are monotone, so lower bounds into the tree give
+  a lower bound out.
+
+So `yFault` is a lower bound, at every frame, of what a host with every frame
+and the whole history reads. A true `yFault` is a fault whatever
+`yWindowValid` says; only a false one needs the window. `yWindowValid` true
+still means that `yFault` equals that host's verdict.
+
+**Measured** with `oce` 0.12.0 built from `ENGINE_PIN` (`2fc24871`), which
+reproduces HP-0002's content id, receipt and eight replay witnesses frame by
+frame. Random traces (defrosts of 150 to 4800 s, 150 to 5400 s apart;
+outdoor air at −5, 2 or 10 °C, in steps 1800 to 14400 s apart), each beside a
+reference run that has every frame from t = 0, at least 9000 s before a
+restart, compared on the frames where the reference's own `yWindowValid` is
+true:
+
+| Runs | Frames compared | `yWindowValid` true, `yFault` not the reference's | `yFault` true, the reference's false |
+|---|---|---|---|
+| HP-0002 at 300 s: 2000 runs with one to three dropped frames, 2000 restarts without a snapshot on or off the sample grid | 392,879 | 0 | 0 where no dropped frame hid an input change; 105 frames in 35 runs where one did |
+| HP-0002 at 300 s, started at t = 0, the first 9000 s, against a reference with 20100 s of history | 31,000 | 0 | 0 |
+| HP-0002 at 60 s: 300 with drops, 300 restarts | 296,787 | 2: an alarm a frame late after a drop, which a faster host does not read as a skip | 0 |
+| The seven single-branch counter rules at their ticks, 300 runs each | 667,647 | 0 | 0 |
+
+All 105 frames come from the uncounted branches, in runs where a dropped frame
+hid an input change (952 of the 2000): the graph held a defrost, or mild
+outdoor air, through a frame on which the reference saw it end, so its delays
+ran on. Today's contract hides those frames in the skip's NO_EVAL; the old
+rule reported them. In the HP-0002 runs at 300 s, `yFault` was true while
+`yWindowValid` was false on 7,295 frames in 1,587 runs; 7,190 of them are true
+on the reference, and today's contract withholds them.
+
+### The options
+
+Each option was written on HP-0002's graph in scratch, validated and
+replayed; none is in the bundle.
+
+**(a) A fault output per branch.** `persistDuration`, on `tooLong ∨
+needless`, drives `yFaultDuration`; `persistFrequency`, on the guarded count,
+drives `yFaultFrequency`; `yFault` is their `Or`: "one group has held for
+1800 s". `yWindowValid` applies to `yFaultFrequency` alone. The uncounted
+output needs its own start-up bound, 2700 s after a start
+([below](#validity-of-the-uncounted-branches)), as a card precondition or
+another output.
+
+- The union loses its single persistence, which the reference states and the
+  card's deviation "One alarm delay on the disjunction" keeps. Measured: five
+  300 s defrosts starting from 3900 s to 6300 s, then one from 6900 s to
+  9000 s. Today's graph alarms from 8100 s to 8700 s and (a) never does: the
+  union holds for 1800 s, and neither group does on its own.
+- No committed scenario or witness moves: `yFault` is today's in all 17
+  scenarios and all 8 replay witnesses.
+- A variant keeps today's `yFault` and adds the two outputs as diagnostics.
+  Its `yFault` is today's (measured on the same 25 runs); the outputs only
+  say which group alarmed.
+
+**(b) One `yFault` and a validity output per branch.** Today's graph with
+`yDurationValid`, a `TrueDelay` of 2700 s on `true`, beside `yWindowValid`,
+which then speaks for the counted branch. The host can report a true
+`yFault` only because the graph gates the counted branch, which is (c)'s
+reading, and `yWindowValid` true implies `yDurationValid` true:
+`yWindowValid` is false for at least 3600 s after any start. So the new
+output never changes a three-state result. It tells a richer host that the
+uncounted part is evaluated and clear.
+
+**(c) Read today's outputs three-valued.** The graph gates only the counted
+branch with the window's guard, as today's graph already does, so no block
+or connection changes. The host reads a true `yFault` as FAULT whatever
+`yWindowValid` says, and a false one as CLEAR only while `yWindowValid` is
+true. NO_EVAL then means "not cleared": the branches the host can evaluate
+are clear, and the counted branch is not evaluated. It never hides a fault
+the graph can establish.
+
+- The output descriptions are records, which the content id does not cover.
+  Rewritten, they leave `oce:canon1:96fe2ea5…` and the receipt byte for byte
+  as they are, and change the CXF bytes (measured).
+- *(c′)* gates the counted branch with all of `yWindowValid` (`guardValid`)
+  instead of `guardNoSkip`. It is sound too, and loses alarms: every
+  frequency alarm after a NO_EVAL period comes 1800 s later, because the
+  persistence restarts when the gate opens. It moves 6 of the 8 replay
+  witnesses (after a dropped frame, from 8700 s to 10500 s) and none of
+  the 17 scenarios.
+
+**(d) Two rules.** HP-0002 keeps the frequency branch, its persistence and
+`yWindowValid`, and loses its outdoor-air input. HP-0009, the next free id,
+takes `tooLong`, `mildOat` and `needless` with their own 1800 s persistence
+and no window, so it owes no witness folder (W-10). It owes the same 2700 s
+start-up bound as (a), loses the union's single persistence as (a) does, and
+turns one reference card into two.
+
+**Host results.** F is FAULT, C CLEAR and N NO_EVAL. Today and (c), on
+`yFault` and `yWindowValid`; (b) and (c′) read as (c):
+
+| `yFault` | `yWindowValid` | Today | (c) |
+|---|---|---|---|
+| true | true | F | F |
+| false | true | C | C |
+| true | false | N | F |
+| false | false | N | N |
+
+(b)'s third output never changes the result; `yWindowValid` true with
+`yDurationValid` false cannot occur:
+
+| `yFault` | `yWindowValid` | `yDurationValid` | (b) |
+|---|---|---|---|
+| true | either | either | F |
+| false | true | true | C |
+| false | false | true | N: the uncounted part is evaluated and clear |
+| false | false | false | N |
+
+(a), and (d) read as one rule: each group has a state, and the rule's is
+their three-valued `Or`. The uncounted state is F when `yFaultDuration` is
+true, C once the start-up bound has passed, N before it. The counted state
+is F when `yFaultFrequency` is true, C when `yWindowValid` is true, N
+otherwise.
+
+| Uncounted group, then counted group: | F | C | N |
+|---|---|---|---|
+| F | F | F | F |
+| C | F | C | N |
+| N | F | N | N |
+
+The bound has always passed while `yWindowValid` is true, so the rule's
+result under (a) is (c)'s on `yFault = yFaultDuration ∨ yFaultFrequency`.
+What (a) and (d) add is each group's own state: a site sees the uncounted
+branches clear from 2700 s after a start, and which group alarmed. Read as
+two rules, (d)'s HP-0002 has today's table or (c)'s, and HP-0009 reads F on
+a true `yFault`, C on a false one once the start-up bound has passed, and N
+before it.
+
+**What each option changes:**
+
+| | (a) | (b) | (c) | (d) |
+|---|---|---|---|---|
+| HP-0002's blocks | two persistences and an `Or` replace one persistence | + one `TrueDelay` | none | split into two graphs |
+| Outputs | + `yFaultDuration`, `yFaultFrequency`, and a start-up flag or a precondition | + `yDurationValid` | descriptions only | HP-0002 loses an input; HP-0009 has two inputs and `yFault` |
+| Content id | changes: **Breaking (identity)** | changes: **Breaking (identity)** | unchanged: **Rule behaviour** | HP-0002's changes; HP-0009 is new |
+| SCHEMA | a branch verdict among the output kinds, the three-valued `Or`; W-14 lets a replay witness's frames state outputs beyond `yFault` and `yWindowValid` | (c)'s reading, a branch-validity kind, W-14 | the meaning of `yWindowValid` and the soundness condition below | none for HP-0009; HP-0002 as today or as (c) |
+| Card | outputs, Detection Logic, preconditions, the deviation on one persistence | outputs, preconditions | output descriptions, preconditions, Detection Logic, Deviations | a new card; HP-0002's narrowed; `related`, the family index, the playbook |
+| Registry | regenerated | regenerated | file digests only | one more row |
+| Semantic subjects fixture | two or three output rows more | one output row more | two output descriptions | HP-0002 one input row fewer; three rows for HP-0009 |
+| Points dictionary | none | none | none | none |
+| Binding evidence | re-pin of HP-0002's base request: `c`, `g` and the CXF digest | as (a) | as (a) | not a re-pin: HP-0002's answer loses an input, and HP-0009 adds a request and an answer (140 baseline requests, 162 envelopes) |
+| Witnesses | re-blessed, with replays that state the new outputs | re-blessed | two new replay witnesses | HP-0002's re-blessed without the outdoor-air column |
+| Engine | no copy of HP-0002 and no receipt of it (checked on the Engine's `development`) | as (a) | as (a) | as (a) |
+
+### The measured cases
+
+Frames every 300 s, outdoor air at −5 °C. The reference has every frame and
+the whole history. Every graph, the old one included, reads `yFault` the
+same in both cases; the options differ in what the host reports.
+
+| | Case 1: frame 19500 s dropped; a defrost from 20100 s to 24300 s | Case 2: a restart without a snapshot at 50000 s, frames from it; a defrost from 51000 s to 55200 s, seen from 51200 s to 55100 s |
+|---|---|---|
+| `yFault` of every graph and of the reference | 22800–24000 s | 53900–55100 s |
+| `yWindowValid` | false 19800–25200 s | false to 55700 s |
+| Old rule, NO_EVAL for the first hour | FAULT 22800–24000 s | NO_EVAL to 53300 s; FAULT 53900–55100 s |
+| Today | NO_EVAL 19800–25200 s: 5 alarm frames withheld | NO_EVAL to 55700 s: 5 alarm frames withheld |
+| (a) as a rule, (b), (c), (c′) | NO_EVAL 19800–22500 s; FAULT 22800–24000 s; NO_EVAL 24300–25200 s | NO_EVAL to 53600 s; FAULT 53900–55100 s; NO_EVAL 55400–55700 s |
+| (a) and (d), uncounted group | FAULT 22800–24000 s, CLEAR before and after it | NO_EVAL to 52400 s, the 2700 s bound; FAULT 53900–55100 s |
+| Against the reference | no false alarm and no false clear under any option | the same |
+
+With frames back on the grid after the restart (50000 s, 50100 s,
+50400 s, …) the alarm is 53700–54900 s, and the options compare the same way.
+
+Against the old rule every option recovers both alarms. (b), (c) and (c′) keep
+a longer NO_EVAL before a clear: 5700 s after a skip and 5700 to 6000 s after
+a start at any time but 0, where the old rule had none after a skip and an
+hour after a start. (a) and (d) report the uncounted group clear from 2700 s
+after a start. In the 17 scenarios, (a), (b), (c) and (c′) report five
+first-hour alarms that today and the old rule hold back:
+`mild_oat_advances_the_alarm` from 1800 s; `defrost_overlong`,
+`oat_exactly_at_the_mild_threshold` and `alarm_clears_when_defrost_ends` from
+2700 s instead of 3600 s; and `defrost_released_one_tick_later` at 2700 s,
+which neither today nor the old rule reports. The other 12 scenarios and all 8
+replay witnesses report the same under (a), (b), (c) and today; (c′) moves 6
+witnesses, above.
+
+### Validity of the uncounted branches
+
+**Mild weather.** `needless` is `Defrost_Status ∧ mildOat`. It reads no count,
+and its only timing is `persist`. It belongs with `tooLong` in the uncounted
+group. The card's deviations already say what it adds at the defaults: a
+cycle long enough to persist it has passed `tooLong`'s delay too, so it
+brings the alarm 900 s forward and reaches no verdict of its own.
+
+**After a start the delays are lower bounds.** A defrost already running at
+a start is timed from the start. Restarts without a snapshot at 50000 s
+during a defrost, frames every 300 s, the uncounted group alone, for each
+choice of `delayOnInit` on `tooLong` and on `persist` (the bundle's is
+true, true):
+
+| Defrost | Reference alarm | true, true | false, false | true, false | false, true |
+|---|---|---|---|---|---|
+| 47000–52700 s, 3000 s old | 50000–52400 s | none: missed | 50000–52400 s | none | 51800–52400 s |
+| 49900–50600 s, 100 s old | none | none | 50000–50300 s: false | none | none |
+| 49000–54000 s, 1000 s old | 51800–53900 s | 52700–53900 s: 900 s late | 50000–53900 s: 6 frames false | 52700–53900 s | 51800–53900 s |
+| 49900–53000 s, 100 s old | 52700 s | 52700 s | 50000–52700 s: 9 frames false | 52700 s | 51800–52700 s: 3 frames false |
+| 49000–51500 s at 10 °C, 1000 s old | 50900–51200 s | none: missed | 50000–51200 s: 3 frames false | 50000–51200 s: 3 frames false | none |
+
+In these cases only true, true never alarms where the reference is clear, and
+only false, false never misses, as the blocks imply. The bundle keeps true,
+true. Its alarm comes up to the defrost's age at the start late, or not at all
+when the defrost ends within 2700 s of the start (1800 s at mild outdoor air).
+A false `yFault` from the uncounted group is therefore a clear only from
+`tooLong.delayTime + persist.delayTime` = 2700 s after a start, or from the
+first frame after a start on which `Defrost_Status` is false. The 2700 s bound
+is measured: in the 2000 restart runs the uncounted output never differed from
+the reference from 2700 s on.
+
+- Under (b) and (c) `yWindowValid` already covers it: it is false for at
+  least 3600 s after any start. The card states the reason; the host
+  contract gains no term. No restart case above gives a false clear under
+  (c).
+- Under (a) and (d) the uncounted output needs the bound itself, as a card
+  precondition or an output. Without it the restart cases give 9, 3 and 2
+  false-clear frames.
+
+**After a dropped frame a chained delay is a frame late.** A dropped frame on
+which `tooLong` would have matured starts `persist` a frame later, so the
+alarm comes a frame late: 13200 s instead of 12900 s for a defrost from
+10000 s. Under (c) that frame reads NO_EVAL; under (a) and (d) the uncounted
+group reads clear. The random runs show 27 such frames with no input change
+hidden. The old rule had the same lag.
+
+### Other rules with the same shape
+
+Event blocks occur only in the 11 rules of [the routines](#the-routines). A
+scan of today's graphs finds:
+
+- **HP-0002** is the only rule that ORs a counted branch with branches that
+  read no count.
+- **Seven single-branch rules.** AHU-0004, CHW-0009, FCU-0001, HW-0001,
+  PMP-0004, RTU-0001 and TOWER-0003 run the guarded count, with or without a
+  persistence, straight to `yFault`; FCU-0001 also gates it with the window's
+  full term. Their `yFault` is a lower bound for the same reasons (measured
+  above). It is true while `yWindowValid` is false only in the first hour
+  after a start at t = 0: CHW-0009's `warmup_four_starts_assert_raw` (1200 to
+  3540 s), PMP-0004's `warmup_rate_raw_asserts` (1500 to 3540 s), and the
+  float-noise replays of CHW-0009, PMP-0004, RTU-0001 and TOWER-0003 (37, 31,
+  4 and 10 frames). After a skip or another start the gated count and the
+  restarted persistence keep `yFault` false until `yWindowValid` returns.
+- **The three hunting rules, not yet migrated ([#268](https://github.com/jscott3201/open-control-library/issues/268)).**
+  HW-0011, VAV-0005 and VFD-0004 AND each counted lane with an amplitude
+  lane, a `MovingAverage` of the absolute deviation that the design keeps.
+  The amplitude lane needs no register, but it is not a lower bound in its
+  first window, where the average divides by elapsed time. Under (c)'s
+  reading their graphs must hold `yFault` false while that window fills, an
+  `And` with the window's full term that #268 places; after a skip the gated
+  count already does. (c)'s reading then equals today's for them. A quiet
+  amplitude lane proving a clear while the count is unknown, the mirror of
+  HP-0002's case, needs an upper-bound output: not now.
+
+**The soundness condition** (c) rests on, for a rule with `yWindowValid`:
+each counted high reaches `yFault` only through the guard's no-skip term;
+every other branch is a lower bound at every frame (delays with
+`delayOnInit = true`, a count that never exceeds the full history's, so
+frame 0 is not counted, and no average over a partial window); and the
+blocks between them and `yFault` are monotone.
+
+### Recommendation
+
+**(c), for every rule that has `yWindowValid`.** It recovers both cases of
+#282 exactly, with no false alarm and no false clear against the reference,
+and with no change of logic, identity or outputs, no change of witness
+format and no binding answer that moves. It keeps the reference's single
+persistence on the union, which (a) and (d) lose. (b) breaks the identity
+for an output that changes no result, and (c′) delays every frequency alarm
+after a NO_EVAL period.
+
+One meaning of `yWindowValid` across the library, not HP-0002's alone: a host
+reads the flag the same way on every rule, and the seven single-branch rules
+already meet the condition (measured). They then report a lower-bound alarm
+in the first hour after a start at t = 0, which today waits for the window.
+
+What (c) costs:
+
+- **What a site sees changes.** An alarm during NO_EVAL is reported: on
+  HP-0002 an overlong or mild-weather defrost after a skip or a start, and on
+  the single-branch rules a first-hour alarm after a start at t = 0.
+- **A hidden input change can alarm during NO_EVAL.** A dropped frame that
+  hides the end of a defrost lets its delays run on (35 of the 2000 random
+  runs with dropped frames at 300 s), as under the old rule and on any rule
+  with a `TrueDelay`. Today's contract hides it only on a host at 300 s,
+  where every dropped frame is a skip; SCHEMA leaves data quality to the
+  host.
+- **No branch is named.** The host reports the rule, not which branch
+  alarmed. The card already sends all three branches to one service call. If
+  sites need the branch, (a)'s variant that keeps today's `yFault` adds it
+  later as diagnostics, with an identity break.
+
+### Decisions
+
+The owner's, because they change what a site sees or the card contract of
+every rule:
+
+1. Adopt (c): a true `yFault` is a fault whatever `yWindowValid` says, and a
+   false one is a clear only while `yWindowValid` is true. #282 proposes
+   the duration branch's own output or validity flag, (a) or (b); (c)
+   departs from that text.
+2. Its scope: every rule with `yWindowValid`, the hunting rules once #268
+   meets the soundness condition, or HP-0002 alone.
+3. Accept that a dropped frame that hides an input change can raise an alarm
+   during NO_EVAL, as the old rule could.
+4. Whether sites need to know which branch alarmed. If so, (a) or (d), each
+   with an identity break, and (d) with a new rule id and binding answers
+   that move.
+
+The lead's, as mechanics:
+
+- the card and SCHEMA wording, and where SCHEMA states the soundness
+  condition: a `reader` rule, with the witnesses below as its gated half;
+- the replay witnesses that pin a true `yFault` during NO_EVAL, and the
+  mutant they kill: the uncounted branches gated by `guardNoSkip`, which is
+  equivalent at the bundle's clock;
+- the binding re-pin by the four recorded steps, and the fragments: a
+  **Rule behaviour:** entry and a migration note for hosts;
+- how #268 holds the hunting rules' `yFault` false while their first window
+  fills.
+
+### Per-branch build plan
+
+For (c) on every rule, one pull request, because the meaning of a shared
+output changes for the whole corpus at once, as AGENTS rule 4 asks of a
+SCHEMA change:
+
+1. **The reading, on the eight rules.**
+   - SCHEMA: the meaning of `yWindowValid` and the soundness condition.
+   - The eight cards and the output records of their graphs: descriptions,
+     preconditions, and HP-0002's Detection Logic and Deviations with the
+     start-up statement above. The CXF is re-emitted.
+   - HP-0002: two replay witnesses, case 1 and a restart during a defrost
+     (the 1000 s old case), each stating `yFault` true while `yWindowValid`
+     is false, and the mutant that gates the uncounted branches with
+     `guardNoSkip`.
+   - The registry regenerated, the semantic subjects fixture, the binding
+     re-pin of the eight base requests (`c`, `g` and the CXF digest), and
+     #282's other review items.
+   - It proves: every content id unchanged and every receipt reproduced
+     byte for byte; the new witnesses pass and kill the mutant; all 161
+     answer bodies byte-identical.
+2. **#268** builds the hunting rules to the condition. It is not a step of
+   its own.
+
+For (c) on HP-0002 alone, step 1 covers HP-0002, and SCHEMA names the rules
+whose flag has this meaning. For (a) or (d), step 1 is SCHEMA and the replay
+witness format (W-14) with their fixtures, and step 2 the bundle
+change with its identity break; for (d), a binding decision on #282 comes
+before the re-pin.
+
+**Argued, not measured,** in this section:
+
+- that the uncounted group is exact from the first frame after a start on
+  which `Defrost_Status` is false;
+- the single-branch rules' soundness at clocks other than their own;
+- the hunting rules, which are not migrated;
+- the reach of the random runs: one trace generator; one to three dropped
+  frames and restarts, at 300 s and 60 s; no longer gap and no jitter.
 
 ## Not verified
 
@@ -1368,3 +1770,7 @@ These claims are argued, not measured:
 - **The binary.** Every Engine run used a prebuilt `oce` 0.12.0 at
   `7be709bc`, not one built at `ENGINE_PIN`. It reproduces all 11 committed
   receipts byte for byte.
+  - *Erratum (2026-12-18, #282).* The runs of
+    [per-branch validity](#per-branch-validity) used `oce` 0.12.0 built at
+    `ENGINE_PIN` (`2fc24871`); what they argue rather than measure is listed
+    at the end of that section.
