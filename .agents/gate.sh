@@ -193,6 +193,7 @@ engine_step 'G36 reference matrices replayed (not deployment qualification)' \
   --oce target/gate/oce-tools/bin/oce \
   --report target/g36-reference-results.json
 engine_step 'synthetic FPU dataset fixture replayed with pinned oce' python3 -m unittest tools.dataset_harness.tests.fixture_replay -v
+engine_step 'sampled-counter writer output replayed with pinned oce' python3 -m unittest tools.lint.tests.sampled_counter_replay -v
 engine_step 'data package tests' cargo test --locked
 engine_step 'data package ships exactly its files (cargo package --list)' \
   python3 tools/lint/package.py --cargo

@@ -236,6 +236,9 @@ jobs:
       - name: Replay the synthetic FPU fixture with pinned oce
         run: python3 -m unittest tools.dataset_harness.tests.fixture_replay -v
 
+      - name: Replay the sampled-counter writer's PMP-0004 output with pinned oce
+        run: python3 -m unittest tools.lint.tests.sampled_counter_replay -v
+
       - name: Test the data package
         run: cargo test --locked
 
