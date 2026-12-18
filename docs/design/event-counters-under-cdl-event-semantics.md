@@ -2,12 +2,52 @@
 
 [Issue #260](https://github.com/jscott3201/open-control-library/issues/260).
 The Engine's [CDL semantics audit](https://github.com/jscott3201/open-control-engine/blob/development/docs/design/cdl-semantics-audit.md)
-ruled that this redesign lands before Engine slice 13, event iteration. Its
-order A puts slice 12, block-wise hold, first. This note proposes; it changes
-no bundle, card, vector or tool. Every decision that belongs to the owner is a
-numbered [question](#questions-for-the-owner) with the costs of each option.
+ruled that this redesign lands before Engine slice 13, event iteration
+([engine #1166](https://github.com/jscott3201/open-control-engine/issues/1166)),
+which waits on it. This note records the decided design and the
+measurements behind it. It changes no bundle, card, vector or tool; the
+[build plan](#build-plan) does, in PR-sized steps.
 
-## Decision in brief
+## Decisions
+
+The owner ruled on 2026-12-17. The record is
+[the decision comment on #260](https://github.com/jscott3201/open-control-library/issues/260#issuecomment-7825064611).
+
+1. **Sample period.** The counter samples at the tick each card is
+   commissioned at: option (iii).
+   - Each rule's card states the host clock condition.
+   - [Engine #1190](https://github.com/jscott3201/open-control-engine/issues/1190)
+     adds a facade helper that supplies nominal instants `t0 + k·period` to
+     a host.
+2. **Guard.** Strict, with the persistence term.
+   - Any skipped sample instant reads NO_EVAL until the window refills and
+     the persistence it restarts has run: W + Ts + P.
+   - Every rule gains the output `yWindowValid`.
+3. **Tick bands.** Retired, with `count_scale` and the start-value card
+   parameters.
+   - A bundle per extra tick ships only where a site needs one.
+   - The record names six start-value parameters. The cards hold seven,
+     listed under [the counter](#the-counter); `pre_u_start` is the CDL
+     block parameter they bind.
+
+The same record settles the remaining items on this note's recommendations:
+
+4. **First window and re-entry.** The host's NO_EVAL for a window after each
+   valid-state entry stays, as HW-0011's and VFD-0004's cards require, with
+   `yWindowValid` on every rule. An enable input is a follow-up issue.
+5. **Hunting comparator period.** Both comparator inputs are sampled at the
+   commissioned tick.
+6. **Evidence carriers.** Two kinds, both gated:
+   - clock witnesses under `evidence/<rule>/` that carry mutants;
+   - replay witnesses: a frame list, the replay trace and the expected
+     outputs.
+7. **Identity break.** One sub-issue per rule group: the 2 state-change
+   counters, the 6 start counters and the 3 hunting rules.
+8. **Hunting deadband.** A separate issue.
+9. **Upstream.** No request to OBC now. The registers stay longhand until
+   Engine slice 17.
+
+## The design in brief
 
 - **The counter.**
   - A free-running `Integers.OnCounter` counts the events.
@@ -16,25 +56,22 @@ numbered [question](#questions-for-the-owner) with the costs of each option.
   - A `Discrete.Sampler` and n chained `Discrete.UnitDelay` blocks read the
     count on one sample period Ts, with n·Ts = W, and the comparison is
     made as an Integer.
-- **The sample period and the host clock** (question 1). Ts is the tick the
-  card is commissioned at.
-  - The card then requires that no frame interval holds two sample
-    instants. Hosts that supply the nominal instants `t0 + k·period`, the
-    form the Engine's host contract already names, meet it at any phase.
+- **The sample period and the host clock.** Ts is the tick the card is
+  commissioned at.
+  - The card requires that no frame interval holds two sample instants.
+    Hosts that supply the nominal instants `t0 + k·period`, the form the
+    Engine's host contract already names, meet it at any phase.
   - Hosts that stamp real instants close to the grid do not, and read
-    NO_EVAL. An Engine helper that supplies nominal instants would serve
-    them.
+    NO_EVAL. The helper of engine #1190 serves them.
   - Engine slice 14 is expected to lift the condition. That is argued from
     the audit, not measured.
-- **The guard** (question 2). A guard built from CDL blocks detects a frame
-  interval that held more than one sample instant.
-  - The recommended form is strict: the rule reads NO_EVAL for W + Ts + P
-    after each skip, P being the counting lane's persistence.
-  - It is the only form measured with no silent error: in 175 cases on all 11
-    rules, covering dropped frames, gaps of up to 3 h and an event lost in a
-    dropped frame.
-  - A bounded hold, which keeps an alarm through one dropped frame, is the
-    alternative, with its measured silent errors.
+- **The guard.** A guard built from CDL blocks detects a frame interval that
+  held more than one sample instant.
+  - The rule reads NO_EVAL for W + Ts + P after each skip, P being the
+    counting lane's persistence.
+  - Strict was the only form measured with no silent error: in 175 cases on
+    all 11 rules, covering dropped frames, gaps of up to 3 h and an event
+    lost in a dropped frame.
 - **Blocks.** Every block is an existing CDL elementary block.
 - **Measured.**
   - In the Engine, on PMP-0004, the counter is exact to the frame against
@@ -42,13 +79,11 @@ numbered [question](#questions-for-the-owner) with the costs of each option.
     valid, on each of 24 host clocks. On 6 of them it is never valid.
   - On those clocks today's counter invents up to 12 alarm episodes, and
     never reports NO_EVAL.
-  - OpenModelica 1.25.1 agrees on what it was run on: AHU-0004's lane, the
-    review's PMP-0004 case under three registers, and the guard from three
+  - OpenModelica 1.25.1 agrees on what it was run on: AHU-0004's lane, a
+    PMP-0004 burst case under three registers, and the guard from three
     start times.
   - 12 of the 148 committed scenarios change: 10 first-window artefacts and
     2 alarms reported later.
-- **Owner.** Questions 1 to 3 are the owner's; 4 to 9 are proposed for the
-  lead to settle on their recommendations.
 - **[Not verified](#not-verified)** lists what is argued, not measured.
 
 ## The routines
@@ -181,7 +216,7 @@ Three variants of (c) were rejected.
   - It gives fractional counts between grid instants.
   - It extrapolates during warm-up.
 
-## Recommended counter
+## The counter
 
 ```
 status, or Change(u)
@@ -220,8 +255,13 @@ count → UnitDelay(Ts) → … → UnitDelay(Ts)   (n stages) ─┴→ Subtrac
     extrapolates.
 - **Frame 0.** `OnCounter` does not count a trigger already true at
   initialisation, in either OpenModelica or the Engine (the execution
-  profile's frame-0 rule). Six start-value card parameters therefore no
-  longer reach the verdict; question 3 proposes retiring them.
+  profile's frame-0 rule). The start-value card parameters therefore no
+  longer reach the verdict, and retire (decision 3): `initial_state`
+  (AHU-0004), `initial_operating_state` (FCU-0001), `initial_running_status`
+  (CHW-0009, PMP-0004, RTU-0001, TOWER-0003), `initial_above_mean` (VAV-0005,
+  VFD-0004), `initial_process_above_mean` (VFD-0004), and
+  `initial_firing_above_mean` and `initial_temperature_above_mean`
+  (HW-0011). Each binds a trigger block's `pre_u_start`.
 - **State per lane.**
   - In the Engine: n `UnitDelay` blocks of 5 state words each, one `Sampler`
     of 4, and the `OnCounter` count as an `i64`. The Real difference stays
@@ -276,12 +316,12 @@ to Ts − f late. The options:
 - **(ii) n·Ts = W + Ts.** Never misses a burst that some W window holds. It
   alarms, at some phases, on a burst up to Ts wider than that.
 - **(iii) Ts = f, the commissioned tick.**
-  - Exact to the frame at that tick, under the host clock of question 1.
+  - Exact to the frame at that tick, under the host clock of decision 1.
   - A faster host keeps the tick's resolution: onsets and clears up to
     Ts − f′ late.
   - A slower host fails the clock condition and reads NO_EVAL.
 - **(iv) Ts = 2f, n·Ts = W.** This is (i) with a band of one frame. It
-  tolerates any clock phase (question 1).
+  tolerates any clock phase.
 
 | Rule (lanes) | W | P | Tick f | (i) register; missed band | (ii) register; false band | (iii) register | (iv) register |
 |---|---|---|---|---|---|---|---|
@@ -304,8 +344,8 @@ the missed band is f wide, and 2f for VFD-0004.
 
 **Measured, at 60 s frames.**
 
-The review's PMP-0004 case: five starts at 7440, 8340, 9240, 10080 and
-10920 s, 2 min each. A window at frame resolution holds all 5, so the case
+A PMP-0004 burst case: five starts at 7440, 8340, 9240, 10080 and 10920 s,
+2 min each. A window at frame resolution holds all 5, so the case
 should alarm.
 
 | Counter | Engine | OpenModelica |
@@ -338,7 +378,7 @@ The committed vectors, at the committed clocks (148 scenarios):
 |---|---|
 | (i) | 18. With FCU-0001 replayed at 60 s, 19: its `burst_ages_out_of_window` alarms at 8700 s, after the window that starts at 8640 s. |
 | (ii) | 36. Its boundary scenarios flip to alarms, among them `half_open_window_boundary_clear` and `count_exactly_allowed`. |
-| (iii) as the review states it: Ts = 60 s for the 60 s rules, FCU-0001 at 300 s × 12 | 12 |
+| (iii) with Ts = 60 s for the 60 s rules and FCU-0001 at 300 s × 12 | 12 |
 | (iii) at every card's tick, FCU-0001 at 180 s × 20 | 12; FCU-0001 0/9 at 180 s and at 60 s |
 
 **Cost of (iii).**
@@ -458,11 +498,9 @@ hair above or below it, and the verdict flips.
 - The two period rows are also off its tuning, since k stayed 60.
 - It never reports NO_EVAL for any of this.
 
-The review's view that today's counter only degrades to a small bias is right
-about the count and wrong about the verdict.
+Today's counter thus errs only slightly in its count, but its verdict flips.
 
-**Dropped frames,** measured on PMP-0004 at 60 s frames (the review's check,
-reproduced):
+**Dropped frames,** measured on PMP-0004 at 60 s frames:
 
 | Design | Consecutive dropped frames never seen as a skip | Measured |
 |---|---|---|
@@ -483,11 +521,11 @@ instant.
 - This is argued from the audit and the issue's scope, not measured: the
   slice does not exist yet.
 
-**A host helper.** The cheapest way to make (iii) tolerate real instants now
-is a host or facade helper that supplies nominal instants.
-- It maps each poll to its scheduled instant `t0 + k·period`, so a missed
-  poll leaves a gap that the guard flags.
-- It is an Engine issue, with no Library change. It is not filed.
+**The host helper** ([engine #1190](https://github.com/jscott3201/open-control-engine/issues/1190))
+is the cheapest way to make (iii) tolerate real instants before slice 14.
+- It supplies nominal instants: it maps each poll to its scheduled instant
+  `t0 + k·period`, so a missed poll leaves a gap that the guard flags.
+- It needs no Library change.
 
 ## Skips and the guard
 
@@ -542,41 +580,45 @@ Constant(true) → TrueDelay(W, delayOnInit = true)                             
   - Nominal instants and the half-tick practice never land in the band.
 - **Cost.** 13 blocks per rule.
 
-**What the guard does with a skip.** Four designs (question 2). Each guard
-form also covers the persistence it restarts; see the next paragraph.
+**The guard** (decision 2) is strict, with a persistence term:
+
+```
+difference < 1.5 → TrueDelay(W)          = no skip; gates each lane's high before its persistence
+difference < 1.5 → TrueDelay(W + P)      = no skip, persistence covered
+yWindowValid = window full ∧ no skip, persistence covered
+```
+
+- `yWindowValid` is false for W + Ts + P after a skip.
+- P is the persistence on the counting lanes' path. Where P = 0 (CHW-0009
+  and PMP-0004) the two delays are one block.
+- **Blocks:** 165 over the 11 rules, with the 13-block detector per rule.
+
+**Why the persistence term.** A gated high restarts the persistence timer
+when it passes again.
+- Without the term, `yWindowValid` returns after W + Ts. The rule then reads
+  clear for up to P while the true verdict is an alarm.
+- That is a silent miss of 300 to 3600 s per skip, measured on the 9 rules
+  that have persistence.
+- The term keeps `yWindowValid` false for P more, at 1 `TrueDelay` per rule.
+
+**Forms compared.** Each was measured with its own persistence term:
 
 - **None.** Wrong verdicts for up to W after a skip, mostly false alarms,
   all silent.
-- **Strict.**
-  - Each lane's high is gated by no skip before its persistence.
-  - `yWindowValid` is false for W + Ts + P after a skip.
 - **Hold.**
   - A high that was true before the skip stays latched until the high falls
     (`Latch(u = And(high, no skip), clr = Not(high))`).
   - A high that rises during a stretch is held back, and `yWindowValid`
     goes false while one is held back, and for P after.
-  - Clear verdicts stay valid.
+  - Clear verdicts stay valid. 243 blocks.
 - **Bounded hold.**
   - Hold when the skip lost exactly one instant: the guard's step is 2.
-  - Strict when it lost more.
-  - The review sketched it, keeping clear verdicts valid after a longer gap.
-    This form makes them NO_EVAL for W + Ts + P, as strict does, because the
-    gap may have held events the count never saw.
-  - The two measured the same silent errors below, because no gap in the
-    matrix holds an event. The sketch reads the clear verdict at once after
-    a gap, and this form reads NO_EVAL (measured); that the sketch's clear
-    can then be wrong is argued.
-- **Blocks,** with the 13-block detector per rule, over the 11 rules: strict
-  165, hold 243, bounded hold 298.
-
-**Persistence restarts.** A gated high restarts the persistence timer when it
-passes again.
-- As built in round 2, strict let `yWindowValid` return after W + Ts. The
-  rule then read clear for up to P while the true verdict was an alarm.
-- That is a silent miss of 300 to 3600 s per skip, measured on the 9 rules
-  that have persistence.
-- Every guard above now keeps `yWindowValid` false for P more: 1
-  `TrueDelay` per rule.
+  - Strict when it lost more, for clear verdicts too, because the gap may
+    have held events the count never saw. 298 blocks.
+  - A variant that keeps clear verdicts valid after a longer gap measured
+    the same silent errors below, because no gap in the matrix holds an
+    event. It reads the clear verdict at once after a gap, where this form
+    reads NO_EVAL (measured); that its clear can then be wrong is argued.
 
 **Measured: dropped frames and gaps on all 11 rules.**
 - **Method.**
@@ -610,7 +652,7 @@ passes again.
   - HP-0002 5700 s;
   - FCU-0001 7380 s;
   - AHU-0004 7500 s.
-- **The review's two cases reproduce.**
+- **Two gap cases** show what hold does after a longer gap:
   - *Stale alarm.* PMP-0004, with gaps of 15 min, 1 h and 3 h: hold and no
     guard report an alarm for 2100 s after the resume, while the true count
     is 0.
@@ -618,9 +660,6 @@ passes again.
     guard raise an alarm of 14 to 16 frames after the resume. The latched
     high fed a persistence timer that counted model time across the gap.
   - Strict and the bounded hold report NO_EVAL in both.
-- **The review's single-drop check of its prototype** dropped no frame:
-  5900 s and 5960 s are not frame times at 60 s. The rows above measure
-  drops.
 - **Adding any of the guards** changes no committed scenario.
 
 **On host clocks** (PMP-0004, the 24 clocks above), the guards differ in
@@ -682,7 +721,7 @@ p = 0.5 and again with K and δ:
 
 Like today's card preconditions, it applies to the whole rule. That hides
 HP-0002's defrost-duration alarm from 2700 to 3600 s in its committed
-scenario (question 2's sub-option).
+scenario. Per-branch validity is a follow-up.
 
 **After slice 14,** a frame that spans several instants evaluates each one,
 up to the event budget, beyond which the Engine refuses with a typed error.
@@ -707,7 +746,7 @@ VFD-0004 was measured at 15 s frames, with a square wave from 1200 s:
 | 90, 120 and 240 s | Flagged | Flagged | Flagged |
 
 Today's counter sees crossings only at frames, so its bandwidth is already
-2·f. Sampling at the commissioned tick keeps that bandwidth (question 5).
+2·f. Sampling at the commissioned tick keeps that bandwidth (decision 5).
 
 **Frame independence.** On a 4 min square wave, a sampled 15 × 60 s counter
 gives identical counts at 20, 30 and 60 s frames while the signal swings.
@@ -722,14 +761,15 @@ gives identical counts at 20, 30 and 60 s frames while the signal swings.
 - Slice 12 replaces that behaviour, and with it these rules' values.
 
 **Ties.** A signal that settles on its own mean still chatters around it
-(question 8).
+(decision 8).
 
 ## Migration
 
-All 11 graphs were rewritten in scratch on the recommended design and
-replayed against their committed vectors at the committed clocks, with
-mutants removed. The design: (iii) at each card's tick, the status fed in
-directly, the comparators sampled at 60 s, and each guard form of question 2.
+All 11 graphs were rewritten in scratch on the decided design and replayed
+against their committed vectors at the committed clocks, with mutants
+removed. The design: (iii) at each card's tick, the status fed in directly,
+the comparators sampled at 60 s (the hunting rules' tick), and each guard
+form compared above.
 
 12 of 148 scenarios change, the same 12 with every guard form or none:
 - **10 first-window artefacts.** In each, the shipped counter extrapolates a
@@ -773,18 +813,17 @@ one stage short, one stage extra, and the `Sampler` bypassed.
   - It differs only when events fall off the Ts grid, which needs a faster
     clock than the bundle's one clock.
 - Each kind has a scenario that kills it, measured on PMP-0004:
-  - one stage short: a burst spanning W − f, on which the recommended
-    counter alarms;
+  - one stage short: a burst spanning W − f, on which the counter alarms;
   - one stage extra: a burst spanning exactly W, on which it stays clear;
   - bypass: a burst spanning exactly W with its events 30 s off the 60 s
     grid, at 30 s frames.
 
 **Every rule.**
 - **Identities.** All 61 documents change bytes and `verified.content_id`
-  (question 7).
+  (decision 7).
 - **Cards.**
-  - `count_scale`, the tick bands and six start-value parameters retire
-    (question 3).
+  - `count_scale`, the tick bands and the start-value parameters retire
+    (decision 3).
   - The host clock condition and the `yWindowValid` NO_EVAL become
     preconditions.
   - The warm-up section becomes the lower-bound statement.
@@ -799,8 +838,8 @@ one stage short, one stage extra, and the `Sampler` bypassed.
   | Shipped | 1.33 MB | |
   | (i) | 4.11 MB | 113 kB |
   | (ii) | 4.22 MB | 116 kB |
-  | (iii), the review's form | 5.88 MB | 156 kB |
-  | (iii) at each tick | 5.94 MB | 156 kB |
+  | (iii) with Ts = 60 s for the 60 s rules and FCU-0001 at 300 s × 12 | 5.88 MB | 156 kB |
+  | (iii) at each tick, the decided design | 5.94 MB | 156 kB |
   | (iv) | 4.27 MB | 113 kB |
   | (iii) at each tick, bounded hold instead | 6.91 MB | 178 kB |
 
@@ -812,46 +851,6 @@ one stage short, one stage extra, and the `Sampler` bypassed.
   - The longest registers, 60 stages in a graph, hold 300 state words.
 - **The Engine's fixtures.** The Engine's three `AHU-0004` fixtures are
   replaced from the migrated Library, as the audit plans.
-
-## Acceptance evidence for the migration
-
-1. **Re-blessing.** Each rule's vectors are re-blessed at its commissioned
-   tick. Every mutant is killed by the vectors or, for the bypass mutants, by
-   the carrier question 6 chooses.
-2. **A second frame period.** A faster clock that meets the host condition,
-   such as 60 s for the 300 s and 180 s rules or 30 s for the 60 s rules.
-   - Its scenarios include events off the Ts grid.
-   - For the 8 rules without a continuous class, expectations must agree at
-     every shared instant.
-   - The hunting rules wait for slice 12.
-3. **Added scenarios.** Per lane:
-   - changes on consecutive frames;
-   - a change on a sample instant;
-   - a start in a non-default state, with no count at t = 0;
-   - bursts spanning W − f, W, and W off the grid;
-   - a long run.
-4. **Skips and clocks.** The carrier of question 6 holds:
-   - a dropped frame, and two consecutive ones, before, during and after an
-     alarm;
-   - a gap of an hour or more with a stale count;
-   - an event lost inside a dropped frame;
-   - a slow host;
-   - a restart at a time other than 0;
-   - a jittered clock at the half-tick and around the grid.
-
-   Each states its `yWindowValid` and `yFault` frame by frame.
-5. **OpenModelica.** The pinned image runs each lane's counter and the guard
-   on two scenarios, with the 1 ms-earlier convention.
-   - The Integer verdict must be equal at every frame.
-   - The pilot and its rows are committed. The run is by hand, not in the
-     gate.
-6. **Engine slices.**
-   - For the 8 rules without a continuous class, no scenario outcome may
-     change at slices 12 and 13. Receipt bytes still change, because a
-     receipt records the Engine version.
-   - HW-0011, VAV-0005 and VFD-0004 keep `MovingAverage`, so slice 12
-     re-blesses their evidence. The same holds for AHU-0022 and SYS-0006,
-     the other Library rules with a continuous class.
 
 ## Engine gap
 
@@ -865,9 +864,9 @@ be authored. Four limits remain.
     diagnostics. It would cover every sampled block in any sequence, at no
     block cost. It is filed as
     [engine #1181](https://github.com/jscott3201/open-control-engine/issues/1181).
+  - It would not be CDL, so it would say nothing to another CDL tool.
   - The execution profile's span-warning sentence is filed as
     [engine #1188](https://github.com/jscott3201/open-control-engine/issues/1188).
-  - It would not be CDL, so it would say nothing to another CDL tool.
 - **Grid phase.** The sampled `Discrete` classes have no phase parameter in
   CDL: their first instant is computed from the start time.
   - `SampleTrigger` has a `shift`, but CDL has no triggered unit delay to
@@ -881,6 +880,283 @@ be authored. Four limits remain.
   event count from elementary blocks, because it has no transport delay. A
   grid-exact count is the most it can express. This is an upstream
   observation, not an Engine defect.
+
+## Alternatives considered
+
+Each option not chosen, with the measurement that decided against it. The
+sections above hold the full tables.
+
+**Sample period** (decision 1):
+- **(i) n·Ts = W.**
+  - Misses, silently, a burst within Ts − f of the boundary: 10 of the 20
+    PMP-0004 sweep runs that should alarm, and 2 of 21 episodes in the
+    random run.
+  - 18 committed scenarios change.
+- **(ii) n·Ts = W + Ts.** Alarms on bursts that no W window holds: 15 of the
+  25 sweep runs that should stay clear. 36 committed scenarios change.
+- **(iv) Ts = 2·tick.**
+  - Tolerates any clock phase, but misses silently within a tick: 2 of 22
+    episodes in the random run, and 18 to 27 wrong frames in 1500 on the 24
+    clocks.
+  - It does not see a single dropped frame.
+  - Moving to (iii) after slice 14 would be a second identity break.
+- **Candidates (a), (b) and (d), and three variants of (c),** are in
+  [Candidates](#candidates).
+
+**Host clock requirement** (decision 1):
+- **Nominal instants only.** It turns away hosts at the half-tick, which
+  measured 99.9 to 100% valid, for no gain.
+- **No requirement.** A host stamping real instants around the grid reads
+  NO_EVAL on every frame, measured from ±1 ms to ±29 s.
+
+**Guard** (decision 2):
+- **None.** Silent errors on 3 to 11 rules per kind of gap, up to 5700 s.
+- **Hold.** Stale and invented alarms after gaps of two frames or more: on
+  up to 11 rules, up to 5700 s.
+- **Bounded hold.**
+  - It keeps an alarm visible through one dropped frame, but its silent
+    errors are late clears of up to 300 s on 3 rules, and a one-frame state
+    lost in a dropped frame on 2 rules, up to 2880 s.
+  - Closing the second would need a two-frame dwell precondition, which a
+    committed scenario of each of the 8 rules without a continuous class
+    breaks.
+- **A stage n − 1 comparison** that spans exactly W through one merge was
+  argued and not built; the bounded hold covers the same case.
+- **Per-branch validity for HP-0002.** It would keep the defrost-duration
+  branch valid through a skip and the first window, for one more output and
+  binding. Not now.
+
+**Tick bands** (decision 3):
+- **One bundle per supported tick** for every rule. It triples bundles,
+  vectors and mutants for the affected rules.
+- **A `sample_period` parameter.** Set alone, it silently gives a window of
+  n·Ts′.
+
+**The remaining items:**
+- **First window (decision 4).**
+  - An enable input replacing the full-window timer's `Constant(true)` needs
+    a host-computed flag that the point binding does not model today; it is
+    a follow-up.
+  - A counter reset on entry is not viable: the register still holds
+    pre-reset counts, so the window count goes negative for W, and CDL's
+    `UnitDelay` has no reset.
+- **A fixed 60 s comparator (decision 5).** Blind to 30 s and 60 s periods
+  at a 15 s tick.
+- **Evidence (decision 6).**
+  - Dropping the bypass mutants leaves nothing that pins the `Sampler`.
+  - A per-scenario clock or frame list in the bundle changes the Engine's
+    `oce/vectors/v1`. It is an Engine issue, to file only if per-scenario
+    frames should live in the bundle.
+- **Identity break (decision 7).**
+  - One migration PR puts all 61 documents into one change, which is harder
+    to verify than one group at a time.
+  - New rule ids beside the old ones break the change-in-place rule.
+- **Hunting deadband now (decision 8).** It changes the rules' meaning
+  inside the migration.
+- **A windowed-count block from OBC now (decision 9).** An outside
+  dependency with no date, which would not change this design.
+
+## Build plan
+
+Each step is one PR and one sub-issue of #260. "Starts now" means the step
+needs nothing from the Engine beyond the current `ENGINE_PIN`.
+
+| Step | Touches | Depends on | Engine work it waits for |
+|---|---|---|---|
+| 1. Register and guard writer | `tools/` | none | none: starts now |
+| 2. Clock witnesses | `SCHEMA.md`, `tools/lint/`, the gate | none | none: starts now |
+| 3. Replay witnesses | `SCHEMA.md`, `tools/`, the gate | none | none: starts now |
+| 4. State-change counters | AHU-0004, FCU-0001 | 1, 2, 3 | none; must land before engine #1166 |
+| 5. Start counters | CHW-0009, HP-0002, HW-0001, PMP-0004, RTU-0001, TOWER-0003 | 1, 2, 3; after 4 | none; must land before engine #1166 |
+| 6. Hunting rules | HW-0011, VAV-0005, VFD-0004 | 1, 2, 3; after 4 | none to land, before engine #1166; second-clock evidence in step 9 |
+| 7. OpenModelica cross-check | `evidence/<rule>/` for the 11 rules | 4, 5, 6 | engine #1187 |
+| 8. Cards name the helper | the 11 cards, replay witnesses | 4, 5, 6 | engine #1190 |
+| 9. Pin advances past slices 12 and 13 | `ENGINE_PIN`, the 11 rules' receipts and witnesses | 4, 5, 6 | engine #1165, then #1166 |
+| 10. The clock condition after slice 14 | the 11 cards and witnesses | 9 | engine #1167 |
+
+**Before step 4: two points to settle.**
+- **Timer start values.** The guard's two no-skip delays use
+  `delayOnInit = false`, so a rule with no skip is valid from the end of
+  the first window. SCHEMA's reader rule sets `delayOnInit = true` on every
+  `TrueDelay`.
+  - With `true` the delays would gate each high and hold `yWindowValid`
+    false for W + P from start-up. That changes the start-up behaviour and
+    was not measured.
+  - So either SCHEMA records an exception for delays that wait out the
+    absence of a skip, or step 4 measures the `true` form on the committed
+    scenarios.
+- **Window parameters.** Under (iii) the counting window is n·Ts in the
+  graph. A card parameter that sets it today can no longer do so:
+  `count_window`, `evaluation_window` or `eval_window`.
+  - In the hunting rules the same parameter also sets the `MovingAverage`
+    mean lanes. Tuning it alone would part the two windows.
+  - Following decision 3's reasoning, the window is stated as fixed in all
+    11 cards. Decision 3's record does not name these parameters.
+
+**1. Register and guard writer.** One tool writes, from a rule's Ts, n,
+limits, lanes and P:
+- each lane's register;
+- the strict guard and `yWindowValid`;
+- the three register mutants per lane: one stage short, one stage extra,
+  and the `Sampler` bypassed.
+
+The registers run to 60 stages per lane and the guard adds 165 blocks over
+the 11 rules, across 61 documents and 39 new mutants. Writing them by hand
+invites transcription errors.
+- **Proof:** unit tests. Its PMP-0004 output passes G-1 and G-2 and
+  reproduces the measured verdicts on the committed vectors.
+
+**2. Clock witnesses (decision 6).** A SCHEMA rule and a gate step for
+witness vectors under `evidence/<rule>/`.
+- A witness runs at a clock other than the bundle's, carries the mutants it
+  must kill, and runs with the pinned `oce verify`.
+- A faster-clock witness kills the bypass mutants. A slower-clock witness
+  pins the NO_EVAL.
+- **Proof:** lint tests, and a fixture witness that kills a planted bypass
+  mutant and fails on a wrong expectation.
+
+**3. Replay witnesses (decision 6).** A SCHEMA rule and a gate step for a
+committed frame list, the `oce replay` trace and the expected outputs.
+- `yFault` and `yWindowValid` are given frame by frame.
+- A replay witness also names the mutants it must kill. Only a replay can
+  express a skip, so only a replay can kill a guard mutant.
+- **Proof:** a fixture witness with a dropped frame and a gap, which a
+  planted mutant without the guard fails.
+
+**4 to 6. The rule groups.** Each group step carries, for every rule in it:
+- **Graph.**
+  - The counter at the commissioned tick, from the
+    [sample-period table](#sample-period-which-way-the-window-errs).
+  - The `Edge` lanes take the status directly.
+  - The strict guard with its persistence term.
+  - The new output `yWindowValid`, which the card describes as an
+    evaluability flag.
+- **Card.**
+  - `count_scale`, the tick band and the start-value parameters retire.
+  - The window parameter is stated as fixed.
+  - The host clock condition and the `yWindowValid` NO_EVAL become
+    preconditions.
+  - The warm-up section becomes the lower-bound statement.
+- **Mutants.**
+  - The existing mutants in their new forms, from the
+    [migration table](#migration).
+  - The three register mutants per lane.
+  - Two guard mutants: the guard removed, and the persistence term removed.
+- **Vectors,** re-blessed at the commissioned tick. Per lane they add:
+  - changes on consecutive frames;
+  - a change on a sample instant;
+  - a start in a non-default state, with no count at t = 0;
+  - bursts spanning W − f and exactly W;
+  - a long run.
+- **Clock witnesses (step 2).**
+  - A faster clock: 60 s for the 300 s and 180 s rules, 30 s for the 60 s
+    rules. Its scenarios include events off the Ts grid, and it kills the
+    bypass mutants.
+  - A slower clock, which reads NO_EVAL.
+  - For the 8 rules without a continuous class, expectations agree at
+    every shared instant.
+- **Replay witnesses (step 3).** Each states `yFault` and `yWindowValid`
+  frame by frame. Together they kill the guard mutants. They cover:
+  - one dropped frame and two consecutive ones, before, during and after
+    an alarm;
+  - a gap of an hour or more;
+  - an event lost inside a dropped frame;
+  - a restart without a snapshot at a time other than 0;
+  - a jittered clock at the half-tick, which reads valid, and around the
+    grid, which reads NO_EVAL.
+- **Proof.**
+  - The receipts show every mutant caught.
+  - The witnesses pass in the gate.
+  - The scenarios that change are exactly those listed below.
+- **A Breaking (identity) fragment and a migration note.** Hosts bind
+  `yWindowValid`, stop setting the retired parameters, and meet the clock
+  condition.
+
+- **4. State-change counters:** AHU-0004 at 300 s × 12, FCU-0001 at 180 s ×
+  20.
+  - AHU-0004 `sustained_thrash` alarms 35 min later. FCU-0001 changes no
+    scenario.
+  - Retires `initial_state` and `initial_operating_state`.
+  - FCU-0001's deviation, that `OnCounter` forces a tumbling count, becomes
+    false.
+  - FCU-0001's `yWindowFull` is the guard's full term; `yWindowValid`
+    replaces it, so the rule has one evaluability flag.
+  - The Engine then replaces its three `AHU-0004` fixtures from this step,
+    before its slice 13.
+- **5. Start counters:** CHW-0009, PMP-0004, RTU-0001 and TOWER-0003 at
+  60 s × 60; HP-0002 and HW-0001 at 300 s × 12.
+  - One scenario changes in each of CHW-0009, HW-0001, PMP-0004, RTU-0001
+    and TOWER-0003; HP-0002 changes none.
+  - Retires `initial_running_status`.
+  - PMP-0004's `count_running_samples` mutant becomes
+    `And(status, SampleTrigger(Ts))`. That form was not run, and
+    `SampleTrigger`'s semantics move with engine #1187 and slice 13, so
+    step 9 checks it again.
+  - HP-0002's defrost-duration branch reads NO_EVAL with the rule.
+  - If review repeats, the step splits by tick, into the four 60 s rules
+    and the two 300 s rules.
+- **6. Hunting rules:** HW-0011 at 2 × 60 s × 30, VAV-0005 at 60 s × 30,
+  VFD-0004 at 2 × 60 s × 15.
+  - Both comparator inputs are sampled at the commissioned tick. The mean
+    and amplitude lanes stay `MovingAverage`.
+  - Scenarios that change: HW-0011 3, VAV-0005 2 (`severe_hunting` alarms
+    7 min later), VFD-0004 1.
+  - Retires `initial_above_mean`, `initial_process_above_mean`,
+    `initial_firing_above_mean` and `initial_temperature_above_mean`.
+  - The second-clock agreement waits for step 9, because `MovingAverage`
+    depends on the frame period until slice 12. At 30 s three boundary
+    scenarios change today.
+
+**7. OpenModelica cross-check.** Waits for engine #1187, so that the
+committed rows are taken once, on the image the Engine's tables use.
+- The pinned image runs each lane's counter and the guard on two scenarios,
+  with the 1 ms-earlier convention.
+- The Integer verdict must be equal at every frame.
+- The pilot and its rows are committed under `evidence/<rule>/`. The run is
+  by hand, not in the gate.
+- The counter and the guard act only on a sample's rise, so 1.25.1 is not
+  expected to differ (argued). It is no substitute for the committed rows.
+
+**8. Cards name the helper.** Waits for engine #1190.
+- The 11 cards' clock condition names the helper as the way a host that
+  stamps real instants meets it.
+- A replay witness with real, jittered instants through the helper reads
+  valid.
+
+**9. Pin advances past slices 12 and 13.** These are the Library's ordinary
+pin-advance PRs; this step lists what they must show for the 11 rules.
+- **Past slice 12 (engine #1165):**
+  - The 8 rules without a continuous class keep every scenario outcome.
+    Receipt bytes change, because a receipt records the Engine version.
+  - The 3 hunting rules re-bless their `MovingAverage` evidence and add the
+    second-clock witnesses.
+  - AHU-0022 and SYS-0006, the other Library rules with a continuous class,
+    re-bless with them.
+- **Past slice 13 (engine #1166):**
+  - No scenario outcome of the 11 rules changes.
+  - PMP-0004's `SampleTrigger` mutant is still caught.
+
+**10. The clock condition after slice 14.** Waits for engine #1167 and a pin
+advance past it.
+- Re-run the 24 clocks and a re-anchored gap on PMP-0004, then on one rule
+  of each group.
+- If every clock is exact, the cards drop the clock condition. The guard
+  stays for re-anchored gaps.
+- The lapse is argued today; this step measures it.
+
+**Follow-up issues, not steps:**
+- the hunting deadband (decision 8);
+- the enable input (decision 4);
+- per-branch validity for HP-0002;
+- per-scenario frames in the vector format, an Engine issue, only if
+  wanted;
+- `UnitDelay del[n]` and SCHEMA G-12 when slice 17
+  ([engine #1170](https://github.com/jscott3201/open-control-engine/issues/1170))
+  lands.
+
+The merged-instant diagnostic is
+[engine #1181](https://github.com/jscott3201/open-control-engine/issues/1181).
+It complements the guard and is no dependency of any step.
 
 ## Not verified
 
@@ -907,8 +1183,8 @@ These claims are argued, not measured:
   phases each for two jitters.
 - **Real hosts.** No real host's stamping practice was surveyed. Whether the
   hosts the Library must serve supply `t0 + k·period` is the owner's fact
-  (question 1).
-- **The host helper** is a proposal: not filed, not built.
+  (decision 1).
+- **The host helper** is filed as engine #1190, not built.
 - **The guard matrix's reach.**
   - One scenario per rule.
   - One alignment per gap, and three positions.
@@ -925,8 +1201,9 @@ These claims are argued, not measured:
 - **The OpenModelica version.** Every OpenModelica run used the Engine's
   pinned 1.25.1, which keeps a sample true through the whole event
   iteration; 1.27 fixed it.
-  - The counter, the guard and the review case act only on a sample's rise,
-    through `Sampler` and `UnitDelay`, so they are not expected to change.
+  - The counter, the guard and the PMP-0004 burst case act only on a
+    sample's rise, through `Sampler` and `UnitDelay`, so they are not
+    expected to change.
   - The rejected `TriggeredMovingMean` pilots (19 of 25 frames different)
     are driven by `SampleTrigger`, and rest on 1.25.1's behaviour.
   - None was rerun on 1.27.2 or later, where the Engine is moving
@@ -942,180 +1219,13 @@ These claims are argued, not measured:
   size. The register mutants' 3.7 MB is an estimate.
 - **The diagnostic.** The proposed Engine diagnostic, and what it would
   give a host.
-- **Question 4's gated and reset counters.** Argued from the CDL sources.
+- **Decision 4's enable input and reset counter.** Argued from the CDL
+  sources.
+- **The guard's delays with `delayOnInit = true`.** The start-up behaviour
+  of that form, raised before step 4 of the build plan, was not run.
 - **The G36 attributions.** AHU-0004's clause, and the statement that
   Addendum u to G36-2018 and Addendum p to G36-2021 keep the sliding hour,
   were read from licensed text that this repository cannot hold.
 - **The binary.** Every Engine run used a prebuilt `oce` 0.12.0 at
   `7be709bc`, not one built at `ENGINE_PIN`. It reproduces all 11 committed
   receipts byte for byte.
-
-## Questions for the owner
-
-Questions 1 to 3 are the owner's. Questions 4 to 9 are proposed for the lead
-to settle on their recommendations. The round-2 numbering mapped as follows:
-- 1 and 2 → 1;
-- 3 → 2;
-- 7 → 3;
-- 4, 5 and 6 unchanged;
-- 8 → 7, 9 → 8, 10 → 9.
-
-### For the owner
-
-1. **Which hosts must the Library serve before Engine slice 14, and do they
-   supply `t0 + k·period`?** The answer chooses the sample period and what
-   the card requires of the host clock. Measured in the Engine unless marked
-   argued.
-
-   | | (iii) Ts = tick | (iv) Ts = 2·tick | (i) n·Ts = W | (ii) n·Ts = W + Ts |
-   |---|---|---|---|---|
-   | Errors at the tick, exact clock | None | Silent misses of short episodes (2 of 22 in the random run); clears up to a tick late | Silent misses within Ts − f (2 of 21 in the random run) | Alarms on bursts up to Ts wider |
-   | Host clock it needs | Nominal instants at any phase, or real instants clear of the grid (±Ts/2 at the half-tick; 0 to Ts late) | Any phase, jitter below ±tick/2 (measured to ±29 s) | Jitter below ±(Ts − f)/2 (argued; measured to ±29 s) | As (i) |
-   | On the 24 clocks | Never valid on 6, 39% valid on a seventh; 0 wrong while valid | Valid on all; 18 to 27 frames wrong in 1500, 0 to 3 of 22 episodes missed | Valid on all; 59 to 88 wrong, 2 to 4 of 21 missed | Not run |
-   | Host jitter at an arbitrary phase | Fails on about 2J/Ts of phases | Tolerated | Tolerated | Tolerated |
-   | Dropped frames | Every drop: NO_EVAL for W + Ts + P (strict) | One drop unseen; two can be a skip | Up to four unseen (argued; three measured) | As (i) |
-   | Another tick | A new graph until slice 17 | A new graph until slice 17 | None needed below Ts | As (i) |
-   | Register, 11 graphs | 416 stages | 203 | 171 | 184 |
-   | CXF, 61 documents, strict guard | 5.94 MB | 4.27 MB | 4.11 MB | 4.22 MB |
-   | Committed scenarios that change | 12 | The same 12 | 18 (19 with FCU-0001 at 60 s) | 36 |
-   | After slice 14 (argued) | Exact on any clock; the condition lapses | Keeps its one-tick error; moving to (iii) is a second identity break | Keeps its band | Keeps its band |
-
-   An unseen drop is exact unless an input state fell wholly inside it; then
-   the count under-reads silently (argued).
-
-   (i) and (ii) stay in the table for comparison. Neither is proposed: (i)
-   misses silently at every tick, and (ii) alarms on bursts no window holds.
-
-   Options:
-   - **(a) (iii), and the card requires the clock condition:** each frame
-     falls in the grid cell after its own instant.
-     - Three practices meet it: nominal instants; real instants scheduled
-       at the half-tick with jitter below ±Ts/2; real instants never before
-       the grid and less than a tick late.
-     - A host that stamps real instants near the grid reads NO_EVAL until
-       slice 14.
-     - The Engine cannot check the condition. The guard flags every
-       violation that corrupts the window.
-   - **(b) (a), plus an Engine host or facade helper** that supplies nominal
-     instants to hosts that stamp real ones.
-     - The cost is one Engine issue, and no Library change.
-     - It is the cheapest way to make (iii) tolerant before slice 14.
-   - **(c) (iv),** if a host that stamps real instants near the grid must be
-     served before the helper or slice 14 exists.
-     - It brings silent one-tick errors, and NO_EVAL is lost for single
-       drops.
-     - Moving to (iii) later is a second identity break.
-
-   **Recommendation: (a), with (b) filed now.** NO_EVAL is the right way for
-   a fault rule to fail, and (iii) is the only option with no silent error at
-   the tick. Choose (c) only if the answer names such a host.
-
-2. **Adopt the guard, and in which form?** Each form adds the public output
-   `yWindowValid` to all 11 rules, and every host must bind it to see
-   NO_EVAL. Measured in the Engine on 175 cases across the 11 rules, with the
-   persistence term included:
-
-   | | Silent errors | NO_EVAL per dropped frame | An alarm raised before one dropped frame | Blocks |
-   |---|---|---|---|---|
-   | None | On 3 to 11 rules per kind of gap, up to 5700 s, mostly false alarms; lost events on 3 rules | None | Kept | 0 |
-   | Strict | None | W + Ts + P: 1260 s (VFD-0004) to 7500 s (AHU-0004) | NO_EVAL for W + Ts + P | 165 |
-   | Hold | Stale and invented alarms after gaps of two frames or more: up to 11 rules, up to 5700 s; late clears up to 300 s; lost events on 3 rules | Up to 2820 s, only for a new high | Kept | 243 |
-   | Bounded hold | Late clears up to 300 s on 3 rules after one drop; a one-frame state lost in a dropped frame on 2 rules, up to 2880 s | As hold for one drop, as strict for more | Kept through one drop | 298 |
-
-   **Recommendation: strict.** It is the only form with no silent error in
-   any measured case, including an event lost inside a dropped frame.
-   - Its price is availability: 21 min to 2 h 5 min of NO_EVAL per dropped
-     frame, which a host sees.
-   - Choose the bounded hold instead if keeping an alarm visible through one
-     dropped frame matters more than its two measured silent errors. It
-     would add a card precondition that every counted state lasts at least
-     two frames. Each of the 8 rules without a continuous class has a
-     committed scenario that breaks it.
-   - Hold is not viable.
-   - **A sub-option.** A second validity output per branch would keep
-     HP-0002's defrost-duration branch, which no skip touches, valid through
-     a skip and the first window. The cost is one more output, a few blocks,
-     and one more binding per host.
-     **Recommendation: not now.**
-
-3. **Retire the tick bands and the card parameters that no longer reach the
-   verdict?** Under (iii) Ts and n are fixed in each graph.
-   - **(a) Retire them.** That covers `count_scale`, the tick bands, and the
-     six start-value parameters: `pre_u_start`, `initial_state`,
-     `initial_operating_state`, `initial_running_status`,
-     `initial_above_mean` and `initial_process_above_mean`.
-     - A faster host runs at the tick's resolution.
-     - A slower host reads NO_EVAL until a graph at its tick ships, with a
-       new content id.
-     - A binding that sets a retired parameter must stop. This lands with
-       the identity break of question 7.
-   - **(b) Ship one bundle per supported tick,** for example 60, 120 and
-     300 s. That triples bundles, vectors and mutants for the affected rules.
-   - **(c) Keep a `sample_period` parameter.** Not safe: a host that sets it
-     alone silently gets a window of n·Ts′.
-
-   **Recommendation: (a)**, with (b) only for a tick a real site needs.
-
-### Proposed for the lead to settle on the recommendation
-
-4. **First window and re-entry.** The first-window NO_EVAL stays: a clear
-   verdict from a lower bound is not evidence.
-   - **(a) Keep the host's NO_EVAL** for a window after each valid-state
-     entry, as HW-0011's and VFD-0004's cards already require. No block cost;
-     it rests on a host precondition the Engine cannot check.
-   - **(b) An enable input** on the full-window timer. One input on each of
-     the two rules and no blocks; the point binding does not model the flag
-     today.
-   - **(c) Reset the counter on entry.** Not viable: the window count goes
-     negative for W, and CDL's `UnitDelay` has no reset.
-
-   **Recommendation: (a) now**, with `yWindowValid` on every rule; (b) as a
-   follow-up.
-
-5. **Hunting comparator period.**
-   - **(a) The commissioned tick.** Bandwidth stays at today's 2·tick; VFD-0004
-     at 15 s means 60 stages per lane.
-   - **(b) A fixed 60 s.** Blind to 30 s and 60 s periods at a 15 s tick.
-
-   **Recommendation: (a).**
-
-6. **What carries the evidence one vector clock cannot.** One clock per vector
-   set, starting at 0, cannot kill a bypassed `Sampler` or express a dropped
-   frame, a gap, a restart or a jittered clock.
-   - **(a) Drop the bypass mutants** as equivalent at the bundle's clock. No
-     cost, but nothing in the bundle then pins the `Sampler`.
-   - **(b) A per-scenario clock or frame list.** It changes the Engine's
-     `oce/vectors/v1` (in place) and the Library SCHEMA, after an Engine
-     issue.
-   - **(c) Gated witnesses under `evidence/<rule>/` that carry mutants.** A
-     faster-clock witness kills the bypass mutants, and a slower one shows
-     the NO_EVAL. This is a SCHEMA rule and a gate step.
-   - **(d) Gated replay witnesses:** a committed frame list, the replay trace
-     and the expected outputs, for dropped frames, gaps, a lost event, a
-     restart and jittered clocks. This is a gate step.
-
-   **Recommendation: (c) and (d)**, which need no Engine change. File (b)
-   with the Engine if per-scenario frames should live in the bundle.
-
-7. **The identity break of the 61 documents.**
-   - **(a) One migration PR.**
-   - **(b) Sub-issues per group:** the 6 start counters, the 2 state-change
-     counters, and the 3 hunting rules. Each carries its own fragment, and
-     slice 13 waits for the last.
-   - **(c) New rule ids beside the old ones.** This breaks the
-     change-in-place rule.
-
-   **Recommendation: (b)**, after questions 1 to 3.
-
-8. **Hunting deadband.**
-   - **(a) A separate issue** for `Reals.Greater`'s hysteresis `h`.
-   - **(b) Now,** with new vectors.
-
-   **Recommendation: (a).**
-
-9. **Upstream.**
-   - **(a) Ask OBC for a windowed-count block now.** This has no date.
-   - **(b) Wait.** Registers stay longhand until slice 17: up to 60 stages
-     per lane, about 5.9 MB of CXF with the strict guard.
-
-   **Recommendation: (b)**; revisit G-12 for `UnitDelay del[n]` with slice 17.
