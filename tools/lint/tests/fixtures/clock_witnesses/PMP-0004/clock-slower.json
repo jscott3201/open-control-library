@@ -2,7 +2,7 @@
   "schema": "oce/vectors/v1",
   "clock": {
     "step_s": 300,
-    "horizon_s": 10800
+    "horizon_s": 14400
   },
   "mutants": [
     {
@@ -70,13 +70,13 @@
         {
           "output": "yWindowValid",
           "from_s": 0,
-          "to_s": 10800,
+          "to_s": 14400,
           "equals": false
         },
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 10800,
+          "to_s": 14400,
           "equals": false
         }
       ]

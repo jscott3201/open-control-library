@@ -1,20 +1,21 @@
 """Engine-only gate step, outside normal discovery (the lint job has no oce).
 
 Runs the clock-witness fixture (`witness_tree.py`: the sampled-counter writer's PMP-0004 graph,
-60 s × 60, and the three committed witnesses) through `tools/lint/witnesses.py` with the pinned
-`oce`, in a scratch folder, never in the repository's bundles. It shows what SCHEMA.md,
-"Witnesses", claims of a clock witness:
+60 s × 60, its bundle scenarios, and the three committed witnesses) through
+`tools/lint/witnesses.py` with the pinned `oce`, in a scratch folder, never in the repository's
+bundles. It shows what SCHEMA.md, "Witnesses", claims of a clock witness:
 
-- the faster witness (30 s) kills the bypassed `Sampler`, which survives at the bundle's 60 s
-  clock, and alarms at the tick's resolution;
-- every guard mutant survives at the bundle's 60 s clock, where no frame skips a sample instant;
+- the bundle's own vectors pass on the bypass and on every guard mutant, which are equivalent at
+  its 60 s clock (W-12);
+- the faster witness (30 s) kills the bypassed `Sampler` and alarms at the tick's resolution;
 - the slower witness (300 s) reads NO_EVAL at every frame and kills two guard mutants, one through
   `yFault` and one through `yWindowValid`;
-- the slower witness at 1.5 × Ts (90 s) alternates frames with and without a skip and kills the
-  mutant whose guard delay is removed, which survives at 120 s and 300 s, integer multiples;
-- a planted mutant that survives, a wrong expectation, a stale, non-canonical or invalid mutant, a
-  failed emit, a mutant of another sequence or with another boundary, and a rule whose bypass
-  mutant is swapped for another each fail the gate.
+- the slower witness just above the tick (61 s) reads NO_EVAL too, and kills the mutant whose
+  guard delay is removed;
+- every cell of SCHEMA.md's guard-mutant table, five guard mutants at seven clocks;
+- a planted mutant that survives, a mutant the bundle's vectors kill, a wrong expectation, a stale,
+  non-canonical or invalid mutant, a failed emit, a mutant of another sequence or with another
+  boundary, and a rule whose bypass mutant is swapped for another each fail the gate.
 """
 
 import io
@@ -29,20 +30,50 @@ from pathlib import Path
 
 from tools.lint import witnesses
 from tools.lint.fault_bundle import NAMESPACE
-from tools.lint.tests.witness_tree import BUNDLE, FOLDER, build
+from tools.lint.tests.witness_tree import BUNDLE, FOLDER, MUTANT_NAMES, PLANTED, WRITTEN, build
 from tools.lint.witnesses import Totals, run, survey
 
 ROOT = Path(__file__).resolve().parents[3]
 OCE = ROOT / "target/gate/oce-tools/bin/oce"
 FASTER = "clock-faster.json"
 SLOWER = "clock-slower.json"
-UNEVEN = "clock-slower_non_integer.json"
-GUARD_MUTANTS = (
-    "guard_removed_from_start_high",
-    "guard_removed_from_valid",
-    "guard_delay_removed",
-)
+JUST_SLOWER = "clock-just_slower.json"
 DELAY_MUTANT = ("mutants/guard_delay_removed.oce", "mutants/guard_delay_removed.cxf.jsonld")
+# Two guard mutants that are measured here and shipped nowhere: the guard's delay halved, and one
+# sample period short.
+MEASURED = {"guard_delay_halved": "1800.0", "guard_delay_one_tick_short": "3540.0"}
+SURVIVES = ("survived",)
+# SCHEMA.md's guard-mutant table: each guard mutant at each clock, on the slower witnesses' starts,
+# as the status, output and first tick of the failure that catches it.
+GUARD_TABLE = {
+    "guard_removed_from_start_high": {
+        120: ("caught", "yFault", 7560.0),
+        300: ("caught", "yFault", 7500.0),
+    },
+    "guard_removed_from_valid": {
+        60.5: ("caught", "yWindowValid", 7260.0),
+        61: ("caught", "yWindowValid", 3660.0),
+        90: ("caught", "yWindowValid", 3600.0),
+        100: ("caught", "yWindowValid", 3600.0),
+        120: ("caught", "yWindowValid", 3600.0),
+        300: ("caught", "yWindowValid", 3600.0),
+    },
+    "guard_delay_removed": {
+        60.5: ("caught", "yWindowValid", 7320.5),
+        61: ("caught", "yWindowValid", 3721.0),
+        90: ("caught", "yWindowValid", 3690.0),
+        100: ("caught", "yWindowValid", 3700.0),
+    },
+    "guard_delay_halved": {
+        60.5: ("caught", "yWindowValid", 9135.5),
+        61: ("caught", "yWindowValid", 5551.0),
+    },
+    "guard_delay_one_tick_short": {60.5: ("caught", "yWindowValid", 10890.0)},
+}
+CLOCKS = (30, 60, 60.5, 61, 90, 100, 120, 300)
+# Where the graph reads yWindowValid true on those starts: from the first full window at 60 s and
+# faster; at 60.5 s, where one frame in 120 skips, between the skips; never at a slower clock.
+VALID_SPANS = {60.5: ((3630.0, 7199.5), (10950.5, 14459.5))}
 
 
 def oce(*args, cwd: Path) -> subprocess.CompletedProcess:
@@ -98,14 +129,31 @@ class ClockWitnesses(unittest.TestCase):
     def witness(self, name: str) -> dict:
         return json.loads((self.folder / name).read_text())
 
-    def at_clock(self, name: str, step: float, horizon: float) -> dict:
-        """A copy of a witness that states NO_EVAL at another clock, its windows unchanged."""
-        document = self.witness(name)
+    def at_clock(self, step: float) -> dict:
+        """The slower witness's starts at another clock, to its first tick at or after 14400 s,
+        with what the graph reads there: yFault false throughout, and yWindowValid true in the
+        spans VALID_SPANS gives and false between them."""
+        document = self.witness(SLOWER)
+        horizon = -(-14400 // step) * step
         document["clock"] = {"step_s": step, "horizon_s": horizon}
-        for scenario in document["scenarios"]:
-            for window in scenario["expect"]:
-                window["to_s"] = horizon
+        spans = VALID_SPANS.get(step, ((3600.0, horizon),) if step <= 60 else ())
+        expect, reach = [], 0.0
+        for start, end in spans:
+            expect.append({"from_s": reach, "to_s": start - step / 2, "equals": False})
+            expect.append({"from_s": start, "to_s": end, "equals": True})
+            reach = end + step / 2
+        if reach <= horizon:
+            expect.append({"from_s": reach, "to_s": horizon, "equals": False})
+        document["scenarios"][0]["expect"] = [
+            *({"output": "yWindowValid", **window} for window in expect),
+            {"output": "yFault", "from_s": 0, "to_s": horizon, "equals": False},
+        ]
         return document
+
+    def plant(self, name: str, source: str) -> None:
+        """A mutant written into the witness folder and emitted there, named by no witness."""
+        (self.folder / f"mutants/{name}.oce").write_text(source)
+        self.emit(self.folder, f"mutants/{name}.oce", f"mutants/{name}.cxf.jsonld")
 
     def caught(self, receipt: dict) -> dict[str, tuple]:
         """Each mutant's status, and the output and tick of the failure that caught it."""
@@ -122,7 +170,9 @@ class ClockWitnesses(unittest.TestCase):
     def test_fixture_witnesses_pass_and_kill_every_named_mutant(self):
         totals, problems = self.gate()
         self.assertEqual(problems, [])
-        self.assertEqual(totals, Totals(witnesses=3, rules=1, scenarios=4, mutants=4))
+        self.assertEqual(
+            totals, Totals(witnesses=3, rules=1, scenarios=4, mutants=4, equivalent=4)
+        )
 
     def test_command_line_runs_the_fixture_and_writes_the_report(self):
         out = io.StringIO()
@@ -131,7 +181,8 @@ class ClockWitnesses(unittest.TestCase):
         self.assertEqual(status, 0, out.getvalue())
         summary = (
             "evidence witnesses: 3 clock witnesses of 1 rule run with pinned oce;"
-            " 4 scenarios passed, 4 mutants killed; 1 rule declares yWindowValid, 0 deferred\n"
+            " 4 scenarios passed, 4 mutants killed, 4 equivalent at the bundle's clock;"
+            " 1 rule declares yWindowValid, 0 deferred\n"
         )
         self.assertTrue(out.getvalue().endswith(summary))
         self.assertEqual((self.root / "target/gate/evidence-witnesses.txt").read_text(), summary)
@@ -154,28 +205,11 @@ class ClockWitnesses(unittest.TestCase):
             self.caught(receipt), {"start_sampler_bypassed": ("caught", "yFault", 5430.0)}
         )
 
-    def test_bundles_clock_kills_neither_the_bypass_nor_a_guard_mutant(self):
-        document = self.witness(FASTER)
-        document["clock"]["step_s"] = 60
-        # At 60 s frames each start takes effect at the next sample instant, so the bypassed
-        # register reads what the sampled one does; both bursts keep their verdicts. Every frame
-        # is present and no frame skips a sample instant, so the guard never acts.
-        for scenario in document["scenarios"]:
-            for window in scenario["expect"]:
-                window["from_s"] = -(-window["from_s"] // 60) * 60
-                window["to_s"] = window["to_s"] // 60 * 60
-        status, receipt = self.verify(document, ("start_sampler_bypassed", *GUARD_MUTANTS))
-        self.assertEqual(receipt["body"]["totals"]["scenarios"]["pass"], 2)
-        self.assertEqual(
-            self.caught(receipt),
-            {name: ("survived",) for name in ("start_sampler_bypassed", *GUARD_MUTANTS)},
-        )
-
     def test_slower_clock_reads_no_evaluation_and_kills_both_guard_mutants(self):
         status, receipt = self.verify(self.witness(SLOWER))
         self.assertEqual(status, 0)
         scenario = receipt["body"]["scenarios"][0]
-        self.assertEqual((scenario["status"], scenario["instants"]["checked"]), ("pass", 74))
+        self.assertEqual((scenario["status"], scenario["instants"]["checked"]), ("pass", 98))
         self.assertEqual(
             self.caught(receipt),
             {
@@ -186,32 +220,30 @@ class ClockWitnesses(unittest.TestCase):
             },
         )
 
-    def test_clock_at_one_and_a_half_ticks_kills_the_removed_guard_delay(self):
-        status, receipt = self.verify(self.witness(UNEVEN))
+    def test_clock_just_above_the_tick_kills_the_removed_guard_delay(self):
+        status, receipt = self.verify(self.witness(JUST_SLOWER))
         self.assertEqual(status, 0)
         scenario = receipt["body"]["scenarios"][0]
-        self.assertEqual((scenario["status"], scenario["instants"]["checked"]), ("pass", 242))
-        # A frame without a skip follows each frame with one, so the delay-less guard reads valid
-        # on the first frame past the first window without a skip.
+        self.assertEqual((scenario["status"], scenario["instants"]["checked"]), ("pass", 476))
+        # One frame in 60 skips a sample instant, so the delay-less guard reads valid on the
+        # first frame after a skip once the first window is full.
         self.assertEqual(
-            self.caught(receipt), {"guard_delay_removed": ("caught", "yWindowValid", 3690.0)}
+            self.caught(receipt), {"guard_delay_removed": ("caught", "yWindowValid", 3721.0)}
         )
 
-    def test_removed_guard_delay_survives_at_integer_multiples_and_dies_off_them(self):
-        # The reviewer's table, on the same starts: killed at 90 s and 100 s, survives at 120 s
-        # and 300 s, where every frame skips a sample instant.
-        expected = {
-            90: ("caught", "yWindowValid", 3690.0),
-            100: ("caught", "yWindowValid", 3700.0),
-            120: ("survived",),
-            300: ("survived",),
-        }
-        for step, verdict in expected.items():
+    def test_guard_mutants_at_each_clock(self):
+        old, _ = PLANTED["guard_delay_removed"]
+        graph = (WRITTEN / "graph.oce").read_text()
+        for name, delay in MEASURED.items():
+            self.plant(name, graph.replace(old, old.replace("3600.0", delay)))
+        for step in CLOCKS:
             with self.subTest(step=step):
-                document = self.at_clock(UNEVEN, step, 10800)
-                status, receipt = self.verify(document, ("guard_delay_removed",))
+                status, receipt = self.verify(self.at_clock(step), tuple(GUARD_TABLE))
                 self.assertEqual(receipt["body"]["totals"]["scenarios"]["pass"], 1)
-                self.assertEqual(self.caught(receipt), {"guard_delay_removed": verdict})
+                self.assertEqual(
+                    self.caught(receipt),
+                    {name: row.get(step, SURVIVES) for name, row in GUARD_TABLE.items()},
+                )
 
     # What fails the gate.
 
@@ -230,6 +262,27 @@ class ClockWitnesses(unittest.TestCase):
             ],
         )
         self.assertEqual(totals.witnesses, 2)
+
+    def test_mutants_the_bundles_vectors_kill_fail_the_gate(self):
+        # Each bypass and guard mutant replaced by a graph whose yFault is always true, its name
+        # kept: every witness still kills what it names, and the bundle's own vectors kill them
+        # all at its clock.
+        trivial = (WRITTEN / "graph.oce").read_text()
+        trivial = trivial.replace("cntHighGuarded.y -> yFault\n", "guardOn.y -> yFault\n")
+        for name in MUTANT_NAMES:
+            self.plant(name, trivial)
+        totals, problems = self.gate()
+        self.assertEqual(
+            problems,
+            [
+                f"{FOLDER}/mutants/{name}.oce: {BUNDLE}/vectors.json kills it at the bundle's own"
+                " clock (scenario 'burst_spanning_exactly_window_off_grid': yFault at t = 0.0:"
+                " expected False, got True); a mutant the bundle's vectors catch belongs in"
+                " vectors.json (W-12)"
+                for name in sorted(MUTANT_NAMES)
+            ],
+        )
+        self.assertEqual((totals.witnesses, totals.equivalent), (3, 0))
 
     def test_swapped_bypass_mutant_fails_the_gate(self):
         # The bypass mutant deleted and an easily killed mutant named instead: the witnesses
@@ -345,8 +398,10 @@ class ClockWitnesses(unittest.TestCase):
         self.assertEqual(
             problems,
             [
-                f"{FOLDER}/{UNEVEN}: oce verify refused it (exit 2): mutant-boundary-differs"
-                " (W-9)"
+                f"{FOLDER}/mutants/guard_delay_removed.oce: oce verify of {BUNDLE}/vectors.json"
+                " with it as the subject was refused (exit 2): mutant-boundary-differs (W-12)",
+                f"{FOLDER}/{JUST_SLOWER}: oce verify refused it (exit 2): mutant-boundary-differs"
+                " (W-9)",
             ],
         )
 

@@ -10,9 +10,11 @@ committed in `fixtures/clock_witnesses/PMP-0004/`.
 
 The tree has the shape `tools/lint/witnesses.py` reads: a `registry.json` with one fault row; the
 bundle folder with its graph, a card whose outputs include `yWindowValid` (so the rule owes
-witnesses, W-10), and a `vectors.json` that gives the bundle's 60 s clock and lists the lane's two
-stage mutants by name; and `evidence/PMP-0004/witnesses/`. Nothing is written into the
-repository's own bundles.
+witnesses, W-10), the lane's two stage mutants, and a `vectors.json` at the bundle's 60 s clock
+that lists them; and `evidence/PMP-0004/witnesses/`. The bundle's scenarios are the faster
+witness's two bursts on the 60 s grid, each input step on the tick where the engine applies it and
+each window narrowed to the ticks it holds, so they show the bypass and guard mutants equivalent at
+the bundle's clock (W-12). Nothing is written into the repository's own bundles.
 """
 
 import json
@@ -47,7 +49,7 @@ PLANTED = {
         "block guardNoSkip = CDL.Logical.TrueDelay(delayTime = 0.0)\n",
     ),
 }
-WITNESS_FILES = ("clock-faster.json", "clock-slower.json", "clock-slower_non_integer.json")
+WITNESS_FILES = ("clock-faster.json", "clock-slower.json", "clock-just_slower.json")
 MUTANT_NAMES = (BYPASS, *PLANTED)
 CARD = """---
 schema: ocl/card/v1
@@ -73,6 +75,38 @@ def planted(name: str) -> str:
     return graph.replace(old, new)
 
 
+def on_grid(scenario: dict, step: int) -> dict:
+    """A scenario moved onto a coarser grid: each input step to the first tick at or after it,
+    where the engine applies it, and each window to the ticks it contains."""
+    inputs = {
+        name: [{**item, "t": -(-item["t"] // step) * step} for item in steps]
+        for name, steps in scenario["inputs"].items()
+    }
+    expect = [
+        {
+            **window,
+            "from_s": -(-window["from_s"] // step) * step,
+            "to_s": window["to_s"] // step * step,
+        }
+        for window in scenario["expect"]
+    ]
+    return {**scenario, "inputs": inputs, "expect": expect}
+
+
+def bundle_vectors() -> dict:
+    """The bundle's `vectors.json`: the faster witness's scenarios at the bundle's clock."""
+    faster = json.loads((COMMITTED / WITNESS_FILES[0]).read_text())
+    return {
+        "schema": "oce/vectors/v1",
+        "clock": {"step_s": BUNDLE_STEP_S, "horizon_s": faster["clock"]["horizon_s"]},
+        "mutants": [
+            {"path": f"mutants/{name}.cxf.jsonld", "description": "A register stage mutant."}
+            for name in STAGE_MUTANTS
+        ],
+        "scenarios": [on_grid(scenario, BUNDLE_STEP_S) for scenario in faster["scenarios"]],
+    }
+
+
 def placeholder(directory: Path, source: str, target: str) -> None:
     """Stands in for `oce emit` where no engine runs: the lint reads no CXF content."""
     (directory / target).write_text("{}\n")
@@ -88,19 +122,14 @@ def build(root: Path, emit: Callable[[Path, str, str], None] = placeholder) -> P
         "bundles": [{"id": BUNDLE_ID, "kind": "fault", "path": BUNDLE.as_posix()}],
     }
     (root / "registry.json").write_text(json.dumps(registry, indent=2) + "\n")
-    vectors = {
-        "schema": "oce/vectors/v1",
-        "clock": {"step_s": BUNDLE_STEP_S, "horizon_s": 14400},
-        "mutants": [
-            {"path": f"mutants/{name}.cxf.jsonld", "description": "A register stage mutant."}
-            for name in STAGE_MUTANTS
-        ],
-        "scenarios": [],
-    }
-    (bundle / "vectors.json").write_text(json.dumps(vectors, indent=2) + "\n")
+    (bundle / "vectors.json").write_text(json.dumps(bundle_vectors(), indent=2) + "\n")
     (bundle / "card.md").write_text(CARD)
     shutil.copyfile(WRITTEN / "graph.oce", bundle / "graph.oce")
     emit(bundle, "graph.oce", "graph.cxf.jsonld")
+    (bundle / "mutants").mkdir()
+    for name in STAGE_MUTANTS:
+        shutil.copyfile(WRITTEN / f"mutants/{name}.oce", bundle / f"mutants/{name}.oce")
+        emit(bundle, f"mutants/{name}.oce", f"mutants/{name}.cxf.jsonld")
 
     folder = root / FOLDER
     (folder / "mutants").mkdir(parents=True)

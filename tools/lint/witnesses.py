@@ -10,17 +10,19 @@ Replay witnesses, a frame list with expected outputs (#265), will join the same 
 same `mutants/`.
 
     python3 tools/lint/witnesses.py                # W-1 to W-7 and W-10; no engine
-    python3 tools/lint/witnesses.py --oce OCE      # also W-8 and W-9, with the pinned oce
+    python3 tools/lint/witnesses.py --oce OCE      # also W-8, W-9 and W-12, with the pinned oce
 
 The first form runs in the lint job. It checks the files' shape, and W-10: a rule whose card
 declares the output `yWindowValid` owes a faster witness that names every lane's
 `<lane>_sampler_bypassed` mutant and a slower witness that states the NO_EVAL and names a
 `guard_` mutant, unless `evidence/witness-deferrals.json` defers it to an issue. The second form
 runs in the verify job: every witness mutant is checked with `oce fmt --check`, `oce validate` and
-`oce emit` (its committed CXF must equal a fresh emit), and every witness with
-`oce verify --require-mutants-caught` against the bundle's committed `graph.cxf.jsonld`. The gate
-keeps no receipt of a witness: it reads the one `oce verify` writes into a scratch folder and fails
-unless every scenario passed and every listed mutant was caught by an expectation.
+`oce emit` (its committed CXF must equal a fresh emit); every bypass and guard mutant must pass
+the bundle's own `vectors.json` as its subject, which shows it equivalent at the bundle's clock
+(W-12); and every witness runs with `oce verify --require-mutants-caught` against the bundle's
+committed `graph.cxf.jsonld`. The gate keeps no receipt: it reads the ones `oce verify` writes
+into a scratch folder and fails unless every scenario passed and every listed mutant was caught by
+an expectation.
 
 What it is not. It loads, replays and compares no graph: it reads JSON, card front matter and file
 names, calls the pinned `oce`, and reads the reports and receipts `oce` writes. Every file is
@@ -71,6 +73,9 @@ MAX_CARD_BYTES = 1024 * 1024
 MAX_DEFERRAL_BYTES = 64 * 1024
 MAX_TICKS = 16_777_216
 MAX_MUTANTS = 256
+# An integer of more digits than this is past binary64's finite range (about 1.8e308); it is
+# refused before Python converts it.
+MAX_INTEGER_DIGITS = 309
 # The walk of `evidence/` and of each witness folder stops, refused, past this many entries.
 MAX_ENTRIES = 65_536
 # A witness file is `clock-<name>.json`, its name at most 64 characters; a mutant is
@@ -82,7 +87,7 @@ BUNDLE_ID = re.compile(r"[A-Z]+-[0-9]{4}")
 BUNDLE_PATH = re.compile(r"faults/[a-z]+/([A-Z]+-[0-9]{4})")
 # W-10: the sampled-counter writer names a lane's register mutants `<lane>_one_stage_short`,
 # `<lane>_one_stage_extra` and `<lane>_sampler_bypassed`; a guard mutant's name begins `guard_`.
-LANE_MUTANT = re.compile(r"mutants/([a-z][a-z0-9_]*)_one_stage_short\.cxf\.jsonld")
+STAGE_MUTANT = re.compile(r"([a-z][a-z0-9_]*)_one_stage_(short|extra)")
 BYPASS_MUTANT = re.compile(r"([a-z][a-z0-9_]*)_sampler_bypassed")
 GUARD_MUTANT = re.compile(r"guard_[a-z0-9_]+")
 # M-6: a mutant counts as caught only when an expectation rejected it.
@@ -109,6 +114,7 @@ class Witness:
 
     path: Path
     step_s: float
+    horizon_s: float
     mutants: tuple[str, ...]
     no_eval: bool
 
@@ -116,12 +122,14 @@ class Witness:
 @dataclass(frozen=True)
 class Bundle:
     """What the witness rules read of a registered fault bundle: its id and folder, the clock of
-    its `vectors.json`, and the lanes its register mutants name."""
+    its `vectors.json`, and the register stage mutants it lists, `<lane>_one_stage_short` and
+    `<lane>_one_stage_extra`."""
 
     id: str
     directory: Path
     step_s: float
-    lanes: tuple[str, ...]
+    horizon_s: float
+    stages: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -164,6 +172,7 @@ class Totals:
     rules: int
     scenarios: int
     mutants: int
+    equivalent: int
 
 
 def count(number: int, noun: str) -> str:
@@ -217,6 +226,8 @@ def finite_float(token: str) -> float:
 
 
 def finite_int(token: str) -> int:
+    if len(token.lstrip("-")) > MAX_INTEGER_DIGITS:
+        raise Refused(f"the number {token[:32]}... is beyond binary64's finite range")
     value = int(token)
     try:
         float(value)
@@ -419,7 +430,7 @@ def check_document(document: object, bundle_step: float, path: Path, what: str) 
     last = cadence(step, horizon, what)
     mutants = check_mutant_list(document, what)
     no_eval = check_scenarios(document, step, last, what)
-    return Witness(path, step, mutants, no_eval)
+    return Witness(path, step, horizon, mutants, no_eval)
 
 
 def check_witness(path: Path, bundle_step: float, what: str) -> Witness:
@@ -463,22 +474,27 @@ def declares_window_valid(card: Path, what: str) -> bool:
     return any(isinstance(item, dict) and item.get("name") == WINDOW_VALID for item in outputs)
 
 
-def lanes_of(vectors: dict) -> tuple[str, ...]:
-    """The counting lanes a bundle's register mutants name: each `<lane>_one_stage_short` its
-    `vectors.json` lists (W-10). No graph is read."""
+def stages_of(vectors: dict) -> tuple[str, ...]:
+    """The register stage mutants a bundle's `vectors.json` lists, by name: each
+    `<lane>_one_stage_short` and `<lane>_one_stage_extra` (W-10). No graph is read."""
     listed = vectors.get("mutants")
     found = set()
     for entry in listed if isinstance(listed, list) else []:
         path = entry.get("path") if isinstance(entry, dict) else None
-        match = LANE_MUTANT.fullmatch(path) if isinstance(path, str) else None
-        if match:
+        match = MUTANT_PATH.fullmatch(path) if isinstance(path, str) else None
+        if match and STAGE_MUTANT.fullmatch(match[1]):
             found.add(match[1])
     return tuple(sorted(found))
 
 
+def relied_on(name: str) -> bool:
+    """Whether W-10 relies on a witness mutant: a `<lane>_sampler_bypassed` or `guard_` one."""
+    return bool(BYPASS_MUTANT.fullmatch(name) or GUARD_MUTANT.fullmatch(name))
+
+
 def bundle_of(root: Path, row: dict) -> Bundle:
     """The registered fault bundle a witness folder or an obligation belongs to: its clock (W-4),
-    its graph (W-1), and the lanes its register mutants name (W-10)."""
+    its graph (W-1), and the register stage mutants it lists (W-10)."""
     path = row["path"]
     directory = root / path
     if directory.is_symlink() or not directory.is_dir():
@@ -489,10 +505,11 @@ def bundle_of(root: Path, row: dict) -> Bundle:
     if not isinstance(clock, dict):
         raise WitnessError(f"{what}: has no clock (W-1)")
     step = number(clock.get("step_s"), f"{what}: clock.step_s", "W-1")
+    horizon = number(clock.get("horizon_s"), f"{what}: clock.horizon_s", "W-1")
     graph = directory / "graph.cxf.jsonld"
     if graph.is_symlink() or not graph.is_file():
         raise WitnessError(f"{path}/graph.cxf.jsonld: is missing (W-1)")
-    return Bundle(row["id"], directory, step, lanes_of(vectors))
+    return Bundle(row["id"], directory, step, horizon, stages_of(vectors))
 
 
 def walk_evidence(root: Path, problems: list[str]) -> list[Path]:
@@ -584,6 +601,14 @@ def check_folder(
             problems.append(str(error))
     if len(witnesses) != len(files):
         return None
+    for witness in witnesses:
+        relies = any(relied_on(mutant_name(path)) for path in witness.mutants)
+        if relies and witness.horizon_s < bundle.horizon_s:
+            problems.append(
+                f"{label(root, witness.path)}: runs to {witness.horizon_s!r} s, short of the"
+                f" bundle's horizon of {bundle.horizon_s!r} s; a witness that names a bypass or"
+                " guard_ mutant runs at least as long as the bundle's vectors (W-10)"
+            )
     listed = {path for witness in witnesses for path in witness.mutants}
     held = {f"{MUTANTS}/{name}{CXF}" for name in pairs}
     for path in sorted(listed - held):
@@ -612,19 +637,25 @@ def obligation(root: Path, bundle: Bundle, folder: Folder | None) -> list[str]:
             " clock witnesses; it has none (W-10)"
         ]
     lacks = []
-    if not bundle.lanes:
+    vectors = f"{label(root, bundle.directory)}/vectors.json"
+    stages = {STAGE_MUTANT.fullmatch(name).groups() for name in bundle.stages}
+    lanes = {lane for lane, _ in stages} | {
+        match[1] for match in map(BYPASS_MUTANT.fullmatch, folder.mutants) if match
+    }
+    if not lanes:
         lacks.append(
-            f"{label(root, bundle.directory)}/vectors.json: lists no <lane>_one_stage_short"
-            " mutant, so the rule names no counting lane (W-10)"
+            f"{vectors}: lists no <lane>_one_stage_short or <lane>_one_stage_extra mutant, and"
+            f" {where}/{MUTANTS}/ holds no <lane>_sampler_bypassed, so the rule names no counting"
+            " lane (W-10)"
         )
-    for name in folder.mutants:
-        match = BYPASS_MUTANT.fullmatch(name)
-        if match and match[1] not in bundle.lanes:
-            lacks.append(
-                f"{where}/{MUTANTS}/{name}.oce: names the lane {match[1]!r}, which no"
-                " <lane>_one_stage_short mutant of the bundle names (W-10)"
-            )
-    bypass = {f"{MUTANTS}/{lane}_sampler_bypassed{CXF}" for lane in bundle.lanes}
+    for lane in sorted(lanes):
+        for kind in ("short", "extra"):
+            if (lane, kind) not in stages:
+                lacks.append(
+                    f"{vectors}: lists no {MUTANTS}/{lane}_one_stage_{kind}{CXF}, a register"
+                    f" mutant of the lane {lane!r} (W-10)"
+                )
+    bypass = {f"{MUTANTS}/{lane}_sampler_bypassed{CXF}" for lane in lanes}
     faster = [witness for witness in folder.witnesses if witness.step_s < bundle.step_s]
     if bypass and not any(bypass <= set(witness.mutants) for witness in faster):
         lacks.append(
@@ -883,6 +914,46 @@ def check_mutant(oce: Path, root: Path, folder: Folder, name: str, scratch: Path
         ) from None
 
 
+def check_equivalent(oce: Path, root: Path, folder: Folder, name: str, scratch: Path) -> None:
+    """W-12: the bundle's own `vectors.json` passes with the mutant as its subject, so the mutant
+    is equivalent at the bundle's clock and belongs with the witnesses."""
+    what = label(root, folder.directory / f"{MUTANTS}/{name}.oce")
+    vectors = folder.bundle.directory / "vectors.json"
+    out = scratch / f"{folder.bundle.id}.{name}.bundle"
+    out.mkdir()
+    arguments = [
+        "verify",
+        str(vectors),
+        "--subject",
+        str(folder.directory / MUTANTS / f"{name}{CXF}"),
+        "--out",
+        str(out),
+    ]
+    result = call(oce, arguments, folder.bundle.directory, what, "W-12")
+    if result.returncode == 0:
+        return
+    if result.returncode != 1:
+        raise WitnessError(
+            f"{what}: oce verify of {label(root, vectors)} with it as the subject was refused"
+            f" (exit {result.returncode}): {refusal_codes(result.stdout)} (W-12)"
+        )
+    receipt = read_document(
+        out / "receipt.json", MAX_RECEIPT_BYTES, f"{what}: the bundle receipt", "W-12"
+    )
+    try:
+        failed = [s for s in receipt["body"]["scenarios"] if s["status"] != "pass"]
+        detail = f"scenario {failed[0]['name']!r}: {describe(failed[0]['failures'][0])}"
+    except (KeyError, TypeError, IndexError, AttributeError):
+        raise WitnessError(
+            f"{what}: {label(root, vectors)} checked nothing with it as the subject, so it is"
+            " not shown equivalent at the bundle's clock (W-12)"
+        ) from None
+    raise WitnessError(
+        f"{what}: {label(root, vectors)} kills it at the bundle's own clock ({detail}); a"
+        " mutant the bundle's vectors catch belongs in vectors.json (W-12)"
+    )
+
+
 def run_witness(
     oce: Path, root: Path, folder: Folder, witness: Witness, scratch: Path
 ) -> tuple[int, int]:
@@ -920,11 +991,11 @@ def run_witness(
 def run(root: Path, oce: Path, folders: list[Folder]) -> tuple[Totals, list[str]]:
     """W-8 and W-9 for every witness folder, with the pinned `oce`."""
     problems: list[str] = []
-    scenarios = killed = witnesses = 0
-    # Each oce call runs in a witness folder, so a relative path is made absolute first.
+    scenarios = killed = witnesses = equivalent = 0
+    # Each oce call runs in a witness or bundle folder, so a relative path is made absolute first.
     oce = oce.absolute()
     if oce.is_dir() or not os.access(oce, os.X_OK):
-        return Totals(0, 0, 0, 0), [f"{oce}: not an executable oce (W-8, W-9)"]
+        return Totals(0, 0, 0, 0, 0), [f"{oce}: not an executable oce (W-8, W-9, W-12)"]
     with tempfile.TemporaryDirectory() as temporary:
         scratch = Path(temporary)
         for folder in folders:
@@ -936,6 +1007,16 @@ def run(root: Path, oce: Path, folders: list[Folder]) -> tuple[Totals, list[str]
                     problems.append(str(error))
             if len(problems) != before:
                 continue
+            relied = [name for name in folder.mutants if relied_on(name)]
+            for name in relied:
+                try:
+                    check_equivalent(oce, root, folder, name, scratch)
+                    equivalent += 1
+                except WitnessError as error:
+                    problems.append(str(error))
+            if relied:
+                relying = count(len(relied), "bypass or guard_ mutant")
+                print(f"{label(root, folder.directory)}: {relying} run with the bundle's vectors")
             for witness in folder.witnesses:
                 try:
                     passed, caught = run_witness(oce, root, folder, witness, scratch)
@@ -949,7 +1030,7 @@ def run(root: Path, oce: Path, folders: list[Folder]) -> tuple[Totals, list[str]
                 scenarios += passed
                 killed += caught
                 witnesses += 1
-    return Totals(witnesses, len(folders), scenarios, killed), problems
+    return Totals(witnesses, len(folders), scenarios, killed, equivalent), problems
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -958,7 +1039,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Check the witnesses under evidence/<ID>/witnesses/ and, with --oce, run them.",
     )
     parser.add_argument(
-        "--oce", type=Path, help="the pinned oce: also run every witness (W-8, W-9)"
+        "--oce", type=Path, help="the pinned oce: also run every witness (W-8, W-9, W-12)"
     )
     parser.add_argument("--root", type=Path, default=ROOT, help="the repository root")
     args = parser.parse_args(argv)
@@ -986,7 +1067,8 @@ def main(argv: list[str] | None = None) -> int:
         f"evidence witnesses: {count(totals.witnesses, 'clock witness')} of"
         f" {count(totals.rules, 'rule')} run with pinned oce;"
         f" {count(totals.scenarios, 'scenario')} passed,"
-        f" {count(totals.mutants, 'mutant')} killed; {owing}"
+        f" {count(totals.mutants, 'mutant')} killed,"
+        f" {totals.equivalent} equivalent at the bundle's clock; {owing}"
     )
     print(result)
     report = root / "target/gate/evidence-witnesses.txt"

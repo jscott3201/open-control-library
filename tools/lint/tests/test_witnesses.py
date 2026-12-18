@@ -1,11 +1,13 @@
 """The witness rules W-1 to W-7 and W-10, and the receipt check of W-9, without an engine
-(SCHEMA.md, "Witnesses"). The engine half is `pinned_clock_witnesses.py`, a gate step."""
+(SCHEMA.md, "Witnesses"). The engine half, W-8, W-9 and W-12, is `pinned_clock_witnesses.py`, a
+gate step."""
 
 import copy
 import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,6 +20,7 @@ from tools.lint import witnesses
 from tools.lint.tests.witness_tree import BUNDLE, COMMITTED, FOLDER, WITNESS_FILES, build
 from tools.lint.witnesses import (
     DEFERRALS,
+    MAX_DEFERRAL_BYTES,
     MAX_MUTANTS,
     MAX_VECTOR_BYTES,
     WitnessError,
@@ -34,11 +37,11 @@ from tools.lint.witnesses import (
 ROOT = Path(__file__).resolve().parents[3]
 FASTER = "clock-faster.json"
 SLOWER = "clock-slower.json"
-UNEVEN = "clock-slower_non_integer.json"
+UNEVEN = "clock-just_slower.json"
 BYPASS_PATH = "mutants/start_sampler_bypassed.cxf.jsonld"
 CARD = BUNDLE / "card.md"
 # Every refusal is one line: a file, a colon, the reason, and the rule in parentheses.
-REFUSAL = re.compile(r"[^\s:]+: [^\n]+ \(W-\d+(, W-\d+)*\)")
+REFUSAL = re.compile(r"\A[^\s:]+: [^\n]+ \(W-\d+(, W-\d+)*\)\Z")
 
 
 class Tree(unittest.TestCase):
@@ -91,8 +94,10 @@ class FixtureTree(Tree):
         self.assertEqual((found.owing, found.deferrals), (1, []))
         (folder,) = found.folders
         self.assertEqual(folder.bundle.id, "PMP-0004")
-        self.assertEqual(folder.bundle.lanes, ("start",))
-        self.assertEqual(folder.bundle.step_s, 60.0)
+        self.assertEqual(
+            folder.bundle.stages, ("start_one_stage_extra", "start_one_stage_short")
+        )
+        self.assertEqual((folder.bundle.step_s, folder.bundle.horizon_s), (60.0, 14400.0))
         self.assertEqual(folder.sequence, "pmp_0004")
         self.assertEqual(folder.graph, self.root / BUNDLE / "graph.cxf.jsonld")
         self.assertEqual(
@@ -104,20 +109,25 @@ class FixtureTree(Tree):
                 "start_sampler_bypassed",
             ),
         )
-        steps = {witness.path.name: witness.step_s for witness in folder.witnesses}
-        self.assertEqual(steps, {FASTER: 30.0, SLOWER: 300.0, UNEVEN: 90.0})
+        clocks = {w.path.name: (w.step_s, w.horizon_s) for w in folder.witnesses}
+        self.assertEqual(
+            clocks, {FASTER: (30.0, 14400.0), SLOWER: (300.0, 14400.0), UNEVEN: (61.0, 14457.0)}
+        )
         no_eval = {witness.path.name: witness.no_eval for witness in folder.witnesses}
         self.assertEqual(no_eval, {FASTER: False, SLOWER: True, UNEVEN: True})
 
     def test_committed_fixture_witnesses_are_the_clocks_around_the_tick(self):
         faster, slower, uneven = (self.witness(name) for name in WITNESS_FILES)
         self.assertLess(faster["clock"]["step_s"], 60)
+        # An integer multiple of the sample period, and a clock just above it (W-11).
         self.assertEqual(slower["clock"]["step_s"], 5 * 60)
-        self.assertEqual(uneven["clock"]["step_s"], 1.5 * 60)
+        self.assertEqual(uneven["clock"]["step_s"], 60 + 1)
         for document in (slower, uneven):
+            horizon = document["clock"]["horizon_s"]
+            self.assertGreaterEqual(horizon, 14400)
             windows = [w for s in document["scenarios"] for w in s["expect"]]
             self.assertIn(
-                {"output": "yWindowValid", "from_s": 0, "to_s": 10800, "equals": False}, windows
+                {"output": "yWindowValid", "from_s": 0, "to_s": horizon, "equals": False}, windows
             )
 
     def test_command_line_reports_the_shape_and_exits_zero(self):
@@ -316,12 +326,14 @@ class Document(Tree):
             b'{"clock": {"step_s": ' + b"9" * 400 + b"}}": "is beyond binary64's finite range",
             b"[]": "not a JSON object (W-3)",
             b"[" * 100_000 + b"]" * 100_000: "(W-3)",
-            b'{"n": ' + b"9" * 5000 + b"}": "not JSON",
+            b'{"n": -' + b"9" * 5000 + b"}": "the number -9999",
         }
         for data, message in cases.items():
             with self.subTest(message=message, start=data[:12]):
                 (self.folder / FASTER).write_bytes(data)
-                self.refused(f"{FOLDER}/{FASTER}: ", message)
+                text = self.refused(f"{FOLDER}/{FASTER}: ", message)
+                # The refusal is the lint's own sentence, not the interpreter's advice.
+                self.assertNotIn("int_max_str_digits", text)
 
     def test_repeated_key_in_a_large_object_is_found_in_one_pass(self):
         keys = ", ".join(f'"k{index}": 0' for index in range(300_000))
@@ -533,9 +545,9 @@ class EveryTick(Tree):
 
     def test_unstated_horizon_is_refused(self):
         document = self.witness(SLOWER)
-        document["scenarios"][0]["expect"][0]["to_s"] = 10500
+        document["scenarios"][0]["expect"][0]["to_s"] = 14100
         self.rewrite(document, SLOWER)
-        self.refused("does not state yWindowValid at t = 10800.0")
+        self.refused("does not state yWindowValid at t = 14400.0")
 
     def test_window_bounds_are_numbers(self):
         document = self.witness()
@@ -712,27 +724,83 @@ class Obligation(Tree):
         (self.folder / FASTER).unlink()
         self.assertEqual(self.problems(), [self.NO_BYPASS])
 
-    def test_every_lane_needs_its_bypassed_sampler(self):
+    def list_stage_mutants(self, *names: str) -> None:
         vectors = json.loads((self.root / BUNDLE / "vectors.json").read_text())
-        vectors["mutants"].append(
-            {"path": "mutants/stop_one_stage_short.cxf.jsonld", "description": "A second lane."}
-        )
+        vectors["mutants"] = [
+            {"path": f"mutants/{name}.cxf.jsonld", "description": "A register stage mutant."}
+            for name in names
+        ]
         (self.root / BUNDLE / "vectors.json").write_text(json.dumps(vectors))
+
+    def test_every_lane_needs_its_bypassed_sampler(self):
+        self.list_stage_mutants(
+            "start_one_stage_short", "start_one_stage_extra", "stop_one_stage_extra"
+        )
+        self.assertEqual(
+            self.problems(),
+            [
+                "faults/pmp/PMP-0004/vectors.json: lists no"
+                " mutants/stop_one_stage_short.cxf.jsonld, a register mutant of the lane 'stop'"
+                " (W-10)",
+                "evidence/PMP-0004/witnesses: no witness faster than the bundle's 60.0 s clock"
+                " names every lane's bypassed Sampler (mutants/start_sampler_bypassed.cxf.jsonld,"
+                " mutants/stop_sampler_bypassed.cxf.jsonld) (W-10)",
+            ],
+        )
+
+    def test_every_lane_needs_both_stage_mutants_in_the_vectors(self):
+        # A lane is named by any of its three register mutants; each must be there.
+        for listed, missing in (
+            (("start_one_stage_short",), "start_one_stage_extra"),
+            (("start_one_stage_extra",), "start_one_stage_short"),
+        ):
+            with self.subTest(missing=missing):
+                self.list_stage_mutants(*listed)
+                self.assertEqual(
+                    self.problems(),
+                    [
+                        f"faults/pmp/PMP-0004/vectors.json: lists no mutants/{missing}.cxf.jsonld,"
+                        " a register mutant of the lane 'start' (W-10)"
+                    ],
+                )
+        self.list_stage_mutants()
         self.refused(
-            "no witness faster than the bundle's 60.0 s clock names every lane's bypassed"
-            " Sampler (mutants/start_sampler_bypassed.cxf.jsonld,"
-            " mutants/stop_sampler_bypassed.cxf.jsonld) (W-10)"
+            "lists no mutants/start_one_stage_short.cxf.jsonld, a register mutant of the lane"
+            " 'start' (W-10)",
+            "lists no mutants/start_one_stage_extra.cxf.jsonld, a register mutant of the lane"
+            " 'start' (W-10)",
+        )
+
+    def test_lane_named_only_by_its_bypass_needs_its_stage_mutants(self):
+        for suffix in (".oce", ".cxf.jsonld"):
+            (self.folder / f"mutants/stop_sampler_bypassed{suffix}").write_text("{}")
+        document = self.witness()
+        document["mutants"].append(
+            {"path": "mutants/stop_sampler_bypassed.cxf.jsonld", "description": "A second lane."}
+        )
+        self.rewrite(document)
+        self.assertEqual(
+            self.problems(),
+            [
+                f"faults/pmp/PMP-0004/vectors.json: lists no mutants/stop_one_stage_{kind}"
+                ".cxf.jsonld, a register mutant of the lane 'stop' (W-10)"
+                for kind in ("short", "extra")
+            ],
         )
 
     def test_rule_must_name_its_lanes(self):
-        vectors = json.loads((self.root / BUNDLE / "vectors.json").read_text())
-        vectors["mutants"] = []
-        (self.root / BUNDLE / "vectors.json").write_text(json.dumps(vectors))
-        self.refused(
-            "faults/pmp/PMP-0004/vectors.json: lists no <lane>_one_stage_short mutant, so the"
-            " rule names no counting lane (W-10)",
-            "evidence/PMP-0004/witnesses/mutants/start_sampler_bypassed.oce: names the lane"
-            " 'start', which no <lane>_one_stage_short mutant of the bundle names (W-10)",
+        self.list_stage_mutants()
+        self.drop_mutant("start_sampler_bypassed")
+        document = self.witness()
+        document["mutants"] = self.witness(SLOWER)["mutants"][1:]
+        self.rewrite(document)
+        self.assertEqual(
+            self.problems(),
+            [
+                "faults/pmp/PMP-0004/vectors.json: lists no <lane>_one_stage_short or"
+                " <lane>_one_stage_extra mutant, and evidence/PMP-0004/witnesses/mutants/ holds"
+                " no <lane>_sampler_bypassed, so the rule names no counting lane (W-10)"
+            ],
         )
 
     def test_slower_witness_is_required(self):
@@ -746,25 +814,74 @@ class Obligation(Tree):
             self.assertEqual(window["output"], "yWindowValid")
             document["scenarios"][0]["expect"][1:1] = [
                 {"output": "yWindowValid", "from_s": 0, "to_s": 3600, "equals": False},
-                {"output": "yWindowValid", "from_s": 3600, "to_s": 10800, "equals": True},
+                {
+                    "output": "yWindowValid",
+                    "from_s": 3600,
+                    "to_s": document["clock"]["horizon_s"],
+                    "equals": True,
+                },
             ]
             del document["scenarios"][0]["expect"][0]
             self.rewrite(document, name)
         self.assertEqual(self.problems(), [self.NO_SLOWER])
 
     def test_slower_witness_must_name_a_guard_mutant(self):
-        for name in (SLOWER, UNEVEN):
-            document = self.witness(name)
-            for entry in document["mutants"]:
-                old = entry["path"][len("mutants/") : -len(".cxf.jsonld")]
-                new = old.replace("guard_", "lane_")
-                for suffix in (".oce", ".cxf.jsonld"):
-                    (self.folder / "mutants" / f"{old}{suffix}").rename(
-                        self.folder / "mutants" / f"{new}{suffix}"
-                    )
-                entry["path"] = f"mutants/{new}.cxf.jsonld"
-            self.rewrite(document, name)
-        self.assertEqual(self.problems(), [self.NO_SLOWER])
+        # A name that only contains guard_ is not a guard mutant: the prefix is the whole match.
+        for prefix in ("lane_", "not_guard_"):
+            with self.subTest(prefix=prefix):
+                for name in (SLOWER, UNEVEN):
+                    document = self.witness(name)
+                    for entry in document["mutants"]:
+                        old = entry["path"][len("mutants/") : -len(".cxf.jsonld")]
+                        new = old.replace("guard_", prefix)
+                        for suffix in (".oce", ".cxf.jsonld"):
+                            (self.folder / "mutants" / f"{old}{suffix}").rename(
+                                self.folder / "mutants" / f"{new}{suffix}"
+                            )
+                        entry["path"] = f"mutants/{new}.cxf.jsonld"
+                    self.rewrite(document, name)
+                self.assertEqual(self.problems(), [self.NO_SLOWER])
+                self.rebuild()
+
+    def rebuild(self) -> None:
+        for path in sorted(self.root.iterdir()):
+            shutil.rmtree(path) if path.is_dir() else path.unlink()
+        self.folder = build(self.root)
+
+    def test_witness_naming_a_relied_mutant_runs_to_the_bundles_horizon(self):
+        for name, horizon in ((FASTER, 3600), (SLOWER, 0), (UNEVEN, 14396)):
+            with self.subTest(name=name):
+                document = self.witness(name)
+                document["clock"]["horizon_s"] = horizon
+                for scenario in document["scenarios"]:
+                    scenario["expect"] = [
+                        {"output": output, "from_s": 0, "to_s": horizon, "equals": False}
+                        for output in ("yFault", "yWindowValid")
+                    ]
+                self.rewrite(document, name)
+                self.assertEqual(
+                    self.problems(),
+                    [
+                        f"{FOLDER}/{name}: runs to {float(horizon)!r} s, short of the bundle's"
+                        " horizon of 14400.0 s; a witness that names a bypass or guard_ mutant runs"
+                        " at least as long as the bundle's vectors (W-10)"
+                    ],
+                )
+                self.rewrite(self.witness(name), name)
+
+    def test_witness_naming_no_relied_mutant_may_be_short(self):
+        for suffix in (".oce", ".cxf.jsonld"):
+            (self.folder / f"mutants/other_change{suffix}").write_text("{}")
+        document = self.witness()
+        document["clock"]["horizon_s"] = 600
+        document["mutants"] = [{"path": "mutants/other_change.cxf.jsonld", "description": "x"}]
+        for scenario in document["scenarios"]:
+            scenario["expect"] = [
+                {"output": output, "from_s": 0, "to_s": 600, "equals": False}
+                for output in ("yFault", "yWindowValid")
+            ]
+        self.rewrite(document, "clock-short.json")
+        self.assertEqual(self.problems(), [])
 
     def test_one_slower_witness_meets_the_slower_half(self):
         for name in (SLOWER,):
@@ -864,10 +981,24 @@ class Deferrals(Tree):
                 self.refused(f"{DEFERRALS}: ", message)
         self.defer(entry, entry)
         self.refused(f"{DEFERRALS}: deferrals[1]: PMP-0004 is deferred twice (W-10)")
+        registry = json.loads((self.root / "registry.json").read_text())
+        registry["bundles"].append({"id": "GDL-0001", "kind": "routine", "path": "routines/g"})
+        (self.root / "registry.json").write_text(json.dumps(registry))
+        self.defer({"id": "GDL-0001", "issue": 268})
+        self.refused(f"{DEFERRALS}: deferrals[0]: GDL-0001 is not a fault in registry.json (W-10)")
         for text in ('{"schema": "x", "deferrals": []}', '{"deferrals": []}', "[", "{}"):
             with self.subTest(text=text):
                 (self.root / DEFERRALS).write_text(text)
                 self.refused(f"{DEFERRALS}: ")
+
+
+    def test_deferral_list_is_at_most_64_kib(self):
+        self.assertEqual(MAX_DEFERRAL_BYTES, 64 * 1024)
+        text = '{"schema": "ocl/witness-deferrals/v1", "deferrals": []}'
+        (self.root / DEFERRALS).write_text(text + " " * (MAX_DEFERRAL_BYTES - len(text)))
+        self.assertEqual(self.problems(), [])
+        (self.root / DEFERRALS).write_text(text + " " * (MAX_DEFERRAL_BYTES + 1 - len(text)))
+        self.assertEqual(self.problems(), [f"{DEFERRALS}: larger than 65536 bytes (W-10)"])
 
 
 class CommandLine(Tree):
@@ -889,7 +1020,7 @@ class CommandLine(Tree):
         with redirect_stdout(out):
             status = witnesses.main(["--root", str(self.root), "--oce", str(self.root / "no-oce")])
         self.assertEqual(status, 1)
-        self.assertIn("no-oce: not an executable oce (W-8, W-9)", out.getvalue())
+        self.assertIn("no-oce: not an executable oce (W-8, W-9, W-12)", out.getvalue())
 
 
 def receipt(**changes) -> dict:
