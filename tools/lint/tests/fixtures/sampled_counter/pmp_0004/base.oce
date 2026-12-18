@@ -1,0 +1,4 @@
+sequence pmp_0004
+derived_from none
+in Pump_On_Off_Status : Boolean
+out yFault : Boolean

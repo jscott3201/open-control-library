@@ -170,6 +170,7 @@ PR_GATE = {
             " --report target/g36-reference-results.json"
         ),
         "python3 -m unittest tools.dataset_harness.tests.fixture_replay -v",
+        "python3 -m unittest tools.lint.tests.sampled_counter_replay -v",
         "cargo test --locked",
         "python3 tools/lint/package.py --cargo",
     ),
