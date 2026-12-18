@@ -23,6 +23,12 @@ form the bundles use:
   (the clock witnesses step, #264) does. `Mutant.caught_by` and the summary's `caught_by` say
   which: `vectors` for the two stage mutants, `clock-witness` for the bypass, which does not
   belong in `vectors.json`.
+- **with a persistence P > 0, the guard's persistence term dropped:** `guard_persistence_dropped`,
+  the held no-skip delay at W instead of W + P, so `yWindowValid` returns P early after a skip.
+  It is equivalent at the bundle's clock, and none of the clock witnesses a rule owes kills it;
+  a replay witness with a dropped frame or a restart does (#265), so its `caught_by` is
+  `replay-witness`. The witness lint keys on its name and on `guardNoSkipHeld`, which the writer
+  declares only for P > 0 (SCHEMA.md, W-18).
 
 The **base** is the rule's graph with the old counting lanes taken out: its `sequence`,
 `derived_from`, inputs and outputs, every block that is not part of a lane, and their
@@ -74,6 +80,12 @@ from pathlib import Path
 WINDOW_VALID = "yWindowValid"
 NO_RESET = "noReset"
 GUARD = "guard"
+# The guard's two no-skip delays: W on each lane's high, and W + P on `yWindowValid`, which is
+# declared only when P > 0. The witness lint reads these names (SCHEMA.md, W-18).
+NO_SKIP = f"{GUARD}NoSkip"
+NO_SKIP_HELD = f"{GUARD}NoSkipHeld"
+# The mutant that drops only the persistence term: the held delay at W instead of W + P.
+PERSISTENCE_DROPPED = f"{GUARD}_persistence_dropped"
 # The guard's instant index is round(t/Ts + K + 0.5 + delta) = floor(t/Ts + delta) + 1 + K.
 # K keeps `Round` on its positive branch down to t = -K·Ts (with K = 0 a run that started below
 # zero flagged a false skip at t = 0); delta, in cells, puts the index ahead of the Engine's
@@ -171,8 +183,9 @@ class Counter:
 
 @dataclass(frozen=True)
 class Mutant:
-    """One register mutant: its name, its one-sentence description (M-4), its text, and what
-    catches it: `vectors` at the bundle's clock, or `clock-witness`, a faster clock only (#264).
+    """One written mutant: its name, its one-sentence description (M-4), its text, and what
+    catches it: `vectors` at the bundle's clock, `clock-witness`, a faster clock only (#264), or
+    `replay-witness`, a dropped frame or a restart (#265).
     """
 
     name: str
@@ -183,7 +196,8 @@ class Mutant:
 
 @dataclass(frozen=True)
 class Written:
-    """The graph text, the register mutants in lane order and the register length n."""
+    """The graph text, the register mutants in lane order (then, when P > 0, the persistence
+    term dropped) and the register length n."""
 
     graph: str
     mutants: tuple[Mutant, ...]
@@ -422,8 +436,11 @@ def lane_statements(
     return blocks, connections
 
 
-def guard_statements(counter: Counter) -> tuple[list[str], list[str]]:
-    """The strict guard with its persistence term, and `yWindowValid`."""
+def guard_statements(
+    counter: Counter, *, persistence_dropped: bool = False
+) -> tuple[list[str], list[str]]:
+    """The strict guard with its persistence term, and `yWindowValid`; with
+    `persistence_dropped`, the held delay runs W instead of W + P."""
     g, ts = GUARD, real(counter.sample_period)
     window = real(counter.window)
     delay_on_init = (("delayOnInit", "true"),) if counter.no_skip_delay_on_init else ()
@@ -441,7 +458,7 @@ def guard_statements(counter: Counter) -> tuple[list[str], list[str]]:
         ),
         *block(f"{g}Step", "CDL.Reals.Subtract"),
         *block(f"{g}StepOk", "CDL.Reals.LessThreshold", (("t", real(GUARD_STEP_LIMIT)),)),
-        *block(f"{g}NoSkip", "CDL.Logical.TrueDelay", (("delayTime", window), *delay_on_init)),
+        *block(NO_SKIP, "CDL.Logical.TrueDelay", (("delayTime", window), *delay_on_init)),
         *block(f"{g}On", "CDL.Logical.Sources.Constant", (("k", "true"),)),
         *block(
             f"{g}Full",
@@ -450,13 +467,12 @@ def guard_statements(counter: Counter) -> tuple[list[str], list[str]]:
         ),
         *block(f"{g}Valid", "CDL.Logical.And"),
     ]
-    held = f"{g}NoSkip"
+    held = NO_SKIP
     if counter.persistence > 0:
-        held = f"{g}NoSkipHeld"
+        held = NO_SKIP_HELD
+        delay = counter.window if persistence_dropped else counter.window + counter.persistence
         blocks += block(
-            held,
-            "CDL.Logical.TrueDelay",
-            (("delayTime", real(counter.window + counter.persistence)), *delay_on_init),
+            held, "CDL.Logical.TrueDelay", (("delayTime", real(delay)), *delay_on_init)
         )
     connections = [
         f"{g}Time.y -> {g}Ratio.u1",
@@ -469,7 +485,7 @@ def guard_statements(counter: Counter) -> tuple[list[str], list[str]]:
         f"{g}IndexPrev.y -> {g}Step.u2",
         f"{g}Step.y -> {g}StepOk.u",
         f"{g}StepOk.y -> {g}NoSkip.u",
-        *([f"{g}StepOk.y -> {held}.u"] if held != f"{g}NoSkip" else []),
+        *([f"{g}StepOk.y -> {held}.u"] if held != NO_SKIP else []),
         f"{g}On.y -> {g}Full.u",
         f"{g}Full.y -> {g}Valid.u1",
         f"{held}.y -> {g}Valid.u2",
@@ -484,7 +500,8 @@ def declared(lines: list[str]) -> list[str]:
 
 
 def assemble(base: Base, counter: Counter, n: int, mutation: tuple[str, str] | None = None) -> str:
-    """The base with the writer's statements inserted in their canonical sections."""
+    """The base with the writer's statements inserted in their canonical sections. `mutation`
+    names a lane and a register mutant kind, or `(GUARD, "persistence_dropped")`."""
     blocks = [*block(NO_RESET, "CDL.Logical.Sources.Constant", (("k", "false"),))]
     connections = []
     for lane in counter.lanes:
@@ -495,7 +512,9 @@ def assemble(base: Base, counter: Counter, n: int, mutation: tuple[str, str] | N
         )
         blocks += lane_blocks
         connections += lane_connections
-    guard_blocks, guard_connections = guard_statements(counter)
+    guard_blocks, guard_connections = guard_statements(
+        counter, persistence_dropped=mutation == (GUARD, "persistence_dropped")
+    )
     blocks += guard_blocks
     connections += guard_connections
 
@@ -600,6 +619,21 @@ def write(base_text: str, counter: Counter) -> Written:
             name = f"{prefix}_{kind}"
             text = check_size(assemble(plain, counter, n, (lane.name, kind)), f"mutant {name}")
             mutants.append(Mutant(name, description, text, caught_by))
+    if counter.persistence > 0:
+        text = assemble(plain, counter, n, (GUARD, "persistence_dropped"))
+        description = (
+            f"The guard's held no-skip delay runs {real(counter.window)} s instead of"
+            f" {real(counter.window + counter.persistence)} s, so yWindowValid returns the"
+            f" persistence of {real(counter.persistence)} s early after a skip."
+        )
+        mutants.append(
+            Mutant(
+                PERSISTENCE_DROPPED,
+                description,
+                check_size(text, f"mutant {PERSISTENCE_DROPPED}"),
+                "replay-witness",
+            )
+        )
     graph = check_size(assemble(base, counter, n), "the graph")
     return Written(graph, tuple(mutants), n)
 

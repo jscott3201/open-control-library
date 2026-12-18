@@ -16,6 +16,9 @@ from unittest import mock
 from tools import sampled_counter
 from tools.sampled_counter import (
     GUARD_SHIFT,
+    NO_SKIP,
+    NO_SKIP_HELD,
+    PERSISTENCE_DROPPED,
     WINDOW_VALID,
     Counter,
     CounterError,
@@ -335,15 +338,19 @@ class Registers(unittest.TestCase):
 
     def test_two_lane_mutants_change_one_lane_each(self):
         written = write(TWO_LANE_BASE, TWO_LANE)
+        # The rule has a persistence, so the guard's persistence term dropped comes last.
         self.assertEqual(
             [m.name for m in written.mutants],
             [
-                f"{lane}_{kind}"
-                for lane in ("crossing", "other_crossing")
-                for kind in ("one_stage_short", "one_stage_extra", "sampler_bypassed")
+                *(
+                    f"{lane}_{kind}"
+                    for lane in ("crossing", "other_crossing")
+                    for kind in ("one_stage_short", "one_stage_extra", "sampler_bypassed")
+                ),
+                PERSISTENCE_DROPPED,
             ],
         )
-        for mutant in written.mutants:
+        for mutant in written.mutants[:-1]:
             mutated, other = (
                 ("crossing", "otherCrossing")
                 if mutant.name.startswith("crossing_")
@@ -356,7 +363,8 @@ class Registers(unittest.TestCase):
     def test_mutants_carry_no_boundary_records_and_the_graph_keeps_them(self):
         record = '@record("OCE-Point","1","application/json","{\\"name\\":\\"yFault\\"}")'
         base = PMP_BASE.replace("out yFault : Boolean", f"out yFault : Boolean {record}")
-        written = write(base, PMP)
+        written = write(base, replace(PMP, persistence=900.0))
+        self.assertEqual(written.mutants[-1].name, PERSISTENCE_DROPPED)
         self.assertIn(f"out yFault : Boolean {record}\n", written.graph)
         for mutant in written.mutants:
             self.assertNotIn("@record", mutant.text)
@@ -449,7 +457,8 @@ class Guard(unittest.TestCase):
 
     def test_block_totals_match_the_design_note(self):
         # The note: 416 register stages and 165 guard blocks over the 11 rules, 39 register mutants.
-        stages = guard = mutants = 0
+        # The 9 rules with a persistence also get the persistence term dropped (#265).
+        stages = guard = mutants = dropped = 0
         for ts, window, persistence, lanes in NOTE_RULES.values():
             written = write(synthetic_base(lanes), synthetic(ts, window, persistence, lanes))
             stages += sum(len(lane_stages(written.graph, f"lane{i}")) for i in range(lanes))
@@ -457,8 +466,44 @@ class Guard(unittest.TestCase):
             guard += len(guard_blocks(written.graph)) + sum(
                 name.endswith("Guarded") for name in blocks
             )
-            mutants += len(written.mutants)
-        self.assertEqual((stages, guard, mutants), (416, 165, 39))
+            mutants += sum(m.name != PERSISTENCE_DROPPED for m in written.mutants)
+            dropped += sum(m.name == PERSISTENCE_DROPPED for m in written.mutants)
+        self.assertEqual((stages, guard, mutants, dropped), (416, 165, 39, 9))
+
+    def test_persistence_dropped_changes_only_the_held_delay(self):
+        # W + P = 1200 s on the held delay becomes W = 900 s; every other line is the graph's,
+        # without its boundary records, as the register mutants are written.
+        for counter in (TWO_LANE, replace(TWO_LANE, no_skip_delay_on_init=True)):
+            with self.subTest(delay_on_init=counter.no_skip_delay_on_init):
+                written = write(TWO_LANE_BASE, counter)
+                *registers, last = written.mutants
+                self.assertEqual(last.name, PERSISTENCE_DROPPED)
+                self.assertEqual(last.caught_by, "replay-witness")
+                self.assertEqual(
+                    last.description,
+                    "The guard's held no-skip delay runs 900.0 s instead of 1200.0 s, so"
+                    " yWindowValid returns the persistence of 300.0 s early after a skip.",
+                )
+                self.assertNotIn(PERSISTENCE_DROPPED, [m.name for m in registers])
+                graph, mutant = guard_blocks(written.graph), guard_blocks(last.text)
+                changed = {name for name in graph if graph[name] != mutant[name]}
+                self.assertEqual(changed, {NO_SKIP_HELD})
+                self.assertEqual(
+                    mutant[NO_SKIP_HELD],
+                    graph[NO_SKIP].replace(f"block {NO_SKIP} =", f"block {NO_SKIP_HELD} ="),
+                )
+                self.assertEqual(
+                    written.graph.splitlines(),
+                    [
+                        graph[NO_SKIP_HELD] if line == mutant[NO_SKIP_HELD] else line
+                        for line in last.text.splitlines()
+                    ],
+                )
+
+    def test_no_persistence_writes_no_held_delay_and_no_persistence_mutant(self):
+        written = write(PMP_BASE, PMP)
+        self.assertNotIn(f"block {NO_SKIP_HELD} =", written.graph)
+        self.assertNotIn(PERSISTENCE_DROPPED, [m.name for m in written.mutants])
 
 
 class Spelling(unittest.TestCase):

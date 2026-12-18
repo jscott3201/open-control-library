@@ -1043,6 +1043,21 @@ committed frame list, the `oce replay` trace and the expected outputs.
     restart without a snapshot at t ≠ 0; and jittered instants.
 - **Proof:** a fixture witness with a dropped frame and a gap, which a
   planted mutant without the guard fails.
+- *Erratum (2026-12-17, #265).* The gate does not compare the `oce replay`
+  trace. `oce replay` prints a trace and compares nothing, and the vector
+  format runs only on a uniform grid. The frame list is the library format
+  `ocl/replay-witness/v1`, and the gate runs it through
+  `oce verify --commission`. That verifier replays the frames at their
+  recorded times and compares each Boolean output exactly at every frame.
+  The lint writes the trend files and the spec, and reads the receipt.
+  SCHEMA W-13 to W-17 gate it. Measured on PMP-0004 (60 s × 60, P = 0):
+  - one dropped frame kills the delay one Ts short at 9660 s and one Ts
+    long at 9720 s: the frame after the drop reads the skip, and the flag
+    returns W + Ts after it;
+  - an hour's gap kills them at 13200 s and 13260 s, and a restart at
+    50000 s at 53660 s and 53720 s, W + 2 Ts after the restart;
+  - the guard's index without δ dies only on float noise of 1e-8 s around
+    the grid, at the frame just before 3600 s. No uniform clock kills it.
 
 **4 to 6. The rule groups.** Each group step carries, for every rule in it:
 - **Graph.**
@@ -1072,6 +1087,23 @@ committed frame list, the `oce replay` trace and the expected outputs.
       killed by a clock witness only where the frames between skips span
       more than W + P; just above Ts, at 61 s here, neither delay runs out
       (argued, not measured). A replay witness kills it.
+    - *Erratum (2026-12-17, #265).* Now measured, on PMP-0004's lane behind
+      a 900 s persistence (W + P = 4500 s), on the slower witnesses'
+      starts:
+      - the mutant whose held delay drops P dies at 60.5 s, at 10950.5 s;
+      - it survives 30, 60, 61, 90, 100, 120 and 300 s, and so do its
+        delays one Ts short and long;
+      - a replay with one dropped frame kills it at 9720 s, W + Ts after
+        the frame that reads the skip, where the graph returns at 10620 s.
+      - None of the clock witnesses a rule owes kills it: 60.5 s shows no
+        NO_EVAL, so it cannot be the slower witness, and 61 s survives it.
+        So `tools/sampled_counter.py` writes it for P > 0, as
+        `guard_persistence_dropped`, and SCHEMA W-18 gates it by name: a
+        graph that declares the held delay owes that mutant in its witness
+        folder, and a witness must name and kill it. A replay with a
+        dropped frame is the practical route.
+      - The high's delay removed dies on no clock tried. It dies only once
+        a skip lands while an alarm stands, at 7020 s on that replay.
 - **Vectors,** re-blessed at the commissioned tick. Per lane they add:
   - changes on consecutive frames;
   - a change on a sample instant;
@@ -1099,6 +1131,10 @@ committed frame list, the `oce replay` trace and the expected outputs.
     those that no clock witness the rule carries kills, such as a delay one
     Ts short, which survives every clock tried but 60.5 s, or, where P > 0,
     the persistence term dropped.
+  - *Erratum (2026-12-17, #265).* Step 3's fixtures measure what each
+    replay kills (SCHEMA.md, "Witnesses", has the tables). A mutant only
+    replay witnesses name must survive every clock witness the rule
+    carries (W-17); one a clock witness kills is named there as well.
   - one dropped frame and two consecutive ones, before, during and after
     an alarm;
   - a gap of an hour or more;
@@ -1151,6 +1187,9 @@ committed frame list, the `oce replay` trace and the expected outputs.
   - *Erratum (2026-12-17, #264).* Each rule that lands without its
     witnesses takes an entry in `evidence/witness-deferrals.json`, naming
     the issue that owes them (SCHEMA W-10). Step 9 removes the entries.
+  - *Erratum (2026-12-18, #265).* An entry also names the rules it defers,
+    W-10 for the clock witnesses, W-18 for the persistence mutant, or both;
+    a deferral of one does not excuse the other.
 
 **7. OpenModelica cross-check.** Waits for engine #1187, so that the
 committed rows are taken once, on the image the Engine's tables use.
