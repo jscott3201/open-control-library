@@ -185,8 +185,9 @@ electricity; PLR × 100 is the per-machine load proxy. CHW-0007 compares the
 individual outlet with the prototype's common supply setpoint only because its
 parallel constant-flow chillers share that EnergyPlus plant target, and its FPR
 windows begin 1800 s after the same machine is both running and above 20% load.
-CHW-0009 vector parameters are cadence-coupled to `count_scale=3600/step_s`; the current
-60 s rerun uses 60 and can still miss cycles completed inside 120 seconds.
+CHW-0009 counts starts at 60 s sample instants and takes no cadence override; it needs a
+frame at every sample instant, so only a 60 s run evaluates it (a slower `--step-s` reads
+NO_EVAL throughout), and that run can still miss cycles completed inside 120 seconds.
 CHW-0008 is not replayed: EnergyPlus exposes operating outputs but no
 independent final BAS per-chiller stage command, and deriving command from
 status would make proof-of-operation tautological. In the Denver OfficeLarge
@@ -201,9 +202,9 @@ reusing those aggregate HW proxies. Each `Pump:VariableSpeed` instance keeps its
 own series: `Pump_On_Off_Status` is disclosed as strictly positive pump active power
 (the prototype's variable-speed pump legitimately draws single-digit watts),
 `Water_Flow_Sensor` is native branch mass-flow magnitude converted to L/s at 997 kg/m³,
-and `Active_Power_Sensor` is W/1000. At the current 60 s replay tick PMP-0004's generated scenario
-uses `count_scale=3600/60=60`; its run checks healthy FPR for starts that survive
-sampling, but cycles completed inside 120 seconds remain invisible. EnergyPlus pump flow is
+and `Active_Power_Sensor` is W/1000. PMP-0004 counts starts at 60 s sample instants and
+takes no cadence override; at the 60 s replay step its run checks healthy FPR for starts that
+survive sampling, but cycles completed inside 120 seconds remain invisible. EnergyPlus pump flow is
 nonnegative, so PMP-0005 replay checks `yFault` healthy behavior only—it cannot
 validate signed direction or reverse leakage. PMP-0006 remains excluded until a
 frozen expected-power model can be trained on known-good per-pump data and

@@ -95,14 +95,24 @@ class ReplayResultTests(unittest.TestCase):
                     },
                 )
 
-    def test_cadence_overrides_are_in_vectors_and_the_subject_is_unchanged(self):
+    def test_sampled_start_note_says_a_slower_step_reads_no_evaluation(self):
+        old_step = harness.STEP_S
+        try:
+            harness.STEP_S = 300
+            self.assertIn("reads NO_EVAL throughout", harness.sampled_start_note("PMP-0004"))
+            harness.STEP_S = 60
+            self.assertIn("remain unobservable", harness.sampled_start_note("PMP-0004"))
+        finally:
+            harness.STEP_S = old_step
+
+    def test_sampled_start_counters_take_no_cadence_override_and_the_subject_is_unchanged(self):
         source = harness.REPO / "faults/chw/CHW-0009"
         with tempfile.TemporaryDirectory() as td:
             case = Path(td)
             harness.write_case(case, source, 600, {"name": "single_chiller"})
             vectors = json.loads((case / "vectors.json").read_bytes())
             self.assertEqual(vectors["schema"], "oce/vectors/v1")
-            self.assertEqual(vectors["params"], {"count.k": 3600 / harness.STEP_S})
+            self.assertNotIn("params", vectors)
             self.assertEqual(
                 (case / "graph.cxf.jsonld").read_bytes(),
                 (source / "graph.cxf.jsonld").read_bytes(),

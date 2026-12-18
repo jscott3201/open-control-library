@@ -1,0 +1,93 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 300,
+    "horizon_s": 14400
+  },
+  "mutants": [
+    {
+      "path": "mutants/guard_removed_from_start_high.cxf.jsonld",
+      "description": "A constant true stands in for the guard's no-skip term on the start lane's high, so a skip no longer withholds the verdict."
+    },
+    {
+      "path": "mutants/guard_removed_from_valid.cxf.jsonld",
+      "description": "A constant true stands in for the guard's held no-skip term in yWindowValid, so the flag reads valid once the first window fills, whatever the host clock."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "slower_host_reads_no_evaluation",
+      "description": "A 300 s host against the 60 s sample period: every frame interval holds five sample instants, so yWindowValid is never true. Six 5 min starts 900 s apart are never more than four in an hour; the merged register over-counts them from 5400 s, and the guard keeps that false alarm off the persistence and off yFault.",
+      "inputs": {
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 900,
+            "value": true
+          },
+          {
+            "t": 1200,
+            "value": false
+          },
+          {
+            "t": 1800,
+            "value": true
+          },
+          {
+            "t": 2100,
+            "value": false
+          },
+          {
+            "t": 2700,
+            "value": true
+          },
+          {
+            "t": 3000,
+            "value": false
+          },
+          {
+            "t": 3600,
+            "value": true
+          },
+          {
+            "t": 3900,
+            "value": false
+          },
+          {
+            "t": 4500,
+            "value": true
+          },
+          {
+            "t": 4800,
+            "value": false
+          },
+          {
+            "t": 5400,
+            "value": true
+          },
+          {
+            "t": 5700,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

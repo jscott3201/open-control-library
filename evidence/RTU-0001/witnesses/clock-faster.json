@@ -1,0 +1,203 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 30,
+    "horizon_s": 14400
+  },
+  "mutants": [
+    {
+      "path": "mutants/start_sampler_bypassed.cxf.jsonld",
+      "description": "The start window reads the live count instead of its sampled copy, so an event between sample instants enters the window early."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "burst_spanning_exactly_window_off_grid",
+      "description": "Seven 2 min starts 600 s apart, each 30 s after a 60 s sample instant, span exactly W = 3600 s. No sampled window holds all seven, so the rule stays clear, and the 30 s host stays valid from the end of the first window. A window that reads the live count holds the seventh start for one frame, too short for the 900 s persistence.",
+      "inputs": {
+        "On_Off_Status__Compressor": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 4230,
+            "value": true
+          },
+          {
+            "t": 4350,
+            "value": false
+          },
+          {
+            "t": 4830,
+            "value": true
+          },
+          {
+            "t": 4950,
+            "value": false
+          },
+          {
+            "t": 5430,
+            "value": true
+          },
+          {
+            "t": 5550,
+            "value": false
+          },
+          {
+            "t": 6030,
+            "value": true
+          },
+          {
+            "t": 6150,
+            "value": false
+          },
+          {
+            "t": 6630,
+            "value": true
+          },
+          {
+            "t": 6750,
+            "value": false
+          },
+          {
+            "t": 7230,
+            "value": true
+          },
+          {
+            "t": 7350,
+            "value": false
+          },
+          {
+            "t": 7830,
+            "value": true
+          },
+          {
+            "t": 7950,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3570,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "burst_alarms_at_the_next_sample_instant",
+      "description": "Seven 2 min starts 300 s apart, each 30 s after a sample instant. The count passes 6 at the sample instant after the seventh start, 6060 s, and the 900 s persistence raises yFault at 6960 s, until the first start leaves the window at 7860 s. A window that reads the live count passes 6 at the seventh start itself and alarms 30 s early.",
+      "inputs": {
+        "On_Off_Status__Compressor": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 4230,
+            "value": true
+          },
+          {
+            "t": 4350,
+            "value": false
+          },
+          {
+            "t": 4530,
+            "value": true
+          },
+          {
+            "t": 4650,
+            "value": false
+          },
+          {
+            "t": 4830,
+            "value": true
+          },
+          {
+            "t": 4950,
+            "value": false
+          },
+          {
+            "t": 5130,
+            "value": true
+          },
+          {
+            "t": 5250,
+            "value": false
+          },
+          {
+            "t": 5430,
+            "value": true
+          },
+          {
+            "t": 5550,
+            "value": false
+          },
+          {
+            "t": 5730,
+            "value": true
+          },
+          {
+            "t": 5850,
+            "value": false
+          },
+          {
+            "t": 6030,
+            "value": true
+          },
+          {
+            "t": 6150,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 6930,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 6960,
+          "to_s": 7830,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 7860,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3570,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    }
+  ]
+}

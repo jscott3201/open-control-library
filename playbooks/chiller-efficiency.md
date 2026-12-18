@@ -53,8 +53,8 @@ with library-authored command/proof, tracking, and cycling triage.
 ## Step 4 — Review starts, timers, and staging (CHW-0009)
 
 1. Trend per-machine proof at a cadence that resolves the shortest OFF/ON
-   dwell. At the defaults, use a fixed 60-second evaluator and
-   `count_scale=evaluation_window/tick`.
+   dwell. The rule needs a frame at every 60-second sample instant or more
+   often, and its verdict is NO_EVAL while `yWindowValid` is false.
 2. Compare each start with load, CHWST/setpoint, plant enable, lead/lag
    selection, minimum on/off timers, and lockout/safety history.
 3. Look for low-load inability to turn down, narrow deadbands, insufficient

@@ -1,0 +1,175 @@
+sequence tower_0003
+derived_from none
+in Fan_On_Off_Status__Cooling_Tower_Fan : Boolean
+out yFault : Boolean
+out yWindowValid : Boolean
+block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block noReset = CDL.Logical.Sources.Constant(k = false)
+block startCount = CDL.Integers.OnCounter
+block startCountReal = CDL.Conversions.IntegerToReal
+block startNow = CDL.Discrete.Sampler(samplePeriod = 60.0)
+block startDelay1 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay2 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay3 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay4 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay5 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay6 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay7 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay8 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay9 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay10 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay11 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay12 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay13 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay14 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay15 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay16 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay17 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay18 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay19 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay20 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay21 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay22 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay23 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay24 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay25 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay26 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay27 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay28 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay29 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay30 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay31 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay32 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay33 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay34 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay35 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay36 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay37 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay38 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay39 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay40 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay41 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay42 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay43 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay44 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay45 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay46 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay47 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay48 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay49 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay50 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay51 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay52 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay53 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay54 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay55 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay56 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay57 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay58 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay59 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startDelay60 = CDL.Discrete.UnitDelay(samplePeriod = 60.0)
+block startInWindow = CDL.Reals.Subtract
+block startInWindowInt = CDL.Conversions.RealToInteger
+block cntHigh = CDL.Integers.GreaterThreshold(t = 5)
+block cntHighGuarded = CDL.Logical.And
+block guardTime = CDL.Reals.Sources.CivilTime
+block guardPeriod = CDL.Reals.Sources.Constant(k = 60.0)
+block guardRatio = CDL.Reals.Divide
+block guardShift = CDL.Reals.AddParameter(p = 1000000.500001)
+block guardIndex = CDL.Reals.Round(n = 0)
+block guardIndexNow = CDL.Discrete.Sampler(samplePeriod = 60.0)
+block guardIndexPrev = CDL.Discrete.UnitDelay(samplePeriod = 60.0, y_start = 1000000.0)
+block guardStep = CDL.Reals.Subtract
+block guardStepOk = CDL.Reals.LessThreshold(t = 1.5)
+block guardNoSkip = CDL.Logical.TrueDelay(delayTime = 3600.0)
+block guardOn = CDL.Logical.Sources.Constant(k = true)
+block guardFull = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+block guardValid = CDL.Logical.And
+block guardNoSkipHeld = CDL.Logical.TrueDelay(delayTime = 4500.0)
+persist.y -> yFault
+Fan_On_Off_Status__Cooling_Tower_Fan -> startCount.trigger
+noReset.y -> startCount.reset
+startCount.y -> startCountReal.u
+startCountReal.y -> startNow.u
+startCountReal.y -> startDelay1.u
+startDelay1.y -> startDelay2.u
+startDelay2.y -> startDelay3.u
+startDelay3.y -> startDelay4.u
+startDelay4.y -> startDelay5.u
+startDelay5.y -> startDelay6.u
+startDelay6.y -> startDelay7.u
+startDelay7.y -> startDelay8.u
+startDelay8.y -> startDelay9.u
+startDelay9.y -> startDelay10.u
+startDelay10.y -> startDelay11.u
+startDelay11.y -> startDelay12.u
+startDelay12.y -> startDelay13.u
+startDelay13.y -> startDelay14.u
+startDelay14.y -> startDelay15.u
+startDelay15.y -> startDelay16.u
+startDelay16.y -> startDelay17.u
+startDelay17.y -> startDelay18.u
+startDelay18.y -> startDelay19.u
+startDelay19.y -> startDelay20.u
+startDelay20.y -> startDelay21.u
+startDelay21.y -> startDelay22.u
+startDelay22.y -> startDelay23.u
+startDelay23.y -> startDelay24.u
+startDelay24.y -> startDelay25.u
+startDelay25.y -> startDelay26.u
+startDelay26.y -> startDelay27.u
+startDelay27.y -> startDelay28.u
+startDelay28.y -> startDelay29.u
+startDelay29.y -> startDelay30.u
+startDelay30.y -> startDelay31.u
+startDelay31.y -> startDelay32.u
+startDelay32.y -> startDelay33.u
+startDelay33.y -> startDelay34.u
+startDelay34.y -> startDelay35.u
+startDelay35.y -> startDelay36.u
+startDelay36.y -> startDelay37.u
+startDelay37.y -> startDelay38.u
+startDelay38.y -> startDelay39.u
+startDelay39.y -> startDelay40.u
+startDelay40.y -> startDelay41.u
+startDelay41.y -> startDelay42.u
+startDelay42.y -> startDelay43.u
+startDelay43.y -> startDelay44.u
+startDelay44.y -> startDelay45.u
+startDelay45.y -> startDelay46.u
+startDelay46.y -> startDelay47.u
+startDelay47.y -> startDelay48.u
+startDelay48.y -> startDelay49.u
+startDelay49.y -> startDelay50.u
+startDelay50.y -> startDelay51.u
+startDelay51.y -> startDelay52.u
+startDelay52.y -> startDelay53.u
+startDelay53.y -> startDelay54.u
+startDelay54.y -> startDelay55.u
+startDelay55.y -> startDelay56.u
+startDelay56.y -> startDelay57.u
+startDelay57.y -> startDelay58.u
+startDelay58.y -> startDelay59.u
+startDelay59.y -> startDelay60.u
+startNow.y -> startInWindow.u1
+startDelay60.y -> startInWindow.u2
+startInWindow.y -> startInWindowInt.u
+startInWindowInt.y -> cntHigh.u
+cntHigh.y -> cntHighGuarded.u1
+guardNoSkip.y -> cntHighGuarded.u2
+cntHighGuarded.y -> persist.u
+guardTime.y -> guardRatio.u1
+guardPeriod.y -> guardRatio.u2
+guardRatio.y -> guardShift.u
+guardShift.y -> guardIndex.u
+guardIndex.y -> guardIndexNow.u
+guardIndex.y -> guardIndexPrev.u
+guardIndexNow.y -> guardStep.u1
+guardIndexPrev.y -> guardStep.u2
+guardStep.y -> guardStepOk.u
+guardStepOk.y -> guardNoSkip.u
+guardStepOk.y -> guardNoSkipHeld.u
+guardOn.y -> guardFull.u
+guardFull.y -> guardValid.u1
+guardOn.y -> guardValid.u2
+guardValid.y -> yWindowValid
