@@ -31,7 +31,7 @@
       "verified_version": "0.1.0"
     }
   },
-  "notes": "Brick terms were checked against Brick 1.5.0. ASHRAE 223 terms were checked against the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1), including its G36 extension, and, where the artifact is silent, against the Open223 reference models (github.com/open223/models.open223.info; guideline36-2021-A-9 unless a note names another). By the 2026-12-18 decision on #287, these public Open223 sources are what a reviewer checks the 223 part against until the project holds the formal standard text, and a mapping is not kept provisional only because that text is unavailable. The artifact is a compatibility baseline, not the final published standard. provisional=true marks a row with an open question, named at the start of its notes.",
+  "notes": "Brick terms were checked against Brick 1.5.0. ASHRAE 223 terms were checked against the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1), including its G36 extension, and, where the artifact is silent, against the Open223 reference models (github.com/open223/models.open223.info; guideline36-2021-A-9 unless a note names another). By the 2026-12-18 decision on #287, these public Open223 sources are what a reviewer checks the 223 part against until the project holds the formal standard text, and a mapping is not kept provisional only because that text is unavailable. The artifact is a compatibility baseline, not the final published standard. provisional=true marks a row that is not confirmed yet; its notes open with the reason and the issue that would resolve it.",
   "imports": [],
   "points": [
     {
@@ -108,7 +108,7 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "Confirmed (#287): Brick 1.5.0 Mixed_Air_Temperature_Sensor; 223 per the Open223 artifact TemperatureSensor shape and models.open223.info 3a47c5eb980eb6d87728eb10cefb38ad6bc83f13 models/compiled/guideline36-2021-A-9.ttl MultipleZoneAhu-ma-temp-sensor. 223P has no mixed-air role or aspect (EnumerationKind-Role has 21 members, none mixed-air); the reference model disambiguates purely by observation location. A property-only export loses the 'mixed' semantics — topology must accompany it."
+      "notes": "Confirmed (#287): Brick 1.5.0 Mixed_Air_Temperature_Sensor; 223 per the Open223 artifact TemperatureSensor shape and models.open223.info 3a47c5eb980eb6d87728eb10cefb38ad6bc83f13 models/compiled/guideline36-2021-A-9.ttl MultipleZoneAhu-ma-temp-sensor. 223P has no mixed-air role or aspect (EnumerationKind-Role has 21 members, none mixed-air); the reference model disambiguates purely by observation location. A property-only export loses the 'mixed' semantics — topology must accompany it. Binding needs a point typed with this class and a hasPoint link to it from the air handler itself. Discovery does not find a sensor typed only Air_Temperature_Sensor: with no other sensor, binding is refused as insufficient (no candidate). If the site proposes it, binding is refused as incompatible (wrong class). A sensor that only a part of the air handler has, such as a mixing box, is a candidate that fails the owner test (wrong scope): binding is refused as incompatible when no other sensor passes. A sensor with no hasPoint link is refused as insufficient (missing ownership), even when the air handler has another one, until the site adds the link or proposes the right sensor. Two sensors on the air handler are refused as ambiguous until the site proposes one."
     },
     {
       "name": "Outside_Air_Temperature_Sensor",
@@ -333,7 +333,7 @@
         ]
       },
       "provisional": true,
-      "notes": "Brick Discharge_Air_Static_Pressure_Sensor is an alias. 223P quantitykind is contested: the reference model asserts plain quantitykind:Pressure, while s223:GaugePressureSensor's SHACL shape (GaugePressure + isDeltaQuantity true) arguably describes duct static better. Following the reference model; confirm against the formal standard text."
+      "notes": "Provisional (#287): duct static pressure is a difference from a reference pressure, which neither the description nor the 223 quantity kind says; resolved by #305. Brick Discharge_Air_Static_Pressure_Sensor is an alias. The 223 part still follows the reference model, which asserts plain quantitykind:Pressure; the Open223 artifact's s223:GaugePressureSensor shape (GaugePressure + isDeltaQuantity true) describes duct static better."
     },
     {
       "name": "Supply_Air_Static_Pressure_Setpoint",
@@ -359,7 +359,7 @@
         ]
       },
       "provisional": true,
-      "notes": "Judgment call vs brick:Duct_Air_Static_Pressure_Setpoint (literally closer name but disconnected from the Supply/Discharge alias pair); chose the Supply form for interoperability. Same Aspect-Setpoint inference caveat as sat_sp."
+      "notes": "Provisional (#287): the setpoint of Supply_Air_Static_Pressure_Sensor, with the same open question, a pressure difference that the row does not state; resolved by #305. Judgment call vs brick:Duct_Air_Static_Pressure_Setpoint (literally closer name but disconnected from the Supply/Discharge alias pair); chose the Supply form for interoperability. Same Aspect-Setpoint inference caveat as sat_sp."
     },
     {
       "name": "Occupancy_Command",
@@ -653,7 +653,7 @@
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": false,
-      "notes": "Confirmed (#287): Brick 1.5.0 Operating_Mode_Status; 223 null, because the Open223 artifact has no enumeration of AHU operating states and the integer codes are the site's own. A direct reading of the BAS mode or state enumeration. A host whose BAS does not expose one may compute the state per G36 Section 5.16.14 (OS#1–OS#5) and supply it as this point. This is what the sequence says the state is, not what `Expected_Operating_Mode` predicts it should be. Keep the encoding stable: any re-mapping mid-stream registers as a spurious transition."
+      "notes": "Confirmed (#287): Brick 1.5.0 Operating_Mode_Status; 223 null, because the Open223 artifact has no enumeration of AHU operating states and the integer codes are the site's own. A direct reading of the BAS mode or state enumeration. A host whose BAS does not expose one may compute the state per G36 Section 5.16.14 (OS#1–OS#5) and supply it as this point. This is what the sequence says the state is, not what `Expected_Operating_Mode` predicts it should be. Keep the encoding stable: any re-mapping mid-stream registers as a spurious transition. Binding needs a point typed with this class and a hasPoint link to it from the air handler itself. Discovery does not find a point typed only Mode_Status: with no other point, binding is refused as insufficient (no candidate). If the site proposes it, binding is refused as incompatible (wrong class). The class also covers other equipment and control loops: a point that only a part, another unit or a loop has is a candidate that fails the owner test (wrong scope): binding is refused as incompatible when no other point passes. A point with no hasPoint link is refused as insufficient (missing ownership), even when the air handler has another one, until the site adds the link or proposes the right point. Two such points on the air handler, for example a system mode beside the sequence state, are refused as ambiguous until the site proposes the sequence state."
     },
     {
       "name": "Zone_Damper_Open_Fraction",
