@@ -1,7 +1,7 @@
 sequence ahu_0004
 derived_from none
 
-in Operating_Mode_Status : Integer @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Operating_Mode_Status\",\"derivation\":{\"computation\":\"Read the BAS mode/state enumeration directly or derive it per G36 Section 5.16.14 (OS#1–OS#5). The direct binding requires no input points, so the input list is empty.\",\"inputs\":[]},\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"operating_state\",\"name\":\"Operating_Mode_Status\",\"provisional\":true,\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+in Operating_Mode_Status : Integer @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Operating_Mode_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"operating_state\",\"name\":\"Operating_Mode_Status\",\"provisional\":false,\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
 out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the number of operating-state changes in the trailing hour, counted at 300 s sample instants, has stayed above os_max for one hour; read it only while yWindowValid is true")
 out yWindowValid : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yWindowValid\"}") @record("OCL-Output","1","text/plain","Evaluability output; true once the first hour's window has filled and no 300 s sample instant has been skipped for the window plus the alarm delay. False means NO_EVAL and yFault is uninterpretable")
 
