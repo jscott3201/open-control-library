@@ -53,6 +53,18 @@ Milestones are no longer kept.
   "Decision (owner, date)".
 - Only the lead session writes to Linear. Other agents get the issue text in their brief.
 - An `OCL` issue or comment appears on public GitHub: keep absolute paths and private detail out.
+- The initiative document "Library and ontology roadmap and queue" has the release order.
+  **Ready is the ordered queue**: start a session from Ready and In Progress. An issue with no
+  milestone is not scheduled, and a High issue has a milestone or is in Ready.
+- A parent states the outcome and its children are PR-sized steps; a design note is the first
+  child. An estimate is set when an issue is made Ready.
+- Work that waits on the engine is "blocked by" the `OCE` issue, as a relation, not a sentence in
+  the body.
+- The cross-team project `Host readiness` holds what a host that embeds the engine and binds
+  library content needs. It is priority work outside the release themes (owner, 2026-12-18).
+- Triage is empty at wrap-up. An issue that arrives from GitHub or another session is triaged at
+  the next session start and, when another design effort filed it, gets one review comment from
+  the lead.
 
 The Linear team document "How agents work in Open Control" has the full conventions.
 
