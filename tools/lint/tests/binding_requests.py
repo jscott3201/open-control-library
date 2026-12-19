@@ -32,6 +32,7 @@ QUANTITIES = {
     "W": "Power",
     "K": "TemperatureDifference",
     "V": "VolumeFlowRate",
+    "X": "PressureDifference",
 }
 ARRAYS = "scope uses domains constraints pairings service populations feedback methods derivations"
 SCOPES = {
