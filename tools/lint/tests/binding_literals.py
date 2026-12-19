@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 DATA = Path(__file__).parent / "fixtures/binding"
 BASE = "5ce3e70ef562035edfbd274a1d06609708a92802"
 # The ahu mappings of #304: the branch commit that holds their dictionary and records.
-AHU_MAPPINGS = "9c7296dd6bc450ef0e3a41d4e8b52c72a26b330a"
+AHU_MAPPINGS = "7675f7ae5d6072d3b0a203af307d9515f032d57a"
 # Sources re-pinned after the freeze (fixture README, "Re-pins"): bundle -> source id -> the
 # branch commit that holds its bytes. Every other source cites BASE.
 REPINS = {

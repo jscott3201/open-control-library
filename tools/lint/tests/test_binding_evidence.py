@@ -138,7 +138,7 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(len(self.requests), 161)
         self.assertEqual(
             digest(self.requests["AHU-0031", "base"]),
-            "acfe13d7c985a8c1203569b5805f60550f6b85d8fc35a8c9e5027da4cb6ba373",
+            "53d56332612a84e6665b1bb534b9ed1ad83e545aa72023b35ca08a0b2b32ed92",
         )
         for key, raw in self.requests.items():
             envelope = json.loads(self.envelopes[key])
@@ -190,7 +190,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(encoded(sites)),
-            "f300a2f7512622c7342cd02b626463d11b27a892379c5dce83807377d3a14ba2",
+            "e9d133ea92bdb82f465c53b0bd547721527edcea21d2f5ac2be12bc0e87e77c8",
         )
         self.assertEqual(
             digest(encoded(SITE_RESULTS)),
@@ -306,7 +306,7 @@ class BindingEvidence(unittest.TestCase):
     def test_baseline_transcription_locks(self):
         self.assertEqual(
             digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
-            "ac974c21d954e6c87e9a8311a0960f354e08b21d3cd8bd0e1afe34d86fdb3870",
+            "ea11ae07b954d117633c0a40cbed40c724f1f2c08a2333a6d4ebcb3ccec2ae27",
         )
         self.assertEqual(
             digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
@@ -329,7 +329,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(listing.encode()),
-            "f2d95f99bdce62797ee22b6b57f979a747bff959acb44445c4cef1e7f0dfe328",
+            "ada53904cbeca553897336d0ac1d025294031e0fe1d3de5c44082b69b0d4d594",
         )
         for b in read_json("registry.json")["bundles"]:
             for f in b["files"]:
