@@ -530,7 +530,8 @@ off, by decision 9.
 **Corrected on 2026-12-19**, while the first ahu PR checked this worksheet again. The first version
 confirmed key 15 as well, for 5 rows and 27 uses; it now stays provisional
 ([§11.3](#113-stays-provisional-14-rows-19-uses)). Its sentences on how the binder refuses a
-`Chilled_Water_Valve` (key 7) and an override flag on a part (key 15) were wrong against the
+heating demand point (key 6), a `Chilled_Water_Valve` (key 7) and an override flag on a part
+(key 15) were wrong or incomplete against the
 [exchange contract](binding-exchange.md#which-points-enter-the-search). The counts below follow.
 
 **3 `Mixed_Air_Temperature_Sensor`.** 12 uses: AHU-0002, AHU-0003, AHU-0005, AHU-0006, AHU-0008,
@@ -560,7 +561,10 @@ AHU-0030.
 - Rewritten notes: `Hot_Water_Valve` and `Preheat_Hot_Water_Valve` are subclasses of
   `Heating_Valve` in Brick 1.5.0. An AHU with both a preheat coil and a heating coil has two
   candidates, and the binder refuses as ambiguous. That refusal is safe. Brick `Heating_Command`
-  is heating demand, a different point: a site that exposes only demand has no candidate.
+  is heating demand, a different point. Discovery never finds it: a site with no valve command has
+  no candidate, `insufficient`. The command of another valve on the AHU, such as the
+  cooling valve, is a candidate that fails the component test: `wrong-equipment`, `incompatible`.
+  A demand point that the site proposes is `wrong-class`, `incompatible`.
 
 **7 `Valve_Position_Command__Cooling_Valve`.** 7 uses: AHU-0013, AHU-0016, AHU-0017, AHU-0025,
 AHU-0029, AHU-0034, AHU-0038.
