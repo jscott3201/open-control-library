@@ -185,8 +185,10 @@ ahu and rtu `Occupancy_Command` to an enumerated observable property, and
 any other row passes the lint. So decision 3 costs a lint change and a P-7 amendment only for a
 pinned row:
 
-- In ahu it applies to key 15 alone, which no rule pins: no lint change and no P-7 amendment.
-  Key 13 stays provisional by decision 2, so P-7's `Occupancy_Command` sentence stays.
+- In ahu it applies to no row: no lint change and no P-7 amendment. Key 15 is the one ahu row
+  whose pattern Open223 does not attest, and its Brick side has an open question
+  ([§11.3](#113-stays-provisional-14-rows-19-uses)). Key 13 stays provisional by decision 2, so
+  P-7's `Occupancy_Command` sentence stays.
 - In the vav and zone PR, zone `Occupancy_Sensor` uses `Binary-OccupiedUnoccupied`, which is not
   an artifact term. The artifact's `g36:Zone` shape requires a binary zone occupancy property
   whose kind is an `EnumerationKind-Occupancy`, such as `Occupancy-Occupied`, so the row can be
@@ -515,13 +517,22 @@ rows: 45 provisional on 16 rows and 4 with no flag on 4 rows. Sources read:
 
 Every outcome below is the starting worksheet for the ahu PRs' reviewer, who clears it. No flag
 was changed. Under the decisions of [§1](#1-what-is-settled) the 20 tentative rows (49 uses) fall
-into three groups: 5 rows (27 uses) confirmed in the first ahu PR, 2 rows (5 uses) corrected and
-confirmed in the second, and 13 rows (17 uses) that stay provisional.
+into three groups: 4 rows (25 uses) confirmed in the first ahu PR, 2 rows (5 uses) corrected and
+confirmed in the second, and 14 rows (19 uses) that stay provisional.
 
-### 11.1 Confirmed in the first ahu PR: 5 rows, 27 uses
+<a id="111-confirmed-in-the-first-ahu-pr-5-rows-27-uses"></a>
 
-Keys 3, 6, 7 and 15 are confirmable as they stand. Key 22 is confirmable once its derivation comes
+### 11.1 Confirmed in the first ahu PR: 4 rows, 25 uses
+
+Keys 3, 6 and 7 are confirmable as they stand. Key 22 is confirmable once its derivation comes
 off, by decision 9.
+
+**Corrected on 2026-12-19**, while the first ahu PR checked this worksheet again. The first version
+confirmed key 15 as well, for 5 rows and 27 uses; it now stays provisional
+([§11.3](#113-stays-provisional-14-rows-19-uses)). Its sentences on how the binder refuses a
+heating demand point (key 6), a `Chilled_Water_Valve` (key 7) and an override flag on a part
+(key 15) were wrong or incomplete against the
+[exchange contract](binding-exchange.md#which-points-enter-the-search). The counts below follow.
 
 **3 `Mixed_Air_Temperature_Sensor`.** 12 uses: AHU-0002, AHU-0003, AHU-0005, AHU-0006, AHU-0008,
 AHU-0010, AHU-0012, AHU-0014, AHU-0015, AHU-0021, AHU-0028, AHU-0030.
@@ -550,7 +561,10 @@ AHU-0030.
 - Rewritten notes: `Hot_Water_Valve` and `Preheat_Hot_Water_Valve` are subclasses of
   `Heating_Valve` in Brick 1.5.0. An AHU with both a preheat coil and a heating coil has two
   candidates, and the binder refuses as ambiguous. That refusal is safe. Brick `Heating_Command`
-  is heating demand, a different point: a site that exposes only demand has no candidate.
+  is heating demand, a different point. Discovery never finds it: a site with no valve command has
+  no candidate, `insufficient`. The command of another valve on the AHU, such as the
+  cooling valve, is a candidate that fails the component test: `wrong-equipment`, `incompatible`.
+  A demand point that the site proposes is `wrong-class`, `incompatible`.
 
 **7 `Valve_Position_Command__Cooling_Valve`.** 7 uses: AHU-0013, AHU-0016, AHU-0017, AHU-0025,
 AHU-0029, AHU-0034, AHU-0038.
@@ -558,22 +572,10 @@ AHU-0029, AHU-0034, AHU-0038.
 - As key 6, with component Brick `Cooling_Valve` and the artifact's
   `g36:ChilledWaterValveOrShape1`.
 - Rewritten notes: Brick 1.5.0's `Chilled_Water_Valve` is a subclass of `Water_Valve` and
-  `HVAC_Valve`, not of `Cooling_Valve`. A site that types the valve only as
-  `Chilled_Water_Valve` gets no candidate until it also types it `Cooling_Valve`. Brick
-  `Cooling_Command` is cooling demand, as for key 6.
-
-**15 `Overridden_Status`.** 2 uses: AHU-0018, AHU-0027. Confirmed under decision 3.
-
-- Class: Brick `Overridden_Status`, a `Status`, "Indicates if the expected operating status of an
-  equipment or control loop has been overridden". Boolean. The row's notes raise no Brick-side
-  question; `Override_Command` is the write side.
-- 223: the artifact has no override term. One reference model, `nrel-example.ttl`, declares its
-  own override enumeration in its model file, outside the pinned vocabulary. The row's pattern,
-  `Binary-Logical` with `Aspect-OperatingMode`, is assembled from artifact terms and attested
-  nowhere. Set `s223` to null and keep the pattern in `notes`. No lint pins this row.
-- Rewritten notes: AHU-0027 takes the flag from "a control point that matters". A site that keeps
-  override flags on the parts of the AHU, not on the AHU, gets no candidate or an ambiguous
-  refusal. Both are safe.
+  `HVAC_Valve`, not of `Cooling_Valve`. The command of a valve typed only `Chilled_Water_Valve` is
+  a candidate, because the binder finds candidates by point class alone. The valve then fails the
+  component test: `wrong-equipment`, `incompatible`, until the site also types it
+  `Cooling_Valve`. That refusal is safe. Brick `Cooling_Command` is cooling demand, as for key 6.
 
 **22 `Operating_Mode_Status`.** 1 use: AHU-0004.
 
@@ -627,13 +629,14 @@ with them.
   The setpoint takes the quantity kind of key 11, and the A-9 instance ranks below that.
 - Quantity and changes: as key 11.
 
-### 11.3 Stays provisional: 13 rows, 17 uses
+### 11.3 Stays provisional: 14 rows, 19 uses
 
 | Key and row | Uses | Reason |
 | --- | --- | --- |
 | 10 `Speed_Sensor__Supply_Fan` | AHU-0001 | Brick 1.5.0's `Speed` quantity lists 25 applicable units and not `PERCENT`, the row's unit. Neither Brick nor OCO has a class for speed as a fraction. A unit or class change is outside a family PR. The description does not say what the percentage is of. |
 | 13 `Occupancy_Command` | AHU-0018, AHU-0026 | Decision 2: the rules expect the host-evaluated schedule, not the effective occupied command ([§9](#9-the-occupancy-input)). |
 | 14 `Max_Zone_Damper_Position` | AHU-0031 | `oco:MaximumValue`, an aggregate under ontology #35 ([§8](#8-derived-rows)). |
+| 15 `Overridden_Status` | AHU-0018, AHU-0027 | One row serves two meanings, so E-1 fails for at least one rule ([#309](https://github.com/jscott3201/open-control-library/issues/309)). AHU-0018 takes the flag as one exception for the whole air handler. AHU-0027 needs one flag for each monitored point, and its card says a combined flag for the unit cannot be commissioned. Both cards wait for a role split that GitHub #123 closed without. Decision 3 needs a Brick side with no open question, so the null 223 part does not apply. The artifact has no override term; `nrel-example.ttl` declares its own override enumeration outside the pinned vocabulary; the row's pattern, `Binary-Logical` with `Aspect-OperatingMode`, is assembled from artifact terms and attested nowhere. It stays in `s223` unchanged. A flag kept on a part of the AHU is a candidate that fails the owner test: `wrong-scope`, `incompatible`. Two or more flags on the AHU itself are ambiguous. |
 | 16 `Position_Command__subject` | AHU-0020 | A role template meant to bind each device's own `Damper_Position_Command` or `Valve_Position_Command`. The binder matches exact point classes and never traverses point subclasses, so a point typed only with the subclass has no candidate, or is `wrong-class` when proposed. Needs a design decision in its own issue. |
 | 17 `Position_Sensor__subject` | AHU-0020 | As key 16, for the feedback. |
 | 18 `Zone_Reheat_Fraction` | AHU-0019, AHU-0035 | `oco:FractionAboveThreshold`, an aggregate under ontology #35. |
@@ -653,21 +656,21 @@ assume each confirmed use becomes determinate. The family PR's cleared answers a
 | Step | Uses that change form | Determinate | Eligible plans |
 | --- | --- | ---: | ---: |
 | Today | | 164 | 22 |
-| First ahu PR: keys 3, 6, 7, 15 and 22 confirmed | 26 `T?` and 1 `T*` to `C+`; 4 `U*` to `T*` | 191 | 42 |
-| Second ahu PR: keys 11 and 12 | 5 `T?` to `C+` | 196 | 42 |
-| Decision 6: 16 `C-` uses, in their family PRs | 16 `C-` to `C+` | 212 | 48 |
+| First ahu PR: keys 3, 6, 7 and 22 confirmed | 24 `T?` and 1 `T*` to `C+`; 4 `U*` to `T*` | 189 | 41 |
+| Second ahu PR: keys 11 and 12 | 5 `T?` to `C+` | 194 | 41 |
+| Decision 6: 16 `C-` uses, in their family PRs | 16 `C-` to `C+` | 210 | 47 |
 
 The four `U*` uses are keys 23 to 26, which stay tentative after their corrections
-([§11.3](#113-stays-provisional-13-rows-17-uses)). The review's 213/49 closed all 18 `C-` uses;
+([§11.3](#113-stays-provisional-14-rows-19-uses)). The review's 213/49 closed all 18 `C-` uses;
 key 166 is now carved out, and with it VAV-0005 and VAV-0006. The site-control totals also move
 with keys 11 and 12; they are not projected here.
 
-The 20 ahu rules the first PR makes eligible: AHU-0002, AHU-0003, AHU-0004, AHU-0005, AHU-0006,
+The 19 ahu rules the first PR makes eligible: AHU-0002, AHU-0003, AHU-0004, AHU-0005, AHU-0006,
 AHU-0007, AHU-0008, AHU-0010, AHU-0012, AHU-0013, AHU-0014, AHU-0015, AHU-0016, AHU-0017,
-AHU-0021, AHU-0025, AHU-0027, AHU-0028, AHU-0030 and AHU-0034. The second makes none: AHU-0001
-keeps key 10, AHU-0024 keeps keys 19 and 20, and AHU-0031 keeps key 14. AHU-0018 and AHU-0026 keep
-key 13. The six rules decision 6 makes eligible are ERV-0005, FPB-0002, PMP-0001, PMP-0005,
-VAV-0001 and VAV-0004.
+AHU-0021, AHU-0025, AHU-0028, AHU-0030 and AHU-0034. The second makes none: AHU-0001 keeps key 10,
+AHU-0024 keeps keys 19 and 20, and AHU-0031 keeps key 14. AHU-0018 keeps keys 13 and 15, AHU-0026
+keeps key 13 and AHU-0027 keeps key 15. The six rules decision 6 makes eligible are ERV-0005,
+FPB-0002, PMP-0001, PMP-0005, VAV-0001 and VAV-0004.
 
 ### 11.5 Found outside ahu
 
@@ -685,8 +688,7 @@ VAV-0001 and VAV-0004.
 ## 12. Order of work
 
 1. The first ahu PR: commit 0 (the re-pin shape), the required flag with its allowlist, keys 3,
-   6, 7 and 15, key 22 with its derivation removed (decision 9), and the corrections of keys 23
-   to 26.
+   6 and 7, key 22 with its derivation removed (decision 9), and the corrections of keys 23 to 26.
 2. The second ahu PR (decision 8): keys 11 and 12, the pressure-difference letter, the AHU-0031
    worked baseline and its site controls.
 3. vav with zone, chw, hw, rtu, then the rest, as #287 orders them. Each sets its flags, shrinks
@@ -694,6 +696,8 @@ VAV-0001 and VAV-0004.
    removes the derivation from its `Operating_Mode_Status` row (decision 9).
 4. Follow-up issues, to be filed:
    - the occupancy input ([§9](#9-the-occupancy-input));
+   - the two meanings of the override flag (key 15),
+     [#309](https://github.com/jscott3201/open-control-library/issues/309);
    - a fan speed fraction class, or a ruling on `Speed_Sensor` in percent (key 10);
    - role templates and exact point classes (keys 16 and 17);
    - key 166's travel reference and the VAV-0005 controls ([§7](#7-confirmed-uses-without-a-cited-quantity));

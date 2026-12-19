@@ -97,8 +97,7 @@ def source(bundle, code):
         "z": "points/zone.points.json",
         "d": f"points/{bundle.split('-')[0].lower()}.points.json",
     }[code]
-    codes, repinned = REPINS.get(bundle, ("", BASE))
-    commit = repinned if code in codes else BASE
+    commit = REPINS.get(bundle, {}).get(code, BASE)
     return [code, commit, path, digest((ROOT / path).read_bytes())]
 
 

@@ -271,6 +271,44 @@ class PointSemanticLintTests(unittest.TestCase):
         self.mutate(relative_path, lambda value: value["points"].__setitem__(0, "Supply_Air_Temperature_Sensor"))
         self.assert_error("points[0]: must be an object")
 
+    def test_a_row_without_the_provisional_flag_is_refused(self):
+        path = "points/ahu.points.json"
+        name = "Zone_Damper_Open_Fraction"
+        self.mutate_point(path, name, lambda point: point.pop("provisional"))
+        self.assert_error("points[22]: missing required key 'provisional'")
+        self.restore(path)
+
+        for flag in (None, 0, "true"):
+            with self.subTest(flag=flag):
+                self.mutate_point(
+                    path, name, lambda point, value=flag: point.update(provisional=value)
+                )
+                self.assert_error("points[22].provisional: must be a boolean")
+                self.restore(path)
+
+    def test_the_unflagged_rows_are_exactly_the_rows_that_omit_the_flag(self):
+        self.assertEqual(
+            {
+                (path, point["name"])
+                for path in POINT_FILES
+                for point in self.read_json(path)["points"]
+                if "provisional" not in point
+            },
+            point_semantics.UNFLAGGED_POINTS,
+        )
+
+    def test_an_unflagged_row_that_gains_a_flag_must_leave_the_list(self):
+        path = "points/zone.points.json"
+        for flag in (True, False):
+            with self.subTest(flag=flag):
+                self.mutate_point(
+                    path,
+                    "Occupancy_Sensor",
+                    lambda point, value=flag: point.update(provisional=value),
+                )
+                self.assert_error("'Occupancy_Sensor' has a flag; remove it from UNFLAGGED_POINTS")
+                self.restore(path)
+
     def test_namespace_iris_and_version_echoes_follow_the_local_pin(self):
         relative_path = "points/ahu.points.json"
         cases = (
@@ -391,6 +429,7 @@ class PointSemanticLintTests(unittest.TestCase):
             (day, lambda p: p.update(belonging="site"), "incorrect belonging"),
             ("Outside_Air_Temperature_Sensor", lambda p: p.update(belonging=None), "incorrect belonging"),
             ("Supply_Air_Temperature_Sensor", lambda p: p.update(derivation={}), "unexpected derivation"),
+            ("Operating_Mode_Status", lambda p: p.update(derivation={}), "unexpected derivation"),
             (day, lambda p: p["class"].update(extra=True), "unexpected class reference"),
             (aggregate, lambda p: p.pop("derivation"), "derivation requires"),
             (aggregate, lambda p: p["derivation"].update(function=None), "verified extension"),

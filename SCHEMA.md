@@ -753,7 +753,7 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
 | # | Rule | Check |
 |---|---|---|
 | P-1 | Required: `schema` (`ocl/points/v1`), `equipment` (family stem), `equipment_class`, `namespaces`, `imports`, `points`. Only `notes` is optional. Require a nonempty dictionary for every listed family. Family anchors follow [§4.1](https://github.com/jscott3201/open-control-library/blob/development/docs/design/rule-inputs-named-by-brick-class.md#41-family-anchors-and-affected-rules); only sys and zone have null anchors. | `tools/point_resolution.py`, `tools/lint/brick_inputs.py` |
-| P-2 | Identity is `points/<family>.points.json#<name>`. Each record requires `name`, `label`, `class`, `component`, `belonging`, `description`, `kind` (real, int or bool), `unit`, nullable `qudt_unit` and nullable `s223`. Only `role`, `derivation`, `notes` and Boolean `provisional` are optional. | `tools/lint/point_semantics.py` |
+| P-2 | Identity is `points/<family>.points.json#<name>`. Each record requires `name`, `label`, `class`, `component`, `belonging`, `description`, `kind` (real, int or bool), `unit`, nullable `qudt_unit`, nullable `s223` and Boolean `provisional`. Only `role`, `derivation` and `notes` are optional. Until their family's step of [#287](https://github.com/jscott3201/open-control-library/issues/287), the rows in the lint's `UNFLAGGED_POINTS` may omit `provisional`; a row that has the flag must leave that list. | `tools/lint/point_semantics.py` |
 | P-3 | `imports` lists unique root-relative `points/<family>.points.json` paths. Missing files, self-imports and cycles are invalid. | `tools/point_resolution.py` |
 | P-4 | No aliases. Both names and nonempty labels must be unique within the family including direct imports. Labels are for diagrams, equations, playbooks and prose only. | `tools/point_resolution.py`; reader for prose |
 | P-5 | Resolve a bare name to exactly one concrete entry across the family and its direct imports, regardless of order. Return the defining dictionary’s identity. Refuse malformed, ambiguous or absent names. | `tools/point_resolution.py`, `tools/lint/fault_bundle.py` |
@@ -787,12 +787,12 @@ are closed `{ontology, name}` objects with ontology `brick` or `oco` and the exa
   semantic lint probes the recorded pinned `oce` directly and passes its observed limit
   to the validator. Unexpected probe outcomes fail the lint.
 
-`derivation` is required exactly for the 39 computed entries. For the 28 extension
+`derivation` is required exactly for the 38 computed entries. For the 28 extension
 computations, `function` references the declared `oco:derivationFunction` individual,
-`inputs` matches the `oco:inputClass` set exactly and `computation` is null. For the eight
+`inputs` matches the `oco:inputClass` set exactly and `computation` is null. For the seven
 computed Brick entries and three host-computed roles, `function` is null and `computation`
 describes the host calculation. `inputs` lists distinct Point class references, not dictionary
-keys. Only the AHU local date and the AHU and FCU sequence state enumerations have no point
+keys. Only the AHU local date and the FCU sequence state enumeration have no point
 inputs. The host selects features and supplies the entry’s unit. Input records preserve the
 active derivation branch and ordered input class IRIs, including an empty list. The graph
 does not execute that derivation. `tools/lint/brick_inputs.py` checks structure and ontology agreement; a reader

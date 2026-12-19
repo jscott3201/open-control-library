@@ -23,9 +23,42 @@ NAMESPACE_REQUIRED_KEYS = frozenset(("brick", "oco", "s223", "quantitykind", "un
 NAMESPACE_OPTIONAL_KEYS = frozenset(("s223_g36",))
 NAMESPACE_RECORD_KEYS = frozenset(("iri", "verified_version"))
 POINT_REQUIRED_KEYS = frozenset(
-    ("name", "description", "kind", "unit", "qudt_unit", "label", "class", "component", "belonging", "s223")
+    (
+        "name",
+        "description",
+        "kind",
+        "unit",
+        "qudt_unit",
+        "label",
+        "class",
+        "component",
+        "belonging",
+        "s223",
+        "provisional",
+    )
 )
-POINT_OPTIONAL_KEYS = frozenset(("notes", "role", "derivation", "provisional"))
+POINT_OPTIONAL_KEYS = frozenset(("notes", "role", "derivation"))
+
+# Rows that may still omit `provisional`, until their family's step of #287 gives them a flag.
+# A row that has one must leave this list, so the list only shrinks.
+UNFLAGGED_POINTS = frozenset(
+    (
+        ("points/sys.points.json", "Demand_Override_Status"),
+        ("points/sys.points.json", "Fan_On_Off_Status__Exhaust_Fan"),
+        ("points/sys.points.json", "Fan_On_Off_Status__Supply_Fan"),
+        ("points/sys.points.json", "Leaving_Chilled_Water_Flow_Sensor"),
+        ("points/sys.points.json", "Leaving_Hot_Water_Flow_Sensor"),
+        ("points/sys.points.json", "Max_Cooling_Valve_Commanded_Position"),
+        ("points/sys.points.json", "Max_Heating_Valve_Commanded_Position"),
+        ("points/sys.points.json", "Occupied_Mode_Status"),
+        ("points/sys.points.json", "On_Off_Status__Lighting_Equipment"),
+        ("points/sys.points.json", "Outside_Air_Temperature_Sensor"),
+        ("points/sys.points.json", "Valve_Position_Command__Reheat_Valve"),
+        ("points/vav.points.json", "Median_Neighbor_Zone_Air_Temperature"),
+        ("points/vav.points.json", "Occupied_Mode_Status"),
+        ("points/zone.points.json", "Occupancy_Sensor"),
+    )
+)
 S223_REQUIRED_KEYS = frozenset(
     ("pattern", "property_class", "quantitykind", "unit", "medium", "aspects")
 )
@@ -336,9 +369,15 @@ def _validate_point(point, index, path, reviewed_points, errors):
     label = f"{dictionary_label}: points[{index}]"
     if not isinstance(point, dict):
         return
-    _check_keys(point, POINT_REQUIRED_KEYS, POINT_OPTIONAL_KEYS, label, errors)
-
     name = point.get("name")
+    unflagged = isinstance(name, str) and (dictionary_label, name) in UNFLAGGED_POINTS
+    pending = frozenset(("provisional",)) if unflagged else frozenset()
+    _check_keys(
+        point, POINT_REQUIRED_KEYS - pending, POINT_OPTIONAL_KEYS | pending, label, errors
+    )
+    if unflagged and "provisional" in point:
+        errors.append(f"{label}.provisional: {name!r} has a flag; remove it from UNFLAGGED_POINTS")
+
     if isinstance(name, str):
         reviewed_points[(dictionary_label, name)] = (index, point)
 
