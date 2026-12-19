@@ -400,7 +400,7 @@ uncited because the descriptions do not state the quantity, and the unit may not
 
 | Rows (keys) | Uses | Bundles | What the description must state | Requirement |
 | --- | ---: | --- | --- | --- |
-| 37 chw `Chilled_Water_Differential_Pressure_Setpoint`; 94 hw `Hot_Water_Differential_Pressure_Setpoint` | 2 | CHW-0003, HW-0006 | a pressure difference across the loop | `PressureDifference`, a new upper-case letter in `QUANTITIES` (`binding_requests.py`) |
+| 37 chw `Chilled_Water_Differential_Pressure_Setpoint`; 94 hw `Hot_Water_Differential_Pressure_Setpoint` | 2 | CHW-0003, HW-0006 | a pressure difference across the loop | `PressureDifference`, the letter `X` that the second ahu PR adds to `QUANTITIES` (`binding_requests.py`) |
 | 49 erv `Supply_Air_Flow_Sensor`; 50 erv `Exhaust_Air_Flow_Sensor`; 61 fpb `Supply_Air_Flow_Sensor`; 62 fpb `Supply_Air_Flow_Setpoint`; 66 fpb `Air_Flow_Sensor__Fan`; 113 pmp `Water_Flow_Sensor`; 163 vav `Supply_Air_Flow_Sensor`; 164 vav `Supply_Air_Flow_Setpoint`; 165 vav `Min_Air_Flow_Setpoint_Limit` | 14 | ERV-0005, FPB-0002, FPB-0004, FPB-0005, PMP-0001, PMP-0002, PMP-0005, VAV-0001, VAV-0004, VAV-0007 | a volume flow rate | `V` |
 | 166 vav `Damper_Position_Sensor__Damper` | 2 | VAV-0005, VAV-0006 | carved out, below | none |
 
@@ -598,6 +598,12 @@ By decision 8 both rows carry a pressure difference. They move in a PR of their 
 request letter, the synthetic delivery, the AHU-0031 worked baseline and its fan site controls move
 with them.
 
+**Corrected on 2026-12-19**, while the second ahu PR checked this worksheet again. Both outcomes
+stand. The first version left out three facts about the 223 part: the gauge shape also needs a
+reference location, its parent shape names another quantity kind, and the record has no field for
+either the location or the difference. It also gave no evidence for what the reference is, and
+none for the setpoint's quantity. All five are added below.
+
 **11 `Supply_Air_Static_Pressure_Sensor`.** 2 uses: AHU-0001, AHU-0031.
 
 - Class: Brick `Supply_Air_Static_Pressure_Sensor`, "The static pressure of air within supply
@@ -605,18 +611,31 @@ with them.
   `Discharge_Air_Static_Pressure_Sensor` is its alias.
 - Quantity: "Duct static pressure (measured in supply duct)" does not say absolute or difference.
   The pinned Modelica Buildings controller declares its measured duct static pressure input
-  `dpDuc` with quantity `PressureDifference`.
+  `dpDuc` with quantity `PressureDifference`. The Library's own rule agrees: AHU-0031 tests
+  whether the pressure is above 95% of its setpoint. For two absolute pressures near 101 kPa that
+  is true in almost any state, so the rule needs a pressure measured from the surroundings.
+- Reference: the atmospheric pressure around the duct. In the same Modelica Buildings release,
+  `Buildings.Examples.VAVReheat.BaseClasses.PartialHVAC` measures `dpDisSupFan` between the supply
+  duct and the ambient conditions `amb`, and `Guideline36` in that package connects it to `dpDuc`.
 - 223, by the ranking of E-7: the artifact's `PressureSensor` shape requires quantity kind
   `Pressure`. Its `GaugePressureSensor` shape, a pressure "relative to atmospheric pressure",
   requires quantity kind `GaugePressure` and `qudt:isDeltaQuantity` true. The A-9 model's
   `MultipleZoneAhu-supply-duct-static-pressure` asserts plain `Pressure`. The first draft let that
   instance decide. By the ranking it does not: the artifact's gauge shape matches the G36
   quantity. QUDT 3.3.0 defines `GaugePressure` with `PA` applicable.
+- 223, the reference: the artifact's `Sensor` shape requires `hasReferenceLocation` as soon as the
+  observed property has `qudt:isDeltaQuantity` true. The A-9 model's duct static pressure has
+  neither. A Library `s223` record has no field for either one, so the row's `pattern` states both.
+- 223, the parent shape: `GaugePressureSensor` is a subclass of `PressureSensor`, whose text asks
+  for quantity kind `Pressure`, and a property has exactly one quantity kind. The two texts cannot
+  both be met. The row takes the narrower shape and its kind, which decision 8 chose; in QUDT
+  `GaugePressure` is a narrower kind of `Pressure`. The artifact states both kinds with `sh:value`,
+  which is not a SHACL constraint, so a validator reports neither.
 - What changes: the description names the pressure difference and its reference; `s223`
-  follows the gauge shape; request `11ap` becomes the pressure-difference letter. That letter
-  changes the synthetic delivery from `Pressure` to `PressureDifference`, not only the letter
-  case. The AHU-0031 request, its 14 fan site controls and their hand answers change, and so do
-  the site-control totals in `TOTALS`.
+  follows the gauge shape; request `11ap` becomes `11aX`, with `X` the pressure-difference letter.
+  That letter changes the synthetic delivery from `Pressure` to `PressureDifference`, not only the
+  letter case. The AHU-0031 request, its 14 fan site controls and their hand answers change, and
+  so do the site-control totals in `TOTALS`.
 
 **12 `Supply_Air_Static_Pressure_Setpoint`.** 3 uses: AHU-0001, AHU-0024, AHU-0031.
 
@@ -627,7 +646,10 @@ with them.
 - 223: the artifact has no shape for a pressure setpoint. It infers `Aspect-Setpoint` for a
   property that `hasSetpoint` refers to, as for the confirmed supply air temperature setpoint.
   The setpoint takes the quantity kind of key 11, and the A-9 instance ranks below that.
-- Quantity and changes: as key 11.
+- Quantity: as key 11, because the two are compared. In the pinned Modelica Buildings release the
+  G36 `SupplyFan` block, which resets this setpoint, declares its initial, minimum and maximum
+  setpoints with quantity `PressureDifference`.
+- What changes: as key 11. The reference is that of key 11, and the description says so.
 
 ### 11.3 Stays provisional: 14 rows, 19 uses
 
@@ -662,8 +684,13 @@ assume each confirmed use becomes determinate. The family PR's cleared answers a
 
 The four `U*` uses are keys 23 to 26, which stay tentative after their corrections
 ([§11.3](#113-stays-provisional-14-rows-19-uses)). The review's 213/49 closed all 18 `C-` uses;
-key 166 is now carved out, and with it VAV-0005 and VAV-0006. The site-control totals also move
-with keys 11 and 12; they are not projected here.
+key 166 is now carved out, and with it VAV-0005 and VAV-0006.
+
+The site-control totals also move with keys 11 and 12. The first version did not project them. The
+14 fan site controls on AHU-0031 each copy both rows, and no control changes a fact about either
+point, so 28 of the 74 decisions move from insufficient to determinate: 11 and 54 become 39 and 26.
+The 7 incompatible and 2 ambiguous decisions and the 2 eligible plans stay. Every fan control still
+has key 14, so none becomes eligible.
 
 The 19 ahu rules the first PR makes eligible: AHU-0002, AHU-0003, AHU-0004, AHU-0005, AHU-0006,
 AHU-0007, AHU-0008, AHU-0010, AHU-0012, AHU-0013, AHU-0014, AHU-0015, AHU-0016, AHU-0017,
