@@ -20,9 +20,10 @@ These illustrative building tags reproduce the `both_open` scenario:
 | `AHU7.CHWV_CMD` = 0.30 | `Valve_Position_Command__Cooling_Valve` | 30.0 percent |
 
 Both use the Brick class `Valve_Position_Command`. The suffix identifies
-which valve is **part of this AHU**. Check the point list and sequence: both
-entries are provisional because a generic heating or cooling demand may never
-reach that valve. Neither the trend name nor a class match proves the binding.
+which valve is **part of this AHU**. Both entries are confirmed: the mapping is
+reviewed, not your binding. Check the point list and sequence. A generic heating
+or cooling demand is a different point and may never reach that valve. Neither
+the trend name nor a class match proves the binding.
 Record the actual point IDs and scale. **The host converts units before
 sending values to the graph.** Multiply these fractions by 100; leave an
 existing percent unchanged. The engine does not infer the trend's scale.

@@ -50,14 +50,19 @@ the registered files and registry byte-identical. Only the engine commit in
 
 | Group | Cases | Inputs | Determinate | Insufficient | Incompatible | Ambiguous | Eligible plans |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Verified faults | 137 | 367 | 164 | 203 | 0 | 0 | 22 |
+| Verified faults | 137 | 367 | 189 | 178 | 0 | 0 | 41 |
 | Reference routines | 2 | 9 | 0 | 9 | 0 | 0 | 0 |
 | Registered-subject controls | 22 | 74 | 11 | 54 | 7 | 2 | 2 |
 | Detached controls | 88 | 115 | 27 | 41 | 47 | 0 | 20 |
 
+The verified faults had 164 determinate and 203 insufficient decisions and 22
+eligible plans at the freeze. The fixture's
+[re-freezes](../../tools/lint/tests/fixtures/binding/README.md#re-freezes) list
+each answer that a mapping review has changed since.
+
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 16 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`fab402a08aed3a8f60cf3cfa8a4776eb3e56c0251217ce5b2b319634a27d7707`).
+`20f5aa1452c8c34e3cbec4ca8806971105ca9e5ab1823e6d12cc7d2914b7df28`).
 It sends only subject, public request and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 246
 cases: original, then reversed triples, host rows and proposal rows. It rejects
@@ -434,14 +439,17 @@ An unrelated refusal cannot erase a local match.
 Use scenario `base`, bundle `AHU-0031`, root `urn:open-control-library:bundle:ahu_0031`.
 Append `.` and the exact suffix below for each input. Sources at
 `5ce3e70ef562035edfbd274a1d06609708a92802` are `g` and `c` for
-[graph.cxf.jsonld and card.md](https://github.com/jscott3201/open-control-library/tree/5ce3e70e/faults/ahu/AHU-0031)
-and `d` for [points/ahu.points.json](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/points/ahu.points.json).
+[graph.cxf.jsonld and card.md](https://github.com/jscott3201/open-control-library/tree/5ce3e70e/faults/ahu/AHU-0031).
+Source `d`, re-pinned by
+[#304](https://github.com/jscott3201/open-control-library/issues/304), is
+`points/ahu.points.json` at `9c7296dd6bc450ef0e3a41d4e8b52c72a26b330a`. The
+claims below did not change with it.
 
 | Source | SHA-256 |
 | --- | --- |
 | `g` = `cxf_sha256` | `e521706828fadb07f596bd390a8533f032f905f9df5a15e3d379deda5f7b00a6` |
 | `c` | `1d9ba1f6fdcb6f1e414a2a7d0568d9df6ec7b67a42b1ef1b569ac3eb83dae10e` |
-| `d` | `8d5ba95009b5ff53e3492c00beb8c81a557a90e44f73b0679d6d689cb3213c26` |
+| `d` | `666a4f665a9b81960cf42a0713304f55d4034c71f751d163937b54a62eff3f20` |
 
 Here only, instances expand under `urn:example:`, `type` under
 `http://www.w3.org/1999/02/22-rdf-syntax-ns#`, other terms under
