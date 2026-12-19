@@ -1,6 +1,6 @@
 # Bundle, site declarations in card order: key:instance:location:requirement/delivery
-AHU-0031 11:p:a:-/P 12:t:a:-/P 14:m:a:-/D 9:s:f:-/-
-AHU-0001 11ap 12ap 10fd
+AHU-0031 11:p:a:X/X 12:t:a:X/X 14:m:a:-/D 9:s:f:-/-
+AHU-0001 11aX 12aX 10fd
 AHU-0002 4oT 5aT 3aT
 AHU-0003 4oT 5aT 3aT
 AHU-0004 22a
@@ -23,7 +23,7 @@ AHU-0020 16xd 17xd role:X:16,17
 AHU-0021 3aT 5aT 4oT
 AHU-0022 1aT
 AHU-0023 2aT 20a! 19a! role:A:20,19
-AHU-0024 12ap 20a! 19a! role:A:20,19
+AHU-0024 12aX 20a! 19a! role:A:20,19
 AHU-0025 6hD! 7cD! 4oT
 AHU-0026 9f 13a 8bD
 AHU-0027 15a

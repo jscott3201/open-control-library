@@ -318,22 +318,22 @@
       },
       "component": null,
       "belonging": null,
-      "description": "Duct static pressure (measured in supply duct)",
+      "description": "Duct static pressure: the difference between the static pressure in the supply duct and the atmospheric pressure around the duct (a gauge pressure, not an absolute one)",
       "kind": "real",
       "unit": "Pa",
       "qudt_unit": "PA",
       "s223": {
-        "pattern": "Sensor observes QuantifiableObservableProperty on the supply duct Connection/ConnectionPoint",
+        "pattern": "GaugePressureSensor observes QuantifiableObservableProperty with qudt:isDeltaQuantity true; hasObservationLocation is the supply duct Connection/ConnectionPoint, hasReferenceLocation the space around the duct",
         "property_class": "QuantifiableObservableProperty",
-        "quantitykind": "Pressure",
+        "quantitykind": "GaugePressure",
         "unit": "PA",
         "medium": "Fluid-Air",
         "aspects": [
           "Role-Supply"
         ]
       },
-      "provisional": true,
-      "notes": "Provisional (#287): duct static pressure is a difference from a reference pressure, which neither the description nor the 223 quantity kind says; resolved by #305. Brick Discharge_Air_Static_Pressure_Sensor is an alias. The 223 part still follows the reference model, which asserts plain quantitykind:Pressure; the Open223 artifact's s223:GaugePressureSensor shape (GaugePressure + isDeltaQuantity true) describes duct static better."
+      "provisional": false,
+      "notes": "Confirmed (#287): Brick 1.5.0 Supply_Air_Static_Pressure_Sensor; 223 per the Open223 artifact GaugePressureSensor shape. The quantity is a PressureDifference, as the G36 controller of Modelica Buildings declares its input dpDuc. The artifact requires the difference flag and the reference location together; s223 has no field for either, so the pattern states both. The reference model guideline36-2021-A-9 asserts plain quantitykind:Pressure with neither; the artifact shape ranks above it. Binding needs a point typed with this class and a hasPoint link to it from the air handler itself. Discovery matches the exact class. It does not find a sensor typed only with the alias Discharge_Air_Static_Pressure_Sensor or the parent Air_Static_Pressure_Sensor: with no other sensor, binding is refused as insufficient (no candidate). If the site proposes it, binding is refused as incompatible (wrong class). A sensor delivered as Pressure or GaugePressure, or under any other quantity name, fails the quantity test (wrong quantity). A sensor that only a part of the air handler has, such as the supply fan, fails the owner test (wrong scope). In both cases binding is refused as incompatible when no other sensor passes. A sensor delivered with no quantity (missing quantity) or with no hasPoint link (missing ownership) is refused as insufficient, even when the air handler has another one, until the site supplies what is missing or proposes the right sensor. Two sensors on the air handler, such as one for each supply riser, are refused as ambiguous until the site proposes one. Binding compares the quantity name, not the reference: commissioning confirms that the sensor and its setpoint use the same reference pressure."
     },
     {
       "name": "Supply_Air_Static_Pressure_Setpoint",
@@ -344,22 +344,22 @@
       },
       "component": null,
       "belonging": null,
-      "description": "Duct static pressure setpoint",
+      "description": "Duct static pressure setpoint: the active target for the duct static pressure, stated as the same difference from the atmospheric pressure around the duct (a gauge pressure, not an absolute one)",
       "kind": "real",
       "unit": "Pa",
       "qudt_unit": "PA",
       "s223": {
-        "pattern": "QuantifiableActuatableProperty on the supply duct ConnectionPoint, linked via hasSetpoint from dsp",
+        "pattern": "QuantifiableActuatableProperty with qudt:isDeltaQuantity true on the supply duct ConnectionPoint, linked via hasSetpoint from dsp",
         "property_class": "QuantifiableActuatableProperty",
-        "quantitykind": "Pressure",
+        "quantitykind": "GaugePressure",
         "unit": "PA",
         "medium": "Fluid-Air",
         "aspects": [
           "Aspect-Setpoint"
         ]
       },
-      "provisional": true,
-      "notes": "Provisional (#287): the setpoint of Supply_Air_Static_Pressure_Sensor, with the same open question, a pressure difference that the row does not state; resolved by #305. Judgment call vs brick:Duct_Air_Static_Pressure_Setpoint (literally closer name but disconnected from the Supply/Discharge alias pair); chose the Supply form for interoperability. Same Aspect-Setpoint inference caveat as sat_sp."
+      "provisional": false,
+      "notes": "Confirmed (#287): Brick 1.5.0 Supply_Air_Static_Pressure_Setpoint; 223 per the Open223 artifact: its hasSetpoint rule, and the GaugePressureSensor shape of the property the setpoint targets. The quantity is a PressureDifference, as the G36 supply fan block of Modelica Buildings declares the limits of this setpoint. The artifact has no shape for a pressure setpoint, and the reference model guideline36-2021-A-9 asserts plain quantitykind:Pressure, so the setpoint takes the quantity kind of Supply_Air_Static_Pressure_Sensor. Same Aspect-Setpoint inference caveat as sat_sp. Judgment call vs brick:Duct_Air_Static_Pressure_Setpoint, the literally closer name: Brick 1.5.0 gives it no definition and no link to the Supply/Discharge alias pair. Binding needs a point typed with this class and a hasPoint link to it from the air handler itself. Discovery matches the exact class. It does not find a setpoint typed only with the alias Discharge_Air_Static_Pressure_Setpoint, with Duct_Air_Static_Pressure_Setpoint or with the parent Static_Pressure_Setpoint: with no other setpoint, binding is refused as insufficient (no candidate). If the site proposes it, binding is refused as incompatible (wrong class). The quantity, owner and link refusals are those of Supply_Air_Static_Pressure_Sensor. Two setpoints on the air handler, such as the active one and its design maximum, are refused as ambiguous until the site proposes the active one."
     },
     {
       "name": "Occupancy_Command",

@@ -138,7 +138,7 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(len(self.requests), 161)
         self.assertEqual(
             digest(self.requests["AHU-0031", "base"]),
-            "53d56332612a84e6665b1bb534b9ed1ad83e545aa72023b35ca08a0b2b32ed92",
+            "8f3dffa8ba27492022462b041bd30a08ab827560617827dabeaebac6282ad370",
         )
         for key, raw in self.requests.items():
             envelope = json.loads(self.envelopes[key])
@@ -190,11 +190,11 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(encoded(sites)),
-            "e9d133ea92bdb82f465c53b0bd547721527edcea21d2f5ac2be12bc0e87e77c8",
+            "ce507ad302fba44ee55b281630ac5bbaf0178aad145a96ad6939ca649bbc49fe",
         )
         self.assertEqual(
             digest(encoded(SITE_RESULTS)),
-            "95b228e913317522a2248b2a444cd8ad6033c965689247c966fc6ff26a4d5730",
+            "1edf1616896b1e87477e12e97d892102f1834f80dfd6d1949352fda905ca1a3f",
         )
         counts = Counter()
         for site in sites:
@@ -221,7 +221,7 @@ class BindingEvidence(unittest.TestCase):
             )
         self.assertEqual(
             counts,
-            {"determinate": 11, "ambiguous": 2, "incompatible": 7, "insufficient": 54},
+            {"determinate": 39, "ambiguous": 2, "incompatible": 7, "insufficient": 26},
         )
 
     def test_damper_commissioning_only_in_controls(self):
@@ -306,17 +306,17 @@ class BindingEvidence(unittest.TestCase):
     def test_baseline_transcription_locks(self):
         self.assertEqual(
             digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
-            "ea11ae07b954d117633c0a40cbed40c724f1f2c08a2333a6d4ebcb3ccec2ae27",
+            "48d297399e8f144bb023d2b8a4b3a83a5d9324c00e3e124c25fde96b86cebc3c",
         )
         self.assertEqual(
             digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
-            "6c531d9dbda7fbb0f9cd85f258c3941b68460704810d1187b251aae10b711320",
+            "6c699bc2aa103e31efd3fd717021cc26163a996d224376d1cb6ca5a03041e0fb",
         )
 
     def test_pinned_sources(self):
         self.assertEqual(
             digest((ROOT / "registry.json").read_bytes()),
-            "daa1e00420f612d3e87e13a18ba9cafcfab6fce9e0bc6b449e98a98bfe03fe70",
+            "b77bf46071849101990f0ad09714c35e913432fbae75f3111257491692af6745",
         )
         paths = sorted(
             [
@@ -329,7 +329,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(listing.encode()),
-            "ada53904cbeca553897336d0ac1d025294031e0fe1d3de5c44082b69b0d4d594",
+            "3480bcb619d20c0dedf85f4ae21fe66aa685a4d3f592ce17e9eeec59d9ecee95",
         )
         for b in read_json("registry.json")["bundles"]:
             for f in b["files"]:
@@ -471,7 +471,7 @@ class BindingEvidence(unittest.TestCase):
                             )
                     self.assertEqual(node["S231:isOfDataType"]["@id"], "S231:" + kind)
         self.assertEqual(len(definitions), 179)
-        self.assertEqual(flags, {False: 207, True: 141, None: 19})
+        self.assertEqual(flags, {False: 212, True: 136, None: 19})
         self.assertEqual(
             imports,
             {
@@ -482,8 +482,8 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(
             outcomes,
             {
-                ("fault", "determinate"): 189,
-                ("fault", "insufficient"): 178,
+                ("fault", "determinate"): 194,
+                ("fault", "insufficient"): 173,
                 ("routine", "insufficient"): 9,
             },
         )

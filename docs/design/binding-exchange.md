@@ -6,7 +6,7 @@ under [#204](https://github.com/jscott3201/open-control-library/issues/204) and
 this contract. The [owner chose explicit triples](https://github.com/jscott3201/open-control-library/issues/255#issuecomment-7784966148).
 The [reviewed plan](https://github.com/jscott3201/open-control-engine/blob/0462b0c5aef9fb006d9a84e55ffc19e9b2033040/docs/design/brick-binding.md)
 asks one question per required input: **which point, if any, can we justify?**
-AHU-0031 has four plausible points but only one justified match. That blocks a plan.
+AHU-0031 has four plausible points but only three justified matches. The fourth blocks a plan.
 
 The Library describes a synthetic site. The pinned Engine checks the evidence and reports
 its choices, including why it rejected alternatives. Only the Library sees the
@@ -50,19 +50,20 @@ the registered files and registry byte-identical. Only the engine commit in
 
 | Group | Cases | Inputs | Determinate | Insufficient | Incompatible | Ambiguous | Eligible plans |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Verified faults | 137 | 367 | 189 | 178 | 0 | 0 | 41 |
+| Verified faults | 137 | 367 | 194 | 173 | 0 | 0 | 41 |
 | Reference routines | 2 | 9 | 0 | 9 | 0 | 0 | 0 |
-| Registered-subject controls | 22 | 74 | 11 | 54 | 7 | 2 | 2 |
+| Registered-subject controls | 22 | 74 | 39 | 26 | 7 | 2 | 2 |
 | Detached controls | 88 | 115 | 27 | 41 | 47 | 0 | 20 |
 
 The verified faults had 164 determinate and 203 insufficient decisions and 22
-eligible plans at the freeze. The fixture's
+eligible plans at the freeze. The registered-subject controls had 11 determinate
+and 54 insufficient decisions. The fixture's
 [re-freezes](../../tools/lint/tests/fixtures/binding/README.md#re-freezes) list
 each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 16 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`2730d84125f061d80fef2081b5307f1f05d4b8a1d5f0069b2a9b9e848126469b`).
+`f7661012e861c0a47e79e6e08a7cfb63348d634b5a6a21a975d984d0b1e17c57`).
 It sends only subject, public request and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 246
 cases: original, then reversed triples, host rows and proposal rows. It rejects
@@ -437,19 +438,21 @@ An unrelated refusal cannot erase a local match.
 ## Worked baseline: AHU-0031
 
 Use scenario `base`, bundle `AHU-0031`, root `urn:open-control-library:bundle:ahu_0031`.
-Append `.` and the exact suffix below for each input. Sources at
-`5ce3e70ef562035edfbd274a1d06609708a92802` are `g` and `c` for
-[graph.cxf.jsonld and card.md](https://github.com/jscott3201/open-control-library/tree/5ce3e70e/faults/ahu/AHU-0031).
-Source `d`, re-pinned by
-[#304](https://github.com/jscott3201/open-control-library/issues/304), is
-`points/ahu.points.json` at `7675f7ae5d6072d3b0a203af307d9515f032d57a`. The
-claims below did not change with it.
+Append `.` and the exact suffix below for each input. Source `c` is
+[card.md](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/faults/ahu/AHU-0031/card.md)
+at `5ce3e70ef562035edfbd274a1d06609708a92802`. Sources `g` and `d`, re-pinned by
+[#305](https://github.com/jscott3201/open-control-library/issues/305), are
+`faults/ahu/AHU-0031/graph.cxf.jsonld` and `points/ahu.points.json` at
+`7b904a02ebaa810b565c85d7f98e0f8940fd9360`. That change confirmed `p` and `t`
+as a pressure difference, and the fixture records their
+[new answers](../../tools/lint/tests/fixtures/binding/README.md#re-freezes).
+The claims of `s` and `m` are those of the freeze.
 
 | Source | SHA-256 |
 | --- | --- |
-| `g` = `cxf_sha256` | `e521706828fadb07f596bd390a8533f032f905f9df5a15e3d379deda5f7b00a6` |
+| `g` = `cxf_sha256` | `9e4cff7363782e6f616d6c7920a5df99a1f1b1dd9c35d72d7e5efb5b8916338a` |
 | `c` | `1d9ba1f6fdcb6f1e414a2a7d0568d9df6ec7b67a42b1ef1b569ac3eb83dae10e` |
-| `d` | `2c72f77e642b3248a796479ffaf3a8681febe133fdf7c972e4c49e532ebef6a7` |
+| `d` | `3387e0403bac94bb548450fde7962033985feb4719dc848ad9ccad92d8c52317` |
 
 Here only, instances expand under `urn:example:`, `type` under
 `http://www.w3.org/1999/02/22-rdf-syntax-ns#`, other terms under
@@ -469,49 +472,52 @@ Scope `["A","unit",a]`; for each point `x` below use
 (replace `X` by the lowercase point). `fields` lists non-absent fields in
 claim order. `R` records requirements; `D` describes synthetic delivery.
 For `s`, `Q=[]`, `S=["d"]`, domain `{"kind":"Boolean"}`, both `[null,"bool",null,null]`.
-For `p,t,m`, `Q=[]`, `S=["d"]`, domain `{"kind":"Real","min":null,"max":null}`.
-For `p,t`, `R=[null,"Pa","http://qudt.org/vocab/unit/PA",null]`; for `m`,
-`R=[null,"%","http://qudt.org/vocab/unit/PERCENT",null]`. `D` has the same
-slots except synthetic quantity `Pressure` for `p,t` and `dimensionless` for
-`m`. Leave required quantities uncited and null: provisional claims stop
-these rows before requirement checks. Hypothetically confirming the claims
-alone with `Q=[]` still gives `insufficient` on all three Real inputs.
-The exact reasons are `missing-quantity-requirement(null)` alone for `p`
-and `t`, and both `missing-derivation(m)` and `missing-quantity-requirement(null)`
-for `m` because its recipe is absent. Other arrays empty.
+For `p,t,m`, `S=["d"]`, domain `{"kind":"Real","min":null,"max":null}`.
+For `p,t`, `Q=["d"]`, because the dictionary's descriptions state a pressure
+difference, and both `R` and `D` are
+`["PressureDifference","Pa","http://qudt.org/vocab/unit/PA",null]`. With
+`Pressure` in `D`, each would be `wrong-quantity`, `incompatible`.
+For `m`, `Q=[]` and `R=[null,"%","http://qudt.org/vocab/unit/PERCENT",null]`.
+`D` has the same slots except synthetic quantity `dimensionless`. Leave the
+required quantity of `m` uncited and null: provisional claims stop the row
+before requirement checks. Hypothetically confirming its claims alone with
+`Q=[]` still gives `insufficient`, with both `missing-derivation(m)` and
+`missing-quantity-requirement(null)`, because its recipe is absent.
+Other arrays empty.
 The shorthand describes synthetic facts, not installed wiring.
 
 | Suffix | Candidates / leads | Decision, reason codes | Facts (also `A`, `uX`, `dX`, `ta`) |
 | --- | --- | --- | --- |
 | `Fan_On_Off_Status__Supply_Fan` | `[s] / []` | determinate, `unique` | `af fs tf ts` |
 | `Max_Zone_Damper_Position` | `[] / [m]` | insufficient, `provisional`, `missing-derivation` | `am tm` |
-| `Supply_Air_Static_Pressure_Sensor` | `[] / [p]` | insufficient, `provisional` | `ap tp` |
-| `Supply_Air_Static_Pressure_Setpoint` | `[] / [t]` | insufficient, `provisional` | `at tt` |
+| `Supply_Air_Static_Pressure_Sensor` | `[p] / []` | determinate, `unique` | `ap tp` |
+| `Supply_Air_Static_Pressure_Setpoint` | `[t] / []` | determinate, `unique` | `at tt` |
 
-All rows cite `c,d,g`. `unique` refers to `s`, `missing-derivation` to `m`,
-other reasons to null. Select only `{"point":"urn:example:s"}`. Exact tuples
-below use `C(v)` = `[field,0,0,[[0,0,false,v]]]`, `T(v)` =
+All rows cite `c,d,g`. `unique` refers to the row's own point,
+`missing-derivation` to `m`, `provisional` to null. Select
+`{"point":"urn:example:s"}`, and likewise `p` and `t`; `m` selects null.
+Exact tuples below use `C(v)` = `[field,0,0,[[0,0,false,v]]]`, `T(v)` =
 `[field,null,null,[[0,0,true,v]]]`, `–` = `[field,null,null,[]]`.
 Wrap scalar values as `{"kind":"text","value":v}` after expansion.
 
-| Field | `s` | `m` |
-| --- | --- | --- |
-| `class` | `C(Fan_On_Off_Status)` | `T(oco:Max_Zone_Damper_Position)` |
-| `equipment` | `C(Air_Handling_Unit)` | `T(Air_Handling_Unit)` |
-| `selector` | `C({"component":Supply_Fan,"kind":"component","relation":"part"})` | – |
-| `sourceUnit` | `C("bool")` | `T("%")` |
-| `unit` | – | `T("http://qudt.org/vocab/unit/PERCENT")` |
-| `derivation` | – | `T({"function":oco:MaximumValue,"inputs":[Damper_Position_Sensor],"kind":"function"})` |
+| Field | `s` | `p`, `t` | `m` |
+| --- | --- | --- | --- |
+| `class` | `C(Fan_On_Off_Status)` | `C(v)` with the respective Brick class above | `T(oco:Max_Zone_Damper_Position)` |
+| `equipment` | `C(Air_Handling_Unit)` | `C(Air_Handling_Unit)` | `T(Air_Handling_Unit)` |
+| `selector` | `C({"component":Supply_Fan,"kind":"component","relation":"part"})` | – | – |
+| `sourceUnit` | `C("bool")` | `C("Pa")` | `T("%")` |
+| `unit` | – | `C("http://qudt.org/vocab/unit/PA")` | `T("http://qudt.org/vocab/unit/PERCENT")` |
+| `derivation` | – | – | `T({"function":oco:MaximumValue,"inputs":[Damper_Position_Sensor],"kind":"function"})` |
 
-For `p,t` use the `m` column with the respective Brick class above, `"Pa"`,
-`"http://qudt.org/vocab/unit/PA"` and absent derivation. No evidence proves
-`oco:MaximumValue` over measured `Damper_Position_Sensor` for **all** served
-zones. Even adding that evidence cannot confirm the mapping. **1 determinate,
-3 insufficient, 0 incompatible, 0 ambiguous; `eligible:false`.**
+No evidence proves `oco:MaximumValue` over measured `Damper_Position_Sensor`
+for **all** served zones. Even adding that evidence cannot confirm the
+mapping. **3 determinate, 1 insufficient, 0 incompatible, 0 ambiguous;
+`eligible:false`.**
 
 ### Mandatory independent controls
 
-Reset to baseline each time. Other three decisions stand; eligibility stays false.
+Reset to baseline each time. Other three decisions stand: `p` and `t` are
+determinate, and `m` is insufficient, so eligibility stays false.
 
 | One change to the fan case | Candidates → decision / reason |
 | --- | --- |
