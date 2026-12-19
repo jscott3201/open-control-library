@@ -25,9 +25,9 @@ from tools.lint.tests.test_binding_evidence import compare
 
 TOTALS = {
     # scenarios, decisions, determinate, insufficient, incompatible, ambiguous, plans
-    "fault": (137, 367, 189, 178, 0, 0, 41),
+    "fault": (137, 367, 194, 173, 0, 0, 41),
     "routine": (2, 9, 0, 9, 0, 0, 0),
-    "site controls": (22, 74, 11, 54, 7, 2, 2),
+    "site controls": (22, 74, 39, 26, 7, 2, 2),
     "detached controls": (88, 115, 27, 41, 47, 0, 20),
 }
 
@@ -183,7 +183,7 @@ def prove(scratch):
     )
     if (
         digest(listing.encode())
-        != "2730d84125f061d80fef2081b5307f1f05d4b8a1d5f0069b2a9b9e848126469b"
+        != "f7661012e861c0a47e79e6e08a7cfb63348d634b5a6a21a975d984d0b1e17c57"
     ):
         raise ValueError("binding fixture bytes differ from the independent freeze")
     index = scratch / "equipment.json"

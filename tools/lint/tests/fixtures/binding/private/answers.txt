@@ -1,6 +1,6 @@
 # Bundle, eligibility; key:origin/outcome:hit:proof
-AHU-0031 no 9:C+:s:f 14:T*:m:a 11:T?:p:a 12:T?:t:a
-AHU-0001 no 11T?a 12T?a 10T?f
+AHU-0031 no 9:C+:s:f 14:T*:m:a 11:C+:p:a 12:C+:t:a
+AHU-0001 no 11C+a 12C+a 10T?f
 AHU-0002 yes 4C+o 5C+a 3C+a
 AHU-0003 yes 4C+o 5C+a 3C+a
 AHU-0004 yes 22C+a
@@ -23,7 +23,7 @@ AHU-0020 no 16T?x 17T?x &X:16,17
 AHU-0021 yes 3C+a 5C+a 4C+o
 AHU-0022 yes 1C+a
 AHU-0023 no 2C+a 20T*a 19T*a &A:20,19
-AHU-0024 no 12T?a 20T*a 19T*a &A:20,19
+AHU-0024 no 12C+a 20T*a 19T*a &A:20,19
 AHU-0025 yes 6C+h 7C+c 4C+o
 AHU-0026 no 9C+f 13T?a 8C+b
 AHU-0027 no 15T?a
