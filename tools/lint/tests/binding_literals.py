@@ -8,18 +8,44 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[3]
 DATA = Path(__file__).parent / "fixtures/binding"
 BASE = "5ce3e70ef562035edfbd274a1d06609708a92802"
-# Sources re-pinned after the freeze (fixture README, "Re-pins"): bundle -> source ids and the
-# branch commit that introduced their bytes. Every other source cites BASE.
+# Sources re-pinned after the freeze (fixture README, "Re-pins"): bundle -> source id -> the
+# branch commit that holds its bytes. Every other source cites BASE.
 REPINS = {
-    "AHU-0004": ("cg", "76388feb95e213005d476829350813192dd75409"),
-    "FCU-0001": ("cg", "76388feb95e213005d476829350813192dd75409"),
-    "CHW-0009": ("cg", "99ab4bdcfe430db12e1f2b9d182c682185538d3b"),
-    "PMP-0004": ("cg", "99ab4bdcfe430db12e1f2b9d182c682185538d3b"),
-    "RTU-0001": ("cg", "99ab4bdcfe430db12e1f2b9d182c682185538d3b"),
-    "TOWER-0003": ("cg", "99ab4bdcfe430db12e1f2b9d182c682185538d3b"),
-    "HP-0002": ("cg", "6ea84444183e02b1b1ed48d5a6ecf948d5e4715f"),
-    "HW-0001": ("cg", "6ea84444183e02b1b1ed48d5a6ecf948d5e4715f"),
-    "HW-0012": ("c", "6ea84444183e02b1b1ed48d5a6ecf948d5e4715f"),
+    "AHU-0004": {
+        "c": "76388feb95e213005d476829350813192dd75409",
+        "g": "76388feb95e213005d476829350813192dd75409",
+    },
+    "FCU-0001": {
+        "c": "76388feb95e213005d476829350813192dd75409",
+        "g": "76388feb95e213005d476829350813192dd75409",
+    },
+    "CHW-0009": {
+        "c": "99ab4bdcfe430db12e1f2b9d182c682185538d3b",
+        "g": "99ab4bdcfe430db12e1f2b9d182c682185538d3b",
+    },
+    "PMP-0004": {
+        "c": "99ab4bdcfe430db12e1f2b9d182c682185538d3b",
+        "g": "99ab4bdcfe430db12e1f2b9d182c682185538d3b",
+    },
+    "RTU-0001": {
+        "c": "99ab4bdcfe430db12e1f2b9d182c682185538d3b",
+        "g": "99ab4bdcfe430db12e1f2b9d182c682185538d3b",
+    },
+    "TOWER-0003": {
+        "c": "99ab4bdcfe430db12e1f2b9d182c682185538d3b",
+        "g": "99ab4bdcfe430db12e1f2b9d182c682185538d3b",
+    },
+    "HP-0002": {
+        "c": "6ea84444183e02b1b1ed48d5a6ecf948d5e4715f",
+        "g": "6ea84444183e02b1b1ed48d5a6ecf948d5e4715f",
+    },
+    "HW-0001": {
+        "c": "6ea84444183e02b1b1ed48d5a6ecf948d5e4715f",
+        "g": "6ea84444183e02b1b1ed48d5a6ecf948d5e4715f",
+    },
+    "HW-0012": {
+        "c": "6ea84444183e02b1b1ed48d5a6ecf948d5e4715f",
+    },
 }
 BRICK = "https://brickschema.org/schema/Brick#"
 OCO = "https://w3id.org/open-control/brick#"
