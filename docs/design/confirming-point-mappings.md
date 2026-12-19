@@ -1,11 +1,11 @@
 # Confirming point mappings and re-freezing the binding answers
 
 Design note for [#287](https://github.com/jscott3201/open-control-library/issues/287).
-Status: **draft for review, round 2**. This note changes no flag, dictionary, bundle, vector or
-fixture. The family pull requests it describes do. **Settled** marks an owner decision.
-**Proposed** marks what this note asks reviewers to accept. **Open** marks a question still
-with the owner. **Checked** says what was counted or read, at Library `15707e3b` unless it says
-otherwise.
+Status: **decided**. The owner's decisions of 2026-12-18 and 2026-12-19 on #287 settle every
+question this note raised ([§1](#1-what-is-settled)). The second approves the note once its text
+records them, which this revision does. This note changes no flag, dictionary, bundle, vector
+or fixture. The family pull requests it describes do. **Settled** marks an owner decision.
+**Checked** says what was counted or read, at Library `15707e3b` unless it says otherwise.
 
 ## Terms
 
@@ -65,6 +65,23 @@ otherwise.
      it ([§6](#6-the-required-flag)).
   5. *Adopted from the review without a decision*, because it only narrows scope: a family PR
      does not edit `unit` or `qudt_unit`.
+- **The questions of the second draft**
+  ([decision of 2026-12-19 on #287](https://github.com/jscott3201/open-control-library/issues/287#issuecomment-7861476408)):
+  6. *Confirmed uses without a cited quantity* (D5) are closed in their own family PRs, as a
+     separate commit under the same checklist. Key 166, the VAV damper travel reference, is carved
+     out to its own issue ([§7](#7-confirmed-uses-without-a-cited-quantity)).
+  7. *Derived rows* (D6), whose value an `oco:` derivation function computes, stay provisional
+     until the reworded definitions are released in the ontology and pinned through the Library
+     and the Engine ([§8](#8-derived-rows)).
+  8. *Duct static pressure and its setpoint* (D7, keys 11 and 12) carry a pressure difference,
+     following the artifact's gauge-pressure shape. The synthetic deliveries and fan controls that
+     change with it move in a second ahu PR
+     ([§11.2](#112-corrected-and-confirmed-in-the-second-ahu-pr-2-rows-5-uses)).
+  9. *A direct reading carries no derivation* (D8). The derivation comes off rows that are direct
+     readings, key 22 and the fcu row of the same name, so they can be confirmed and bound like any
+     other point ([§11.1](#111-confirmed-in-the-first-ahu-pr-5-rows-27-uses)).
+- **The evidence record** of [§4](#4-the-evidence-checklist), a fixed sentence in `notes` and
+  the worksheet posted on #287 and copied to the PR, is adopted with the note as the procedure.
 - **The scope of #287.** Rule logic, vectors and content ids do not change. A mapping change that
   would change a content id needs its own issue. No mapping is confirmed to make a test pass.
 
@@ -143,8 +160,8 @@ the record.
 
 ## 4. The evidence checklist
 
-**Proposed.** A reviewer checks each tentative row, and each confirmed row the family PR touches.
-Each check holds for every use of the row.
+A reviewer checks each tentative row, and each confirmed row the family PR touches. Each check
+holds for every use of the row.
 
 | # | Check | Against | Blocks confirmation when |
 | --- | --- | --- | --- |
@@ -186,9 +203,9 @@ it. A change to `name`, the class, the component qualifier or the role name rena
 and changes the content id. Both leave the family PR for their own issue, and the row stays
 provisional meanwhile.
 
-**The record of the evidence.** Proposed with the note: the row's `notes` open with one sentence
-in a fixed form. The worksheet, with every check, is posted on #287 before the PR opens and is
-copied into the PR's description.
+**The record of the evidence.** The row's `notes` open with one sentence in a fixed form. The
+worksheet, with every check, is posted on #287 before the PR opens and is copied into the PR's
+description.
 
 ```text
 Confirmed (#287): Brick 1.5.0 Mixed_Air_Temperature_Sensor; 223 per the Open223 artifact
@@ -204,7 +221,7 @@ cite the Open223 decision.
 
 ## 5. The re-freeze procedure
 
-**Proposed, under decision 1.** One family per PR, in this order.
+One family per PR, in this order, under decision 1.
 
 ### 5.1 The worksheet
 
@@ -216,7 +233,8 @@ The author posts it on #287.
 
 0. **Tool additions, no data.** In the first PR, the re-pin shape of
    [§5.8](#58-the-re-pin-shape). In any PR, a request letter or answer form its worksheet needs
-   and the fixture lacks: the `C*` form, or the pressure-difference letter. Measured with
+   and the fixture lacks: the pressure-difference letter (second ahu PR), or a `C*` form for a
+   confirmed derived use with no recipe, if one ever arises. Measured with
    `binding_locks.py`, this commit moves no request, envelope or answer body.
 1. **Dictionary.** Edit only the rows on the worksheet: the flag, corrections and `notes`. In the
    ahu PR this commit also makes the flag required ([§6](#6-the-required-flag)). If the lint
@@ -230,7 +248,8 @@ The author posts it on #287.
      "Quantity review" adds the row's key.
    - `private/answers.txt`: each changed use takes its new form. `C+` when confirmed with every
      requirement cited. `C-` when a Real quantity is still uncited. `C*` when confirmed with a
-     derivation and no recipe. The eligibility column turns `yes` only when every use is `C+` and
+     derivation and no recipe; no family PR produces one before the chain of
+     [§8](#8-derived-rows). The eligibility column turns `yes` only when every use is `C+` and
      the request commissions its constraints.
    - The site answers of the family's site controls (`private/fan.txt` for AHU-0031, and the
      answers in `binding_private_sites.py`).
@@ -319,8 +338,7 @@ binder departs from the contract, that is an Engine issue, and the family PR wai
   in fcu) may cite the ahu evidence, and is still checked as its own row.
 - A family PR touches no other family's dictionary, no pin and no rule logic. Its tool changes
   are the ones this note names: commit 0, the flag lint and its allowlist, the lint pins of
-  decision 3, and the derivation lists of [§11.2](#112-needs-a-decision-first-3-rows-6-uses) if
-  D8 removes a derivation.
+  decision 3, and the derivation lists a direct reading leaves (decision 9).
 
 ### 5.8 The re-pin shape
 
@@ -332,7 +350,7 @@ bundle. A re-freeze cannot be written in that shape. AHU-0004 already cites `c` 
 CHW-0009, PMP-0004, RTU-0001, TOWER-0003, HP-0002, HW-0001 and HW-0012 meet the same wall in
 their families.
 
-**Proposed**, built in commit 0 of the first ahu PR:
+The shape, built in commit 0 of the first ahu PR:
 
 - `REPINS` maps a bundle to a map from source id to commit, for example
   `"AHU-0004": {"c": "76388feb…", "g": "76388feb…"}`. `source()` reads
@@ -355,7 +373,7 @@ their families.
 in 13 bundles: AHU-0035, AHU-0036, AHU-0038, SYS-0001, SYS-0002, SYS-0003, SYS-0004, SYS-0007,
 SYS-0008, VAV-0007, VAV-0008, VAV-0009 and VAV-0010. P-2 allows the omission.
 
-**Settled (decision 4), with the procedure proposed here.** The ahu PR:
+**Settled (decision 4).** The ahu PR:
 
 - changes SCHEMA P-2: `provisional` becomes a required Boolean;
 - moves it out of `POINT_OPTIONAL_KEYS` in `tools/lint/point_semantics.py`, which then refuses a
@@ -397,9 +415,11 @@ oscillation amplitude does not define the travel reference. VAV-0005's site cont
 the quantity become known. Citing `D` on the row would rewrite both controls so that they show
 nothing. Its two uses stay `C-`; a change needs its own issue.
 
-**Open (D5).** Whether to close the other 16 uses, and where. Closing them gives 16 more
-determinate uses and makes six of the eight rules of [§2](#2-the-starting-point) eligible; VAV-0005
-and VAV-0006 stay blocked by key 166.
+**Settled (decision 6).** The other 16 uses are closed in their own family PRs, as a commit of
+their own under the same checklist. The pressure-difference letter they need for keys 37 and 94
+comes from the second ahu PR. Closing them gives 16 more determinate uses and makes six of the
+eight rules of [§2](#2-the-starting-point) eligible; VAV-0005 and VAV-0006 stay blocked by key
+166.
 
 ## 8. Derived rows
 
@@ -410,9 +430,9 @@ reads it as membership of the declared population. A reviewer cannot confirm a r
 definition that is being reworded. Ontology #35 also asks which of the nine other functions a host
 can compute from points alone.
 
-**Open (D6).** The proposal: every row whose derivation names an `oco:` function stays
-provisional, with the reason "awaits ontology #35". A family PR may still correct its other
-fields. The row becomes confirmable after this chain:
+**Settled (decision 7).** Every row whose derivation names an `oco:` function stays provisional,
+with the reason "awaits ontology #35". A family PR may still correct its other fields. The row
+becomes confirmable after this chain:
 
 1. Ontology #35 lands in an ontology release.
 2. The Library advances its `oco` pin under its own issue. The new `brick-extension.nt` changes
@@ -471,8 +491,8 @@ PR's.
   `oce bind` already decides from the records, and the Library's qualification compares it with
   the cleared answers.
 - After the second ahu PR the Engine's AHU-0031 table no longer describes the current Library.
-  **Proposed:** one Engine docs issue then, to label the table and counts "at Library `5ce3e70e`"
-  and point to the Library's fixture README for current counts. It is not owed per family.
+  A follow-up Engine docs issue then labels the table and counts "at Library `5ce3e70e`" and
+  points to the Library's fixture README for current counts. It is not owed per family.
 - The derived rows owe the Engine a producer update for the new index digest
   ([§8](#8-derived-rows)), under its own issue.
 - An `ENGINE_PIN` advance during this work is its own PR, before or after a family PR. It re-pins
@@ -493,9 +513,15 @@ rows: 45 provisional on 16 rows and 4 with no flag on 4 rows. Sources read:
 - Modelica Buildings at the Library's release pin `55abf579598ca81cae0a82f337350375958e6722`, for
   the G36 multi-zone controller `Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV.Controller`.
 
-Every outcome below is a proposal for the ahu PR's reviewer. No flag was changed.
+Every outcome below is the starting worksheet for the ahu PRs' reviewer, who clears it. No flag
+was changed. Under the decisions of [§1](#1-what-is-settled) the 20 tentative rows (49 uses) fall
+into three groups: 5 rows (27 uses) confirmed in the first ahu PR, 2 rows (5 uses) corrected and
+confirmed in the second, and 13 rows (17 uses) that stay provisional.
 
-### 11.1 Confirmable now: 4 rows, 26 uses
+### 11.1 Confirmed in the first ahu PR: 5 rows, 27 uses
+
+Keys 3, 6, 7 and 15 are confirmable as they stand. Key 22 is confirmable once its derivation comes
+off, by decision 9.
 
 **3 `Mixed_Air_Temperature_Sensor`.** 12 uses: AHU-0002, AHU-0003, AHU-0005, AHU-0006, AHU-0008,
 AHU-0010, AHU-0012, AHU-0014, AHU-0015, AHU-0021, AHU-0028, AHU-0030.
@@ -549,7 +575,26 @@ AHU-0029, AHU-0034, AHU-0038.
   override flags on the parts of the AHU, not on the AHU, gets no candidate or an ambiguous
   refusal. Both are safe.
 
-### 11.2 Needs a decision first: 3 rows, 6 uses
+**22 `Operating_Mode_Status`.** 1 use: AHU-0004.
+
+- Class: Brick `Operating_Mode_Status`, "Indicates the current operating mode of a system, device
+  or control loop". Integer; any stable encoding serves a transition count, and the description
+  says so. `s223` is null.
+- Derivation, by decision 9: the row carries a derivation today, with no inputs and the
+  computation "Read the BAS mode/state enumeration directly or derive it per G36 Section 5.16.14".
+  A host recipe must match the computation text exactly, and a derivation with no recipe is never
+  determinate. The PR removes the derivation and keeps the G36 method in `notes` as a host option.
+  The answer moves `T*` to `C+` and AHU-0004 becomes eligible.
+- Tool and text changes it brings: the ahu entry leaves `NO_INPUTS` and `HOST` in
+  `tools/lint/brick_inputs.py`, and SCHEMA's derivation counts change ("39 computed entries",
+  "eight computed Brick entries", and the sentence naming the entries with no point inputs). The
+  fcu row of the same name gets the same change in the fcu PR.
+
+### 11.2 Corrected and confirmed in the second ahu PR: 2 rows, 5 uses
+
+By decision 8 both rows carry a pressure difference. They move in a PR of their own because the
+request letter, the synthetic delivery, the AHU-0031 worked baseline and its fan site controls move
+with them.
 
 **11 `Supply_Air_Static_Pressure_Sensor`.** 2 uses: AHU-0001, AHU-0031.
 
@@ -565,11 +610,11 @@ AHU-0029, AHU-0034, AHU-0038.
   `MultipleZoneAhu-supply-duct-static-pressure` asserts plain `Pressure`. The first draft let that
   instance decide. By the ranking it does not: the artifact's gauge shape matches the G36
   quantity. QUDT 3.3.0 defines `GaugePressure` with `PA` applicable.
-- What changes if D7 (a) is chosen: the description names the pressure difference and its
-  reference; `s223` follows the gauge shape; request `11ap` becomes the pressure-difference
-  letter. That letter changes the synthetic delivery from `Pressure` to `PressureDifference`, not
-  only the letter case. The AHU-0031 request, its 14 fan site controls and their hand answers
-  change, and so do the site-control totals in `TOTALS`.
+- What changes: the description names the pressure difference and its reference; `s223`
+  follows the gauge shape; request `11ap` becomes the pressure-difference letter. That letter
+  changes the synthetic delivery from `Pressure` to `PressureDifference`, not only the letter
+  case. The AHU-0031 request, its 14 fan site controls and their hand answers change, and so do
+  the site-control totals in `TOTALS`.
 
 **12 `Supply_Air_Static_Pressure_Setpoint`.** 3 uses: AHU-0001, AHU-0024, AHU-0031.
 
@@ -581,22 +626,6 @@ AHU-0029, AHU-0034, AHU-0038.
   property that `hasSetpoint` refers to, as for the confirmed supply air temperature setpoint.
   The setpoint takes the quantity kind of key 11, and the A-9 instance ranks below that.
 - Quantity and changes: as key 11.
-
-**22 `Operating_Mode_Status`.** 1 use: AHU-0004.
-
-- Class: Brick `Operating_Mode_Status`, "Indicates the current operating mode of a system, device
-  or control loop". Integer; any stable encoding serves a transition count, and the description
-  says so. `s223` is null.
-- The question: the row carries a derivation, with no inputs and the computation "Read the BAS
-  mode/state enumeration directly or derive it per G36 Section 5.16.14". That is two methods, and
-  the second lists no inputs. A host recipe must match the computation text exactly, and a
-  derivation with no recipe is never determinate.
-- What changes, by D8: under (a) the computation keeps only the direct reading, the answer becomes
-  `C*` (still insufficient) and the first PR adds the `C*` form. Under (b) the row carries no
-  derivation, the answer becomes `C+` and AHU-0004 becomes eligible. The ahu entry then leaves
-  `NO_INPUTS` and `HOST` in `tools/lint/brick_inputs.py`, and SCHEMA's derivation counts change
-  ("39 computed entries", "eight computed Brick entries", and the sentence naming the entries with
-  no point inputs). The fcu row of the same name gets the same answer in the fcu PR.
 
 ### 11.3 Stays provisional: 13 rows, 17 uses
 
@@ -624,20 +653,21 @@ assume each confirmed use becomes determinate. The family PR's cleared answers a
 | Step | Uses that change form | Determinate | Eligible plans |
 | --- | --- | ---: | ---: |
 | Today | | 164 | 22 |
-| First ahu PR: keys 3, 6, 7 and 15 confirmed | 26 `T?` to `C+`; 4 `U*` to `T*` | 190 | 41 |
-| D8 (b) for key 22 | 1 `T*` to `C+` | 191 | 42 |
-| D7 (a): second ahu PR, keys 11 and 12 | 5 `T?` to `C+` | 196 | 42 |
-| D5 (a): 16 `C-` uses in their families | 16 `C-` to `C+` | 212 | 48 |
+| First ahu PR: keys 3, 6, 7, 15 and 22 confirmed | 26 `T?` and 1 `T*` to `C+`; 4 `U*` to `T*` | 191 | 42 |
+| Second ahu PR: keys 11 and 12 | 5 `T?` to `C+` | 196 | 42 |
+| Decision 6: 16 `C-` uses, in their family PRs | 16 `C-` to `C+` | 212 | 48 |
 
-Under D8 (a), key 22 moves `T*` to `C*` and every later row has one determinate use and one plan
-fewer: 195/41 after keys 11 and 12, and 211/47 after D5. The review's 213/49 closed all 18 `C-`
-uses; key 166 is now carved out. The site-control totals also move with keys 11 and 12; they are
-not projected here.
+The four `U*` uses are keys 23 to 26, which stay tentative after their corrections
+([§11.3](#113-stays-provisional-13-rows-17-uses)). The review's 213/49 closed all 18 `C-` uses;
+key 166 is now carved out, and with it VAV-0005 and VAV-0006. The site-control totals also move
+with keys 11 and 12; they are not projected here.
 
-The 19 ahu rules the first PR would make eligible: AHU-0002, AHU-0003, AHU-0005, AHU-0006,
+The 20 ahu rules the first PR makes eligible: AHU-0002, AHU-0003, AHU-0004, AHU-0005, AHU-0006,
 AHU-0007, AHU-0008, AHU-0010, AHU-0012, AHU-0013, AHU-0014, AHU-0015, AHU-0016, AHU-0017,
-AHU-0021, AHU-0025, AHU-0027, AHU-0028, AHU-0030 and AHU-0034. AHU-0018 keeps key 13. AHU-0031
-keeps key 14, so it stays ineligible after the second PR.
+AHU-0021, AHU-0025, AHU-0027, AHU-0028, AHU-0030 and AHU-0034. The second makes none: AHU-0001
+keeps key 10, AHU-0024 keeps keys 19 and 20, and AHU-0031 keeps key 14. AHU-0018 and AHU-0026 keep
+key 13. The six rules decision 6 makes eligible are ERV-0005, FPB-0002, PMP-0001, PMP-0005,
+VAV-0001 and VAV-0004.
 
 ### 11.5 Found outside ahu
 
@@ -649,66 +679,44 @@ keeps key 14, so it stays ineligible after the second PR.
   the two pmp water rows, `differential` on pmp `Water_Differential_Pressure_Sensor`, `Air` on the
   vav median row, and `Binary-OccupiedUnoccupied` on zone `Occupancy_Sensor`.
 - A lint that checks each `s223` term against the artifact would catch these. The gate does not
-  fetch the artifact today, and rule 8 puts a new fetched source under its own issue. **Proposed**
-  as a follow-up issue.
+  fetch the artifact today, and rule 8 puts a new fetched source under its own issue, so the lint
+  is a follow-up issue.
 
 ## 12. Order of work
 
-**Proposed.**
-
-1. Answers to D5 to D8.
-2. The first ahu PR: commit 0 (the re-pin shape, and `C*` if D8 (a)), the required flag with its
-   allowlist, keys 3, 6, 7 and 15, key 22 by D8, and the corrections of keys 23 to 26.
-3. The second ahu PR, by D7: keys 11 and 12, the pressure-difference letter, the AHU-0031 worked
-   baseline and its site controls.
-4. vav with zone, chw, hw, rtu, then the rest, as #287 orders them. Each sets its flags, shrinks
-   the allowlist and, by D5, closes its own `C-` rows.
-5. Follow-up issues, to be filed:
+1. The first ahu PR: commit 0 (the re-pin shape), the required flag with its allowlist, keys 3,
+   6, 7 and 15, key 22 with its derivation removed (decision 9), and the corrections of keys 23
+   to 26.
+2. The second ahu PR (decision 8): keys 11 and 12, the pressure-difference letter, the AHU-0031
+   worked baseline and its site controls.
+3. vav with zone, chw, hw, rtu, then the rest, as #287 orders them. Each sets its flags, shrinks
+   the allowlist and closes its own `C-` rows in a commit of their own (decision 6). The fcu PR
+   removes the derivation from its `Operating_Mode_Status` row (decision 9).
+4. Follow-up issues, to be filed:
    - the occupancy input ([§9](#9-the-occupancy-input));
    - a fan speed fraction class, or a ruling on `Speed_Sensor` in percent (key 10);
    - role templates and exact point classes (keys 16 and 17);
    - key 166's travel reference and the VAV-0005 controls ([§7](#7-confirmed-uses-without-a-cited-quantity));
    - the `s223` term lint ([§11.5](#115-found-outside-ahu));
-   - the chain of [§8](#8-derived-rows) for the derived rows.
+   - the chain of [§8](#8-derived-rows) for the derived rows;
+   - after the second ahu PR, the Engine docs issue of [§10](#10-engine-follow-up).
 
 ## 13. Decisions
 
-**Settled** on 2026-12-18 ([§1](#1-what-is-settled)): D1 authority to re-freeze, with the review
-gate of §5.3; D3 the required flag in the ahu PR with a shrinking allowlist; D4 a null 223 part
-for a Brick-clean row; the occupancy input of key 13; no unit edits in a family PR. The evidence
-record of §4 is proposed with the note.
+Every question this note raised is settled ([§1](#1-what-is-settled)). None is open.
 
-**Open:**
-
-- **D5. The 16 confirmed uses without a cited quantity** (key 166 carved out).
-  (a) In their family PRs, as a commit of their own.
-  (b) One PR across six families first, which moves those families' requests twice.
-  (c) A later issue.
-  **Recommended: (a).** The review asked only that key 166 be carved out.
-- **D6. Derived rows.**
-  (a) Every row with an `oco:` function waits for the chain of [§8](#8-derived-rows), including
-  the rewrite of every dictionary and request when the ontology version changes.
-  (b) Rows whose function is one of the seven aggregates are confirmed now, against OCO 0.1.0
-  and the decision on ontology #35; the others wait.
-  (c) All derived rows are confirmed now.
-  **Recommended: (a)**, as the review found. The vectors ontology #35 adds are what a host checks
-  its aggregate against.
-- **D7. The quantity of the duct static pressure rows (keys 11 and 12).**
-  (a) A pressure difference: the description names the reference; `s223` follows the artifact's
-  `GaugePressureSensor` shape (`GaugePressure`, `isDeltaQuantity` true); requirement and
-  synthetic delivery are both `PressureDifference`.
-  (b) An absolute `Pressure`, as the A-9 model's instance asserts.
-  (c) Both rows stay provisional.
-  **Recommended: (a)**, by the review's ranking of the artifact above the models, and because
-  the G36 controller declares `PressureDifference`.
-- **D8. Whether a direct reading carries a derivation (key 22, and fcu's row of the same name).**
-  (a) Keep a derivation whose computation is the direct reading alone; the use stays
-  insufficient until a host recipe exists.
-  (b) Remove the derivation; keep the G36 method in `notes` as a host option.
-  **Recommended: (b)**, by this note; the review made no recommendation. A host that reads the
-  sequence's own mode point has nothing to compute, and a recipe for "read it" adds a refusal
-  with no safety value. It costs the `NO_INPUTS` and `HOST` entries and SCHEMA's derivation
-  counts.
+| Decision | Question in the drafts | Outcome | Where |
+| --- | --- | --- | --- |
+| 1 | D1, authority to re-freeze | Note approval authorises each family PR; an independent reviewer clears the worksheet and hand answers first | [§5.3](#53-the-review-gate) |
+| 2 | Occupancy input of AHU-0018 and AHU-0026 | The host-evaluated schedule; key 13 stays provisional | [§9](#9-the-occupancy-input) |
+| 3 | D4, a 223 pattern Open223 does not attest | A null 223 part when the Brick side is clean | [§4](#4-the-evidence-checklist) |
+| 4 | D3, the flag optional under P-2 | Required, inside the ahu PR, with a shrinking allowlist | [§6](#6-the-required-flag) |
+| 5 | Unit edits | None in a family PR | [§4](#4-the-evidence-checklist) |
+| 6 | D5, confirmed uses without a cited quantity | In their family PRs, a commit of their own; key 166 to its own issue | [§7](#7-confirmed-uses-without-a-cited-quantity) |
+| 7 | D6, derived rows | Wait for the ontology, Library pin, Engine update and Engine pin chain | [§8](#8-derived-rows) |
+| 8 | D7, keys 11 and 12 | A pressure difference, after the gauge-pressure shape, in a second ahu PR | [§11.2](#112-corrected-and-confirmed-in-the-second-ahu-pr-2-rows-5-uses) |
+| 9 | D8, a direct reading with a derivation | No derivation; key 22 and the fcu row of the same name | [§11.1](#111-confirmed-in-the-first-ahu-pr-5-rows-27-uses) |
+| - | The evidence record | A fixed sentence in `notes`; the worksheet on #287 and in the PR | [§4](#4-the-evidence-checklist) |
 
 ## 14. Not verified
 
