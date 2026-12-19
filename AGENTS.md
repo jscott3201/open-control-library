@@ -53,18 +53,27 @@ Milestones are no longer kept.
   "Decision (owner, date)".
 - Only the lead session writes to Linear. Other agents get the issue text in their brief.
 - An `OCL` issue or comment appears on public GitHub: keep absolute paths and private detail out.
-- The initiative document "Library and ontology roadmap and queue" has the release order.
-  **Ready is the ordered queue**: start a session from Ready and In Progress. An issue with no
-  milestone is not scheduled, and a High issue has a milestone or is in Ready.
-- A parent states the outcome and its children are PR-sized steps; a design note is the first
-  child. An estimate is set when an issue is made Ready.
-- Work that waits on the engine is "blocked by" the `OCE` issue, as a relation, not a sentence in
-  the body.
-- The cross-team project `Host readiness` holds what a host that embeds the engine and binds
-  library content needs. It is priority work outside the release themes (owner, 2026-12-18).
-- Triage is empty at wrap-up. An issue that arrives from GitHub or another session is triaged at
-  the next session start and, when another design effort filed it, gets one review comment from
-  the lead.
+The lead session keeps the rules below. An implementer works from the issue text in its brief and
+does not need Linear.
+
+- The document "Library and ontology roadmap and queue" on the initiative `Open Control Library and
+  Ontology` has the release order and names the current release. **Ready is the ordered queue** for
+  this repository's issues: the highest priority goes first, and the roadmap document breaks ties.
+  Outside Ready, an issue with no milestone is not scheduled. Reserve Urgent and High for issues
+  that have a milestone or are Ready or further along.
+- A parent states the outcome and its children are PR-sized steps; only children are made Ready.
+  When a parent needs a design note, the note is its first child, labelled `design-note-first`. An
+  estimate is set when an issue is made Ready.
+- Work that waits on the engine is "blocked by" its `OCE` issue, as a relation. The relation clears
+  only when `ENGINE_PIN` contains the engine change; the pin advance is its own issue (rule 6). The
+  lead names any open blocker in the brief.
+- The cross-team project `Host readiness` holds what a host that embeds the engine and binds library
+  content needs. It sits outside the release themes and is taken before a release issue of equal
+  priority (owner decision of 2026-12-18).
+- An issue that arrives from GitHub, from another session or from another design effort is triaged
+  by the lead: project, Kind, priority, milestone and "blocked by" relations, with one comment that
+  confirms or corrects its scope. Arrivals during a session are triaged before the session ends and
+  the rest at the next session start, so Triage is empty when a session ends.
 
 The Linear team document "How agents work in Open Control" has the full conventions.
 
@@ -74,9 +83,9 @@ The Linear team document "How agents work in Open Control" has the full conventi
 
 Work is executed by agents starting cold, so the process is the same for every work item.
 
-**Pick up.** Work only from an issue in status **Ready** in the current milestone. A Ready issue
-names its entry points, acceptance checks and a "do not touch" list: those are the contract. An
-issue that is blocked by another waits on it; read the body. An issue labelled
+**Pick up.** Work only from an issue in status **Ready**. The lead hands it to you with its text and
+any open blocker in the brief. A Ready issue names its entry points, acceptance checks and a "do not
+touch" list: those are the contract. An issue with a "blocked by" relation waits on it. An issue labelled
 `design-note-first` gets a short design note as a **draft pull request** first, and the build waits
 for a review comment.
 
