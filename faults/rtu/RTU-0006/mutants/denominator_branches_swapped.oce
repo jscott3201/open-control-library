@@ -1,0 +1,46 @@
+sequence rtu_0006
+derived_from none
+in Outside_Air_Temperature_Sensor : Real
+in Return_Air_Temperature_Sensor : Real
+in Mixed_Air_Temperature_Sensor : Real
+in Fan_On_Off_Status__Supply_Fan : Boolean
+in Occupancy_Command : Boolean
+out yFault : Boolean
+out yTempDeltaOk : Boolean
+block matRat = CDL.Reals.Subtract
+block oatRat = CDL.Reals.Subtract
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
+block oaf = CDL.Reals.Divide
+block designConst = CDL.Reals.Sources.Constant(k = 0.15)
+block deficit = CDL.Reals.Subtract
+block deficitBig = CDL.Reals.GreaterThreshold(t = 0.05)
+block absDelta = CDL.Reals.Abs
+block deltaOk = CDL.Reals.GreaterThreshold(t = 6.0)
+block and1 = CDL.Logical.And
+block and2 = CDL.Logical.And
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+matRat.y -> oaf.u1
+oatRat.y -> denominator.u3
+deltaOk.y -> denominator.u2
+one.y -> denominator.u1
+denominator.y -> oaf.u2
+oatRat.y -> absDelta.u
+oaf.y -> deficit.u2
+designConst.y -> deficit.u1
+deficit.y -> deficitBig.u
+deficitBig.y -> and1.u1
+absDelta.y -> deltaOk.u
+deltaOk.y -> gate.u2
+deltaOk.y -> yTempDeltaOk
+and1.y -> and2.u1
+and2.y -> gate.u1
+gate.y -> persist.u
+persist.y -> yFault
+Outside_Air_Temperature_Sensor -> oatRat.u1
+Return_Air_Temperature_Sensor -> matRat.u2
+Return_Air_Temperature_Sensor -> oatRat.u2
+Mixed_Air_Temperature_Sensor -> matRat.u1
+Fan_On_Off_Status__Supply_Fan -> and2.u2
+Occupancy_Command -> and1.u2

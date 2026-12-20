@@ -13,6 +13,10 @@
     {
       "path": "mutants/winter_delta_only.cxf.jsonld",
       "description": "Uses the signed available temperature rise for evaluability, suppressing summer degradation."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Swaps the divide guard's branches: divides by 1 while the rule can judge and by the raw divisor while it cannot."
     }
   ],
   "scenarios": [
@@ -146,7 +150,7 @@
     },
     {
       "name": "zero_delta_divide_guard",
-      "description": "Divide guard: exhaust equals entering (both 20 °C) so the denominator is exactly zero, and with leaving below entering the quotient is −∞ and the shortfall +∞ — an ungated rule would alarm on garbage arithmetic. yTempDeltaOk is false and holds yFault down.",
+      "description": "Divide guard: exhaust equals entering (both 20 °C) so the denominator is exactly zero. yTempDeltaOk is false, so the guard divides by 1 instead of the raw divisor and the quotient stays finite: a host in Checked execution accepts every frame. With leaving below entering the guarded quotient is −1 and the shortfall 1.75, so an ungated rule would alarm on a meaningless number; the gate holds yFault down.",
       "inputs": {
         "Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit": 20.0,
         "Recovery_Leaving_Outside_Air_Temperature_Sensor": 19.0,

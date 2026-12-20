@@ -64,10 +64,10 @@ emissions:
   scope: "1+2"
   method: DIRECT_EMISSIONS
 verified:
-  content_id: "oce:canon1:0e8151f681bedb4d0b962991efc3cef4be5ceee245d5a58acefe1a8126a4d853"
+  content_id: "oce:canon1:33677dc49b04a65136c729ba1533d61f12401425214742ad38e2c2b00871deff"
   engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:c231fba5030c224131238f663660f69e"
-  mutants: { caught: 3, total: 3 }
+  spec_id: "spec:fnv1a128:76a7f7bf25a3450438720562bad1b087"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -88,8 +88,9 @@ it conditional, hence the explicit evaluability output.
 ## Detection Logic
 
 ```
-oaf          = (mat − rat) / (oat − rat)
 yTempDeltaOk = |oat − rat| > min_delta                  (false ⇒ host reports NO_EVAL)
+denominator  = oat − rat if yTempDeltaOk else 1 K
+oaf          = (mat − rat) / denominator
 yFault       = (oaf − design_min_oa_fraction > oa_excess_margin) AND yTempDeltaOk,
                sustained for alarm_delay
 ```
@@ -99,21 +100,21 @@ Block graph (`graph.cxf.jsonld`):
 ![RTU-0005 block graph](diagram.svg)
 
 The fraction core is AHU-0021's, unchanged, bound to the RTU point dictionary.
-`gate` is what makes the unguarded division safe: CDL `Divide` follows IEEE-754,
-so `oat = rat` yields ±∞ or NaN and a near-zero denominator amplifies ordinary
-sensor noise into a fraction of any magnitude. NaN compares false everywhere, and
-±∞ or a noise-inflated finite fraction can raise `marginHigh` but cannot pass
-`gate`, because a denominator small enough to misbehave is by construction one
-below `min_delta`. Garbage arithmetic can only make the rule report itself
-unevaluable. `yTempDeltaOk` leaves the block as well as feeding the gate, so a
-host that reads it learns the difference between "not faulted" and "cannot
-tell". Both comparisons are strict: a fraction sitting exactly at
+`deltaOk` guards the division before it: while it is false, `denominator` replaces
+`oat − rat` with 1 K, so `oat = rat` never reaches `oaf` and a host in Checked
+execution never has a frame refused there. The quotient it produces then means
+nothing and may raise `marginHigh`, but cannot pass `gate`; above `min_delta` the
+divisor passes through unchanged. Garbage arithmetic can only make the rule report
+itself unevaluable. `yTempDeltaOk` leaves the block as well as feeding the gate, so
+a host that reads it learns the difference between "not faulted" and "cannot tell".
+Both comparisons are strict: a fraction sitting exactly at
 `design_min_oa_fraction + oa_excess_margin` is not a fault, and a temperature
 difference of exactly `min_delta` is not evaluable. The quotient is signed
 consistently on both sides of the year — winter makes both differences negative,
 summer both positive — so no seasonal branch is needed. `persist` requires 30
 continuous minutes, riding out a damper stroke and the mixing transient after a
-stage change; recovery is immediate, and `delayOnInit = true` requires a fresh 30 minutes if excess is present at initialization.
+stage change; recovery is immediate, and `delayOnInit = true` requires a fresh 30
+minutes if excess is present at initialization.
 
 ## Possible Diagnoses
 
@@ -172,6 +173,14 @@ emissions rate (MOER).
   behavior and CDL `Reals` offers no `GreaterEqual`, so the choice is made
   rather than inherited; the disagreement with an inclusive reading has measure
   zero on a real temperature signal and errs toward silence.
+- **The divisor is guarded before the division, on `yTempDeltaOk`.** Checked
+  execution, the engine's host default, checks every active block equation and
+  refuses a frame whose quotient is non-finite, so gating after the division
+  cannot help
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)).
+  `denominator` substitutes 1 K for `oat − rat` while the rule cannot judge;
+  above `min_delta` the divisor passes through and the verdict is the unguarded
+  graph's.
 - The reference publishes no worked vectors for this fault, so every scenario in
   `vectors.json` is authored from the equation, following AHU-0021's suite
   shape.

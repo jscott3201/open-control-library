@@ -13,6 +13,10 @@
     {
       "path": "mutants/winter_delta_only.cxf.jsonld",
       "description": "Requires return air to be warmer than outdoor air to evaluate the mixing fraction."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Swaps the divide guard's branches: divides by 1 while the rule can judge and by the raw divisor while it cannot."
     }
   ],
   "scenarios": [
@@ -47,7 +51,7 @@
     },
     {
       "name": "small_delta_not_evaluable",
-      "description": "NO_EVAL with the gate doing work: |oat − rat| = 2 °C (oat 20 °C, rat 22 °C) and mat 21 °C, so the raw fraction reads 0.50 and marginHigh is true — an ungated rule would alarm; yTempDeltaOk stays false and holds yFault down",
+      "description": "NO_EVAL: |oat − rat| = 2 °C (oat 20 °C, rat 22 °C) and mat 21 °C, so the raw fraction reads 0.50 — an ungated rule would alarm; yTempDeltaOk stays false, the guard divides by 1 instead, and yFault stays down. zero_separation_divide_guard is the case where the gate does the work",
       "inputs": { "Outside_Air_Temperature_Sensor": 20.0, "Return_Air_Temperature_Sensor": 22.0, "Mixed_Air_Temperature_Sensor": 21.0 },
       "expect": [
         { "output": "yTempDeltaOk", "from_s": 0, "to_s": 5400, "equals": false },
@@ -122,6 +126,19 @@
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 2700, "equals": true },
         { "output": "yFault", "from_s": 3000, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "zero_separation_divide_guard",
+      "description": "Divide guard: outdoor and return air at the same 22 °C so OAT − RAT is exactly zero, and the mixed-air sensor reads 1 K high. yTempDeltaOk is false, so the guard divides by 1 instead of the raw divisor and the quotient stays finite: a host in Checked execution accepts every frame. The guarded quotient means nothing here and reads as excess outdoor air, so `marginHigh` is true; the gate holds yFault down while the rule cannot judge",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 23.0,
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Outside_Air_Temperature_Sensor": 22.0
+      },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 5400, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
     }
   ]

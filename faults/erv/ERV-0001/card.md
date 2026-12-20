@@ -65,10 +65,10 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:e94355e5ee23e55450e709d63e982b8740d63acd10f48afe98e11ca7f1e05c91"
+  content_id: "oce:canon1:3862ec7979629e9693ba9e1a076c4a1c058c23446f5e3d357e83ef9c35d8f29f"
   engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:ee0dd3c83ec94981e2cff37e665d9768"
-  mutants: { caught: 3, total: 3 }
+  spec_id: "spec:fnv1a128:d7b9a32414965badb66067d7134771e6"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -87,12 +87,12 @@ diagnostic; the reference cites Mattera et al. (2020) alongside it.
 ## Detection Logic
 
 ```
-effectiveness = (erv_oa_leaving_temp − erv_oa_entering_temp)
-                / (erv_exhaust_temp − erv_oa_entering_temp)
-shortfall     = baseline_effectiveness − effectiveness
-
 yTempDeltaOk  = |erv_exhaust_temp − erv_oa_entering_temp| > min_delta_for_eval
                                                     (false ⇒ host reports NO_EVAL)
+denominator   = erv_exhaust_temp − erv_oa_entering_temp if yTempDeltaOk else 1 K
+effectiveness = (erv_oa_leaving_temp − erv_oa_entering_temp) / denominator
+shortfall     = baseline_effectiveness − effectiveness
+
 yFault        = shortfall > effectiveness_threshold AND yTempDeltaOk AND erv_enabled,
                 sustained for alarm_delay
 ```
@@ -112,11 +112,13 @@ winter.
 `avail` fans out into `absDelta` and `deltaOk`, which does two jobs — the
 reference's `min_delta_for_eval` precondition, exposed as the boundary output
 `yTempDeltaOk` because it is computable from this rule's own inputs, and the
-guard on the division. CDL `Divide` follows IEEE-754, so an exhaust temperature
-equal to the entering temperature yields ±∞ or NaN rather than an error, and a
-near-zero denominator turns a tenth of a degree of sensor noise into an
-effectiveness of any magnitude. Because `deltaOk` also drives `gate`, arithmetic
-garbage can make this rule unevaluable; it cannot make it fire.
+guard on the division. While it is false, `denominator` replaces `avail` with
+1 K before `eff`, so an exhaust temperature equal to the entering temperature
+never reaches the division and a host in Checked execution never has a frame
+refused there; above `min_delta_for_eval` the divisor passes through unchanged.
+The quotient produced while it is false means nothing. Because `deltaOk` also
+drives `gate`, that number can make this rule unevaluable; it cannot make it
+fire.
 
 `armed` adds the enable state, so a unit that is switched off is not accused of
 recovering nothing. Both comparisons are strict — the temperature-difference
@@ -171,10 +173,13 @@ scope 2. Avoided-emissions basis: marginal operating emissions rate (MOER).
   air entering the ERV *is* return air measured at the device.
 - **The evaluability gate is also the divide guard, deliberately.** SCHEMA.md
   requires exposing an in-rule evaluability test as a boolean output, which is
-  `yTempDeltaOk`; wiring the same signal into `gate` is the second, independent
-  reason it exists. NaN compares false everywhere and can never raise the alarm,
-  but +∞ can and does, so a host that read `yTempDeltaOk` as advisory and ignored
-  the gate would be relying on arithmetic with no defined answer.
+  `yTempDeltaOk`; the same signal switches `denominator` to 1 K before the
+  division, because Checked execution, the engine's host default, checks every
+  active block equation and refuses a frame whose quotient is non-finite
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)), and
+  it drives `gate`, because the guarded quotient means nothing and can raise the
+  alarm. A host that read `yTempDeltaOk` as advisory would be reading that
+  number.
 - **The effectiveness boundary is not representable, and the nominal case lands
   on the fault side.** With the shipped 0.75 and 0.15 as IEEE-754 doubles, no
   measured effectiveness makes the shortfall exactly equal the threshold: near

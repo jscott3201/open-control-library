@@ -5,6 +5,8 @@ in Active_Power_Sensor__Compressor : Real @record("OCE-Point","1","application/j
 in Outside_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"oat\",\"name\":\"Outside_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-OutdoorAirIntake\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
 out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the measured COP has stayed below cop_ratio_threshold × the fitted baseline for the current outdoor temperature, continuously for at least alarm_delay")
 out yPowerOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yPowerOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true when elec_power is above elec_power_min, the floor below which the COP quotient is meaningless; false means NO_EVAL and the host must ignore yFault")
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
 block cop = CDL.Reals.Divide
 block oatSlope = CDL.Reals.MultiplyByParameter(k = 0.08)
 block expected = CDL.Reals.AddParameter(p = 2.7)
@@ -23,6 +25,9 @@ pwrOk.y -> yPowerOk
 gate.y -> persist.u
 persist.y -> yFault
 Thermal_Power_Sensor -> cop.u1
-Active_Power_Sensor__Compressor -> cop.u2
+Active_Power_Sensor__Compressor -> denominator.u1
+pwrOk.y -> denominator.u2
+one.y -> denominator.u3
+denominator.y -> cop.u2
 Active_Power_Sensor__Compressor -> pwrOk.u
 Outside_Air_Temperature_Sensor -> oatSlope.u
