@@ -128,7 +128,7 @@
     },
     {
       "name": "small_delta_wild_fraction_silent",
-      "description": "A 2 °C outdoor-to-return spring spread with a 12 °C mixture: the mixing fraction reads 5.0, five hundred percent outdoor air, a deviation of 4.85. Nothing is wrong with the unit — a small denominator has amplified ordinary sensor error into an arbitrary fraction. yTempDeltaOk is false, so the guard divides by 1 instead, and yFault stays down, which is the whole purpose of the dTMIN conjunct",
+      "description": "A 2 °C outdoor-to-return spring spread with a 12 °C mixture: the physical mixing fraction (MAT − RAT) / (OAT − RAT) is 5.0, five hundred percent outdoor air, a deviation of 4.85. Nothing is wrong with the unit — a spread this small amplifies ordinary sensor error into an arbitrary fraction. yTempDeltaOk is false, so the guarded graph never computes that fraction: `denominator` divides by 1 while the rule cannot judge, and yFault stays down, which is the whole purpose of the dTMIN conjunct",
       "inputs": { "Mixed_Air_Temperature_Sensor": 12.0, "Return_Air_Temperature_Sensor": 22.0, "Outside_Air_Temperature_Sensor": 20.0 },
       "expect": [
         { "output": "yTempDeltaOk", "from_s": 0, "to_s": 5400, "equals": false },

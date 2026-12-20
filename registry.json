@@ -443,7 +443,7 @@
         {
           "bytes": 18755,
           "path": "card.md",
-          "sha256": "a87c94696269e0c39350bed1ee59b0e29fc3f0b97bd9499cfd1499bc5b937b35"
+          "sha256": "b43f98410db3b7cf9d4ae561fc5e04e2f855a42af1f0df972890756fbefe3359"
         },
         {
           "bytes": 6773,
@@ -513,12 +513,12 @@
         {
           "bytes": 12442,
           "path": "receipt.json",
-          "sha256": "a0351ea5d6f8fd773aff25980840756098f9ab9652f0ee304b24704825deadf2"
+          "sha256": "993977be70a815916afea380787da91b816181c7bfd9f3a841f055c4941050fc"
         },
         {
-          "bytes": 14338,
+          "bytes": 14442,
           "path": "vectors.json",
-          "sha256": "5fe32417b55134d5ba97021ddfee72abdcf9f75308746ef98019cffa0812317e"
+          "sha256": "926b31c41c23654b66b9de99570b3c5ba1c8b58fcb94d6331445e7be4a87f3e1"
         }
       ],
       "g36": "§5.16.14 FC#6",
@@ -535,7 +535,7 @@
           "caught": 5,
           "total": 5
         },
-        "spec_id": "spec:fnv1a128:7c0348e5ecc9477fac120246c7cc8bb1"
+        "spec_id": "spec:fnv1a128:6e14110fd302ddbdcbf25afa1c5c7076"
       }
     },
     {
