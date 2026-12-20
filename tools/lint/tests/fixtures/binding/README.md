@@ -55,8 +55,9 @@ SYS `m,n,d,t` use loop, space, device, site; `q,y,u` serve the space and
 `p` is a reheat valve part. `role:scope:keys` and `pair:scope:keys` are
 constraint `r` and positive ordered commissioning `yes1`. Blocked tuples
 are not tested. Sources `c,g,d,z,i` are card, CXF, family dictionary,
-imported zone dictionary and interface respectively, at the full base
-commit. Each input cites `c,g` and its defining source.
+imported zone dictionary and interface respectively, each named by its
+repository path and SHA-256 digest. Each input cites `c,g` and its defining
+source.
 
 **Quantity review.** Lowercase `t,p,d,w,v,k,x` gives *only delivery* of
 absolute temperature, pressure, dimensionless, power, volume flow,
@@ -131,7 +132,7 @@ independent synthetic contracts, not alterations to registered subjects.
 They specifically need mappings, bounds, claims or native types absent
 from the real corpus. `binding_synthetic.synthetic(case)` gives a detached
 subject reference and request fields. It deliberately has no CXF bytes,
-hash or invented source commit. `binding_private_synthetic.synthetic_result(case)`
+hash or source rows. `binding_private_synthetic.synthetic_result(case)`
 expands only the separately written answer. At qualification Engine must
 supply a faithful synthetic subject or exercise the declaration seam
 privately. Check the declaration and raw hash independently, never substitute
@@ -220,9 +221,9 @@ outputs declare site nodes; a type object's class IRI does not.
 ## Re-pins
 
 A bundle or dictionary change that an issue calls for moves the requests
-that cite it. Re-pin in four steps, and record them in the table below. The
-table is a log in merge order: a bundle may have several rows, and for each
-bundle and source the last row that names it wins.
+that cite it. A request names each source by its repository path and raw
+SHA-256 digest, `[id, path, sha256]`, so a re-pin cites no commit. Re-pin in
+three steps:
 
 1. Measure an export of the base commit and the branch with
    `python3 tools/lint/tests/binding_locks.py BASE_ROOT BRANCH_ROOT`. On the
@@ -232,120 +233,16 @@ bundle and source the last row that names it wins.
    never read bundle bytes, so this step shows only that no answer was
    edited. The evidence that the Engine's behaviour is unchanged is CI's
    comparison with the pinned `oce bind` (`binding_qualification.py`).
-3. Cite each changed source at a branch commit that holds its bytes, in
-   `REPINS` (`binding_literals.py`), and add one row per bundle to the end of
-   the table below; `test_binding_repins.py` checks that the folded table,
-   `REPINS` and the built requests agree. When a dictionary and the records
-   derived from it change in several commits, the last of them holds both. The
-   request format needs a 40-hex commit, the squash commit is unknown before
-   the merge, and GitHub keeps the branch commit under the pull request's head
-   ref. Every other source keeps `5ce3e70e`.
-4. In the same change, update every lock that moved: the two aggregates
+3. In the same change, update every lock that moved: the two aggregates
    below, also in `binding_sites.py` and `binding_private_sites.py`; the
-   baseline request and `registry.json` digests in `test_binding_evidence.py`;
-   and, because this file changes, the fixture listing digest in
-   `binding_qualification.py` and the exchange note.
+   baseline request, AHU-0031 request, site request and `registry.json`
+   digests in `test_binding_evidence.py`; and, because this file changes, the
+   fixture listing digest in `binding_qualification.py` and the exchange note.
+   Then record an entry below, in merge order: the issue, the base, what moved
+   and what did not.
 
-| Issue | Pull request | Bundle | Requests | Sources | Cited commit |
-| --- | --- | --- | --- | --- | --- |
-| [#266](https://github.com/jscott3201/open-control-library/issues/266) | [#278](https://github.com/jscott3201/open-control-library/pull/278) | `AHU-0004` | `base` | `c`, `g` | `76388feb95e213005d476829350813192dd75409` |
-| [#266](https://github.com/jscott3201/open-control-library/issues/266) | [#278](https://github.com/jscott3201/open-control-library/pull/278) | `FCU-0001` | `base` | `c`, `g` | `76388feb95e213005d476829350813192dd75409` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `CHW-0009` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `PMP-0004` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `RTU-0001` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `TOWER-0003` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#281](https://github.com/jscott3201/open-control-library/pull/281) | `HP-0002` | `base` | `c`, `g` | `6ea84444183e02b1b1ed48d5a6ecf948d5e4715f` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#281](https://github.com/jscott3201/open-control-library/pull/281) | `HW-0001` | `base` | `c`, `g` | `6ea84444183e02b1b1ed48d5a6ecf948d5e4715f` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#281](https://github.com/jscott3201/open-control-library/pull/281) | `HW-0012` | `base` | `c` | `6ea84444183e02b1b1ed48d5a6ecf948d5e4715f` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0001` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0002` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0003` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0004` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0005` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0006` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0007` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0008` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0009` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0010` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0011` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0012` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0013` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0014` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0015` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0016` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0017` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0018` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0019` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0020` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0021` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0022` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0023` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0024` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0025` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0026` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0027` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0028` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0029` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0030` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0031` | `base`, `conflict`, `empty-proposal`, `foreign`, `missing-domain`, `omit`, `part`, `real`, `sub-discover`, `sub-propose`, `tie`, `tie-unknown`, `unknown-rival`, `wrong-discover`, `wrong-propose` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0032` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0033` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0034` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0035` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0036` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0037` | `base` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0038` | `base` | `d`, `g` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0039` | `base`, `denied`, `uncommissioned` | `d` | `7675f7ae5d6072d3b0a203af307d9515f032d57a` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0001` | `base` | `d`, `g` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0002` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0003` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0004` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0005` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0006` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0007` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0008` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0009` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0010` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0011` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0012` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0013` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0014` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0015` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0016` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0017` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0018` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0019` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0020` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0021` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0022` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0023` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0024` | `base` | `d`, `g` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0025` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0026` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0027` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0028` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0029` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0030` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0031` | `base`, `conflict`, `empty-proposal`, `foreign`, `missing-domain`, `omit`, `part`, `real`, `sub-discover`, `sub-propose`, `tie`, `tie-unknown`, `unknown-rival`, `wrong-discover`, `wrong-propose` | `d`, `g` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0032` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0033` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0034` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0035` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0036` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0037` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0038` | `base` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0039` | `base`, `denied`, `uncommissioned` | `d` | `7b904a02ebaa810b565c85d7f98e0f8940fd9360` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `VAV-0004` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `AHU-0006` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `AHU-0021` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `AHU-0030` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `RTU-0005` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `RTU-0006` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `ERV-0001` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `HP-0001` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `HW-0002` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `CHW-0001` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
-| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `AHU-0006` | `base` | `c` | `80369d363f008a08bb7473fe690d655b535463f3` |
+Until #284 each source also cited a 40-hex commit, and the entries before it
+describe requests in that form.
 
 For #266, which moved both rules to sampled counters, the script reproduced
 all six committed locks on base `48bc61c`. On the branch only the two `base`
@@ -395,19 +292,17 @@ request is byte-identical, and so are all 161 answer bodies (the baseline
 answer digest is still `6c699bc2`). Its fix round rewrote one AHU-0006
 scenario description, which moves the card's `spec_id`. Measured from
 `beb7cad7`, the script showed only AHU-0006's `base` request and envelope
-moving, on `c`, which the last row cites at `80369d36`; the answers again
-stayed byte-identical.
+moving, on `c`, which it cited at `80369d36`; the answers again stayed
+byte-identical.
 
-Each cited commit is on the branch of its pull request, and GitHub keeps it
-under `refs/pull/<number>/head` after the squash merge. Fetch it with
-`git fetch origin refs/pull/278/head`, then read a cited file with
-`git show 76388feb:faults/ahu/AHU-0004/card.md`; #267's commit
-`99ab4bdc` is under `refs/pull/280/head`, `6ea84444` under
-`refs/pull/281/head`, `7675f7ae` under `refs/pull/313/head`, `7b904a02`
-under the head of the pull request that closes #305, and `0fd1fa59` and
-`80369d36` under the head of the pull request that closes #322. Nothing in the repository
-resolves a cited commit: the tests digest the files in the tree, so a clone
-without it passes every check.
+For #310, which advanced `ENGINE_PIN` to `00ee4ddd` (0.13.0), and #284,
+which that pin requires, the script reproduced all six committed locks on
+base `31d4abed`. On the branch all 161 requests and their envelopes moved, in
+`cxf_sha256` and `sources` alone: every source row lost its commit, and the
+`c` and `g` digests of every bundle moved with the new stamps and the
+re-emitted CXF. Every `d`, `z`, `i` and `stroke` digest is unchanged. The
+registry digest moved with the new content IDs. All 161 answer bodies are
+byte-identical (the baseline answer digest is still `6c699bc2`).
 
 ## Re-freezes
 
@@ -491,8 +386,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `dfae7e91ec7de9080f6a5041d9b8aa8b31e477735328ecfed722eedca653afbc` |
-| 161 private answer envelopes | `e5920fbb0285d7abe2d970429438d2f45ad713428010786fea779c560447fed1` |
+| 161 complete requests | `7b5c0252f2f0fc64500be2f7da9a4968f3bb65d1202b67486923dc33a43e9ec5` |
+| 161 private answer envelopes | `70e2dee63cb3e7f80f0cdacffb1d3cb231517d6df43e6e9e201a4c651c35e1e5` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

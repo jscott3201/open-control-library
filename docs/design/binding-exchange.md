@@ -38,7 +38,7 @@ incompatible baseline decision. Only 22 fault plans are eligible.
 Neither annotation round trips nor producer output supply answers.
 Only Library tests open them.
 
-## Qualification against Engine 2fc24871
+## Qualification against the pinned Engine
 
 The [independent freeze](https://github.com/jscott3201/open-control-library/tree/a33e7a54343699719ef4fc425517bcbcb21e6900)
 precedes [Engine #1122](https://github.com/jscott3201/open-control-engine/pull/1122).
@@ -47,6 +47,14 @@ reconcile by path to `oce doc --json`. Re-emitting 139 graphs and 501 mutants,
 replaying all 1,885 scenarios and comparing fresh receipts and stamps left
 the registered files and registry byte-identical. Only the engine commit in
 `ENGINE_PIN` and the generated package constant changed among pin-dependent data.
+
+At Engine `00ee4ddd` (0.13.0), pinned for #310, a request names each source by
+path and digest alone (#284), and the engine's content id leaves out state
+layout ([Engine #1234](https://github.com/jscott3201/open-control-engine/issues/1234)).
+Re-emitting 139 graphs and 522 mutants and replaying all 1,912 scenarios moved
+every content id and changed no verdict, output, scenario, mutant score or
+warning. All 161 requests moved, every answer body is byte-identical, and the
+counts below are unchanged.
 
 | Group | Cases | Inputs | Determinate | Insufficient | Incompatible | Ambiguous | Eligible plans |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -63,7 +71,7 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 16 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`a3b71ceda6482c1fdea95b93235056ba08c15579efcd226ea162b50dd5adf8e5`).
+`126354030be5e9a8ca1b5f083a7b55487cfd7f82e0fe85137cba77241a46e2f2`).
 It sends only subject, public request and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 246
 cases: original, then reversed triples, host rows and proposal rows. It rejects
@@ -78,12 +86,12 @@ use the public declaration keys in input order as filenames. Each input drives
 a block solely to make it required. The [input checks](../../tools/lint/tests/binding_inputs.py)
 compare literal records, quantity, scale, kind and bounds to the public tables,
 then check effective domains. Six fan variants have different bytes and one
-computation identity. `fixture` cites `commissioning.txt` at `a33e7a54`.
+computation identity. `fixture` cites `commissioning.txt` by path and digest.
 The consumer independently verifies its raw SHA-256
 `f0ae3d40d6ee2a3ead49449b59a37aa294f1a91f5cc427aa71c302557d033aef`
 without fetching history, even if the aggregate listing changes.
-`g` cites the actual checked-out Library commit and raw CXF digest. Fresh
-emission, the checkout and `git show` at that commit must agree. These
+`g` cites the subject's path and raw CXF digest. Fresh emission, the
+checkout and `git show` at the checked-out commit must agree. These
 ephemeral requests never replace frozen data.
 
 The remaining three cases compare separate `detached_native_enum_reports`
@@ -109,8 +117,8 @@ literals in triples, imports, inference or general RDF reader in Engine.
    a key. Computation identity alone does not protect records.
 2. Request `{schema:"oce/bind/v1",scenario,bundle,root,cxf_sha256,index_sha256,
    sources,triples,host,proposals}`. Scenario and bundle are nonempty strings.
-   Sources are `[id,commit,path,sha256]` (40 and 64 lowercase hex respectively;
-   all hashes below are raw-byte SHA-256 in that spelling). Library verifies
+   Sources are `[id,path,sha256]` (64 lowercase hex; all hashes below are
+   raw-byte SHA-256 in that spelling). Library verifies
    these files at freeze. Baseline sources resolve in this Library. Only the
    `zone-damper` and `fan-damper` controls add `stroke`, resolved at the
    [pinned Ontology release](https://github.com/jscott3201/open-control-ontology/blob/3fcde558b71e05a68a8fc29bbb829bd22198f3da/third_party/Brick.ttl#L13287-L13292)

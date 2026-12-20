@@ -255,7 +255,7 @@ from `receipt.json`, and the names of the receipt fields are those of `docs/desi
 ```yaml
 verified:
   content_id: "oce:canon1:<64 hex digits>"
-  engine_version: "0.12.0"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:<32 hex digits>"
   mutants: { caught: 2, total: 2 }
 ```
@@ -820,7 +820,7 @@ and plans to the frozen answers. It checks 246 CLI cases including permutations,
 plus three native Enum cases through the pinned Engine's private test seam.
 `tools/lint/tests/binding_inputs.py` checks required paths and the 23 test-only
 subjects against their public declarations, fresh Engine emission and committed
-bytes. See [qualification and counts](https://github.com/jscott3201/open-control-library/blob/development/docs/design/binding-exchange.md#qualification-against-engine-2fc24871).
+bytes. See [qualification and counts](https://github.com/jscott3201/open-control-library/blob/development/docs/design/binding-exchange.md#qualification-against-the-pinned-engine).
 This is synthetic offline evidence only. Neither reference routine is deployable.
 
 ## Registries
@@ -1555,7 +1555,7 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`2fc24871`, engine version `0.12.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`00ee4ddd`, engine version `0.13.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CXF export,
 `oce doc --json`, `oce bind`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;

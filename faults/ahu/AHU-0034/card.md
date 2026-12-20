@@ -86,8 +86,8 @@ validation:
     scenarios: 26
     failures: 0
 verified:
-  content_id: "oce:canon1:ef6ca8d64f4dd950bd733584825c9f42bd1e6be69985a8de3135ef7c9a4e4f40"
-  engine_version: "0.12.0"
+  content_id: "oce:canon1:e5b63b9b820ed1480498807ef5f2d3abb199e19e7543d26c1899aa1ed96718fa"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:06b02695faad97d5b4ce3c8f727abff7"
   mutants: { caught: 5, total: 5 }
 ---

@@ -21,8 +21,8 @@ integer_codes:
 ordered_inputs:
   - [occupied_min_flow, cooling_max_flow]
 verified:
-  content_id: "oce:canon1:f3b8aebd0f8e8975a3c17d0d0a6b3eb5ad3e770f593676cd853937042dc26965"
-  engine_version: "0.12.0"
+  content_id: "oce:canon1:2b616733eb06c682784caec41bc34087d8e2f4ad20167e01f7a1bcc1821fa5ab"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:584753666b11e1fa987b6798be5ca519"
   mutants: { caught: 1, total: 1 }
 ---

@@ -27,7 +27,6 @@ from tools.lint.tests.semantic_exchange import PROPERTY, records
 
 OCE = ROOT / "target/gate/oce-tools/bin/oce"
 SUBJECTS_DIR = Path(__file__).parent / "binding_subjects"
-FREEZE = "a33e7a54343699719ef4fc425517bcbcb21e6900"
 COMMISSION = DATA / "commissioning.txt"
 COMMISSION_SHA256 = "f0ae3d40d6ee2a3ead49449b59a37aa294f1a91f5cc427aa71c302557d033aef"
 
@@ -192,13 +191,8 @@ def detached(case, commit, scratch, verified):
         cxf_sha256=sha,
         index_sha256=INDEX_SHA256,
         sources=[
-            [
-                "fixture",
-                FREEZE,
-                COMMISSION.relative_to(ROOT).as_posix(),
-                COMMISSION_SHA256,
-            ],
-            ["g", commit, path, sha],
+            ["fixture", COMMISSION.relative_to(ROOT).as_posix(), COMMISSION_SHA256],
+            ["g", path, sha],
         ],
     )
     return subject, encoded(request)
