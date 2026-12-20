@@ -446,20 +446,18 @@ An unrelated refusal cannot erase a local match.
 ## Worked baseline: AHU-0031
 
 Use scenario `base`, bundle `AHU-0031`, root `urn:open-control-library:bundle:ahu_0031`.
-Append `.` and the exact suffix below for each input. Source `c` is
-[card.md](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/faults/ahu/AHU-0031/card.md)
-at `5ce3e70ef562035edfbd274a1d06609708a92802`. Sources `g` and `d`, re-pinned by
-[#305](https://github.com/jscott3201/open-control-library/issues/305), are
-`faults/ahu/AHU-0031/graph.cxf.jsonld` and `points/ahu.points.json` at
-`7b904a02ebaa810b565c85d7f98e0f8940fd9360`. That change confirmed `p` and `t`
-as a pressure difference, and the fixture records their
+Append `.` and the exact suffix below for each input. Sources `c`, `g` and
+`d` are `faults/ahu/AHU-0031/card.md`, `faults/ahu/AHU-0031/graph.cxf.jsonld`
+and `points/ahu.points.json`, each named by that path and the SHA-256 below
+(#284). [#305](https://github.com/jscott3201/open-control-library/issues/305)
+confirmed `p` and `t` as a pressure difference, and the fixture records their
 [new answers](../../tools/lint/tests/fixtures/binding/README.md#re-freezes).
 The claims of `s` and `m` are those of the freeze.
 
 | Source | SHA-256 |
 | --- | --- |
-| `g` = `cxf_sha256` | `9e4cff7363782e6f616d6c7920a5df99a1f1b1dd9c35d72d7e5efb5b8916338a` |
-| `c` | `1d9ba1f6fdcb6f1e414a2a7d0568d9df6ec7b67a42b1ef1b569ac3eb83dae10e` |
+| `g` = `cxf_sha256` | `ac633d6b81d3d5143ee50c4829ffa062b5656d745980a02e098b7ab3fdf93f5c` |
+| `c` | `8c8abdd23ee3b08848a4d0d891a286f6d0f57211ce3b92a162b2c8ce8a97ed53` |
 | `d` | `3387e0403bac94bb548450fde7962033985feb4719dc848ad9ccad92d8c52317` |
 
 Here only, instances expand under `urn:example:`, `type` under

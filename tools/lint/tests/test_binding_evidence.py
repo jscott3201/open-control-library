@@ -148,6 +148,8 @@ class BindingEvidence(unittest.TestCase):
             for row in json.loads(raw)["sources"]:
                 # [id, path, sha256]: a source cites no commit (#284).
                 self.assertEqual(len(row), 3, row)
+                self.assertNotRegex(row[1], r"^[0-9a-f]{40}$")
+                self.assertRegex(row[1], r"^[\w.-]+(/[\w.-]+)+$")
                 self.assertRegex(row[2], r"^[0-9a-f]{64}$")
             bundle, case = key
             compare(
