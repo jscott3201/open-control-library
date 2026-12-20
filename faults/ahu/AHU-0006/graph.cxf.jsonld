@@ -33,6 +33,12 @@
           "@id": "urn:open-control-library:bundle:ahu_0006.oatRat"
         },
         {
+          "@id": "urn:open-control-library:bundle:ahu_0006.one"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0006.denominator"
+        },
+        {
           "@id": "urn:open-control-library:bundle:ahu_0006.oaf"
         },
         {
@@ -61,7 +67,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0006.matRat",
@@ -145,10 +151,100 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0006.oaf.u2"
+          "@id": "urn:open-control-library:bundle:ahu_0006.denominator.u1"
         },
         {
           "@id": "urn:open-control-library:bundle:ahu_0006.absDelta.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0006.one",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0006.one.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0006.one.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0006.one.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0006.one.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0006.denominator.u3"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0006.denominator",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0006.denominator.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0006.denominator.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0006.denominator.u3"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0006.denominator.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0006.denominator.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0006.denominator.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0006.denominator.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0006.denominator.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0006.oaf.u2"
         }
       ]
     },
@@ -435,6 +531,9 @@
       },
       "S231:isConnectedTo": [
         {
+          "@id": "urn:open-control-library:bundle:ahu_0006.denominator.u2"
+        },
+        {
           "@id": "urn:open-control-library:bundle:ahu_0006.gate.u2"
         },
         {
@@ -551,6 +650,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Mixed_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"mat\\\",\\\"name\\\":\\\"Mixed_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty located topologically downstream of the OA/RA mixing junction via hasObservationLocation\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0006.matRat.u1"
@@ -563,6 +663,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Return_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"rat\\\",\\\"name\\\":\\\"Return_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Role-Return\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0006.matRat.u2"
@@ -578,6 +679,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"belonging\\\":\\\"site\\\",\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"oat\\\",\\\"name\\\":\\\"Outside_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Role-OutdoorAirIntake\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0006.oatRat.u1"
@@ -589,14 +691,16 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the outdoor air fraction has stayed further than oa_fraction_tolerance from min_oa_fraction, in either direction, for at least alarm_delay, with the outdoor-to-return temperature difference large enough to evaluate\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0006.yTempDeltaOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yTempDeltaOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability signal \u2014 true when |rat \u2212 oat| exceeds delta_min (G36's dTMIN conjunct); false means NO_EVAL and the host must ignore yFault\"}]"
     }
   ]
 }

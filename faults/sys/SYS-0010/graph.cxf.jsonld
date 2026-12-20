@@ -43,7 +43,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:sys_0010.prev",
@@ -365,6 +365,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Sensor\\\",\\\"label\\\":\\\"sensor_value\\\",\\\"name\\\":\\\"Sensor__subject\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"SYS-0009: Sensor and active status belong to the same equipment, a part of it, or the equipment serving it. SYS-0010: Bind the live sensor being checked for spikes.\\\",\\\"name\\\":\\\"subject\\\"},\\\"sourceUnit\\\":\\\"varies\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0010.prev.u"
@@ -379,14 +380,16 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True on each tick where the reading moved further from the previous sample than max_step_per_sample, once the startup inhibit has expired. Momentary by construction \u2014 a single-sample outlier asserts for two ticks, a level shift for one \u2014 and the host owns any dwell it wants on top\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:sys_0010.yHistoryOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yHistoryOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability signal \u2014 false for the first history_warmup after load, the worst-case window in which Discrete.UnitDelay is still emitting its y_start seed and the computed step is a fabrication. False means NO_EVAL and the host must ignore yFault\"}]"
     }
   ]
 }

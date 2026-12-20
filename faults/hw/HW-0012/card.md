@@ -15,7 +15,7 @@ estimation_method: QUALITATIVE_ONLY
 source:
   - "LBNL Simulated Boiler Plant dataset inventory, PDF pp.4-8 — two identical parallel boilers, staged heat-load control, status channels, and useful secondary-loop power; it does not publish the shipped generic thresholds or an over-staging fault"
   - "PNNL Heating Plant Equipment Modeling Inputs — boiler type, sizing, efficiency, and stage-up part-load ratios are plant-specific inputs, supporting an adoption-blocking staging map rather than a portable threshold"
-  - "RTU-0001 and TOWER-0003 illustrate initialization-safe persistence; their rolling start counts are compared as Real values. HW-0012 compares the input stage count directly as an Integer."
+  - "RTU-0001 and TOWER-0003 illustrate initialization-safe persistence; their rolling start counts are sampled window counts, compared as Integers. HW-0012 compares the input stage count directly as an Integer."
 g36: null
 clusters: []
 suppresses: []
@@ -66,8 +66,8 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:0b72c1a734e545ecb09e70b4bb67f449212e2a181531862b600e3d2b4d0cc796"
-  engine_version: "0.9.0"
+  content_id: "oce:canon1:b5bba3f8a7b9883aa4ea233835e29a4738f7bf4b878ba42b85fc1aa5d41ad6ae"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:66bcebed4d543873e386894c5d599d1b"
   mutants: { caught: 3, total: 3 }
 ---

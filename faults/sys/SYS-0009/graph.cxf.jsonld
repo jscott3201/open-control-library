@@ -49,7 +49,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:sys_0009.sensRef",
@@ -454,6 +454,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Sensor\\\",\\\"label\\\":\\\"sensor_value\\\",\\\"name\\\":\\\"Sensor__subject\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"SYS-0009: Sensor and active status belong to the same equipment, a part of it, or the equipment serving it. SYS-0010: Bind the live sensor being checked for spikes.\\\",\\\"name\\\":\\\"subject\\\"},\\\"sourceUnit\\\":\\\"varies\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0009.sensRef.u"
@@ -469,6 +470,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Status\\\",\\\"label\\\":\\\"equip_active\\\",\\\"name\\\":\\\"Status__owning_equipment\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"SYS-0009: Sensor and active status belong to the same equipment, a part of it, or the equipment serving it.\\\",\\\"name\\\":\\\"owning_equipment\\\"},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0009.stillAndActive.u2"
@@ -483,14 +485,16 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the bound sensor has stayed within flatline_band of its window baseline continuously for flatline_window of running time, and has then held that condition for a further alarm_delay. While true, the host treats sensor_value as invalid for every rule bound to this equipment instance that consumes it (see adjudicates)\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:sys_0009.yWindowOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yWindowOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability signal \u2014 true once equip_active has been continuously true for a full flatline_window, which is the shortest run the rule can form any verdict from. False means NO_EVAL, never a healthy sensor\"}]"
     }
   ]
 }

@@ -37,7 +37,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:vav_0002.reqMax",
@@ -306,6 +306,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Demand_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\\\",\\\"label\\\":\\\"zone_clg_request\\\",\\\"name\\\":\\\"Cooling_Demand_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"QuantifiableObservableProperty on the Zone via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vav_0002.reqMax.u"
@@ -318,6 +319,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Satisfied_Zone_Fraction\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#SatisfiedFraction\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Cooling_Zone_Air_Temperature_Setpoint\\\",\\\"https://brickschema.org/schema/Brick#Heating_Zone_Air_Temperature_Setpoint\\\",\\\"https://brickschema.org/schema/Brick#Target_Zone_Air_Temperature_Setpoint\\\",\\\"https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\\\",\\\"label\\\":\\\"satisfied_zone_fraction\\\",\\\"name\\\":\\\"Satisfied_Zone_Fraction\\\",\\\"provisional\\\":true,\\\"sourceUnit\\\":\\\"1\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/UNITLESS\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vav_0002.mostHappy.u"
@@ -329,7 +331,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True once this zone's cooling request has been saturated with more than satisfied_threshold of sibling zones satisfied, continuously for rogue_duration plus alarm_delay\"}]"
     }
   ]
 }

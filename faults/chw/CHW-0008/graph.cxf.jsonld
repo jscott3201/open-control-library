@@ -49,7 +49,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:chw_0008.notSts",
@@ -378,6 +378,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Start_Stop_Command\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Chiller\\\",\\\"label\\\":\\\"chiller_cmd\\\",\\\"name\\\":\\\"Start_Stop_Command\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedActuatableProperty on the Chiller via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedActuatableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:chw_0008.failCond.u1"
@@ -393,6 +394,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Run_Status\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Chiller\\\",\\\"label\\\":\\\"chiller_status\\\",\\\"name\\\":\\\"Run_Status\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty on the Chiller via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:chw_0008.runCond.u2"
@@ -407,21 +409,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while either independent command/status mismatch has matured through its direction-specific proof timer\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:chw_0008.yFailToStart",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFailToStart\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after a final per-chiller start command remains unproved for start_proof_time\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:chw_0008.yUnexpectedRun",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yUnexpectedRun\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after proven operation continues without a final per-chiller command for stop_proof_time\"}]"
     }
   ]
 }

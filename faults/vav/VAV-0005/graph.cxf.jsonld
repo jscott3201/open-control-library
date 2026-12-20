@@ -61,7 +61,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:vav_0005.muS",
@@ -700,6 +700,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Damper_Position_Sensor\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Damper\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\\\",\\\"label\\\":\\\"zone_dmpr_pos\\\",\\\"name\\\":\\\"Damper_Position_Sensor__Damper\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"Sensor observes QuantifiableActuatableProperty... position feedback on the box Damper via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vav_0005.muS.u"
@@ -717,7 +718,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the damper has crossed its own rolling mean more than max_reversals_per_window times per eval_window, with a mean absolute deviation above min_oscillation_amplitude, for at least alarm_delay\"}]"
     }
   ]
 }

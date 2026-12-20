@@ -61,7 +61,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure",
@@ -458,6 +458,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"belonging\\\":\\\"site\\\",\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Tower\\\",\\\"label\\\":\\\"oat\\\",\\\"name\\\":\\\"Outside_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"TemperatureSensor observes a QuantifiableObservableProperty located in an OutdoorPhysicalSpace representative of the CoolingTower exposure\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"degC\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:tower_0006.freezeExposure.u"
@@ -470,6 +471,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Collection_Basin_Water_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Tower\\\",\\\"label\\\":\\\"tower_basin_temp\\\",\\\"name\\\":\\\"Collection_Basin_Water_Temperature_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Water\\\",\\\"pattern\\\":\\\"TemperatureSensor observes a QuantifiableObservableProperty of Fluid-Water in a site-defined basin/storage component contained in the CoolingTower\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"degC\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:tower_0006.basinLow.u"
@@ -482,6 +484,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Start_Stop_Command\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Collection_Basin_Water_Heater\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Tower\\\",\\\"label\\\":\\\"tower_basin_heater_cmd\\\",\\\"name\\\":\\\"Start_Stop_Command__Collection_Basin_Water_Heater\\\",\\\"provisional\\\":true,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"Binary-OnOff EnumeratedActuatableProperty on an ElectricResistanceElement contained in the CoolingTower and identified by site topology as the basin heater\\\",\\\"property_class\\\":\\\"EnumeratedActuatableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:tower_0006.heaterMismatch.u1"
@@ -494,6 +497,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#On_Off_Status\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Collection_Basin_Water_Heater\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Tower\\\",\\\"label\\\":\\\"tower_basin_heater_status\\\",\\\"name\\\":\\\"On_Off_Status__Collection_Basin_Water_Heater\\\",\\\"provisional\\\":true,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"Binary-OnOff EnumeratedObservableProperty on an ElectricResistanceElement contained in the CoolingTower and identified by site topology as the basin heater\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:tower_0006.notHeaterStatus.u"
@@ -505,28 +509,32 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while either the independent heater-proof lane or the freeze-exposed low-basin-temperature lane has matured\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:tower_0006.yHeaterFailToRun",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yHeaterFailToRun\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after a final heater command lacks independent proof for heater_proof_time\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:tower_0006.yLowBasinTemp",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yLowBasinTemp\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after representative basin water remains below its configured minimum during freeze exposure for thermal_response_time\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:tower_0006.yFreezeExposure",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFreezeExposure\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while OAT is strictly below freeze_exposure_oat; a diagnostic subcondition only, not a rule-wide data-quality flag (false does not mean NO_EVAL)\"}]"
     }
   ]
 }

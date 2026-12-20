@@ -84,8 +84,8 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:b6510110f8c9630009985ea8e4ed3d257a10a2213f0503b4c79ec36f505c5376"
-  engine_version: "0.9.0"
+  content_id: "oce:canon1:04ce9859ca7a23b800e1cfcb699c8e1c74b5cf8162426130160dafb6871d6340"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:2e78d4080fc838b487c8eaa27cdc15f0"
   mutants: { caught: 4, total: 4 }
 ---

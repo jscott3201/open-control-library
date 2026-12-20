@@ -34,7 +34,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:hx_0001.shortfall",
@@ -197,6 +197,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#HeatExchangerEffectiveness\\\",\\\"inputs\\\":[\\\"https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor\\\",\\\"https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Heat_Exchanger\\\",\\\"label\\\":\\\"effectiveness\\\",\\\"name\\\":\\\"Heat_Exchanger_Effectiveness\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"Host calculation represented as a Function whose hasOutput is a QuantifiableProperty for DimensionlessRatio in UNITLESS\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"UNITLESS\\\"},\\\"sourceUnit\\\":\\\"1\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/UNITLESS\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hx_0001.shortfall.u2"
@@ -209,6 +210,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#CleanHeatExchangerModel\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Enable_Command\\\",\\\"https://brickschema.org/schema/Brick#Operating_Mode_Status\\\",\\\"https://brickschema.org/schema/Brick#Valve_Position_Command\\\",\\\"https://brickschema.org/schema/Brick#Valve_Position_Sensor\\\",\\\"https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor\\\",\\\"https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor\\\",\\\"https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Heat_Exchanger\\\",\\\"label\\\":\\\"effectiveness_expected\\\",\\\"name\\\":\\\"Expected_Heat_Exchanger_Effectiveness\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"Frozen host model represented as a Function whose hasOutput is a QuantifiableProperty for DimensionlessRatio in UNITLESS\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"UNITLESS\\\"},\\\"sourceUnit\\\":\\\"1\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/UNITLESS\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hx_0001.shortfall.u1"
@@ -220,14 +222,16 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after actual effectiveness remains more than effectiveness_allowance below the valid expected value for alarm_delay\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hx_0001.yEffectivenessLow",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yEffectivenessLow\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Diagnostic sub-condition flag; true when expected minus actual effectiveness strictly exceeds the allowance. False never means NO_EVAL\"}]"
     }
   ]
 }

@@ -1,0 +1,12 @@
+sequence syn_process
+derived_from none
+in x : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\",\"name\":\"x\",\"provisional\":false,\"role\":{\"binds\":\"VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.\",\"name\":\"process\"},\"sourceUnit\":\"1\"}")
+in y : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\",\"name\":\"y\",\"provisional\":false,\"role\":{\"binds\":\"VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.\",\"name\":\"process\"},\"sourceUnit\":\"1\"}")
+out result_x : Real
+out result_y : Real
+block use_x = CDL.Reals.Abs
+block use_y = CDL.Reals.Abs
+x -> use_x.u
+use_x.y -> result_x
+y -> use_y.u
+use_y.y -> result_y

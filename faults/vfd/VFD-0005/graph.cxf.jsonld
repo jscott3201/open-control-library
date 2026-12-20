@@ -49,7 +49,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:vfd_0005.notAuto",
@@ -325,6 +325,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#VFD_Enable_Command\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\\\",\\\"label\\\":\\\"vfd_enable_cmd\\\",\\\"name\\\":\\\"VFD_Enable_Command\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedActuatableProperty on the VFD via hasProperty, with hasEnumerationKind Binary-OnOff\\\",\\\"property_class\\\":\\\"EnumeratedActuatableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vfd_0005.notAutoEnabled.u1"
@@ -343,6 +344,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Manual_Auto_Status\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\\\",\\\"label\\\":\\\"vfd_auto_status\\\",\\\"name\\\":\\\"Manual_Auto_Status\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-OperatingMode\\\"],\\\"enumerationkind\\\":\\\"Binary-Logical\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty on the VFD via hasProperty, with hasEnumerationKind Binary-Logical and hasAspect Aspect-OperatingMode; true denotes the deployment's verified remote-auto state\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vfd_0005.notAuto.u"
@@ -355,6 +357,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Bypass_Status\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\\\",\\\"label\\\":\\\"vfd_bypass_status\\\",\\\"name\\\":\\\"Bypass_Status\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-OperatingMode\\\"],\\\"enumerationkind\\\":\\\"Binary-Logical\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty on the drive/bypass assembly via hasProperty, with hasEnumerationKind Binary-Logical and hasAspect Aspect-OperatingMode\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vfd_0005.bypassEnabled.u2"
@@ -369,21 +372,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after an enabled drive remains not-remote-auto or actively bypassed for mode_settle_time\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:vfd_0005.yNotAuto",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yNotAuto\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate enable-gated diagnostic; true while the final enable is on and verified remote-auto status is false\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:vfd_0005.yBypass",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yBypass\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Immediate enable-gated diagnostic; true while the final enable is on and active bypass is proven\"}]"
     }
   ]
 }

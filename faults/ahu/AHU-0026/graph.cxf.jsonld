@@ -40,7 +40,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0026.notOcc",
@@ -276,6 +276,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Supply_Fan\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"sf_status\\\",\\\"name\\\":\\\"Fan_On_Off_Status__Supply_Fan\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty on the Fan via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0026.unoccRun.u1"
@@ -288,6 +289,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Occupancy_Command\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"occ_schedule\\\",\\\"name\\\":\\\"Occupancy_Command\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Occupancy-Occupied\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty (EnumeratedActuatableProperty if the schedule writes to the controller) on the Zone or AHU\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0026.notOcc.u"
@@ -300,6 +302,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Damper_Position_Command\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Outside_Damper\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"oa_dmpr_cmd\\\",\\\"name\\\":\\\"Damper_Position_Command__Outside_Damper\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[\\\"Binary-Position\\\"],\\\"medium\\\":null,\\\"pattern\\\":\\\"QuantifiableActuatableProperty on the Damper via hasProperty; Actuator actuates the damper\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0026.dmprOpen.u"
@@ -311,7 +314,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the supply fan has run unoccupied with the OA damper commanded above oa_closed_threshold for at least alarm_delay\"}]"
     }
   ]
 }

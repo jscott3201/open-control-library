@@ -1,10 +1,10 @@
 sequence fcu_0003
 derived_from none
-in Supply_Air_Temperature_Sensor : Real
-in Supply_Air_Temperature_Setpoint : Real
-in Valve_Position_Command__Cooling_Valve : Real
-out yFault : Boolean
-out yClgFullOk : Boolean
+in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Supply_Air_Temperature_Setpoint : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"sat_sp\",\"name\":\"Supply_Air_Temperature_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Fluid-Air\",\"pattern\":\"QuantifiableActuatableProperty linked from the observed property via hasSetpoint\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Valve_Position_Command__Cooling_Valve : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Valve_Position_Command\",\"component\":\"https://brickschema.org/schema/Brick#Cooling_Valve\",\"equipment\":\"https://brickschema.org/schema/Brick#Fan_Coil_Unit\",\"label\":\"clg_vlv_cmd\",\"name\":\"Valve_Position_Command__Cooling_Valve\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[\"Binary-Position\"],\"medium\":null,\"pattern\":\"QuantifiableActuatableProperty on the chilled-water Valve via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while sat has stayed more than sat_error_threshold above sat_sp with the cooling valve commanded above cc_full_threshold, for at least alarm_delay")
+out yClgFullOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yClgFullOk\"}") @record("OCL-Output","1","text/plain","True while clg_vlv_cmd is above cc_full_threshold — the cooling loop has run out of capacity to ask for, so a setpoint miss is interpretable as a defect. False means the loop still has valve left to give and this rule has no verdict; the host reports NO_EVAL, not healthy")
 block spGap = CDL.Reals.Subtract
 block spMiss = CDL.Reals.GreaterThreshold(t = 1.0)
 block clgFull = CDL.Reals.GreaterThreshold(t = 99.0)

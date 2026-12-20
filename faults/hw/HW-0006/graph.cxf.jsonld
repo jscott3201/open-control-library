@@ -64,7 +64,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0006.spRef",
@@ -679,6 +679,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Hot_Water_Differential_Pressure_Setpoint\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Boiler\\\",\\\"label\\\":\\\"hw_dp_sp\\\",\\\"name\\\":\\\"Hot_Water_Differential_Pressure_Setpoint\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Delta\\\",\\\"Aspect-Setpoint\\\"],\\\"medium\\\":\\\"Water-HotWater\\\",\\\"pattern\\\":\\\"QuantifiableActuatableProperty for hot-water loop pressure with Aspect-Delta and Aspect-Setpoint\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"Pressure\\\",\\\"unit\\\":\\\"KiloPA\\\"},\\\"sourceUnit\\\":\\\"kPa\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloPA\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hw_0006.spRef.u"
@@ -694,6 +695,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Motor_Speed_Sensor\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Hot_Water_Pump\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Boiler\\\",\\\"label\\\":\\\"hw_pump_vfd_speed\\\",\\\"name\\\":\\\"Motor_Speed_Sensor__Hot_Water_Pump\\\",\\\"provisional\\\":true,\\\"relation\\\":\\\"serving equipment\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"QuantifiableObservableProperty on the equipment via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hw_0006.pumpRef.u"
@@ -708,14 +710,16 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the HW loop differential-pressure setpoint has stayed flat over the evaluation window despite sufficient pump-speed variation, for at least alarm_delay\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0006.yPumpSpeedVaried",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yPumpSpeedVaried\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability signal \u2014 true until pump speed has remained within tolerance of its sampled baseline for a full window, including during startup; false means NO_EVAL and the host must ignore yFault\"}]"
     }
   ]
 }

@@ -37,7 +37,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:erv_0003.aboveRelease",
@@ -240,6 +240,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"belonging\\\":\\\"site\\\",\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\\\",\\\"label\\\":\\\"oat\\\",\\\"name\\\":\\\"Outside_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Role-OutdoorAirIntake\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:erv_0003.aboveRelease.u"
@@ -252,6 +253,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Frost_Protection_Status\\\",\\\"equipment\\\":\\\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\\\",\\\"label\\\":\\\"erv_frost_prot\\\",\\\"name\\\":\\\"Frost_Protection_Status\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty (Binary-OnOff) on the frost-protection sequence\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:erv_0003.warmFrost.u2"
@@ -264,6 +266,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Enable_Status\\\",\\\"equipment\\\":\\\"https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit\\\",\\\"label\\\":\\\"erv_enabled\\\",\\\"name\\\":\\\"Enable_Status\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty (Binary-OnOff) on the ERV via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:erv_0003.armed.u2"
@@ -275,7 +278,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the enabled ERV has reported frost protection active above release_oat continuously for sustained_duration\"}]"
     }
   ]
 }

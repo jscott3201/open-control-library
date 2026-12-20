@@ -1,10 +1,10 @@
 sequence sys_0006
 derived_from none
-in Sensor__physical : Real
-in Sensor__virtual : Real
-out yFault : Boolean
-out yBias : Boolean
-out yNoise : Boolean
+in Sensor__physical : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Sensor\",\"label\":\"physical_sensor\",\"name\":\"Sensor__physical\",\"provisional\":true,\"role\":{\"binds\":\"SYS-0006: Name the physical sensor and its independent virtual estimate.\",\"name\":\"physical\"},\"sourceUnit\":\"varies\"}")
+in Sensor__virtual : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Sensor\",\"derivation\":{\"computation\":\"Predict the bound physical sensor at each tick with a regression trained over a learning period on three or more correlated features. Select independent features and record their classes in the deployment manifest.\",\"inputs\":[\"https://brickschema.org/schema/Brick#Point\"]},\"label\":\"virtual_value\",\"name\":\"Sensor__virtual\",\"provisional\":true,\"role\":{\"binds\":\"SYS-0006: Name the physical sensor and its independent virtual estimate.\",\"name\":\"virtual\"},\"sourceUnit\":\"varies\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True once the residual has broken either the bias band or the noise band continuously for alarm_delay. While true, the host treats physical_sensor as invalid for every rule bound to this equipment instance that consumes it (see adjudicates), weighed against diagnosis 4")
+out yBias : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yBias\"}") @record("OCL-Output","1","text/plain","Sub-condition flag, undelayed — the window mean of the residual is outside bias_threshold. True with yFault means diagnosis 1 (calibration drift). Not an evaluability output: a false yBias never means NO_EVAL")
+out yNoise : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yNoise\"}") @record("OCL-Output","1","text/plain","Sub-condition flag, undelayed — the window variance of the residual is above noise_threshold squared. True with yFault means diagnosis 2 (intermittent failure). Not an evaluability output")
 block resid = CDL.Reals.Subtract
 block muResid = CDL.Reals.MovingAverage(delta = 3600.0)
 block absMu = CDL.Reals.Abs

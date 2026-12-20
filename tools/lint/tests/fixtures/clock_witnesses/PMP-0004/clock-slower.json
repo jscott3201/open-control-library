@@ -1,0 +1,85 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 300,
+    "horizon_s": 14400
+  },
+  "mutants": [
+    {
+      "path": "mutants/guard_removed_from_start_high.cxf.jsonld",
+      "description": "A constant true stands in for the guard's no-skip term on the start lane's high, so a skip no longer withholds the verdict."
+    },
+    {
+      "path": "mutants/guard_removed_from_valid.cxf.jsonld",
+      "description": "A constant true stands in for the guard's no-skip term in yWindowValid, so the flag reads valid once the first window fills, whatever the host clock."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "slower_host_reads_no_evaluation",
+      "description": "A 300 s host against the 60 s sample period: every frame interval holds five sample instants, so yWindowValid is never true. Five 5 min starts 1500 s apart are never more than 3 in an hour; the merged register over-counts them from 7500 s, and the guard keeps that false alarm off yFault.",
+      "inputs": {
+        "Pump_On_Off_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 1500,
+            "value": true
+          },
+          {
+            "t": 1800,
+            "value": false
+          },
+          {
+            "t": 3000,
+            "value": true
+          },
+          {
+            "t": 3300,
+            "value": false
+          },
+          {
+            "t": 4500,
+            "value": true
+          },
+          {
+            "t": 4800,
+            "value": false
+          },
+          {
+            "t": 6000,
+            "value": true
+          },
+          {
+            "t": 6300,
+            "value": false
+          },
+          {
+            "t": 7500,
+            "value": true
+          },
+          {
+            "t": 7800,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

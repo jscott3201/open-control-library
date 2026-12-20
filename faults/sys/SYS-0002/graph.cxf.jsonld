@@ -34,7 +34,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:sys_0002.flowHigh",
@@ -243,6 +243,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Flow_Sensor\\\",\\\"label\\\":\\\"hw_flow\\\",\\\"name\\\":\\\"Leaving_Hot_Water_Flow_Sensor\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Water-HotWater\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty on the HW supply segment\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"VolumeFlowRate\\\",\\\"unit\\\":\\\"L-PER-SEC\\\"},\\\"sourceUnit\\\":\\\"L/s\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/L-PER-SEC\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0002.flowHigh.u"
@@ -255,6 +256,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Max_Heating_Valve_Commanded_Position\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#MaximumValue\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Valve_Position_Command\\\"]},\\\"label\\\":\\\"ahu_htg_vlv_max\\\",\\\"name\\\":\\\"Max_Heating_Valve_Commanded_Position\\\",\\\"s223\\\":{\\\"aspects\\\":[\\\"aggregate-max\\\"],\\\"medium\\\":null,\\\"pattern\\\":\\\"host-derived aggregate; no single physical point\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"DimensionlessRatio\\\",\\\"unit\\\":\\\"PERCENT\\\"},\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0002.valvesShut.u"
@@ -266,7 +268,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the HW distribution loop has carried more than no_demand_flow_threshold with every served heating valve commanded below valve_closed_threshold, continuously for at least alarm_delay\"}]"
     }
   ]
 }

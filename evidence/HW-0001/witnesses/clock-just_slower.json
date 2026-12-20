@@ -1,0 +1,513 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 306,
+    "horizon_s": 30600
+  },
+  "mutants": [
+    {
+      "path": "mutants/guard_persistence_dropped.cxf.jsonld",
+      "description": "The guard's held no-skip delay runs 3600.0 s instead of 4500.0 s, so yWindowValid returns the persistence of 900.0 s early after a skip."
+    },
+    {
+      "path": "mutants/guard_removed_from_start_high.cxf.jsonld",
+      "description": "A constant true stands in for the guard's no-skip term on the start lane's high, so a skip no longer withholds the verdict."
+    },
+    {
+      "path": "mutants/guard_removed_from_valid.cxf.jsonld",
+      "description": "A constant true stands in for the guard's held no-skip term in yWindowValid, so the flag reads valid once the first window fills, whatever the host clock."
+    },
+    {
+      "path": "mutants/guard_delay_removed.cxf.jsonld",
+      "description": "The guard's held TrueDelay holds for 0 s instead of the window and persistence, so yWindowValid returns on the first frame without a skip instead of after W + P without one."
+    },
+    {
+      "path": "mutants/guard_gate_delay_removed.cxf.jsonld",
+      "description": "The TrueDelay that gates the start lane's high holds for 0 s instead of the window, so a register that a skip merged raises the high again on the frame after the skip."
+    },
+    {
+      "path": "mutants/guard_persistence_one_tick_short.cxf.jsonld",
+      "description": "The guard's held TrueDelay holds for 4200 s, one sample period short of the window and persistence, so yWindowValid returns one frame early after a skip."
+    },
+    {
+      "path": "mutants/guard_persistence_one_tick_long.cxf.jsonld",
+      "description": "The guard's held TrueDelay holds for 4800 s, one sample period past the window and persistence, so yWindowValid returns one frame late after a skip."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "host_just_slower_than_the_sample_period",
+      "description": "A 306 s host, 1.02 times the 300 s sample period: one frame interval in 50 holds two sample instants, at 15300 s and 30600 s. The boiler starts on every other frame, one start every 612 s. Between skips the guard reads valid: yWindowValid from 3672 s, the first frame after the window fills, and yFault from 3672 s. The skip at 15300 s withholds both until 20196 s, the first frame after W + Ts + P = 4800 s; the guard without its held delay returns at 15606 s, with its persistence dropped at 19278 s, and with its held delay a sample period short or long at 19890 s or 20502 s. The gate without its delay raises yFault at 16524 s, and without the guard on the high or on the flag, yFault or yWindowValid stays true through the skip.",
+      "inputs": {
+        "Run_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 306,
+            "value": true
+          },
+          {
+            "t": 612,
+            "value": false
+          },
+          {
+            "t": 918,
+            "value": true
+          },
+          {
+            "t": 1224,
+            "value": false
+          },
+          {
+            "t": 1530,
+            "value": true
+          },
+          {
+            "t": 1836,
+            "value": false
+          },
+          {
+            "t": 2142,
+            "value": true
+          },
+          {
+            "t": 2448,
+            "value": false
+          },
+          {
+            "t": 2754,
+            "value": true
+          },
+          {
+            "t": 3060,
+            "value": false
+          },
+          {
+            "t": 3366,
+            "value": true
+          },
+          {
+            "t": 3672,
+            "value": false
+          },
+          {
+            "t": 3978,
+            "value": true
+          },
+          {
+            "t": 4284,
+            "value": false
+          },
+          {
+            "t": 4590,
+            "value": true
+          },
+          {
+            "t": 4896,
+            "value": false
+          },
+          {
+            "t": 5202,
+            "value": true
+          },
+          {
+            "t": 5508,
+            "value": false
+          },
+          {
+            "t": 5814,
+            "value": true
+          },
+          {
+            "t": 6120,
+            "value": false
+          },
+          {
+            "t": 6426,
+            "value": true
+          },
+          {
+            "t": 6732,
+            "value": false
+          },
+          {
+            "t": 7038,
+            "value": true
+          },
+          {
+            "t": 7344,
+            "value": false
+          },
+          {
+            "t": 7650,
+            "value": true
+          },
+          {
+            "t": 7956,
+            "value": false
+          },
+          {
+            "t": 8262,
+            "value": true
+          },
+          {
+            "t": 8568,
+            "value": false
+          },
+          {
+            "t": 8874,
+            "value": true
+          },
+          {
+            "t": 9180,
+            "value": false
+          },
+          {
+            "t": 9486,
+            "value": true
+          },
+          {
+            "t": 9792,
+            "value": false
+          },
+          {
+            "t": 10098,
+            "value": true
+          },
+          {
+            "t": 10404,
+            "value": false
+          },
+          {
+            "t": 10710,
+            "value": true
+          },
+          {
+            "t": 11016,
+            "value": false
+          },
+          {
+            "t": 11322,
+            "value": true
+          },
+          {
+            "t": 11628,
+            "value": false
+          },
+          {
+            "t": 11934,
+            "value": true
+          },
+          {
+            "t": 12240,
+            "value": false
+          },
+          {
+            "t": 12546,
+            "value": true
+          },
+          {
+            "t": 12852,
+            "value": false
+          },
+          {
+            "t": 13158,
+            "value": true
+          },
+          {
+            "t": 13464,
+            "value": false
+          },
+          {
+            "t": 13770,
+            "value": true
+          },
+          {
+            "t": 14076,
+            "value": false
+          },
+          {
+            "t": 14382,
+            "value": true
+          },
+          {
+            "t": 14688,
+            "value": false
+          },
+          {
+            "t": 14994,
+            "value": true
+          },
+          {
+            "t": 15300,
+            "value": false
+          },
+          {
+            "t": 15606,
+            "value": true
+          },
+          {
+            "t": 15912,
+            "value": false
+          },
+          {
+            "t": 16218,
+            "value": true
+          },
+          {
+            "t": 16524,
+            "value": false
+          },
+          {
+            "t": 16830,
+            "value": true
+          },
+          {
+            "t": 17136,
+            "value": false
+          },
+          {
+            "t": 17442,
+            "value": true
+          },
+          {
+            "t": 17748,
+            "value": false
+          },
+          {
+            "t": 18054,
+            "value": true
+          },
+          {
+            "t": 18360,
+            "value": false
+          },
+          {
+            "t": 18666,
+            "value": true
+          },
+          {
+            "t": 18972,
+            "value": false
+          },
+          {
+            "t": 19278,
+            "value": true
+          },
+          {
+            "t": 19584,
+            "value": false
+          },
+          {
+            "t": 19890,
+            "value": true
+          },
+          {
+            "t": 20196,
+            "value": false
+          },
+          {
+            "t": 20502,
+            "value": true
+          },
+          {
+            "t": 20808,
+            "value": false
+          },
+          {
+            "t": 21114,
+            "value": true
+          },
+          {
+            "t": 21420,
+            "value": false
+          },
+          {
+            "t": 21726,
+            "value": true
+          },
+          {
+            "t": 22032,
+            "value": false
+          },
+          {
+            "t": 22338,
+            "value": true
+          },
+          {
+            "t": 22644,
+            "value": false
+          },
+          {
+            "t": 22950,
+            "value": true
+          },
+          {
+            "t": 23256,
+            "value": false
+          },
+          {
+            "t": 23562,
+            "value": true
+          },
+          {
+            "t": 23868,
+            "value": false
+          },
+          {
+            "t": 24174,
+            "value": true
+          },
+          {
+            "t": 24480,
+            "value": false
+          },
+          {
+            "t": 24786,
+            "value": true
+          },
+          {
+            "t": 25092,
+            "value": false
+          },
+          {
+            "t": 25398,
+            "value": true
+          },
+          {
+            "t": 25704,
+            "value": false
+          },
+          {
+            "t": 26010,
+            "value": true
+          },
+          {
+            "t": 26316,
+            "value": false
+          },
+          {
+            "t": 26622,
+            "value": true
+          },
+          {
+            "t": 26928,
+            "value": false
+          },
+          {
+            "t": 27234,
+            "value": true
+          },
+          {
+            "t": 27540,
+            "value": false
+          },
+          {
+            "t": 27846,
+            "value": true
+          },
+          {
+            "t": 28152,
+            "value": false
+          },
+          {
+            "t": 28458,
+            "value": true
+          },
+          {
+            "t": 28764,
+            "value": false
+          },
+          {
+            "t": 29070,
+            "value": true
+          },
+          {
+            "t": 29376,
+            "value": false
+          },
+          {
+            "t": 29682,
+            "value": true
+          },
+          {
+            "t": 29988,
+            "value": false
+          },
+          {
+            "t": 30294,
+            "value": true
+          },
+          {
+            "t": 30600,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 3366,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 3672,
+          "to_s": 14994,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 15300,
+          "to_s": 19890,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 20196,
+          "to_s": 30294,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 30600,
+          "to_s": 30600,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3366,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3672,
+          "to_s": 14994,
+          "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 15300,
+          "to_s": 19890,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 20196,
+          "to_s": 30294,
+          "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 30600,
+          "to_s": 30600,
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

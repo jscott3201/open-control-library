@@ -23,33 +23,20 @@ suppressed_by: []
 related: [HW-0002, HW-0003, HW-0011, HW-0012, RTU-0001, AHU-0004]
 playbooks: [hot-water-plant-faults]
 operating_states: "heating season / HW plant enabled"
-preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start. While the moving average's window fills, its divisor is elapsed time plus 0.001 s rather than the full window, so the count reports an extrapolated pace instead of a completed-hour tally, and alarm_delay (15 min) is far too short to cover the hour on its own — `warmup_pace_asserts_on_two_starts` shows a verdict reached at 1200 s on the strength of two starts. The plant must be enabled and in heating season: a boiler idle because nothing is calling for heat produces zero starts, and reporting that as healthy cycling is the opposite of information. boiler_status must be the burner's FIRING (flame) status, not the boiler's enable status — an enable that stays true across an entire morning hides every burner cycle inside it, which is the point dictionary's warning on this point. Bind it per boiler: on a multi-boiler plant the OR of the statuses never falls while any boiler is firing, so every lag-boiler start is invisible and each boiler's own cycling is undercounted. Use a regular tick shorter than 360 s to resolve the first excessive cadence, with count_scale retuned to match (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4800 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 5100 s after a start at any other time without a snapshot, one inside the first sample period included (4800 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The plant must be enabled and in heating season: a boiler idle because nothing is calling for heat produces zero starts, and reporting that as healthy cycling is the opposite of information. boiler_status must be the burner's FIRING (flame) status, not the boiler's enable status — an enable that stays true across an entire morning hides every burner cycle inside it, which is the point dictionary's warning on this point. Bind it per boiler: on a multi-boiler plant the OR of the statuses never falls while any boiler is firing, so every lag-boiler start is invisible and each boiler's own cycling is undercounted. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Run_Status
 outputs:
   - name: yFault
-    description: True while the number of boiler starts in the trailing count_window has stayed above max_starts_per_hour for at least alarm_delay
+    description: True while more than max_starts_per_hour boiler starts in the trailing hour, counted at 300 s sample instants, have held for 900 s; read it only while yWindowValid is true
+  - name: yWindowValid
+    description: Evaluability output; true once the first hour's window has filled and no 300 s sample instant has been skipped for the window plus the alarm delay. False means NO_EVAL and yFault is uninterpretable
 params:
   max_starts_per_hour:
-    default: 4.0
+    default: 4
     unit: "1/h"
-    description: Starts per hour above which the cycling counts as short-cycling rather than load-following. The reference's ceiling, equivalent to a 15-minute minimum interval between firings
+    description: Starts per hour above which the cycling counts as short-cycling rather than load-following. The reference's ceiling, equivalent to a 15-minute minimum interval between firings. The count is an integer and the comparison strict, so four starts in an hour read clear and five alarm
     cxf: cntHigh.t
-  count_window:
-    default: 3600.0
-    unit: s
-    description: Trailing window the starts are counted over (1 h). It also fixes the units of max_starts_per_hour; a host that shortens it must retune count_scale with it and read the ceiling as starts per window rather than per hour
-    cxf: rate.delta
-  count_scale:
-    default: 12.0
-    unit: "1"
-    description: "Rescales the moving average of the one-tick pulse train back into a start count: k = count_window / host tick interval in seconds. The default 12.0 is 3600/300, correct only at a 300 s tick; a host on a different tick MUST retune this or every count is wrong by the ratio of the two intervals"
-    cxf: count.k
-  alarm_delay:
-    default: 900.0
-    unit: s
-    description: Continuous fault persistence required before the alarm asserts (15 min)
-    cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Boiler mechanical life + efficiency
   savings_range: 3-5% efficiency loss while cycling, plus avoided boiler damage of $10K-$100K
@@ -59,10 +46,10 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:3a13b6a81ff39cf9e3b09bb0ca18e0b1a4043d1e89e1744ad9f5aa2b30eca3e7"
-  engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:77a7a77de35a693a7d8e5baf1819d2c5"
-  mutants: { caught: 4, total: 4 }
+  content_id: "oce:canon1:6fe725d612e3f958faed0d94ac4a40c69d59e20f263c589ab7a4d5302a7d7d85"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:5c411b666e2935f3af18ad79a5fa3303"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -81,36 +68,58 @@ service call decides why.
 
 ## Detection Logic
 
-`five_starts_in_forty_minutes_alarms_for_one_tick` asserts the exact delay-expiry tick at 6900 s.
-
 ```
-start  = rising edge of boiler_status                      one tick wide
-count  = MovingAverage(start, count_window) × count_scale   starts in the trailing hour
-yFault = count > max_starts_per_hour, sustained continuously for alarm_delay
+count        = starts of boiler_status in ((k − 12)·300 s, k·300 s],
+               held from the sample instant k·300 s to the next
+high         = count > max_starts_per_hour, unless a skip was read
+               in the last 3900 s
+yFault       = high, sustained continuously for 900 s
+yWindowValid = an hour since start, and no skip read in the last 4800 s
+                                                    (false ⇒ host reports NO_EVAL)
 ```
 
 Block graph (`graph.cxf.jsonld`):
 
 ![HW-0001 block graph](diagram.svg)
 
-`Reals.MovingAverage` is a continuous-time integral mean, so a one-tick pulse of
-height 1.0 encloses exactly one tick interval of area: `n` starts inside the
-window give `rate = n · dt / count_window`, and `count_scale = count_window / dt`
-recovers `n` exactly (four starts an hour at a 300 s tick is precisely 4.0 in
-IEEE-754). **`count_scale` must be retuned to the host tick** — left at 12.0 on
-a 60 s tick the count reads a fifth of the true cadence and can hide excessive cycling, and a mis-set scale gives a plausible number rather than an error. The
-tick must be shorter than 360 s to resolve five starts per hour (Deviations); 300 s is recommended and
-is the only tick these vectors exercise.
+`startCount`, an `Integers.OnCounter` whose reset is a constant false, counts
+every OFF→ON transition of `boiler_status` since start — stops and run
+durations are not counted. `startNow` samples that count at each 300 s instant
+and the twelve `UnitDelay` stages hold it one to twelve instants back, so
+`startInWindow`, the count now less the count twelve instants ago, is the
+number of starts in the trailing hour as of the latest sample instant. It is a
+difference of two whole counts, exact, and `cntHigh` compares it as an Integer
+and strictly, so exactly four starts an hour reads clear and five alarm.
+`persist` then requires the count to stay above the ceiling for 15 minutes.
+The count is rolling, not tumbling: a crossing survives the window minus the
+span of the starts that caused it, so the same five starts in one hour alarm or
+not depending on how tightly they are packed, and the alarm outlives the
+cycling by up to a full hour.
 
-`cntHigh` is strict, so four starts an hour reads clear and five alarms;
-`persist` then requires 15 minutes above the ceiling and carries
-`delayOnInit = true`. The count is rolling, not tumbling: a crossing survives
-`count_window` minus the span of the starts that caused it, so the same five
-starts in one hour alarm or not depending on how tightly they are packed, and
-the alarm outlives the cycling by up to a full hour. During the first
-`count_window` the average divides by elapsed time plus 0.001 s rather than by the window and
-reports an extrapolated pace that `alarm_delay` is too short to cover — the host
-NO_EVAL precondition for that hour is load-bearing.
+The second chain is the guard. `guardIndex` turns the host's clock into the
+index of the current 300 s sample period, and `guardStep` is how far that index
+moved between two samples: 1 when every sample instant got its frame. A frame
+interval that holds two sample instants shifts the register once for both, so
+the oldest stage is older than an hour and the window can over-count until the
+gap has left it. The guard reads that step of 2 or more as a skip.
+`guardNoSkip` keeps the count's high off `persist` until a window has passed
+from the next sample, 3900 s from the frame that reads the skip, and
+`guardNoSkipHeld` holds `yWindowValid` false for the window, one sample period
+and the alarm delay, 4800 s, so a persistence timer that the skip restarted
+cannot report clear while the true verdict is an alarm. Those are the figures
+on a host that frames every 300 s; the preconditions give the bound on a faster
+host.
+
+The sample period (300 s), the twelve stages, the window (3600 s) and the alarm
+delay (900 s) are literals in the graph, not card parameters. A sample period
+on its own would silently give a window of twelve times the new period, and the
+guard's held delay, `guardNoSkipHeld`, is the window plus the alarm delay,
+4500 s: an alarm delay retuned on its own would leave `yWindowValid` true for
+the difference while a restarted timer reads clear. A site that needs another
+sample period, window or alarm delay asks for a variant of this rule.
+[Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228)
+asks for the derived parameter that would let one card parameter set both
+delays.
 
 ## Possible Diagnoses
 
@@ -155,59 +164,100 @@ a pressure vessel replaced years early.
   transcription gap rather than filled in with invented logic; the starts-per-hour
   ceiling subsumes the protective intent, and RTU-0001 documents the identical
   gap.
-- **The rolling count is built from a moving average, because the block set has
-  no windowed counter.** `Integers.OnCounter` counts monotonically from a reset,
-  so a trailing hour would need a host-driven reset — a tumbling window whose
-  verdict depends on where the boundary falls. AHU-0004 established the idiom
-  and RTU-0001 carried it to a compressor.
-- **`count_scale = count_window / dt` couples the rule to the host tick, and the
-  failure is silent.** A host ticking every 60 s must set 60.0; too low and the
-  rule never fires, too high and it alarms on a healthy boiler. It belongs on
-  the deployment checklist beside the point binding.
-- **Tick interval for the default count limit.** The pinned moving average retains
-  the full hour. Its history resolution is 0.5 s; denser ticks can coalesce.
-  The ceiling is the edge counter — a rising edge needs a false sample between
-  two true ones, and observing the first faulted cadence (5/h) needs
-  `5 ≤ count_window / (2 · dt)`, i.e. `dt ≤ 360 s`; 360 s itself is excluded
-  because at one half-period per tick detection depends on sampling phase.
-    A cadence sufficient to exceed four starts per hour in principle can still
-  miss a short firing or off period in the actual trace.
+- **A trailing-hour count read at 300 s sample instants, because the block set
+  has no windowed counter.** `Integers.OnCounter` counts from start, and the
+  register differences it against its own samples, so the count is rolling, not
+  the tumbling count a host-driven hourly reset would give, whose verdict would
+  depend on where the hour boundary fell. A start enters the count at the first
+  sample instant at or after it and leaves twelve instants later. On a host
+  that frames faster than 300 s, an onset or a clear is therefore reported up to
+  one sample period, less one frame, late. RTU-0001, AHU-0004 and FCU-0001 count
+  with the same register and guard, written by `tools/sampled_counter.py`.
+- **This rule needs a frame at every 300 s sample instant, and the reason is
+  Nyquist.** A start is visible only if the boiler is seen off on one frame and
+  firing on a later one, so the fastest observable cycling is `1800/dt` starts
+  per hour; at a 300 s frame that ceiling is 6/h, which resolves the first
+  faulted cadence of 5/h (`six_starts_per_hour_is_the_fastest_resolvable_cadence`).
+- **The clock condition replaces `count_scale`.** The host must deliver a frame
+  at every 300 s sample instant or more often (preconditions). A faster host
+  keeps the 300 s resolution and needs no setting, so the silent failure of a
+  `count_scale` left at 12.0 on a 60 s tick, which read a fifth of the true
+  count, is gone, and `count_window` and `count_scale` are retired. A slower
+  host or a dropped frame skips a sample instant, and the count can over-count
+  until the gap has left the register, so a clear verdict stays trustworthy and
+  an alarm does not. The guard reads the skip, withholds the alarm and reports
+  NO_EVAL for 4800 s. The rule formerly accepted any tick under 360 s with
+  `count_scale` retuned; a host on a regular tick between 300 and 360 s now
+  skips often enough to read NO_EVAL most of the time, and in a 100-hour run
+  one at 325 s or slower never reads valid. A host that frames exactly every
+  300 s with timestamps that jitter across the sample instants reads a skip on
+  every other frame and NO_EVAL for good: it fails safe, and
+  `replay-jitter_across_grid` shows it. The witnesses under
+  `evidence/HW-0001/witnesses/` run the rule at 60 s, 306 s and 600 s frames,
+  and replay one and two dropped frames, a gap, a start lost in a dropped frame,
+  a restart, jitter and float noise.
 - **Nyquist is necessary, not sufficient: the constraint is the shorter of the
   two intervals.** The honest binding rule is
   `dt ≤ min(shortest firing, shortest off period)`, which for a boiler with a
-  10-minute minimum run and a tight aquastat is the off period. At the 300 s
-  tick a boiler that restarts within 300 s of shutting down has starts swallowed
+  10-minute minimum run and a tight aquastat is the off period. At a 300 s
+  frame a boiler that restarts within 300 s of shutting down has starts swallowed
   and the count reads low. The failure direction is silence — right for a
   protective rule, worth knowing when a technician insists the boiler is cycling.
-- **The first `count_window` reads as a pace, not a count, and `alarm_delay`
-  does not cover it.** While `t < count_window` the average divides by elapsed
-  time plus 0.001 s, so the starts at 300 s and 900 s report an extrapolated rate and
-  `persist` matures on it (engine-pinned: `yFault` at 1200 s, clearing at 1800 s
-  as the divisor grows). AHU-0004 is immune because its `alarm_delay` equals
-  its `count_window`; this rule, like RTU-0001, is not, which is why the
-  first-hour NO_EVAL precondition is load-bearing.
-- **The startup edge pulse is spurious and inert.** `Logical.Edge` compares `u`
-  against `pre_u_start` on the first tick, so a boiler already firing when the
-  rule loads registers a start at t = 0. It never reaches the count: `dt` is
-  zero on that tick, so the pulse encloses no area. `pre_u_start` is left at the
-  CDL default per SCHEMA.md's "set only non-default values".
+- **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
+  3600 s. A start at any other time reads a skip: on a sample instant at its
+  first frame; between two instants at its first frame and again at the first
+  frame after the next instant, because `guardIndexPrev` holds its start value
+  until then; inside the first sample period at that later frame only, so it is
+  a start at another time, not at 0. `yWindowValid` then turns true the window
+  and the alarm delay, 4500 s, after the first sample that reads no skip: 4800 s
+  after a start on a sample instant and 5100 s after one between two or inside
+  the first sample period, on a host that frames every 300 s
+  (`replay-restart`, `replay-jitter_half_tick`), and less than two of its frame
+  intervals later on a faster host.
+- **Frame 0 is not counted.** `OnCounter` does not count a trigger that is
+  already true at initialisation, the execution profile's frame-0 rule, so a
+  boiler already firing at load is not a start (`steady_firing_never_counts`).
+  The rule's earlier `Logical.Edge` and its `pre_u_start` are gone with the
+  moving average.
+- **The first hour is a lower bound, not an extrapolation.** Every stage starts
+  at zero, so until an hour has passed the window counts the starts since start
+  and never extrapolates a rate: starts at 300 s and 900 s read two
+  (`warmup_two_starts_stay_clear`). The rule's earlier moving-average counter
+  divided them by elapsed time plus 0.001 s and read a pace well above four an
+  hour, and because its 900 s alarm delay expired long before its window
+  filled, it raised `yFault` from 1200 s to 1500 s on the strength of two
+  starts; that scenario now stays clear. A count above the ceiling in the first
+  hour is five real starts, so the persistence timer may start on it, while
+  `yWindowValid` is false and the host reports NO_EVAL.
 - **Strict `>` on a discrete count**, as the reference writes it: four starts an
-  hour is clear and five alarms. The boundary is unambiguous rather than
-  measure-zero, because the recovered count is exact in steady state —
-  `12.0 × (4 × 300/3600)` evaluates to precisely 4.0.
-- **The counting window is half-open.** `rate` compares the accumulated integral
-  now against its value one `count_window` ago, so a start exactly that old has
-  just left the window. It errs toward silence, and it is what makes the alarm
-  outlive the cycling: the lag is `count_window` minus the span of the last five
-  starts, a full hour when the boiler stops after a single burst.
-- **`TrueDelay` asserts at exactly `T + delayTime`,** so a count that falls back
-  on the same tick the timer matures reports nothing. The realized test is
-  "above the ceiling for at least `alarm_delay`, including the maturity tick", read at tick
-  resolution; five starts spread over 45 minutes rather than 40 is the whole
-  difference between an alarm and silence.
-- **`persist.delayOnInit = true`** (CDL default `false`), the library's standing
-  choice: a plant already cycling above the ceiling when the controller restarts
-  waits out the full 15 minutes rather than alarming on the first tick.
+  hour is clear and five alarm, and the comparison is on an Integer, exact at
+  the boundary (`four_starts_per_hour_is_exactly_the_threshold`).
+- **The counting window is half-open.** A start exactly an hour old has just
+  left it, so a boiler firing every 15 minutes holds four starts in every
+  trailing hour and reads clear. It errs toward silence, and it is what makes
+  the alarm outlive the cycling: the lag is the window minus the span of the
+  last five starts, up to the whole hour when the boiler stops after a single
+  burst.
+- **`TrueDelay` asserts at exactly `T + delayTime`,** so a count that falls
+  back on the same sample instant the timer matures reports nothing. The
+  realized test is "above the ceiling for at least 900 s, including the maturity
+  instant"; five starts spread over 45 minutes rather than 40 is the whole
+  difference between an alarm and silence
+  (`five_starts_in_forty_five_minutes_release_on_the_maturity_tick`).
+- **The alarm delay is fixed at 900 s.** The card offered it as the parameter
+  `alarm_delay`; here it is a literal, for the reason under Detection Logic, and
+  a site that retunes it asks for a variant.
+- `persist.delayOnInit = true` (CDL default `false`), the library's standing
+  choice, changes nothing here: the count is zero on the first frame, so
+  `persist`'s input is false at load whatever the setting, and a graph with
+  `false` passes every scenario and clock witness. `guardFull.delayOnInit = true`
+  does matter: at `false` its constant-true input would pass on frame 0 and the
+  window would read full when it was empty. `guardNoSkip` and `guardNoSkipHeld`
+  keep the class default `false`, the exception SCHEMA.md states for the guard's
+  no-skip delays: their input is the absence of a skip, which a start at t = 0
+  has from its first frame and a start at any other time reads as a skip. At
+  `true` they would hold the count back for the first hour and keep
+  `yWindowValid` false for the first 4500 s.
 - **Operating state is declared, not gated.** "Heating season / HW plant
   enabled" is the reference's own operating-state line; there is no plant-enable
   point in the equation to gate on, and inventing one would move the rule's
@@ -217,10 +267,11 @@ a pressure vessel replaced years early.
   (Unnecessary Plant Operation) is where HW-0003 would belong; this fault is
   not part of that syndrome.
 - **No test vectors are transcribed, because the reference publishes none.**
-  Every scenario in `vectors.json` is authored from the equation, and each
-  assertion edge was derived by replaying the graph at the pinned engine rev
-  rather than by closed-form arithmetic — the moving average's warm-up and decay
-  trajectories do not match hand-computed sample statistics.
+  Every scenario in `vectors.json` is authored from the equation. Each window
+  agrees with a model of the rule as this card states it, written apart from
+  the engine, and with a replay of the graph at the pinned engine.
+- `five_starts_in_forty_minutes_alarms_for_one_tick` asserts the exact expiry
+  ticks of `guardFull` at 3600 s and of `persist` at 6900 s.
 - Severity 2, phase 2, `method: rule` and the tunable defaults are the
   reference's chapter 14 card. `g36: null` — this is a research-derived rule
   (Shohet et al. 2020; Meng et al. 2021), not a G36 clause.
@@ -244,18 +295,20 @@ steady fire is a combustion or heat-transfer finding.
 Host obligations, not graph-verified behaviour (the stamp covers graph replay
 only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
-fresh vs checkpoint restore; invalid gap re-prime; enable-vs-firing; tick/scale
-pairing.
+fresh vs checkpoint restore; invalid gap re-prime; enable-vs-firing; the clock
+condition, which replaces the tick/scale pairing.
 
 **Evidence.** boiler_status is this boiler's FIRING status per boiler (enable
-hides cycles; a plant OR hides lag starts). Tick and count_scale commissioned
-as a pair (regular tick <360 s at shipped defaults, retuned together);
-irregular/COV delivery invalidates counts.
+hides cycles; a plant OR hides lag starts). A frame at every 300 s sample
+instant or more often, with no setting to commission; a slower or irregular
+delivery skips sample instants and reads NO_EVAL.
 
-**State.** Priming: NO_EVAL for the first full count_window after a fresh
-start; a valid continuous checkpoint (same binding, gap-free) restores and
-continues without re-priming; any invalid gap or rebinding discards history and
+**State.** Priming: NO_EVAL while yWindowValid is false, for the first hour
+after a fresh start at t = 0 and up to 5100 s after one at any other time on a
+host that frames every 300 s (preconditions); a valid continuous checkpoint
+(same binding, gap-free) restores and continues without re-priming; a skipped
+sample instant reads NO_EVAL for 4800 s, and any rebinding discards history and
 re-primes. Plant-enabled/heating-season from plant state.
 
-**Verdict.** FAULT only after a primed window in season with the plant enabled;
-unprimed/stale → NO_EVAL, never healthy cycling.
+**Verdict.** FAULT only while yWindowValid is true, in season with the plant
+enabled; otherwise NO_EVAL, never healthy cycling.

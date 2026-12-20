@@ -16,6 +16,10 @@
     {
       "path": "mutants/tonnage_floor_after_timer.cxf.jsonld",
       "description": "Credits high kW/ton while tonnage is too low to evaluate efficiency."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Swaps the divide guard's branches: divides by 1 while the rule can judge and by the raw divisor while it cannot."
     }
   ],
   "scenarios": [
@@ -234,7 +238,7 @@
     },
     {
       "name": "zero_tons_holds_the_quotient_down",
-      "description": "The divide guard doing its job: a tonnage signal that has gone to zero while the meter still reads 299.52 kW. The quotient is +inf and the comparison against the allowance is true, so without yTonsOk gating the AND chain this would be a permanent alarm on a dead sensor. yTonsOk is false and yFault stays down.",
+      "description": "The divide guard doing its job: a tonnage signal that has gone to zero while the meter still reads 299.52 kW. yTonsOk is false, so the guard divides by 1 instead of the raw divisor and the quotient stays finite: a host in Checked execution accepts every frame. The guarded quotient of 299.52 is far above the allowance, so without yTonsOk gating the AND chain this would be a permanent alarm on a dead sensor. yFault stays down.",
       "inputs": {
         "Active_Power_Sensor": 299.52,
         "Thermal_Power_Sensor": 0.0,

@@ -1,0 +1,81 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:syn_commands",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_commands.x"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_commands.result_x"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_commands.use_x"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.13.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_commands.use_x",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Abs",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_commands.use_x.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_commands.use_x.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_commands.use_x.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_commands.use_x.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_commands.result_x"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_commands.x",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Max_Cooling_Valve_Commanded_Position\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#MaximumValue\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Valve_Position_Command\\\"]},\\\"name\\\":\\\"x\\\",\\\"provisional\\\":false,\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_commands.use_x.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_commands.result_x",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

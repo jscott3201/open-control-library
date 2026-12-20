@@ -1,8 +1,8 @@
 sequence chw_0003
 derived_from none
-in Chilled_Water_Differential_Pressure_Setpoint : Real
-in Max_Chilled_Water_Coil_Valve_Position : Real
-out yFault : Boolean
+in Chilled_Water_Differential_Pressure_Setpoint : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Chilled_Water_Differential_Pressure_Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"label\":\"dp_sp\",\"name\":\"Chilled_Water_Differential_Pressure_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Delta\",\"Aspect-Setpoint\"],\"medium\":\"Water-ChilledWater\",\"pattern\":\"QuantifiableActuatableProperty on the CHW loop via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Pressure\",\"unit\":\"KiloPA\"},\"sourceUnit\":\"kPa\",\"unit\":\"http://qudt.org/vocab/unit/KiloPA\"}")
+in Max_Chilled_Water_Coil_Valve_Position : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Max_Chilled_Water_Coil_Valve_Position\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#MaximumValue\",\"inputs\":[\"https://brickschema.org/schema/Brick#Valve_Position_Command\",\"https://brickschema.org/schema/Brick#Valve_Position_Sensor\"]},\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"label\":\"chw_valve_max\",\"name\":\"Max_Chilled_Water_Coil_Valve_Position\",\"provisional\":true,\"s223\":{\"aspects\":[\"Aspect-Maximum\"],\"medium\":null,\"pattern\":\"Host Function hasOutput QuantifiableProperty; no single physical point\",\"property_class\":\"QuantifiableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the CHW loop differential-pressure setpoint has stayed flat over the evaluation window with every served coil valve below high_valve_threshold, for at least alarm_delay")
 block spRef = CDL.Discrete.Sampler(samplePeriod = 259200.0)
 block spDev = CDL.Reals.Subtract
 block spAbs = CDL.Reals.Abs

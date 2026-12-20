@@ -1,12 +1,12 @@
 sequence g36_05_03_zone_state
 derived_from none
 
-in heating_loop : Real @unit 1 @min 0 @max 1
-in cooling_loop : Real @unit 1 @min 0 @max 1
-out heating : Boolean
-out cooling : Boolean
-out deadband : Boolean
-out loop_conflict : Boolean
+in heating_loop : Real @unit 1 @min 0 @max 1 @record("OCE-Point","1","application/json","{\"name\":\"heating_loop\",\"sourceUnit\":\"1\"}")
+in cooling_loop : Real @unit 1 @min 0 @max 1 @record("OCE-Point","1","application/json","{\"name\":\"cooling_loop\",\"sourceUnit\":\"1\"}")
+out heating : Boolean @record("OCE-Point","1","application/json","{\"name\":\"heating\"}")
+out cooling : Boolean @record("OCE-Point","1","application/json","{\"name\":\"cooling\"}")
+out deadband : Boolean @record("OCE-Point","1","application/json","{\"name\":\"deadband\"}")
+out loop_conflict : Boolean @record("OCE-Point","1","application/json","{\"name\":\"loop_conflict\"}")
 
 block heat_positive = CDL.Reals.GreaterThreshold(t = 0, h = 0)
 block cool_positive = CDL.Reals.GreaterThreshold(t = 0, h = 0)

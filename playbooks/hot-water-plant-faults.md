@@ -95,7 +95,8 @@ all four, and there is no cluster for the group.
 
 ### Boiler starts — HW-0001
 
-1. Verify the edge count is one boiler's firing proof at a legal cadence.
+1. Verify the start count reads one boiler's firing proof, framed at every
+   300 s sample instant or more often.
 2. Trend demand, firing rate, stage requests, minimum on/off timers, flow, and
    HWS together. Look for oversizing, narrow differential, minimum-fire/load
    mismatch, lost flow, or a sequence that repeatedly transfers load.

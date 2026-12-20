@@ -1,0 +1,33 @@
+sequence hp_0001
+derived_from none
+in Thermal_Power_Sensor : Real
+in Active_Power_Sensor__Compressor : Real
+in Outside_Air_Temperature_Sensor : Real
+out yFault : Boolean
+out yPowerOk : Boolean
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
+block cop = CDL.Reals.Divide
+block oatSlope = CDL.Reals.MultiplyByParameter(k = 0.08)
+block expected = CDL.Reals.AddParameter(p = 2.7)
+block allowed = CDL.Reals.MultiplyByParameter(k = 0.85)
+block copLow = CDL.Reals.Less
+block pwrOk = CDL.Reals.GreaterThreshold(t = 0.5)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+cop.y -> copLow.u1
+oatSlope.y -> expected.u
+expected.y -> allowed.u
+allowed.y -> copLow.u2
+copLow.y -> gate.u1
+pwrOk.y -> gate.u2
+pwrOk.y -> yPowerOk
+gate.y -> persist.u
+persist.y -> yFault
+Thermal_Power_Sensor -> cop.u1
+Active_Power_Sensor__Compressor -> denominator.u3
+pwrOk.y -> denominator.u2
+one.y -> denominator.u1
+denominator.y -> cop.u2
+Active_Power_Sensor__Compressor -> pwrOk.u
+Outside_Air_Temperature_Sensor -> oatSlope.u

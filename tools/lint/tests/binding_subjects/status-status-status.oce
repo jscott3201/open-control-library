@@ -1,0 +1,17 @@
+sequence syn_joint
+derived_from none
+in x : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Run_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"name\":\"x\",\"provisional\":false,\"sourceUnit\":\"bool\"}")
+in y : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Run_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"name\":\"y\",\"provisional\":false,\"sourceUnit\":\"bool\"}")
+in z : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Run_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"name\":\"z\",\"provisional\":false,\"sourceUnit\":\"bool\"}")
+out result_x : Boolean
+out result_y : Boolean
+out result_z : Boolean
+block use_x = CDL.Logical.Not
+block use_y = CDL.Logical.Not
+block use_z = CDL.Logical.Not
+x -> use_x.u
+use_x.y -> result_x
+y -> use_y.u
+use_y.y -> result_y
+z -> use_z.u
+use_z.y -> result_z

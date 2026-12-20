@@ -115,7 +115,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:vav_0008.zero",
@@ -1320,6 +1320,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"belonging\\\":\\\"space\\\",\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor\\\",\\\"label\\\":\\\"zone_temp\\\",\\\"name\\\":\\\"Zone_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty on the Zone (DomainSpace) via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vav_0008.errClg.u1"
@@ -1335,6 +1336,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"belonging\\\":\\\"space\\\",\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Cooling_Zone_Air_Temperature_Setpoint\\\",\\\"label\\\":\\\"zone_temp_sp_clg\\\",\\\"name\\\":\\\"Cooling_Zone_Air_Temperature_Setpoint\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Setpoint\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vav_0008.errClg.u2"
@@ -1347,6 +1349,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"belonging\\\":\\\"space\\\",\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Heating_Zone_Air_Temperature_Setpoint\\\",\\\"label\\\":\\\"zone_temp_sp_htg\\\",\\\"name\\\":\\\"Heating_Zone_Air_Temperature_Setpoint\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Setpoint\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vav_0008.errHtg.u2"
@@ -1359,6 +1362,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Occupied_Mode_Status\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time.\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Occupancy_Command\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\\\",\\\"label\\\":\\\"occ_scheduled\\\",\\\"name\\\":\\\"Occupied_Mode_Status\\\",\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:vav_0008.occArmed.u"
@@ -1370,28 +1374,32 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while either cumulative sum is strictly above alarm_limit_h \u2014 the zone has been outside its occupied deadband, in one direction, for long enough that the accumulated normalized error passed the limit\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:vav_0008.yHigh",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yHigh\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Sub-condition flag, undelayed \u2014 the S (upper) chart is above the limit: the zone has been riding above its cooling setpoint. Not an evaluability output; a false yHigh never means NO_EVAL\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:vav_0008.yLow",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yLow\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Sub-condition flag, undelayed \u2014 the T (lower) chart is above the limit: the zone has been riding below its heating setpoint. Not an evaluability output\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:vav_0008.yArmedOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yArmedOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability flag \u2014 true only while the schedule is occupied AND exclusion_time has elapsed since it went occupied. FALSE MEANS NO_EVAL: the accumulators are held at zero and yFault is silent by construction, not by evidence\"}]"
     }
   ]
 }

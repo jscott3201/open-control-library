@@ -1,11 +1,11 @@
 sequence hw_0011
 derived_from none
-in Firing_Rate_Sensor : Real
-in Leaving_Hot_Water_Temperature_Sensor : Real
-in Leaving_Hot_Water_Temperature_Setpoint : Real
-out yFault : Boolean
-out yFiringRateHunting : Boolean
-out yTemperatureUnstable : Boolean
+in Firing_Rate_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Firing_Rate_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"boiler_firing_rate\",\"name\":\"Firing_Rate_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"QuantifiableObservableProperty on the Boiler via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+in Leaving_Hot_Water_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"hws_temp\",\"name\":\"Leaving_Hot_Water_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Water-HotWater\",\"pattern\":\"TemperatureSensor observes a QuantifiableObservableProperty at the hot-water plant or boiler outlet ConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"degC\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Leaving_Hot_Water_Temperature_Setpoint : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Leaving_Hot_Water_Temperature_Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Boiler\",\"label\":\"hws_temp_sp\",\"name\":\"Leaving_Hot_Water_Temperature_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Water-HotWater\",\"pattern\":\"QuantifiableActuatableProperty with Aspect-Setpoint controlling the hot-water plant or boiler outlet ConnectionPoint\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"degC\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True after material firing-rate hunting and unstable temperature regulation overlap continuously for alarm_persistence")
+out yFiringRateHunting : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFiringRateHunting\"}") @record("OCL-Output","1","text/plain","Immediate diagnostic; true when rolling firing-rate mean crossings and rolling MAD both exceed their strict limits")
+out yTemperatureUnstable : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yTemperatureUnstable\"}") @record("OCL-Output","1","text/plain","Immediate diagnostic; true when temperature-error mean crossings and rolling MAE from setpoint both exceed their strict limits")
 block muFiring = CDL.Reals.MovingAverage(delta = 1800.0)
 block firingAboveMean = CDL.Reals.Greater
 block firingMeanCross = CDL.Logical.Change(pre_u_start = false)

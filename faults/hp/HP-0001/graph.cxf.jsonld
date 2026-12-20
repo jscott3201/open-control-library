@@ -27,6 +27,12 @@
       ],
       "S231:containsBlock": [
         {
+          "@id": "urn:open-control-library:bundle:hp_0001.one"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.denominator"
+        },
+        {
           "@id": "urn:open-control-library:bundle:hp_0001.cop"
         },
         {
@@ -52,7 +58,97 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hp_0001.one",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.one.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.one.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hp_0001.one.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hp_0001.one.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.denominator.u3"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hp_0001.denominator",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.denominator.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.denominator.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.denominator.u3"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.denominator.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hp_0001.denominator.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hp_0001.denominator.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hp_0001.denominator.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hp_0001.denominator.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.cop.u2"
+        }
+      ]
     },
     {
       "@id": "urn:open-control-library:bundle:hp_0001.cop",
@@ -336,6 +432,9 @@
         },
         {
           "@id": "urn:open-control-library:bundle:hp_0001.yPowerOk"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hp_0001.denominator.u2"
         }
       ]
     },
@@ -448,6 +547,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Thermal_Power_Sensor\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"Compute useful heating or cooling output from air-side or water-side mass flow, specific heat and temperature difference. Record the flow conversion, mode sign convention, averaging and sensor provenance. A physical thermal meter is a separate observable binding.\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Air_Flow_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Air_Temperature_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Water_Flow_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Water_Temperature_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#HVAC_Equipment\\\",\\\"label\\\":\\\"thermal_power\\\",\\\"name\\\":\\\"Thermal_Power_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"Host calculation represented as a Function whose hasOutput is a QuantifiableProperty\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"HeatFlowRate\\\",\\\"unit\\\":\\\"KiloW\\\"},\\\"sourceUnit\\\":\\\"kW\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloW\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hp_0001.cop.u1"
@@ -460,9 +560,10 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Active_Power_Sensor\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Compressor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#HVAC_Equipment\\\",\\\"label\\\":\\\"elec_power\\\",\\\"name\\\":\\\"Active_Power_Sensor__Compressor\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":null,\\\"pattern\\\":\\\"ElectricityMeter reports a QuantifiableObservableProperty with ActivePower/KiloW at the compressor electrical Connection or ConnectionPoint\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"ActivePower\\\",\\\"unit\\\":\\\"KiloW\\\"},\\\"sourceUnit\\\":\\\"kW\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloW\\\"}\"}]",
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:hp_0001.cop.u2"
+          "@id": "urn:open-control-library:bundle:hp_0001.denominator.u1"
         },
         {
           "@id": "urn:open-control-library:bundle:hp_0001.pwrOk.u"
@@ -475,6 +576,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#HVAC_Equipment\\\",\\\"label\\\":\\\"oat\\\",\\\"name\\\":\\\"Outside_Air_Temperature_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Role-OutdoorAirIntake\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hp_0001.oatSlope.u"
@@ -486,14 +588,16 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the measured COP has stayed below cop_ratio_threshold \u00d7 the fitted baseline for the current outdoor temperature, continuously for at least alarm_delay\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hp_0001.yPowerOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yPowerOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability signal \u2014 true when elec_power is above elec_power_min, the floor below which the COP quotient is meaningless; false means NO_EVAL and the host must ignore yFault\"}]"
     }
   ]
 }

@@ -1,14 +1,14 @@
 sequence hp_0008
 derived_from none
-in Heating_Start_Stop_Status__Auxiliary_Heater : Boolean
-in Outside_Air_Temperature_Sensor : Real
-in Mode_Command : Integer
-in Defrost_Status : Boolean
-in On_Off_Status__Compressor : Boolean
-out yFault : Boolean
-out yHeatingMode : Boolean
-out yAboveLockout : Boolean
-out yConcurrentHeat : Boolean
+in Heating_Start_Stop_Status__Auxiliary_Heater : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Heating_Start_Stop_Status\",\"component\":\"https://w3id.org/open-control/brick#Auxiliary_Heater\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"aux_heat_status\",\"name\":\"Heating_Start_Stop_Status__Auxiliary_Heater\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty with Binary-OnOff on explicitly classified auxiliary heating Equipment such as an ElectricResistanceElement or Furnace; Role-Heating and containment/topology establish scope\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Outside_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"oat\",\"name\":\"Outside_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-OutdoorAirIntake\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Mode_Command : Integer @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Mode_Command\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"mode_command\",\"name\":\"Mode_Command\",\"provisional\":true,\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+in Defrost_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Defrost_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"defrost_status\",\"name\":\"Defrost_Status\",\"provisional\":true,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty (Binary-OnOff) on the defrost sequence via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in On_Off_Status__Compressor : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Compressor\",\"equipment\":\"https://brickschema.org/schema/Brick#HVAC_Equipment\",\"label\":\"comp_status\",\"name\":\"On_Off_Status__Compressor\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Compressor via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True after heating mode, above-lockout OAT, concurrent auxiliary/compressor proof, and no defrost persist for sustained_duration")
+out yHeatingMode : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yHeatingMode\"}") @record("OCL-Output","1","text/plain","Diagnostic sub-condition flag; true when mode_command equals heating_mode_code. False never means NO_EVAL")
+out yAboveLockout : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yAboveLockout\"}") @record("OCL-Output","1","text/plain","Diagnostic sub-condition flag; true when OAT is strictly above aux_heat_lockout_oat. False never means NO_EVAL")
+out yConcurrentHeat : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yConcurrentHeat\"}") @record("OCL-Output","1","text/plain","Diagnostic sub-condition flag; true when auxiliary heat and compressor proofs are both active. False never means NO_EVAL")
 block kHeat = CDL.Integers.Sources.Constant(k = 1)
 block isHeating = CDL.Integers.Equal
 block aboveLockout = CDL.Reals.GreaterThreshold(t = 5.0)

@@ -1,0 +1,81 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:syn_damper",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_damper.x"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_damper.result_x"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_damper.use_x"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.13.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_damper.use_x",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Abs",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_damper.use_x.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_damper.use_x.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_damper.use_x.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_damper.use_x.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_damper.result_x"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_damper.x",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Max_Zone_Damper_Position\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#MaximumValue\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Damper_Position_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"name\\\":\\\"x\\\",\\\"provisional\\\":false,\\\"sourceUnit\\\":\\\"%\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PERCENT\\\"}\"}]",
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_damper.use_x.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_damper.result_x",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

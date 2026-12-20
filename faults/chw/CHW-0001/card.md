@@ -71,7 +71,7 @@ params:
   min_chiller_tons:
     default: 10.0
     unit: tons
-    description: "Cooling output at or below which the efficiency verdict is suppressed. The division still runs — at zero tons the quotient is infinite or NaN. PER-MACHINE SITE CONFIGURATION: set it from the machine's real minimum output, not from zero (see Deviations). The shipped 10 tons suits a mid-size machine and is arbitrary on a 3,000-ton one."
+    description: "Cooling output at or below which the efficiency verdict is suppressed and the graph divides by 1 ton instead, so zero tons never reaches the division. PER-MACHINE SITE CONFIGURATION: set it from the machine's real minimum output, not from zero (see Deviations). The shipped 10 tons suits a mid-size machine and is arbitrary on a 3,000-ton one."
     cxf: tonsOk.t
   alarm_delay:
     default: 3600.0
@@ -87,10 +87,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:9c4da43ec615915e2641b2e6b46f072aab925dad996b09f1f2f352d4be88de11"
-  engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:f25bd048eef2514ecd5c46026635196b"
-  mutants: { caught: 3, total: 3 }
+  content_id: "oce:canon1:db73595063a792498afc30e8bbc412aee229121028eecec7476dade57c535f21"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:78d47595749420732d73cb6139db5399"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -112,7 +112,7 @@ excess chiller energy.
 ## Detection Logic
 
 ```
-measured_kw_per_ton = chiller_kw / chiller_tons
+measured_kw_per_ton = chiller_kw / denominator
 expected_kw_per_ton = kw_per_ton_load_coeff  × chiller_load
                     + kw_per_ton_cwst_coeff  × cwst
                     + kw_per_ton_chwst_coeff × chwst
@@ -121,6 +121,7 @@ allowed_kw_per_ton  = degradation_ratio_threshold × expected_kw_per_ton
 
 yLoadOk = chiller_load > min_chiller_load       (false ⇒ host reports NO_EVAL)
 yTonsOk = chiller_tons > min_chiller_tons       (false ⇒ host reports NO_EVAL)
+denominator = chiller_tons if yTonsOk else 1 ton
 yFault  = measured_kw_per_ton > allowed_kw_per_ton AND yLoadOk AND yTonsOk,
           sustained continuously for alarm_delay
 ```
@@ -137,9 +138,13 @@ expected at 0.585 kW/ton and allowed 0.6435, and identical power and tonnage
 give opposite verdicts once the regressors move.
 
 `kwPerTon` is the only division and its denominator goes to zero whenever the
-machine unloads or the tons calculation fails; with positive power and zero tons the quotient is
-infinite and the comparison is true, so without `tonsOk` a dead flow meter would
-produce a permanent alarm. `tonsOk` and `loadOk` each drive a boundary output and
+machine unloads or the tons calculation fails. `tonsOk` guards it before the
+division: at or below the floor `denominator` replaces the tonnage with 1 ton,
+so a zero never reaches `kwPerTon` and a host in Checked execution never has a
+frame refused there; above the floor the tonnage passes through unchanged. With
+positive power the guarded quotient is far above any allowance, so without the
+`tonsOk` gate a dead flow meter would produce a permanent alarm. `tonsOk` and
+`loadOk` each drive a boundary output and
 a gate, so a machine below either floor holds `yFault` down and the host reads
 the silence as "not evaluated". The load floor is about comparability rather than
 arithmetic: at 20% load a chiller is inefficient because it is a chiller at 20%
@@ -234,6 +239,14 @@ dispatched.
   divides by a live signal, and per SCHEMA.md a test computable from the rule's
   own inputs belongs in the graph as a boundary output. Same stance as
   HP-0001's `yPowerOk`.
+- **The divisor is guarded before the division, on `yTonsOk`.** Checked
+  execution, the engine's host default, checks every active block equation and
+  refuses a frame whose quotient is non-finite, so gating after the division
+  cannot help
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)).
+  `denominator` substitutes 1 ton for the tonnage while the rule cannot judge;
+  above `min_chiller_tons` the divisor passes through and the verdict is the
+  unguarded graph's.
 - **The tonnage floor guards zero, not a wrong reading.** A tons signal that has
   collapsed to a small non-zero value — a flow meter reading 5% of actual, a
   delta-T using a failed sensor — produces a believable quotient and a false

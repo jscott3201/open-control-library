@@ -60,8 +60,8 @@ emissions:
   scope: "2"
   method: MEASURED_KWH_X_GRID_FACTOR
 verified:
-  content_id: "oce:canon1:57cdaa2795866b2a8224e77ce5526546a92977221d7fec942f54abd591436c1b"
-  engine_version: "0.9.0"
+  content_id: "oce:canon1:14a17a9ad6183c84b28232915804e6348962127cc688a4973bd4c82e120aacf7"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:648e82a6079ad7afdba23a91cd6b0fd8"
   mutants: { caught: 3, total: 3 }
 ---

@@ -22,6 +22,353 @@ Entries for the next release are fragments in [`changelog.d/`](changelog.d/).
 See the [fragment format](changelog.d/README.md) or run
 `python3 scripts/changelog.py preview` to read the pending changes.
 
+## [0.3.1] - 2026-12-20
+
+### Release highlights
+
+A pin-only release, so a host can follow engine 0.13.0. `ENGINE_PIN` moves to `00ee4ddd`
+(engine 0.13.0), and every bundle is re-emitted and re-verified at it. Engine 0.13.0 leaves state
+layout out of the content id, so every `verified.content_id` moves once; no bundle id moves. The
+[content id table](https://github.com/jscott3201/open-control-library/blob/v0.3.1/docs/releases/v0.3.1-content-ids.md)
+maps each old id to its new one and gives the cause.
+
+- 18 rules change logic since v0.3.0. The eight event counter rules move to sampled counters
+  with `yWindowValid` ([#278](https://github.com/jscott3201/open-control-library/pull/278), [#280](https://github.com/jscott3201/open-control-library/pull/280), [#281](https://github.com/jscott3201/open-control-library/pull/281)), and
+  change again with [counters v2](https://github.com/jscott3201/open-control-library/issues/285). The ten divisor guards
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)) mean a host in Checked execution never has a frame refused in normal
+  operation.
+- Binding requests name each source by path and digest, not by commit ([#284](https://github.com/jscott3201/open-control-library/issues/284)).
+- Point dictionary rows must carry the Boolean `provisional`; 14 sys, vav and zone rows may omit
+  it until their family is reviewed. Six ahu rows are confirmed ([#313](https://github.com/jscott3201/open-control-library/pull/313),
+  [#318](https://github.com/jscott3201/open-control-library/pull/318)).
+
+The other 121 bundles keep v0.3.0's logic, outputs and parameters. See the migration notes below
+before refreshing stored content ids or rebinding the 18 changed rules.
+
+### Migration notes
+
+- **AHU-0004, FCU-0001:** `os_max` is now an Integer threshold (default `7`, was Real `7.0`).
+  Pass a whole number: `oce validate` reports a Real value, `7.0` included, as
+  `parameter-kind-mismatch`. A site that set a fractional value passes its floor, which alarms
+  on the same counts because the count is whole and the comparison strict (`count > 7.5` is
+  `count > 7`) (#266). ([307f050](https://github.com/jscott3201/open-control-library/commit/307f0503fe0d78fbe177e58b03e144638c276237))
+
+- **AHU-0004, FCU-0001:** Bind `yWindowValid` and report NO_EVAL while it is false; on
+  FCU-0001 it replaces `yWindowFull`. Stop setting `initial_state`, `initial_operating_state`,
+  `count_window`, `count_scale` and `alarm_delay`. Deliver a frame at every 300 s (AHU-0004)
+  or 180 s (FCU-0001) sample instant or more often. A site that retuned `alarm_delay` asks
+  for a variant ([Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228)).
+  New IDs are in [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json) (#266). ([307f050](https://github.com/jscott3201/open-control-library/commit/307f0503fe0d78fbe177e58b03e144638c276237))
+
+- **HP-0002, HW-0001:** Bind `yWindowValid` and report NO_EVAL while it is false, for HP-0002
+  on every branch. Stop setting `count_window`, `count_scale` and `alarm_delay`; to retune a
+  delay, ask for a variant ([Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228)). Frame at every 300 s sample instant or faster: a regular
+  tick above 300 s, valid before up to 360 s (HW-0001) or 450 s (HP-0002), now reads NO_EVAL
+  mostly, and from 325 s always. New IDs are in [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json) (#267). ([15707e3](https://github.com/jscott3201/open-control-library/commit/15707e3bf031f35143b5d7a7598d5a6e431909b8))
+
+- **CHW-0009, PMP-0004, RTU-0001, TOWER-0003:** Bind `yWindowValid` and report NO_EVAL while it
+  is false. Stop setting `initial_running_status`, `count_scale`, `evaluation_window` (CHW-0009,
+  PMP-0004), `count_window` and `alarm_delay` (RTU-0001, TOWER-0003); to retune those, ask for a
+  variant ([Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228)). Frame
+  at every 60 s sample instant or faster: a regular tick above 60 s, valid before up to 300 to
+  600 s, now reads NO_EVAL for good. New IDs are in [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json) (#267). ([885a71a](https://github.com/jscott3201/open-control-library/commit/885a71ae5bf712ed3314d44d5cf994259cddb6d0))
+
+- **HP-0002, HW-0001:** `max_defrost_frequency` and `max_starts_per_hour` are now Integer
+  thresholds (default `4`, was Real). Pass a whole number, `4` and not `4.0`: `oce validate`
+  reports a Real value as `parameter-kind-mismatch`. A site that set a fractional value passes
+  its floor, which alarms on the same counts because the count is whole and the comparison
+  strict (#267). ([15707e3](https://github.com/jscott3201/open-control-library/commit/15707e3bf031f35143b5d7a7598d5a6e431909b8))
+
+- **CHW-0009, PMP-0004, RTU-0001, TOWER-0003:** `max_starts` and `max_starts_per_hour` are now
+  Integer thresholds (defaults `3`, `4`, `6` and `5`, were Real). Pass a whole number, `3` and
+  not `3.0`: `oce validate` reports a Real value as `parameter-kind-mismatch`. A site that set a
+  fractional value passes its floor, which alarms on the same counts because the count is whole
+  and the comparison strict (#267). ([885a71a](https://github.com/jscott3201/open-control-library/commit/885a71ae5bf712ed3314d44d5cf994259cddb6d0))
+
+- Write `provisional` on every row of a point dictionary you maintain: `false`
+  only for a mapping you have reviewed, `true` for any other. Readers keep
+  treating a missing flag as not confirmed, because 14 sys, vav and zone rows
+  omit it until their family is reviewed (#304). ([06e0bab](https://github.com/jscott3201/open-control-library/commit/06e0bab8cf7f0499fb161305bc305bb86bd168ca))
+
+- **All 139 bundles:** Replace each stored `verified.content_id` and `engine_version` with the
+  new ones in [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json);
+  receipt ids move too. The [table](https://github.com/jscott3201/open-control-library/blob/main/docs/releases/v0.3.1-content-ids.md)
+  maps each old id to its new one. For the 121 moved by the engine alone, logic, outputs and
+  parameters are unchanged. The 18 with new logic follow their own notes; the eight counters
+  change again with #285. Point-mapping changes since v0.3.0 have their own entries (#310). ([1f71d35](https://github.com/jscott3201/open-control-library/commit/1f71d350688cdff33c1fceac8e458c1ed0bea8a0))
+
+- **AHU-0006, AHU-0021, AHU-0030:** `verified.content_id`, `verified.spec_id` and
+  `verified.mutants` change (each gains a `denominator_branches_swapped` mutant), as do
+  their file digests in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json),
+  which has the new IDs. AHU-0006's scenario `zero_denominator_infinite_fraction_silent` is
+  now `zero_denominator_divide_guard`. Point bindings, parameters and outputs are unchanged,
+  except that frames a host in Checked execution saw refused are now accepted: that is the
+  fix (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **CHW-0001:** `verified.content_id`, `verified.spec_id` and `verified.mutants` change (it
+  gains a `denominator_branches_swapped` mutant), as do its file digests in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json),
+  which has the new IDs. Point bindings, parameters and outputs are unchanged, except that
+  frames a host in Checked execution saw refused are now accepted: that is the fix (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **ERV-0001:** `verified.content_id`, `verified.spec_id` and `verified.mutants` change (it
+  gains a `denominator_branches_swapped` mutant), as do its file digests in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json),
+  which has the new IDs. Point bindings, parameters and outputs are unchanged, except that
+  frames a host in Checked execution saw refused are now accepted: that is the fix (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **HP-0001:** `verified.content_id`, `verified.spec_id` and `verified.mutants` change (it
+  gains a `denominator_branches_swapped` mutant), as do its file digests in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json),
+  which has the new IDs. Point bindings, parameters and outputs are unchanged, except that
+  frames a host in Checked execution saw refused are now accepted: that is the fix (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **HW-0002:** `verified.content_id`, `verified.spec_id` and `verified.mutants` change (it
+  gains a `denominator_branches_swapped` mutant), as do its file digests in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json),
+  which has the new IDs. Point bindings, parameters and outputs are unchanged, except that
+  frames a host in Checked execution saw refused are now accepted: that is the fix (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **RTU-0005, RTU-0006:** `verified.content_id`, `verified.spec_id` and `verified.mutants`
+  change (each gains a `denominator_branches_swapped` mutant), as do their file digests in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json),
+  which has the new IDs. Point bindings, parameters and outputs are unchanged, except that
+  frames a host in Checked execution saw refused are now accepted: that is the fix (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **VAV-0004:** `verified.content_id`, `verified.spec_id` and `verified.mutants` change (it
+  gains a `denominator_branches_swapped` mutant), as do its file digests in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json),
+  which has the new IDs. Point bindings, parameters and outputs are unchanged, except that
+  frames a host in Checked execution saw refused are now accepted: that is the fix (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+### Added
+
+- Follow worked book examples to bind valve commands, interpret AHU-0016, check SYS-0005 sensor roles, replay mutants and calculate a cooling-only VAV setpoint (#248). ([c2bf331](https://github.com/jscott3201/open-control-library/commit/c2bf33182b57f0e8cfbb968da670085b017ba30c))
+
+- Carry 916 ordered semantic records on 650 boundary declarations across 139 bundles.
+  Check both author and loaded exchange and projected claims against independent
+  source evidence. Records do not establish site bindings (#251). ([5ce3e70](https://github.com/jscott3201/open-control-library/commit/5ce3e70ef562035edfbd274a1d06609708a92802))
+
+- Freeze independent expectations for 916 semantic records on 650 boundary declarations. Tests check the source evidence, including tentative mappings and fault output descriptions, before annotation (#251). ([04a41c3](https://github.com/jscott3201/open-control-library/commit/04a41c350314a5c442db32c44ea5ffa1ef48fe1a))
+
+- Propose a [semantic source map](https://github.com/jscott3201/open-control-library/blob/development/docs/design/semantic-source-mapping.md) and independent round-trip checks for 650 fault and reference routine boundary declarations (#251). ([d25ec44](https://github.com/jscott3201/open-control-library/commit/d25ec445ea1db67f27c11f4cc6785dba9f095fa8))
+
+- Add independent offline binding fixtures for all 376 required inputs, with
+  separate synthetic controls and private expected decisions. These are
+  review evidence, not commissioning or producer results (#255). ([a33e7a5](https://github.com/jscott3201/open-control-library/commit/a33e7a54343699719ef4fc425517bcbcb21e6900))
+
+- Propose an offline binding exchange with a worked AHU-0031 example.
+  The draft distinguishes confirmed matches from review leads and explains
+  why the example cannot supply an executable plan (#255). ([a783d84](https://github.com/jscott3201/open-control-library/commit/a783d847ff11ba1016271c4e52ffb98ee1be37ff))
+
+- Compare 565 offline input decisions and 249 plan verdicts with independent
+  Library evidence, including all 137 faults and both reference routines.
+  Synthetic matches do not establish site readiness (#255). ([d660aa3](https://github.com/jscott3201/open-control-library/commit/d660aa337ed784a5001d821b86db4b6e6847fa55))
+
+- Record the decided [event counter design](https://github.com/jscott3201/open-control-library/blob/development/docs/design/event-counters-under-cdl-event-semantics.md)
+  for the 11 rules that average a one-frame pulse: a sampled sliding count at each card's
+  commissioned tick, a host clock condition, a strict guard with a new `yWindowValid` output, the
+  retirement of the tick bands, and a build plan in PR-sized steps (#260). ([9a8d4b6](https://github.com/jscott3201/open-control-library/commit/9a8d4b625c41c60ad83eea7aad27121bb67cea49))
+
+- Add `tools/sampled_counter.py`, which writes a rule's sampled event counters, the
+  strict guard with `yWindowValid` and three register mutants per lane. A gate step
+  replays its PMP-0004 output with the pinned engine. No shipped rule changes (#263). ([169c0de](https://github.com/jscott3201/open-control-library/commit/169c0dec1da3b6f5873d8379e15e664b3200bc51))
+
+- Add clock witnesses in `evidence/<ID>/witnesses/`: the rule's graph at another host clock,
+  `yFault` and `yWindowValid` stated at every tick, and the mutants it kills, each equivalent at
+  the bundle's clock. A rule that declares `yWindowValid` owes two, unless deferred to an issue
+  (#264). ([67889a6](https://github.com/jscott3201/open-control-library/commit/67889a6ea1e873122c04806ea23a9dd591ca0736))
+
+- The bundle and witness lints now refuse an `@if` guard in `graph.oce` or a mutant's source,
+  which SCHEMA G-12 forbids as a conditional component. No committed graph carries one (#265). ([48bc61c](https://github.com/jscott3201/open-control-library/commit/48bc61c112ee0a5dce28d7001727e3bc7f875735))
+
+- `tools/sampled_counter.py` also writes `guard_persistence_dropped` for a rule with a
+  persistence, and the witness lint requires that mutant in the rule's witness folder, named and
+  killed by a witness, in practice a replay with a dropped frame (#265). ([48bc61c](https://github.com/jscott3201/open-control-library/commit/48bc61c112ee0a5dce28d7001727e3bc7f875735))
+
+- Add replay witnesses, `replay-<name>.json` beside clock witnesses: an explicit frame list with
+  `yFault` and `yWindowValid` stated at every frame, run through `oce verify --commission`, and
+  the mutants it kills, which the rule's clock witnesses must not kill. No shipped rule changes
+  (#265). ([48bc61c](https://github.com/jscott3201/open-control-library/commit/48bc61c112ee0a5dce28d7001727e3bc7f875735))
+
+- Each entry of `evidence/witness-deferrals.json` names the rules it defers, `W-10`, `W-18` or
+  both, so a deferral of a rule's clock witnesses no longer excuses its missing persistence
+  mutant. No rule is deferred today (#265). ([48bc61c](https://github.com/jscott3201/open-control-library/commit/48bc61c112ee0a5dce28d7001727e3bc7f875735))
+
+- Add clock and replay witnesses for AHU-0004 and FCU-0001: three clock witnesses and eight
+  replays each, which together kill all nine witness mutants, `guard_persistence_dropped`
+  among them (#266). ([307f050](https://github.com/jscott3201/open-control-library/commit/307f0503fe0d78fbe177e58b03e144638c276237))
+
+- Add clock and replay witnesses for CHW-0009, PMP-0004, RTU-0001 and TOWER-0003: three clock
+  witnesses and eight replays each, which kill all 7 (CHW-0009, PMP-0004) or 9 (RTU-0001,
+  TOWER-0003) witness mutants, `guard_persistence_dropped` among them (#267). ([885a71a](https://github.com/jscott3201/open-control-library/commit/885a71ae5bf712ed3314d44d5cf994259cddb6d0))
+
+- Add clock and replay witnesses for HP-0002 and HW-0001: three clock witnesses and eight
+  replays each, which kill all 10 witness mutants, `guard_persistence_dropped` and a start
+  sampler one second slow among them (#267). ([15707e3](https://github.com/jscott3201/open-control-library/commit/15707e3bf031f35143b5d7a7598d5a6e431909b8))
+
+- Record the decided [design note](https://github.com/jscott3201/open-control-library/blob/development/docs/design/confirming-point-mappings.md)
+  on confirming fault input mappings family by family: an evidence checklist with the 223 part
+  checked against Open223, a re-freeze of the binding answers from cleared hand answers, and an
+  ahu worksheet (#287). ([86cc2ac](https://github.com/jscott3201/open-control-library/commit/86cc2ac70026b9238ac1c1bc148e842393d8ab84))
+
+### Changed
+
+- **Engine pin:** Advance `ENGINE_PIN` to `ae0c91e4` (v0.11.0). Authored names
+  can now use 128 bytes; qualified identities are limited to 512 bytes.
+  All 139 bundles retain their content and vector set IDs. Re-emission
+  changes CXF bytes, mutant digests and receipt IDs (#200). ([ebeca1a](https://github.com/jscott3201/open-control-library/commit/ebeca1a8c693a6ed525a7ae1832e41829f19a72c))
+
+- **Engine pin:** Advance `ENGINE_PIN` to `7be709bc` (0.12.0). Refresh CXF,
+  mutant byte digests, receipts and stamps. Use the pinned reader for annotated
+  subjects and refresh cached receipt IDs. All subject, mutant and vector set
+  identities are unchanged (#251). ([5ce3e70](https://github.com/jscott3201/open-control-library/commit/5ce3e70ef562035edfbd274a1d06609708a92802))
+
+- **Engine pin:** Advance `ENGINE_PIN` to `2fc24871` for offline binding.
+  All 139 bundle identities, receipts and stamps stay unchanged (#255). ([d660aa3](https://github.com/jscott3201/open-control-library/commit/d660aa337ed784a5001d821b86db4b6e6847fa55))
+
+- Re-pin the binding evidence for AHU-0004 and FCU-0001 to their new card and CXF bytes; all
+  161 answers are unchanged. A bundle change an issue calls for, with every answer unchanged,
+  now re-pins by the fixture README's recorded steps, which a test checks (#266). ([307f050](https://github.com/jscott3201/open-control-library/commit/307f0503fe0d78fbe177e58b03e144638c276237))
+
+- State in SCHEMA.md that the strict guard's no-skip delays keep `delayOnInit = false`, an
+  exception to the library's `true`, and replace the G-10 example with HW-0012's
+  `negativeLoad.t` (#266). ([307f050](https://github.com/jscott3201/open-control-library/commit/307f0503fe0d78fbe177e58b03e144638c276237))
+
+- **Breaking (identity):** Move AHU-0004 and FCU-0001 to sampled state-change counters with
+  the strict guard. Each gains `yWindowValid`, which replaces FCU-0001's `yWindowFull`, and
+  keeps only `os_max`; inputs are unchanged. AHU-0004 alarms 35 min later on a thrash from
+  start (#266). ([307f050](https://github.com/jscott3201/open-control-library/commit/307f0503fe0d78fbe177e58b03e144638c276237))
+
+- Carry 918 semantic records on 651 boundary declarations: AHU-0004 gains `yWindowValid`,
+  and FCU-0001's `yWindowValid` replaces `yWindowFull` (#266). ([307f050](https://github.com/jscott3201/open-control-library/commit/307f0503fe0d78fbe177e58b03e144638c276237))
+
+- Re-pin the binding evidence for CHW-0009, PMP-0004, RTU-0001 and TOWER-0003 to their new
+  card and CXF bytes; all 161 answers are unchanged (#267). ([885a71a](https://github.com/jscott3201/open-control-library/commit/885a71ae5bf712ed3314d44d5cf994259cddb6d0))
+
+- Re-pin the binding evidence for HP-0002 and HW-0001 to their new card and CXF bytes, and for
+  HW-0012 to its corrected card; all 161 answers are unchanged (#267). ([15707e3](https://github.com/jscott3201/open-control-library/commit/15707e3bf031f35143b5d7a7598d5a6e431909b8))
+
+- The event-counter design note records the start-up and skip NO_EVAL figures measured on
+  HP-0002 and HW-0001, and that their mutant mapping is run and caught (#267). ([15707e3](https://github.com/jscott3201/open-control-library/commit/15707e3bf031f35143b5d7a7598d5a6e431909b8))
+
+- **Breaking (identity):** Move CHW-0009, PMP-0004, RTU-0001 and TOWER-0003 to sampled start
+  counters (60 s × 60) with the strict guard. Each gains `yWindowValid` and keeps only its
+  start limit. One first-hour scenario per rule now stays clear (#267). ([885a71a](https://github.com/jscott3201/open-control-library/commit/885a71ae5bf712ed3314d44d5cf994259cddb6d0))
+
+- **Breaking (identity):** Move HP-0002 and HW-0001 to sampled start counters (300 s × 12)
+  with the strict guard. Each gains `yWindowValid`; `count_window`, `count_scale` and
+  `alarm_delay` leave the cards. HW-0001's two-start first-hour scenario now stays clear (#267). ([15707e3](https://github.com/jscott3201/open-control-library/commit/15707e3bf031f35143b5d7a7598d5a6e431909b8))
+
+- Carry 930 semantic records on 657 boundary declarations: CHW-0009, HP-0002, HW-0001,
+  PMP-0004, RTU-0001 and TOWER-0003 gain `yWindowValid` (#267). ([885a71a](https://github.com/jscott3201/open-control-library/commit/885a71ae5bf712ed3314d44d5cf994259cddb6d0))
+
+- The simulation harness no longer overrides `count.k` for CHW-0009 and PMP-0004, and their
+  replay notes say a step slower than 60 s reads NO_EVAL throughout (#267). ([885a71a](https://github.com/jscott3201/open-control-library/commit/885a71ae5bf712ed3314d44d5cf994259cddb6d0))
+
+- Re-pin all 161 binding requests for engine 0.13.0: a source row is `[id, path, sha256]`, with
+  no commit, and the `c` and `g` digests follow the new stamps and CXF. All 161 answers are
+  unchanged. `REPINS`, the cited-commit table and its test are gone (#284). ([1f71d35](https://github.com/jscott3201/open-control-library/commit/1f71d350688cdff33c1fceac8e458c1ed0bea8a0))
+
+- **Dictionary:** Confirm ahu `Mixed_Air_Temperature_Sensor`,
+  `Valve_Position_Command__Heating_Valve`, `Valve_Position_Command__Cooling_Valve`
+  and `Operating_Mode_Status`. Semantic records change in 23 bundles; no content
+  ID moves (#304). ([06e0bab](https://github.com/jscott3201/open-control-library/commit/06e0bab8cf7f0499fb161305bc305bb86bd168ca))
+
+- **Dictionary:** Drop the derivation from ahu `Operating_Mode_Status`: it is a
+  direct reading, so bind the point and remove any recipe. Set `s223` to null on
+  `Zone_Damper_Open_Fraction`, the two `Zone_Damper_Command` averages and
+  `Cooling_Coil_Valve_Command_Baseline` (#304). ([06e0bab](https://github.com/jscott3201/open-control-library/commit/06e0bab8cf7f0499fb161305bc305bb86bd168ca))
+
+- Re-freeze 23 offline binding answers by hand for the confirmed ahu rows: 189
+  of 367 fault inputs are determinate and 41 plans eligible, from 164 and 22.
+  Re-pin the 55 ahu requests; the re-pin log now folds per bundle and source
+  (#304). ([06e0bab](https://github.com/jscott3201/open-control-library/commit/06e0bab8cf7f0499fb161305bc305bb86bd168ca))
+
+- **Breaking (format):** Every point dictionary row must carry the Boolean
+  `provisional`. The four ahu rows without it now say `true`. Until their
+  family is reviewed, 14 rows may still omit it: 11 in sys, 2 in vav and 1 in
+  zone (#304). ([06e0bab](https://github.com/jscott3201/open-control-library/commit/06e0bab8cf7f0499fb161305bc305bb86bd168ca))
+
+- **Dictionary:** Confirm ahu `Supply_Air_Static_Pressure_Sensor` and
+  `Supply_Air_Static_Pressure_Setpoint` as a difference from the pressure around
+  the duct. Bind both as `PressureDifference`; `s223.quantitykind` is now
+  `GaugePressure`. The records of 3 bundles change and no content ID moves (#305). ([37b6f1f](https://github.com/jscott3201/open-control-library/commit/37b6f1f4e8a5abed9663b9b3bf420d37a3fc4500))
+
+- Re-freeze 5 offline binding answers by hand for the ahu duct pressure rows:
+  194 of 367 fault inputs are determinate, from 189, and 41 plans stay eligible.
+  The 14 AHU-0031 fan site answers move with them. Re-pin the 55 ahu requests
+  (#305). ([37b6f1f](https://github.com/jscott3201/open-control-library/commit/37b6f1f4e8a5abed9663b9b3bf420d37a3fc4500))
+
+- **Breaking (identity):** Every bundle's `verified.content_id` moves, because engine 0.13.0
+  leaves state layout out of the id; bundle ids do not. 18 rules also changed logic since
+  v0.3.0. The [content id table](https://github.com/jscott3201/open-control-library/blob/main/docs/releases/v0.3.1-content-ids.md) gives each cause (#310). ([1f71d35](https://github.com/jscott3201/open-control-library/commit/1f71d350688cdff33c1fceac8e458c1ed0bea8a0))
+
+- **Engine pin:** Advance `ENGINE_PIN` to `00ee4ddd` (0.13.0). Every bundle is re-emitted,
+  re-verified and restamped; no verdict, output, scenario, mutant score or warning changes.
+  Receipts move only in content ids, engine version, receipt ids and mutant digests (#310). ([1f71d35](https://github.com/jscott3201/open-control-library/commit/1f71d350688cdff33c1fceac8e458c1ed0bea8a0))
+
+- Re-pin the binding evidence for VAV-0004, AHU-0006, AHU-0021, AHU-0030, RTU-0005,
+  RTU-0006, ERV-0001, HP-0001, HW-0002 and CHW-0001 to their new card and CXF bytes; all
+  161 answers are unchanged (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **Breaking (identity):** Guard the AHU-0006, AHU-0021 and AHU-0030 divisor on
+  `yTempDeltaOk` before the division, so Checked execution accepts frames where outdoor and
+  return air match. AHU-0006's `zero_denominator_infinite_fraction_silent` scenario is now
+  `zero_denominator_divide_guard` (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **Breaking (identity):** Guard CHW-0001's divisor before the division, on `yTonsOk`, so a
+  host in Checked execution no longer has a frame refused at zero tons. Outputs are
+  otherwise unchanged (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **Breaking (identity):** Guard ERV-0001's divisor before the division, on `yTempDeltaOk`,
+  so a host in Checked execution no longer has a frame refused when exhaust and entering
+  outdoor air read the same. Outputs are otherwise unchanged (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **Breaking (identity):** Guard HP-0001's divisor before the division, on `yPowerOk`, so a
+  host in Checked execution no longer has a frame refused while the compressor is off.
+  Outputs are otherwise unchanged (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **Breaking (identity):** Guard HW-0002's divisor before the division, on `yFuelOk`, so a
+  host in Checked execution no longer has a frame refused while the burner is off. Outputs
+  are otherwise unchanged (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **Breaking (identity):** Guard the divisor of RTU-0005 and RTU-0006 before the division,
+  on `yTempDeltaOk`, so a host in Checked execution no longer has a frame refused when
+  outdoor and return air read the same. Outputs are otherwise unchanged (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+- **Breaking (identity):** Guard VAV-0004's divisor before the division, on `ySetpointOk`,
+  so a host in Checked execution no longer has a frame refused at a zero airflow setpoint.
+  Outputs are otherwise unchanged (#322). ([31d4abe](https://github.com/jscott3201/open-control-library/commit/31d4abed65c7e24ada293067414453d82a9aa546))
+
+### Removed
+
+- Remove `evidence/AHU-0004/history-30s.json`, the 30 s moving-average retention witness,
+  and the AHU-0004 card claim it backed. The rule no longer uses a moving average (#266). ([307f050](https://github.com/jscott3201/open-control-library/commit/307f0503fe0d78fbe177e58b03e144638c276237))
+
+### Fixed
+
+- Correct the event-counter design note: guard mutants are equivalent at the bundle's clock and
+  ship with the witnesses; a slower clock witness kills most of them, and one just above the tick
+  also kills a removed or halved guard delay (#264). ([67889a6](https://github.com/jscott3201/open-control-library/commit/67889a6ea1e873122c04806ea23a9dd591ca0736))
+
+- Correct the event-counter design note: replay witnesses run through the engine's
+  commissioning verifier, not a compared `oce replay` trace. A mutant that drops only the
+  persistence term, now measured, dies at 60.5 s but not 61 s on a 60 s tick, and on a dropped
+  frame or a restart (#265). ([48bc61c](https://github.com/jscott3201/open-control-library/commit/48bc61c112ee0a5dce28d7001727e3bc7f875735))
+
+- Correct the event-counter design note: the guard's no-skip delays keep `delayOnInit = false`,
+  FCU-0001's `oldest_interval_omitted` is the one-stage-short mutant, and the AHU-0004 and
+  FCU-0001 alarm delay is fixed, not a card parameter (#266). ([307f050](https://github.com/jscott3201/open-control-library/commit/307f0503fe0d78fbe177e58b03e144638c276237))
+
+- Correct the event-counter design note: W + 2·Ts bounds start-up NO_EVAL only on a host at
+  Ts, a faster host can add up to two frames, a start inside the first sample period is a start
+  at another time, and PMP-0004's `SampleTrigger` mutant is now run and caught (#267). ([885a71a](https://github.com/jscott3201/open-control-library/commit/885a71ae5bf712ed3314d44d5cf994259cddb6d0))
+
+- HW-0012's source note now says RTU-0001 and TOWER-0003 compare sampled window counts as
+  Integers, not Real values (#267). ([15707e3](https://github.com/jscott3201/open-control-library/commit/15707e3bf031f35143b5d7a7598d5a6e431909b8))
+
 ## [0.3.0] - 2026-12-13
 
 ### Release highlights
@@ -804,7 +1151,8 @@ they differ.
   by a single `CI OK` status. The Forgejo workflow is removed; GitHub is the
   primary forge.
 
-[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/jscott3201/open-control-library/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/jscott3201/open-control-library/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jscott3201/open-control-library/releases/tag/v0.2.0
 [0.1.0]: https://github.com/jscott3201/open-control-library/releases/tag/v0.1.0

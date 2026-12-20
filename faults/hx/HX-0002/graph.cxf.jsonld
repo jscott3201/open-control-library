@@ -52,7 +52,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:hx_0002.primaryLow",
@@ -413,6 +413,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Enable_Command\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Heat_Exchanger\\\",\\\"label\\\":\\\"exchange_cmd\\\",\\\"name\\\":\\\"Enable_Command\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedActuatableProperty with Binary-OnOff on the HydronicHeatExchanger or final exchange sequence\\\",\\\"property_class\\\":\\\"EnumeratedActuatableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hx_0002.primaryCandidate.u1"
@@ -428,6 +429,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Heat_Exchanger\\\",\\\"label\\\":\\\"primary_flow\\\",\\\"name\\\":\\\"Primary_Water_Flow_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Water\\\",\\\"pattern\\\":\\\"FlowSensor observes a QuantifiableObservableProperty at the HydronicHeatExchanger primary connection-point pair\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"VolumeFlowRate\\\",\\\"unit\\\":\\\"L-PER-SEC\\\"},\\\"sourceUnit\\\":\\\"L/s\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/L-PER-SEC\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hx_0002.primaryLow.u"
@@ -440,6 +442,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Heat_Exchanger\\\",\\\"label\\\":\\\"secondary_flow\\\",\\\"name\\\":\\\"Secondary_Water_Flow_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Water\\\",\\\"pattern\\\":\\\"FlowSensor observes a QuantifiableObservableProperty at the HydronicHeatExchanger secondary connection-point pair\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"VolumeFlowRate\\\",\\\"unit\\\":\\\"L-PER-SEC\\\"},\\\"sourceUnit\\\":\\\"L/s\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/L-PER-SEC\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hx_0002.secondaryLow.u"
@@ -451,21 +454,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while either side-specific missing-flow diagnostic has matured\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hx_0002.yPrimaryFlowMissing",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yPrimaryFlowMissing\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Delayed diagnostic direction flag; true when final exchange command is active and primary flow remains below its floor for alarm_delay. False never means NO_EVAL\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hx_0002.ySecondaryFlowMissing",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"ySecondaryFlowMissing\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Delayed diagnostic direction flag for the secondary side; false never means NO_EVAL\"}]"
     }
   ]
 }

@@ -60,8 +60,8 @@ energy_impact:
   runtime_estimation: "QUALITATIVE_ONLY. Disagreement hours measure diagnostic exposure, not energy waste."
 emissions: {scope: "1/2", method: QUALITATIVE_EMISSIONS}
 verified:
-  content_id: "oce:canon1:2e345d9393cd5683c9e990b31a848484c31f965b14947f758f531f5026fa48a0"
-  engine_version: "0.9.0"
+  content_id: "oce:canon1:ed749872d84687fa5abb288885c2e5aee887dd06b9254979167b901e30910b3c"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:5694ba602d51f77e3a193a432a72fb39"
   mutants: { caught: 3, total: 3 }
 ---

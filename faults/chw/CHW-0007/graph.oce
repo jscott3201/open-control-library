@@ -1,13 +1,13 @@
 sequence chw_0007
 derived_from none
-in Leaving_Chilled_Water_Temperature_Sensor : Real
-in Leaving_Chilled_Water_Temperature_Setpoint : Real
-in Run_Status : Boolean
-in Chiller_Load_Sensor : Real
-out yFault : Boolean
-out yTooWarm : Boolean
-out yTooCold : Boolean
-out yLoadOk : Boolean
+in Leaving_Chilled_Water_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Leaving_Chilled_Water_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"label\":\"chwst\",\"name\":\"Leaving_Chilled_Water_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Water-ChilledWater\",\"pattern\":\"QuantifiableObservableProperty on the CHW leaving connection point\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"degC\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Leaving_Chilled_Water_Temperature_Setpoint : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Leaving_Chilled_Water_Temperature_Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"label\":\"chwst_sp\",\"name\":\"Leaving_Chilled_Water_Temperature_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Water-ChilledWater\",\"pattern\":\"QuantifiableActuatableProperty on the CHW loop via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"degC\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Run_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Run_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"label\":\"chiller_status\",\"name\":\"Run_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Chiller via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Chiller_Load_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Chiller_Load_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Chiller\",\"label\":\"chiller_load\",\"name\":\"Chiller_Load_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"QuantifiableObservableProperty on the Chiller via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while a running, meaningfully loaded chiller has remained outside either side of the active CHWST band for sustained_duration")
+out yTooWarm : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yTooWarm\"}") @record("OCL-Output","1","text/plain","Diagnostic direction flag — true when the chiller is running, yLoadOk is true and leaving-water temperature is more than tracking_error above setpoint")
+out yTooCold : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yTooCold\"}") @record("OCL-Output","1","text/plain","Diagnostic direction flag — true when the chiller is running, yLoadOk is true and leaving-water temperature is more than tracking_error below setpoint")
+out yLoadOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yLoadOk\"}") @record("OCL-Output","1","text/plain","Evaluability flag — true only when chiller_load is strictly above minimum_load; false means NO_EVAL")
 block error = CDL.Reals.Subtract
 block negate = CDL.Reals.MultiplyByParameter(k = -1.0)
 block loadOk = CDL.Reals.GreaterThreshold(t = 20.0)

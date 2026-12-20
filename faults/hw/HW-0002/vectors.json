@@ -16,6 +16,10 @@
     {
       "path": "mutants/efficiency_ratio_reversed.cxf.jsonld",
       "description": "Computes fuel input per unit of useful heat instead of useful heat per unit of fuel."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Swaps the divide guard's branches: divides by 1 while the rule can judge and by the raw divisor while it cannot."
     }
   ],
   "scenarios": [
@@ -216,7 +220,7 @@
     },
     {
       "name": "boiler_off_divide_by_zero",
-      "description": "The boiler is off: no fuel, no heat, and the efficiency quotient is 0/0 = NaN. Every comparison against NaN is false, so the rule is silent — but the gate is what makes that silence legible, and yFuelOk says NO_EVAL rather than leaving the host to infer it.",
+      "description": "The boiler is off: no fuel and no heat, so the raw divisor is exactly zero. yFuelOk is false, so the guard divides by 1 instead of the raw divisor and the quotient stays finite: a host in Checked execution accepts every frame. The guarded efficiency of 0 reads as a shortfall, and the gate holds yFault down; yFuelOk says NO_EVAL rather than leaving the host to infer it.",
       "inputs": {
         "Firing_Rate_Sensor": 0.0,
         "Fuel_Input_Power": 0.0,

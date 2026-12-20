@@ -88,7 +88,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:hp_0006.subcool",
@@ -942,6 +942,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Evaporating_Refrigerant_Saturation_Temperature\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#EvaporatingSaturationTemperature\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Pressure_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Temperature_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#HVAC_Equipment\\\",\\\"label\\\":\\\"evap_sat_temp\\\",\\\"name\\\":\\\"Evaporating_Refrigerant_Saturation_Temperature\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Constituent-Refrigerant\\\",\\\"pattern\\\":\\\"Function hasOutput a QuantifiableProperty derived from refrigerant pressure and a refrigerant-specific pressure-temperature relation\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hp_0006.evapRise.u1"
@@ -954,6 +955,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Condensing_Refrigerant_Saturation_Temperature\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#SaturationTemperatureFromPressure\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Pressure_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#HVAC_Equipment\\\",\\\"label\\\":\\\"cond_sat_temp\\\",\\\"name\\\":\\\"Condensing_Refrigerant_Saturation_Temperature\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Constituent-Refrigerant\\\",\\\"pattern\\\":\\\"Function hasOutput a QuantifiableProperty derived from refrigerant pressure and a refrigerant-specific pressure-temperature relation\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hp_0006.subcool.u1"
@@ -969,6 +971,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#HVAC_Equipment\\\",\\\"label\\\":\\\"comp_discharge_temp\\\",\\\"name\\\":\\\"Compressor_Discharge_Refrigerant_Temperature_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Constituent-Refrigerant\\\",\\\"pattern\\\":\\\"Sensor observes a QuantifiableObservableProperty at the Compressor discharge ConnectionPoint\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hp_0006.dschRise.u1"
@@ -981,6 +984,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#HVAC_Equipment\\\",\\\"label\\\":\\\"liquid_temp\\\",\\\"name\\\":\\\"Liquid_Line_Refrigerant_Temperature_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Constituent-Refrigerant\\\",\\\"pattern\\\":\\\"Sensor observes a QuantifiableObservableProperty at the condenser liquid-line outlet ConnectionPoint\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Temperature\\\",\\\"unit\\\":\\\"DEG_C\\\"},\\\"sourceUnit\\\":\\\"\u00b0C\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/DEG_C\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:hp_0006.subcool.u2"
@@ -992,14 +996,16 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while all four refrigerant-side deviations \u2014 evaporating and discharge temperature above nominal, condensing temperature and subcooling below it \u2014 have held together for at least alarm_delay\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:hp_0006.yTxvOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yTxvOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability signal \u2014 true when subcooling is above txv_control_min_subcool, the inlet condition under which the expansion valve is still compensating and the source's direction chart applies; false means NO_EVAL and the host must ignore yFault\"}]"
     }
   ]
 }

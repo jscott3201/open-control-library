@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1940 620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2360 620" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8590"/>
@@ -26,63 +26,71 @@
   <text x="275" y="230" text-anchor="middle" fill="#24292f" font-weight="bold">oatRat</text>
   <text x="275" y="248" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract</text>
 
-  <rect x="410" y="130" width="150" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="485" y="150" text-anchor="middle" fill="#24292f" font-weight="bold">oaf</text>
-  <text x="485" y="168" text-anchor="middle" fill="#57606a" font-size="11">Reals.Divide</text>
+  <rect x="830" y="130" width="150" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="905" y="150" text-anchor="middle" fill="#24292f" font-weight="bold">oaf</text>
+  <text x="905" y="168" text-anchor="middle" fill="#57606a" font-size="11">Reals.Divide</text>
 
-  <rect x="370" y="10" width="250" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="495" y="30" text-anchor="middle" fill="#24292f" font-weight="bold">designConst</text>
-  <text x="495" y="48" text-anchor="middle" fill="#57606a" font-size="11">Reals.Sources.Constant · k = 0.15</text>
+  <rect x="790" y="10" width="250" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="915" y="30" text-anchor="middle" fill="#24292f" font-weight="bold">designConst</text>
+  <text x="915" y="48" text-anchor="middle" fill="#57606a" font-size="11">Reals.Sources.Constant · k = 0.15</text>
 
-  <rect x="670" y="130" width="150" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="745" y="150" text-anchor="middle" fill="#24292f" font-weight="bold">deficit</text>
-  <text x="745" y="168" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract</text>
+  <rect x="1090" y="130" width="150" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1165" y="150" text-anchor="middle" fill="#24292f" font-weight="bold">deficit</text>
+  <text x="1165" y="168" text-anchor="middle" fill="#57606a" font-size="11">Reals.Subtract</text>
 
-  <rect x="870" y="130" width="250" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="995" y="150" text-anchor="middle" fill="#24292f" font-weight="bold">deficitBig</text>
-  <text x="995" y="168" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 0.05</text>
+  <rect x="1290" y="130" width="250" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1415" y="150" text-anchor="middle" fill="#24292f" font-weight="bold">deficitBig</text>
+  <text x="1415" y="168" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 0.05</text>
 
   <!-- evaluability chain -->
-  <rect x="410" y="300" width="110" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="465" y="320" text-anchor="middle" fill="#24292f" font-weight="bold">absDelta</text>
-  <text x="465" y="338" text-anchor="middle" fill="#57606a" font-size="11">Reals.Abs</text>
+  <rect x="830" y="300" width="110" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="885" y="320" text-anchor="middle" fill="#24292f" font-weight="bold">absDelta</text>
+  <text x="885" y="338" text-anchor="middle" fill="#57606a" font-size="11">Reals.Abs</text>
 
-  <rect x="580" y="300" width="250" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="705" y="320" text-anchor="middle" fill="#24292f" font-weight="bold">deltaOk</text>
-  <text x="705" y="338" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 6 °C</text>
+  <rect x="1000" y="300" width="250" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1125" y="320" text-anchor="middle" fill="#24292f" font-weight="bold">deltaOk</text>
+  <text x="1125" y="338" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 6 °C</text>
 
   <!-- conjunctions + persistence -->
-  <rect x="1180" y="215" width="110" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1235" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">and1</text>
-  <text x="1235" y="253" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+  <rect x="1600" y="215" width="110" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1655" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">and1</text>
+  <text x="1655" y="253" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
 
-  <rect x="1330" y="215" width="110" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1385" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">and2</text>
-  <text x="1385" y="253" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+  <rect x="1750" y="215" width="110" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1805" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">and2</text>
+  <text x="1805" y="253" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
 
-  <rect x="1480" y="215" width="110" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1535" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">gate</text>
-  <text x="1535" y="253" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+  <rect x="1900" y="215" width="110" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1955" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">gate</text>
+  <text x="1955" y="253" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
 
-  <rect x="1630" y="215" width="160" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1710" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
-  <text x="1710" y="253" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 1800 s</text>
+  <rect x="2050" y="215" width="160" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="2130" y="235" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
+  <text x="2130" y="253" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 1800 s</text>
 
   <!-- boundary outputs -->
-  <rect x="1830" y="225" width="90" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
-  <text x="1875" y="244" text-anchor="middle" fill="#7f1d1d">yFault</text>
-  <rect x="1480" y="530" width="180" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
-  <text x="1570" y="549" text-anchor="middle" fill="#78350f">yTempDeltaOk</text>
+  <rect x="2250" y="225" width="90" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="2295" y="244" text-anchor="middle" fill="#7f1d1d">yFault</text>
+  <rect x="1900" y="530" width="180" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
+  <text x="1990" y="549" text-anchor="middle" fill="#78350f">yTempDeltaOk</text>
 
   <!-- fan-out trunks -->
+  <!-- divide guard: the divisor while the rule can judge, else 1 -->
+  <rect x="400" y="241" width="220" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="510" y="261" text-anchor="middle" fill="#24292f" font-weight="bold">one</text>
+  <text x="510" y="279" text-anchor="middle" fill="#57606a" font-size="11">Reals.Sources.Constant · k = 1</text>
+  <rect x="660" y="190" width="130" height="60" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="725" y="213" text-anchor="middle" fill="#24292f" font-weight="bold">denominator</text>
+  <text x="725" y="231" text-anchor="middle" fill="#57606a" font-size="11">Reals.Switch</text>
+
   <g stroke="#7d8590" stroke-width="1.5" fill="none">
     <path d="M 152 315 H 170"/>
     <path d="M 350 235 H 375"/>
-    <path d="M 830 325 H 1450"/>
+    <path d="M 1250 325 H 1870"/>
   </g>
   <circle cx="170" cy="315" r="3" fill="#7d8590"/>
   <circle cx="375" cy="235" r="3" fill="#7d8590"/>
-  <circle cx="1450" cy="325" r="3" fill="#7d8590"/>
+  <circle cx="1870" cy="325" r="3" fill="#7d8590"/>
 
   <!-- wires -->
   <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
@@ -91,27 +99,37 @@
     <path d="M 152 195 H 185 V 223 H 198"/>
     <path d="M 170 315 V 248 H 198"/>
 
-    <path d="M 350 75 H 375 V 143 H 408"/>
-    <path d="M 375 235 V 168 H 408"/>
-    <path d="M 375 235 V 325 H 408"/>
+    <path d="M 350 75 H 375 V 143 H 828"/>
+    <path d="M 375 235 V 325 H 828"/>
 
-    <path d="M 620 35 H 650 V 143 H 668"/>
-    <path d="M 560 155 H 640 V 168 H 668"/>
-    <path d="M 820 155 H 868"/>
-    <path d="M 520 325 H 578"/>
+    <path d="M 1040 35 H 1070 V 143 H 1088"/>
+    <path d="M 980 155 H 1060 V 168 H 1088"/>
+    <path d="M 1240 155 H 1288"/>
+    <path d="M 940 325 H 998"/>
 
-    <path d="M 1120 155 H 1150 V 228 H 1178"/>
-    <path d="M 152 435 H 1160 V 253 H 1178"/>
-    <path d="M 1290 240 H 1310 V 228 H 1328"/>
-    <path d="M 152 495 H 1310 V 253 H 1328"/>
-    <path d="M 1440 240 H 1462 V 228 H 1478"/>
-    <path d="M 1450 325 V 253 H 1478"/>
-    <path d="M 1450 325 V 545 H 1478"/>
+    <path d="M 1540 155 H 1570 V 228 H 1598"/>
+    <path d="M 152 435 H 1580 V 253 H 1598"/>
+    <path d="M 1710 240 H 1730 V 228 H 1748"/>
+    <path d="M 152 495 H 1730 V 253 H 1748"/>
+    <path d="M 1860 240 H 1882 V 228 H 1898"/>
+    <path d="M 1870 325 V 253 H 1898"/>
+    <path d="M 1870 325 V 545 H 1898"/>
 
-    <path d="M 1590 240 H 1628"/>
-    <path d="M 1790 240 H 1828"/>
+    <path d="M 2010 240 H 2048"/>
+    <path d="M 2210 240 H 2248"/>
+
+    <path d="M 375 235 V 207 H 658"/>
+    <path d="M 620 266 H 640 V 233 H 658"/>
+    <path d="M 790 220 H 810 V 168 H 828"/>
+    <path d="M 1290 325 V 275 H 725 V 252"/>
   </g>
 
   <!-- annotation -->
-  <text x="1680" y="549" fill="#7d8590" font-size="11">false ⇒ NO_EVAL</text>
+  <text x="2100" y="549" fill="#7d8590" font-size="11">false ⇒ NO_EVAL</text>
+  <circle cx="1290" cy="325" r="3" fill="#7d8590"/>
+  <g fill="#7d8590" font-size="9">
+    <text x="664" y="210">u1</text>
+    <text x="664" y="236">u3</text>
+    <text x="729" y="246">u2</text>
+  </g>
 </svg>

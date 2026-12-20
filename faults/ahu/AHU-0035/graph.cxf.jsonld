@@ -34,7 +34,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0035.dmprHigh",
@@ -243,6 +243,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Zone_Damper_Open_Fraction\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#FractionAboveThreshold\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Damper_Position_Command\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"zone_dmpr_fraction_open\\\",\\\"name\\\":\\\"Zone_Damper_Open_Fraction\\\",\\\"provisional\\\":true,\\\"sourceUnit\\\":\\\"1\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/UNITLESS\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0035.dmprHigh.u"
@@ -255,6 +256,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Zone_Reheat_Fraction\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#FractionAboveThreshold\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Valve_Position_Command\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"zone_reheat_fraction\\\",\\\"name\\\":\\\"Zone_Reheat_Fraction\\\",\\\"provisional\\\":true,\\\"sourceUnit\\\":\\\"1\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/UNITLESS\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0035.rhtLow.u"
@@ -266,7 +268,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while more than damper_fraction_threshold of zones have held their dampers above the host's high-open counting threshold with fewer than reheat_fraction_threshold of zones reheating, for at least alarm_delay\"}]"
     }
   ]
 }

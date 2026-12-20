@@ -10,8 +10,8 @@
       "caught": 3,
       "entries": [
         {
-          "content_id": "oce:canon1:c4cd02dacb294e05793d22e53ca403a228a45dc91a8e1e8c974578f6e42ede4d",
-          "digest": "fnv1a128:71c268cb52e5e2518528a391f8b368e4",
+          "content_id": "oce:canon1:3a4d13cf8f31c47514f86118c702297def6adb86d93a87f8bb10efdbcff50c3c",
+          "digest": "fnv1a128:337e548d2b18c94e215164d2154b2231",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:9f24c2fd9546e5fa5011d2c03ba1c4e73dbdcb1cd9e21f846bc625ff911a68d7",
-          "digest": "fnv1a128:06dd5fabec502a19e1c298ecb45cf1e0",
+          "content_id": "oce:canon1:425e528a19588ec38fbb7fabc769aac4a9c27ca94d149d0061c97397fbac7a2b",
+          "digest": "fnv1a128:c89ec0bc5777b4784a7c60eab7b26245",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:0a207e36c62a8e5e22b2338af464dcc8c304dc811d600e1e6aab6237e03cd127",
-          "digest": "fnv1a128:b577f46b9c84e29e6082222f354deda6",
+          "content_id": "oce:canon1:971168f1d13ac48100ff5d802676fb2563175a0302ed3a044a8807516d622edb",
+          "digest": "fnv1a128:fd8d280b19be880b8ec64e5eb508f709",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -486,11 +486,11 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:d27a0c5bfd066ec7bc085aca2f58bb790041239aebbb69c1d8a39aed6a9065f1",
-  "engine_version": "0.9.0",
+  "content_id": "oce:canon1:51222a7268aff308f75ffcb6a15f6b8d60f08c642a13386d2f76d41e02d08eec",
+  "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:4bdc700c8085b83e31a0a7d513c325ba",
+  "receipt_id": "receipt:fnv1a128:22cff99f5cbfc48d82bd966643fc905e",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:0ca37f6325ecbda78cf5d24222df8d07",
   "timings": {

@@ -1,10 +1,10 @@
 sequence ahu_0039
 derived_from none
-in Start_Stop_Command__Supply_Fan : Boolean
-in Fan_On_Off_Status__Supply_Fan : Boolean
-out yFault : Boolean
-out yFailToStart : Boolean
-out yUnexpectedRun : Boolean
+in Start_Stop_Command__Supply_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Start_Stop_Command\",\"component\":\"https://brickschema.org/schema/Brick#Supply_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sf_cmd\",\"name\":\"Start_Stop_Command__Supply_Fan\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedActuatableProperty on the supply Fan via hasProperty\",\"property_class\":\"EnumeratedActuatableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Fan_On_Off_Status__Supply_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Supply_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sf_status\",\"name\":\"Fan_On_Off_Status__Supply_Fan\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Fan via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while either proof direction has matured — the roll-up alarm, and the signal a host should treat as NO_EVAL pressure on every fan-gated rule")
+out yFailToStart : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFailToStart\"}") @record("OCL-Output","1","text/plain","Sub-condition flag — the fan has been commanded on with no run status for start_proof_time. Diagnostic direction only; false never means NO_EVAL")
+out yUnexpectedRun : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yUnexpectedRun\"}") @record("OCL-Output","1","text/plain","Sub-condition flag — the fan has proven running against an off command for stop_proof_time. Same kind as yFailToStart; the two are mutually exclusive by construction")
 block notStatus = CDL.Logical.Not
 block notCmd = CDL.Logical.Not
 block startMismatch = CDL.Logical.And

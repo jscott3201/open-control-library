@@ -1,13 +1,15 @@
 sequence ahu_0030
 derived_from none
-in Outside_Air_Temperature_Sensor : Real
-in Return_Air_Temperature_Sensor : Real
-in Mixed_Air_Temperature_Sensor : Real
-in Valve_Position_Command__Heating_Valve : Real
-out yFault : Boolean
-out yTempDeltaOk : Boolean
+in Outside_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"belonging\":\"site\",\"class\":\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"oat\",\"name\":\"Outside_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-OutdoorAirIntake\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Return_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Return_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"rat\",\"name\":\"Return_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Return\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Mixed_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Mixed_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"mat\",\"name\":\"Mixed_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty located topologically downstream of the OA/RA mixing junction via hasObservationLocation\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Valve_Position_Command__Heating_Valve : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Valve_Position_Command\",\"component\":\"https://brickschema.org/schema/Brick#Heating_Valve\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"htg_vlv_cmd\",\"name\":\"Valve_Position_Command__Heating_Valve\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[\"Binary-Position\"],\"medium\":null,\"pattern\":\"QuantifiableActuatableProperty on the hot-water Valve via hasProperty; Actuator actuatedByProperty this command and actuates the valve\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the heating valve command has exceeded its threshold and the outdoor air fraction more than oa_excess_margin above design, for at least alarm_delay, with the temperature difference large enough to evaluate")
+out yTempDeltaOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yTempDeltaOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true when |oat − rat| exceeds min_delta; false means NO_EVAL and the host must ignore yFault")
 block matRat = CDL.Reals.Subtract
 block oatRat = CDL.Reals.Subtract
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
 block oaf = CDL.Reals.Divide
 block designConst = CDL.Reals.Sources.Constant(k = 0.15)
 block margin = CDL.Reals.Subtract
@@ -19,7 +21,10 @@ block and1 = CDL.Logical.And
 block and2 = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
 matRat.y -> oaf.u1
-oatRat.y -> oaf.u2
+oatRat.y -> denominator.u1
+deltaOk.y -> denominator.u2
+one.y -> denominator.u3
+denominator.y -> oaf.u2
 oatRat.y -> absDelta.u
 oaf.y -> margin.u1
 designConst.y -> margin.u2

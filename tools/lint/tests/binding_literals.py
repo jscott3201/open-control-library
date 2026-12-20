@@ -1,0 +1,123 @@
+"""Literal notation shared by the two sides of the offline binding fixture."""
+
+import json
+from hashlib import sha256
+from pathlib import Path
+from typing import NamedTuple
+
+ROOT = Path(__file__).resolve().parents[3]
+DATA = Path(__file__).parent / "fixtures/binding"
+BRICK = "https://brickschema.org/schema/Brick#"
+OCO = "https://w3id.org/open-control/brick#"
+UNIT = "http://qudt.org/vocab/unit/"
+SITE = "urn:example:"
+TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+FIELDS = ["class", "equipment", "selector", "sourceUnit", "unit", "derivation"]
+MODE = [
+    "G36-05-05-COOLING-AIRFLOW-SETPOINT.group_mode",
+    [
+        [1, "occupied", "OCCUPIED"],
+        [2, "cooldown", "COOLDOWN"],
+        [3, "setup", "SETUP"],
+        [4, "warmup", "WARMUP"],
+        [5, "setback", "SETBACK"],
+        [6, "unoccupied", "UNOCCUPIED"],
+    ],
+]
+
+
+def encoded(obj):
+    return (
+        json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        + "\n"
+    ).encode()
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def rows(path):
+    for line in (DATA / path).read_text(encoding="utf8").splitlines():
+        if line and not line.startswith("#"):
+            yield line.split()
+
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate {key}")
+        result[key] = value
+    return result
+
+
+def read_json(path):
+    return json.loads((ROOT / path).read_bytes(), object_pairs_hook=unique)
+
+
+def iri(word):
+    return OCO + word[2:] if word.startswith("o:") else BRICK + word
+
+
+def root(bundle):
+    return "urn:open-control-library:bundle:" + bundle.lower().replace("-", "_")
+
+
+class Term(NamedTuple):
+    family: str
+    equipment: str
+    word: str
+    selector: str
+    scale: str
+    method: str
+
+    @property
+    def name(self):
+        suffix = (
+            self.selector[1:].removeprefix("o:") if self.selector[0] in "+:=>" else ""
+        )
+        return self.word.removeprefix("o:") + ("__" + suffix if suffix else "")
+
+    def subject(self, bundle):
+        return root(bundle) + "." + self.name
+
+    @property
+    def source(self):
+        return {"zone": "z", "interface": "i"}.get(self.family, "d")
+
+
+def terms():
+    family = equipment = ""
+    for key, *parts in rows("terms.txt"):
+        if key == "@":
+            family, equipment = parts
+        else:
+            word, selector, scale, method = parts
+            yield key, Term(family, equipment, word, selector, scale, method)
+
+
+TERMS = unique(terms())
+# Literal scale and separate QUDT slot, not a conversion table.
+SCALES = {
+    "bool": ("bool", None),
+    "°C": ("°C", UNIT + "DEG_C"),
+    "degC": ("degC", UNIT + "DEG_C"),
+    "K": ("K", UNIT + "K"),
+    "Pa": ("Pa", UNIT + "PA"),
+    "kPa": ("kPa", UNIT + "KiloPA"),
+    "%": ("%", UNIT + "PERCENT"),
+    "1": ("1", UNIT + "UNITLESS"),
+    "int": ("1", UNIT + "UNITLESS"),
+    "count": ("1", UNIT + "NUM"),
+    "ratio": ("1", None),
+    "varies": ("varies", None),
+    "kW": ("kW", UNIT + "KiloW"),
+    "tons": ("tons", UNIT + "TON_FG"),
+    "L/s": ("L/s", UNIT + "L-PER-SEC"),
+    "fraction": ("1", None),
+    "temperature": ("K", None),
+    "flow": ("m3/s", None),
+    "flag": (None, None),
+    "mode": (None, None),
+}

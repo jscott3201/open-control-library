@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 4,
+      "caught": 6,
       "entries": [
         {
-          "content_id": "oce:canon1:2661eec40570e35631baf3a131ad76cab2d7f17c8d0dede983ca055c5f592783",
-          "digest": "fnv1a128:e529ae765152bebc606b823585dab3bc",
+          "content_id": "oce:canon1:9145dd23d15aa29e4e516dea4de4acbcbf688f7ebe10a1f5a850284aa60acbfe",
+          "digest": "fnv1a128:d538f773e082da6d0f72704101d99e97",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:e2a4442f8a14e264c1cf035453603115827f44e146533f0e366337fc350ac919",
-          "digest": "fnv1a128:5bf96499ffbb2c2f29a8d1879e12dd16",
+          "content_id": "oce:canon1:faca6549be5b3dd773234d4b79073ff8b838c7428ace049a75c28d2c16e413df",
+          "digest": "fnv1a128:d1f9e79954740bc131127fe2cf422277",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:1dfdd88c75b162538e0da73eae6cd049971b0aaac30a14fb1abe3835a2ab8b82",
-          "digest": "fnv1a128:9b92bed91ea2b519d6f0d39835cbf358",
+          "content_id": "oce:canon1:f3313481b7f72b0e112d0b1481477332ad7e40650101e336717b799de8e57619",
+          "digest": "fnv1a128:ad1370d06b0d04afe03aef731202685d",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -55,8 +55,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:3009b93dce959811acea6bc1214e8d1796f47aad8986bc612b44cfec4af7d8f0",
-          "digest": "fnv1a128:bdd84a96279ec5ef773ca88274df2197",
+          "content_id": "oce:canon1:f33d990c74b8d33d48563c84879b739ea4363e5ee9d7ba376c9aa852852a6ee3",
+          "digest": "fnv1a128:d8b40f6a2592bb5fa302a6b1bdf2c174",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -68,15 +68,45 @@
           "path": "mutants/count_defrost_completions.cxf.jsonld",
           "scenario": "frequency_persistence_begins_with_fifth_start",
           "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:986e7b14ba29d0612e8ea67a4151c37d1ace20a13c840c7198c0c4bccb7c9f65",
+          "digest": "fnv1a128:ec1805528e857c38918c0c52dcd36f0e",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hp_0002.yFault",
+            "t": 8700.0
+          },
+          "path": "mutants/start_one_stage_short.cxf.jsonld",
+          "scenario": "five_cycles_per_hour_is_the_first_faulted_cadence",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:56cf7eb04ce17af9de523925356d7784b4a6a9b67f5765200ab1de92543a1fce",
+          "digest": "fnv1a128:00001feab26a9cba931e7e29c29d88a7",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:hp_0002.yFault",
+            "t": 8700.0
+          },
+          "path": "mutants/start_one_stage_extra.cxf.jsonld",
+          "scenario": "seven_starts_alarm_for_one_tick",
+          "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 4
+      "total": 6
     },
     "scenarios": [
       {
-        "expectations": 1,
+        "expectations": 3,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -85,10 +115,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 41,
+          "checked": 81,
           "failed": 0,
           "masked": 0,
-          "passed": 41
+          "passed": 81
         },
         "name": "no_defrost_activity",
         "params": [],
@@ -97,7 +127,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 1,
+        "expectations": 3,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -106,10 +136,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 41,
+          "checked": 81,
           "failed": 0,
           "masked": 0,
-          "passed": 41
+          "passed": 81
         },
         "name": "normal_defrost_cadence",
         "params": [],
@@ -118,7 +148,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 1,
+        "expectations": 3,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -127,10 +157,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 41,
+          "checked": 81,
           "failed": 0,
           "masked": 0,
-          "passed": 41
+          "passed": 81
         },
         "name": "four_cycles_per_hour_is_exactly_the_threshold",
         "params": [],
@@ -139,7 +169,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 2,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -148,10 +178,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 40,
+          "checked": 80,
           "failed": 0,
           "masked": 0,
-          "passed": 40
+          "passed": 80
         },
         "name": "five_cycles_per_hour_is_the_first_faulted_cadence",
         "params": [],
@@ -160,7 +190,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 2,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -169,10 +199,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 40,
+          "checked": 80,
           "failed": 0,
           "masked": 0,
-          "passed": 40
+          "passed": 80
         },
         "name": "excessive_defrost_frequency",
         "params": [],
@@ -181,7 +211,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 2,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -190,10 +220,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 40,
+          "checked": 80,
           "failed": 0,
           "masked": 0,
-          "passed": 40
+          "passed": 80
         },
         "name": "defrost_overlong",
         "params": [],
@@ -202,7 +232,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 2,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -211,10 +241,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 40,
+          "checked": 80,
           "failed": 0,
           "masked": 0,
-          "passed": 40
+          "passed": 80
         },
         "name": "defrost_released_on_the_maturity_tick",
         "params": [],
@@ -223,7 +253,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 1,
+        "expectations": 3,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -232,10 +262,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 41,
+          "checked": 81,
           "failed": 0,
           "masked": 0,
-          "passed": 41
+          "passed": 81
         },
         "name": "defrost_released_on_the_alarm_tick",
         "params": [],
@@ -244,7 +274,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 3,
+        "expectations": 5,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -253,10 +283,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 41,
+          "checked": 81,
           "failed": 0,
           "masked": 0,
-          "passed": 41
+          "passed": 81
         },
         "name": "defrost_released_one_tick_later",
         "params": [],
@@ -265,7 +295,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 2,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -274,10 +304,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 40,
+          "checked": 80,
           "failed": 0,
           "masked": 0,
-          "passed": 40
+          "passed": 80
         },
         "name": "oat_exactly_at_the_mild_threshold",
         "params": [],
@@ -286,7 +316,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 2,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -295,33 +325,12 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 40,
+          "checked": 80,
           "failed": 0,
           "masked": 0,
-          "passed": 40
+          "passed": 80
         },
         "name": "mild_oat_advances_the_alarm",
-        "params": [],
-        "status": "pass",
-        "warnings": [],
-        "warnings_total": 0
-      },
-      {
-        "expectations": 1,
-        "failures": [],
-        "failures_total": 0,
-        "frames": {
-          "executed": 41,
-          "refused": 0,
-          "substituted": 0
-        },
-        "instants": {
-          "checked": 41,
-          "failed": 0,
-          "masked": 0,
-          "passed": 41
-        },
-        "name": "mild_oat_short_cycles_never_persist",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -337,19 +346,19 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 40,
+          "checked": 81,
           "failed": 0,
           "masked": 0,
-          "passed": 40
+          "passed": 81
         },
-        "name": "alarm_clears_when_defrost_ends",
+        "name": "mild_oat_short_cycles_never_persist",
         "params": [],
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
-        "expectations": 2,
+        "expectations": 5,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -358,12 +367,96 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 10,
+          "checked": 80,
           "failed": 0,
           "masked": 0,
-          "passed": 10
+          "passed": 80
+        },
+        "name": "alarm_clears_when_defrost_ends",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 41,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 50,
+          "failed": 0,
+          "masked": 0,
+          "passed": 50
         },
         "name": "frequency_persistence_begins_with_fifth_start",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 41,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 82,
+          "failed": 0,
+          "masked": 0,
+          "passed": 82
+        },
+        "name": "seven_starts_alarm_for_one_tick",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 41,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 81,
+          "failed": 0,
+          "masked": 0,
+          "passed": 81
+        },
+        "name": "seven_starts_one_sample_later_stay_clear",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 7,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 41,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 77,
+          "failed": 0,
+          "masked": 0,
+          "passed": 77
+        },
+        "name": "alarm_clears_and_returns",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -374,21 +467,21 @@
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 574,
+        "executed": 697,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 536,
+        "checked": 1336,
         "failed": 0,
         "masked": 0,
-        "passed": 536
+        "passed": 1336
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 14,
-        "total": 14
+        "pass": 17,
+        "total": 17
       },
       "warnings": 0
     }
@@ -396,13 +489,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:34b2114c8e93d25ed821c8f51986562dbfa04735fc76c3541b49a8adeea1e6ce",
-  "engine_version": "0.9.0",
+  "content_id": "oce:canon1:e80af9fa2c2bb18c33b5f8bc890b68f9b7a4e594714ff8ae49ae46a3d70bd53e",
+  "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:4df6dd860d945771f811752164b9e490",
+  "receipt_id": "receipt:fnv1a128:afe1a8173c4bc42d5993b3db3662c6f5",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:23bbad34106b63f478fec75aaa4570b9",
+  "spec_id": "spec:fnv1a128:c84ae2ed5f59d27f551050c22b4a3efc",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

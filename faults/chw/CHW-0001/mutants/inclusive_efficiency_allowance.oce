@@ -8,6 +8,8 @@ in Leaving_Chilled_Water_Temperature_Sensor : Real
 out yFault : Boolean
 out yLoadOk : Boolean
 out yTonsOk : Boolean
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
 block kwPerTon = CDL.Reals.Divide
 block loadTerm = CDL.Reals.MultiplyByParameter(k = 0.0025)
 block cwstTerm = CDL.Reals.MultiplyByParameter(k = 0.01)
@@ -41,7 +43,10 @@ gateLoad.y -> gateTons.u1
 gateTons.y -> persist.u
 persist.y -> yFault
 Active_Power_Sensor -> kwPerTon.u1
-Thermal_Power_Sensor -> kwPerTon.u2
+Thermal_Power_Sensor -> denominator.u1
+tonsOk.y -> denominator.u2
+one.y -> denominator.u3
+denominator.y -> kwPerTon.u2
 Thermal_Power_Sensor -> tonsOk.u
 Chiller_Load_Sensor -> loadTerm.u
 Chiller_Load_Sensor -> loadOk.u

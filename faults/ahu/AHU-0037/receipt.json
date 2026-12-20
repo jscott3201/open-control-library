@@ -10,8 +10,8 @@
       "caught": 4,
       "entries": [
         {
-          "content_id": "oce:canon1:275288ed6ea2dc87791805b38d5548158fd8dac89b252e891f103e56afd7911a",
-          "digest": "fnv1a128:294eb3e32ca58f8e991674b6639d2ddd",
+          "content_id": "oce:canon1:d6720e8a5b00a59c3d0e5f78ea79d05b03f4fa6b17b17f56a6b0814f881b2a40",
+          "digest": "fnv1a128:e69a4f21a1f4e22b03b72cb6bd877d92",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:436cd4cc1cfdb50cc08408b50a5f83f3e6c189f1f6ef4616c3f4150af8b82f49",
-          "digest": "fnv1a128:22324d07b829423e797a2eb45928e6f7",
+          "content_id": "oce:canon1:3d3ee54ee5050976547f951699824b12fcabff69d2498b1dbf65174f2e5405a8",
+          "digest": "fnv1a128:50e6540ec615ce4d92a2420d80cfaf86",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:3f60e5753b83ca3c8ca20e053310af07f592c3f4d180a29afe4fa2e890b137da",
-          "digest": "fnv1a128:44264024ba8e7f223652153fe33ec772",
+          "content_id": "oce:canon1:512de8a6e8c1b30859c2a81b285349157e0e394eafb8d2727c2d6f19e08498d0",
+          "digest": "fnv1a128:f8a39cea23e219c6c354b19c5e2cc647",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -55,8 +55,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:e1daba1708212f934963c3b88a1d43eabca0d0424fc7847d90b8f71f02adfc52",
-          "digest": "fnv1a128:2aba55997c18e71cbcec0aa73b450653",
+          "content_id": "oce:canon1:6050a3dd1c885828922b13acddd91625b37611c8aac226d2e3f865ae0b0ac0c7",
+          "digest": "fnv1a128:2d2172344606de778d0aedb3e9778616",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -333,11 +333,11 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:3353613ddc3f14cf439f0845da3f01b04f25e9ad8a966d833d59ff60c020cb2f",
-  "engine_version": "0.9.0",
+  "content_id": "oce:canon1:dcdb93a46d623a887e4d4efe9cc1ddb6e8d476027109e8cc912c82bf0cb5c677",
+  "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:750da1a714d6eed25b5d70065822e8e0",
+  "receipt_id": "receipt:fnv1a128:89ac55820e1879eeba812e7916ed65a5",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:aabd3aba0a1676e527ef4f58bfe764ab",
   "timings": {

@@ -54,8 +54,8 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:d10580e405afc25ae7ce37eabcfd1d3ee6ab8d3fef95dd97e8e826ac525d65f6"
-  engine_version: "0.9.0"
+  content_id: "oce:canon1:d85fca868830817c036523ac6abdad048067789452cd102d02a46282189cbae0"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:e2c968039142f83654ee20f02efd638e"
   mutants: { caught: 3, total: 3 }
 ---

@@ -52,7 +52,7 @@ params:
   elec_power_min:
     default: 0.5
     unit: kW
-    description: Minimum compressor draw for evaluation. At or below the floor the graph suppresses the verdict; both meters at zero give NaN, while zero heat at a positive standby draw gives COP zero. Retune to the smallest real compressor draw the unit produces at minimum capacity.
+    description: Minimum compressor draw for evaluation. At or below the floor the graph suppresses the verdict and divides by 1 kW instead of the draw, so a stopped compressor never reaches the division; zero heat at a positive standby draw would read as COP zero. Retune to the smallest real compressor draw the unit produces at minimum capacity.
     cxf: pwrOk.t
   alarm_delay:
     default: 3600.0
@@ -68,10 +68,10 @@ emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:5e74129855e2110393c039d14d34a694c367615feaecb9d9659e97f49fa1000d"
-  engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:ac64ea8a424b1c2ff76272a0d2a5ecd0"
-  mutants: { caught: 3, total: 3 }
+  content_id: "oce:canon1:9eab7c19a1ed08eba2b2d6ad07f6fa90ef6deddfa2029a15531333b56bbb22bc"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:dd4590db9d2a797251d06f8710659ff2"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -90,11 +90,12 @@ wrong on its own.
 ## Detection Logic
 
 ```
-measured_cop = thermal_power / elec_power
+yPowerOk     = elec_power > elec_power_min          (false ⇒ host reports NO_EVAL)
+denominator  = elec_power if yPowerOk else 1 kW
+measured_cop = thermal_power / denominator
 expected_cop = cop_baseline_slope × oat + cop_baseline_intercept
 allowed_cop  = cop_ratio_threshold × expected_cop
 
-yPowerOk = elec_power > elec_power_min          (false ⇒ host reports NO_EVAL)
 yFault   = measured_cop < allowed_cop AND yPowerOk,
            sustained continuously for alarm_delay
 ```
@@ -107,11 +108,15 @@ Block graph (`graph.cxf.jsonld`):
 tolerance, so both the slope and intercept of the alarm threshold scale with the fitted line.
 
 `cop` is the rule's only division and its denominator goes to zero every time
-the compressor stops; `pwrOk` gates the verdict on compressor draw. With both meters at zero the quotient
-is NaN; with a standby trickle and no heat output it is a clean, believable
-0.0 — the more dangerous case, since nothing downstream would flag it. `pwrOk`
-drives both the boundary output `yPowerOk` and `gate`, so a unit below the floor
-holds `yFault` down and the host reads the silence as NO_EVAL, not healthy.
+the compressor stops. `pwrOk` gates the verdict on compressor draw and guards
+the division before it: at or below the floor `denominator` replaces the draw
+with 1 kW, so a stopped compressor never reaches `cop` and a host in Checked
+execution never has a frame refused there; above the floor the draw passes
+through unchanged. Ungated, a standby trickle with no heat output would give a
+clean, believable COP of 0.0 — the more dangerous case, since nothing
+downstream would flag it. `pwrOk` drives both the boundary output `yPowerOk`
+and `gate`, so a unit below the floor holds `yFault` down and the host reads
+the silence as NO_EVAL, not healthy.
 
 The comparison is strict, so a unit exactly on the allowed line reads healthy.
 `persist` requires 60 continuous minutes of shortfall — long enough to ride out
@@ -175,6 +180,14 @@ more than the annual average kWh figure suggests.
   inputs belongs in the graph as a boundary output. The 0.5 kW default suits a
   small commercial packaged unit — raise it for a large compressor, lower it for
   a variable-speed unit that genuinely modulates below it.
+- **The divisor is guarded before the division, on `yPowerOk`.** Checked
+  execution, the engine's host default, checks every active block equation and
+  refuses a frame whose quotient is non-finite, so gating after the division
+  cannot help
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)).
+  `denominator` substitutes 1 kW for the compressor draw while the rule cannot
+  judge; above `elec_power_min` the divisor passes through and the verdict is
+  the unguarded graph's.
 - **`min_runtime_for_eval` (15 min) and `learning_period_days` (14 d) stay host
   preconditions.** Both gate on things outside the graph's view: time since a
   capacity transition, and an offline fitting run. The 60-minute `alarm_delay`

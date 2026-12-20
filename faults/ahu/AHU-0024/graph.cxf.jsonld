@@ -109,7 +109,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0024.zero",
@@ -1366,6 +1366,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Integer"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#SoftwareSignal\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse.\\\",\\\"inputs\\\":[]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"local_day\\\",\\\"name\\\":\\\"SoftwareSignal__local_day\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively.\\\",\\\"name\\\":\\\"local_day\\\"},\\\"sourceUnit\\\":\\\"1\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/UNITLESS\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0024.dayNumber.u"
@@ -1378,6 +1379,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#SoftwareSignal\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point.\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Setpoint\\\",\\\"https://brickschema.org/schema/Brick#Supply_Air_Static_Pressure_Setpoint\\\",\\\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\\\",\\\"https://brickschema.org/schema/Brick#Speed_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"sample_ok\\\",\\\"name\\\":\\\"SoftwareSignal__sample_ok\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"AHU-0023, AHU-0024: Pair the site's civil day with the sample gate for this instance's supply temperature or static pressure setpoint respectively.\\\",\\\"name\\\":\\\"sample_ok\\\"},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0024.nextCount.u2"
@@ -1396,6 +1398,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Supply_Air_Static_Pressure_Setpoint\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"dsp_sp\\\",\\\"name\\\":\\\"Supply_Air_Static_Pressure_Setpoint\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Setpoint\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"QuantifiableActuatableProperty with qudt:isDeltaQuantity true on the supply duct ConnectionPoint, linked via hasSetpoint from dsp\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"GaugePressure\\\",\\\"unit\\\":\\\"PA\\\"},\\\"sourceUnit\\\":\\\"Pa\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PA\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0024.withLow.u2"
@@ -1416,14 +1419,16 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yDayOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True for the close tick of a sufficiently sampled previous day; otherwise there is no daily verdict.\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0024.yFault",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True on an evaluable close when the previous day's accepted duct pressure setpoints spanned less than 62.2722275 Pa.\"}]"
     }
   ]
 }

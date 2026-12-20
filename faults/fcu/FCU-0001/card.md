@@ -23,40 +23,20 @@ suppressed_by: []
 related: [AHU-0004, FCU-0006]
 playbooks: [fcu-faults]
 operating_states: "OS 1–4 (all)"
-preconditions: "The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every unit whose state moved, across the whole building at once. count_scale must equal count_window divided by the host's tick interval; the shipped 20.0 is right only on a 180 s tick, and a wrong value produces a plausible number rather than an error (see Deviations). The host tick must sit inside 57.15 s ≤ dt ≤ 450 s for the count to be both retained and reachable. Operator activity is not a fault: commissioning, manual mode forcing, and scheduled occupancy testing must be excluded host-side, since a deliberate mode change counts the same as an oscillation — this matters more on an FCU than on an AHU, because a guest or tenant at a wall thermostat produces exactly that signal. Warm-up evaluability is signalled in-rule by yWindowFull: while it is false the count is an extrapolated rate rather than a completed-hour count, and the verdict is NO_EVAL, not healthy. The same is true whenever any gate above is unmet."
+preconditions: "The host must deliver a frame at every 180 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7380 s); it is false for the first hour after a start at t = 0, and for 7560 s after a start at any other time without a snapshot. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every unit whose state moved, across the whole building at once. Operator activity is not a fault: commissioning, manual mode forcing, and scheduled occupancy testing must be excluded host-side, since a deliberate mode change counts the same as an oscillation — this matters more on an FCU than on an AHU, because a guest or tenant at a wall thermostat produces exactly that signal. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Operating_Mode_Status
 outputs:
   - name: yFault
-    description: True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay, counted over a window that has actually filled
-  - name: yWindowFull
-    description: Evaluability signal — true once model time has reached count_window, which is the tick the moving average starts dividing by the window rather than by elapsed time; false means NO_EVAL and the host must ignore yFault
+    description: True while the number of operating-state changes in the trailing hour, counted at 180 s sample instants over a window that has filled, has stayed above os_max for one hour; read it only while yWindowValid is true
+  - name: yWindowValid
+    description: Evaluability output; true once the first hour's window has filled and no 180 s sample instant has been skipped for the window plus the alarm delay. False means NO_EVAL and yFault is uninterpretable
 params:
-  initial_operating_state:
-    default: 0
-    unit: "1"
-    description: Previous value of operating_state used for the first sample.
-    cxf: chg.pre_u_start
   os_max:
-    default: 7.0
+    default: 7
     unit: "1/h"
-    description: Transitions per hour above which the unit counts as unstable rather than load-following (the chapter's OS_MAX, and G36's ΔOS MAX)
+    description: Changes per hour above which the unit counts as unstable rather than load-following (the chapter's OS_MAX, and G36's ΔOS MAX); the count is an integer and the comparison strict, so 7 alarms on eight changes in an hour
     cxf: cntHigh.t
-  count_window:
-    default: 3600.0
-    unit: s
-    description: Trailing window the transitions are counted over (1 h). It also fixes the units of os_max and the length of the warm-up gate, so both paths must move together; a host that shortens it must retune count_scale with it and read os_max as transitions per window rather than per hour
-    cxf: [rate.delta, windowFull.delayTime]
-  count_scale:
-    default: 20.0
-    unit: "1"
-    description: "Rescales the moving average of the one-tick pulse train back into a transition count: k = count_window / host tick interval in seconds. The default 20.0 is 3600/180, correct only at a 180 s tick; a host on a different tick MUST retune this or every count is wrong by the ratio of the two intervals"
-    cxf: count.k
-  alarm_delay:
-    default: 3600.0
-    unit: s
-    description: Continuous fault persistence required before the alarm asserts (the chapter's AlarmDelay, 60 min)
-    cxf: persist.delayTime
 energy_impact:
   affected_subsystem: FCU control loop efficiency
   savings_range: 1-3% zone energy from cycling losses
@@ -66,10 +46,10 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:e0843e36f7ad697808ce10ee6ccfe8e49ff08c8e02990516f3109d539ddb42df"
-  engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:853097e61586682417726dcd4493ded3"
-  mutants: { caught: 5, total: 5 }
+  content_id: "oce:canon1:d6381da99693c44dadd2256c204f5ecab1ff261435a17c0da61478155f6f6cde"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:9360c08d0f24ebe148482bbe1f6ccbb6"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -84,16 +64,19 @@ cools air that was being warmed a minute ago, so the energy goes into work that
 cancels itself. On one unit the numbers are small, which is exactly why the
 fault survives: a building with three hundred FCUs has some number oscillating
 right now and the only way to find them is to count. This is AHU-0004's rule
-at zone scale, on faster equipment, which is why the tick band and the warm-up
-gate are stricter here.
+at zone scale, on faster equipment, which is why it samples every 180 s and
+waits for a completed hour.
 
 ## Detection Logic
 
 ```
-pulse        = (operating_state ≠ previous tick's operating_state)   one tick wide
-count        = MovingAverage(pulse, count_window) × count_scale      transitions in the trailing hour
-yWindowFull  = model time ≥ count_window                             (false ⇒ host reports NO_EVAL)
-yFault       = (count > os_max AND yWindowFull), sustained continuously for alarm_delay
+count        = changes of operating_state in ((k − 20)·180 s, k·180 s],
+               held from the sample instant k·180 s to the next
+high         = count > os_max, while no 180 s sample instant has been skipped for an hour,
+               once an hour has passed since start
+yFault       = high, sustained continuously for 3600 s
+yWindowValid = an hour since start, and no sample instant skipped for 7200 s
+                                                    (false ⇒ host reports NO_EVAL)
 ```
 
 Block graph (`graph.cxf.jsonld`):
@@ -102,20 +85,42 @@ Block graph (`graph.cxf.jsonld`):
 
 `chg` asks only whether the state value moved; its `up` and `down` outputs are
 declared for completeness and left unconnected, since which state the unit moved
-to says nothing about whether it is oscillating. `Reals.MovingAverage` is a
-continuous-time integral mean, so a one-tick pulse encloses one tick interval of
-area and `count_scale = count_window / dt` converts the pulse average back into
-a transition count — making `count_scale` a property of the host's clock rather
-than of the building, with a legal tick band at both ends (see Deviations).
-`cntHigh` is strict: exactly seven transitions an hour reads clear, eight
-alarms, and the arithmetic lands on the boundary exactly. The top branch is what
-AHU-0004 does not have: `alwaysOn` → `windowFull` goes true at exactly
-t = 3600 s, the instant the moving average stops dividing by elapsed time and
-starts dividing by the window. It gates the alarm and leaves the block as
-`yWindowFull`, so a host that reads it learns the difference between "not
-faulted" and "cannot tell yet". The earliest possible assertion is therefore
-7200 s: one hour to fill the window, one hour of sustained excess. Both delays
-carry `delayOnInit = true`.
+to says nothing about whether it is oscillating. `changeCount`, an
+`Integers.OnCounter` whose reset is a constant false, counts every change since
+start. `changeNow` samples that count at each 180 s instant and the twenty
+`UnitDelay` stages hold it one to twenty instants back, so `changeInWindow`,
+the count now less the count twenty instants ago, is the number of changes in
+the trailing hour as of the latest sample instant. It is a difference of two
+whole counts, exact, and `cntHigh` compares it as an Integer and strictly:
+exactly seven changes in an hour reads clear and eight alarms.
+
+`gate` is what AHU-0004 does not have: the count's high reaches `persist` only
+once `guardFull`, true from 3600 s, says the first hour has filled. The
+earliest possible assertion is therefore 7200 s: one hour to fill the window,
+one hour of sustained excess.
+
+The second chain is the guard. `guardIndex` turns the host's clock into the
+index of the current 180 s sample period, and `guardStep` is how far that
+index moved between two samples: 1 when every sample instant got its frame. A
+frame interval that holds two sample instants shifts the register once for
+both, so the oldest stage is older than an hour and the window over-counts
+until the gap has left it. The guard reads that step of 2 or more as a skip.
+`guardNoSkip` keeps the count's high off `persist` for an hour after a skip,
+and `yWindowValid` stays false for the window, one sample period and the alarm
+delay, 7380 s, so a persistence timer that the skip restarted cannot report
+clear while the true verdict is an alarm. A host that reads `yWindowValid`
+learns the difference between "not faulted" and "cannot tell".
+
+The sample period (180 s), the twenty stages, the window (3600 s) and the
+alarm delay (3600 s) are literals in the graph, not card parameters. A sample
+period on its own would silently give a window of twenty times the new period,
+and the guard's held delay, `guardNoSkipHeld`, is the window plus the alarm
+delay, 7200 s: an alarm delay retuned on its own would leave `yWindowValid`
+true for the difference while a restarted timer reads clear. A site that needs
+another sample period, window or alarm delay asks for a variant of this rule.
+[Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228)
+asks for the derived parameter that would let one card parameter set both
+delays.
 
 ## Possible Diagnoses
 
@@ -159,80 +164,91 @@ basis: N/A.
   carries for the purpose. Only transitions are consumed and no value is ever
   interpreted, so any stable enumeration binds — the dictionary recommends G36
   §5.22's OS#1–#4 index and requires only that the encoding not change.
-- **Rolling count built from a moving average, because the block set has no
-  windowed counter.** `Integers.OnCounter` counts monotonically from a reset, so
-  a trailing-hour count would need a host-driven hourly reset — a tumbling count
-  whose verdict depends on where the hour boundary fell.
-- **`count_scale` is coupled to the host's tick interval, and the default is not
-  AHU-0004's.** `k = count_window / dt`, and 20.0 is correct only at a 180 s
-  tick; AHU-0004 ships 12.0 for a 300 s tick, and copying a `count_scale`
-  between the two cards is the most likely way to deploy this wrong. The failure
-  is silent: an FCU changing state 20 times an hour, read on a 60 s tick with
-  `count_scale` left at 20.0, reports a steady 6.7 per hour and never alarms.
-- **The legal tick band is 57.15 s ≤ dt ≤ 450 s, and both ends bite.** The lower
-  end is the `MovingAverage` ring — 64 checkpoints, of which a window retains
-  `count_window/dt + 1`, so `dt ≥ 3600/63`; past it the block silently drops the
-  oldest in-window sample, shortening the window and inflating the count. The
-  upper end is the change counter: at most one transition per tick, so a strict
-  `count > 7` needs `dt ≤ 3600/8 = 450 s` for 8 to be reachable.
-- **AHU-0004 states the ring bound as 56.25 s (3600/64); the correct figure is
-  57.15 s (3600/63).** The retained set includes one checkpoint at or before the
-  window's trailing edge, so a window spanning `n` ticks needs `n + 1` slots.
-  The difference matters only within a second of the bound.
+- **A trailing-hour count read at 180 s sample instants, because the block set
+  has no windowed counter.** `Integers.OnCounter` counts from start, and the
+  register differences it against its own samples, so the count is rolling,
+  not the tumbling count a host-driven hourly reset would give. A change enters
+  the count at the first sample instant at or after it and leaves twenty
+  instants later. On a host that frames faster than 180 s, an onset or a clear
+  is therefore reported up to one sample period, less one frame, late.
+- **The clock condition replaces `count_scale` and its tick band.** The host
+  must deliver a frame at every 180 s sample instant or more often
+  (preconditions). A faster host keeps the 180 s resolution and needs no
+  setting, so the silent failure of a `count_scale` copied from AHU-0004 is
+  gone. A slower host or a dropped frame skips a sample instant, and the count
+  over-counts until the gap has left the register, so a clear verdict stays
+  trustworthy and an alarm does not. The guard reads the skip, withholds the
+  alarm and reports NO_EVAL for 7380 s. The witnesses under
+  `evidence/FCU-0001/witnesses/` run the rule at 60 s, 184 s and 360 s frames,
+  and replay dropped frames, a gap, a restart, jitter and float noise.
 - **A change counter aliases, and the count is clipped rather than
-  wrong-signed.** Above the ceiling the rule under-reports: at the shipped 180 s
-  tick a unit changing state every 90 s shows at most 20/h, and a state that
-  returns to its previous value within one tick shows nothing. Clipping delays
-  nothing, since the alarm path is limited by the window and the delay rather
-  than by how far above `os_max` the count sits, but a host that displays the
-  count should say it is a floor.
-- **Startup artifact (a): a spurious first-tick pulse, which costs nothing.**
-  `Integers.Change` compares against `pre_u_start` on the first tick, so a unit
-  that loads in OS#3 registers a change at t = 0. It encloses no area (`dt` is
-  zero on the first tick) and never reaches the count. The card exposes `chg.pre_u_start` as
-  `initial_operating_state`, with a default of 0.
-- **Startup artifact (b): the first hour reads as a rate, and here the graph
-  handles it rather than the host.** While `t < count_window` the moving average
-  divides by elapsed time, so two changes in the first six minutes read as 20/h.
-  AHU-0004 leaves that to a precondition; this card computes the condition in
-  the graph because it is computable, and `gate` keeps the extrapolated rate off
-  the persistence clock until the window has filled.
-- **The window gate makes this rule slower than AHU-0004, deliberately.**
-  Earliest assertion is `count_window + alarm_delay` = 7200 s, where AHU-0004
-  can assert at 3900 s on a first-hour extrapolation its frontmatter then tells
-  the host to discard. Requiring a completed hour is what "transitions per hour"
-  actually says, at an hour of detection latency on a fault whose alarm delay is
-  already an hour.
-- **`BooleanToInteger` → `IntegerToReal` where `Conversions.BooleanToReal` would
-  do it in one block.** Kept for shape parity with AHU-0004, so the two cards
-  read as the same rule; it costs one block instance and no behavior.
+  wrong-signed.** The rule reads at most one change per frame: at 180 s frames
+  a unit changing state every 90 s shows at most 20/h
+  (`sustained_thrash_at_nyquist_ceiling`), and a state that returns to its
+  previous value between two frames shows nothing. Clipping delays nothing,
+  since the alarm path is limited by the window and the delay rather than by
+  how far above `os_max` the count sits, but a host that displays the count
+  should say it is a floor.
+- **The first hour is a lower bound, and the graph still waits for it to
+  fill.** Every stage starts at zero, so until an hour has passed the window
+  counts the changes since start and never extrapolates a rate. `gate` keeps
+  the count off the persistence clock until `guardFull` reads an hour since
+  start (`warmup_burst_masked_by_window_gate`), as the window gate of the
+  rule's earlier moving-average counter did, and no shipped scenario's
+  transitions move. Earliest assertion stays at 7200 s, where AHU-0004 can now
+  assert at 6000 s on eight real changes in its first hour. Requiring a
+  completed hour is what "transitions per hour" actually says, at an hour of
+  detection latency on a fault whose alarm delay is already an hour. The
+  output `yWindowFull` is replaced by `yWindowValid`, which also reads NO_EVAL
+  after a skipped sample instant.
+- **Frame 0 is not counted.** `OnCounter` does not count a trigger that is
+  already true at initialisation, the execution profile's frame-0 rule, so the
+  state a unit loads in never reaches the count, whatever `chg`'s start value
+  (`startup_pulse_is_inert`). `chg` keeps the class default start value, and
+  the card parameter `initial_operating_state`, which named it, is retired.
 - **Strict `>` on a discrete count.** Exactly 7 transitions an hour is clear and
-  8 alarms — the chapter's `> OS_MAX` read literally — and the arithmetic is
-  exact at the boundary rather than approximately exact.
-- **The counting window is half-open.** A transition exactly `count_window` old
-  has just left the window. The reference is silent; it matters only on the
-  threshold and errs toward silence.
-- **`alarm_delay` equals `count_window`**, both 60 min per the chapter's
-  tunables line. This is not G36's 30-minute `AlarmDelay`; the chapter governs.
-- **`alwaysOn.k` is written explicitly and is not a card parameter.**
-  `Logical.Sources.Constant` has no default for `k`, and exposing it would let a
-  host switch the evaluability signal off, which is not a tuning decision.
+  8 alarms — the chapter's `> OS_MAX` read literally — and the comparison is on
+  an Integer, exact at the boundary.
+- **The counting window is half-open.** A change exactly an hour old has just
+  left it, and a burst spanning exactly the window is always split: eight
+  changes that span exactly an hour never share a window
+  (`eight_changes_spanning_exactly_window`), and eight that span one sample
+  less do, and alarm (`eight_changes_spanning_window_less_one_sample`). The
+  reference is silent; it matters only on the threshold and errs toward
+  silence.
+- **The alarm delay equals the window, both 60 min per the chapter's tunables
+  line, and both are fixed.** This is not G36's 30-minute `AlarmDelay`; the
+  chapter governs. The chapter lists the delay as a tunable; here it is a
+  literal, for the reason under Detection Logic, and a site that retuned it
+  asks for a variant.
+- **The guard's constants are written explicitly and are not card
+  parameters.** `guardOn.k` and `noReset.k` have no class default, and exposing
+  `guardOn.k` would let a host switch the evaluability signal off, which is not
+  a tuning decision. The guard's period, index offset, step limit and start
+  index belong to the guard `tools/sampled_counter.py` writes and are fixed
+  with the sample period.
 - The reference publishes no vectors, so the whole suite is authored from the
   equation, and every assertion edge was derived by replaying the graph at the
-  pinned engine rev — the moving average's warm-up and decay trajectories do not
-  match hand-computed sample statistics.
+  pinned engine rev and checked against the count each scenario's description
+  states.
 - **CLU-01 membership.** A zone unit swapping between heating and cooling every
   few minutes is doing both within any window long enough to matter, so
   AHU-0004's syndrome argument carries over. The cluster index owner accepted
   the case and `clusters/clusters.json` lists FCU-0001 in CLU-01.
-- `persist.delayOnInit = true` and `windowFull.delayOnInit = true`
-  (Modelica/CDL default is `false`), the library's standing choice.
-  `windowFull` depends on it for its meaning — at `false` the constant-true input
-  would assert on tick 0 and the signal would say the window was full when it was
-  empty.
+- `persist.delayOnInit = true` and `guardFull.delayOnInit = true` (the CDL
+  default is `false`), the library's standing choice. `guardFull` depends on it
+  for its meaning: at `false` its constant-true input would pass on frame 0 and
+  the signal would say the window was full when it was empty. `guardNoSkip` and
+  `guardNoSkipHeld` keep the class default `false`, the exception SCHEMA.md
+  states for the guard's no-skip delays: their input is the absence of a skip,
+  which a start at t = 0 has from its first frame and a start at any other time
+  reads as a skip. At `true` they would hold the count back for the first hour,
+  which would make `gate` redundant, and keep `yWindowValid` false for the
+  first two hours.
 - **`related` is the library's, not the reference's.** The chapter 12 card
   carries no Related row; AHU-0004 is named as the same rule one level up the
-  air path, one-way because that card's frontmatter is not edited here. FCU-0006
+  air path, one-way: AHU-0004's own list names the AHU rules it shares a
+  pathology with. FCU-0006
   is the related fan-proof rule on the same unit.
 - Severity 3 (warning) and method `rule` per the reference's chapter 12 card and
   the FCU index; its §5.8.5 index carries no severity column. Operating states
@@ -251,6 +267,7 @@ The rule itself also reads clear at exactly 7/h.
 The reason to run this rule is fleet triage — the list of which forty units out
 of three hundred are oscillating is worth an afternoon, because they will almost
 all share one cause. Sort by count, not by alarm: the number behind the boolean
-(`count.y`) is what ranks the work. `count_scale` and the tick belong on any
-deployment checklist; they are the only values here that are properties of the
-host's clock rather than of the building, and the failure mode is silent.
+(`changeInWindowInt.y`) is what ranks the work. The clock condition belongs on
+any deployment checklist: a host that frames less often than every 180 s reads
+NO_EVAL throughout, and `yWindowValid` says so rather than the rule failing
+silently.

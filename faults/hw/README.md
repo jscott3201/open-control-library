@@ -46,7 +46,7 @@ library-assigned by analogy to the AHU/CHW siblings.
 
 - **HW-0001** is the boiler member of the short-cycling family
   (AHU-0004, RTU-0001, FCU-0001, HP-0002's frequency branch) and
-  inherits its edge-counter idiom and Nyquist band discipline.
+  shares their sampled event counter, strict guard and clock condition.
 - **HW-0002** follows the HP-0001 host-fitted baseline pattern
   (efficiency vs firing rate, single regressor).
 - **HW-0003** is the heating-plant cousin of AHU-0018's after-hours

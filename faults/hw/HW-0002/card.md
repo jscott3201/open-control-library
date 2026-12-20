@@ -53,7 +53,7 @@ params:
   fuel_power_min:
     default: 5.0
     unit: kW
-    description: "At or below this fuel input, yFuelOk is false. The division still executes: zero heat over zero fuel gives NaN; positive heat over zero fuel gives positive infinity. A pilot burning fuel with no useful heat gives zero efficiency. PER-BOILER SITE CONFIGURATION: set it above the pilot and purge flow and below the smallest genuine firing input"
+    description: "At or below this fuel input, yFuelOk is false and the graph divides by 1 kW instead of the fuel input, so a stopped burner never reaches the division. A pilot burning fuel with no useful heat gives zero efficiency. PER-BOILER SITE CONFIGURATION: set it above the pilot and purge flow and below the smallest genuine firing input"
     cxf: fuelOk.t
   alarm_delay:
     default: 3600.0
@@ -69,10 +69,10 @@ emissions:
   scope: "1"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:ed1cc2ccf66edf9cf6b5263de612b8d17c620c57f34e1f440773e2a20122114b"
-  engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:83f783a20ad649df0652372c6c1a6152"
-  mutants: { caught: 3, total: 3 }
+  content_id: "oce:canon1:bb319be95af979e1eadfa8596d5c9d19f796cf9bc1325c1847896c9d43dce3bf"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:ad7d6b8a4e7a3dc0e2e11bd709d6d8eb"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -95,10 +95,11 @@ making its setpoint on more fuel.
 `degradation_released_one_tick_later` asserts the exact 3600 s expiry tick.
 
 ```
-measured_eff = thermal_power / fuel_power
+yFuelOk      = fuel_power > fuel_power_min    (false ⇒ host reports NO_EVAL)
+denominator  = fuel_power if yFuelOk else 1 kW
+measured_eff = thermal_power / denominator
 expected_eff = eff_baseline_slope × boiler_firing_rate + eff_baseline_intercept
 
-yFuelOk = fuel_power > fuel_power_min            (false ⇒ host reports NO_EVAL)
 yFault  = (expected_eff − measured_eff) > efficiency_threshold AND yFuelOk,
           sustained continuously for alarm_delay
 ```
@@ -115,15 +116,17 @@ ratio. At the shipped placeholders the line predicts 0.792 at 20% fire, 0.810 at
 meter readings are healthy at low fire and faulted at high fire, decided
 entirely by `boiler_firing_rate`.
 
-`eff` is the only division in the rule and its denominator goes to zero every
-time the burner stops. With both meters at zero the quotient is NaN and every
-comparison against it is false; with a standing pilot and no useful output it is
-a clean, believable 0.0, which is the more dangerous of the two. `fuelOk` drives
-both the boundary output `yFuelOk` and the second input of `gate`, so a boiler
-below the floor holds `yFault` down and the host reads the silence as "not
-evaluated" rather than "healthy". `persist` requires 60 continuous minutes of
-shortfall — long enough to ride out a light-off, a firing-rate step or a
-return-temperature swing — and carries `delayOnInit = true`.
+`eff` is the only division in the rule and its denominator goes to zero every time
+the burner stops. `fuelOk` guards it before the division: at or below the floor
+`denominator` replaces the fuel input with 1 kW, so a stopped burner never reaches
+`eff` and a host in Checked execution never has a frame refused there; above the
+floor the fuel input passes through unchanged. Ungated, a standing pilot with no
+useful output would give a clean, believable 0.0, the more dangerous reading.
+`fuelOk` also drives both the boundary output `yFuelOk` and the second input of
+`gate`, so a boiler below the floor holds `yFault` down and the host reads the
+silence as "not evaluated" rather than "healthy". `persist` requires 60 continuous
+minutes of shortfall — long enough to ride out a light-off, a firing-rate step or
+a return-temperature swing — and carries `delayOnInit = true`.
 
 ## Possible Diagnoses
 
@@ -206,6 +209,14 @@ arithmetic times a constant.
   echo of `fuel_power` — it is the comparison the division needs. The 5.0 kW
   default sits above a standing pilot on a small commercial boiler and is
   arbitrary on a 3 MW firetube, where minimum fire alone is hundreds of kW.
+- **The divisor is guarded before the division, on `yFuelOk`.** Checked
+  execution, the engine's host default, checks every active block equation and
+  refuses a frame whose quotient is non-finite, so gating after the division
+  cannot help
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)).
+  `denominator` substitutes 1 kW for the fuel input while the rule cannot judge;
+  above `fuel_power_min` the divisor passes through and the verdict is the
+  unguarded graph's.
 - **The heating-value convention is a precondition the rule cannot check.** HHV
   and LHV differ by about 10% for natural gas, so an efficiency computed one way
   against a line fitted the other is off by roughly eight efficiency points —

@@ -1,0 +1,143 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:syn_process",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.x"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.y"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.result_x"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.result_y"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.use_x"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.use_y"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.13.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.use_x",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Abs",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.use_x.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.use_x.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.use_x.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.use_x.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.result_x"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.use_y",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Abs",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.use_y.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.use_y.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.use_y.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.use_y.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.result_y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.x",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\\\",\\\"name\\\":\\\"x\\\",\\\"provisional\\\":false,\\\"role\\\":{\\\"binds\\\":\\\"VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.\\\",\\\"name\\\":\\\"process\\\"},\\\"sourceUnit\\\":\\\"1\\\"}\"}]",
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.use_x.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.y",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Setpoint\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\\\",\\\"name\\\":\\\"y\\\",\\\"provisional\\\":false,\\\"role\\\":{\\\"binds\\\":\\\"VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.\\\",\\\"name\\\":\\\"process\\\"},\\\"sourceUnit\\\":\\\"1\\\"}\"}]",
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:syn_process.use_y.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.result_x",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:syn_process.result_y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    }
+  ]
+}

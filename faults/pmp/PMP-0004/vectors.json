@@ -10,18 +10,22 @@
       "description": "Counts exactly four starts as exceeding the four-start allowance."
     },
     {
-      "path": "mutants/short_start_window.cxf.jsonld",
-      "description": "Drops the oldest minute from the trailing hour used to count starts."
+      "path": "mutants/count_running_samples.cxf.jsonld",
+      "description": "Counts every 60 s sample instant with positive run proof instead of transitions from stopped to running."
     },
     {
-      "path": "mutants/count_running_samples.cxf.jsonld",
-      "description": "Counts ticks with positive run proof instead of transitions from stopped to running."
+      "path": "mutants/start_one_stage_short.cxf.jsonld",
+      "description": "The start register holds 59 stages instead of 60, so its window is one sample period short."
+    },
+    {
+      "path": "mutants/start_one_stage_extra.cxf.jsonld",
+      "description": "The start register holds 61 stages instead of 60, so its window is one sample period long."
     }
   ],
   "scenarios": [
     {
       "name": "no_starts",
-      "description": "A stopped pump produces no rising edges and stays clear.",
+      "description": "A stopped pump never starts; the count stays at zero.",
       "inputs": {
         "Pump_On_Off_Status": false
       },
@@ -31,12 +35,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "first_sample_true_is_inert",
-      "description": "Edge emits at initialization against its false prestate, but the zero-duration first tick contributes no moving-average area.",
+      "description": "A pump already running when the engine loads is not a start: OnCounter does not count a trigger that is already true on frame 0, so the count stays at zero.",
       "inputs": {
         "Pump_On_Off_Status": true
       },
@@ -46,12 +62,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "one_normal_start",
-      "description": "One post-warm-up start is well below the adopted four-start allowance.",
+      "description": "One start after the first hour counts one, well below the four-start allowance.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -74,12 +102,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "exactly_four_starts_clear",
-      "description": "The strict comparison leaves exactly max_starts clear in a completed rolling window.",
+      "description": "Four starts in an hour count four, and the strict Integer comparison leaves exactly max_starts clear.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -126,12 +166,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "half_open_window_boundary_clear",
-      "description": "The fifth observed start arrives exactly one window after the first; the oldest pulse has left the trailing window and the count remains four.",
+      "description": "The fifth start arrives exactly one window after the first, at 7200 s. The window is half-open: the start at 3600 s has just left it, so the count stays at four.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -186,12 +238,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "spread_starts_never_exceed",
-      "description": "Five total starts spread far enough apart never place more than four inside one completed trailing hour.",
+      "description": "Five starts 960 s apart span 3840 s, more than the window, so no trailing hour holds more than four.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -246,12 +310,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "five_starts_fault",
-      "description": "One start over the allowance raises the raw rolling-count verdict after warm-up.",
+      "description": "Five starts 480 s apart. The fifth, at 6120 s, makes the count five, over the limit, and yFault is true until the first start leaves the window at 7800 s.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -318,12 +394,24 @@
           "from_s": 7860,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "oldest_start_ages_out",
-      "description": "Five starts raise the verdict; when the oldest pulse leaves the trailing hour, the count returns to four and clears.",
+      "description": "Five starts raise the verdict at 6000 s. At 7200 s the start at 3600 s leaves the window, the count returns to four and yFault clears on that sample instant.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -384,12 +472,24 @@
           "from_s": 7320,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "status_chatter_counts_only_rises",
-      "description": "Ten status changes are five starts, not ten; the rising-edge primitive counts only OFF-to-ON transitions.",
+      "description": "Ten status changes are five starts, not ten: only a rise of the status is counted.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -444,12 +544,24 @@
           "from_s": 5280,
           "to_s": 7620,
           "equals": true
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "warmup_rate_raw_asserts",
-      "description": "Five early starts can make the partial-window extrapolated pace exceed the threshold; the card requires host NO_EVAL for the first full window.",
+      "description": "Five starts in the first 25 minutes are five real starts in the trailing hour, so yFault rises at 1500 s and falls at 3900 s, when the start at 300 s leaves the window. yWindowValid is false until 3600 s, so the host reports the first 2100 s of the alarm as NO_EVAL.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -510,12 +622,24 @@
           "from_s": 3960,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
-      "name": "warmup_single_start_asserts_raw",
-      "description": "Even one early real start is extrapolated above four per hour until enough partial-window time elapses; host warm-up gating is mandatory.",
+      "name": "warmup_single_start_stays_clear",
+      "description": "One start at 300 s, in the first hour. The first window counts the starts since the run began, a lower bound that never extrapolates, so the count reads one and yFault stays false. The rule's moving-average counter read this start as a pace above four an hour and asserted from 420 s to 840 s.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -535,21 +659,27 @@
       "expect": [
         {
           "output": "yFault",
-          "from_s": 420,
-          "to_s": 840,
-          "equals": true
-        },
-        {
-          "output": "yFault",
-          "from_s": 1020,
+          "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "reload_running_then_real_edge",
-      "description": "A pump already true at model load does not create count area; a later real restart is counted once and remains below the limit.",
+      "description": "A pump already running at load is not a start, since frame 0 is not counted. It stops at 600 s, and the restart at 4200 s counts once, below the limit.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -572,12 +702,24 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     },
     {
       "name": "subtick_cycle_aliases_clear",
-      "description": "A complete OFF-ON-OFF cycle between 60-second evaluator ticks is invisible; acquisition must resolve the shortest cycle.",
+      "description": "An off-on-off cycle between two 60 s frames is never seen, so it is never counted: acquisition must resolve the shortest real cycle.",
       "inputs": {
         "Pump_On_Off_Status": [
           {
@@ -600,6 +742,238 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "five_starts_spanning_window_less_one_sample",
+      "description": "Five starts spanning 3540 s, one sample period less than the window. All five share only the window of the sample instant 7740 s, so yFault is true at that instant alone; at 7800 s the start at 4200 s has left. The windows assert the transition ticks themselves, the first full window at 3600 s and each change of yFault, so a register, guard or alarm delay one sample period short or long fails here.",
+      "inputs": {
+        "Pump_On_Off_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 4200,
+            "value": true
+          },
+          {
+            "t": 4320,
+            "value": false
+          },
+          {
+            "t": 5100,
+            "value": true
+          },
+          {
+            "t": 5220,
+            "value": false
+          },
+          {
+            "t": 6000,
+            "value": true
+          },
+          {
+            "t": 6120,
+            "value": false
+          },
+          {
+            "t": 6900,
+            "value": true
+          },
+          {
+            "t": 7020,
+            "value": false
+          },
+          {
+            "t": 7740,
+            "value": true
+          },
+          {
+            "t": 7860,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 7680,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 7740,
+          "to_s": 7740,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 7800,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3600,
+          "to_s": 14400,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "alarm_clears_and_returns",
+      "description": "Five starts 600 s apart from 4200 s raise yFault at 6600 s, and it clears at 7800 s, when the first leaves the window. Five more from 9000 s raise it again at 11400 s, and it clears at 12600 s.",
+      "inputs": {
+        "Pump_On_Off_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 4200,
+            "value": true
+          },
+          {
+            "t": 4320,
+            "value": false
+          },
+          {
+            "t": 4800,
+            "value": true
+          },
+          {
+            "t": 4920,
+            "value": false
+          },
+          {
+            "t": 5400,
+            "value": true
+          },
+          {
+            "t": 5520,
+            "value": false
+          },
+          {
+            "t": 6000,
+            "value": true
+          },
+          {
+            "t": 6120,
+            "value": false
+          },
+          {
+            "t": 6600,
+            "value": true
+          },
+          {
+            "t": 6720,
+            "value": false
+          },
+          {
+            "t": 9000,
+            "value": true
+          },
+          {
+            "t": 9120,
+            "value": false
+          },
+          {
+            "t": 9600,
+            "value": true
+          },
+          {
+            "t": 9720,
+            "value": false
+          },
+          {
+            "t": 10200,
+            "value": true
+          },
+          {
+            "t": 10320,
+            "value": false
+          },
+          {
+            "t": 10800,
+            "value": true
+          },
+          {
+            "t": 10920,
+            "value": false
+          },
+          {
+            "t": 11400,
+            "value": true
+          },
+          {
+            "t": 11520,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 6540,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 6660,
+          "to_s": 7740,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 7860,
+          "to_s": 11340,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 11460,
+          "to_s": 12540,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 12660,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 3660,
+          "to_s": 14400,
+          "equals": true
         }
       ]
     }

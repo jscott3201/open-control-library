@@ -125,16 +125,19 @@ class FaultBundleTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "params.threshold.cxf.*C-7"):
                     lint_fault(self.bundle, "verified", self.corpus)
 
-    def test_initial_state_must_have_an_emitted_value(self):
-        directory = self.bundle.parent / "AHU-0004"
-        shutil.copytree(BUNDLE.parent / directory.name, directory)
+    def test_a_parameter_bound_at_its_class_default_must_have_an_emitted_value(self):
+        # HW-0012 binds negativeLoad.t = 0.0, the class default, and its card names it.
+        directory = self.repo / "faults/hw/HW-0012"
+        shutil.copytree(REPO / "faults/hw" / directory.name, directory)
+        (self.repo / "playbooks/hot-water-plant-faults.md").touch()
+        lint_fault(directory, "verified", self.corpus)
         graph = directory / "graph.cxf.jsonld"
         data = json.loads(graph.read_bytes())
-        node = next(n for n in data["@graph"] if n["@id"].endswith(".chg.pre_u_start"))
+        node = next(n for n in data["@graph"] if n["@id"].endswith(".negativeLoad.t"))
         del node["S231:value"]
         graph.write_text(json.dumps(data))
         with self.assertRaisesRegex(
-            ValueError, "params.initial_state.cxf.*chg.pre_u_start.*C-7"
+            ValueError, "params.minimum_valid_load_fraction.cxf.*negativeLoad.t.*C-7"
         ):
             lint_fault(directory, "verified", self.corpus)
 
@@ -159,6 +162,32 @@ class FaultBundleTests(unittest.TestCase):
     def test_literal_none_is_not_null_provenance(self):
         self.write_card_fields(derived_from="none")
         with self.assertRaisesRegex(ValueError, "G-4"):
+            lint_fault(self.bundle, "verified", self.corpus)
+
+    def test_conditional_component_is_refused_in_the_graph_and_its_mutants(self):
+        # G-12: an `@if` guard on a block or a boundary, read as text; a comment is no guard.
+        block = "block bothOpen = CDL.Logical.And\n"
+        guarded = 'block bothOpen = CDL.Logical.And @if "enabled"\n'
+        for source, line in (("graph.oce", 10), ("mutants/no_persistence.oce", 10)):
+            with self.subTest(source=source):
+                path = self.bundle / source
+                text = path.read_text()
+                self.assertEqual(text.split("\n")[line - 1] + "\n", block)
+                path.write_text(text.replace(block, guarded))
+                message = f"^{source}: line {line} carries an @if guard, a conditional component"
+                with self.assertRaisesRegex(ValueError, message + r" \(G-12\)$"):
+                    lint_fault(self.bundle, "verified", self.corpus)
+                path.write_text(text.replace(block, f"# {guarded.strip()}\n{block}"))
+                lint_fault(self.bundle, "verified", self.corpus)
+                path.write_text(text)
+        path = self.bundle / "graph.oce"
+        text = path.read_text()
+        # The printer writes a boundary's guard before its records.
+        boundary = text.split("\n")[3]
+        self.assertTrue(boundary.startswith("in ") and " @record(" in boundary, boundary)
+        guarded = boundary.replace(" @record(", ' @if "fitted" @record(', 1)
+        path.write_text(text.replace(boundary, guarded, 1))
+        with self.assertRaisesRegex(ValueError, "^graph.oce: line 4 carries an @if guard"):
             lint_fault(self.bundle, "verified", self.corpus)
 
     def test_unlisted_mutant_pair_is_refused(self):

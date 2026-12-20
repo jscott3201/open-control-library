@@ -1,0 +1,141 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 600,
+    "horizon_s": 14400
+  },
+  "mutants": [
+    {
+      "path": "mutants/guard_removed_from_start_high.cxf.jsonld",
+      "description": "A constant true stands in for the guard's no-skip term on the start lane's high, so a skip no longer withholds the verdict."
+    },
+    {
+      "path": "mutants/guard_removed_from_valid.cxf.jsonld",
+      "description": "A constant true stands in for the guard's held no-skip term in yWindowValid, so the flag reads valid once the first window fills, whatever the host clock."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "slower_host_reads_no_evaluation",
+      "description": "A 600 s host against the 300 s sample period: every frame interval holds two sample instants, a skip, so yWindowValid is never true. The boiler starts on every other frame, three starts an hour; each frame shifts the register once, so its twelve stages span two hours and over-count, and the guard keeps that false alarm off yFault. Without the guard on the high it alarms at 6600 s; without it on the flag, yWindowValid reads valid from 3600 s.",
+      "inputs": {
+        "Run_Status": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 600,
+            "value": true
+          },
+          {
+            "t": 1200,
+            "value": false
+          },
+          {
+            "t": 1800,
+            "value": true
+          },
+          {
+            "t": 2400,
+            "value": false
+          },
+          {
+            "t": 3000,
+            "value": true
+          },
+          {
+            "t": 3600,
+            "value": false
+          },
+          {
+            "t": 4200,
+            "value": true
+          },
+          {
+            "t": 4800,
+            "value": false
+          },
+          {
+            "t": 5400,
+            "value": true
+          },
+          {
+            "t": 6000,
+            "value": false
+          },
+          {
+            "t": 6600,
+            "value": true
+          },
+          {
+            "t": 7200,
+            "value": false
+          },
+          {
+            "t": 7800,
+            "value": true
+          },
+          {
+            "t": 8400,
+            "value": false
+          },
+          {
+            "t": 9000,
+            "value": true
+          },
+          {
+            "t": 9600,
+            "value": false
+          },
+          {
+            "t": 10200,
+            "value": true
+          },
+          {
+            "t": 10800,
+            "value": false
+          },
+          {
+            "t": 11400,
+            "value": true
+          },
+          {
+            "t": 12000,
+            "value": false
+          },
+          {
+            "t": 12600,
+            "value": true
+          },
+          {
+            "t": 13200,
+            "value": false
+          },
+          {
+            "t": 13800,
+            "value": true
+          },
+          {
+            "t": 14400,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yWindowValid",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 sequence vfd_0003
 derived_from none
-in Motor_Speed_Sensor : Real
-in Sensor__process : Real
-in Setpoint__process : Real
-out yFault : Boolean
-out yProcessHigh : Boolean
-out yProcessLow : Boolean
+in Motor_Speed_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Motor_Speed_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\",\"label\":\"vfd_speed\",\"name\":\"Motor_Speed_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"Sensor observes QuantifiableObservableProperty on the driven motor via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
+in Sensor__process : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\",\"label\":\"vfd_process_value\",\"name\":\"Sensor__process\",\"provisional\":true,\"role\":{\"binds\":\"VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.\",\"name\":\"process\"},\"sourceUnit\":\"1\"}")
+in Setpoint__process : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Frequency_Drive\",\"label\":\"vfd_process_sp\",\"name\":\"Setpoint__process\",\"provisional\":true,\"role\":{\"binds\":\"VFD-0002, VFD-0003, VFD-0004: Name the process value and target of the same control loop in the same units. A common equipment owner alone does not identify the loop.\",\"name\":\"process\"},\"sourceUnit\":\"1\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while speed is strictly above max_speed minus speed_tolerance and either directional process error has persisted for sustained_duration")
+out yProcessHigh : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yProcessHigh\"}") @record("OCL-Output","1","text/plain","Immediate raw diagnostic; true when process value is more than pv_error_threshold above setpoint, whether or not speed is at maximum")
+out yProcessLow : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yProcessLow\"}") @record("OCL-Output","1","text/plain","Immediate raw diagnostic; true when process value is more than pv_error_threshold below setpoint, whether or not speed is at maximum")
 block maxSpd = CDL.Reals.Sources.Constant(k = 100.0)
 block tol = CDL.Reals.Sources.Constant(k = 3.0)
 block speedCeiling = CDL.Reals.Subtract

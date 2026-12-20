@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 3,
+      "caught": 4,
       "entries": [
         {
-          "content_id": "oce:canon1:9f3ff0c5043a2962570ec6419175b5fb28f668ae84d8598cf107b9f36287619b",
-          "digest": "fnv1a128:3b6aaff19eaf4484c0aecb6b7699b1e2",
+          "content_id": "oce:canon1:b3383a572f9097963e6ce2840affb1e8de5d6c594365fd172031dd69f863118f",
+          "digest": "fnv1a128:72149ff6f81d4d950d5ad3621e7b206c",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:55f8ee8d541d8c792e80d23df29b02c495910de13853eb45645cf81acd2120b6",
-          "digest": "fnv1a128:15d97bb80b158cbc07120a8432d6386b",
+          "content_id": "oce:canon1:66c09455e756e9414f8a5dde5478545228f49d79da20f1b82dc46d6852a56548",
+          "digest": "fnv1a128:c6d4196b65482453ffc003e20ff0b085",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:a413c871bf060fe7265e263ac93733c7531cc6be473f910f72010d5de20b4fb6",
-          "digest": "fnv1a128:e8fdc7545d61c87bf718a97195204e3a",
+          "content_id": "oce:canon1:a347e50068fe91d3d5dfbfde893c484368335b39fbafbd563ffb18163d1509bc",
+          "digest": "fnv1a128:57b07b71d946c50d7c41106a1652f6ae",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -53,11 +53,26 @@
           "path": "mutants/tonnage_floor_after_timer.cxf.jsonld",
           "scenario": "unqualified_tonnage_does_not_age_degradation",
           "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:e25e0fa58a5d5e0ff3ddfa3f32af7b19f13a3aba27a3b42356ba6fed543cb257",
+          "digest": "fnv1a128:cf5b917bec98dfae5f301a106710be90",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:chw_0001.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+          "scenario": "healthy_chiller_at_baseline",
+          "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 3
+      "total": 4
     },
     "scenarios": [
       {
@@ -549,13 +564,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:9c4da43ec615915e2641b2e6b46f072aab925dad996b09f1f2f352d4be88de11",
-  "engine_version": "0.9.0",
+  "content_id": "oce:canon1:db73595063a792498afc30e8bbc412aee229121028eecec7476dade57c535f21",
+  "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:1999b04fa784237e79d57e67a5ecc2c9",
+  "receipt_id": "receipt:fnv1a128:1b55dd488e6505772a2f87c193a759cd",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:f25bd048eef2514ecd5c46026635196b",
+  "spec_id": "spec:fnv1a128:78d47595749420732d73cb6139db5399",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

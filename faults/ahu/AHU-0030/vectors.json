@@ -21,6 +21,10 @@
     {
       "path": "mutants/separation_after_timer.cxf.jsonld",
       "description": "Counts excess outdoor air while heating before temperature separation permits evaluation."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Swaps the divide guard's branches: divides by 1 while the rule can judge and by the raw divisor while it cannot."
     }
   ],
   "scenarios": [
@@ -142,6 +146,43 @@
           "to_s": 3600,
           "equals": true
         }
+      ]
+    },
+    {
+      "name": "zero_separation_divide_guard",
+      "description": "Divide guard: outdoor and return air at the same 22 °C with the heating valve at 50%, so OAT − RAT is exactly zero, and the mixed-air sensor reads 1 K high. yTempDeltaOk is false, so the guard divides by 1 instead of the raw divisor and the quotient stays finite: a host in Checked execution accepts every frame. The guarded quotient means nothing here and reads as excess outdoor air, so `marginHigh` is true; the gate holds yFault down while the rule cannot judge",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 23.0,
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Outside_Air_Temperature_Sensor": 22.0,
+        "Valve_Position_Command__Heating_Valve": 50.0
+      },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "warm_outdoor_air_separation_must_exceed_six_before_persistence_starts",
+      "description": "The warm-outdoor-air twin of temperature_separation_must_exceed_six_before_persistence_starts, with the heating valve at 32%. The mixing fraction is one half throughout, so the excess-air test is true before 1200 s as well, through the guard while the separation is only 2 K. Moving to an 8 K split starts a fresh 1800 s heating/excess window.",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": [
+          { "t": 0, "value": 24 },
+          { "t": 1200, "value": 30 }
+        ],
+        "Return_Air_Temperature_Sensor": 22,
+        "Mixed_Air_Temperature_Sensor": [
+          { "t": 0, "value": 23 },
+          { "t": 1200, "value": 26 }
+        ],
+        "Valve_Position_Command__Heating_Valve": 32
+      },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 1140, "equals": false },
+        { "output": "yTempDeltaOk", "from_s": 1260, "to_s": 3600, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 1140, "equals": false },
+        { "output": "yFault", "from_s": 1260, "to_s": 2940, "equals": false },
+        { "output": "yFault", "from_s": 3060, "to_s": 3600, "equals": true }
       ]
     }
   ]

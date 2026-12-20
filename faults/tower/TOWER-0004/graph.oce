@@ -1,10 +1,10 @@
 sequence tower_0004
 derived_from none
-in Start_Stop_Command__Cooling_Tower_Fan : Boolean
-in Fan_On_Off_Status__Cooling_Tower_Fan : Boolean
-out yFault : Boolean
-out yFailToStart : Boolean
-out yUnexpectedRun : Boolean
+in Start_Stop_Command__Cooling_Tower_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Start_Stop_Command\",\"component\":\"https://brickschema.org/schema/Brick#Cooling_Tower_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Cooling_Tower\",\"label\":\"tower_fan_cmd\",\"name\":\"Start_Stop_Command__Cooling_Tower_Fan\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedActuatableProperty on the CoolingTower Fan via hasProperty\",\"property_class\":\"EnumeratedActuatableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Fan_On_Off_Status__Cooling_Tower_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Cooling_Tower_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Cooling_Tower\",\"label\":\"tower_fan_status\",\"name\":\"Fan_On_Off_Status__Cooling_Tower_Fan\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the CoolingTower Fan via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while either independent command/status mismatch has matured through its own proof timer")
+out yFailToStart : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFailToStart\"}") @record("OCL-Output","1","text/plain","True after a final per-fan start command remains unproved for start_proof_time")
+out yUnexpectedRun : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yUnexpectedRun\"}") @record("OCL-Output","1","text/plain","True after independent fan operation continues without a final per-fan command for stop_proof_time")
 block notStatus = CDL.Logical.Not
 block failCandidate = CDL.Logical.And
 block startProof = CDL.Logical.TrueDelay(delayTime = 120.0, delayOnInit = true)

@@ -27,8 +27,8 @@ Read in this order, every session, before the first change:
    rule in it names the check that enforces it, or says `not yet checked (L<n>)`, or says `reader`
    where only a reviewer can enforce it.
 3. [`Handoff.md`](Handoff.md), "Boundaries to preserve": what the routine bundles are and are not.
-4. The GitHub issue you are assigned, then its milestone's tracking issue (the issue labelled
-   `tracking` lists the order and the hard dependencies).
+4. The issue you are assigned (Linear team `OCL`, mirrored to GitHub Issues), then its project and
+   milestone; see "Planning and tracking" below.
 5. [Changelog fragments](changelog.d/README.md), for how changes are recorded and cited.
 
 Decisions recorded in an issue or the tracking issue are settled. Do not re-litigate one inside a
@@ -36,13 +36,56 @@ pull request: comment on the issue and keep building.
 
 ---
 
+## Planning and tracking
+
+Since 2026-12-17 the tracker is **Linear** (workspace `aionforgelabs`), team **`OCL`**, which this
+repository shares with `open-control-ontology`. GitHub Issues stay public and sync both ways; GitHub
+Milestones are no longer kept.
+
+- Issues, status, priority and estimates live in Linear. A workstream is a Linear project, and a
+  release is a milestone of the release's name inside the project.
+- `#N` always means the GitHub issue or pull request; a Linear issue is `OCL-N`. Issues open on
+  2026-12-17 kept their number (`OCL-204` is `#204`); later ones differ, and the Linear issue links
+  its GitHub twin. Changelog fragments keep citing the GitHub number.
+- Statuses are Triage, Backlog, **Ready**, In Progress, In Review and Done. Ready means shaped and
+  unblocked, and replaces the `agent-ready` label. Blocked is a "blocked by" relation.
+- An issue labelled `Needs decision` is not started. The answer is a comment that begins
+  "Decision (owner, date)".
+- Only the lead session writes to Linear. Other agents get the issue text in their brief.
+- An `OCL` issue or comment appears on public GitHub: keep absolute paths and private detail out.
+The lead session keeps the rules below. An implementer works from the issue text in its brief and
+does not need Linear.
+
+- The document "Library and ontology roadmap and queue" on the initiative `Open Control Library and
+  Ontology` has the release order and names the current release. **Ready is the ordered queue** for
+  this repository's issues: the highest priority goes first, and the roadmap document breaks ties.
+  Outside Ready, an issue with no milestone is not scheduled. Reserve Urgent and High for issues
+  that have a milestone or are Ready or further along.
+- A parent states the outcome and its children are PR-sized steps; only children are made Ready.
+  When a parent needs a design note, the note is its first child, labelled `design-note-first`. An
+  estimate is set when an issue is made Ready.
+- Work that waits on the engine is "blocked by" its `OCE` issue, as a relation. The relation clears
+  only when `ENGINE_PIN` contains the engine change; the pin advance is its own issue (rule 6). The
+  lead names any open blocker in the brief.
+- The cross-team project `Host readiness` holds what a host that embeds the engine and binds library
+  content needs. It sits outside the release themes and is taken before a release issue of equal
+  priority (owner decision of 2026-12-18).
+- An issue that arrives from GitHub, from another session or from another design effort is triaged
+  by the lead: project, Kind, priority, milestone and "blocked by" relations, with one comment that
+  confirms or corrects its scope. Arrivals during a session are triaged before the session ends and
+  the rest at the next session start, so Triage is empty when a session ends.
+
+The Linear team document "How agents work in Open Control" has the full conventions.
+
+---
+
 ## Milestone work: issue → branch → pull request → merge
 
 Work is executed by agents starting cold, so the process is the same for every work item.
 
-**Pick up.** Work only from an open issue in the current milestone. An issue labelled
-`agent-ready` names its entry points, acceptance checks and a "do not touch" list: those are the
-contract. An issue labelled `blocked` waits on another; read the body. An issue labelled
+**Pick up.** Work only from an issue in status **Ready**. The lead hands it to you with its text and
+any open blocker in the brief. A Ready issue names its entry points, acceptance checks and a "do not
+touch" list: those are the contract. An issue with a "blocked by" relation waits on it. An issue labelled
 `design-note-first` gets a short design note as a **draft pull request** first, and the build waits
 for a review comment.
 
@@ -132,8 +175,11 @@ python3 scripts/release/changelog_notes.py --version "$version" --max-chars 1200
    Until L3 merges, the data files and the lints still carry the identifiers the tree had before;
    `SCHEMA.md`, "Identifiers", says what to write in the meantime.
 5. **No engine-shaped code.** Nothing that loads, replays, compiles or authors control graphs is
-   added here. What the library needs from the engine is asked for in an engine issue and consumed
-   at `ENGINE_PIN`.
+   added here. A build-time generator that writes authoring text for the library's own bundles is
+   allowed when it loads, validates, emits and replays nothing and leaves every check to the pinned
+   `oce`; anything that loads, compiles or replays a control graph still belongs to the engine.
+   What the library needs from the engine is asked for in an engine issue and consumed at
+   `ENGINE_PIN`.
 6. **`ENGINE_PIN` is the only pin of the engine**: one file, one 40-hex commit. It advances only
    under an issue that says so, and every advance re-verifies and re-stamps. Never change the
    engine selection to get a test green.
@@ -231,16 +277,17 @@ that shadows a command all pass.
 | --- | --- |
 | `SCHEMA.md` | The bundle contract and every other file format. |
 | `faults/<family>/<ID>/` | One fault bundle per folder, with authoring source, emitted CXF, card, vectors, mutants, receipt and diagram. The generated root `registry.json` maps faults and routines. |
+| `evidence/` | Evidence about fault rules beyond their vectors. `evidence/<ID>/witnesses/` holds a rule's gated clock and replay witnesses and the mutants they kill, and `evidence/witness-deferrals.json` the rules whose witnesses an issue owes (`SCHEMA.md`, "Witnesses"). Other files there are supplemental records, replayed by hand and not gated. |
 | `routines/` | The routine catalog: two Guideline 36 reference bundles, schemas, the source inventory and its pins. |
 | `points/`, `playbooks/`, `clusters/` | Point dictionaries, remediation playbooks, fault clusters. |
-| `tools/` | The lints, verification loop, offline harnesses and book generator. |
-| `book/` | mdBook configuration; `book/src/` and `book/book/` are generated and untracked. |
+| `tools/` | The lints, verification loop, offline harnesses, book generator and the authoring-text generator rule 5 allows (`sampled_counter.py`). |
+| `book/` | mdBook configuration and tracked worked examples in `book/guides/`; `book/src/` and `book/book/` are generated and untracked. |
 | `ENGINE_PIN` | The engine commit every `verified` stamp refers to. |
 | `Cargo.toml`, `build.rs`, `src/` | The data package: the fault bundles as a Cargo package for a host to pin (`SCHEMA.md`, "The data package"). `src/bundles.rs` is generated by `python3 tools/lint/package.py --write`. It is data only and is not engine-shaped code. |
 | `.agents/gate.sh` | The gate. |
 | `.github/scripts/` | The workflow rules check, the `CI OK` result check, the tracked-file scan, the pinned-sources script and their fixtures. |
 
-GitHub is the host: branches, pull requests, issues, milestones and CI live there; use `gh`. Pull
+GitHub is the host: branches, pull requests and CI live there, and its Issues mirror Linear; use `gh`. Pull
 requests merged on the retired Forgejo host share numbers with GitHub's, so cite a pull request or
 issue on GitHub as `(GitHub #N)` outside changelog fragments. Fragments use `(#N)`.
 Released `CHANGELOG.md` sections stay as written.

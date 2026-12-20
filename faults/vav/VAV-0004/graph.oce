@@ -1,11 +1,13 @@
 sequence vav_0004
 derived_from none
-in Supply_Air_Flow_Sensor : Real
-in Supply_Air_Flow_Setpoint : Real
-out yFault : Boolean
-out ySetpointOk : Boolean
+in Supply_Air_Flow_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Flow_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\",\"label\":\"zone_airflow\",\"name\":\"Supply_Air_Flow_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the VAV box discharge via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+in Supply_Air_Flow_Setpoint : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Flow_Setpoint\",\"equipment\":\"https://brickschema.org/schema/Brick#Variable_Air_Volume_Box\",\"label\":\"zone_airflow_sp\",\"name\":\"Supply_Air_Flow_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Fluid-Air\",\"pattern\":\"QuantifiableActuatableProperty (setpoint) on the VAV box via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the fractional airflow tracking error has stayed above tracking_error_threshold, at an evaluable setpoint, for tracking_duration plus alarm_delay")
+out ySetpointOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"ySetpointOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true when zone_airflow_sp exceeds min_evaluable_setpoint; false means NO_EVAL and the host must ignore yFault")
 block err = CDL.Reals.Subtract
 block absErr = CDL.Reals.Abs
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
 block ratio = CDL.Reals.Divide
 block ratioHigh = CDL.Reals.GreaterThreshold(t = 0.3)
 block spOk = CDL.Reals.GreaterThreshold(t = 50.0)
@@ -23,5 +25,8 @@ track.y -> persist.u
 persist.y -> yFault
 Supply_Air_Flow_Sensor -> err.u1
 Supply_Air_Flow_Setpoint -> err.u2
-Supply_Air_Flow_Setpoint -> ratio.u2
+Supply_Air_Flow_Setpoint -> denominator.u1
+spOk.y -> denominator.u2
+one.y -> denominator.u3
+denominator.y -> ratio.u2
 Supply_Air_Flow_Setpoint -> spOk.u

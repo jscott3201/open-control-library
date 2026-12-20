@@ -52,7 +52,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:fpb_0004.baselineOk",
@@ -396,6 +396,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Fan\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"fan_status\\\",\\\"name\\\":\\\"Fan_On_Off_Status__Fan\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty with Binary-OnOff on the same Fan contained by the FanPoweredTerminal via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:fpb_0004.runningLow.u1"
@@ -408,6 +409,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Air_Flow_Sensor\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Fan\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"fan_airflow\\\",\\\"name\\\":\\\"Air_Flow_Sensor__Fan\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"FlowSensor observes a QuantifiableObservableProperty of Fluid-Air at the terminal Fan path: PFPU secondary fan/plenum branch or SFPU series-fan flow path\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"VolumeFlowRate\\\",\\\"unit\\\":\\\"L-PER-SEC\\\"},\\\"sourceUnit\\\":\\\"L/s\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/L-PER-SEC\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:fpb_0004.residual.u2"
@@ -420,6 +422,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Expected_Fan_Air_Flow\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#SiteFittedBaseline\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Air_Differential_Pressure_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Air_Static_Pressure_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Damper_Position_Command\\\",\\\"https://brickschema.org/schema/Brick#Damper_Position_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\\\",\\\"https://brickschema.org/schema/Brick#Fan_Speed_Command\\\",\\\"https://brickschema.org/schema/Brick#Speed_Sensor\\\",\\\"https://brickschema.org/schema/Brick#Start_Stop_Command\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"fan_airflow_expected\\\",\\\"name\\\":\\\"Expected_Fan_Air_Flow\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Host model represented as a Function whose hasOutput is a QuantifiableProperty for Fluid-Air VolumeFlowRate\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"VolumeFlowRate\\\",\\\"unit\\\":\\\"L-PER-SEC\\\"},\\\"sourceUnit\\\":\\\"L/s\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/L-PER-SEC\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:fpb_0004.baselineOk.u"
@@ -437,21 +440,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True after proven fan operation and a valid expected baseline remain more than the allowed airflow fraction above actual delivery for sustained_duration\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:fpb_0004.yBaselineOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yBaselineOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability flag \u2014 true only when fan_airflow_expected is strictly above minimum_expected_airflow. FALSE MEANS NO_EVAL\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:fpb_0004.yAirflowLow",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yAirflowLow\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Diagnostic sub-condition flag; true when a numerically valid expected baseline exceeds actual fan-path airflow by more than the allowed fraction. False never means NO_EVAL\"}]"
     }
   ]
 }

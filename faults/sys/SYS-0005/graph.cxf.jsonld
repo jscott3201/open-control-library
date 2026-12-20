@@ -37,7 +37,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:sys_0005.diff",
@@ -290,6 +290,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Sensor\\\",\\\"label\\\":\\\"sensor_value_a\\\",\\\"name\\\":\\\"Sensor__primary\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"SYS-0005: Name the redundant pair, common units and conditions under which both see the same quantity.\\\",\\\"name\\\":\\\"primary\\\"},\\\"sourceUnit\\\":\\\"varies\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0005.diff.u1"
@@ -302,6 +303,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Sensor\\\",\\\"label\\\":\\\"sensor_value_b\\\",\\\"name\\\":\\\"Sensor__redundant\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"SYS-0005: Name the redundant pair, common units and conditions under which both see the same quantity.\\\",\\\"name\\\":\\\"redundant\\\"},\\\"sourceUnit\\\":\\\"varies\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0005.diff.u2"
@@ -313,7 +315,8 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the two bound sensors have stayed more than drift_threshold apart, in the bound points' units, continuously for drift_duration plus alarm_delay. Which member drifted is not determined \u2014 see adjudicates.verdict\"}]"
     }
   ]
 }

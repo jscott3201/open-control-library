@@ -1,0 +1,23 @@
+# Subject quantity scale QUDT enum quantity_refs scale_refs
+fan - bool - - - fixture
+temp ThermodynamicTemperature K K - g g
+difference TemperatureDifference K K - g g
+ratio dimensionless % PERCENT - fixture fixture
+mode - - - mode - -
+native - - - - - -
+first ThermodynamicTemperature K K - fixture fixture
+second ThermodynamicTemperature K K - fixture fixture
+cmd dimensionless % PERCENT - fixture fixture
+pos dimensionless % PERCENT - fixture fixture
+value dimensionless 1 - - fixture fixture
+target dimensionless 1 - - fixture fixture
+exhaust - bool - - - fixture
+supply - bool - - - fixture
+schedule - bool - - - fixture
+status - bool - - - fixture
+damper dimensionless % PERCENT - fixture fixture
+mixed dimensionless % PERCENT - fixture fixture
+commands dimensionless % PERCENT - fixture fixture
+evaporator ThermodynamicTemperature °C DEG_C - fixture fixture
+date - 1 UNITLESS - - fixture
+sample - bool - - - fixture

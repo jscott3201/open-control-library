@@ -1,0 +1,15 @@
+# case | candidates | decision | selected | reasons | exact fact IDs
+tie s,s2 ambiguous - multiple A,af,ds,ds2,fs,fs2,ta,tf,ts,ts2,us
+real s incompatible - wrong-kind:s A,af,ds,fs,ta,tf,ts,us
+part s insufficient - missing-ownership:s A,ds,fs,ta,tf,ts,us
+omit - insufficient - no-candidate A,ta,us
+wrong-propose s incompatible - wrong-class:s A,af,ds,fs,ta,tf,ts,us
+wrong-discover - insufficient - no-candidate A,ta,us
+sub-propose s incompatible - wrong-class:s A,af,ds,fs,ta,tf,ts,us
+sub-discover - insufficient - no-candidate A,ta,us
+foreign s,s2 determinate s unique:s,wrong-scope:s2 A,af,bf2,ds,ds2,fs,fs2,ta,tf,tf2,ts,ts2,us
+missing-domain s insufficient - missing-kind:s A,af,fs,ta,tf,ts,us
+conflict s insufficient - fact-conflict:s A,af,ds,dsBad,fs,ta,tf,ts,us
+unknown-rival s,s2 insufficient - missing-kind:s2 A,af,ds,fs,fs2,ta,tf,ts,ts2,us
+tie-unknown s,s2,s3 ambiguous - missing-kind:s3,multiple A,af,ds,ds2,fs,fs2,fs3,ta,tf,ts,ts2,ts3,us
+empty-proposal - insufficient - no-candidate A,ta,us

@@ -10,8 +10,8 @@
       "caught": 7,
       "entries": [
         {
-          "content_id": "oce:canon1:6385c811ebc15289382dceec584816b8c5676200d2c12674648a59fe5b756247",
-          "digest": "fnv1a128:66caebed5572129dfb5db6497c93bbd4",
+          "content_id": "oce:canon1:5a8a4bde670022d6fe9fbe683019c1ff186ec7692f89d589f2fd0f551097a84f",
+          "digest": "fnv1a128:365999b6b8581d7c83d8d49c1a821c7d",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:cc04e28c36a6d978ad8464c90139f5a2acc753a1bc5df4fb9609fa65ed42140c",
-          "digest": "fnv1a128:70a1a107b1eca16878f19097e27600a0",
+          "content_id": "oce:canon1:13ba5eb97e75630297c3224eb6ddad2b69d93d98b68ad879bd82add8bd4f29c0",
+          "digest": "fnv1a128:78141bdd9f2924eb21cc2842a96645b3",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:7adf6e54667347f0a69db7c110a89cb2e7629955a695a2d68190dd6e19911db1",
-          "digest": "fnv1a128:db27f9997cf373d00bb18575cfca76d0",
+          "content_id": "oce:canon1:a8702987f68019bce537d8d3207761cfef355723f5d233ff8cc915cc859f4c15",
+          "digest": "fnv1a128:09ffffc36f575080cda81b76d78815c3",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -55,8 +55,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:0a35186512cca3ba66fad159b22a2a462079166da6230a0401772794ece48ecd",
-          "digest": "fnv1a128:357eb3aaf946f12dc400e68ce99032a4",
+          "content_id": "oce:canon1:3be2e04ead89e8251532a4a448a90329c1adde3c12a629120d80d876581e2daf",
+          "digest": "fnv1a128:a7c920a20b3329f3da84903f2789c56f",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -70,8 +70,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:5e11220c1d3683c5243f2c9536d5fa3a9f35b5a6ed3b5fc7451e3d92b153b0aa",
-          "digest": "fnv1a128:676c20c328674fd329fb6f659343b8cc",
+          "content_id": "oce:canon1:a05f16baf0a29d5b7a39f97c634bccbf3d60eb943e79162ab48fe83d8d2714d7",
+          "digest": "fnv1a128:ed18526540e12c602386af01fa4da9f3",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -85,8 +85,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:c611cd3179d70401fbcc1ed00d229037676c9e0b97a3ec9465e4e1d1d68e40f7",
-          "digest": "fnv1a128:96a3fb39d1ba3a0cd5d3f056c6b12365",
+          "content_id": "oce:canon1:f3946b611a870022802e05ec94dd708d2db639a088a13c690ea4e8b4a37239af",
+          "digest": "fnv1a128:0c3810aaa4e5d27e43935c9739bc1cf6",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -100,8 +100,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:4d89e98df4c113734c535e6c707edc6fa83ffe7dbaf897c75164eda082538607",
-          "digest": "fnv1a128:1dfe6d63519231bf71cc9b8bc5d26f2e",
+          "content_id": "oce:canon1:38fd311de7c9f7d5a58db4269c688a539cd22e3c45651bf67d126a90c3fd43c1",
+          "digest": "fnv1a128:436c3f18b60be843bc6d6cb62308c8ad",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -399,11 +399,11 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:916ffdc9f2ca703fe3a51c9287f79d7887cd61532b00234f6a6d8f8a5ff1ede3",
-  "engine_version": "0.9.0",
+  "content_id": "oce:canon1:527a6de3504e1b1a48626863642cfb06a9739d67c001ee608ce58e0fcde02c5c",
+  "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:2efd4c84f78cd63eeb8abbdf99263dd7",
+  "receipt_id": "receipt:fnv1a128:2a6f068b54e46f30f36ea50a4b540461",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:5c6ff844c264862e31788559af6b96ce",
   "timings": {

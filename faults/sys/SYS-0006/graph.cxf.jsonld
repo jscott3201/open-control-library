@@ -67,7 +67,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:sys_0006.resid",
@@ -674,6 +674,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Sensor\\\",\\\"label\\\":\\\"physical_sensor\\\",\\\"name\\\":\\\"Sensor__physical\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"SYS-0006: Name the physical sensor and its independent virtual estimate.\\\",\\\"name\\\":\\\"physical\\\"},\\\"sourceUnit\\\":\\\"varies\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0006.resid.u1"
@@ -686,6 +687,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Sensor\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"Predict the bound physical sensor at each tick with a regression trained over a learning period on three or more correlated features. Select independent features and record their classes in the deployment manifest.\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Point\\\"]},\\\"label\\\":\\\"virtual_value\\\",\\\"name\\\":\\\"Sensor__virtual\\\",\\\"provisional\\\":true,\\\"role\\\":{\\\"binds\\\":\\\"SYS-0006: Name the physical sensor and its independent virtual estimate.\\\",\\\"name\\\":\\\"virtual\\\"},\\\"sourceUnit\\\":\\\"varies\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0006.resid.u2"
@@ -697,21 +699,24 @@
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True once the residual has broken either the bias band or the noise band continuously for alarm_delay. While true, the host treats physical_sensor as invalid for every rule bound to this equipment instance that consumes it (see adjudicates), weighed against diagnosis 4\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:sys_0006.yBias",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yBias\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Sub-condition flag, undelayed \u2014 the window mean of the residual is outside bias_threshold. True with yFault means diagnosis 1 (calibration drift). Not an evaluability output: a false yBias never means NO_EVAL\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:sys_0006.yNoise",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
-      }
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yNoise\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Sub-condition flag, undelayed \u2014 the window variance of the residual is above noise_threshold squared. True with yFault means diagnosis 2 (intermittent failure). Not an evaluability output\"}]"
     }
   ]
 }

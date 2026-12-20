@@ -16,7 +16,7 @@
           "@id": "urn:open-control-library:bundle:fcu_0001.yFault"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.yWindowFull"
+          "@id": "urn:open-control-library:bundle:fcu_0001.yWindowValid"
         }
       ],
       "S231:containsBlock": [
@@ -24,44 +24,144 @@
           "@id": "urn:open-control-library:bundle:fcu_0001.chg"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.pulseInt"
+          "@id": "urn:open-control-library:bundle:fcu_0001.gate"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.pulseReal"
+          "@id": "urn:open-control-library:bundle:fcu_0001.persist"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.rate"
+          "@id": "urn:open-control-library:bundle:fcu_0001.noReset"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.count"
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCount"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCountReal"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeNow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay3"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay4"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay5"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay6"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay7"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay8"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay9"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay10"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay11"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay12"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay13"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay14"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay15"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay16"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay17"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay18"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay19"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay20"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindowInt"
         },
         {
           "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.alwaysOn"
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.windowFull"
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardTime"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.gate"
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardPeriod"
         },
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.persist"
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardShift"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndex"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexNow"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStep"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStepOk"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkip"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardOn"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardFull"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardValid"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkipHeld"
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.9.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:fcu_0001.chg",
       "@type": "http://example.org#Buildings.Controls.OBC.CDL.Integers.Change",
-      "S231:hasParameter": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.chg.pre_u_start"
-        }
-      ],
       "S231:hasInput": [
         {
           "@id": "urn:open-control-library:bundle:fcu_0001.chg.u"
@@ -80,14 +180,6 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:fcu_0001.chg.pre_u_start",
-      "@type": "S231:Parameter",
-      "S231:isOfDataType": {
-        "@id": "S231:Integer"
-      },
-      "S231:value": 0
-    },
-    {
       "@id": "urn:open-control-library:bundle:fcu_0001.chg.u",
       "@type": "S231:IntegerInput",
       "S231:isOfDataType": {
@@ -102,7 +194,7 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:fcu_0001.pulseInt.u"
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCount.trigger"
         }
       ]
     },
@@ -119,316 +211,6 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.pulseInt",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Conversions.BooleanToInteger",
-      "S231:hasInput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.pulseInt.u"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.pulseInt.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.pulseInt.u",
-      "@type": "S231:BooleanInput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.pulseInt.y",
-      "@type": "S231:IntegerOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Integer"
-      },
-      "S231:isConnectedTo": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.pulseReal.u"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.pulseReal",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
-      "S231:hasInput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.pulseReal.u"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.pulseReal.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.pulseReal.u",
-      "@type": "S231:IntegerInput",
-      "S231:isOfDataType": {
-        "@id": "S231:Integer"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.pulseReal.y",
-      "@type": "S231:RealOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      },
-      "S231:isConnectedTo": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.rate.u"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.rate",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.MovingAverage",
-      "S231:hasParameter": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.rate.delta"
-        }
-      ],
-      "S231:hasInput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.rate.u"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.rate.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.rate.delta",
-      "@type": "S231:Parameter",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      },
-      "S231:value": {
-        "@value": "3600.0",
-        "@type": "http://www.w3.org/2001/XMLSchema#double"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.rate.u",
-      "@type": "S231:RealInput",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.rate.y",
-      "@type": "S231:RealOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      },
-      "S231:isConnectedTo": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.count.u"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.count",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
-      "S231:hasParameter": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.count.k"
-        }
-      ],
-      "S231:hasInput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.count.u"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.count.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.count.k",
-      "@type": "S231:Parameter",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      },
-      "S231:value": {
-        "@value": "20.0",
-        "@type": "http://www.w3.org/2001/XMLSchema#double"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.count.u",
-      "@type": "S231:RealInput",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.count.y",
-      "@type": "S231:RealOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      },
-      "S231:isConnectedTo": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.u"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
-      "S231:hasParameter": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.t"
-        }
-      ],
-      "S231:hasInput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.u"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.t",
-      "@type": "S231:Parameter",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      },
-      "S231:value": {
-        "@value": "7.0",
-        "@type": "http://www.w3.org/2001/XMLSchema#double"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.u",
-      "@type": "S231:RealInput",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.y",
-      "@type": "S231:BooleanOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      },
-      "S231:isConnectedTo": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.gate.u1"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.alwaysOn",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
-      "S231:hasParameter": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.alwaysOn.k"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.alwaysOn.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.alwaysOn.k",
-      "@type": "S231:Parameter",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      },
-      "S231:value": true
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.alwaysOn.y",
-      "@type": "S231:BooleanOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      },
-      "S231:isConnectedTo": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.windowFull.u"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.windowFull",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
-      "S231:hasParameter": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.windowFull.delayTime"
-        },
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.windowFull.delayOnInit"
-        }
-      ],
-      "S231:hasInput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.windowFull.u"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.windowFull.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.windowFull.delayTime",
-      "@type": "S231:Parameter",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      },
-      "S231:value": {
-        "@value": "3600.0",
-        "@type": "http://www.w3.org/2001/XMLSchema#double"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.windowFull.delayOnInit",
-      "@type": "S231:Parameter",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      },
-      "S231:value": true
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.windowFull.u",
-      "@type": "S231:BooleanInput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:fcu_0001.windowFull.y",
-      "@type": "S231:BooleanOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      },
-      "S231:isConnectedTo": [
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.gate.u2"
-        },
-        {
-          "@id": "urn:open-control-library:bundle:fcu_0001.yWindowFull"
-        }
-      ]
     },
     {
       "@id": "urn:open-control-library:bundle:fcu_0001.gate",
@@ -534,6 +316,1957 @@
       ]
     },
     {
+      "@id": "urn:open-control-library:bundle:fcu_0001.noReset",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.noReset.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.noReset.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.noReset.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": false
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.noReset.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCount.reset"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeCount",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Integers.OnCounter",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCount.trigger"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCount.reset"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCount.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeCount.trigger",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeCount.reset",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeCount.y",
+      "@type": "S231:IntegerOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Integer"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCountReal.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeCountReal",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Conversions.IntegerToReal",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCountReal.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeCountReal.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeCountReal.u",
+      "@type": "S231:IntegerInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Integer"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeCountReal.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeNow.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay1.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeNow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.Sampler",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeNow.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeNow.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeNow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeNow.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeNow.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeNow.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay1",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay1.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay1.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay1.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay1.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay1.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay1.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay2.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay2",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay2.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay2.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay2.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay2.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay2.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay2.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay3.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay3",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay3.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay3.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay3.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay3.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay3.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay3.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay4.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay4",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay4.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay4.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay4.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay4.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay4.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay4.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay5.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay5",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay5.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay5.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay5.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay5.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay5.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay5.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay6.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay6",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay6.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay6.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay6.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay6.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay6.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay6.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay7.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay7",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay7.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay7.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay7.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay7.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay7.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay7.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay8.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay8",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay8.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay8.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay8.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay8.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay8.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay8.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay9.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay9",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay9.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay9.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay9.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay9.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay9.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay9.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay10.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay10",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay10.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay10.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay10.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay10.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay10.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay10.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay11.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay11",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay11.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay11.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay11.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay11.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay11.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay11.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay12.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay12",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay12.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay12.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay12.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay12.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay12.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay12.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay13.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay13",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay13.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay13.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay13.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay13.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay13.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay13.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay14.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay14",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay14.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay14.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay14.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay14.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay14.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay14.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay15.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay15",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay15.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay15.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay15.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay15.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay15.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay15.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay16.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay16",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay16.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay16.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay16.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay16.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay16.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay16.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay17.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay17",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay17.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay17.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay17.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay17.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay17.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay17.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay18.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay18",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay18.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay18.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay18.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay18.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay18.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay18.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay19.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay19",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay19.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay19.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay19.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay19.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay19.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay19.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay20.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay20",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay20.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay20.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay20.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay20.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay20.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeDelay20.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindow.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindowInt.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindowInt",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Conversions.RealToInteger",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindowInt.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindowInt.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindowInt.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.changeInWindowInt.y",
+      "@type": "S231:IntegerOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Integer"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Integers.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Integer"
+      },
+      "S231:value": 7
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.u",
+      "@type": "S231:IntegerInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Integer"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.cntHigh.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.gate.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardTime",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime",
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardTime.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardTime.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardPeriod",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardPeriod.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardPeriod.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardPeriod.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardPeriod.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Divide",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardRatio.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardShift.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardShift",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.AddParameter",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardShift.p"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardShift.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardShift.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardShift.p",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1000000.500001",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardShift.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardShift.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndex.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndex",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Round",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndex.n"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndex.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndex.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndex.n",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Integer"
+      },
+      "S231:value": 0
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndex.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndex.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexNow.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexNow",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.Sampler",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexNow.samplePeriod"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexNow.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexNow.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexNow.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexNow.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexNow.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStep.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Discrete.UnitDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev.samplePeriod"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev.y_start"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev.samplePeriod",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "180.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev.y_start",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1000000.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardIndexPrev.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStep.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardStep",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStep.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStep.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStep.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardStep.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardStep.u2",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardStep.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStepOk.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardStepOk",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStepOk.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStepOk.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardStepOk.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardStepOk.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.5",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardStepOk.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardStepOk.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkip.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkipHeld.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkip",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkip.delayTime"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkip.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkip.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkip.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "3600.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkip.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkip.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.cntHighGuarded.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardOn",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardOn.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardOn.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardOn.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardOn.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardFull.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardFull",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardFull.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardFull.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardFull.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardFull.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardFull.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "3600.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardFull.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardFull.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardFull.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.gate.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardValid.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardValid",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardValid.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardValid.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardValid.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardValid.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardValid.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardValid.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.yWindowValid"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkipHeld",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkipHeld.delayTime"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkipHeld.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkipHeld.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkipHeld.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "7200.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkipHeld.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fcu_0001.guardNoSkipHeld.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fcu_0001.guardValid.u2"
+        }
+      ]
+    },
+    {
       "@id": "urn:open-control-library:bundle:fcu_0001.Operating_Mode_Status",
       "@type": "S231:IntegerInput",
       "S231:isOfDataType": {
@@ -553,7 +2286,7 @@
       }
     },
     {
-      "@id": "urn:open-control-library:bundle:fcu_0001.yWindowFull",
+      "@id": "urn:open-control-library:bundle:fcu_0001.yWindowValid",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

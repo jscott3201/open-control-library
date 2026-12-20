@@ -1,0 +1,30 @@
+# key kind min max graph quantity graph unit records (in declaration order)
+fan Boolean - - - - C9
+opaque Boolean - - - - opaque
+dissent Boolean - - - - opaque C9 Tcommand
+conflict Boolean - - - - opaque C9 Ccommand
+tentative Boolean - - - - T9 U9
+selector Boolean - - - - C9-no-selector
+temp Real 0 400 ThermodynamicTemperature K Ctemp
+bare Real 0 400 - - Ctemp
+difference Real - - TemperatureDifference K Cdifference
+ratio Real - - - - Cratio
+mode Integer 1 6 - - Cmode
+native Enum:Mode 1 6 - - Cnative
+first Real - - - - Cfirst
+missing Real - - - - Cfirst-no-selector
+second Real - - - - Csecond
+cmd Real - - - - C16
+pos Real - - - - C17
+value Real - - - - C177
+target Real - - - - C178
+exhaust Boolean - - - - C147
+supply Boolean - - - - C148
+schedule Boolean - - - - Cschedule
+damper Real - - - - C14
+mixed Real - - - - C38
+commands Real - - - - C143
+evaporator Real - - - - C81
+date Integer 0 2147483647 - - C19
+sample Boolean - - - - C20
+status Boolean - - - - C31

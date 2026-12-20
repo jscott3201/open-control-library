@@ -139,6 +139,7 @@ step 'changelog assembly and commit pins' python3 -m unittest discover -s script
 step 'release notes' python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v
 step 'svg fitment lint' python3 tools/lint/svg_fitment.py
 step 'fault registry, cards, CXF, vectors and point references' python3 tools/lint/registry.py
+step 'evidence witness lint' python3 tools/lint/witnesses.py
 step 'catalog relationship lint' python3 tools/lint/catalog.py
 step 'data package matches the tree' python3 tools/lint/package.py
 step 'fetch and verify pinned Brick and QUDT' bash .github/scripts/pinned-sources.sh ontology
@@ -175,10 +176,15 @@ install_oce() {
 step 'pinned sources at their pins, and the toolchain the pinned engine names' pinned_sources
 engine_step 'install oce from the pinned source' install_oce
 engine_step 'record pinned oce build identity' python3 tools/dataset_harness/record_build.py
+engine_step 'build the pinned loaded exchange runner' cargo build --locked --release --manifest-path ../open-control/Cargo.toml --target-dir target/oce-build -p oce-author --example loaded_exchange
 engine_step 'point semantic lint at the probed engine limit' python3 tools/lint/point_semantics.py
 engine_step 'probe pinned oce input identifier limit' python3 -m unittest tools.lint.tests.pinned_input_limit -v
 engine_step 'bundle index matches pinned schema, cards and files' python3 tools/generate_registry.py --check
 engine_step 'every registered bundle verified with pinned oce' python3 tools/lint/verification_coverage.py
+engine_step 'every evidence witness run with pinned oce' python3 tools/lint/witnesses.py --oce target/gate/oce-tools/bin/oce
+engine_step 'boundary records, author and loaded exchanges and projection' python3 -m tools.lint.tests.semantic_candidate
+engine_step 'equipment traversal including cycles and shared paths' python3 -m tools.lint.tests.binding_traversal
+engine_step 'offline binding reports against independent evidence' python3 -m tools.lint.tests.binding_qualification
 
 engine_step 'G36 source inventory' \
   python3 tools/lint/g36_source.py --check \
@@ -189,6 +195,9 @@ engine_step 'G36 reference matrices replayed (not deployment qualification)' \
   --oce target/gate/oce-tools/bin/oce \
   --report target/g36-reference-results.json
 engine_step 'synthetic FPU dataset fixture replayed with pinned oce' python3 -m unittest tools.dataset_harness.tests.fixture_replay -v
+engine_step 'sampled-counter writer output replayed with pinned oce' python3 -m unittest tools.lint.tests.sampled_counter_replay -v
+engine_step 'clock witness fixture run with pinned oce' python3 -m unittest tools.lint.tests.pinned_clock_witnesses -v
+engine_step 'replay witness fixtures run with pinned oce' python3 -m unittest tools.lint.tests.pinned_replay_witnesses -v
 engine_step 'data package tests' cargo test --locked
 engine_step 'data package ships exactly its files (cargo package --list)' \
   python3 tools/lint/package.py --cargo
@@ -225,6 +234,14 @@ PY
     sed 's/^/  /' target/gate/verification-coverage.txt
   else
     echo '  verifier coverage: no completed report'
+  fi
+  if [ -s target/gate/evidence-witnesses.txt ]; then
+    sed 's/^/  /' target/gate/evidence-witnesses.txt
+  else
+    echo '  evidence witnesses: no completed report'
+  fi
+  if [ -s target/gate/binding-qualification.txt ]; then
+    sed 's/^/  /' target/gate/binding-qualification.txt
   fi
 }
 

@@ -22,38 +22,20 @@ suppressed_by: []
 related: [AHU-0016, AHU-0022]
 playbooks: [simultaneous-hc]
 operating_states: "OS 1–5 (all)"
-preconditions: "The host must report NO_EVAL for the first count_window (1 h) after engine start: while the moving average's window fills, its divisor is elapsed time, so the output is an extrapolated rate rather than a completed-hour count. `delayOnInit = true` on persist already blocks any assertion before 3600 s, so the two windows coincide. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every point that moved. Operator activity is not a fault: periods of commissioning, manual mode forcing, or scheduled occupancy testing must be excluded host-side, since every deliberate mode change counts the same as an oscillation. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7500 s); it is false for the first hour after a start at t = 0, and for 7800 s after a start at any other time without a snapshot. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every point that moved. Operator activity is not a fault: periods of commissioning, manual mode forcing, or scheduled occupancy testing must be excluded host-side, since every deliberate mode change counts the same as an oscillation. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Operating_Mode_Status
 outputs:
   - name: yFault
-    description: True while the number of operating-state transitions in the trailing count_window has stayed above os_max for at least alarm_delay
+    description: True while the number of operating-state changes in the trailing hour, counted at 300 s sample instants, has stayed above os_max for one hour; read it only while yWindowValid is true
+  - name: yWindowValid
+    description: Evaluability output; true once the first hour's window has filled and no 300 s sample instant has been skipped for the window plus the alarm delay. False means NO_EVAL and yFault is uninterpretable
 params:
-  initial_state:
-    default: 0
-    unit: "1"
-    description: Operating state against which the first sample is compared for a transition
-    cxf: chg.pre_u_start
   os_max:
-    default: 7.0
+    default: 7
     unit: "1/h"
-    description: Transitions per hour above which the sequence counts as unstable rather than load-following
+    description: Changes per hour above which the sequence counts as unstable rather than load-following; the count is an integer and the comparison strict, so 7 alarms on eight changes in an hour
     cxf: cntHigh.t
-  count_window:
-    default: 3600.0
-    unit: s
-    description: Trailing window the transitions are counted over (1 h). It also fixes the units of os_max; a host that shortens it must retune count_scale with it and read os_max as transitions per window rather than per hour
-    cxf: rate.delta
-  count_scale:
-    default: 12.0
-    unit: "1"
-    description: "Rescales the moving average of the one-tick pulse train back into a transition count: k = count_window / host tick interval in seconds. The default 12.0 is 3600/300, correct only at a 300 s tick; a host on a different tick MUST retune this or every count is wrong by the ratio of the two intervals"
-    cxf: count.k
-  alarm_delay:
-    default: 3600.0
-    unit: s
-    description: "Continuous fault persistence required before the alarm asserts (60 min — the reference ch.9 card's own AlarmDelay for FC#4; G36-2018 Table 5.16.14.5 applies a uniform 30 min AlarmDelay to all fifteen FCs)"
-    cxf: persist.delayTime
 energy_impact:
   affected_subsystem: AHU sequencing / actuator wear
   savings_range: 1-3% of AHU energy from valve and damper wear plus the losses of transitions that undo each other
@@ -63,10 +45,10 @@ emissions:
   scope: "1+2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:089dadbe7c681da20d09d8a9575d2aabdbff80617f00bdb0962f1fa94de065e5"
-  engine_version: "0.9.0"
-  spec_id: "spec:fnv1a128:e97a20886e353a201ae4088500606d70"
-  mutants: { caught: 2, total: 2 }
+  content_id: "oce:canon1:8f3f1559531bbf45211ac02f2f77b5bb32aadebd0b96efa81f1b94407c699bde"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:b8e875eac80c4d847fa2090d9c28e176"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -85,28 +67,53 @@ member fault of CLU-01 (Simultaneous Heating & Cooling).
 ## Detection Logic
 
 ```
-pulse  = (operating_state ≠ previous tick's operating_state)   one tick wide
-count  = MovingAverage(pulse, count_window) × count_scale       transitions in the trailing hour
-yFault = count > os_max, sustained continuously for alarm_delay
+count        = changes of operating_state in ((k − 12)·300 s, k·300 s],
+               held from the sample instant k·300 s to the next
+high         = count > os_max, while no 300 s sample instant has been skipped for an hour
+yFault       = high, sustained continuously for 3600 s
+yWindowValid = an hour since start, and no sample instant skipped for 7200 s
+                                                    (false ⇒ host reports NO_EVAL)
 ```
 
 Block graph (`graph.cxf.jsonld`):
 
 ![AHU-0004 block graph](diagram.svg)
 
-`Reals.MovingAverage` is a continuous-time integral mean: it accumulates `u·dt`
-and divides by the window, so a one-tick pulse of height 1.0 encloses one tick
-interval of area and `n` transitions in the trailing hour give
-`rate = n · dt / count_window`. `count_scale = count_window / dt` = 3600/300 =
-12 recovers `n`, which couples the parameter to the host's tick interval — the
-one thing about this rule that can be got wrong silently (see Deviations).
 Only whether the state moved is consumed; `chg.up` and `chg.down` are declared
 and left unconnected, since the destination state says nothing about
-oscillation. The threshold is strict, so exactly seven transitions an hour
-reads clear and eight alarms; the arithmetic is exact at that boundary in
-IEEE-754, not approximately exact. `persist` then requires the count to stay
-above `os_max` for a full hour, so roughly two hours of genuine thrashing
-elapse before anything is reported, and any interruption restarts the timer.
+oscillation. `changeCount`, an `Integers.OnCounter` whose reset is a constant
+false, counts every change since start. `changeNow` samples that count at each
+300 s instant and the twelve `UnitDelay` stages hold it one to twelve instants
+back, so `changeInWindow`, the count now less the count twelve instants ago, is
+the number of changes in the trailing hour as of the latest sample instant. It
+is a difference of two whole counts, exact, and `cntHigh` compares it as an
+Integer and strictly: exactly seven changes in an hour reads clear and eight
+alarms. `persist` then requires the count to stay above `os_max` for a full
+hour, and any interruption restarts the timer. A unit changing state on every
+300 s frame from start alarms at 6000 s: eight changes by 2400 s, then the
+hour.
+
+The second chain is the guard. `guardIndex` turns the host's clock into the
+index of the current 300 s sample period, and `guardStep` is how far that
+index moved between two samples: 1 when every sample instant got its frame. A
+frame interval that holds two sample instants shifts the register once for
+both, so the oldest stage is older than an hour and the window over-counts
+until the gap has left it. The guard reads that step of 2 or more as a skip.
+`guardNoSkip` keeps the count's high off `persist` for an hour after a skip,
+and `yWindowValid` stays false for the window, one sample period and the alarm
+delay, 7500 s, so a persistence timer that the skip restarted cannot report
+clear while the true verdict is an alarm.
+
+The sample period (300 s), the twelve stages, the window (3600 s) and the
+alarm delay (3600 s) are literals in the graph, not card parameters. A sample
+period on its own would silently give a window of twelve times the new period,
+and the guard's held delay, `guardNoSkipHeld`, is the window plus the alarm
+delay, 7200 s: an alarm delay retuned on its own would leave `yWindowValid`
+true for the difference while a restarted timer reads clear. A site that needs
+another sample period, window or alarm delay asks for a variant of this rule.
+[Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228)
+asks for the derived parameter that would let one card parameter set both
+delays.
 
 ## Possible Diagnoses
 
@@ -146,59 +153,65 @@ number is an order of magnitude, not an estimate. Avoided-emissions basis: N/A.
   Only transitions are consumed and no value is ever interpreted, so any stable
   enumeration binds; the dictionary recommends the G36 §5.16.14 OS#1–OS#5 index
   and requires only that the encoding not change under the rule's feet.
-- **Rolling count built from a moving average, because the block set has no
-  windowed counter.** `Integers.OnCounter` counts monotonically from a reset
-  and has no window, so it would need a host-driven hourly reset — turning the
-  rolling count into a tumbling one whose verdict depends on where the hour
-  boundary fell.
-- **`count_scale` is coupled to the host's tick interval.**
-  `k = count_window / dt`; the default 12.0 is correct only at a 300 s tick. A
-  host ticking every 60 s must set 60.0, and leaving 12.0 reports a fifth of
-  the true count, moving the effective alarm threshold. Same family of deployment constraint
-  as AHU-0022's minimum sample interval, but this one fails quietly: a
-  mis-set scale produces a plausible-looking number.
-- **History capacity and evidence.** At the engine pin, the moving average sizes
-  its history from the window. There is no fixed 64-checkpoint limit. The
-  bundle receipt uses the deployment defaults: 300 s, 12 intervals (13
-  endpoints) per hour. Its aging-at-maturity case reaches eight transitions at
-  6000 s, then drops to exactly seven at 9600 s, preventing the alarm.
-  The separate [30 s witness](../../../evidence/AHU-0004/history-30s.json)
-  exercises **120 intervals (121 endpoints)** with the *unchanged* scale 12.
-  Here the graph reports one tenth of the physical count: 80 transitions give
-  8.0 at 3600 s. The alarm matures at 3630 s and clears at 3900 s. Keeping
-  only the last 64 checkpoints would omit the early transitions before the
-  alarm could mature. This is a retention test, not a 30 s commissioning
-  configuration or part of the bundle receipt. Replay from the repository root:
-  `oce verify evidence/AHU-0004/history-30s.json --subject faults/ahu/AHU-0004/graph.cxf.jsonld`.
-- **Startup artifact (a): the first-tick pulse is inert.** `Integers.Change`
-  compares against `pre_u_start` on the first tick, so a unit loading in OS#3
-  registers a change at t = 0. It encloses no area because `dt` is zero there,
-  so it never reaches the count. The card parameter `initial_state` names the
-  inherited graph's explicit `chg.pre_u_start = 0` (also the class default).
-  Changing it can affect the first pulse, but not the count or the verdict.
-- **Startup artifact (b): the first hour reads as a rate, not a count.** While
-  `t < count_window` the moving average divides by elapsed time, so two changes
-  in the first ten minutes read as 12/hr — the pace, extrapolated. Defensible,
-  but not the reference's completed-hour count. `delayOnInit = true` blocks any
-  assertion before 3600 s and the frontmatter precondition requires the host to
-  report NO_EVAL over the same hour, so the artifact cannot reach a verdict.
-- **The counting window is half-open.** `rate` compares the accumulated
-  integral now against its value one `count_window` ago, so a transition
-  exactly `count_window` old has just left the window. The reference is silent;
-  it matters only right at the threshold, and it errs toward silence.
-- **`alarm_delay` equals `count_window`.** Both come from the reference (60 min
-  AlarmDelay, per-hour count), but the interaction is worth stating: the count
-  must hold above `os_max` for a full hour after first crossing it, so a burst
-  that ends inside that hour never reports.
+- **A trailing-hour count read at 300 s sample instants, because the block set
+  has no windowed counter.** `Integers.OnCounter` counts from start, and the
+  register differences it against its own samples, so no host reset turns the
+  count into a tumbling one. A change enters the count at the first sample
+  instant at or after it and leaves twelve instants later. On a host that
+  frames faster than 300 s, an onset or a clear is therefore reported up to
+  one sample period, less one frame, late.
+- **The counting window is half-open.** A change exactly an hour old has just
+  left it, and a burst spanning exactly the window is always split: eight
+  changes that span exactly an hour never share a window
+  (`eight_changes_spanning_exactly_window`), and eight that span one sample
+  less do, and alarm (`eight_changes_spanning_window_less_one_sample`). The
+  reference is silent; it matters only on the threshold, and it errs toward
+  silence.
+- **The clock condition.** The host must deliver a frame at every 300 s sample
+  instant or more often (preconditions). A slower host or a dropped frame skips
+  a sample instant, and the count over-counts until the gap has left the
+  register, so a clear verdict stays trustworthy and an alarm does not. The
+  guard reads the skip, withholds the alarm and reports NO_EVAL for 7500 s.
+  The witnesses under `evidence/AHU-0004/witnesses/` run the rule at 60 s,
+  306 s and 600 s frames, and replay dropped frames, a gap, a restart, jitter
+  and float noise.
+- **The first hour is a lower bound, not an extrapolation.** Every stage
+  starts at zero, so until an hour has passed the window counts the changes
+  since start. It never extrapolates a rate: two changes in the first ten
+  minutes read as two (`warmup_rate_never_asserts`). A count above `os_max` in
+  the first hour is eight real changes, so the persistence timer may start on
+  it, and `sustained_thrash` alarms at 6000 s. The rule's earlier
+  moving-average counter read an extrapolated first-hour rate and alarmed in
+  that scenario at 3900 s, 35 min earlier, on a count its preconditions then
+  told the host to discard.
+- **Frame 0 is not counted.** `OnCounter` does not count a trigger that is
+  already true at initialisation, the execution profile's frame-0 rule, so the
+  state a unit loads in never reaches the count, whatever `chg`'s start value
+  (`startup_pulse_is_inert`). `chg` keeps the class default start value, and
+  the card parameter `initial_state`, which named it, is retired.
+- **The alarm delay equals the window, and both are fixed.** Both come from
+  the reference (60 min AlarmDelay, per-hour count), and the interaction is
+  worth stating: the count must hold above `os_max` for a full hour after first
+  crossing it, so a burst that ends inside that hour never reports. The
+  reference lists AlarmDelay as a tunable; here it is a literal, for the reason
+  under Detection Logic, and a site that retuned it asks for a variant.
 - **`related` adds AHU-0022.** The reference lists AHU-0016 only;
   AHU-0022 (SAT hunting) already names this fault from its side, so the link
   is made reciprocal.
 - Severity 3 (warning) and method `rule`, per the reference's chapter 9 card;
   its §5.8.1 index carries no severity column. Operating states OS 1–5 are
   declared, not gated — the reference marks the fault applicable in every state.
-- `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
-  standing choice: a count already above `os_max` at load waits out the full
-  hour instead of alarming on the first tick after a controller restart.
+- `persist.delayOnInit = true` and `guardFull.delayOnInit = true` (the CDL
+  default is `false`), the library's standing choice. `persist`'s input is
+  false at initialisation, since the count starts at zero, so there the choice
+  changes no output. `guardFull` depends on it for its meaning: at `false` its
+  constant-true input would pass on frame 0 and the window would read full when
+  it was empty. `guardNoSkip` and `guardNoSkipHeld` keep the class default
+  `false`, the exception SCHEMA.md states for the guard's no-skip delays: their
+  input is the absence of a skip, which a start at t = 0 has from its first
+  frame and a start at any other time reads as a skip. At `true` they would
+  hold the count back for the first hour and keep `yWindowValid` false for the
+  first two hours.
 
 ## Notes
 

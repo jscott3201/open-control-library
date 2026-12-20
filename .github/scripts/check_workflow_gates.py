@@ -129,6 +129,7 @@ PR_GATE = {
         "python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v",
         "python3 tools/lint/svg_fitment.py",
         "python3 tools/lint/registry.py",
+        "python3 tools/lint/witnesses.py",
         "python3 tools/lint/catalog.py",
         "python3 tools/lint/package.py",
         "bash .github/scripts/pinned-sources.sh ontology",
@@ -149,12 +150,17 @@ PR_GATE = {
         EXPORT_TOOLCHAIN,
         INSTALL_OCE,
         "python3 tools/dataset_harness/record_build.py",
+        "cargo build --locked --release --manifest-path ../open-control/Cargo.toml --target-dir target/oce-build -p oce-author --example loaded_exchange",
         INSTALL_REQUIREMENTS,
         "bash .github/scripts/pinned-sources.sh ontology",
         "python3 tools/lint/point_semantics.py",
         "python3 -m unittest tools.lint.tests.pinned_input_limit -v",
         "python3 tools/generate_registry.py --check",
         "python3 tools/lint/verification_coverage.py",
+        "python3 tools/lint/witnesses.py --oce target/gate/oce-tools/bin/oce",
+        "python3 -m tools.lint.tests.semantic_candidate",
+        "python3 -m tools.lint.tests.binding_traversal",
+        "python3 -m tools.lint.tests.binding_qualification",
         (
             "python3 tools/lint/g36_source.py --check"
             " --release-root ../modelica-buildings-release"
@@ -166,6 +172,9 @@ PR_GATE = {
             " --report target/g36-reference-results.json"
         ),
         "python3 -m unittest tools.dataset_harness.tests.fixture_replay -v",
+        "python3 -m unittest tools.lint.tests.sampled_counter_replay -v",
+        "python3 -m unittest tools.lint.tests.pinned_clock_witnesses -v",
+        "python3 -m unittest tools.lint.tests.pinned_replay_witnesses -v",
         "cargo test --locked",
         "python3 tools/lint/package.py --cargo",
     ),

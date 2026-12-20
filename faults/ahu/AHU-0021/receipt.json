@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 4,
+      "caught": 5,
       "entries": [
         {
-          "content_id": "oce:canon1:912f90cb7881405de6238fd3fc38f28a632169bc01350840418983bf11f566e6",
-          "digest": "fnv1a128:a974d956a0bf1a55d442a6ea58268c26",
+          "content_id": "oce:canon1:d174ef6dd89b3cea6c90099697cd2e056c134d464a56bda22c92a8c04e487bb3",
+          "digest": "fnv1a128:d8532ae190ceae773fcdeb8c1db86e6a",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:1e32aa9a040c86c86c83644b461137ec5733abe564cfcf0ec156afae461127a6",
-          "digest": "fnv1a128:6c5a25df0b85cc62d7724bf2d4f658aa",
+          "content_id": "oce:canon1:95f0d8e2901f9e1843c0dcf6a33b5e4537784d862abb454f1b6f64953ed75270",
+          "digest": "fnv1a128:4fe713dba8c5374eeffc4993cc603c7e",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:a3f1cb0bccfd21f6b2685d32162cd7d48d825300f621187dee6a93f4781b49f5",
-          "digest": "fnv1a128:30d3305b882af42b1d915fcd30eaec4c",
+          "content_id": "oce:canon1:168016253674eb6383cf771cfcbad6f1fac877a3a6fa12c6fccd5357d8b29ff6",
+          "digest": "fnv1a128:22e1dd821ef37c14c8d25649d59ee87a",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -55,8 +55,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:23bf65190bd5a05d94a9ff4b6000d678fded288ced9018a7ac65f335b0cdead4",
-          "digest": "fnv1a128:5bc913cd8d0cd91cba6bcf46eafc8757",
+          "content_id": "oce:canon1:28f94f72500a430de56d3124836a9ba3ebf0499590a69a75c6b2e5ec5c0e8c00",
+          "digest": "fnv1a128:c15edd62c0c5eee39250626acf4d683d",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -66,13 +66,28 @@
             "t": 1800.0
           },
           "path": "mutants/separation_after_timer.cxf.jsonld",
-          "scenario": "an_unevaluable_fraction_cannot_age_the_excess_air_alarm",
+          "scenario": "an_unevaluable_warm_fraction_cannot_age_the_excess_air_alarm",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:b1115a92ad3e9a234e59ce95f588e6ed6891db574e760830c27572eab10e938b",
+          "digest": "fnv1a128:080a50dff77b6262f973cef87dad0edb",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0021.yFault",
+            "t": 1860.0
+          },
+          "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+          "scenario": "excess_outdoor_air",
           "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 4
+      "total": 5
     },
     "scenarios": [
       {
@@ -263,27 +278,69 @@
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 122,
+          "failed": 0,
+          "masked": 0,
+          "passed": 122
+        },
+        "name": "zero_separation_divide_guard",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 119,
+          "failed": 0,
+          "masked": 0,
+          "passed": 119
+        },
+        "name": "an_unevaluable_warm_fraction_cannot_age_the_excess_air_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
       }
     ],
     "status": "pass",
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 549,
+        "executed": 671,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 909,
+        "checked": 1150,
         "failed": 0,
         "masked": 0,
-        "passed": 909
+        "passed": 1150
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 9,
-        "total": 9
+        "pass": 11,
+        "total": 11
       },
       "warnings": 0
     }
@@ -291,13 +348,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:28082cf8e2a4ebef0ff36686e79d913e7f0f5efe4b14f55e904dd529104c4881",
-  "engine_version": "0.9.0",
+  "content_id": "oce:canon1:e012ec639d8b03218488a7b31f1cc116db7c5399383fc24aa476a19e12fe34a3",
+  "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:e455f033848ec8d78dd004a340166414",
+  "receipt_id": "receipt:fnv1a128:2e3d509f3a3a374461c83af04987766d",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:dea7d3a092fe71236012927c948f91f6",
+  "spec_id": "spec:fnv1a128:e27a8628efc9220e38a9ddb704c621f4",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

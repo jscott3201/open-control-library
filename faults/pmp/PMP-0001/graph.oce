@@ -1,10 +1,10 @@
 sequence pmp_0001
 derived_from none
-in Start_Stop_Command : Boolean
-in Pump_On_Off_Status : Boolean
-in Water_Flow_Sensor : Real
-out yFault : Boolean
-out yRunOk : Boolean
+in Start_Stop_Command : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Start_Stop_Command\",\"equipment\":\"https://brickschema.org/schema/Brick#Pump\",\"label\":\"pump_cmd\",\"name\":\"Start_Stop_Command\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedActuatableProperty on the Pump via hasProperty\",\"property_class\":\"EnumeratedActuatableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Pump_On_Off_Status : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Pump_On_Off_Status\",\"equipment\":\"https://brickschema.org/schema/Brick#Pump\",\"label\":\"pump_status\",\"name\":\"Pump_On_Off_Status\",\"provisional\":false,\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Pump via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Water_Flow_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Water_Flow_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Pump\",\"label\":\"pump_flow\",\"name\":\"Water_Flow_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Water\",\"pattern\":\"QuantifiableObservableProperty on the Pump's discharge segment via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"VolumeFlowRate\",\"unit\":\"L-PER-SEC\"},\"sourceUnit\":\"L/s\",\"unit\":\"http://qudt.org/vocab/unit/L-PER-SEC\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True when pump_cmd and pump_status have both been true for flow_check_delay and remain true with flow below no_flow_threshold for a further alarm_delay")
+out yRunOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yRunOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true when pump_cmd and pump_status have both been true for flow_check_delay, which is when the flow reading means something. False means NO_EVAL and the host must ignore yFault")
 block running = CDL.Logical.And
 block settled = CDL.Logical.TrueDelay(delayTime = 60.0, delayOnInit = true)
 block noFlow = CDL.Reals.LessThreshold(t = 1.0)

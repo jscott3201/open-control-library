@@ -38,9 +38,9 @@ emit "$scratch/negative"
 
 | Subject | Expected `oce:canon1:` digest | Result |
 |---|---|---|
-| Shipped | `81f10488369810704f97711bfe1bc2747ea7e9b273a206d868af72b7334894ec` | Stages 3 and 4: NO_EVAL |
-| Positive | `8d9d58aa3d8501cb8a5f85f354f5131b2905ce5317e03fb392538fa7627194a3` | 5/5 pass; a 13 K split clears on stage 3 and faults after 60 min on stage 4 |
-| Negative | `0fecb97bdb54b8c76014078ca40db72bb1c1f8e3c939911851aded90da8251b4` | 1/1 passes; stage 3 is NO_EVAL despite having an in-range stage code |
+| Shipped | `711ff6e3117767c55d8c89616acb45386c349c123ea295082128f05e65f18368` | Stages 3 and 4: NO_EVAL |
+| Positive | `c464effab45065f1f63ea93953b9b080f5d2d5d378e8e6de03ae91db34e3ef03` | 5/5 pass; a 13 K split clears on stage 3 and faults after 60 min on stage 4 |
+| Negative | `c8f39e96040d3f210ce2d313c56ad6f1578f75634d8cd3ea75e5c7a2b4caa49d` | 1/1 passes; stage 3 is NO_EVAL despite having an in-range stage code |
 
 ## Challenge the positive fixture
 

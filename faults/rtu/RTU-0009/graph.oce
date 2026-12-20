@@ -1,8 +1,8 @@
 sequence rtu_0009
 derived_from none
-in Condensing_Refrigerant_Saturation_Temperature : Real
-in Liquid_Line_Refrigerant_Temperature_Sensor : Real
-out yFault : Boolean
+in Condensing_Refrigerant_Saturation_Temperature : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Condensing_Refrigerant_Saturation_Temperature\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#SaturationTemperatureFromPressure\",\"inputs\":[\"https://brickschema.org/schema/Brick#Pressure_Sensor\"]},\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"cond_sat_temp\",\"name\":\"Condensing_Refrigerant_Saturation_Temperature\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":\"Constituent-Refrigerant\",\"pattern\":\"Function hasOutput a QuantifiableProperty derived from refrigerant pressure and a refrigerant-specific pressure-temperature relation\",\"property_class\":\"QuantifiableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Liquid_Line_Refrigerant_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"liquid_temp\",\"name\":\"Liquid_Line_Refrigerant_Temperature_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":\"Constituent-Refrigerant\",\"pattern\":\"Sensor observes a QuantifiableObservableProperty at the condenser liquid-line outlet ConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while liquid subcooling (cond_sat_temp − liquid_temp) has stayed above subcooling_high_band continuously for at least alarm_delay")
 block subcool = CDL.Reals.Subtract
 block scHigh = CDL.Reals.GreaterThreshold(t = 12.0)
 block persist = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
