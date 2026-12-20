@@ -14,6 +14,8 @@ AHU_MAPPINGS = "7675f7ae5d6072d3b0a203af307d9515f032d57a"
 AHU_DUCT_PRESSURE = "7b904a02ebaa810b565c85d7f98e0f8940fd9360"
 # The divide guards of #322: the branch commit that holds their cards and CXF.
 DIVIDE_GUARDS = "0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346"
+# #322's fix round: the branch commit that holds AHU-0006's card with its new spec id.
+DIVIDE_GUARD_SPEC = "80369d363f008a08bb7473fe690d655b535463f3"
 # Sources re-pinned after the freeze (fixture README, "Re-pins"): bundle -> source id -> the
 # branch commit that holds its bytes. Every other source cites BASE.
 REPINS = {
@@ -26,7 +28,7 @@ REPINS = {
         "g": AHU_MAPPINGS,
     },
     "AHU-0005": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
-    "AHU-0006": {"c": DIVIDE_GUARDS, "d": AHU_DUCT_PRESSURE, "g": DIVIDE_GUARDS},
+    "AHU-0006": {"c": DIVIDE_GUARD_SPEC, "d": AHU_DUCT_PRESSURE, "g": DIVIDE_GUARDS},
     "AHU-0007": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
     "AHU-0008": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
     "AHU-0009": {"d": AHU_DUCT_PRESSURE},

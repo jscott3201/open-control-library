@@ -345,6 +345,7 @@ bundle and source the last row that names it wins.
 | [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `HP-0001` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
 | [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `HW-0002` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
 | [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `CHW-0001` | `base` | `c`, `g` | `0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346` |
+| [#322](https://github.com/jscott3201/open-control-library/issues/322) | closes [#322](https://github.com/jscott3201/open-control-library/issues/322) | `AHU-0006` | `base` | `c` | `80369d363f008a08bb7473fe690d655b535463f3` |
 
 For #266, which moved both rules to sampled counters, the script reproduced
 all six committed locks on base `48bc61c`. On the branch only the two `base`
@@ -391,7 +392,11 @@ only those ten rules' `base` requests and their envelopes moved: `cxf_sha256`
 and the `c` and `g` sources. The registry digest moved with their new content
 IDs. AHU-0006, AHU-0021 and AHU-0030 keep `d` at `7b904a02`. Every other
 request is byte-identical, and so are all 161 answer bodies (the baseline
-answer digest is still `6c699bc2`).
+answer digest is still `6c699bc2`). Its fix round rewrote one AHU-0006
+scenario description, which moves the card's `spec_id`. Measured from
+`beb7cad7`, the script showed only AHU-0006's `base` request and envelope
+moving, on `c`, which the last row cites at `80369d36`; the answers again
+stayed byte-identical.
 
 Each cited commit is on the branch of its pull request, and GitHub keeps it
 under `refs/pull/<number>/head` after the squash merge. Fetch it with
@@ -399,8 +404,8 @@ under `refs/pull/<number>/head` after the squash merge. Fetch it with
 `git show 76388feb:faults/ahu/AHU-0004/card.md`; #267's commit
 `99ab4bdc` is under `refs/pull/280/head`, `6ea84444` under
 `refs/pull/281/head`, `7675f7ae` under `refs/pull/313/head`, `7b904a02`
-under the head of the pull request that closes #305, and `0fd1fa59` under
-the head of the pull request that closes #322. Nothing in the repository
+under the head of the pull request that closes #305, and `0fd1fa59` and
+`80369d36` under the head of the pull request that closes #322. Nothing in the repository
 resolves a cited commit: the tests digest the files in the tree, so a clone
 without it passes every check.
 
@@ -486,8 +491,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `ad87d14fe7f40eec64f37195edf1207a7977d88dc71cb5b5083163cf84c85edb` |
-| 161 private answer envelopes | `8196777d1af8a3a91e11fea76a1dbb512383ce7d219070203e4fd0ff5750baeb` |
+| 161 complete requests | `dfae7e91ec7de9080f6a5041d9b8aa8b31e477735328ecfed722eedca653afbc` |
+| 161 private answer envelopes | `e5920fbb0285d7abe2d970429438d2f45ad713428010786fea779c560447fed1` |
 
 Inspect the two byte sets separately in the gate Python environment:
 
