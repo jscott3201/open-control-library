@@ -1,0 +1,42 @@
+sequence erv_0001
+derived_from none
+in Recovery_Leaving_Outside_Air_Temperature_Sensor : Real
+in Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit : Real
+in Exhaust_Air_Temperature_Sensor : Real
+in Enable_Status : Boolean
+out yFault : Boolean
+out yTempDeltaOk : Boolean
+block rise = CDL.Reals.Subtract
+block avail = CDL.Reals.Subtract
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
+block eff = CDL.Reals.Divide
+block base = CDL.Reals.Sources.Constant(k = 0.75)
+block shortfall = CDL.Reals.Subtract
+block shortHigh = CDL.Reals.GreaterThreshold(t = 0.15)
+block absDelta = CDL.Reals.Abs
+block deltaOk = CDL.Reals.GreaterThreshold(t = 5.0)
+block gate = CDL.Logical.And
+block armed = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+rise.y -> eff.u1
+avail.y -> denominator.u3
+deltaOk.y -> denominator.u2
+one.y -> denominator.u1
+denominator.y -> eff.u2
+avail.y -> absDelta.u
+eff.y -> shortfall.u2
+base.y -> shortfall.u1
+shortfall.y -> shortHigh.u
+shortHigh.y -> gate.u1
+absDelta.y -> deltaOk.u
+deltaOk.y -> gate.u2
+deltaOk.y -> yTempDeltaOk
+gate.y -> armed.u1
+armed.y -> persist.u
+persist.y -> yFault
+Recovery_Leaving_Outside_Air_Temperature_Sensor -> rise.u1
+Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit -> rise.u2
+Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit -> avail.u2
+Exhaust_Air_Temperature_Sensor -> avail.u1
+Enable_Status -> armed.u2

@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 4,
+      "caught": 5,
       "entries": [
         {
-          "content_id": "oce:canon1:3d2d1007309e9e9fcab03d66232f506120b394178b88544037214141429c3670",
-          "digest": "fnv1a128:3669a85df09ce7f6ec0c2d7b09959e23",
+          "content_id": "oce:canon1:7850ead84cf94e10f7431db000830e9ecdca2cd3a9e45be180d88c1e52ead84d",
+          "digest": "fnv1a128:30d13ae4da7140a8bd6c859d798ce883",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:7264bb3ae9e398a87ae3c1609ffffc0bc89d7739eabf15999f55613331a08f1b",
-          "digest": "fnv1a128:d59db329c171d09de5cd3b793beb2d10",
+          "content_id": "oce:canon1:2fbdfa5547126f2d4b5d3e4de7f6d7fada68b520f5162c21412c06c046f685fa",
+          "digest": "fnv1a128:36dc3f8141ebc4db43283924c2fbaff2",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:0d9a462b7218eac8d97a0ccfdeaf1994013ae8b120243fd2e1b5df1a3d2cc1b4",
-          "digest": "fnv1a128:76404e4ad613fc20671cc3f747f9a760",
+          "content_id": "oce:canon1:25676b468c4d8f28d13f884a699e6f62c56ce0ec723f4e7441f924283a0c9f11",
+          "digest": "fnv1a128:154aef08a18ce7856a8d0e69b035b78c",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -55,8 +55,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:db06e36d92e1f6b6603f53a42c03a66871427df81643e00321d3e09b9e6126ab",
-          "digest": "fnv1a128:6f19586608002a6f94954c3749b1e0a5",
+          "content_id": "oce:canon1:ff6cb782d948c0c498a08b4ade31be6edf4179e2a9b32fa0a7be7eba903295a1",
+          "digest": "fnv1a128:be2d426c29e34b28eecd7cf35a6ef349",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -68,11 +68,26 @@
           "path": "mutants/temperature_separation_after_timer.cxf.jsonld",
           "scenario": "an_unevaluable_fraction_does_not_age_the_alarm",
           "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:34633b7b656f67e53b34550c5041bd37f3b7cddf657cde8a77d71a6648fbd268",
+          "digest": "fnv1a128:880f9d5b0f5414367d4d0f0779077de3",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0006.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+          "scenario": "at_minimum_ventilation_setpoint",
+          "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 4
+      "total": 5
     },
     "scenarios": [
       {
@@ -342,7 +357,7 @@
           "masked": 0,
           "passed": 38
         },
-        "name": "zero_denominator_infinite_fraction_silent",
+        "name": "zero_denominator_divide_guard",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -459,13 +474,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:c8378ef52a6b4e1571cfb95acd63844bb20bea59bd2887d536ebb3362e4ec4f7",
+  "content_id": "oce:canon1:2d1f37bd9b67671cb09ffdb969dddd5c4e993364539bed39590f09532a34a405",
   "engine_version": "0.12.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:8263225bd25f928af3683691e9028f3e",
+  "receipt_id": "receipt:fnv1a128:f2ae513d9b1ed6b0065aea352190b78b",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:36d1d93e377d7147ba44fe6f2e1c8c17",
+  "spec_id": "spec:fnv1a128:7c0348e5ecc9477fac120246c7cc8bb1",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

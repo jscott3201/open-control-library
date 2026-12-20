@@ -6,6 +6,8 @@ out yFault : Boolean
 out ySetpointOk : Boolean
 block err = CDL.Reals.Subtract
 block absErr = CDL.Reals.Abs
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
 block ratio = CDL.Reals.Divide
 block belowError = CDL.Reals.LessThreshold(t = 0.3)
 block ratioHigh = CDL.Logical.Not
@@ -25,5 +27,8 @@ track.y -> persist.u
 persist.y -> yFault
 Supply_Air_Flow_Sensor -> err.u1
 Supply_Air_Flow_Setpoint -> err.u2
-Supply_Air_Flow_Setpoint -> ratio.u2
+Supply_Air_Flow_Setpoint -> denominator.u1
+spOk.y -> denominator.u2
+one.y -> denominator.u3
+denominator.y -> ratio.u2
 Supply_Air_Flow_Setpoint -> spOk.u

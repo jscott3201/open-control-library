@@ -13,6 +13,10 @@
     {
       "path": "mutants/power_floor_after_timer.cxf.jsonld",
       "description": "Credits low COP at standby draw before the power floor permits evaluation."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Swaps the divide guard's branches: divides by 1 while the rule can judge and by the raw divisor while it cannot."
     }
   ],
   "scenarios": [
@@ -99,7 +103,7 @@
     },
     {
       "name": "compressor_off_divide_by_zero",
-      "description": "The case the floor exists for: the unit is off, both meters read 0.0, and the quotient is 0/0 = NaN. yPowerOk is false and yFault never asserts. NaN does not compare below the allowance. The floor distinguishes an unevaluable compressor and also blocks a false alarm at positive standby draw with no heat output.",
+      "description": "The case the floor exists for: the unit is off and both meters read 0.0, so the raw divisor is exactly zero. yPowerOk is false, so the guard divides by 1 instead of the raw divisor and the quotient stays finite: a host in Checked execution accepts every frame. The guarded COP of 0 compares below the allowance and the gate holds yFault down. The floor distinguishes an unevaluable compressor and also blocks a false alarm at positive standby draw with no heat output.",
       "inputs": { "Outside_Air_Temperature_Sensor": 10.0, "Thermal_Power_Sensor": 0.0, "Active_Power_Sensor__Compressor": 0.0 },
       "expect": [
         { "output": "yPowerOk", "from_s": 0, "to_s": 9000, "equals": false },

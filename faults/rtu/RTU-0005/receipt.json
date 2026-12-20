@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 3,
+      "caught": 4,
       "entries": [
         {
-          "content_id": "oce:canon1:22447757f5e0e334bf34bbcd80194e9ff793335b1887a3aa1be87cd9fbaad794",
-          "digest": "fnv1a128:b051362c5c271874d3f4351612207d99",
+          "content_id": "oce:canon1:55e3da95f75c6c01f02b0198b482263312afe3d09ac0c689721531736de29a56",
+          "digest": "fnv1a128:fd7547230b4a2cb15c937ab98202a7df",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:55dfa41c2e6b8b23bff1120903ac542e69c6447eb260cd4b1bd20482cfc6eadd",
-          "digest": "fnv1a128:888d3c8ae28072cb6d5ceb0763b291e2",
+          "content_id": "oce:canon1:5976c0631db88f641bf5642baa88d7ead913f33be69fa22910ba6da754de3654",
+          "digest": "fnv1a128:29720f02e43f5659966a3b2cf394fcd0",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:88d74aadd73987e986a754f3725899467280e21c8c5d2bb65195b8752af80a64",
-          "digest": "fnv1a128:76f6bd53706a6141d1ebd23832382613",
+          "content_id": "oce:canon1:bac6ca9d3f654258eeb0d147e6bfa2fc3cd8fe1f40c4c9a9e54c12000f8d09a8",
+          "digest": "fnv1a128:764e1c7af9b12dc20dbdf2a2ffa3ae37",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -53,11 +53,26 @@
           "path": "mutants/winter_delta_only.cxf.jsonld",
           "scenario": "summer_excess_oat_above_rat",
           "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:c1dff2d6f99cdb672e5dd461a3dd986ee5253951f7c742ba5ab0fcf3b8796584",
+          "digest": "fnv1a128:a2edccc0d8130f068217c758812992eb",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:rtu_0005.yFault",
+            "t": 2100.0
+          },
+          "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+          "scenario": "excess_outdoor_air",
+          "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 3
+      "total": 4
     },
     "scenarios": [
       {
@@ -269,27 +284,48 @@
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 38,
+          "failed": 0,
+          "masked": 0,
+          "passed": 38
+        },
+        "name": "zero_separation_divide_guard",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
       }
     ],
     "status": "pass",
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 190,
+        "executed": 209,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 318,
+        "checked": 356,
         "failed": 0,
         "masked": 0,
-        "passed": 318
+        "passed": 356
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 10,
-        "total": 10
+        "pass": 11,
+        "total": 11
       },
       "warnings": 0
     }
@@ -297,13 +333,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:0e8151f681bedb4d0b962991efc3cef4be5ceee245d5a58acefe1a8126a4d853",
+  "content_id": "oce:canon1:33677dc49b04a65136c729ba1533d61f12401425214742ad38e2c2b00871deff",
   "engine_version": "0.12.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:784ffee0876ab4cf80032c9b0e969674",
+  "receipt_id": "receipt:fnv1a128:ff0d27e8eddbd6d83efec2323a0f44f3",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:c231fba5030c224131238f663660f69e",
+  "spec_id": "spec:fnv1a128:76a7f7bf25a3450438720562bad1b087",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

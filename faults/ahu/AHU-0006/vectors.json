@@ -17,6 +17,10 @@
     {
       "path": "mutants/temperature_separation_after_timer.cxf.jsonld",
       "description": "Allows unevaluable air fractions to age the alarm before checking sensor separation."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Swaps the divide guard's branches: divides by 1 while the rule can judge and by the raw divisor while it cannot."
     }
   ],
   "scenarios": [
@@ -124,7 +128,7 @@
     },
     {
       "name": "small_delta_wild_fraction_silent",
-      "description": "A 2 °C outdoor-to-return spring spread with a 12 °C mixture: the quotient reads 5.0, five hundred percent outdoor air, a deviation of 4.85. Nothing is wrong with the unit — a small denominator has amplified ordinary sensor error into an arbitrary fraction. yTempDeltaOk is false and yFault stays down, which is the whole purpose of the dTMIN conjunct",
+      "description": "A 2 °C outdoor-to-return spring spread with a 12 °C mixture: the mixing fraction reads 5.0, five hundred percent outdoor air, a deviation of 4.85. Nothing is wrong with the unit — a small denominator has amplified ordinary sensor error into an arbitrary fraction. yTempDeltaOk is false, so the guard divides by 1 instead, and yFault stays down, which is the whole purpose of the dTMIN conjunct",
       "inputs": { "Mixed_Air_Temperature_Sensor": 12.0, "Return_Air_Temperature_Sensor": 22.0, "Outside_Air_Temperature_Sensor": 20.0 },
       "expect": [
         { "output": "yTempDeltaOk", "from_s": 0, "to_s": 5400, "equals": false },
@@ -132,8 +136,8 @@
       ]
     },
     {
-      "name": "zero_denominator_infinite_fraction_silent",
-      "description": "The degenerate case: outdoor and return air at the same 22 °C, so the denominator is exactly zero. CDL `Divide` follows IEEE-754 and returns −∞ rather than raising, |−∞ − 0.15| clears any finite tolerance, and `devBig` goes true. The gate is what stops it reaching the operator — garbage arithmetic can make the rule report itself unevaluable but can never assert a fault",
+      "name": "zero_denominator_divide_guard",
+      "description": "Divide guard: outdoor and return air at the same 22 °C, so OAT − RAT is exactly zero. yTempDeltaOk is false, so the guard divides by 1 instead of the raw divisor and the quotient stays finite: a host in Checked execution accepts every frame. The guarded quotient means nothing here and still clears the tolerance, so `devBig` goes true; the gate holds yFault down while the rule cannot judge",
       "inputs": { "Mixed_Air_Temperature_Sensor": 18.0, "Return_Air_Temperature_Sensor": 22.0, "Outside_Air_Temperature_Sensor": 22.0 },
       "expect": [
         { "output": "yTempDeltaOk", "from_s": 0, "to_s": 5400, "equals": false },

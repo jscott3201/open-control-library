@@ -72,10 +72,10 @@ validation:
     failures: 31
     notes: "all failures are DCV-driven: Controller:MechanicalVentilation holds ventilation flow at VAV turndown, so OA fraction legitimately exceeds the fixed minimum (~86% at -7.8 degC OAT); rule needs a DCV-aware host precondition"
 verified:
-  content_id: "oce:canon1:c8378ef52a6b4e1571cfb95acd63844bb20bea59bd2887d536ebb3362e4ec4f7"
+  content_id: "oce:canon1:2d1f37bd9b67671cb09ffdb969dddd5c4e993364539bed39590f09532a34a405"
   engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:36d1d93e377d7147ba44fe6f2e1c8c17"
-  mutants: { caught: 4, total: 4 }
+  spec_id: "spec:fnv1a128:7c0348e5ecc9477fac120246c7cc8bb1"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -99,8 +99,9 @@ quotient's denominator collapses and sensor error becomes an arbitrary answer.
 ## Detection Logic
 
 ```
-oaf          = (mat − rat) / (oat − rat)                      (G36 %OA)
 yTempDeltaOk = |rat − oat| > delta_min                        (false ⇒ host reports NO_EVAL)
+denominator  = oat − rat if yTempDeltaOk else 1 K
+oaf          = (mat − rat) / denominator                      (G36 %OA)
 yFault       = (|oaf − min_oa_fraction| > oa_fraction_tolerance) AND yTempDeltaOk,
                sustained for alarm_delay
 ```
@@ -114,16 +115,16 @@ the threshold, so `min_oa_fraction` and `oa_fraction_tolerance` stay
 independent single-value `set_param` paths — which matters here because the
 setpoint is the parameter a host is expected to move at runtime.
 
-The dTMIN branch goes to two places: into `gate` as G36's second conjunct, and
-out of the block as `yTempDeltaOk`. A host that ignores the output still gets
-the right verdict; a host that reads it learns the difference between "not
-faulted" and "cannot tell". That arrangement is also what makes the division
-safe. CDL `Divide` follows IEEE-754, so `oat = rat` yields ±∞ or NaN rather
-than an error, and a near-zero denominator inflates sensor noise into a
-fraction of any magnitude. NaN compares false everywhere and can never raise
-`devBig`; ±∞ and a noise-inflated finite fraction both can, and `gate` stops
-them, because a denominator small enough to misbehave is by construction below
-`delta_min`. Garbage arithmetic cannot assert a fault — only report the rule
+The dTMIN branch goes to three places: into `denominator` as the divide guard,
+into `gate` as G36's second conjunct, and out of the block as `yTempDeltaOk`. A
+host that ignores the output still gets the right verdict; a host that reads it
+learns the difference between "not faulted" and "cannot tell". As the guard, it
+acts before the division: while `yTempDeltaOk` is false, `denominator` replaces
+`oat − rat` with 1 K, so `oat = rat` never reaches `oaf` and a host in Checked
+execution never has a frame refused there. The quotient it produces then means
+nothing and may raise `devBig`, and `gate` stops it. Above `delta_min` the
+divisor passes through unchanged, so every verdict there is the unguarded
+graph's. Garbage arithmetic cannot assert a fault — only report the rule
 unevaluable.
 
 Both comparisons are strict. The fraction is signed consistently across the
@@ -204,6 +205,14 @@ to attribute. Convert only the host-estimated kWh/fuel change above.
   while a spread of exactly 6.000 °C is evaluable to G36 and unevaluable here.
   Measure zero on a real signal, and it errs toward silence on the one term
   whose purpose is to suppress meaningless verdicts.
+- **The divisor is guarded before the division, on `yTempDeltaOk`.** Checked
+  execution, the engine's host default, checks every active block equation and
+  refuses a frame whose quotient is non-finite, so gating after the division
+  cannot help
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)).
+  `denominator` substitutes 1 K for `oat − rat` while the rule cannot judge;
+  above `delta_min` the divisor passes through and the verdict is the unguarded
+  graph's.
 - **The high-side deviation boundary is not representable in binary.** A
   nominal 0.45 fraction against a 0.15 setpoint and 0.30 tolerance computes one
   ulp above 0.30, so the rule alarms where decimal arithmetic says it should

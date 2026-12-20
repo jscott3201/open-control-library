@@ -13,6 +13,10 @@
     {
       "path": "mutants/occupancy_after_deficit_timer.cxf.jsonld",
       "description": "Credits an unoccupied fan's ventilation deficit toward the occupied alarm."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Swaps the divide guard's branches: divides by 1 while the rule can judge and by the raw divisor while it cannot."
     }
   ],
   "scenarios": [
@@ -162,6 +166,21 @@
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 2700, "equals": true },
         { "output": "yFault", "from_s": 3000, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "zero_separation_divide_guard",
+      "description": "Divide guard: outdoor, return and mixed air all at 22 °C on an occupied unit with the fan on, so OAT − RAT is exactly zero. yTempDeltaOk is false, so the guard divides by 1 instead of the raw divisor and the quotient stays finite: a host in Checked execution accepts every frame. The guarded quotient reads 0, a deficit of 0.15, so `deficitBig` is true; the gate holds yFault down while the rule cannot judge",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": 22.0,
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Mixed_Air_Temperature_Sensor": 22.0,
+        "Fan_On_Off_Status__Supply_Fan": true,
+        "Occupancy_Command": true
+      },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 5400, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
     }
   ]

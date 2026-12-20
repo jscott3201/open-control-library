@@ -70,10 +70,10 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:cded0586783038483ea615f904139ed292c683e613d4498adc13fabd47be4e0b"
+  content_id: "oce:canon1:51a1e1a71e6c46ebf695c88f21ec0f438c2325680cb8bc441b8ef5b16b3fe0fc"
   engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:0b1b845c7d694cd5c895db654be0358b"
-  mutants: { caught: 5, total: 5 }
+  spec_id: "spec:fnv1a128:091be9fd6f32f47483ef6a7f34545886"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -92,8 +92,9 @@ uncomfortable, so it survives until someone reads the fuel bill.
 ## Detection Logic
 
 ```
-oaf          = (mat − rat) / (oat − rat)
 yTempDeltaOk = |oat − rat| > min_delta                (false ⇒ host reports NO_EVAL)
+denominator  = oat − rat if yTempDeltaOk else 1 K
+oaf          = (mat − rat) / denominator
 yFault       = (oaf − design_min_oa_fraction > oa_excess_margin)
                AND (htg_vlv_cmd > valve_open_threshold)
                AND yTempDeltaOk,
@@ -109,10 +110,11 @@ two differences, `oaf` divides them, and `margin` subtracts the design fraction
 so `marginHigh` tests the excess against a single positive threshold. `htgOn`
 adds the heating condition and `and1` conjoins it with the excess; `and2` then
 gates the whole finding on `deltaOk`, whose output is also the boundary output
-`yTempDeltaOk`. That gate is what makes the unguarded division safe: CDL
-`Divide` follows IEEE-754, so `oat = rat` yields ±∞ or NaN rather than an error,
-and a near-zero denominator turns ordinary sensor noise into a fraction of any
-magnitude. NaN compares false everywhere, but positive infinity or a large positive finite fraction can raise `marginHigh`, and `and2` stops them. All three
+`yTempDeltaOk`. `deltaOk` also guards the division, before it: while it is
+false, `denominator` replaces `oat − rat` with 1 K, so `oat = rat` never reaches
+`oaf` and a host in Checked execution never has a frame refused there. The
+quotient it produces then means nothing and may raise `marginHigh`, and `and2`
+stops it; above `min_delta` the divisor passes through unchanged. All three
 comparisons are strict: the 5% heating-command edge and the fraction edge do not alarm. At exactly `min_delta`, `yTempDeltaOk` is false and the host reports NO_EVAL. `persist` requires 30 continuous
 minutes, riding out damper strokes and the mixing transient after a mode change;
 `delayOnInit = true` requires the full delay for a condition already true at initialization.
@@ -171,6 +173,14 @@ combustion factor); electric heat and the extra fan energy are Scope 2
   library's design stance, as in AHU-0017 and AHU-0021.
 - All three comparisons are strict (`>`); the reference does not specify
   boundary behavior, so the library's strict convention applies.
+- **The divisor is guarded before the division, on `yTempDeltaOk`.** Checked
+  execution, the engine's host default, checks every active block equation and
+  refuses a frame whose quotient is non-finite, so gating after the division
+  cannot help
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)).
+  `denominator` substitutes 1 K for `oat − rat` while the rule cannot judge;
+  above `min_delta` the divisor passes through and the verdict is the unguarded
+  graph's.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the
   library's standing choice: an excess already present at load waits out the
   full 30 minutes instead of alarming on the first tick after a controller

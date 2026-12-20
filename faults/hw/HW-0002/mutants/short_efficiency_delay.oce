@@ -5,6 +5,8 @@ in Fuel_Input_Power : Real
 in Firing_Rate_Sensor : Real
 out yFault : Boolean
 out yFuelOk : Boolean
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
 block eff = CDL.Reals.Divide
 block fireSlope = CDL.Reals.MultiplyByParameter(k = 0.0006)
 block expected = CDL.Reals.AddParameter(p = 0.78)
@@ -23,6 +25,9 @@ fuelOk.y -> yFuelOk
 gate.y -> persist.u
 persist.y -> yFault
 Thermal_Power_Sensor -> eff.u1
-Fuel_Input_Power -> eff.u2
+Fuel_Input_Power -> denominator.u1
+fuelOk.y -> denominator.u2
+one.y -> denominator.u3
+denominator.y -> eff.u2
 Fuel_Input_Power -> fuelOk.u
 Firing_Rate_Sensor -> fireSlope.u
