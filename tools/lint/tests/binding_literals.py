@@ -12,6 +12,8 @@ BASE = "5ce3e70ef562035edfbd274a1d06609708a92802"
 AHU_MAPPINGS = "7675f7ae5d6072d3b0a203af307d9515f032d57a"
 # The ahu duct pressure rows of #305: the branch commit that holds their dictionary and records.
 AHU_DUCT_PRESSURE = "7b904a02ebaa810b565c85d7f98e0f8940fd9360"
+# The divide guards of #322: the branch commit that holds their cards and CXF.
+DIVIDE_GUARDS = "0fd1fa5980b7ebb9ec9e6de2a71bb0950ffa1346"
 # Sources re-pinned after the freeze (fixture README, "Re-pins"): bundle -> source id -> the
 # branch commit that holds its bytes. Every other source cites BASE.
 REPINS = {
@@ -24,7 +26,7 @@ REPINS = {
         "g": AHU_MAPPINGS,
     },
     "AHU-0005": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
-    "AHU-0006": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
+    "AHU-0006": {"c": DIVIDE_GUARDS, "d": AHU_DUCT_PRESSURE, "g": DIVIDE_GUARDS},
     "AHU-0007": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
     "AHU-0008": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
     "AHU-0009": {"d": AHU_DUCT_PRESSURE},
@@ -39,7 +41,7 @@ REPINS = {
     "AHU-0018": {"d": AHU_DUCT_PRESSURE},
     "AHU-0019": {"d": AHU_DUCT_PRESSURE},
     "AHU-0020": {"d": AHU_DUCT_PRESSURE},
-    "AHU-0021": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
+    "AHU-0021": {"c": DIVIDE_GUARDS, "d": AHU_DUCT_PRESSURE, "g": DIVIDE_GUARDS},
     "AHU-0022": {"d": AHU_DUCT_PRESSURE},
     "AHU-0023": {"d": AHU_DUCT_PRESSURE},
     "AHU-0024": {"d": AHU_DUCT_PRESSURE, "g": AHU_DUCT_PRESSURE},
@@ -48,7 +50,7 @@ REPINS = {
     "AHU-0027": {"d": AHU_DUCT_PRESSURE},
     "AHU-0028": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
     "AHU-0029": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
-    "AHU-0030": {"d": AHU_DUCT_PRESSURE, "g": AHU_MAPPINGS},
+    "AHU-0030": {"c": DIVIDE_GUARDS, "d": AHU_DUCT_PRESSURE, "g": DIVIDE_GUARDS},
     "AHU-0031": {"d": AHU_DUCT_PRESSURE, "g": AHU_DUCT_PRESSURE},
     "AHU-0032": {"d": AHU_DUCT_PRESSURE},
     "AHU-0033": {"d": AHU_DUCT_PRESSURE},
@@ -89,6 +91,13 @@ REPINS = {
     "HW-0012": {
         "c": "6ea84444183e02b1b1ed48d5a6ecf948d5e4715f",
     },
+    "VAV-0004": {"c": DIVIDE_GUARDS, "g": DIVIDE_GUARDS},
+    "RTU-0005": {"c": DIVIDE_GUARDS, "g": DIVIDE_GUARDS},
+    "RTU-0006": {"c": DIVIDE_GUARDS, "g": DIVIDE_GUARDS},
+    "ERV-0001": {"c": DIVIDE_GUARDS, "g": DIVIDE_GUARDS},
+    "HP-0001": {"c": DIVIDE_GUARDS, "g": DIVIDE_GUARDS},
+    "HW-0002": {"c": DIVIDE_GUARDS, "g": DIVIDE_GUARDS},
+    "CHW-0001": {"c": DIVIDE_GUARDS, "g": DIVIDE_GUARDS},
 }
 BRICK = "https://brickschema.org/schema/Brick#"
 OCO = "https://w3id.org/open-control/brick#"
