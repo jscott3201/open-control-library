@@ -71,8 +71,8 @@ validation:
     failures: 31
     notes: "same DCV excess-OA events as AHU-0006 (see its note); winter-dominant"
 verified:
-  content_id: "oce:canon1:df7573358034b123c7600b5f9f634ca0614f09e9773efb0a3a38c6474c014b4a"
-  engine_version: "0.12.0"
+  content_id: "oce:canon1:e012ec639d8b03218488a7b31f1cc116db7c5399383fc24aa476a19e12fe34a3"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:e27a8628efc9220e38a9ddb704c621f4"
   mutants: { caught: 5, total: 5 }
 ---

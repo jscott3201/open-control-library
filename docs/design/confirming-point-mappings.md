@@ -146,7 +146,7 @@ the record.
 | A request of another family that imports the changed dictionary | `sys` and `vav` import `zone`. A change to the zone dictionary moves SYS-0003 (it cites `z` for `Occupancy_Sensor`) as well as VAV-0003, VAV-0008 and VAV-0010. |
 | The site controls on the family's bundles | They copy their bundle's request: 14 on AHU-0031, 2 on AHU-0039, 4 on HW-0003 and 2 on VAV-0005. Their answer bodies move with the rows they share, and so do the site-control totals. |
 | The answer bodies of the changed uses | Claim tuples carry the flag; reasons, decisions and eligibility follow. |
-| Locks | The six locks [`binding_locks.py`](../../tools/lint/tests/binding_locks.py) measures (`requests`, `envelopes`, `baseline_requests`, `baseline_answers`, `registry`, `fixture_listing`), copied into `binding_sites.py`, `binding_private_sites.py`, `test_binding_evidence.py` (also the dictionary listing digest, the AHU-0031 request digest and the site digests), `binding_qualification.py` and the [exchange note](binding-exchange.md#qualification-against-engine-2fc24871). |
+| Locks | The six locks [`binding_locks.py`](../../tools/lint/tests/binding_locks.py) measures (`requests`, `envelopes`, `baseline_requests`, `baseline_answers`, `registry`, `fixture_listing`), copied into `binding_sites.py`, `binding_private_sites.py`, `test_binding_evidence.py` (also the dictionary listing digest, the AHU-0031 request digest and the site digests), `binding_qualification.py` and the [exchange note](binding-exchange.md#qualification-against-the-pinned-engine). |
 | Counts | `TOTALS` in `binding_qualification.py`, which the gate checks after the binder runs; the flag and outcome counts in `test_binding_evidence.py`; in `test_semantic_expectations.py` the flag counts (182/162/23) and the claim-key counts (`s223` is 331 today and falls when a row's `s223` becomes null); the projection counts in `semantic_candidate.py`. |
 | Hand transcriptions | `tools/lint/tests/fixtures/semantic-subjects.tsv` (its expected payloads carry the flag) and, in `test_semantic_expectations.py`, the transcribed record of zone `Occupancy_Sensor` in SYS-0003 and the test that deletes its flag. |
 | Prose that states a flag or a count | The [bindings guide](../../book/guides/bindings.md) says keys 6 and 7 are provisional. The [exchange note](binding-exchange.md) has the qualification table, the fixture listing digest, the worked baseline AHU-0031 and the example of the CHW-0003 and HW-0006 pressure setpoints. Its freeze statements ("Freeze the evidence first") are dated records and stay; the fixture README's "Re-freezes" table carries what changed after them. |
@@ -368,6 +368,10 @@ The shape, built in commit 0 of the first ahu PR:
 - A family PR adds one row per bundle of the family: its `Requests` cell lists `base` and the
   site scenarios on that bundle, its `Sources` cell `d` (and `g` where records changed, `c` where
   a card changed). For ahu that is 39 rows, covering 39 baseline and 16 site requests.
+
+*Erratum (2026-12-20, #284).* From Engine 0.13.0 a request names each source by path and digest
+alone, so `REPINS`, the README's cited-commit table and `test_binding_repins.py` are gone. A
+re-pin is recorded as an entry under the README's "Re-pins", after its three steps.
 
 ## 6. The required flag
 

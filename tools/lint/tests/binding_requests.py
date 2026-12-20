@@ -4,11 +4,9 @@ import re
 
 from tools.lint.tests.binding_index import INDEX_SHA256
 from tools.lint.tests.binding_literals import (
-    BASE,
     BRICK,
     FIELDS,
     MODE,
-    REPINS,
     ROOT,
     SCALES,
     SITE,
@@ -98,8 +96,7 @@ def source(bundle, code):
         "z": "points/zone.points.json",
         "d": f"points/{bundle.split('-')[0].lower()}.points.json",
     }[code]
-    commit = REPINS.get(bundle, {}).get(code, BASE)
-    return [code, commit, path, digest((ROOT / path).read_bytes())]
+    return [code, path, digest((ROOT / path).read_bytes())]
 
 
 def domain(scale):
@@ -249,7 +246,7 @@ def request(bundle) -> dict:
         "scenario": "base",
         "bundle": bundle,
         "root": root(bundle),
-        "cxf_sha256": source(bundle, "g")[3],
+        "cxf_sha256": source(bundle, "g")[2],
         "index_sha256": INDEX_SHA256,
         "sources": [source(bundle, s) for s in sorted(sources)],
         "triples": [[key, *value] for key, value in triples.items()],

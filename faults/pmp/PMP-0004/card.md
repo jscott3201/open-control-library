@@ -54,8 +54,8 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; strictly positive pump active power is the disclosed status proxy and the graph copy uses count_scale=60. Cycles completed inside 120 s remain unobservable. This run measured the rule's earlier moving-average graph; the sampled graph has not been re-swept"
 verified:
-  content_id: "oce:canon1:22fe7b90c05504caeaae0dc998567fad5c2efdb5bbff9c0290867847a2ea5162"
-  engine_version: "0.12.0"
+  content_id: "oce:canon1:aacb0d907f88134641e2c715d90d00756eae3d6f26176e1c66db7772b72fd927"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:c908df87512d90df29f06e7fedfc1848"
   mutants: { caught: 4, total: 4 }
 ---

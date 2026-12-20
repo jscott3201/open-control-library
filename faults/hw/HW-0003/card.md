@@ -58,8 +58,8 @@ validation:
     failures: 0
     notes: "single RunPeriod with timeline/cadence validation; supersedes earlier outputs whose 900 s source cadence had been mislabeled as 300 s"
 verified:
-  content_id: "oce:canon1:30ede332ca90c2dab2fe6f7d1eda7247aaf9fd0415b25d7acd0df9354e78149b"
-  engine_version: "0.12.0"
+  content_id: "oce:canon1:75e60efa99f897386ad75fa03d6ac2024a3451c31524f0955dcd0fb93819f5df"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:33da010e715f9073eb345ca4b6cd4dac"
   mutants: { caught: 3, total: 3 }
 ---
