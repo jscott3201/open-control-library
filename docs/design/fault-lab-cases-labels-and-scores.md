@@ -1,9 +1,9 @@
 # Fault rule lab: test cases, labels and scores
 
 Design note for [#394](https://github.com/jscott3201/open-control-library/issues/394), the first step of the [fault rule
-lab](https://github.com/jscott3201/open-control-library/issues/393). Status: **settled design**, 2026-12-24. A host that
-embeds the engine has accepted the two file formats. One question still waits for the planning project: the wait after
-an evaluability output returns, in [5.1](#51-one-answer-for-each-frame). This note adds no tool, schema, card or rule.
+lab](https://github.com/jscott3201/open-control-library/issues/393). Status: **settled design**, 2026-12-24. The
+planning project has answered every open point, and a host that embeds the engine has accepted the two file formats.
+This note adds no tool, schema, card or rule.
 
 ## What is decided
 
@@ -263,8 +263,9 @@ dictionary. A case names exactly this class, not a subclass. Items of another cl
 
 - for `first_answer_s` after each fresh engine. After a gate opens, its `for_s` and `first_answer_s` add up. CHW-0002
   needs its window of 7 days and its delay of 1 day, so on a case of one day it is never judged;
-- for its `alarm_delay` each time an evaluability output turns true again, or for `first_answer_s` where a card has no
-  `alarm_delay`. This is a recommendation, and the planning project has the question.
+- for `answer_again_s` each time the evaluability output turns true, the first time included. With several outputs, the
+  time runs from the frame at which the last of them turns true. A fresh engine starts `first_answer_s` again. When both
+  times run, the later end counts.
 
 An alarm in that time still counts as a fault, because only a false `yFault` means nothing yet.
 
@@ -275,7 +276,7 @@ file. That is an error, never "not judged".
 
 ### 5.2 What the scorer knows about a rule
 
-`preconditions` on a card is prose, so four things are written as data and copied into the report. A library rule's data
+`preconditions` on a card is prose, so five things are written as data and copied into the report. A library rule's data
 is kept beside the scorer, a candidate's in its packet.
 
 - **`gate` and `on_gate_loss`**, in the shape of the [design answer on
@@ -284,8 +285,28 @@ is kept beside the scorer, a candidate's in its packet.
   `test`, `value`, `unit`, `for_s`, `else_fact` and `any_of`, and operating states are gate entries too. An empty list
   is a gate and means that none is needed. On `restart` the next open frame gets a fresh engine.
 - **The installation facts** that a person has confirmed.
-- **`first_answer_s`**, from the same answer.
+- **`first_answer_s`**: the time after a fresh start before a false `yFault` means something.
+- **`answer_again_s`**: the time after the last evaluability output turns true before a false `yFault` means something.
+  It covers every delay that starts over while an output is false, whether or not the output feeds it, and the time to
+  refill any memory that is cleared then. Delays that run one after the other add up. It is 0 only where there is
+  neither. One figure covers a rule with several outputs. A rule without an evaluability output, or with `yClear`, needs
+  none.
 - **The longest `step_s`** that the card allows.
+
+The author of the gate data states `answer_again_s` for each rule from its graph, not by a parameter's name. Four
+examples, at the default values:
+
+- RTU-0006 has 1,800 s: a plain delay between the output and `yFault`.
+- SYS-0009 has 900 s. The output does not feed that delay, but the status that makes the output false also starts it
+  over. The hold of 7,200 s before it does not count, because the output waits for the same time.
+- VAV-0007 has no delay after the output, but it adds up evidence, and the sum is set to zero while the output is false.
+  The figure has the same basis as its `first_answer_s`, without the wait before the output turns true. If that is
+  `none`, this is `none` too, and the rule is `not_run` with `no_first_answer`.
+- HP-0002, a counter rule, has 0: its `yWindowValid` already waits for the window and the alarm delay.
+
+Both times belong to #383, like the gate, so that they can move to the cards. They hold for the parameter values in
+force. When a fact of the case changes a parameter in `s`, the packet states both for the new value. The report prints
+the ones used.
 
 **How the gate is read.** Every entry must hold, and an `any_of` holds when one of its alternatives does. When the trace
 has no column for an entry's point, its `else_fact` takes the entry's place. A point without a reading in a frame fails
@@ -307,7 +328,9 @@ gives the reason:
 
 | Reason | When |
 | --- | --- |
-| `no_gate`, `no_first_answer` | the gate is missing; `first_answer_s` is missing or `none`, which #290 allows |
+| `no_gate` | the gate is missing |
+| `no_first_answer` | `first_answer_s` is missing for the values in force, or it is `none`, which #290 allows |
+| `no_answer_again` | the rule has an evaluability output, and `answer_again_s` is missing for the values in force |
 | `step_too_long` | `step_s` is longer than the card allows |
 | `fact_not_confirmed`, with the fact's name | nobody has confirmed an installation fact that the rule needs, or an `else_fact` that would take an entry's place |
 | `gate_not_built` | `on_gate_loss` is `feed`, which AHU-0023 and AHU-0024 need, or `mask_first_period`, because the gate data names no period yet. Also an entry `on` serving equipment, because a case does not say which item serves which |
@@ -422,9 +445,9 @@ days. Diagnosis rates are not worked out, because cards list causes as prose. Th
 digests of case, labels, source and trace; for a plant with a `plant_version`, that version in place of the source's
 digest), `day_set` ([section 7](#7-development-days-and-sealed-days)), `days`, `left_out`, `daily_rates` and `rules`.
 Each rule has `role` (`candidate` or `library`), `rule` (null for a candidate without an id), `content_id`, `gate`,
-`on_gate_loss`, `first_answer_s`, the confirmed installation facts, `silenced_by`, `replays` and the figures. `replays`
-has a line for each case and equipment item: `case`, `equipment`, `replayed_content_id`, `site_values`, or `not_run`
-with its reason. The other rules that alarmed are its `library` rows.
+`on_gate_loss`, the confirmed installation facts, `silenced_by`, `replays` and the figures. `replays` has a line for
+each case and equipment item: `case`, `equipment`, `replayed_content_id`, `site_values`, `first_answer_s` and
+`answer_again_s` as used, or `not_run` with its reason. The other rules that alarmed are its `library` rows.
 
 **Scores are taken before one rule silences another.** `silenced_by` names the rules that can silence this one. These
 are the card's `suppressed_by`, for RTU-0006 AHU-0028, and the sensor rules whose `adjudicates` lists one of this rule's
@@ -587,8 +610,8 @@ is a judgement. With the label `absent`, a correct alarm of AHU-0018 would count
 
 Worked by hand, as tests for #397. They assume that every reading is there except where the case says otherwise.
 
-- **Cases 1, 2 and 4** use a made-up rule R: `first_answer_s` and `alarm_delay` 1,800, an empty gate, no evaluability
-  output. It alarms only in case 2, from 36,000 to 72,000 s.
+- **Cases 1, 2 and 4** use a made-up rule R: `first_answer_s` 1,800, an empty gate, no evaluability output. It alarms
+  only in case 2, from 36,000 to 72,000 s.
 - **Case 3** is four cases, one for each day, with the two figures of #370. The reasons for the other minutes are not
   public. That run was made before the waits of 5.1, so a repeat may judge fewer minutes.
 - **Case 5** and its twin use AHU-0018 at its defaults: 1,800 s of grace and 900 s of delay, so `first_answer_s` is
@@ -618,7 +641,7 @@ answered yet.
 | rule R, basis `injected`, simulated, cases 1, 2 and 4 | 1 of 1 | 0 of 1 | 0 of 1 | 1 of 1 | 0 of 2 | 1 |
 | RTU-0006, basis `dataset`, measured, case 3 | none faulted | none faulted | 4 of 4 | 0 of 4 | 0 of 4 | 0 |
 
-Seven changes to these cases test the other paths:
+Eight changes to these cases test the other paths:
 
 | Change | Result |
 | --- | --- |
@@ -626,7 +649,8 @@ Seven changes to these cases test the other paths:
 | In case 2, the fault starts at 43,200 s | `healthy`: 720 minutes, 690 judged, 120 in alarm, no day. `faults`: 720 minutes, all judged, 480 in alarm, `days_alarm_before` 1, `days_caught` 0, `days_missed` 0. The day is partly faulted and not in `daily_rates` |
 | In case 2, a second fault without a symptom starts at 43,200 s | one row with both faults in its key, `visible`, 1,440 minutes, `days_caught` 1, no `first_alarm_s` |
 | The same, and R stays silent | the same row, `days_missed` 1 |
-| In case 1, R has an evaluability output that is false from 36,000 to 39,600 s | 30 minutes of first answer, 60 of `not_evaluable`, 30 more of waiting after its return, 1,320 judged |
+| In case 1, R has an evaluability output that is false from 36,000 to 39,600 s, and `answer_again_s` 1,800 | 60 minutes `not_evaluable`, 60 waiting for the first answer (30 at the start, 30 after the return), 1,320 judged. With `answer_again_s` 0: 30 waiting, 1,350 judged. Without the figure: `not_run`, `no_answer_again` |
+| The same, and a second output is false from 39,000 to 43,200 s | 120 minutes `not_evaluable`, 60 waiting, 1,260 judged, because the time runs from 43,200 s |
 | In case 4, the device is silent from 0 | wholly faulted, `not_judged`, 1,440 minutes of missing input. In `daily_rates`: true positive 1 of 2, false negative 0 of 2, no detection 1 of 3 |
 | In case 1, the time from 43,200 s has no label | the day is unlabelled: `healthy` has 720 minutes, 690 judged, and no day; `unlabelled` has 720 minutes, one judged day and no alarm |
 
