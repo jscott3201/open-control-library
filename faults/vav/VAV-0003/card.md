@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0016, VAV-0001, VAV-0006]
 playbooks: [vav-min-flow-reheat]
 operating_states: "deadband / satisfied (host-gated)"
-preconditions: "The AHU serving this VAV box is running — with no supply air moving, a reheat valve position means nothing thermally and the zone temperature is drifting on envelope loads rather than on anything the box is doing. The host must bind the ACTIVE occupied-mode heating and cooling setpoints the zone loop is tracking, not schedule defaults: during setback the effective band is wider than the occupied one and reheat inside the occupied band can be legitimate. The zone temperature sensor must be trustworthy — VAV-0010 territory — since a sensor reading high while the space is genuinely cold produces exactly this signature with nothing wrong."
+preconditions: "The AHU serving this VAV box is running — with no supply air moving, a reheat valve position means nothing thermally and the zone temperature is drifting on envelope loads rather than on anything the box is doing. The host must bind the ACTIVE occupied-mode heating and cooling setpoints the zone loop is tracking, not schedule defaults: during setback the effective band is wider than the occupied one and reheat inside the occupied band can be legitimate. The zone temperature sensor must be trustworthy, since a sensor reading high while the space is genuinely cold produces exactly this signature with nothing wrong. VAV-0010 can point at that sensor but does not gate this rule: the host keeps evaluating it and shows both findings side by side."
 points:
   - Valve_Position_Command__Reheat_Valve
   - Zone_Air_Temperature_Sensor
