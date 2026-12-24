@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 3,
+      "caught": 7,
       "entries": [
         {
-          "content_id": "oce:canon1:db5c51f9848ac80364f6f97ead38bd785a092d748e72e9498bfb3f0b610edaec",
-          "digest": "fnv1a128:7e6e7791ff3e692227105ade08c13730",
+          "content_id": "oce:canon1:98a8846822a2b02c4d1f61a2bfb5772af6888736ebab883586e0ffad17cd0712",
+          "digest": "fnv1a128:aabedec0b21e1ac6e6862c82e715a702",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:e485338b793a13543cece376df81e534383c30a038fc5a3699c92558b986645f",
-          "digest": "fnv1a128:108dd50e29a071648428268cb667884a",
+          "content_id": "oce:canon1:f45a02b0eae1d8673ed59ee840bb2cc3a8abfad9c08577ce82a94341d62ea4e8",
+          "digest": "fnv1a128:1d8ed866d387ecde126ed3c7ab08ef48",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:8d13d9a92c45ae26a8ed7ef6183f36c4363e57f630b69360f3e6804a2e392b1b",
-          "digest": "fnv1a128:3f92d26d7eaefeea88a7137adecf4b4b",
+          "content_id": "oce:canon1:a94f52b95821f7563246413ea9c2db20b4e99789dc9ef3dde2ca4aa683518a68",
+          "digest": "fnv1a128:28ba12837c361e3c5e09c117e59169c3",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -53,34 +53,73 @@
           "path": "mutants/time_excess_after_warmup.cxf.jsonld",
           "scenario": "fouled_condenser_alarms_at_the_runtime_edge",
           "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:f34a89391c853a70f25a4e408c5c4191b98258428bdaeea89d804e6efeb7f7d6",
+          "digest": "fnv1a128:7c728a80eb0ffd4581144bb14c2947ad",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:rtu_0007.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/baseline_guard_removed.cxf.jsonld",
+          "scenario": "negative_baseline_alarms",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:a7d4092fe649226c4f86416cc4e1102dd61a26f0afa9a174e6e42bd8397080aa",
+          "digest": "fnv1a128:848452ef6024e67ae88cd847ac2208b5",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:rtu_0007.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/broken_baseline_alarm_dropped.cxf.jsonld",
+          "scenario": "baseline_just_below_the_floor_alarms",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:1f34aecd5c7affbe68772c1872f010edb119573488abd2619e30597787b0916d",
+          "digest": "fnv1a128:2c4ea48c3e814189ec738ade2dd6db7d",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0007.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+          "scenario": "clean_condenser_running",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:bf9d45caf3776cd6bc3ef9f9dc9424cf2206d56f725dc841a4a2d82885a8ddbf",
+          "digest": "fnv1a128:412ebeeaeedef8bc129a5564c5ce4f46",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 3,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:rtu_0007.yBaselineOk",
+            "t": 0.0
+          },
+          "path": "mutants/exclusive_baseline_floor.cxf.jsonld",
+          "scenario": "baseline_exactly_at_the_floor_is_judged",
+          "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 3
+      "total": 7
     },
     "scenarios": [
-      {
-        "expectations": 3,
-        "failures": [],
-        "failures_total": 0,
-        "frames": {
-          "executed": 61,
-          "refused": 0,
-          "substituted": 0
-        },
-        "instants": {
-          "checked": 122,
-          "failed": 0,
-          "masked": 0,
-          "passed": 122
-        },
-        "name": "clean_condenser_running",
-        "params": [],
-        "status": "pass",
-        "warnings": [],
-        "warnings_total": 0
-      },
       {
         "expectations": 4,
         "failures": [],
@@ -91,10 +130,31 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 122,
+          "checked": 183,
           "failed": 0,
           "masked": 0,
-          "passed": 122
+          "passed": 183
+        },
+        "name": "clean_condenser_running",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
         },
         "name": "fouled_condenser_alarms_at_the_runtime_edge",
         "params": [],
@@ -124,7 +184,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 3,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -133,10 +193,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 122,
+          "checked": 183,
           "failed": 0,
           "masked": 0,
-          "passed": 122
+          "passed": 183
         },
         "name": "excess_exactly_at_the_threshold",
         "params": [],
@@ -145,6 +205,27 @@
         "warnings_total": 0
       },
       {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 168,
+          "failed": 0,
+          "masked": 0,
+          "passed": 168
+        },
+        "name": "excess_just_above_the_threshold",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -154,31 +235,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 107,
+          "checked": 168,
           "failed": 0,
           "masked": 0,
-          "passed": 107
-        },
-        "name": "excess_just_above_the_threshold",
-        "params": [],
-        "status": "pass",
-        "warnings": [],
-        "warnings_total": 0
-      },
-      {
-        "expectations": 2,
-        "failures": [],
-        "failures_total": 0,
-        "frames": {
-          "executed": 61,
-          "refused": 0,
-          "substituted": 0
-        },
-        "instants": {
-          "checked": 107,
-          "failed": 0,
-          "masked": 0,
-          "passed": 107
+          "passed": 168
         },
         "name": "excess_just_below_the_threshold",
         "params": [],
@@ -271,7 +331,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 3,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -280,10 +340,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 107,
+          "checked": 168,
           "failed": 0,
           "masked": 0,
-          "passed": 107
+          "passed": 168
         },
         "name": "baseline_steps_under_a_running_rule",
         "params": [],
@@ -334,7 +394,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 3,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -343,12 +403,138 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 107,
+          "checked": 168,
           "failed": 0,
           "masked": 0,
-          "passed": 107
+          "passed": 168
         },
         "name": "zero_baseline_violates_the_point_contract_and_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "negative_baseline_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "baseline_just_below_the_floor_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "baseline_exactly_at_the_floor_is_judged",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 4,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "baseline_just_above_the_floor_is_judged",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "small_baseline_above_the_floor_alarms_without_the_flag",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 8,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "baseline_drops_out_and_returns",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -359,21 +545,21 @@
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 854,
+        "executed": 1220,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 1588,
+        "checked": 3113,
         "failed": 0,
         "masked": 0,
-        "passed": 1588
+        "passed": 3113
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 14,
-        "total": 14
+        "pass": 20,
+        "total": 20
       },
       "warnings": 0
     }
@@ -381,13 +567,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:68d8af41a33248627d86dee96b2161ee9fcfdc65614703f8dd67d00265b0fbe5",
+  "content_id": "oce:canon1:c350e04b45e6b2cd02aa8f36a6b536389297f22a44d9151b479fac319a473969",
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:0449795373cf8cb03a51afa244b18db3",
+  "receipt_id": "receipt:fnv1a128:34af44e75766db64f7d84134db92e1ee",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:10d6e43bdb47e33b385a8cfde08f53a5",
+  "spec_id": "spec:fnv1a128:792c08454c80399b4e8d1e2aa8547581",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

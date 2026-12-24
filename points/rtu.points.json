@@ -420,7 +420,7 @@
         "medium": null,
         "aspects": []
       },
-      "notes": "HOST-DERIVED virtual point (evap_sat_temp / zone_reheat_fraction precedent): the reference's baseline_condenser_split(comp_stage, oat) — a per-stage curve against OAT fitted from known-clean operation. The host documents the fit window and guarantees the published value is strictly positive (RTU-0007 divides by it). This is the two-variable baseline that originally deferred the fault; publishing the fit as an ordinary point resolves it.",
+      "notes": "HOST-DERIVED virtual point (evap_sat_temp / zone_reheat_fraction precedent): the reference's baseline_condenser_split(comp_stage, oat) — a per-stage curve against OAT fitted from known-clean operation. The host documents the fit window and publishes a value at or above RTU-0007's min_baseline, a small positive floor. That rule divides by the value; below the floor it raises its alarm on purpose and sets yBaselineOk false. This is the two-variable baseline that originally deferred the fault; publishing the fit as an ordinary point resolves it.",
       "provisional": true
     },
     {

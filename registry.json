@@ -9448,69 +9448,109 @@
       }
     },
     {
-      "content_id": "oce:canon1:68d8af41a33248627d86dee96b2161ee9fcfdc65614703f8dd67d00265b0fbe5",
+      "content_id": "oce:canon1:c350e04b45e6b2cd02aa8f36a6b536389297f22a44d9151b479fac319a473969",
       "derived_from": null,
       "equipment": "rtu",
       "files": [
         {
-          "bytes": 18937,
+          "bytes": 22450,
           "path": "card.md",
-          "sha256": "d9970466f8d167a6f1e681eb78770d46d44c1442842ef27cb93fc47892fc18d1"
+          "sha256": "9186edde8fda16da41c98535be1dffd4c50e09b5b8c3842cc67f4f89551b62be"
         },
         {
-          "bytes": 5110,
+          "bytes": 7764,
           "path": "diagram.svg",
-          "sha256": "f4833af3ecf3df3a8868b8530f6fd1d43e20317e9df663daaba5254ce7b05dac"
+          "sha256": "018dcc3a1a2e797bb45683b6907efe1a84240922ad258043caaa5d4cac3fe28d"
         },
         {
-          "bytes": 15560,
+          "bytes": 23093,
           "path": "graph.cxf.jsonld",
-          "sha256": "a718b062ea57ae0d01f1555e407be888e6f8c9c4094f1459ac883231a395e318"
+          "sha256": "4b19bc232859c10e09fbfd2bd9b9d7af4bc64150b9a74cffc92863f3fc0709e8"
         },
         {
-          "bytes": 4336,
+          "bytes": 5286,
           "path": "graph.oce",
-          "sha256": "8bc7c68e142e979f66b3c2326e39678623d5126b28119021246c65ad731cb9f2"
+          "sha256": "7f06ec57a776881e27b1f470baa9c10a49dbc0b4dcb603e0ed1050f9f0c82b87"
         },
         {
-          "bytes": 12069,
+          "bytes": 13889,
+          "path": "mutants/baseline_guard_removed.cxf.jsonld",
+          "sha256": "adc6586bb83b43f064312ad1a256f4bbc0a4612df803bc96801e509e72ea1e94"
+        },
+        {
+          "bytes": 1155,
+          "path": "mutants/baseline_guard_removed.oce",
+          "sha256": "33bdc6b76f5f5d27394e2194a5a45dd32bc3013e50b0e7a212c53657c5c2b1f6"
+        },
+        {
+          "bytes": 16640,
+          "path": "mutants/broken_baseline_alarm_dropped.cxf.jsonld",
+          "sha256": "b71b7e4f0c78ae7bfdce462384df8aa864d9a5fa0892b856174cc7762d3d904e"
+        },
+        {
+          "bytes": 1328,
+          "path": "mutants/broken_baseline_alarm_dropped.oce",
+          "sha256": "134adb848bb171264a1b13efbb86fd062544646210d741a081be4740ad12d470"
+        },
+        {
+          "bytes": 17977,
+          "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+          "sha256": "2704965a7957cb92ef858ae88344a8b072aba4ee31211d9e551d3ce93976aefb"
+        },
+        {
+          "bytes": 1403,
+          "path": "mutants/denominator_branches_swapped.oce",
+          "sha256": "3718be75401c41fd3f8c5090ec0bed07453bc6f506ce1e354276ebb160758995"
+        },
+        {
+          "bytes": 17978,
+          "path": "mutants/exclusive_baseline_floor.cxf.jsonld",
+          "sha256": "a8d36466d0a0e9f8a98a929794f21de80767c736a25cc68f86b01458a66a5b6d"
+        },
+        {
+          "bytes": 1405,
+          "path": "mutants/exclusive_baseline_floor.oce",
+          "sha256": "e04e40676d329e6c8f378d7e8e30b7be1e356a2e88a9a6738d6e1d91107bdce2"
+        },
+        {
+          "bytes": 18982,
           "path": "mutants/inclusive_condenser_excess.cxf.jsonld",
-          "sha256": "85b26151014f78fac5869921b7cadeba1bf99eb0ea2edfb5d8e202ec4b99e4ad"
+          "sha256": "44a25ac7e66dde5a6187a67ff15b3e6ccd2de7e9c860b352b355c2af214105fb"
         },
         {
-          "bytes": 986,
+          "bytes": 1464,
           "path": "mutants/inclusive_condenser_excess.oce",
-          "sha256": "199fc178084c1ab659d37cc66957cf3c3bf4fa81577f9a1644aa20a1ecde14e3"
+          "sha256": "93671b00d24a87b9016982e22aa66d1d8e40fcca6e452a0ea10aa3047cbdb444"
         },
         {
-          "bytes": 11064,
+          "bytes": 17977,
           "path": "mutants/short_compressor_warmup.cxf.jsonld",
-          "sha256": "65453f7c07c586e5138b73bd79bedea86ad94b95cb8960c70af8c98a33e4d6c3"
+          "sha256": "1b2a9028751e9bc8915decdaf8bcc989eacf2909834d354473920c2d88163432"
         },
         {
-          "bytes": 925,
+          "bytes": 1403,
           "path": "mutants/short_compressor_warmup.oce",
-          "sha256": "6d0a14d6e31a72ced9355f73d31a7ce6f4857f90b841047de415247b4c5c8d53"
+          "sha256": "94a49f02d1dee9a8823a77179c75baa76c2655b2e422022539bf935520818ff6"
         },
         {
-          "bytes": 12845,
+          "bytes": 19758,
           "path": "mutants/time_excess_after_warmup.cxf.jsonld",
-          "sha256": "3b3b45bbffae11993d29ce49e0c1f8baa3dde9ca77d1a98beaf0299986a8f399"
+          "sha256": "1a1c4d975fd52df688cb6ae0eac60b70f20a6a6e3f9769cf823f35e7bc7cd78e"
         },
         {
-          "bytes": 1034,
+          "bytes": 1512,
           "path": "mutants/time_excess_after_warmup.oce",
-          "sha256": "483cb9e7cf53e2ab6283cc30353f18fb7ddc11338749935d07c572be72f000b1"
+          "sha256": "32233e05392c7ce736ae5cb6392ee12f811debb96957c5e77bf2ac4774405d06"
         },
         {
-          "bytes": 9815,
+          "bytes": 15166,
           "path": "receipt.json",
-          "sha256": "7365ad59753105d38c3118ca764e891fccc5042119c656401803c23278d48893"
+          "sha256": "c21a4ca444db88eaacecc28d7ae1fbdb12d790bd2b2b035107234639d9dc2132"
         },
         {
-          "bytes": 13994,
+          "bytes": 21595,
           "path": "vectors.json",
-          "sha256": "50ea4561759e024f61282d4c5b189f70257300c4e401d74ec1f271a7bde5fd0d"
+          "sha256": "cc272ed8d1d0e08df490cc5e6a9db146126a2ae2757cdd069baa5215b605fa39"
         }
       ],
       "g36": null,
@@ -9521,13 +9561,13 @@
       "path": "faults/rtu/RTU-0007",
       "status": "verified",
       "verified": {
-        "content_id": "oce:canon1:68d8af41a33248627d86dee96b2161ee9fcfdc65614703f8dd67d00265b0fbe5",
+        "content_id": "oce:canon1:c350e04b45e6b2cd02aa8f36a6b536389297f22a44d9151b479fac319a473969",
         "engine_version": "0.13.0",
         "mutants": {
-          "caught": 3,
-          "total": 3
+          "caught": 7,
+          "total": 7
         },
-        "spec_id": "spec:fnv1a128:10d6e43bdb47e33b385a8cfde08f53a5"
+        "spec_id": "spec:fnv1a128:792c08454c80399b4e8d1e2aa8547581"
       }
     },
     {
