@@ -177,19 +177,23 @@ N/A.
 
 The suppression contract matters more than the fault itself. While `yFault` is
 true the host must silence all eleven rules in `suppresses` *and* report every
-MAT-derived verdict, except those of AHU-0002 and AHU-0003, as NO_EVAL rather
-than healthy — silence is not a clean bill of health. Both halves are necessary:
-a rule that fires on garbage sensor data erodes operator trust, and a rule that
-reports "no fault" from the same garbage hides real problems. Hence Step 1.3 of
-the [sensor-drift](../../../playbooks/sensor-drift.md) playbook — when several
+verdict that judges something else from MAT as NO_EVAL rather than healthy —
+silence is not a clean bill of health. Both halves are necessary: a rule that
+fires on garbage sensor data erodes operator trust, and a rule that reports "no
+fault" from the same garbage hides real problems. Hence Step 1.3 of the
+[sensor-drift](../../../playbooks/sensor-drift.md) playbook — when several
 faults fire on one AHU at once, suspect a shared sensor first. The fix is
 on-site: recalibrate against a NIST-traceable reference, or replace ($30–$80).
 
+An alarm here does not change the verdict of a rule that checks MAT itself:
+AHU-0002, AHU-0003, or SYS-0005, SYS-0006, SYS-0009 or SYS-0010 bound to MAT.
+
 AHU-0002 and AHU-0003 describe the same event as this rule. At the shipped values
-this rule alarms first, after 15 minutes. If MAT stays outside the envelope for
-30, AHU-0002 adds the direction for the low side, or AHU-0003 for the high side.
-A host may group them as one finding. The rule for the other side reads healthy
-meanwhile, which says only that MAT is not on that side.
+this rule alarms first, after 15 minutes. If MAT stays outside on one side for 30,
+AHU-0002 adds the direction for the low side, or AHU-0003 for the high side. A
+MAT that swings from one side to the other can hold this alarm without a
+direction. A host may group the three as one finding. The rule for the other side
+reads healthy meanwhile, which says only that MAT is not on that side.
 
 ### Host requirements
 

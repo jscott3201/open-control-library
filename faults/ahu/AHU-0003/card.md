@@ -186,8 +186,8 @@ at $50–$200 per sensor, and relocating a MAT probe out of a sunlit spot fixes
 what recalibration cannot.
 
 AHU-0028 and this rule describe one event. At the shipped values AHU-0028 alarms
-first, after 15 minutes. If MAT stays outside the envelope for 30, this rule adds
-the direction: the high side. A host may group the two as one finding.
+first, after 15 minutes. If MAT stays above the envelope for 30, this rule adds the
+direction: the high side. A host may group the two as one finding.
 [#356](https://github.com/jscott3201/open-control-library/issues/356) plans a
 wider band and five-minute means for AHU-0002 and AHU-0003. A small deviation,
 beyond the 2.0 °C of AHU-0028 but inside the wider band, will then show AHU-0028
@@ -206,8 +206,11 @@ sequence/proof, not from the readings.
 
 **State.** Eligibility loss (gate or invalid/stale samples) withholds the
 verdict and discards persistence; the full delay re-runs on resumption.
-Rebinding starts a new instance; state is never carried across. An AHU-0028
-alarm is not an eligibility loss: this rule keeps its timer and its verdict
-beside it, and needs no AHU-0028 instance to be evaluated.
+Rebinding starts a new instance; state is never carried across. While a sensor
+rule marks this unit's oat, rat or mat `invalid_while_active`, that point is
+invalid here and the verdict is withheld. For a mark of `ambiguous`, the card of
+that rule says what a host does; with SYS-0005 this verdict is NO_EVAL. An
+AHU-0028 alarm is neither: this rule keeps its timer and its verdict beside it,
+and needs no AHU-0028 instance to be evaluated.
 
 **Verdict.** FAULT only from an eligible evaluation; unknown gate → NO_EVAL.

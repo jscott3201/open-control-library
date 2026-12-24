@@ -411,8 +411,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `78ad88a08ae4d672bcf19a47ad1661b1220a9d878986b3c868a95f22d5439a2f` |
-| 161 private answer envelopes | `6c858064aee27655221e273fc7b14fe5647f5ff08d516efaac1568259a32f48e` |
+| 161 complete requests | `bc856e8a0ffc81a6546ee8317f1a4462b63cf234fe9afa390778568ad437c424` |
+| 161 private answer envelopes | `2717765f073bb3937c80997e6eaf924ef3ed8f2d6bdd26d3d2a7e1f24194ac6e` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

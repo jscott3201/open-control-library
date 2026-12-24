@@ -311,7 +311,7 @@ class BindingEvidence(unittest.TestCase):
     def test_baseline_transcription_locks(self):
         self.assertEqual(
             digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
-            "d0d18c520cb61b6455a2a0f3f98281abd65b7975df7ed528f383fa1110c3198a",
+            "29f0da31e5f9b090d6361ef25681aecdf28eb5082319eb37c183070c3b18fa42",
         )
         self.assertEqual(
             digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
@@ -321,7 +321,7 @@ class BindingEvidence(unittest.TestCase):
     def test_pinned_sources(self):
         self.assertEqual(
             digest((ROOT / "registry.json").read_bytes()),
-            "ea34191bc11df51f33a6e7795407af6bdd553b46c3ebb6f3a153d8785a4d34f8",
+            "42a389e9372fdebefdcc40000edf95312d936892e2995d781353baa1c0ddbad7",
         )
         paths = sorted(
             [
