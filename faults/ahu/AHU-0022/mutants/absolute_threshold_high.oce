@@ -16,6 +16,8 @@ block absHigh = CDL.Reals.GreaterThreshold(t = 2.4)
 block twoSided = CDL.Reals.Less
 block hunting = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 1800, delayOnInit = true)
+block calm = CDL.Logical.Not
+block alarm = CDL.Logical.Latch
 
 Supply_Air_Temperature_Sensor -> smooth.u
 smooth.y -> mu.u
@@ -32,4 +34,7 @@ driftLimit.y -> twoSided.u2
 absHigh.y -> hunting.u1
 twoSided.y -> hunting.u2
 hunting.y -> persist.u
-persist.y -> yFault
+absHigh.y -> calm.u
+persist.y -> alarm.u
+calm.y -> alarm.clr
+alarm.y -> yFault

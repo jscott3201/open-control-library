@@ -2,7 +2,7 @@ sequence ahu_0022
 derived_from none
 
 in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
-out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the smoothed SAT deviation has stayed above oscillation_threshold, and has gone both ways, for at least alarm_delay")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True once the smoothed SAT deviation has stayed above oscillation_threshold and gone both ways for alarm_delay, until it falls back to the threshold")
 
 block smooth = CDL.Reals.MovingAverage(delta = 120)
 block mu = CDL.Reals.MovingAverage(delta = 900)
@@ -16,6 +16,8 @@ block absHigh = CDL.Reals.GreaterThreshold(t = 1.2)
 block twoSided = CDL.Reals.Less
 block hunting = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 1800, delayOnInit = true)
+block calm = CDL.Logical.Not
+block alarm = CDL.Logical.Latch
 
 Supply_Air_Temperature_Sensor -> smooth.u
 smooth.y -> mu.u
@@ -32,4 +34,7 @@ driftLimit.y -> twoSided.u2
 absHigh.y -> hunting.u1
 twoSided.y -> hunting.u2
 hunting.y -> persist.u
-persist.y -> yFault
+absHigh.y -> calm.u
+persist.y -> alarm.u
+calm.y -> alarm.clr
+alarm.y -> yFault

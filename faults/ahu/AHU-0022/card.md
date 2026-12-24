@@ -22,12 +22,12 @@ suppressed_by: []
 related: [AHU-0004, VAV-0005]
 playbooks: []
 operating_states: "all (fan running)"
-preconditions: "Supply fan running — SAT scatter means nothing in a dead air stream. No verdict for the first 62 min after engine start and after every return to a valid state: smoothing_window + 2 × window (120 + 900 + 900 s) until the averages rest on real readings only, plus alarm_delay (1800 s). Before then an alarm can rest partly on unsettled averages and a false yFault says nothing, so the host reports NO_EVAL. A site that changes one of these parameters adds them up again. SAT sensor integrity is a precondition, not a conclusion: a sensor that flatlines and then jumps produces this same scatter signature (diagnosis 4), so sensor checks clear first. When any of these gates is unmet the verdict is NO_EVAL, not healthy. Frames: the rule asks for one every 30 s or faster. 60 s is supported and is not a NO_EVAL, but there random sensor noise above 1.5 K (standard deviation) can raise false alarms (see Deviations)."
+preconditions: "Supply fan running — SAT scatter means nothing in a dead air stream. While the rule may not judge, the host drops its state, and starts it fresh on the return. No verdict for the first 62 min after engine start and after every such return: smoothing_window + 2 × window (120 + 900 + 900 s) until the averages rest on real readings only, plus alarm_delay (1800 s). Before then an alarm can rest partly on unsettled averages and a false yFault says nothing, so the host reports NO_EVAL. A site that changes one of these parameters adds them up again. SAT sensor integrity is a precondition, not a conclusion: a sensor that flatlines and then jumps produces this same scatter signature (diagnosis 4), so sensor checks clear first. When any of these gates is unmet the verdict is NO_EVAL, not healthy. Frames: the rule asks for one every 30 s or faster. 60 s is supported and is not a NO_EVAL, but there random sensor noise above 1.5 K (standard deviation) can raise false alarms (see Deviations)."
 points:
   - Supply_Air_Temperature_Sensor
 outputs:
   - name: yFault
-    description: True while the smoothed SAT deviation has stayed above oscillation_threshold, and has gone both ways, for at least alarm_delay
+    description: True once the smoothed SAT deviation has stayed above oscillation_threshold and gone both ways for alarm_delay, until it falls back to the threshold
 params:
   oscillation_threshold:
     default: 1.2
@@ -66,10 +66,10 @@ validation:
     failures: 0
     notes: "This run measured the rule's earlier graph, which compared SAT scatter with the unit's own 2 h baseline; the present graph has not been swept"
 verified:
-  content_id: "oce:canon1:af6e4b5539dba24edbd1e6de4ecdd81e8c5cb3ee6bb5db9b9c762ce0a26504ee"
+  content_id: "oce:canon1:697ac3c5abab738454054e797b0ccebba427d5533170fa6b6238c32713825e4c"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:652e67a409ef730d417e9fa0b20c5fee"
-  mutants: { caught: 4, total: 4 }
+  spec_id: "spec:fnv1a128:76cf2fb14e496269a6bef3a7449b23ae"
+  mutants: { caught: 6, total: 6 }
 ---
 
 ## Description
@@ -94,9 +94,10 @@ mu     = MovingAverage(y, window)
 mad    = MovingAverage(|y − mu|, window)           scatter, as a mean absolute deviation
 drift  = MovingAverage(y − mu, window)             the same deviation with its sign
 
-yFault = mad > oscillation_threshold
+start  = mad > oscillation_threshold
          AND |drift| < 0.8 × mad                   SAT swings both ways
          sustained continuously for alarm_delay
+yFault = on from start until mad falls back to oscillation_threshold
 ```
 
 Block graph (`graph.cxf.jsonld`):
@@ -115,28 +116,47 @@ setpoint reset lifts `mad` for about one window and then flushes out.
 sides cancel and `drift` is small. While SAT moves one way, the 15 minute mean
 trails behind it, all of the deviation has one sign, and `drift` is as large as
 `mad` although nothing swings. A steady cool-down is normal operation, so the
-scatter counts only while the size of `drift` is below 0.8 of `mad`. The 0.8 is
+alarm starts only while the size of `drift` is below 0.8 of `mad`. The 0.8 is
 fixed in the graph and is not a site setting. `absHigh` and `twoSided` are strict.
+
+`alarm` is a latch. `persist` sets it, and `calm` clears it when the scatter falls
+back to the threshold. The direction does not clear it: after a setpoint step the
+deviation goes mostly one way for a while although the loop still hunts. Without
+the latch, a 5 K step ended the alarm of a ±3 K hunt in 119 of 128 replays, for up
+to 51 minutes, which reads as a repair.
 
 `yFault` follows the hunting. For swings of ±3 to ±5 K with a period of 5 to 20
 minutes, it rises 34 to 44 minutes after the hunt begins in a unit that was
-steady before, stays true while SAT keeps swinging, and clears within 17 minutes
-after it stops (21 minutes at ±15 K).
+steady before, stays true while SAT keeps swinging, and clears within 22 minutes
+after it stops (27 minutes at ±15 K). A setpoint step on the way does not end it.
+The exception is a step of 3 to 4 K that cancels part of a ±3 K swing: in 6 of 192
+replays the scatter fell to the threshold and the alarm was off for up to 43
+minutes.
 
 A host shows hunting that was there from the start from minute 62, when the
 NO_EVAL time ends. Raw `yFault` can rise earlier, between minute 32 and minute 57
 in replay. The averages are still settling then, so the same hunting can be
-reported up to 11 minutes earlier or 14 minutes later, depending on the engine
-version and on the phase of the swing. From minute 62 on it was on in every
-replay.
+reported some minutes earlier or later, depending on the engine version and on the
+phase of the swing. From minute 62 on it was on in every replay.
 
 The rule finds a sine of ±3 K or more with a period of about 5 to 20 minutes at
 60 s frames, and from about 4 minutes at 30 s frames. Faster hunting is partly
 smoothed away and can stay silent. At ±2.5 K and below the verdict can come and
 go or stay silent, depending on the period. Swings slower than about 22 minutes
-are not reported: within 15 minutes they look like a one-way change. Hunting on
-top of a fast steady change can be hidden for the same reason: ±3 K on a change
-of 12 °C per hour is mostly not reported while the change lasts.
+are not reported: within 15 minutes they look like a one-way change.
+
+Large moves of the setpoint delay the first alarm, because swings in both
+directions must hold for 30 minutes between them. With moves of 5 K every 45
+minutes it can take up to 3 hours. The same goes for hunting that begins during a
+fast steady change: ±3 K on 12 °C per hour is mostly not reported until the change
+is over, and then within an hour. Hunting that was already reported stays reported.
+
+The latch has a cost. When hunting stops and a one-way change of about 10 °C per
+hour or more begins at once, the scatter does not fall and the alarm stays until
+shortly after the change ends: up to 131 minutes for 12 °C per hour over 2 hours.
+On an engine that holds its inputs over a frame, hunting that stops within the
+first hour of a fresh start can leave such an alarm on after minute 62, when the
+change begins at once (1 of 144 replays).
 
 ## Possible Diagnoses
 
@@ -178,12 +198,15 @@ result as an order-of-magnitude estimate.
   so the alarm drops while the fault goes on, and a loop that always hunts is
   never reported. This rule leaves the test out, and reports the reference's
   noisy-but-consistent case at the ±3 K that `vectors.json` gives it.
-- **Scatter counts only when it goes both ways.** The reference has no such test.
+- **An alarm starts only when the scatter goes both ways.** The reference has no
+  such test.
   Without it a steady change raises alarms with no loop hunting, because the
   15 min mean trails 7.5 min behind SAT: at 12 °C per hour `mad` stands at 1.5 K.
   In replay at 30 s frames, a start from 25 to 13 °C in a straight line over 30 to
   60 min and a change of 12 °C per hour for 45 min or longer both alarmed. The
   price is that hunting slower than about 22 min is not reported.
+- **The alarm is latched.** The reference has neither a latch nor a test of
+  direction. Here that test starts the alarm, and only the scatter ends it.
 - **SAT is smoothed over 120 s first.** The reference has no such step. With no
   baseline test, 2 K of random sensor noise would alarm with no loop hunting. The
   price is some sensitivity to fast or square swings: a sine with a 5 min period
@@ -209,9 +232,14 @@ result as an order-of-magnitude estimate.
   hand-computed sample statistics do not match it exactly.
 - The reference's "sufficient data in both windows" precondition is implemented
   host-side: the frontmatter requires the host to report NO_EVAL for the first
-  62 min. The averages follow one another, so they reach back 120 + 900 + 900 s,
-  and `persist` can start to count on them before they have settled. In replay the
-  start still changed a verdict at 61.5 min, and never after 62 min.
+  62 min of a fresh start. The averages follow one another, so they reach back
+  120 + 900 + 900 s, and `persist` can start to count on them before they have
+  settled. In replay a fresh start still changed a verdict at 61.5 min.
+- **A host that keeps the state through a gap** instead of starting fresh gets the
+  right verdict after 62 min when the readings are steady or hunting. An alarm that
+  was on before the gap can stay on while a one-way change of about 10 °C per hour
+  or more goes on, until shortly after that change ends: in replay until minute 102
+  at most for a straight-line start of up to 90 min.
 - `window` binds three CXF parameter paths (the mean stage and the two averages of
   the deviation), where `valve_open_threshold` in AHU-0025 binds two. Hosts must
   set all three together; splitting them changes what the statistic means.

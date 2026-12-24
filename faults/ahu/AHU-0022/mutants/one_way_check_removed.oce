@@ -11,6 +11,8 @@ block dev = CDL.Reals.Abs
 block mad = CDL.Reals.MovingAverage(delta = 900)
 block absHigh = CDL.Reals.GreaterThreshold(t = 1.2)
 block persist = CDL.Logical.TrueDelay(delayTime = 1800, delayOnInit = true)
+block calm = CDL.Logical.Not
+block alarm = CDL.Logical.Latch
 
 Supply_Air_Temperature_Sensor -> smooth.u
 smooth.y -> mu.u
@@ -20,4 +22,7 @@ err.y -> dev.u
 dev.y -> mad.u
 mad.y -> absHigh.u
 absHigh.y -> persist.u
-persist.y -> yFault
+absHigh.y -> calm.u
+persist.y -> alarm.u
+calm.y -> alarm.clr
+alarm.y -> yFault
