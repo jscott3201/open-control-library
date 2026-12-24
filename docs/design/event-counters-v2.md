@@ -350,7 +350,7 @@ The host uses no `Cadence` for this input. **Measured** on the crate's default 6
 of 30 % of the period makes 23 % of the frames read false, so a window never fills. Under the
 longest gap, jitter of 45 % costs nothing.
 
-**How often to poll and to run a frame**, so that one lost poll does no harm:
+**How often to poll and to run a frame**, so that one lost poll does not reset the rule:
 
 - *Each poll is read by its own frame.* One lost poll gives a gap of two periods. So the frame
   period is at most half the longest gap. 60 s is short enough in all eight rules.
@@ -465,9 +465,8 @@ at t itself, for less than P + gap.
 
 The wrong frames have one cause (argued). With an older reading, an event can leave the count before
 the event that follows it is read. The count dips and persistence starts again, so a wrong clear can
-last for up to P after that frame. Only 17 of the 205 are held frames themselves. A host with one
-timer has this only after a frame that ran on a held value. **Review:** 1,983 of 2.36 million frames
-in its model of that host, and none without a loss.
+last for up to P after that frame, rounded up to a whole frame. Only 17 of the 205 are held frames
+themselves. A host with one timer has this only after a frame that ran on a held value.
 
 **Against the all-frames host.** Where the input was false after every loss, `yClear` was never true
 where that host alarmed: 0 of 7,197,971 frames. An accepted gap gives that up for the states it
@@ -742,8 +741,8 @@ All eight rules in one identity break, with the output pair, as #285 orders:
   | Parameter | `min` | `max` | `range_basis` |
   |---|---|---|---|
   | The limit | 1 | N_max: 8 starts, 10 changes | The ring holds N_max + 1 ages. |
-  | W | 240 (N + 1) s for starts, 120 (N + 1) s for changes: 960 to 1680 s. HP-0002: 1800 s | 7200 s | The longest gap stays at 60 s or more, and in HP-0002 no uncounted delay is above W. Ages below 8192 s are exact. |
-  | P | the longest gap: 128 to 225 s | 3600 s | One event dated a reading late raises no alarm by itself. The first clear waits W + P. |
+  | W | 240 (N + 1) s for starts, 120 (N + 1) s for changes: 960 to 1680 s. HP-0002: 1800 s | 7200 s | At the default limit the longest gap stays at 60 s or more. A higher limit shortens it, down to 26 s for CHW-0009 at 8 starts, and a host that is too slow for it gets NO_EVAL. In HP-0002 no uncounted delay is above W. Ages below 8192 s are exact. |
+  | P | the longest gap: 128 to 225 s | 3600 s | At W = 3600 s, one event dated a reading late raises no alarm by itself. A longer W has a longer gap, so its P goes up with it. The first clear waits W + P. |
   | HP-0002's `max_defrost_duration` | none | 1800 s | It is an uncounted delay, so it stays at or below the `min` of W. |
 
 - **The witnesses.** W-10, W-11, W-12, W-18 and W-19 are rewritten. The slower clock witnesses
@@ -753,9 +752,10 @@ All eight rules in one identity break, with the output pair, as #285 orders:
   in at least four scenarios of every rule. Replay witnesses use 60 s frames, in the five classes of
   [decision 6](#decisions).
 - **The continuity column.** The replay format gains the column and a list of the breaks that times
-  do not show, such as a restart. A small generator writes the column from the reading times, the
-  card's gap and that list, and a lint computes it again. `vectors.json` drops no frame, so its
-  scenarios state the input by hand: true, unless the scenario tests a false input.
+  do not show, such as a restart. A small generator writes the column from the frame times, which
+  are the reading times in these files, the card's gap and that list, and a lint computes it again.
+  `vectors.json` drops no frame, so its scenarios state the input by hand: true, unless the scenario
+  tests a false input.
 - **During the move.** A rule with `yWindowValid` keeps the old witness rules, and a rule with the
   continuity input follows the new ones, until step 5 ends.
 - **`delayOnInit`.** The exception for the guard's no-skip delays goes. Every `TrueDelay` in a
