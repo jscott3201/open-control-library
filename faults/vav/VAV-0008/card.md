@@ -29,7 +29,7 @@ suppressed_by: []
 related: [VAV-0003, VAV-0007, VAV-0009]
 playbooks: [vav-min-flow-reheat]
 operating_states: "occupied, gated in-graph rather than host-side. While occ_scheduled is false — and for exclusion_time after it goes true — both accumulators are forced to zero, which is what CUSUM semantics require and what the source specifies. yArmedOk publishes that state."
-preconditions: "Four host obligations, then the commissioning one. (1) Bind the ACTIVE occupied-mode setpoints the zone loop is tracking, not schedule defaults, and guarantee zone_temp_sp_htg <= zone_temp_sp_clg — crossed setpoints turn the piecewise into nonsense rather than into a wider band (see Deviations). (2) The AHU serving this box must be delivering air at its setpoint; a failed air handler puts every zone on the trunk out of band at once and this rule will blame each box in turn. Suppress while the AHU is down or off schedule. (3) The zone temperature sensor must be trustworthy — a sensor drifting 1 °C produces exactly this signature with the box in perfect health, which is what VAV-0010 (neighbor-comparison drift) is for. (4) Tick on the sample_period grid: both unit delays advance on that clock, and a host ticking faster publishes an un-advanced preview of the accumulator between sample instants. Finally, slack_k, alarm_limit_h and error_sigma are commissioning values, not portable constants — §5.1.5 says so in as many words, and until a site has set them from its own data the verdict means only what the shipped illustrative pair means. yArmedOk is the in-rule evaluability output: false means NO_EVAL, not healthy."
+preconditions: "Four host obligations, then the commissioning one. (1) Bind the ACTIVE occupied-mode setpoints the zone loop is tracking, not schedule defaults, and guarantee zone_temp_sp_htg <= zone_temp_sp_clg — crossed setpoints turn the piecewise into nonsense rather than into a wider band (see Deviations). (2) The AHU serving this box must be delivering air at its setpoint; a failed air handler puts every zone on the trunk out of band at once and this rule will blame each box in turn. Suppress while the AHU is down or off schedule. (3) The zone temperature sensor must be trustworthy. A working loop holds the reading in the band and hides a drift from this rule, but where the box cannot hold it, an offset raises this alarm with the box in good order. VAV-0010 (neighbor-comparison drift) can point at the sensor but does not gate this rule: the host keeps evaluating it and shows both findings side by side. (4) Tick on the sample_period grid: both unit delays advance on that clock, and a host ticking faster publishes an un-advanced preview of the accumulator between sample instants. Finally, slack_k, alarm_limit_h and error_sigma are commissioning values, not portable constants — §5.1.5 says so in as many words, and until a site has set them from its own data the verdict means only what the shipped illustrative pair means. yArmedOk is the in-rule evaluability output: false means NO_EVAL, not healthy."
 points:
   - Zone_Air_Temperature_Sensor
   - Heating_Zone_Air_Temperature_Setpoint
@@ -304,10 +304,10 @@ is worth recording because it was the open question for the whole family:
 DAG never sees a cycle and the block-level emit-before sort skips the cut input
 entirely. Nothing about the loop needed working around.
 
-`VAV-0010` tests for zone temperature sensor drift by neighbour comparison.
-Both rules can alarm on the same zone. VAV-0010 is omitted from `related`
-here because its role is to adjudicate the `zone_temp` input used by this
-rule (diagnosis 3).
+`VAV-0010` compares the zone with its neighbours and can point at the
+`zone_temp` sensor this rule reads (diagnosis 3). It does not gate this rule.
+When both alarm, the host shows both findings side by side, and a reference
+reading at the thermostat settles whether the sensor or the box is at fault.
 
 The family splits by error signal, not by fault: VAV-0007 accumulates airflow
 error, this card zone temperature error, VAV-0009 the reheat-coil temperature

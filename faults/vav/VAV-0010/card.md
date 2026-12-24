@@ -53,7 +53,7 @@ energy_impact:
   affected_subsystem: Zone sensing accuracy — zone control and diagnostics that use this temperature reading
   savings_range: "sensor-dependent; the recalibration itself is near-free, and the recovered waste belongs to whatever the wrong reading was driving (a zone held 2 °C cold buys cooling nobody asked for)"
   climate_sensitivity: neutral
-  runtime_estimation: "none — no direct waste term. The cost of a drifted zone sensor is the conditioning bought against a false reading and the diagnostic coverage lost while it is believed; both are accounted for by the rules this one adjudicates (Energy Impact Reference §4.4, SYS-0005's treatment)"
+  runtime_estimation: "none — no direct waste term. The cost of a drifted zone sensor is the conditioning bought against a false reading and the diagnostic coverage lost while it is believed; both are accounted for by the rules that read this point (Energy Impact Reference §4.4, SYS-0005's treatment)"
 emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
@@ -74,8 +74,9 @@ loop closes on the sensor, so the trend looks healthy. Sibling zones on the same
 air handler see the same supply air and roughly the same weather, so a zone that
 reads persistently far from its neighbors' median is the outlier. The median says
 which zone that is, not why. A working loop holds the reading at setpoint, so
-this rule sees a drift only when the box runs out of capacity or the loop is not
-holding the zone, and a box out of capacity with a true sensor trips it as easily.
+this rule sees a drift only when the box runs out of capacity, the loop is not
+holding the zone, or the occupants have moved the setpoint far enough from the
+neighbors'. A box out of capacity with a true sensor trips it as easily.
 
 ## Detection Logic
 
@@ -124,7 +125,7 @@ Both comparisons are strict; equality at the threshold reads healthy.
 COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. The drifted sensor itself
 consumes nothing; the waste is whatever the wrong number drives — typically
 over-conditioning of one zone and setpoint-fighting by its occupants — and
-that is counted by the downstream rules this card adjudicates. Confidence is
+that is counted by the downstream rules that read this point. Confidence is
 LOW on SYS-0005's grounds: the mechanism is literature-backed but the shipped
 thresholds are placeholders with no fault-injection validation behind them
 yet. Climate-neutral.
@@ -142,8 +143,10 @@ QUALITATIVE_EMISSIONS. No direct term; abatement rides the downstream fix.
   itself left the group. Population size and composition are host obligations the
   graph cannot check.
 - **`invalid_while_active` would silence valid alarms.** VAV-0003 and VAV-0008
-  read `zone_temp`, and a box out of capacity trips this rule just when their
-  verdicts matter most.
+  read `zone_temp`. A box out of capacity trips this rule and VAV-0008 together,
+  and VAV-0008 is then right. VAV-0003 fires only within 0.5 °C of the zone's own
+  band, where this rule can trip because the zone is kept at another setpoint than
+  its neighbors, and that does not excuse an open reheat valve.
 - **The `yFault` description says that the verdict names this zone's sensor.**
   That text is part of the graph's records and has not changed. Read it as the
   point this card adjudicates; the front matter has the verdict.

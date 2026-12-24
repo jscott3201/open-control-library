@@ -154,6 +154,8 @@ Check this rule before tuning or chasing capacity. If `yNotAuto` is true, confir
 the selector position and configured command source; if `yBypass` is true,
 confirm the contactor/power path and why it transferred. VFD-0001 is silent
 meanwhile, so a drive fault that caused the transfer has to be found at the
-drive. Restore authority only through the site's approved sequence and safety
-procedure. Once the mode finding is resolved, VFD-0001 through VFD-0004 become
-interpretable again.
+drive. While this rule is active, it suppresses VFD-0001. In an approved bypass
+this rule is NO_EVAL and suppresses nothing, and VFD-0001 is quiet by its own
+precondition that the drive accepts remote automatic control. Restore authority
+only through the site's approved sequence and safety procedure. Once the mode
+finding is resolved, VFD-0001 through VFD-0004 become interpretable again.

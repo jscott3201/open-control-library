@@ -25,7 +25,7 @@ suppressed_by: []
 related: [AHU-0017, RTU-0003, RTU-0005, RTU-0010, RTU-0011]
 playbooks: [economizer-failure]
 operating_states: "cooling call active"
-preconditions: "comp_status gates both branches inside the graph, so the rule is already silent with no mechanical cooling running; a false yFault under a stopped compressor is no verdict, not a healthy economizer. Everything above that stays host-side: mode transitions, morning warm-up, and any period when the damper is under manual override or a commissioning test. The OAT sensor must be trustworthy, and no rule in this family checks it: RTU-0003 (PNNL's AFDD0 sensor-consistency check) reads supply and mixed air, not outdoor air. A wrong outdoor reading can raise this alarm with the economizer control working exactly as designed (diagnosis 4), or hide a real fault. Damper position is taken from the command, not a feedback signal: a unit whose actuator ignores the command reports the command's story here and is caught by the playbook's step 3. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "comp_status gates both branches inside the graph, so the rule is already silent with no mechanical cooling running; a false yFault under a stopped compressor is no verdict, not a healthy economizer. Everything above that stays host-side: mode transitions, morning warm-up, and any period when the damper is under manual override or a commissioning test. The OAT sensor must be trustworthy, and no rule in this family checks it: RTU-0003 (PNNL's AFDD0 sensor-consistency check) reads supply and mixed air, not outdoor air. A wrong reading that the unit controller shares hides real waste, and one that only this rule reads can raise a false alarm with the economizer working as designed (diagnosis 4). Damper position is taken from the command, not a feedback signal: a unit whose actuator ignores the command reports the command's story here and is caught by the playbook's step 3. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Damper_Position_Command__Outside_Damper
@@ -116,9 +116,14 @@ its own loop settles; `delayOnInit = true` requires a fresh 30 minutes if the vi
 2. OA damper stuck open — spring return failed, actuator jammed off its seat
    (branch 2)
 3. Economizer controller disabled or misconfigured in the unit controller
-4. OAT sensor reading erroneously high, which locks out changeover while the
-   control sequence works correctly (branch 1's most common false positive; no
-   rule in this family checks this sensor)
+4. A wrong outdoor air reading. If the unit controller uses the same sensor and
+   the same high limit as this rule, a wrong reading moves both together and this
+   rule stays silent about it: a sensor that reads high locks the economizer out
+   and also keeps branch 1 from arming. A wrong reading raises a false alarm only
+   where the two differ: a rule-side sensor that reads low raises branch 1, and
+   one that reads high raises branch 2, with the economizer working as designed.
+   If only the controller's sensor is wrong, the alarm is right and that sensor
+   is its cause
 5. Economizer high-limit setpoint set too low for the climate zone, so the unit
    locks out during weather it should be economizing in
 
@@ -183,9 +188,12 @@ swing.
   see it only when it moves the outdoor air fraction past their limits.
 - **RTU-0003 does not suppress this rule, although the reference has it do so.** It
   compares supply and mixed air, and this rule reads neither, so a drifting mixed
-  air sensor would hide a valid economizer alarm. It would not catch a failed
-  outdoor air sensor. No rule in this family does: a host can bind SYS-0009 or
-  SYS-0010 to that sensor, or SYS-0005 where a second outdoor reading exists.
+  air sensor would hide a valid economizer alarm.
+- **No rule in this family checks the outdoor air sensor, and cover from outside
+  it is partial.** SYS-0009 finds a frozen reading and SYS-0010 a spike; neither
+  sees a steady offset (diagnosis 4). SYS-0005 compares values, but needs a second
+  outdoor reading. AHU-0028, where a host binds it to this unit, sees an offset
+  only when mixed air falls outside the outdoor and return air envelope.
 - Severity 3 (warning), phase 2, method `rule`, and the tunable defaults are the
   reference's chapter 11 card; its §5.8.3 index corroborates and carries no
   severity column. `g36: null` — PNNL/Title 24-derived, not a G36 §5.16.14
