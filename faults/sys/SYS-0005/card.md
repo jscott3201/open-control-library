@@ -171,8 +171,8 @@ emits nothing. The quantity is entirely cascade, which is why
 - **First card in the library carrying `adjudicates`** (contract above). No rule
   list appears on this card and none should: a hand-written list is correct the
   day it is written and silently incomplete the first time someone authors a
-  rule reading the same point. AHU-0028's hand-written thirteen-entry
-  `suppresses` is the counter-example; all thirteen named rules now exist.
+  rule reading the same point. AHU-0028's hand-written `suppresses` is the
+  counter-example, although every rule it names now exists.
 - **The fan-out is larger than it looks.** Bound to an ERV as
   `erv_oa_entering_temp` / `oat`, the affected ERV rules are ERV-0001
   (entering temperature), ERV-0002 and ERV-0003 (outdoor temperature), when
