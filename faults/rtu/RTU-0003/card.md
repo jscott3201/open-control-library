@@ -18,7 +18,7 @@ source:
   - "Schein et al. 2006"
 g36: null
 clusters: []
-suppresses: [RTU-0002, RTU-0004]
+suppresses: [RTU-0002]
 suppressed_by: []
 related: [RTU-0002, RTU-0004, AHU-0028, RTU-0010, RTU-0011]
 playbooks: [sensor-drift]
@@ -55,7 +55,7 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: RTU temperature sensing — prerequisite gate, no load of its own
-  savings_range: sensor-dependent; gates the other RTU diagnostics
+  savings_range: sensor-dependent; gates RTU-0002
   climate_sensitivity: neutral
   runtime_estimation: "none in-rule; the reference points at Energy Impact Reference §4.4. A wrong sat or mat costs whatever the diagnostics and control loops downstream do with the bad number"
 emissions:
@@ -76,9 +76,9 @@ give or take fan heat and sensor error; with a compressor running it must be
 colder than the mixture; with gas or electric heat energized it must be warmer.
 Half an hour of the temperatures saying otherwise means either a sensor is lying
 or the equipment is not doing what its status point claims. This is PNNL's AFDD0
-(PNNL-23790), the prerequisite the rest of the RTU chapter is built on — the
-diagnostics it gates read the same two sensors it is checking. Present on
-roughly 15% of units.
+(PNNL-23790), the sensor check that comes first there. Here it gates one rule,
+RTU-0002, which reads the same supply air sensor. Present on roughly 15% of
+units.
 
 ## Detection Logic
 
@@ -129,8 +129,8 @@ computable: a mis-read temperature burns no fuel by itself, and a compressor
 running without refrigerant burns plenty but this rule has no capacity data to
 price it. PNNL EEM-01 (sensor recalibration) covers the sensor half at 0–5% of
 site energy across a whole sensor population. The value of the rule is the
-accuracy it restores to RTU-0002 and RTU-0004, which read the same two
-sensors, plus the mechanical failures it catches on the way.
+accuracy it restores to RTU-0002, which reads the same supply air sensor, plus
+the mechanical failures it catches on the way.
 
 ## Emissions Impact
 
@@ -159,10 +159,17 @@ later misdirects. Avoided-emissions basis: N/A.
   starts the timer at the moment of the change.
 - **Fan-running is a precondition too.** With the fan off both sensors read
   stagnant air in different parts of a cabinet and the comparison means nothing.
-- **Suppression is declared, not encoded.** The reference's "when active,
-  suppresses RTU-0002 and RTU-0004" lives in `suppresses` and is enforced by
-  the host; the engine is status-blind and each rule is an independent
-  composite. Same treatment as AHU-0028, whose CLU-09 role this rule plays for
+- **RTU-0002 is suppressed because both rules read the supply air sensor.** An
+  alarm here says that `sat` or `mat` may be wrong and cannot say which, so the
+  temperature split RTU-0002 takes from `sat` is not evidence until it clears.
+- **RTU-0004 is not suppressed, although the reference suppresses it.** It reads
+  outdoor air, the damper command and compressor status. This rule reads neither
+  outdoor air nor the damper, so a drifting mixed air sensor would hide a valid
+  economizer alarm. Compressor status is the one shared input, and an alarm here
+  does not single it out.
+- **Suppression is declared, not encoded.** `suppresses` is enforced by the
+  host; the engine is status-blind and each rule is an independent composite.
+  Same treatment as AHU-0028, whose CLU-09 role this rule plays for
   the RTU chapter without being a cluster member — the reference defines no RTU
   sensor-integrity cluster, so `clusters` is empty rather than reusing an AHU
   cluster ID.
@@ -177,10 +184,10 @@ later misdirects. Avoided-emissions basis: N/A.
 
 ## Notes
 
-The suppression contract is the point of this card. While `yFault` is true,
-RTU-0002 and RTU-0004 are computing on numbers known to be wrong and the
-host must report them as NO_EVAL rather than healthy — a silenced rule is not a
-passing rule. RTU-0002 consumes `sat` in its temperature split against an 8 °C
+While `yFault` is true, RTU-0002 is computing on a supply air reading that may be
+wrong, and the host must report it as NO_EVAL rather than healthy — a silenced
+rule is not a passing rule. RTU-0004 reads neither temperature and keeps its
+verdict. RTU-0002 consumes `sat` in its temperature split against an 8 °C
 baseline, where a 3 °C sensor bias moves the ratio by 37 percentage points: the
 entire distance from a clean coil to an alarm.
 

@@ -38,15 +38,17 @@ on the card as a retrofit gate rather than a deferral.
 
 ## Relationships
 
-- **RTU-0003 is PNNL's AFDD0** — the sensor-consistency prerequisite for the
-  chapter. While active it suppresses RTU-0002 and RTU-0004 (declared in
-  its frontmatter).
+- **RTU-0003 is PNNL's AFDD0**, the supply and mixed air consistency check. While
+  active it suppresses RTU-0002, which reads the same supply air sensor (declared
+  in its frontmatter). It does not suppress RTU-0004, which reads neither
+  temperature.
 - **RTU-0005/RTU-0006** are the excess/deficit halves of the outdoor-air-fraction
   measurement; the reference gates both behind the AHU-0028 mixing-box
   envelope check, instantiated against the RTU's own mat/oat/rat points (the
   062 graph is equipment-agnostic).
 - **RTU-0004** is a CLU-03 member (economizer failure, trigger AHU-0017's
-  cluster) and shares the economizer-failure playbook.
+  cluster) and shares the economizer-failure playbook. No rule in this family
+  checks the outdoor air sensor it reads.
 - **RTU-0010** compares the final supply-fan command with independent proof.
   Read its direction before RTU-0001..006 and RTU-0008/0009: fail-to-start
   contests their running/airflow premise or evidence quality, while unexpected
