@@ -200,7 +200,7 @@ emits nothing. The quantity is entirely cascade, which is why
   non-negative quantities. Publishing `noise_threshold_sq = 9.0` and skipping
   two blocks was rejected: the reference publishes 3.0 °C, and a tunable in
   degrees-squared is hostile to whoever retunes it on site.
-- **AHU-0022 uses mean absolute deviation** in its variability ratio.
+- **AHU-0022 uses mean absolute deviation** against a fixed threshold.
   SYS-0006 instead computes variance from the first two moments; neither rule
   needs a dedicated standard-deviation block.
 - **The absolute value on the bias branch is an addition.** The reference writes
