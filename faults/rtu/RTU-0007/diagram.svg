@@ -39,9 +39,6 @@
   <rect x="700" y="173" width="134" height="64" rx="6" fill="#f6f8fa" stroke="#57606a"/>
   <text x="767" y="198" text-anchor="middle" fill="#24292f" font-weight="bold">denominator</text>
   <text x="767" y="216" text-anchor="middle" fill="#57606a" font-size="11">Reals.Switch</text>
-  <rect x="870" y="275" width="120" height="50" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="930" y="293" text-anchor="middle" fill="#24292f" font-weight="bold">baselineOk</text>
-  <text x="930" y="311" text-anchor="middle" fill="#57606a" font-size="11">Logical.Not</text>
   <rect x="1360" y="40" width="110" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
   <text x="1415" y="62" text-anchor="middle" fill="#24292f" font-weight="bold">alarm</text>
   <text x="1415" y="80" text-anchor="middle" fill="#57606a" font-size="11">Logical.Or</text>
@@ -57,8 +54,8 @@
   <!-- boundary outputs -->
   <rect x="1720" y="54" width="81" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
   <text x="1760.5" y="73" text-anchor="middle" fill="#7f1d1d">yFault</text>
-  <rect x="1720" y="285" width="120" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
-  <text x="1780" y="304" text-anchor="middle" fill="#78350f">yBaselineOk</text>
+  <rect x="1720" y="285" width="148" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
+  <text x="1794" y="304" text-anchor="middle" fill="#78350f">yBaselineInvalid</text>
   <rect x="1720" y="385" width="110" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
   <text x="1775" y="404" text-anchor="middle" fill="#78350f">yRuntimeOk</text>
 
@@ -88,9 +85,8 @@
     <path d="M 834 205 H 842 V 83 H 856"/>
     <path d="M 980 69 H 1046"/>
     <path d="M 1290 69 H 1325 V 55 H 1356"/>
-    <path d="M 842 300 H 866"/>
     <path d="M 842 300 V 250 H 1325 V 83 H 1356"/>
-    <path d="M 990 300 H 1716"/>
+    <path d="M 842 300 H 1716"/>
     <path d="M 1470 69 H 1505 V 55 H 1536"/>
     <path d="M 1505 400 V 83 H 1536"/>
     <path d="M 1650 69 H 1716"/>
@@ -123,12 +119,11 @@
     <text x="1296" y="62">Bool</text>
     <text x="118" y="393">Bool</text>
     <text x="586" y="393">Bool</text>
-    <text x="996" y="293">Bool</text>
     <text x="740" y="293">Bool</text>
   </g>
 
   <!-- annotations -->
   <text x="215" y="470" fill="#7d8590" font-size="11">cond_split_baseline is the host&#8217;s per-stage fit against OAT. At or above 0.1 K the graph divides by it; below, it divides by 1 K and raises the alarm on purpose.</text>
-  <text x="215" y="488" fill="#7d8590" font-size="11">yBaselineOk false says that the alarm is about the published baseline, not the coil. It does not wait for the compressor; yFault does.</text>
+  <text x="215" y="488" fill="#7d8590" font-size="11">yBaselineInvalid explains a true yFault: the alarm is about the published baseline, not the coil. It does not wait for the compressor; yFault does.</text>
   <text x="215" y="506" fill="#7d8590" font-size="11">runtimeOk is the only timer — it debounces the compressor, not the ratio, so yFault tracks the split tick by tick once the gate is armed.</text>
 </svg>

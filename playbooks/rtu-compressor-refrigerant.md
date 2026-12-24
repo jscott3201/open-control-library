@@ -41,8 +41,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    not a clean coil. The host's 15-minute settling mask after a start or
    stage change hides the verdict during pull-down without pausing the
    rule's persistence timer.
-5. **Condenser fouling (RTU-0007):** read `yBaselineOk` first. When it is
-   false, the alarm says that the host published a baseline below
+5. **Condenser fouling (RTU-0007):** read `yBaselineInvalid` first. When it
+   is true, the alarm says that the host published a baseline below
    `min_baseline`: correct the baseline, because the coil has not been judged.
    Otherwise measure condenser leaving air temperature minus OAT and compare
    to baseline for the current stage and OAT. A 30% or greater increase

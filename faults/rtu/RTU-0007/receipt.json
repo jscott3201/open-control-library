@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 7,
+      "caught": 8,
       "entries": [
         {
-          "content_id": "oce:canon1:98a8846822a2b02c4d1f61a2bfb5772af6888736ebab883586e0ffad17cd0712",
-          "digest": "fnv1a128:aabedec0b21e1ac6e6862c82e715a702",
+          "content_id": "oce:canon1:b2ba499af9be694280a3ca1414b9a1784f4b0622d0edcb7966c9757f0ebdd559",
+          "digest": "fnv1a128:9d55ee8ef106014ecd5c5a9744ed0852",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:f45a02b0eae1d8673ed59ee840bb2cc3a8abfad9c08577ce82a94341d62ea4e8",
-          "digest": "fnv1a128:1d8ed866d387ecde126ed3c7ab08ef48",
+          "content_id": "oce:canon1:a9ee490560c7c279beda2aa8d92938d53810ced1cdd3c499800d1c262ed2a42f",
+          "digest": "fnv1a128:8fb929810fd04614c36e631eeb548590",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:a94f52b95821f7563246413ea9c2db20b4e99789dc9ef3dde2ca4aa683518a68",
-          "digest": "fnv1a128:28ba12837c361e3c5e09c117e59169c3",
+          "content_id": "oce:canon1:ca2edae397a042caad377242dede05e20dade5f34a5013e7e6d40884676e7ee7",
+          "digest": "fnv1a128:39b45596f767e8b154b71a3a604d6f09",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -55,8 +55,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:f34a89391c853a70f25a4e408c5c4191b98258428bdaeea89d804e6efeb7f7d6",
-          "digest": "fnv1a128:7c728a80eb0ffd4581144bb14c2947ad",
+          "content_id": "oce:canon1:ce1a630083e768561ba72025b81933a3df5a9e6b705fbe1c0ca7642412bc6f88",
+          "digest": "fnv1a128:f09b096324fbd8ef797d2290d17f184d",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -70,8 +70,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:a7d4092fe649226c4f86416cc4e1102dd61a26f0afa9a174e6e42bd8397080aa",
-          "digest": "fnv1a128:848452ef6024e67ae88cd847ac2208b5",
+          "content_id": "oce:canon1:fcb3e83658380c7f4215a32ed5cbe06cb577912748a2c0398cba94dc54ecba1e",
+          "digest": "fnv1a128:fa1d36ce0c0509c271a697b95bf3f4ef",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -85,8 +85,23 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:1f34aecd5c7affbe68772c1872f010edb119573488abd2619e30597787b0916d",
-          "digest": "fnv1a128:2c4ea48c3e814189ec738ade2dd6db7d",
+          "content_id": "oce:canon1:0ba54ba12d70724ca327736e580e8e698c3dd7cc1ccf43212d8193fae7c937a3",
+          "digest": "fnv1a128:83933480012e12ed5e8f438e31a9151b",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:rtu_0007.yFault",
+            "t": 900.0
+          },
+          "path": "mutants/broken_baseline_alarm_from_small_divisor.cxf.jsonld",
+          "scenario": "zero_baseline_with_a_zero_split_alarms",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:c6b14394f6e1e58140cd00ffbabd5d4dda080b0ad2ed1fb15f0712e124730f7a",
+          "digest": "fnv1a128:fd47453c1af378b96dede44b8b1733fb",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -100,14 +115,14 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:bf9d45caf3776cd6bc3ef9f9dc9424cf2206d56f725dc841a4a2d82885a8ddbf",
-          "digest": "fnv1a128:412ebeeaeedef8bc129a5564c5ce4f46",
+          "content_id": "oce:canon1:473de5915f55f4ed9649f1b55b494cd1723bc86444cd1a0b1c6e265d18d7d3c7",
+          "digest": "fnv1a128:81ef329dbc341e2a4be303ceef0f420f",
           "failure": {
-            "actual": false,
+            "actual": true,
             "code": "value-mismatch",
             "expectation": 3,
-            "expected": true,
-            "output": "urn:open-control-library:bundle:rtu_0007.yBaselineOk",
+            "expected": false,
+            "output": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid",
             "t": 0.0
           },
           "path": "mutants/exclusive_baseline_floor.cxf.jsonld",
@@ -117,7 +132,7 @@
       ],
       "status": "scored",
       "survived": 0,
-      "total": 7
+      "total": 8
     },
     "scenarios": [
       {
@@ -539,27 +554,111 @@
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "zero_baseline_with_a_zero_split_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "zero_baseline_with_a_negative_split_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "broken_baseline_on_an_idle_unit_is_flagged_without_an_alarm",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 61,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 183,
+          "failed": 0,
+          "masked": 0,
+          "passed": 183
+        },
+        "name": "small_positive_baseline_with_a_zero_split_alarms",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
       }
     ],
     "status": "pass",
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 1220,
+        "executed": 1464,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 3113,
+        "checked": 3845,
         "failed": 0,
         "masked": 0,
-        "passed": 3113
+        "passed": 3845
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 20,
-        "total": 20
+        "pass": 24,
+        "total": 24
       },
       "warnings": 0
     }
@@ -567,13 +666,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:c350e04b45e6b2cd02aa8f36a6b536389297f22a44d9151b479fac319a473969",
+  "content_id": "oce:canon1:7b291d58ef15a2bd44463f5f3962fcb0355bef92925b2afa32a20cb8c16703b5",
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:34af44e75766db64f7d84134db92e1ee",
+  "receipt_id": "receipt:fnv1a128:9fa77af49bcb4ab4e85ff97485d29be9",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:792c08454c80399b4e8d1e2aa8547581",
+  "spec_id": "spec:fnv1a128:2af8121bd4b5e12978ad437508abafb8",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

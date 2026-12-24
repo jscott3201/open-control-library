@@ -6,21 +6,19 @@ in Condenser_Air_Temperature_Split_Baseline : Real
 in On_Off_Status__Compressor : Boolean
 out yFault : Boolean
 out yRuntimeOk : Boolean
-out yBaselineOk : Boolean
+out yBaselineInvalid : Boolean
 block split = CDL.Reals.Subtract
 block excess = CDL.Reals.Subtract
 block baselineLow = CDL.Reals.LessThreshold(t = 0.1)
-block baselineOk = CDL.Logical.Not
 block ratio = CDL.Reals.Divide
 block excessHigh = CDL.Reals.GreaterThreshold(t = 0.3)
 block runtimeOk = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
 block gate = CDL.Logical.And
 split.y -> excess.u1
-baselineLow.y -> baselineOk.u
 excess.y -> ratio.u1
 ratio.y -> excessHigh.u
 excessHigh.y -> gate.u1
-baselineOk.y -> yBaselineOk
+baselineLow.y -> yBaselineInvalid
 runtimeOk.y -> gate.u2
 runtimeOk.y -> yRuntimeOk
 gate.y -> yFault

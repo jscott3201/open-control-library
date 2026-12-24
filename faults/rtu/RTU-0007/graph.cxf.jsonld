@@ -28,7 +28,7 @@
           "@id": "urn:open-control-library:bundle:rtu_0007.yRuntimeOk"
         },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineOk"
+          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid"
         }
       ],
       "S231:containsBlock": [
@@ -40,9 +40,6 @@
         },
         {
           "@id": "urn:open-control-library:bundle:rtu_0007.baselineLow"
-        },
-        {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk"
         },
         {
           "@id": "urn:open-control-library:bundle:rtu_0007.one"
@@ -200,46 +197,13 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.u"
-        },
-        {
           "@id": "urn:open-control-library:bundle:rtu_0007.denominator.u2"
         },
         {
           "@id": "urn:open-control-library:bundle:rtu_0007.alarm.u2"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
-      "S231:hasInput": [
+        },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.u"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.u",
-      "@type": "S231:BooleanInput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.y",
-      "@type": "S231:BooleanOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      },
-      "S231:isConnectedTo": [
-        {
-          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineOk"
+          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid"
         }
       ]
     },
@@ -638,7 +602,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
-      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the condenser split has exceeded the host's published baseline by more than fouling_threshold, or while that baseline is below min_baseline (yBaselineOk false), on a compressor that has been running continuously for at least min_compressor_runtime\"}]"
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the condenser split has exceeded the host's published baseline by more than fouling_threshold, or while that baseline is below min_baseline (yBaselineInvalid true), on a compressor that has been running continuously for at least min_compressor_runtime\"}]"
     },
     {
       "@id": "urn:open-control-library:bundle:rtu_0007.yRuntimeOk",
@@ -649,12 +613,12 @@
       "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yRuntimeOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Evaluability signal \u2014 true when comp_status has been continuously true for min_compressor_runtime, the settling time below which the split says nothing about the coil. False means NO_EVAL and the host must ignore yFault\"}]"
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineOk",
+      "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
-      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yBaselineOk\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Cause flag, not an evaluability gate \u2014 true when the host's published baseline is at or above min_baseline. False means the baseline breaks the point contract, so yFault, once yRuntimeOk is true, is an alarm about the baseline and not about the coil. The host must not ignore it as NO_EVAL\"}]"
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yBaselineInvalid\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"Sub-condition flag \u2014 true while the host's published baseline is below min_baseline. It explains a true yFault, which is then an alarm about the baseline and not about the coil. It is not an alarm by itself and does not wait for yRuntimeOk, and false never blocks the verdict\"}]"
     }
   ]
 }

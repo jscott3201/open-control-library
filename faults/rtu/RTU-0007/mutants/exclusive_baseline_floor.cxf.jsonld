@@ -28,7 +28,7 @@
           "@id": "urn:open-control-library:bundle:rtu_0007.yRuntimeOk"
         },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineOk"
+          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid"
         }
       ],
       "S231:containsBlock": [
@@ -39,7 +39,7 @@
           "@id": "urn:open-control-library:bundle:rtu_0007.excess"
         },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk"
+          "@id": "urn:open-control-library:bundle:rtu_0007.aboveFloor"
         },
         {
           "@id": "urn:open-control-library:bundle:rtu_0007.baselineLow"
@@ -156,26 +156,26 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk",
+      "@id": "urn:open-control-library:bundle:rtu_0007.aboveFloor",
       "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
       "S231:hasParameter": [
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.t"
+          "@id": "urn:open-control-library:bundle:rtu_0007.aboveFloor.t"
         }
       ],
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.u"
+          "@id": "urn:open-control-library:bundle:rtu_0007.aboveFloor.u"
         }
       ],
       "S231:hasOutput": [
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.y"
+          "@id": "urn:open-control-library:bundle:rtu_0007.aboveFloor.y"
         }
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.t",
+      "@id": "urn:open-control-library:bundle:rtu_0007.aboveFloor.t",
       "@type": "S231:Parameter",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -186,14 +186,14 @@
       }
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.u",
+      "@id": "urn:open-control-library:bundle:rtu_0007.aboveFloor.u",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
       }
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.y",
+      "@id": "urn:open-control-library:bundle:rtu_0007.aboveFloor.y",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -201,9 +201,6 @@
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:rtu_0007.baselineLow.u"
-        },
-        {
-          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineOk"
         }
       ]
     },
@@ -240,6 +237,9 @@
         },
         {
           "@id": "urn:open-control-library:bundle:rtu_0007.alarm.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid"
         }
       ]
     },
@@ -609,7 +609,7 @@
           "@id": "urn:open-control-library:bundle:rtu_0007.excess.u2"
         },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.u"
+          "@id": "urn:open-control-library:bundle:rtu_0007.aboveFloor.u"
         },
         {
           "@id": "urn:open-control-library:bundle:rtu_0007.denominator.u3"
@@ -643,7 +643,7 @@
       }
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineOk",
+      "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

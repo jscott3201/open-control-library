@@ -28,7 +28,7 @@
           "@id": "urn:open-control-library:bundle:rtu_0007.yRuntimeOk"
         },
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineOk"
+          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid"
         }
       ],
       "S231:containsBlock": [
@@ -40,9 +40,6 @@
         },
         {
           "@id": "urn:open-control-library:bundle:rtu_0007.baselineLow"
-        },
-        {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk"
         },
         {
           "@id": "urn:open-control-library:bundle:rtu_0007.ratio"
@@ -191,40 +188,7 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.u"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
-      "S231:hasInput": [
-        {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.u"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.u",
-      "@type": "S231:BooleanInput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:rtu_0007.baselineOk.y",
-      "@type": "S231:BooleanOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      },
-      "S231:isConnectedTo": [
-        {
-          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineOk"
+          "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid"
         }
       ]
     },
@@ -495,7 +459,7 @@
       }
     },
     {
-      "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineOk",
+      "@id": "urn:open-control-library:bundle:rtu_0007.yBaselineInvalid",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

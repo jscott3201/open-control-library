@@ -1,7 +1,6 @@
 ---
 section: Changed
 ---
-- **Breaking (identity):** RTU-0007 guards its baseline before the division, so Checked
-  execution accepts every frame. A baseline below the new `min_baseline` (0.1 K), zero and
-  negative values included, raises `yFault` on purpose and sets the new output
-  `yBaselineOk` false (#329).
+- **Breaking (identity):** RTU-0007 guards its baseline before the division, so no finite
+  baseline makes Checked execution refuse a frame. One below the new `min_baseline` (0.1 K)
+  raises `yFault` on purpose, and the new output `yBaselineInvalid` is true (#329).
