@@ -81,7 +81,7 @@ Two lessons from the superseded design work, both kept here:
   **Measured:** 0 exceptions on 11,210,113 frames.
 - **Safe on a slow host.** A host that reads its points too slowly gets NO_EVAL, not clear.
 - **Cost.** 78 to 87 blocks for the six start rules, 95 and 96 for the two change rules. Three rules
-  need a faster poll than the 300 s they are commissioned at today.
+  need faster polls and frames than the 300 s they are commissioned at today.
 
 ## The counter
 
@@ -121,8 +121,8 @@ fixed limit (N = N_max), for a lane whose limit is not a site's to set:
 is a card parameter in all eight today, so the fixed form would take something away from a site.
 
 **The guard on the limit.** The count stops at N_max + 1. A limit above N_max could therefore never
-be exceeded, and the rule would read clear for ever. **Measured**, 12 starts an hour, limit 9, P =
-900 s:
+be exceeded, and the rule would read clear for ever. **Measured**, 12 starts an hour, limit 9,
+P = 900 s:
 
 | Ring | `yFault` | `yClear` |
 |---|---|---|
@@ -203,7 +203,7 @@ tolerance the old end is decided as reached.
 - An event W after another that left at the same frame reuses its slot, and the count is unchanged
   (case G).
 - The card says: *an event leaves the count at the first frame at least W after the frame that
-  showed it, within the Engine's dwell tolerance (under 5 µs).*
+  showed it, within the Engine's dwell tolerance (under 10 µs).*
 - OpenModelica has no tolerance band (argued). Within 5 µs of the old end the two can differ, an
   Engine artefact of #883 (see the [table](#inherent-against-artefact)).
 
@@ -259,8 +259,10 @@ the frame time, as `TimerAccumulating.mo` does.
   decided on [engine #1273](https://github.com/jscott3201/open-control-engine/issues/1273), refuses
   an input that has one. A value that a host computes gets a named class
   ([decision](https://github.com/jscott3201/open-control-ontology/issues/36), 2026-12-19).
-- **The class is not released yet.** An ontology issue tracks it. The dictionary entry (step 4) and
-  the migration of the rules (step 5) wait until this library pins a `core` release that has it.
+- **The class is not released yet.** [Ontology
+  #69](https://github.com/jscott3201/open-control-ontology/issues/69) tracks it. The dictionary
+  entry (step 4) and the migration of the rules (step 5) wait until this library pins a `core`
+  release that has it.
 - **Meaning:** true at a frame when, for each input of this rule, the reading in use is no older
   than the rule's longest gap, and no longer gap ended since the previous frame. False after:
   - a longer gap, whatever its cause;
@@ -289,9 +291,8 @@ limit, with equal on and off times:
 - *A slow host reads clear for a fault that it cannot see.* **Measured** on HW-0001's shape, a
   boiler that starts every 300 s: at 60 s frames the rule alarms from 2400 s. At 900 s frames it
   never alarms and reads clear from 4500 s to the end.
-- *One lost poll blanks the rule for W + P.* A 60 s host that loses a poll has a gap of 120 s and
-  read NO_EVAL. A host that polls every 120 s by choice was judged. The host with more data got
-  less.
+- *One lost poll blanks the rule for W + P.* A 60 s host with one gap of 120 s read NO_EVAL, and a
+  host that polls every 120 s by choice was judged. The host with more data got less.
 
 Two readings, not one, leave room for uneven states: each state still gets a reading while the on
 time is between 25 % and 75 % of the cycle. The [measurements](#a-plant-around-the-limit) show both
@@ -299,7 +300,7 @@ cures.
 
 W is 3600 s in all eight rules. Values are rounded down to a whole second.
 
-| Rule | Lane | Limit | Longest gap (s) | A site stays below (s) | Slowest poll that may lose one (s) | Commissioned clock (s) |
+| Rule | Lane | Limit | Longest gap (s) | A site stays below (s) | Slowest shared poll and frame period that may lose a poll (s) | Commissioned clock (s) |
 |---|---|---:|---:|---:|---:|---:|
 | CHW-0009 | start | 3 | 225 | 600 | 112 | 60 |
 | HP-0002 | start | 4 | 180 | 450 | 90 | **300** |
@@ -310,17 +311,18 @@ W is 3600 s in all eight rules. Values are rounded down to a whole second.
 | AHU-0004 | change | 7 | 225 | 514 | 112 | **300** |
 | FCU-0001 | change | 7 | 225 | 514 | 112 | 180 |
 
-- **HP-0002, HW-0001 and AHU-0004 are commissioned at 300 s today and need a faster poll.** At 300 s
-  every frame reads NO_EVAL.
+- **HP-0002, HW-0001 and AHU-0004 are commissioned at 300 s today and need faster polls and
+  frames.** The gap runs between readings that frames used, so 30 s polls with 300 s frames still
+  leave the input false (**measured**).
 - **What a site may change.** It may shorten the gap at any time. It may raise the gap to the
   shortest on time or off time that its equipment enforces, and always below W/(2N) for starts and
   W/N for changes, the fifth column.
 - **The host computes the gap again when the site changes the limit or the window.** A higher limit
   shortens it: 112 s at seven starts, and 100 s at eight. A 60 s host then no longer accepts a lost
-  poll.
+  poll, and separate timers need 30 s polls and 30 s frames.
 - **The gap is card data. It is not in the graph,** and no block checks it.
 - **An accepted gap can hide a state that is shorter than the gap,** or date an event one reading
-  late. This is the price of decision 3. It is measured [below](#the-eight-rules-under-losses).
+  late. This is the price of accepting a gap. It is measured [below](#the-eight-rules-under-losses).
 
 ### How a host computes the flag
 
@@ -336,25 +338,26 @@ The Engine needs no change. The host runs the tracker of `oce-cadence` (engine #
 4. Report what the times do not show: a lapsed subscription, a restore under a running tracker, a
    re-anchor, a clock that lost time. The Engine's [host
    responsibilities](https://github.com/jscott3201/open-control-engine/blob/development/docs/host-responsibilities.md#frame-continuity-is-host-computed)
-   list these duties.
+   list these duties, with one exception here. **Do not report `MissedPoll` for a lost poll**: that
+   would reset the rule at every one. Run the frame on the last value; the gap measures the loss.
+   Never run it on a default, which could show an event that never happened.
 
 No tracker of the frames is needed. While frames stall, no reading is used, and the next used
 reading shows the gap (**measured** on the crate: false after a stall of ten minutes with polls
 going on).
 
-The host uses no `Cadence` for this input, so it has no phase and no jitter window. **Measured** on
-the crate's default 60 s cadence: a frame 18 s late reads false, and with jitter of 30 % of the
-period 23 % of the frames do, so a window never fills. Under the longest gap, jitter of 45 % costs
-nothing.
+The host uses no `Cadence` for this input. **Measured** on the crate's default 60 s cadence: jitter
+of 30 % of the period makes 23 % of the frames read false, so a window never fills. Under the
+longest gap, jitter of 45 % costs nothing.
 
-**How often to poll.**
+**How often to poll and to run a frame**, so that one lost poll does no harm:
 
-- *Each poll is read by its own frame.* One lost poll gives a gap of two periods. All eight rules
-  then accept the loss of one 60 s poll.
+- *Each poll is read by its own frame.* One lost poll gives a gap of two periods. So the frame
+  period is at most half the longest gap. 60 s is short enough in all eight rules.
 - *Polls and frames run on separate timers.* A frame can miss a reading by a moment, and the next
-  frame can find a newer one. With one lost poll the gap grows to one frame period plus two poll
-  periods. When frames are faster than polls, every reading is used, and the gap stays at two poll
-  periods.
+  frame can find a newer one. One lost poll gives a gap of one frame period plus two poll periods.
+  So the frame period is at most the longest gap less two poll periods. When frames are faster than
+  polls, every reading is used, and the gap is two poll periods.
 
 | Polls / frames, separate timers | Largest gap with one lost poll, argued | Measured on 4,000 schedules with 5 % poll jitter |
 |---|---:|---:|
@@ -364,8 +367,7 @@ nothing.
 | 30 s / 30 s | 90 s | 92.3 s |
 
 180 s is too long for RTU-0001 and TOWER-0003, and leaves no margin for HP-0002, HW-0001 and
-PMP-0004. **These five cards recommend 30 s polls on such a host.** All eight rules accept the gap
-that follows.
+PMP-0004. **These five cards recommend 30 s polls, with frames at most 60 s apart, on such a host.**
 
 The time of the reading matters. A flag from arrival times, together with a tracker of the frames,
 read true across a gap of 181.4 s against RTU-0001's 128 s (measured on the crate; review: 179 s).
@@ -402,7 +404,7 @@ gap:
 **Reset stands** (review). Keep is sound only if the elapsed time across a gap is real elapsed time,
 and the re-anchor of engine #1167 pauses it. Reset never reads an age from before the gap. The cure
 for a host that loses polls is the longest gap: at 60 s, reset then costs almost nothing. The cure
-for the 120 s host is a faster poll.
+for the 120 s host is faster polls and frames.
 
 ### The first frame after a start, and restarts
 
@@ -440,8 +442,9 @@ patterns where nothing was lost or every loss made the input false. **Review:** 
 ### Exactness of `yClear`
 
 **Guaranteed** when every on state and every off state (every mode, on a change lane) lasts at least
-the longest gap, and each frame uses a reading of its own time: when `yClear` is true at frame t,
-the real count was not over the limit throughout [t − P − gap, t].
+the longest gap, and each frame uses a reading of its own time: when `yClear` is true at frame t, at
+some moment in [t − P − gap, t] the real count was within the limit. The count may be over the limit
+at t itself, for less than P + gap.
 
 **Argued.**
 
@@ -452,16 +455,19 @@ the real count was not over the limit throughout [t − P − gap, t].
 - HP-0002's duration condition can start one gap late and mature one gap late. Its bound is two
   gaps.
 
-**Measured**, states of at least the longest gap, eight rules:
+**Measured**, states of at least the longest gap, eight rules × 60 runs for each host:
 
-| Each frame uses | Frames | `yClear` against a real alarm |
+| Each frame uses | Frames | Wrong `yClear` |
 |---|---:|---:|
-| a reading of its own time (7 patterns with jitter, losses, long gaps and event-driven frames) | 456,550 | 0 |
-| an older reading (separate timers, or held values after a lost poll) | 259,344 | 21 |
+| a reading of its own time (60 s; ±45 % jitter; 3 % lost and no frame run) | 2,567,366 | 0 |
+| one timer, 3 % of polls lost, the frame run on the held value | 864,480 | 205 |
+| separate timers, 60 or 30 s polls, 60 s frames, 3 % lost | 1,728,960 | 853 |
 
-The 21 frames have one cause (argued). With an older reading, an event can leave the count before
-the event that follows it is read. The count then dips for at most the age of a reading, and
-persistence starts again. A host whose polls and frames share one timer does not have this.
+The wrong frames have one cause (argued). With an older reading, an event can leave the count before
+the event that follows it is read. The count dips and persistence starts again, so a wrong clear can
+last for up to P after that frame. Only 17 of the 205 are held frames themselves. A host with one
+timer has this only after a frame that ran on a held value. **Review:** 1,983 of 2.36 million frames
+in its model of that host, and none without a loss.
 
 **Against the all-frames host.** Where the input was false after every loss, `yClear` was never true
 where that host alarmed: 0 of 7,197,971 frames. An accepted gap gives that up for the states it
@@ -486,16 +492,12 @@ at 4860 s:
 | An event dated by the frame that shows it | Inherent | Up to one gap and one reading's age at the window's old end |
 | The slowest clock that can ever alarm: W/(2N) for starts, W/N for changes | Inherent | 450 s for N = 4 starts; the longest gap is well below it |
 | A long gap the host does not flag | Inherent to an input-based contract; the host's responsibility | 210 and 12,165 frames of 326,890 |
-| The dwell tolerance at the window's old end | Engine artefact (#883); OpenModelica has none (argued) | Under 5 µs |
+| The dwell tolerance at the window's old end | Engine artefact (#883); OpenModelica has none (argued) | Under 5 µs at W = 3600 s |
 | Expiries and deadlines read only at frames | Engine artefact until engine #1167 | See [internal time events](#what-the-engines-planned-slices-change-argued) |
 | `TimerAccumulating` accumulating steps instead of subtracting the reset time | Engine artefact | 0 at epoch times; at most 9.1e-13 s from t = 0 |
 | History and the event at the false frame discarded | Design choice (reset), [measured above](#reset-or-keep-and-invalidate) | W + P of NO_EVAL for each longer gap |
 | A level already true at frame 0 is not an event | CDL initialisation, the same in OpenModelica | One event at most |
 | The count output stopping at N_max + 1 | Design (ring size) | Never changes "more than N" while N ≤ N_max, which the guard enforces |
-
-What v2 removes, all artefacts of the sampled design: the sample period, with events quantised to it
-and a host slower than Ts never evaluating; a dropped frame on a faster host going unseen; and the
-guard's dependence on the Engine evaluating sample instants only at frames.
 
 ## Measurements
 
@@ -567,11 +569,10 @@ HW-0001's shape, limit 4, P = 900 s:
 
 The two agree. The review measured a gap of 150 s; this rule's is 180 s.
 
-The change lane at limit 7 with the input true, frames that read clear in a real alarm: 0.01 % at
-225 s frames, 4 to 6 % at 300 s and 29 to 31 % at 450 s, for two modes that alternate. The review's
-plant gave 1.1 %, 8.0 % and 29.5 %. With five modes in turn the shares are 0 %, 0.2 % and 3.8 %,
-because a hidden state then costs one change and not two. In every plant the step comes above the
-longest gap.
+The change lane at limit 7 with the input true, two modes that alternate: 0.01 % of the frames with
+a real alarm read clear at 225 s, 4 to 6 % at 300 s and 29 to 31 % at 450 s. The review's plant gave
+1.1 %, 8.0 % and 29.5 %. With five modes in turn the shares are 0 %, 0.2 % and 3.8 %. In every plant
+the step comes above the longest gap.
 
 All eight rules at their own longest gap, 3 % of polls lost, NO_EVAL / found:
 
@@ -617,10 +618,9 @@ three-state way (FAULT = `yFault`; CLEAR = not `yFault` and `yWindowValid`).
 | event-driven, re-read every 120 s, 2 % lost | 253,465 | 69 | 381 | 4.3 % | 2 | 202 | 53.3 % |
 | 60 s, gaps of 1 to 6 h, input held true | 326,890 | 210 | 12,165 | 5.8 % | 177 | 0 | 18.3 % |
 
-Rows not shown: 7, 15, 30 and 120 s and ±30 % jitter read 0 and 0. So do 30 s and 300 s with the
-input false after every loss. 30 s polls and 30 s frames on separate timers read 302 and 2,319 of
-864,240. Event-driven frames with a re-read every 900 s never evaluate. The rest hold the input
-true.
+Rows not shown: 7, 15, 30 and 120 s, ±30 % jitter, and 30 s and 300 s with the input false after
+every loss read 0 and 0. 30 s polls and 30 s frames on separate timers read 302 and 2,319 of
+864,240. The rest hold the input true, or never evaluate.
 
 - **An accepted loss is not free.** Rows with 3 % lost differ from the all-frames host on under
   0.5 % of frames. The lost reading was the only one to show a short state, or showed an event one
@@ -628,7 +628,6 @@ true.
   12 % of the time.
 - **180 s frames** suit six rules, and not TOWER-0003 and RTU-0001. They leave no room for jitter in
   the three rules at limit 4.
-- **By time.** `High` was never true without more than N real events in (t − W − gap − age, t].
 
 ### The committed cases
 
@@ -673,7 +672,7 @@ CE1 and −5 °C otherwise. Times are those of the first and last frame.
 | Item 5 with three polls lost | 12600–12660 | CLEAR there | NO_EVAL there |
 
 The two cases from #282 give the all-frames result on v2. Item 4, a restart without state, alarms
-7080 s after it, as after any start. Item 5 is the price of decision 3 in its smallest form.
+7080 s after it, as after any start. Item 5 is the price of accepting a gap, in its smallest form.
 
 ## Cost
 
@@ -694,16 +693,17 @@ Counted on the scratch graphs, which validate at `ENGINE_PIN`:
 
 - **Growth.** 7 blocks and one timer of 5 state words for each step of N_max, whatever the clock.
   Today's register grows with W/Ts.
-- **The hunting lanes** can use the fixed form: 55 blocks per lane for VAV-0005 (more than 10 in
-  1800 s), 39 per lane for HW-0011 and VFD-0004 (N = 6, two lanes each).
+- **The hunting lanes** use the tunable form, because their limit is a card parameter today: 86
+  blocks per lane for VAV-0005 at N_max 10, 72 per lane for HW-0011 and VFD-0004 at N_max 8, and 3
+  per limit for the guard. Step 6 settles N_max.
 
 ### What a site sets
 
 - **The continuity input**, by the [recipe](#how-a-host-computes-the-flag). The host computes the
   longest gap again after a change of W or the limit.
 - **W and P**, card parameters again. One sequence parameter W binds all timers' `t` and
-  `validWindow.delayTime`, and one P binds `persist` and `validPersist`. The card states the range
-  that keeps every uncounted delay at or below W: HP-0002's `max_defrost_duration` is one.
+  `validWindow.delayTime`, and one P binds `persist` and `validPersist`. Their
+  [ranges](#what-schema-and-the-dictionaries-need-step-4) keep every uncounted delay at or below W.
 - **The limit**, up to N_max. Its unit becomes `1`, "events in the window". "Per hour" is wrong once
   a site can change W.
 - **Nothing else.** No sample period, tick band or host clock condition.
@@ -716,7 +716,8 @@ All eight rules in one identity break, with the output pair, as #285 orders:
 - `yWindowValid` replaced by `yClear`, and start-up validity at W + P instead of W;
 - the register, guard and sample-period literals gone, and with them every content id;
 - W and P as card parameters again, and a new unit for the limit;
-- a faster poll for HP-0002, HW-0001 and AHU-0004, and vectors at 60 s for all eight rules.
+- faster polls and frames for HP-0002, HW-0001 and AHU-0004, and vectors at 60 s for all eight
+  rules.
 
 ### What SCHEMA and the dictionaries need (step 4)
 
@@ -734,10 +735,29 @@ All eight rules in one identity break, with the output pair, as #285 orders:
 - **Binding.** `oce-bind` reports the input as host-provided through the `provided` table of engine
   #1273, not as an unbound building point. In a semantic profile it is a `software-signal`, which
   already accepts subclasses of `oco:SoftwareSignal`.
+- **The ranges.** W, P and the limit get `min`, `max` and `range_basis`, the card fields that
+  [#330](https://github.com/jscott3201/open-control-library/issues/330) adds in 0.4.0. The values
+  are argued, with N at its default:
+
+  | Parameter | `min` | `max` | `range_basis` |
+  |---|---|---|---|
+  | The limit | 1 | N_max: 8 starts, 10 changes | The ring holds N_max + 1 ages. |
+  | W | 240 (N + 1) s for starts, 120 (N + 1) s for changes: 960 to 1680 s. HP-0002: 1800 s | 7200 s | The longest gap stays at 60 s or more, and in HP-0002 no uncounted delay is above W. Ages below 8192 s are exact. |
+  | P | the longest gap: 128 to 225 s | 3600 s | One event dated a reading late raises no alarm by itself. The first clear waits W + P. |
+  | HP-0002's `max_defrost_duration` | none | 1800 s | It is an uncounted delay, so it stays at or below the `min` of W. |
+
 - **The witnesses.** W-10, W-11, W-12, W-18 and W-19 are rewritten. The slower clock witnesses
-  retire, and each rule keeps one at 30 s. W-7 asks every witness for a mutant. So step 4 names one
-  that only a 30 s clock kills, or frees this witness from W-7. Replay witnesses use 60 s frames and
-  carry the continuity column, in the five classes of [decision 6](#decisions).
+  retire, and each rule keeps one at 30 s. W-7 stands. The mutant of that witness is the ring with
+  its window 30 s short. At 60 s frames every age is a multiple of 60 s, so the mutant changes
+  nothing: **measured**, 0 of 28,589 frames in the 109 scenarios. At 30 s frames it changes `yFault`
+  in at least four scenarios of every rule. Replay witnesses use 60 s frames, in the five classes of
+  [decision 6](#decisions).
+- **The continuity column.** The replay format gains the column and a list of the breaks that times
+  do not show, such as a restart. A small generator writes the column from the reading times, the
+  card's gap and that list, and a lint computes it again. `vectors.json` drops no frame, so its
+  scenarios state the input by hand: true, unless the scenario tests a false input.
+- **During the move.** A rule with `yWindowValid` keeps the old witness rules, and a rule with the
+  continuity input follows the new ones, until step 5 ends.
 - **`delayOnInit`.** The exception for the guard's no-skip delays goes. Every `TrueDelay` in a
   counter rule takes `true` again.
 
@@ -745,17 +765,27 @@ All eight rules in one identity break, with the output pair, as #285 orders:
 
 **Can a deadband crossing feed the ring? Yes.** `Hysteresis(u − mean)` → `Logical.Change` is a pulse
 cone, like the change lane, [measured](#the-ring-alone) above. Whether to add a deadband is #260's
-decision 8, a separate issue. The longest gap by the same formula is 81 s for VAV-0005 (argued).
+decision 8, a separate issue. The longest gap by the same formula is 81 s for VAV-0005, 128 s for
+HW-0011 and 64 s for VFD-0004 (argued).
 
 **The amplitude lane needs more than the ring (argued).** `MovingAverage` of |u − mean|, and the
 mean that defines a crossing, are not event counts. They depend on the frames seen, and across a gap
 they average a held value. So each moving average in the cone of `yFault` needs continuity over its
-window, `delta`, for soundness and not only for `yClear`. A mean of the deviation from a moving mean
-spans two:
+window, `delta`, for soundness and not only for `yClear`. A counted crossing is only as good as the
+moving mean it crosses, and the amplitude is a mean of the deviation from a moving mean:
 
-- `TrueDelay(2·delta, true)(C)` is ANDed into the branches that read a moving average;
-- validity becomes `TrueDelay(P, true)` on `TrueDelay(max(W, 2·delta), true)(C)`. The #268 step
-  measures this.
+- `TrueDelay(delta + W, true)(C)` is ANDed into the crossing branch, and
+  `TrueDelay(2·delta, true)(C)` into the amplitude branch;
+- validity becomes `TrueDelay(P, true)` on `TrueDelay(delta + max(W, delta), true)(C)`.
+
+The three cards drive both windows with one parameter today, so W = delta and both give 2·delta. The
+#268 step measures this.
+
+**Open for step 6.** A 60 s host suits only HW-0011. In a model of the flag with 3 % of polls lost,
+VAV-0005 has no verdict 90 % of the time at 60 s and VFD-0004 67 %, even when each poll is read by
+its own frame. With polls and frames both at 30 s this falls to 14 % and 7 %, or 23 % and 13 % on
+separate timers. 30 s polls with 60 s frames do not help: 92 % and 72 %. Step 6 decides between a
+30 s clock for these two rules and a longer gap, before it moves them.
 
 ### What the Engine's planned slices change (argued)
 
@@ -790,13 +820,15 @@ The order of #285. Each step is one pull request unless stated.
 
 1. **This note.** Amended on 2026-12-24.
 2. **Adversarial review.** Done on 2026-12-24.
-3. **The ring writer** (`tools/`, replacing `tools/sampled_counter.py`). *Waits for:* this note
-   only. Nothing in it depends on what sets the flag.
-   - It writes the ring in both forms, the guard, the continuity wiring and the validity chain, as
-     AGENTS rule 5 allows.
-   - Component evidence: the ring alone against the sampled reference on the frame patterns above,
-     gated with the pinned `oce`; cases A to J, the 905 s case, a limit above the ring and a window
-     shorter than an uncounted delay as fixtures.
+3. **The ring writer** (`tools/`, beside `tools/sampled_counter.py`, which goes in step 5). *Waits
+   for:* this note only. Nothing in it depends on what sets the flag.
+   - It writes the tunable ring (the fixed form when a lane needs it), the guard, the continuity
+     wiring and the validity chain, as AGENTS rule 5 allows.
+   - Component evidence: the ring alone against its [reference](#the-ring-alone), gated with the
+     pinned `oce`. Frame patterns, from t = 0 and from 1.8e9 s: clocks of 7, 30, 60, 97, 300 and
+     900 s; 60 s with ±45 % jitter; 60 s with 3 % lost, the input true or false after a loss; held
+     values; a gap of hours; a restart; a re-anchor; and a frame at each event. Fixtures: cases A to
+     J, the 905 s case, a limit above the ring, and a window shorter than an uncounted delay.
    - Mutants that each must die: one slot short; the slot index off by one; the reset taken off;
      `passed` read from the wrong slot; the old-end comparison inclusive; the gap no longer
      resetting; the P delay chained on the input alone (lesson 1); HP-0002 gated with a held copy
@@ -807,18 +839,28 @@ The order of #285. Each step is one pull request unless stated.
 5. **The eight rules move to v2** in the same identity break as the output pair. One sub-issue per
    group: the two change counters, the six start counters (HP-0002's two gates included). *Waits
    for:* step 4 and the class.
-   - Cards: the longest gap and what a site may change, the recommended poll (30 s on separate
-     timers for HP-0002, HW-0001, PMP-0004, TOWER-0003 and RTU-0001), the window's ends, W and P
-     with their ranges, what `yCount` is, and the effect of #1167 on the six rules with a delay.
-   - Vectors at 60 s with the continuity column, start-up at W + P.
-   - Witnesses: one clock witness at 30 s, and replays at 60 s in the five classes.
+   - Cards: the longest gap and what a site may change, the recommended poll and frame periods (30 s
+     polls with frames at most 60 s apart on separate timers, for HP-0002, HW-0001, PMP-0004,
+     TOWER-0003 and RTU-0001), the condition under which `yClear` is exact, the window's ends, W and
+     P with their ranges, what `yCount` is, and the effect of #1167 on the six rules with a delay.
+   - Vectors at 60 s with start-up at W + P, and the witnesses of step 4.
    - Fragments: identity and migration.
-   - HP-0002's planned change, its three conditions judged separately, uses the same parts: one ring
-     for each count, and validity that covers the longest uncounted delay.
+   - HP-0002 moves as it is, with one count. Its three separate conditions are
+     [#372](https://github.com/jscott3201/open-control-library/issues/372), which follows this step
+     and decides whether it needs a second count.
+   - The last pull request removes `tools/sampled_counter.py`, its tests and its uses in the gate,
+     the workflow and its checker, the witness lint, SCHEMA and AGENTS.
 6. **Hunting rules (#268) and the rest of #260** on v2: crossings into the ring, and the moving
-   averages gated by continuity. *Waits for:* step 5.
-7. **OpenModelica cross-check**, a committed repeat of the check that the review ran, on the
-   project's reference version. *Waits for:* step 3.
+   averages gated by continuity. It first settles the [open point](#hunting-rules-268) on the clock.
+   *Waits for:* step 5.
+7. **OpenModelica cross-check**
+   ([#269](https://github.com/jscott3201/open-control-library/issues/269)), a committed repeat of
+   the check that the review ran, at more limits and with a slot that expires between two frames. It
+   compares the count and high only. The run sits beside the Engine's other OpenModelica evidence,
+   because AGENTS rule 5 lets this repository compile no graph. The rows are committed here, in
+   `evidence/<rule>/`. *Waits for:* step 3 and [engine
+   #1187](https://github.com/jscott3201/open-control-engine/issues/1187), which moves the pinned
+   image.
 
 ## Decisions
 
@@ -836,8 +878,8 @@ The order of #285. Each step is one pull request unless stated.
 3. **Reset stands.** The cure for a host that loses polls is the longest gap, not keeping the count.
 4. **The count is an output**, `yCount`, for diagnosis only.
 5. **FCU-0001 keeps its first-hour gate.** It costs one block and delays an alarm in the first hour:
-   7200 s against 6540 s for a change every 400 s (measured). In return its `yFault` is never true
-   before the rule is valid.
+   7200 s against about 6500 to 6900 s for a change every 400 s. In return its `yFault` is never
+   true before the rule is valid.
 6. **The clocks and classes that follow from the owner's decision.** The vectors of all eight rules
    run at 60 s, with one clock witness at 30 s. The replay witnesses use 60 s frames, because all
    eight rules accept a gap of 120 s and none accepts 240 s. Their classes are: a gap just inside
@@ -852,10 +894,11 @@ the name of the card field for the longest gap, and the sub-issue split.
 - The plants are simulated, in this note and in the review. How often real equipment runs near a
   limit is not known.
 - OpenModelica ran limit 3 with a 900 s delay only (review), on a development build. The project's
-  reference is 1.25.1.
+  pin is 1.25.1 until engine #1187.
 - Behaviour under event iteration and between-frame events was not run in the Engine. The
   OpenModelica run and the held frames above stand in for it. Block-wise hold is argued.
-- The mutants of step 3 and the hunting rules' amplitude lanes were not built.
+- The mutants of step 3 and the hunting rules' amplitude lanes were not built. The parameter ranges
+  are argued.
 - The class `oco:Observation_Continuity` and the `provided` table are not released.
 - The flag was measured with simulated hosts on the crate. No host that embeds the engine has run
   it.
