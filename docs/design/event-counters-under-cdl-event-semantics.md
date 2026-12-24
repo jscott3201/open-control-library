@@ -4,12 +4,13 @@
 > [#285](https://github.com/jscott3201/open-control-library/issues/285) (2026-12-18) replaces the
 > sampled counter with a ring of age timers and a host continuity input, specified in
 > [Event counters v2](event-counters-v2.md). Superseded here: decisions 1, 2, 5 and 9, and in part
-> 4 (`yClear` replaces `yWindowValid`) and 6 (clock witnesses retire); the design in brief, the
-> counter, the sample period, the host clock, the skips and the guard, the hunting rules' sampling,
-> the migration, the Engine gap, the build plan and the list of what was not verified. Decision 3's
-> retirement of the tick bands stands. The rules in force today were built from this note and stay
-> as they are until v2 replaces them. The routines, what CDL computes, the candidates and the
-> alternatives considered remain the analysis v2 starts from.
+> 4 (`yClear` replaces `yWindowValid`) and 6 (the slower clock witnesses retire, and each rule
+> keeps one at 30 s); the design in brief, the counter, the sample period, the host clock, the skips
+> and the guard, the hunting rules' sampling, the migration, the Engine gap, the build plan and the
+> list of what was not verified. Decision 3's retirement of the tick bands stands. The rules in
+> force today were built from this note and stay as they are until v2 replaces them. The routines,
+> what CDL computes, the candidates and the alternatives considered remain the analysis v2 starts
+> from.
 
 [Issue #260](https://github.com/jscott3201/open-control-library/issues/260).
 The Engine's [CDL semantics audit](https://github.com/jscott3201/open-control-engine/blob/development/docs/design/cdl-semantics-audit.md)
