@@ -316,10 +316,12 @@ W is 3600 s in all eight rules. Values are rounded down to a whole second.
   leave the input false (**measured**).
 - **What a site may change.** It may shorten the gap at any time. It may raise the gap to the
   shortest on time or off time that its equipment enforces, and always below W/(2N) for starts and
-  W/N for changes, the fifth column.
-- **The host computes the gap again when the site changes the limit or the window.** A higher limit
-  shortens it: 112 s at seven starts, and 100 s at eight. A 60 s host then no longer accepts a lost
-  poll, and separate timers need 30 s polls and 30 s frames.
+  W/N for changes, the fifth column. A longer W or a lower limit does not lengthen the gap.
+- **The host computes the gap again when the site changes the limit or the window.** The formula can
+  only shorten the card's value: a higher limit gives 112 s at seven starts, and 100 s at eight. A
+  60 s host then no longer accepts a lost poll, and separate timers need 30 s polls and 30 s frames.
+  A longer W or a lower limit leaves the card's value in force. The
+  [rules](#what-schema-and-the-dictionaries-need-step-4) for every combination are with the ranges.
 - **The gap is card data. It is not in the graph,** and no block checks it.
 - **An accepted gap can hide a state that is shorter than the gap,** or date an event one reading
   late. This is the price of accepting a gap. It is measured [below](#the-eight-rules-under-losses).
@@ -735,16 +737,45 @@ All eight rules in one identity break, with the output pair, as #285 orders:
   #1273, not as an unbound building point. In a semantic profile it is a `software-signal`, which
   already accepts subclasses of `oco:SoftwareSignal`.
 - **The ranges.** W, P and the limit get `min`, `max` and `range_basis`, the card fields that
-  [#330](https://github.com/jscott3201/open-control-library/issues/330) adds in 0.4.0. The values
-  are argued, with N at its default:
+  [#330](https://github.com/jscott3201/open-control-library/issues/330) adds in 0.4.0. The planning
+  project checked them in a model of the ring, not in engine replays:
 
   | Parameter | `min` | `max` | `range_basis` |
   |---|---|---|---|
-  | The limit | 1 | N_max: 8 starts, 10 changes | The ring holds N_max + 1 ages. |
-  | W | 240 (N + 1) s for starts, 120 (N + 1) s for changes: 960 to 1680 s. HP-0002: 1800 s | 7200 s | At the default limit the longest gap stays at 60 s or more. A higher limit shortens it, down to 26 s for CHW-0009 at 8 starts, and a host that is too slow for it gets NO_EVAL. In HP-0002 no uncounted delay is above W. Ages below 8192 s are exact. |
-  | P | the longest gap: 128 to 225 s | 3600 s | At W = 3600 s, one event dated a reading late raises no alarm by itself. A longer W has a longer gap, so its P goes up with it. The first clear waits W + P. |
-  | HP-0002's `max_defrost_duration` | none | 1800 s | It is an uncounted delay, so it stays at or below the `min` of W. |
+  | The limit N | 1 | N_max: 8 starts, 10 changes | The ring holds N_max + 1 ages. |
+  | W | 360 (N + 1) s for starts, 180 (N + 1) s for changes, with N at its default: CHW-0009, AHU-0004, FCU-0001 1440 s; HP-0002, HW-0001, PMP-0004 1800 s; TOWER-0003 2160 s; RTU-0001 2520 s | 7200 s | The longest gap stays at 90 s or more. In HP-0002 no uncounted delay is above W. Ages below 8192 s are exact. |
+  | P, in the six rules with a delay | the default longest gap: 128 to 225 s | 3600 s | One event dated a reading late raises no alarm by itself. The first clear waits W + P. |
+  | HP-0002's `max_defrost_duration` | 180 s, its default longest gap | 1800 s | One lost poll does not make a defrost overlong by itself. It is an uncounted delay, so it stays at or below the `min` of W. |
 
+  The ranges hold for one parameter at a time. These rules hold for every combination, and the card
+  states them:
+
+  1. The gap in force is the smaller of the card's default longest gap and the formula at the site's
+     N and W. The host computes it again after every change of N or W.
+  2. The gap in force is at least 90 s: W ≥ 360 (N + 1) s for starts, W ≥ 180 (N + 1) s for changes.
+     At N_max that is 3240 s and 1980 s. The host refuses a combination below it at commissioning.
+  3. P is at most W. Near the limit, a delay of twice the window found about half as many faults as
+     one equal to it (starts, 1.25 times the limit).
+  4. A site that raises the gap to its equipment's shortest on or off time also keeps P, and in
+     HP-0002 `max_defrost_duration`, at or above that gap.
+  5. The gap in force must also suit the host's own clock: at least two frame periods when each poll
+     is read by its own frame, or one frame period plus two poll periods on separate timers, plus
+     jitter. Below that a lost poll costs the rule its verdict for W + P. At 90 s that means 30 s
+     polls, each read by its own frame. On separate timers, 30 s polls and 30 s frames need slightly
+     more than 90 s, so a lost poll can still cost the verdict there.
+  6. The limit counts events in W. A site that changes W changes the limit too, or the allowed rate
+     moves. Where the scaled limit would pass N_max, W cannot be that long.
+
+  **Why rule 1 does not let the gap grow** (the same model): at W = 7200 s, with a gap that grew and
+  P at its `min`, one event dated late raised a false alarm in 30 to 40 of 40 runs at limits 4, 6
+  and 7. With P at least the gap in force, none did. At limit 1 that gap is 900 s, and equipment
+  that starts at three times the limit with short runs read clear 77 % of the time. With the gap
+  held at 225 s: 0 %.
+
+  **The lint** computes the default gap from lane, N and W, and checks it against the card. It
+  checks the defaults against rules 2 and 3. For every N from 1 to N_max, with W at its `min`,
+  default and `max`, it checks that rule 1 gives at least 90 s wherever rule 2 allows the
+  combination. Its failing tests: limit 8 with W = 960 s, and P below the gap.
 - **The witnesses.** W-10, W-11, W-12, W-18 and W-19 are rewritten. The slower clock witnesses
   retire, and each rule keeps one at 30 s. W-7 stands. The mutant of that witness is the ring with
   its window 30 s short. At 60 s frames every age is a multiple of 60 s, so the mutant changes
@@ -842,7 +873,8 @@ The order of #285. Each step is one pull request unless stated.
    - Cards: the longest gap and what a site may change, the recommended poll and frame periods (30 s
      polls with frames at most 60 s apart on separate timers, for HP-0002, HW-0001, PMP-0004,
      TOWER-0003 and RTU-0001), the condition under which `yClear` is exact, the window's ends, W and
-     P with their ranges, what `yCount` is, and the effect of #1167 on the six rules with a delay.
+     P with their ranges and the six rules for every combination, what `yCount` is, and the effect
+     of #1167 on the six rules with a delay.
    - Vectors at 60 s with start-up at W + P, and the witnesses of step 4.
    - Fragments: identity and migration.
    - HP-0002 moves as it is, with one count. Its three separate conditions are
@@ -898,7 +930,7 @@ the name of the card field for the longest gap, and the sub-issue split.
 - Behaviour under event iteration and between-frame events was not run in the Engine. The
   OpenModelica run and the held frames above stand in for it. Block-wise hold is argued.
 - The mutants of step 3 and the hunting rules' amplitude lanes were not built. The parameter ranges
-  are argued.
+  were checked in a model of the ring, not in the Engine.
 - The class `oco:Observation_Continuity` and the `provided` table are not released.
 - The flag was measured with simulated hosts on the crate. No host that embeds the engine has run
   it.
