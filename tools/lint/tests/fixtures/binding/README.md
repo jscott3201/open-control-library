@@ -8,16 +8,18 @@ checks pin the registry (including card and CXF hashes) and the sorted
 or prior subject table supplies answers. Two reviewers cleared the independently
 authored decisions at `376f320` before the index and envelope freeze. A bundle
 change that an issue calls for, and that leaves every answer body
-byte-identical, re-pins by the steps under [Re-pins](#re-pins). Never bless
-any other difference by rerunning a writer.
+byte-identical, re-pins by the steps under [Re-pins](#re-pins). A mapping
+review that moves an answer body on purpose re-freezes it by hand, under an
+independent clearance ([Re-freezes](#re-freezes)). Never bless any other
+difference by rerunning a writer.
 
 | Baseline | Bundles | Determinate | Insufficient | Incompatible | Ambiguous | Eligible |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Verified faults | 137 | 164 | 203 | 0 | 0 | 22 |
+| Verified faults | 137 | 194 | 173 | 0 | 0 | 41 |
 | Reference routines | 2 | 0 | 9 | 0 | 0 | 0 |
 
-The 203 include 162 provisional, 23 unspecified and 18 confirmed uses
-without a cited quantity. Missing recipes are additional diagnostics on 50
+The 173 include 136 provisional, 19 unspecified and 18 confirmed uses
+without a cited quantity. Missing recipes are additional diagnostics on 49
 uses, not additional inputs. The plans describe offline selection only.
 
 ## Literal notation
@@ -53,23 +55,28 @@ SYS `m,n,d,t` use loop, space, device, site; `q,y,u` serve the space and
 `p` is a reheat valve part. `role:scope:keys` and `pair:scope:keys` are
 constraint `r` and positive ordered commissioning `yes1`. Blocked tuples
 are not tested. Sources `c,g,d,z,i` are card, CXF, family dictionary,
-imported zone dictionary and interface respectively, at the full base
-commit. Each input cites `c,g` and its defining source.
+imported zone dictionary and interface respectively, each named by its
+repository path and SHA-256 digest. Each input cites `c,g` and its defining
+source.
 
-**Quantity review.** Lowercase `t,p,d,w,v,k` gives *only delivery* of
-absolute temperature, pressure, dimensionless, power, volume flow or
-temperature difference; omission gives none. Uppercase supplies a separate
-requirement and a same-valued synthetic delivery. The citations below are
-to `description` of the specified defining record, not `s223`, the scale,
-the class name or the delivered value. Check the description alongside
-each card's `points` entry.
+**Quantity review.** Lowercase `t,p,d,w,v,k,x` gives *only delivery* of
+absolute temperature, pressure, dimensionless, power, volume flow,
+temperature difference or pressure difference; omission gives none.
+Uppercase supplies a separate requirement and a same-valued synthetic
+delivery. The citations below are to `description` of the specified defining
+record, not `s223`, the scale, the class name or the delivered value. Check
+the description alongside each card's `points` entry.
 
 * `T` (`ThermodynamicTemperature`): air and active setpoint readings
-  1,2,4,5,41,43,44,54–56,72,73,89,117,118,120,121,159,170–172,182–184;
+  1–5,41,43,44,54–56,72,73,89,117,118,120,121,159,170–172,182–184;
   water stream temperatures and targets 32–34,36,90–92,152,153. These state
   temperatures at particular locations or targets, not rises or splits.
 * `W` (`Power`): 28,71,115 explicitly describe electrical input power.
-* `D` (`dimensionless`): 8,63,122,167 describe relative actuator travel,
+* `X` (`PressureDifference`): 11 and 12 describe the duct static pressure and
+  its setpoint as a difference from the atmospheric pressure around the duct.
+  Their synthetic delivery is a `PressureDifference` too. A `Pressure`
+  delivery would be `wrong-quantity`.
+* `D` (`dimensionless`): 6–8,63,122,167 describe relative actuator travel,
   with endpoints closed and fully open. Baseline 166 leaves quantity open:
   VAV-0005's oscillation amplitude does not define the travel reference.
   Only `zone-damper` and `fan-damper` add `stroke`. Unlike the Library
@@ -111,7 +118,7 @@ union of those witnesses, `r`, scope and their citations to every member;
 `&scope+:keys` additionally cites `yes1`. No scoring, lookup of site hits
 or propagation of outcomes. The 22 real-subject site controls are separate
 (`binding_sites.py`, `private/fan.txt`, `binding_private_sites.py`):
-74 rows, 11 determinate, 54 insufficient, 7 incompatible, 2 ambiguous,
+74 rows, 39 determinate, 26 insufficient, 7 incompatible, 2 ambiguous,
 2 eligible plans. `feeds-loop` witnesses HW pump service by `wl` alone;
 `opposed-feeds` retains both `wl` and the contradicting `servw`.
 The strict subclass is a synthetic stipulation only; never add point edges
@@ -125,7 +132,7 @@ independent synthetic contracts, not alterations to registered subjects.
 They specifically need mappings, bounds, claims or native types absent
 from the real corpus. `binding_synthetic.synthetic(case)` gives a detached
 subject reference and request fields. It deliberately has no CXF bytes,
-hash or invented source commit. `binding_private_synthetic.synthetic_result(case)`
+hash or source rows. `binding_private_synthetic.synthetic_result(case)`
 expands only the separately written answer. At qualification Engine must
 supply a faithful synthetic subject or exercise the declaration seam
 privately. Check the declaration and raw hash independently, never substitute
@@ -205,16 +212,18 @@ selection never computes a signal. No implicit substitution of a proxy
 after loss of pressure, inference of feedback absence or dropping of a
 missing population member is allowed.
 
-The two control sets total **110 scenarios, 189 decisions** (38 determinate,
-95 insufficient, 54 incompatible, 2 ambiguous; 22 eligible plans).
+The two control sets total **110 scenarios, 189 decisions** (66 determinate,
+67 insufficient, 54 incompatible, 2 ambiguous; 22 eligible plans).
 `binding_references.py` checks every request for dangling input, source,
 scope, site and host references. Instance endpoints, scope nodes and recipe
 outputs declare site nodes; a type object's class IRI does not.
 
 ## Re-pins
 
-A bundle change that an issue calls for moves the requests that cite that
-bundle. Re-pin in four steps, and record them in the table below.
+A bundle or dictionary change that an issue calls for moves the requests
+that cite it. A request names each source by its repository path and raw
+SHA-256 digest, `[id, path, sha256]`, so a re-pin cites no commit. Re-pin in
+three steps:
 
 1. Measure an export of the base commit and the branch with
    `python3 tools/lint/tests/binding_locks.py BASE_ROOT BRANCH_ROOT`. On the
@@ -224,30 +233,16 @@ bundle. Re-pin in four steps, and record them in the table below.
    never read bundle bytes, so this step shows only that no answer was
    edited. The evidence that the Engine's behaviour is unchanged is CI's
    comparison with the pinned `oce bind` (`binding_qualification.py`).
-3. Cite each changed source at the branch commit that introduced its bytes,
-   in `REPINS` (`binding_literals.py`), and add one row per bundle to the
-   table below; `test_binding_repins.py` checks that the table, `REPINS` and
-   the built requests agree. The request format needs a 40-hex commit, the
-   squash commit is unknown before the merge, and GitHub keeps the branch
-   commit under the pull request's head ref. Every other source keeps
-   `5ce3e70e`.
-4. In the same change, update every lock that moved: the two aggregates
+3. In the same change, update every lock that moved: the two aggregates
    below, also in `binding_sites.py` and `binding_private_sites.py`; the
-   baseline request and `registry.json` digests in `test_binding_evidence.py`;
-   and, because this file changes, the fixture listing digest in
-   `binding_qualification.py` and the exchange note.
+   baseline request, AHU-0031 request, site request and `registry.json`
+   digests in `test_binding_evidence.py`; and, because this file changes, the
+   fixture listing digest in `binding_qualification.py` and the exchange note.
+   Then record an entry below, in merge order: the issue, the base, what moved
+   and what did not.
 
-| Issue | Pull request | Bundle | Requests | Sources | Cited commit |
-| --- | --- | --- | --- | --- | --- |
-| [#266](https://github.com/jscott3201/open-control-library/issues/266) | [#278](https://github.com/jscott3201/open-control-library/pull/278) | `AHU-0004` | `base` | `c`, `g` | `76388feb95e213005d476829350813192dd75409` |
-| [#266](https://github.com/jscott3201/open-control-library/issues/266) | [#278](https://github.com/jscott3201/open-control-library/pull/278) | `FCU-0001` | `base` | `c`, `g` | `76388feb95e213005d476829350813192dd75409` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `CHW-0009` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `PMP-0004` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `RTU-0001` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#280](https://github.com/jscott3201/open-control-library/pull/280) | `TOWER-0003` | `base` | `c`, `g` | `99ab4bdcfe430db12e1f2b9d182c682185538d3b` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#281](https://github.com/jscott3201/open-control-library/pull/281) | `HP-0002` | `base` | `c`, `g` | `6ea84444183e02b1b1ed48d5a6ecf948d5e4715f` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#281](https://github.com/jscott3201/open-control-library/pull/281) | `HW-0001` | `base` | `c`, `g` | `6ea84444183e02b1b1ed48d5a6ecf948d5e4715f` |
-| [#267](https://github.com/jscott3201/open-control-library/issues/267) | [#281](https://github.com/jscott3201/open-control-library/pull/281) | `HW-0012` | `base` | `c` | `6ea84444183e02b1b1ed48d5a6ecf948d5e4715f` |
+Until #284 each source also cited a 40-hex commit, and the entries before it
+describe requests in that form.
 
 For #266, which moved both rules to sampled counters, the script reproduced
 all six committed locks on base `48bc61c`. On the branch only the two `base`
@@ -273,14 +268,115 @@ HW-0012, whose CXF is unchanged. The registry digest moved with them. Every
 other request is byte-identical, and so are all 161 answer bodies (the
 baseline answer digest is still `17918cad`).
 
-Each cited commit is on the branch of its pull request, and GitHub keeps it
-under `refs/pull/<number>/head` after the squash merge. Fetch it with
-`git fetch origin refs/pull/278/head`, then read a cited file with
-`git show 76388feb:faults/ahu/AHU-0004/card.md`; #267's commit
-`99ab4bdc` is under `refs/pull/280/head`, and `6ea84444` under
-`refs/pull/281/head`. Nothing in the repository
-resolves a cited commit: the tests digest the files in the tree, so a clone
-without it passes every check.
+For #304, the first family step of #287, the script reproduced all six
+committed locks on base `86cc2ac7`. This change also moves answers, which the
+next section records. All 55 ahu requests and their envelopes moved, because
+each cites the ahu dictionary (`d`): 39 `base`, 14 fan scenarios on AHU-0031
+and 2 on AHU-0039. The 23 bundles whose records changed also moved
+`cxf_sha256` and `g`. Every request of another family is byte-identical.
+
+For #305, the second family step, the script reproduced all six committed
+locks on base `06e0bab8`. The same 55 ahu requests and their envelopes moved,
+because each cites the ahu dictionary (`d`), and answers move too
+([Re-freezes](#re-freezes)). AHU-0001, AHU-0024 and AHU-0031 also moved
+`cxf_sha256`, `g` and the quantity, required and delivered, of each use of key
+11 or 12. So did the 14 fan scenarios, which copy AHU-0031's request. Every
+request of another family is byte-identical.
+
+For #322, which guarded the divisor of ten rules before the division, the
+script reproduced all six committed locks on base `37b6f1f4`. On the branch
+only those ten rules' `base` requests and their envelopes moved: `cxf_sha256`
+and the `c` and `g` sources. The registry digest moved with their new content
+IDs. AHU-0006, AHU-0021 and AHU-0030 keep `d` at `7b904a02`. Every other
+request is byte-identical, and so are all 161 answer bodies (the baseline
+answer digest is still `6c699bc2`). Its fix round rewrote one AHU-0006
+scenario description, which moves the card's `spec_id`. Measured from
+`beb7cad7`, the script showed only AHU-0006's `base` request and envelope
+moving, on `c`, which it cited at `80369d36`; the answers again stayed
+byte-identical.
+
+For #310, which advanced `ENGINE_PIN` to `00ee4ddd` (0.13.0), and #284,
+which that pin requires, the script reproduced all six committed locks on
+base `31d4abed`. On the branch all 161 requests and their envelopes moved, in
+`cxf_sha256` and `sources` alone: every source row lost its commit, and the
+`c` and `g` digests of every bundle moved with the new stamps and the
+re-emitted CXF. Every `d`, `z`, `i` and `stroke` digest is unchanged. The
+registry digest moved with the new content IDs. All 161 answer bodies are
+byte-identical (the baseline answer digest is still `6c699bc2`).
+
+For #329, which guarded RTU-0007's divisor and reworded the
+`cond_split_baseline` row's `notes` in the rtu dictionary, the script
+reproduced all six committed locks on base `90ddb78b`. On the branch all 11
+rtu `base` requests and their envelopes moved, because each cites the rtu
+dictionary (`d`). RTU-0007 also moved `cxf_sha256`, `c` and `g`. The registry
+digest and the dictionary listing digest moved with them. Every other request
+is byte-identical, and so are all 161 answer bodies (the baseline answer
+digest is still `6c699bc2`).
+
+## Re-freezes
+
+A mapping review under
+[Confirming point mappings](../../../../../docs/design/confirming-point-mappings.md)
+moves answer bodies on purpose. Its author writes the new answers by hand,
+from the worksheet and the exchange contract, and runs nothing that binds. An
+independent reviewer clears the worksheet and the answers, and records their
+digests on the issue, before anyone runs the binder on them. The requests move
+too, and are recorded under [Re-pins](#re-pins). The table has one row per use
+whose form changed.
+
+| Issue | Pull request | Bundle | Key | Old form | New form |
+| --- | --- | --- | ---: | --- | --- |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0002` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0003` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0004` | 22 | `T*` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0005` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0006` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0007` | 6 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0008` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0010` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0012` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0013` | 7 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0014` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0015` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0016` | 6 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0016` | 7 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0017` | 7 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0021` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0025` | 6 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0025` | 7 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0028` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0029` | 6 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0029` | 7 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0030` | 3 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0030` | 6 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0034` | 7 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0035` | 23 | `U*` | `T*` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0036` | 24 | `U*` | `T*` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0036` | 25 | `U*` | `T*` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0038` | 7 | `T?` | `C+` |
+| [#304](https://github.com/jscott3201/open-control-library/issues/304) | closes [#304](https://github.com/jscott3201/open-control-library/issues/304) | `AHU-0038` | 26 | `U*` | `T*` |
+| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0001` | 11 | `T?` | `C+` |
+| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0001` | 12 | `T?` | `C+` |
+| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0024` | 12 | `T?` | `C+` |
+| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0031` | 11 | `T?` | `C+` |
+| [#305](https://github.com/jscott3201/open-control-library/issues/305) | closes [#305](https://github.com/jscott3201/open-control-library/issues/305) | `AHU-0031` | 12 | `T?` | `C+` |
+
+For #304 these 29 uses are the only answer rows that moved, in 23 `base`
+answer bodies. Keys 3, 6, 7 and 22 are confirmed (25 uses). Keys 3, 6 and 7
+also cite a quantity now, and key 22 is a direct reading and carries no
+derivation. Keys 23–26 gain the flag `true` and stay tentative. The
+determinate uses go from 164 to 189. Nineteen plans become eligible, 22 to
+41: AHU-0002 to AHU-0008, AHU-0010, AHU-0012 to AHU-0017, AHU-0021, AHU-0025,
+AHU-0028, AHU-0030 and AHU-0034. The nine routine rows, the 22 site answers
+and the 88 detached controls are byte-identical.
+
+For #305 these 5 uses are the only baseline rows that moved, in 3 `base`
+answer bodies. Keys 11 and 12 are confirmed and cite `PressureDifference`. The
+determinate uses go from 189 to 194. No plan becomes eligible: AHU-0001 keeps
+key 10, AHU-0024 keys 19 and 20, and AHU-0031 key 14. The 14 fan site answers
+copy the two rows from AHU-0031, so 28 of their rows move from `T?` to `C+`
+with no change to `private/fan.txt`. The other 8 site answers, the nine routine
+rows and the 88 detached controls are byte-identical.
 
 ## Reproduce the freeze
 
@@ -299,8 +395,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `05e5663f7e1ef930deaa0264e6eb623b1bfc514360e2e264b0ee18430a0653da` |
-| 161 private answer envelopes | `4247b65f57057f7e949804eac4aa760bee27412872ffc337c97b69fb783448d8` |
+| 161 complete requests | `89bd2c624f72845f9a803f51a6eb75f01a4b156237d8545f099ebf5b3d3702b0` |
+| 161 private answer envelopes | `3595ec2f791077885753fb28ae1c174c88d003e79b5a52bc345fcff543f808b1` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

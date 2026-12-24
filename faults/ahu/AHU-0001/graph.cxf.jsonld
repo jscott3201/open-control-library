@@ -40,7 +40,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.12.0"
+      "S231:translationSoftwareVersion": "0.13.0"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0001.press_gap",
@@ -292,7 +292,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
-      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Supply_Air_Static_Pressure_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"dsp\\\",\\\"name\\\":\\\"Supply_Air_Static_Pressure_Sensor\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[\\\"Role-Supply\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"Sensor observes QuantifiableObservableProperty on the supply duct Connection/ConnectionPoint\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"Pressure\\\",\\\"unit\\\":\\\"PA\\\"},\\\"sourceUnit\\\":\\\"Pa\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PA\\\"}\"}]",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Supply_Air_Static_Pressure_Sensor\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"dsp\\\",\\\"name\\\":\\\"Supply_Air_Static_Pressure_Sensor\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Role-Supply\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"GaugePressureSensor observes QuantifiableObservableProperty with qudt:isDeltaQuantity true; hasObservationLocation is the supply duct Connection/ConnectionPoint, hasReferenceLocation the space around the duct\\\",\\\"property_class\\\":\\\"QuantifiableObservableProperty\\\",\\\"quantitykind\\\":\\\"GaugePressure\\\",\\\"unit\\\":\\\"PA\\\"},\\\"sourceUnit\\\":\\\"Pa\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PA\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0001.press_gap.u2"
@@ -305,7 +305,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
-      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Supply_Air_Static_Pressure_Setpoint\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"dsp_sp\\\",\\\"name\\\":\\\"Supply_Air_Static_Pressure_Setpoint\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Setpoint\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"QuantifiableActuatableProperty on the supply duct ConnectionPoint, linked via hasSetpoint from dsp\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"Pressure\\\",\\\"unit\\\":\\\"PA\\\"},\\\"sourceUnit\\\":\\\"Pa\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PA\\\"}\"}]",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Supply_Air_Static_Pressure_Setpoint\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Air_Handling_Unit\\\",\\\"label\\\":\\\"dsp_sp\\\",\\\"name\\\":\\\"Supply_Air_Static_Pressure_Setpoint\\\",\\\"provisional\\\":false,\\\"s223\\\":{\\\"aspects\\\":[\\\"Aspect-Setpoint\\\"],\\\"medium\\\":\\\"Fluid-Air\\\",\\\"pattern\\\":\\\"QuantifiableActuatableProperty with qudt:isDeltaQuantity true on the supply duct ConnectionPoint, linked via hasSetpoint from dsp\\\",\\\"property_class\\\":\\\"QuantifiableActuatableProperty\\\",\\\"quantitykind\\\":\\\"GaugePressure\\\",\\\"unit\\\":\\\"PA\\\"},\\\"sourceUnit\\\":\\\"Pa\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/PA\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0001.press_gap.u1"

@@ -8,6 +8,8 @@ out yFault : Boolean
 out yTempDeltaOk : Boolean
 block matRat = CDL.Reals.Subtract
 block oatRat = CDL.Reals.Subtract
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
 block oaf = CDL.Reals.Divide
 block designConst = CDL.Reals.Sources.Constant(k = 0.15)
 block margin = CDL.Reals.Subtract
@@ -19,7 +21,10 @@ block and1 = CDL.Logical.And
 block and2 = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
 matRat.y -> oaf.u1
-oatRat.y -> oaf.u2
+oatRat.y -> denominator.u1
+deltaOk.y -> denominator.u2
+one.y -> denominator.u3
+denominator.y -> oaf.u2
 oatRat.y -> absDelta.u
 oaf.y -> margin.u1
 designConst.y -> margin.u2

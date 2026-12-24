@@ -125,7 +125,6 @@ SITE = {
 SITE.add(("tower", "Outside_Air_Wet_Bulb_Temperature_Sensor"))
 NO_INPUTS = {
     ("ahu", "SoftwareSignal__local_day"),
-    ("ahu", "Operating_Mode_Status"),
     ("fcu", "Operating_Mode_Status"),
 }
 HOST = NO_INPUTS | {

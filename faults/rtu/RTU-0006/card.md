@@ -66,10 +66,10 @@ emissions:
   scope: "1|2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:5e2be69e8b8cdf9682f0805b3bb934b8b69c75e998106d970a0f683a6278346e"
-  engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:405f8925720c3fbf621cf1a5e3e3d253"
-  mutants: { caught: 3, total: 3 }
+  content_id: "oce:canon1:3ddfc3f969cabb673305c879c5b289171d39fc961f4b5cd3538fb6e560a06a8b"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:24f329c3df9457ef999b5f379cee1c36"
+  mutants: { caught: 4, total: 4 }
 ---
 
 ## Description
@@ -90,8 +90,9 @@ evaluability output.
 ## Detection Logic
 
 ```
-oaf          = (mat − rat) / (oat − rat)
 yTempDeltaOk = |oat − rat| > min_delta                  (false ⇒ host reports NO_EVAL)
+denominator  = oat − rat if yTempDeltaOk else 1 K
+oaf          = (mat − rat) / denominator
 yFault       = (design_min_oa_fraction − oaf > oa_deficit_margin)
                AND occ_schedule AND sf_status AND yTempDeltaOk,
                sustained for alarm_delay
@@ -107,14 +108,13 @@ identity read from the other side, since `oaf < design − margin` exactly when
 `design − oaf > margin`. Occupancy and fan status are conjoined in-graph and
 participate in the persistence: the 30-minute clock starts when the last
 conjunct becomes true, so a deficit that predates occupancy is timed from the
-start of the occupied period, not from the start of the deficit. `gate` is what
-makes the unguarded division safe. CDL `Divide` follows IEEE-754, so `oat = rat`
-yields ±∞ or NaN and a near-zero denominator amplifies sensor noise into a
-fraction of any magnitude; NaN compares false everywhere, and −∞ or a
-noise-inflated finite fraction can raise `deficitBig` but cannot pass `gate`,
-because a denominator small enough to misbehave is by construction one below
-`min_delta`. Garbage arithmetic can only make the rule report itself
-unevaluable. Both comparisons are strict: a fraction sitting exactly at
+start of the occupied period, not from the start of the deficit. `deltaOk` guards
+the division before it: while it is false, `denominator` replaces `oat − rat`
+with 1 K, so `oat = rat` never reaches `oaf` and a host in Checked execution
+never has a frame refused there. The quotient it produces then means nothing
+and may raise `deficitBig`, but cannot pass `gate`; above `min_delta` the
+divisor passes through unchanged. Garbage arithmetic can only make the rule
+report itself unevaluable. Both comparisons are strict: a fraction sitting exactly at
 `design_min_oa_fraction − oa_deficit_margin` is not a fault, and a difference of
 exactly `min_delta` is not evaluable. `persist` requires 30 continuous minutes,
 riding out a damper stroke and a purge cycle; recovery is immediate, and
@@ -183,6 +183,14 @@ carry. No avoided-emissions basis applies, and none is claimed.
   arithmetic gives the same verdict through the strict `>`, so the rounding
   hides nothing; a host binding coarsely quantized temperatures should still not
   read anything into a fraction sitting on the threshold.
+- **The divisor is guarded before the division, on `yTempDeltaOk`.** Checked
+  execution, the engine's host default, checks every active block equation and
+  refuses a frame whose quotient is non-finite, so gating after the division
+  cannot help
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)).
+  `denominator` substitutes 1 K for `oat − rat` while the rule cannot judge;
+  above `min_delta` the divisor passes through and the verdict is the unguarded
+  graph's.
 - The reference publishes no worked vectors for this fault, so every scenario in
   `vectors.json` is authored from the equation.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's

@@ -1,42 +1,42 @@
 # Bundle, eligibility; key:origin/outcome:hit:proof
-AHU-0031 no 9:C+:s:f 14:T*:m:a 11:T?:p:a 12:T?:t:a
-AHU-0001 no 11T?a 12T?a 10T?f
-AHU-0002 no 4C+o 5C+a 3T?a
-AHU-0003 no 4C+o 5C+a 3T?a
-AHU-0004 no 22T*a
-AHU-0005 no 3T?a 1C+a
-AHU-0006 no 3T?a 5C+a 4C+o
-AHU-0007 no 1C+a 2C+a 6T?h
-AHU-0008 no 1C+a 3T?a
+AHU-0031 no 9:C+:s:f 14:T*:m:a 11:C+:p:a 12:C+:t:a
+AHU-0001 no 11C+a 12C+a 10T?f
+AHU-0002 yes 4C+o 5C+a 3C+a
+AHU-0003 yes 4C+o 5C+a 3C+a
+AHU-0004 yes 22C+a
+AHU-0005 yes 3C+a 1C+a
+AHU-0006 yes 3C+a 5C+a 4C+o
+AHU-0007 yes 1C+a 2C+a 6C+h
+AHU-0008 yes 1C+a 3C+a
 AHU-0009 yes 4C+o 2C+a
-AHU-0010 no 3T?a 4C+o
+AHU-0010 yes 3C+a 4C+o
 AHU-0011 yes 4C+o 2C+a
-AHU-0012 no 1C+a 3T?a
-AHU-0013 no 1C+a 2C+a 7T?c
-AHU-0014 no 3T?a 1C+a
-AHU-0015 no 1C+a 3T?a
-AHU-0016 no 6T?h 7T?c
-AHU-0017 no 4C+o 5C+a 7T?c 8C+b
+AHU-0012 yes 1C+a 3C+a
+AHU-0013 yes 1C+a 2C+a 7C+c
+AHU-0014 yes 3C+a 1C+a
+AHU-0015 yes 1C+a 3C+a
+AHU-0016 yes 6C+h 7C+c
+AHU-0017 yes 4C+o 5C+a 7C+c 8C+b
 AHU-0018 no 9C+f 13T?a 15T?a
 AHU-0019 no 2C+a 18T*a
 AHU-0020 no 16T?x 17T?x &X:16,17
-AHU-0021 no 3T?a 5C+a 4C+o
+AHU-0021 yes 3C+a 5C+a 4C+o
 AHU-0022 yes 1C+a
 AHU-0023 no 2C+a 20T*a 19T*a &A:20,19
-AHU-0024 no 12T?a 20T*a 19T*a &A:20,19
-AHU-0025 no 6T?h 7T?c 4C+o
+AHU-0024 no 12C+a 20T*a 19T*a &A:20,19
+AHU-0025 yes 6C+h 7C+c 4C+o
 AHU-0026 no 9C+f 13T?a 8C+b
 AHU-0027 no 15T?a
-AHU-0028 no 4C+o 5C+a 3T?a
-AHU-0029 no 21T*a 6T?h 7T?c 8C+b
-AHU-0030 no 4C+o 5C+a 3T?a 6T?h
+AHU-0028 yes 4C+o 5C+a 3C+a
+AHU-0029 no 21T*a 6C+h 7C+c 8C+b
+AHU-0030 yes 4C+o 5C+a 3C+a 6C+h
 AHU-0032 yes 1C+a 5C+a
 AHU-0033 yes 1C+a 2C+a
-AHU-0034 no 4C+o 5C+a 7T?c 8C+b
-AHU-0035 no 23U*a 18T*a
-AHU-0036 no 24U*a 25U*a 9C+f
+AHU-0034 yes 4C+o 5C+a 7C+c 8C+b
+AHU-0035 no 23T*a 18T*a
+AHU-0036 no 24T*a 25T*a 9C+f
 AHU-0037 yes 4C+o 5C+a 8C+b
-AHU-0038 no 7T?c 26U*a 1C+a 2C+a
+AHU-0038 no 7C+c 26T*a 1C+a 2C+a
 AHU-0039 yes 27C+f 9C+f &A+:27,9
 CHW-0001 no 28C+a 29T?a 35T?a 32C+a 33C+a
 CHW-0002 no 36C+a 35T?a

@@ -113,7 +113,7 @@ def compare(base: dict, branch: dict) -> list[str]:
             for source in new["sources"]:
                 prior = before.get(source[0])
                 if prior != source:
-                    lines.append(f"  source {source[0]} {source[2]}: {prior} -> {source}")
+                    lines.append(f"  source {source[0]} {source[1]}: {prior} -> {source}")
     return lines
 
 

@@ -27,6 +27,12 @@
       ],
       "S231:containsBlock": [
         {
+          "@id": "urn:open-control-library:bundle:hw_0002.one"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.denominator"
+        },
+        {
           "@id": "urn:open-control-library:bundle:hw_0002.eff"
         },
         {
@@ -52,7 +58,97 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.12.0"
+      "S231:translationSoftwareVersion": "0.13.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0002.one",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.one.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.one.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0002.one.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0002.one.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.denominator.u3"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0002.denominator",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.denominator.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.denominator.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.denominator.u3"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.denominator.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0002.denominator.u1",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0002.denominator.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0002.denominator.u3",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0002.denominator.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.eff.u2"
+        }
+      ]
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0002.eff",
@@ -336,6 +432,9 @@
         },
         {
           "@id": "urn:open-control-library:bundle:hw_0002.yFuelOk"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0002.denominator.u2"
         }
       ]
     },
@@ -464,7 +563,7 @@
       "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://w3id.org/open-control/brick#Fuel_Input_Power\\\",\\\"derivation\\\":{\\\"function\\\":\\\"https://w3id.org/open-control/brick#FuelInputPower\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Natural_Gas_Flow_Sensor\\\"]},\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Boiler\\\",\\\"label\\\":\\\"fuel_power\\\",\\\"name\\\":\\\"Fuel_Input_Power\\\",\\\"provisional\\\":true,\\\"s223\\\":{\\\"aspects\\\":[],\\\"medium\\\":\\\"Fluid-NaturalGas\\\",\\\"pattern\\\":\\\"Host Function hasOutput a QuantifiableProperty for fuel input Power derived from fuel flow and heating value\\\",\\\"property_class\\\":\\\"QuantifiableProperty\\\",\\\"quantitykind\\\":\\\"Power\\\",\\\"unit\\\":\\\"KiloW\\\"},\\\"sourceUnit\\\":\\\"kW\\\",\\\"unit\\\":\\\"http://qudt.org/vocab/unit/KiloW\\\"}\"}]",
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:hw_0002.eff.u2"
+          "@id": "urn:open-control-library:bundle:hw_0002.denominator.u1"
         },
         {
           "@id": "urn:open-control-library:bundle:hw_0002.fuelOk.u"

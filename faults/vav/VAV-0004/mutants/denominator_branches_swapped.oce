@@ -1,0 +1,32 @@
+sequence vav_0004
+derived_from none
+in Supply_Air_Flow_Sensor : Real
+in Supply_Air_Flow_Setpoint : Real
+out yFault : Boolean
+out ySetpointOk : Boolean
+block err = CDL.Reals.Subtract
+block absErr = CDL.Reals.Abs
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
+block ratio = CDL.Reals.Divide
+block ratioHigh = CDL.Reals.GreaterThreshold(t = 0.3)
+block spOk = CDL.Reals.GreaterThreshold(t = 50.0)
+block gate = CDL.Logical.And
+block track = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
+err.y -> absErr.u
+absErr.y -> ratio.u1
+ratio.y -> ratioHigh.u
+ratioHigh.y -> gate.u1
+spOk.y -> gate.u2
+spOk.y -> ySetpointOk
+gate.y -> track.u
+track.y -> persist.u
+persist.y -> yFault
+Supply_Air_Flow_Sensor -> err.u1
+Supply_Air_Flow_Setpoint -> err.u2
+Supply_Air_Flow_Setpoint -> denominator.u3
+spOk.y -> denominator.u2
+one.y -> denominator.u1
+denominator.y -> ratio.u2
+Supply_Air_Flow_Setpoint -> spOk.u

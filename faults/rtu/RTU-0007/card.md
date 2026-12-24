@@ -19,7 +19,7 @@ source:
   - "Catrini & Piacentino (2023) — packaged-unit fouling measurements RTU-0002 is built on (13.3% capacity reduction, up to 47% additional fan power, on the fouled/airflow-restricted units studied); cited here only as evidence that a coil-side restriction shows up as a temperature split, not as an energy figure for this rule"
   - "PNNL EEM-23 (advanced RTU controls, 3–11% electricity) — a retrofit-package population estimate sometimes mapped to this finding; not an energy claim for this rule and not carried in savings_range"
   - "BEE/Devki Energy Consultancy, Best Practice Manual: HVAC Chillers (2006) §2.5.2 — a water-cooled-chiller lift thumb-rule formerly used in runtime_estimation; removed (see Deviations), retained here only as the record of that former proxy"
-  - "points/rtu.points.json cond_split_baseline — the host-fitted baseline contract (per-stage curve against OAT, published strictly positive) that this rule divides by, and cond_leaving_temp, whose not-assumed presence on a packaged unit was the second half of the original deferral"
+  - "points/rtu.points.json cond_split_baseline — the host-fitted baseline contract (per-stage curve against OAT, published at or above min_baseline) that this rule divides by, and cond_leaving_temp, whose not-assumed presence on a packaged unit was the second half of the original deferral"
   - "Sibling precedent: RTU-0002 (relative-degradation ratio against a stage baseline, statistical method label, evaluability output), CHW-0005 (host-derived point the graph cannot see behind), HP-0004 (compressor settling as a runtime gate)"
 g36: null
 clusters: []
@@ -28,7 +28,7 @@ suppressed_by: []
 related: [RTU-0002, HP-0004, RTU-0011]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor running and settled — one instance per unit, each carrying that unit's own fit. The rule's yRuntimeOk covers the settling half of that state in-graph."
-preconditions: "cond_leaving_temp must read the air LEAVING the condenser coil, not the air entering it: entering-air is outdoor air, so a probe on the wrong side of the coil reduces the split to sensor error and the rule goes permanently silent. Most packaged units carry no such sensor at all — a strap-on or discharge-plenum probe is the usual retrofit, and its radiation shielding matters, because an unshaded probe in the condenser discharge reads the sun as fouling. cond_split_baseline must be this unit's own fit against its own stage and OAT, refreshed after any coil cleaning or fan replacement, and the host must publish it strictly positive: the graph divides by it with no guard (see Deviations). oat sits on both sides of the test — it makes the split and it selects the baseline — so a biased outdoor-air sensor moves both and the graph cannot see it; shield and calibrate it before trusting a marginal finding. The host must additionally hold evaluation off across a compressor STAGE change: comp_status does not move when a unit stages 1 to 2, so yRuntimeOk stays armed while the published baseline switches instantly and the physical split takes minutes to follow. Condenser fan speed must be at its normal control point for the conditions — a head-pressure control that is deliberately slowing the fan on a cool day widens the split by design, and that is not this fault. Evaluability is signalled in-rule by yRuntimeOk; when it is false the verdict is NO_EVAL, not a clean coil."
+preconditions: "cond_leaving_temp must read the air LEAVING the condenser coil, not the air entering it: entering-air is outdoor air, so a probe on the wrong side of the coil reduces the split to sensor error and the rule goes permanently silent. Most packaged units carry no such sensor at all — a strap-on or discharge-plenum probe is the usual retrofit, and its radiation shielding matters, because an unshaded probe in the condenser discharge reads the sun as fouling. cond_split_baseline must be this unit's own fit against its own stage and OAT, refreshed after any coil cleaning or fan replacement, and the host must publish it at or above min_baseline (0.1 K). A baseline below that floor, zero and negative values included, is never divided by: the graph sets yBaselineInvalid true and raises yFault on purpose once yRuntimeOk is true, so read yBaselineInvalid before sending anyone to the coil. oat sits on both sides of the test — it makes the split and it selects the baseline — so a biased outdoor-air sensor moves both and the graph cannot see it; shield and calibrate it before trusting a marginal finding. The host must additionally hold evaluation off across a compressor STAGE change: comp_status does not move when a unit stages 1 to 2, so yRuntimeOk stays armed while the published baseline switches instantly and the physical split takes minutes to follow. Condenser fan speed must be at its normal control point for the conditions — a head-pressure control that is deliberately slowing the fan on a cool day widens the split by design, and that is not this fault. Evaluability is signalled in-rule by yRuntimeOk; when it is false the verdict is NO_EVAL, not a clean coil. yBaselineInvalid is not an evaluability gate: it explains yFault and never blocks it. On an idle unit whose fit publishes 0 while the compressor is off it is true with yFault false, which needs no action."
 points:
   - Condenser_Leaving_Air_Temperature_Sensor
   - Outside_Air_Temperature_Sensor
@@ -36,9 +36,11 @@ points:
   - On_Off_Status__Compressor
 outputs:
   - name: yFault
-    description: True while the condenser split has exceeded the host's published baseline by more than fouling_threshold, on a compressor that has been running continuously for at least min_compressor_runtime
+    description: True while the condenser split has exceeded the host's published baseline by more than fouling_threshold, or while that baseline is below min_baseline (yBaselineInvalid true), on a compressor that has been running continuously for at least min_compressor_runtime
   - name: yRuntimeOk
     description: Evaluability signal — true when comp_status has been continuously true for min_compressor_runtime, the settling time below which the split says nothing about the coil. False means NO_EVAL and the host must ignore yFault
+  - name: yBaselineInvalid
+    description: "Sub-condition flag — true while the host's published baseline is below min_baseline. It explains a true yFault, which is then an alarm about the baseline and not about the coil. It is not an alarm by itself and does not wait for yRuntimeOk, and false never blocks the verdict"
 params:
   fouling_threshold:
     default: 0.30
@@ -50,19 +52,24 @@ params:
     unit: s
     description: "Continuous compressor runtime before the split is read (15 min). Head pressure and condenser discharge climb for minutes after a start, so a unit that just came on looks restricted; this is a settling gate, not an alarm debounce, and it drives yRuntimeOk. Same 15 minutes RTU-0002 and HP-0004 require after a start or a capacity step, and the reference's own figure."
     cxf: runtimeOk.delayTime
+  min_baseline:
+    default: 0.1
+    unit: K
+    description: "Smallest published baseline the rule divides by. A library choice, not a reference figure: 0.1 K is at most 1% of the 10–16 K baselines the ordinary vectors use, so it does not touch a normal fit, and it is large enough that the quotient of any real temperatures stays finite. Keep it above zero: with a floor of 0 a baseline of 1e-310 passes the test, the division overflows and Checked execution refuses the frame. It is not a plausibility limit for a site's fit (see Deviations)."
+    cxf: baselineLow.t
 energy_impact:
   affected_subsystem: RTU compressor — condensing pressure lift
   savings_range: "No generic savings range claimed for this finding. The former 5–15% of compressor energy band is a reference-chapter figure for this fault and the PNNL EEM-23 3–11% figure prices an advanced-RTU-controls retrofit package, not this fault; neither is carried as a site prediction here."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "Matched metering only: metered compressor power during flagged hours against a comparable clean-coil counterfactual at matched load, stage and OAT; the waste is the metered difference. No multiplier estimate is offered — an air-side split does not establish refrigerant-side lift, a per-degree power sensitivity, or which power basis (current faulted vs baseline corrected) a fraction would multiply (cf. RTU-0008/RTU-0009). Without matched metering this finding is qualitative."
+  runtime_estimation: "Matched metering only: metered compressor power during flagged hours against a comparable clean-coil counterfactual at matched load, stage and OAT; the waste is the metered difference. Leave out hours with yBaselineInvalid true, which say nothing about the coil. No multiplier estimate is offered — an air-side split does not establish refrigerant-side lift, a per-degree power sensitivity, or which power basis (current faulted vs baseline corrected) a fraction would multiply (cf. RTU-0008/RTU-0009). Without matched metering this finding is qualitative."
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:b85b772e3547085c5125a87ffa6b95451832b86e28cd2f982a1f3a9123f1b353"
-  engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:10d6e43bdb47e33b385a8cfde08f53a5"
-  mutants: { caught: 3, total: 3 }
+  content_id: "oce:canon1:7b291d58ef15a2bd44463f5f3962fcb0355bef92925b2afa32a20cb8c16703b5"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:2af8121bd4b5e12978ad437508abafb8"
+  mutants: { caught: 8, total: 8 }
 ---
 
 ## Description
@@ -82,11 +89,15 @@ the split a healthy unit makes depends on both compressor stage and outdoor air.
 
 ```
 condenser_split = cond_leaving_temp − oat
-relative_excess = (condenser_split − cond_split_baseline) / cond_split_baseline
+relative_excess = (condenser_split − cond_split_baseline) / divisor
+divisor         = 1 K if yBaselineInvalid else cond_split_baseline
+
+yBaselineInvalid = cond_split_baseline < min_baseline
+                   (true ⇒ a true yFault is about the baseline)
 
 yRuntimeOk = comp_status held continuously true for min_compressor_runtime
              (false ⇒ host reports NO_EVAL)
-yFault     = relative_excess > fouling_threshold AND yRuntimeOk
+yFault     = (relative_excess > fouling_threshold OR yBaselineInvalid) AND yRuntimeOk
 ```
 
 Block graph (`graph.cxf.jsonld`):
@@ -101,11 +112,21 @@ its own (`excess_flickering_across_the_threshold_chatters` pins that). The
 start wait out the full window, which is the right reading here — the rule
 cannot know how long that machine has been on.
 
-`cond_split_baseline` reaches the graph twice, once as the subtrahend and once
-as the divisor, and nothing guards the division: the point contract carries that
-obligation (see Deviations). The threshold comparison is strict, so a split
-exactly 30% wide reads healthy; the boundary is bit-exact for a baseline of 10.0
-and a split of 13.0, and both sides are pinned.
+`baselineLow` guards the division before it. While the published baseline is
+below `min_baseline`, `denominator` feeds the divider 1 K, so no finite baseline
+makes Checked execution refuse a frame, and `alarm` raises the fault on purpose
+whatever the split reads. At or above the floor the baseline passes through
+unchanged and the verdict is the plain quotient's: against a 10 K baseline a
+13.0 K split stays silent and 13.01 K alarms.
+
+`yBaselineInvalid` explains a true `yFault`; it is not an alarm by itself. It
+does not wait for the runtime gate, and `yFault` does. An idle unit whose fit
+publishes 0 while the compressor is off therefore shows it true with `yFault`
+false, which needs no action.
+
+Both comparisons are strict. A baseline exactly at the floor keeps the contract
+and is divided by; a split exactly 30% wide reads healthy, bit-exact for a
+baseline of 10.0 and a split of 13.0. The vectors pin both sides of each.
 
 ## Possible Diagnoses
 
@@ -123,16 +144,19 @@ and a split of 13.0, and both sides are pinned.
 5. Neither: an unshaded leaving-air probe, a biased outdoor-air sensor, or a
    baseline fitted while the coil was already dirty. Rule these out first —
    they cost nothing and the third one silences the rule permanently
+6. A broken baseline: `yFault` with `yBaselineInvalid` true means that the host
+   published a value below `min_baseline`. Correct the fit; the coil has not been judged
 
 ## Energy Impact
 EFFICIENCY_LOSS, MEDIUM confidence, BASELINE_COMPARISON. Matched metering
 only: metered compressor power during flagged hours against a comparable
 clean-coil counterfactual at matched load, stage and outdoor-air
-temperature; the waste is the metered difference. No multiplier estimate is
-offered — the excess air-side split the graph computes does not establish
-refrigerant-side lift, a per-degree power sensitivity, or a power basis to
-multiply (current faulted vs baseline corrected give different forms, as in
-RTU-0008/RTU-0009), so the former `compressor_kw × 0.025/K × excess-split`
+temperature; the waste is the metered difference. Hours flagged while
+`yBaselineInvalid` is true say nothing about the coil and are left out. No
+multiplier estimate is offered — the excess air-side split the graph computes
+does not establish refrigerant-side lift, a per-degree power sensitivity, or a
+power basis to multiply (current faulted vs baseline corrected give different
+forms, as in RTU-0008/RTU-0009), so the former `compressor_kw × 0.025/K × excess-split`
 proxy is removed rather than re-based. No generic compressor-energy
 percentage is claimed for this finding. Without matched metering the
 finding is qualitative. Cooling-dominant, and worst on design days when
@@ -172,18 +196,37 @@ marginal operating emissions rate (MOER) for the flagged hours.
   window it had physically earned in the first 15 minutes. The consequence is
   that `yFault` has no debounce of its own.
 - **No `alarm_delay` was invented to supply that debounce.** The reference names
-  two parameters and this card ships two. The arithmetic supports the choice:
+  two parameters, and `min_baseline`, the third here, guards the divisor and is
+  not a delay. The arithmetic supports the choice:
   ±0.5 K of sensor error on a 14 K baseline is ~3.5% of the ratio against a 30%
   line, so the decision is not normally made on noise. A unit that genuinely
   oscillates across the line will chatter, which the vectors pin rather than
   hide, and the host's alarm layer is where that hold-off belongs.
-- **The division relies on the point contract instead of an in-graph guard.**
-  `points/rtu.points.json` requires the host to publish `cond_split_baseline`
-  strictly positive, which it is by construction — an expected temperature rise
-  across a working condenser. A host that publishes 0 anyway drives the quotient
-  non-finite and the rule alarms permanently rather than going quiet, which
-  `zero_baseline_violates_the_point_contract_and_alarms` pins: the survivable
-  direction for a misconfiguration, but still a contract violation.
+- **The divisor is guarded, and a broken baseline alarms on purpose.** Checked
+  execution, the engine's host default, refuses a frame whose quotient is not
+  finite, so a zero baseline used to stop the rule there and alarm only in
+  Reference mode
+  ([#329](https://github.com/jscott3201/open-control-library/issues/329)). The
+  other guarded rules stay silent when they cannot judge
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)),
+  because their zero divisor is normal operation. This one is a host error that
+  silence would hide.
+- **Behaviour change: every baseline below `min_baseline` alarms once the
+  compressor has run long enough, whatever the split.** A baseline that small
+  cannot be a real fitted split, so the alarm asks someone to fix the published
+  value. A negative baseline read silent for every positive split and now alarms.
+  A small positive one alarmed for an ordinary split and stayed silent for a
+  small one: 0.05 K with no split was silent and now alarms. At or above 0.1 K
+  nothing changes.
+- **The floor is an arithmetic limit, not a plausibility check.** A baseline of
+  0.5 K passes it, and an ordinary split then alarms with `yBaselineInvalid` false, as
+  `small_baseline_above_the_floor_alarms_without_the_flag` pins. Judging whether
+  a fit is right for the unit stays with the host.
+- **No shipped mutant breaks the safe divisor alone.** Removing the `Switch`,
+  setting `one.k` to 0, or feeding `denominator.u1` from the baseline changes no
+  output in Reference mode, where `oce verify` replays: the alarm masks the
+  non-finite quotient. Each shows only in Checked execution, as refused frames.
+  `baseline_guard_removed` drops the switch and the alarm together.
 - **Strict `>` where the reference's playbook is inclusive** ("a 30% or greater
   increase indicates fouling"). The rule uses a strict threshold, so a split
   exactly 30% over baseline reads healthy. The disagreement is measure-zero on a
@@ -210,8 +253,9 @@ marginal operating emissions rate (MOER) for the flagged hours.
   confirms the fix at the split returning within 20% of baseline while the
   rule alarms at 30%, so a coil cleaned back to 25% over clears the alarm
   without being fixed — the same trap RTU-0002 documents against its own
-  playbook step. The playbook already carries this fault in its Applies-To row
-  and its Step 1 item 5, Step 3 item 3 and Step 4 item 3, so no playbook edit was needed.
+  playbook step. The playbook carries this fault in its Applies-To row
+  and its Step 1 item 5, Step 3 item 3 and Step 4 item 3; Step 1 item 5 reads
+  `yBaselineInvalid` before the split.
 - **`clusters: []` and `suppressed_by: []`, both deliberate.** CLU-10
   (condenser-side degradation) is the water-side syndrome behind a shared
   cooling tower; an air-cooled packaged condenser shares no loop with it, so
@@ -237,8 +281,10 @@ marginal operating emissions rate (MOER) for the flagged hours.
 
 ## Notes
 
-Read `yRuntimeOk` first: it stays false while every compressor run is shorter than 15 minutes, and that
-silence is RTU-0001's finding rather than a clean coil. Then look at the coil,
+Read `yRuntimeOk` first: it stays false while every compressor run is shorter
+than 15 minutes, and that silence is RTU-0001's finding rather than a clean coil.
+Read `yBaselineInvalid` next: while it is true the alarm is about the published
+baseline, and nobody needs to visit the unit. Then look at the coil,
 which is visible from outside the unit and is cause 1 in both the diagnosis list
 and the playbook. If washing it does not restore the split, take the fan next
 (motor speed, then the blade), and the neighbours last — hot-air recirculation is

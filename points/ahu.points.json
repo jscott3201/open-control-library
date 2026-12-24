@@ -31,7 +31,7 @@
       "verified_version": "0.1.0"
     }
   },
-  "notes": "Brick terms were checked against Brick 1.5.0. ASHRAE 223 terms were checked against the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1), including its G36 extension and, where noted, the guideline36-2021-A-9 reference model (github.com/open223/models.open223.info). This artifact is a compatibility baseline, not the final published standard. provisional=true marks mappings with genuine ambiguity or unattested patterns; every s223 entry additionally awaits confirmation against the formal ASHRAE 223 standard text, which we do not yet hold.",
+  "notes": "Brick terms were checked against Brick 1.5.0. ASHRAE 223 terms were checked against the public-review artifact 223p-1.0.0-ppr2.1.ttl (owl:versionInfo 1.0.0-ppr.2.1), including its G36 extension, and, where the artifact is silent, against the Open223 reference models (github.com/open223/models.open223.info; guideline36-2021-A-9 unless a note names another). By the 2026-12-18 decision on #287, these public Open223 sources are what a reviewer checks the 223 part against until the project holds the formal standard text, and a mapping is not kept provisional only because that text is unavailable. The artifact is a compatibility baseline, not the final published standard. provisional=true marks a row that is not confirmed yet; its notes open with the reason and the issue that would resolve it.",
   "imports": [],
   "points": [
     {
@@ -107,8 +107,8 @@
         "medium": "Fluid-Air",
         "aspects": []
       },
-      "provisional": true,
-      "notes": "223P has no mixed-air role or aspect (EnumerationKind-Role has 21 members, none mixed-air); the reference model disambiguates purely by observation location. A property-only export loses the 'mixed' semantics — topology must accompany it."
+      "provisional": false,
+      "notes": "Confirmed (#287): Brick 1.5.0 Mixed_Air_Temperature_Sensor; 223 per the Open223 artifact TemperatureSensor shape and models.open223.info 3a47c5eb980eb6d87728eb10cefb38ad6bc83f13 models/compiled/guideline36-2021-A-9.ttl MultipleZoneAhu-ma-temp-sensor. 223P has no mixed-air role or aspect (EnumerationKind-Role has 21 members, none mixed-air); the reference model disambiguates purely by observation location. A property-only export loses the 'mixed' semantics — topology must accompany it. Binding needs a point typed with this class and a hasPoint link to it from the air handler itself. Discovery does not find a sensor typed only Air_Temperature_Sensor: with no other sensor, binding is refused as insufficient (no candidate). If the site proposes it, binding is refused as incompatible (wrong class). A sensor that only a part of the air handler has, such as a mixing box, is a candidate that fails the owner test (wrong scope): binding is refused as incompatible when no other sensor passes. A sensor with no hasPoint link is refused as insufficient (missing ownership), even when the air handler has another one, until the site adds the link or proposes the right sensor. Two sensors on the air handler are refused as ambiguous until the site proposes one."
     },
     {
       "name": "Outside_Air_Temperature_Sensor",
@@ -189,8 +189,8 @@
           "Binary-Position"
         ]
       },
-      "provisional": true,
-      "notes": "Brick has no Heating_Valve_Command; attach Valve_Position_Command via isPointOf to a brick:Heating_Valve / Hot_Water_Valve (coil carries s223 hasRole Role-Heating). Provisional only for the class choice: brick:Heating_Command is the alternative if the point is abstract heating demand rather than physical valve position. 223P side verified at g36:HotWaterValveOrShape1; Binary-Position as an aspect on an analog command is counterintuitive but attested."
+      "provisional": false,
+      "notes": "Confirmed (#287): Brick 1.5.0 Valve_Position_Command on a Heating_Valve; 223 per the Open223 artifact g36:HotWaterValveOrShape1 shape. Brick has no Heating_Valve_Command; attach Valve_Position_Command via isPointOf to a brick:Heating_Valve (coil carries s223 hasRole Role-Heating). Hot_Water_Valve and Preheat_Hot_Water_Valve are subclasses of Heating_Valve, so an AHU with both a preheat and a heating coil valve has two matches, and binding is refused as ambiguous until the site proposes one. brick:Heating_Command is heating demand, a different point: it never stands in for this command. Binary-Position as an aspect on an analog command is counterintuitive but is what the shape requires."
     },
     {
       "name": "Valve_Position_Command__Cooling_Valve",
@@ -219,8 +219,8 @@
           "Binary-Position"
         ]
       },
-      "provisional": true,
-      "notes": "Attach via isPointOf to brick:Cooling_Valve / Chilled_Water_Valve (coil: s223 hasRole Role-Cooling). Same class-choice caveat as htg_vlv_cmd (brick:Cooling_Command for abstract demand). 223P verified at g36:ChilledWaterValveOrShape1 and instance MultipleZoneAhu-clg-coil-valve-command."
+      "provisional": false,
+      "notes": "Confirmed (#287): Brick 1.5.0 Valve_Position_Command on a Cooling_Valve; 223 per the Open223 artifact g36:ChilledWaterValveOrShape1 shape. Attach via isPointOf to a brick:Cooling_Valve (coil: s223 hasRole Role-Cooling). Brick's Chilled_Water_Valve is a subclass of HVAC_Valve and Water_Valve, not of Cooling_Valve: the command of a valve typed only Chilled_Water_Valve is a candidate that fails the component test, and binding is refused as incompatible (wrong equipment) until the valve is also typed Cooling_Valve. brick:Cooling_Command is cooling demand, a different point: it never stands in for this command."
     },
     {
       "name": "Damper_Position_Command__Outside_Damper",
@@ -307,7 +307,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Brick unit conflict: Speed_Status is deprecated (1.4.0) in favor of Speed_Sensor, but brick:Speed's applicable units exclude PERCENT, so a %-valued instance fails unit validation; brick:Fan_Speed_Sensor does not exist. Use Fan_Speed_Command if the tag is a commanded-speed readback. 223P side is exact (reference instance MultipleZoneAhu-sa-fan-speed-status: DimensionlessRatio/PERCENT)."
+      "notes": "Provisional (#287): the unit, percent, is not applicable to the Brick class's quantity, and neither Brick nor OCO has a class for fan speed as a fraction; resolved by #306. Brick unit conflict: Speed_Status is deprecated (1.4.0) in favor of Speed_Sensor, but brick:Speed's applicable units exclude PERCENT, so a %-valued instance fails unit validation; brick:Fan_Speed_Sensor does not exist. Use Fan_Speed_Command if the tag is a commanded-speed readback. 223P side is exact (reference instance MultipleZoneAhu-sa-fan-speed-status: DimensionlessRatio/PERCENT)."
     },
     {
       "name": "Supply_Air_Static_Pressure_Sensor",
@@ -318,22 +318,22 @@
       },
       "component": null,
       "belonging": null,
-      "description": "Duct static pressure (measured in supply duct)",
+      "description": "Duct static pressure: the difference between the static pressure in the supply duct and the atmospheric pressure around the duct (a gauge pressure, not an absolute one)",
       "kind": "real",
       "unit": "Pa",
       "qudt_unit": "PA",
       "s223": {
-        "pattern": "Sensor observes QuantifiableObservableProperty on the supply duct Connection/ConnectionPoint",
+        "pattern": "GaugePressureSensor observes QuantifiableObservableProperty with qudt:isDeltaQuantity true; hasObservationLocation is the supply duct Connection/ConnectionPoint, hasReferenceLocation the space around the duct",
         "property_class": "QuantifiableObservableProperty",
-        "quantitykind": "Pressure",
+        "quantitykind": "GaugePressure",
         "unit": "PA",
         "medium": "Fluid-Air",
         "aspects": [
           "Role-Supply"
         ]
       },
-      "provisional": true,
-      "notes": "Brick Discharge_Air_Static_Pressure_Sensor is an alias. 223P quantitykind is contested: the reference model asserts plain quantitykind:Pressure, while s223:GaugePressureSensor's SHACL shape (GaugePressure + isDeltaQuantity true) arguably describes duct static better. Following the reference model; confirm against the formal standard text."
+      "provisional": false,
+      "notes": "Confirmed (#287): Brick 1.5.0 Supply_Air_Static_Pressure_Sensor; 223 per the Open223 artifact GaugePressureSensor shape. The quantity is a PressureDifference, as the G36 controller of Modelica Buildings declares its input dpDuc. The artifact requires the difference flag and the reference location together; s223 has no field for either, so the pattern states both. The reference model guideline36-2021-A-9 asserts plain quantitykind:Pressure with neither; the artifact shape ranks above it. Binding needs a point typed with this class and a hasPoint link to it from the air handler itself. Discovery matches the exact class. It does not find a sensor typed only with the alias Discharge_Air_Static_Pressure_Sensor or the parent Air_Static_Pressure_Sensor: with no other sensor, binding is refused as insufficient (no candidate). If the site proposes it, binding is refused as incompatible (wrong class). A sensor delivered as Pressure or GaugePressure, or under any other quantity name, fails the quantity test (wrong quantity). A sensor that only a part of the air handler has, such as the supply fan, fails the owner test (wrong scope). In both cases binding is refused as incompatible when no other sensor passes. A sensor delivered with no quantity (missing quantity) or with no hasPoint link (missing ownership) is refused as insufficient, even when the air handler has another one, until the site supplies what is missing or proposes the right sensor. Two sensors on the air handler, such as one for each supply riser, are refused as ambiguous until the site proposes one. Binding compares the quantity name, not the reference: commissioning confirms that the sensor and its setpoint use the same reference pressure."
     },
     {
       "name": "Supply_Air_Static_Pressure_Setpoint",
@@ -344,22 +344,22 @@
       },
       "component": null,
       "belonging": null,
-      "description": "Duct static pressure setpoint",
+      "description": "Duct static pressure setpoint: the active target for the duct static pressure, stated as the same difference from the atmospheric pressure around the duct (a gauge pressure, not an absolute one)",
       "kind": "real",
       "unit": "Pa",
       "qudt_unit": "PA",
       "s223": {
-        "pattern": "QuantifiableActuatableProperty on the supply duct ConnectionPoint, linked via hasSetpoint from dsp",
+        "pattern": "QuantifiableActuatableProperty with qudt:isDeltaQuantity true on the supply duct ConnectionPoint, linked via hasSetpoint from dsp",
         "property_class": "QuantifiableActuatableProperty",
-        "quantitykind": "Pressure",
+        "quantitykind": "GaugePressure",
         "unit": "PA",
         "medium": "Fluid-Air",
         "aspects": [
           "Aspect-Setpoint"
         ]
       },
-      "provisional": true,
-      "notes": "Judgment call vs brick:Duct_Air_Static_Pressure_Setpoint (literally closer name but disconnected from the Supply/Discharge alias pair); chose the Supply form for interoperability. Same Aspect-Setpoint inference caveat as sat_sp."
+      "provisional": false,
+      "notes": "Confirmed (#287): Brick 1.5.0 Supply_Air_Static_Pressure_Setpoint; 223 per the Open223 artifact: its hasSetpoint rule, and the GaugePressureSensor shape of the property the setpoint targets. The quantity is a PressureDifference, as the G36 supply fan block of Modelica Buildings declares the limits of this setpoint. The artifact has no shape for a pressure setpoint, and the reference model guideline36-2021-A-9 asserts plain quantitykind:Pressure, so the setpoint takes the quantity kind of Supply_Air_Static_Pressure_Sensor. Same Aspect-Setpoint inference caveat as sat_sp. Judgment call vs brick:Duct_Air_Static_Pressure_Setpoint, the literally closer name: Brick 1.5.0 gives it no definition and no link to the Supply/Discharge alias pair. Binding needs a point typed with this class and a hasPoint link to it from the air handler itself. Discovery matches the exact class. It does not find a setpoint typed only with the alias Discharge_Air_Static_Pressure_Setpoint, with Duct_Air_Static_Pressure_Setpoint or with the parent Static_Pressure_Setpoint: with no other setpoint, binding is refused as insufficient (no candidate). If the site proposes it, binding is refused as incompatible (wrong class). The quantity, owner and link refusals are those of Supply_Air_Static_Pressure_Sensor. Two setpoints on the air handler, such as the active one and its design maximum, are refused as ambiguous until the site proposes the active one."
     },
     {
       "name": "Occupancy_Command",
@@ -384,7 +384,7 @@
         "enumerationkind": "Occupancy-Occupied"
       },
       "provisional": true,
-      "notes": "Neither ontology has a schedule concept. Brick three-way choice by point direction: Occupancy_Command (schedule output driving the unit — our reading), Occupied_Mode_Status (mode read-back), Occupancy_Status (physical room occupancy — wrong here). 223P occupancy enumeration verified from the g36:Zone SHACL shape (Occupied-True/Occupied-False)."
+      "notes": "Provisional (#287): the rules expect the schedule a host evaluates, not the effective occupied command that the Brick class names; resolved by #298. Neither ontology has a schedule concept. Brick three-way choice by point direction: Occupancy_Command (schedule output driving the unit — our reading), Occupied_Mode_Status (mode read-back), Occupancy_Status (physical room occupancy — wrong here). 223P occupancy enumeration verified from the g36:Zone SHACL shape (Occupied-True/Occupied-False)."
     },
     {
       "name": "Max_Zone_Damper_Position",
@@ -414,7 +414,7 @@
       "qudt_unit": "PERCENT",
       "s223": null,
       "provisional": true,
-      "notes": "Aggregate point, not a physical sensor: the host computes max() over the zone damper positions. Semantic tags belong on the underlying per-zone points: the VAV dictionary now defines zone_dmpr_pos (points/vav.points.json), and this host-derived maximum remains untagged by design as an aggregate."
+      "notes": "Provisional (#287): oco:MaximumValue awaits the reworded derivation functions (ontology #35); resolved by #308. Aggregate point, not a physical sensor: the host computes max() over the zone damper positions. Semantic tags belong on the underlying per-zone points: the VAV dictionary now defines zone_dmpr_pos (points/vav.points.json), and this host-derived maximum remains untagged by design as an aggregate."
     },
     {
       "name": "Overridden_Status",
@@ -441,7 +441,7 @@
         "enumerationkind": "Binary-Logical"
       },
       "provisional": true,
-      "notes": "Brick exact (Overridden_Status; Override_Command is the write side). 223P has no override vocabulary at all — this pattern is assembled from verified primitives (Binary-Logical + Aspect-OperatingMode) but unattested in the standard or reference models. Highest-priority item for the formal 223 text review."
+      "notes": "Provisional (#287): one row serves two meanings, an equipment-wide override exception in AHU-0018 and an override of one monitored point in AHU-0027; resolved by #309. Brick exact (Overridden_Status; Override_Command is the write side). The Open223 artifact has no override vocabulary: this pattern is assembled from its terms (Binary-Logical + Aspect-OperatingMode) and attested by neither the artifact nor the reference models."
     },
     {
       "name": "Position_Command__subject",
@@ -462,7 +462,7 @@
       "qudt_unit": "PERCENT",
       "s223": null,
       "provisional": true,
-      "notes": "Template point (HVAC FDD Reference AHU-0020): the rule instantiates once per actuated device, binding this to the device's own command point (oa_dmpr_cmd, htg_vlv_cmd, ...). Semantic tags live on the bound instance (e.g. Brick Damper_Position_Command vs Valve_Position_Command), so the template itself carries none by design."
+      "notes": "Provisional (#287): a role template meant to bind each actuator's own Damper_Position_Command or Valve_Position_Command, which the binder's exact class match does not find; resolved by #306. Template point (HVAC FDD Reference AHU-0020): the rule instantiates once per actuated device, binding this to the device's own command point (oa_dmpr_cmd, htg_vlv_cmd, ...). Semantic tags live on the bound instance (e.g. Brick Damper_Position_Command vs Valve_Position_Command), so the template itself carries none by design."
     },
     {
       "name": "Position_Sensor__subject",
@@ -483,7 +483,7 @@
       "qudt_unit": "PERCENT",
       "s223": null,
       "provisional": true,
-      "notes": "Template point paired with actuator_cmd; binds the measured position feedback of the same device. Semantic tags live on the bound instance (e.g. Brick Damper_Position_Sensor vs Valve_Position_Sensor), so the template itself carries none by design. No role suffix: position is a measured quantity per the dictionary's suffix convention."
+      "notes": "Provisional (#287): a role template meant to bind each actuator's own Damper_Position_Sensor or Valve_Position_Sensor, which the binder's exact class match does not find; resolved by #306. Template point paired with actuator_cmd; binds the measured position feedback of the same device. Semantic tags live on the bound instance (e.g. Brick Damper_Position_Sensor vs Valve_Position_Sensor), so the template itself carries none by design. No role suffix: position is a measured quantity per the dictionary's suffix convention."
     },
     {
       "name": "Zone_Reheat_Fraction",
@@ -513,7 +513,7 @@
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": true,
-      "notes": "Aggregate point like zone_dmpr_pos_max: the host computes the fraction over per-zone reheat valve commands (reference point rht_vlv_cmd_all, AHU-0019). Value range 0-1. Semantic tags belong on the underlying per-zone points: the VAV dictionary defines rht_vlv_cmd in points/vav.points.json. The reheat-active counting threshold (typically >5%) is host configuration, not part of this dictionary."
+      "notes": "Provisional (#287): oco:FractionAboveThreshold awaits the reworded derivation functions (ontology #35); resolved by #308. Aggregate point like zone_dmpr_pos_max: the host computes the fraction over per-zone reheat valve commands (reference point rht_vlv_cmd_all, AHU-0019). Value range 0-1. Semantic tags belong on the underlying per-zone points: the VAV dictionary defines rht_vlv_cmd in points/vav.points.json. The reheat-active counting threshold (typically >5%) is host configuration, not part of this dictionary."
     },
     {
       "name": "SoftwareSignal__local_day",
@@ -539,7 +539,7 @@
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": true,
-      "notes": "Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse."
+      "notes": "Provisional (#287): held for its role partner, SoftwareSignal__sample_ok, so that the pair is confirmed together; resolved by #306. Host calendar input for daily AHU reset diagnostics. Use consecutive local dates in one configured time zone; a 23 or 25 hour day advances the ordinal once. Do not use elapsed UTC days, a day-of-month, or an hourly pulse."
     },
     {
       "name": "SoftwareSignal__sample_ok",
@@ -582,7 +582,7 @@
       "qudt_unit": null,
       "s223": null,
       "provisional": true,
-      "notes": "Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point."
+      "notes": "Provisional (#287): its fallback reads a fan speed in percent, the open question of Speed_Sensor__Supply_Fan; resolved by #306. Instance-specific host quality and fan gate: one fresh valid setpoint observation in the slot and independent fan proof, or measured speed above 20% only if no proof is installed. An off fan, bad or stale evidence, or a missing observation makes this false; keep clocking the date. This is not a physical point."
     },
     {
       "name": "Expected_Operating_Mode",
@@ -636,7 +636,7 @@
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": true,
-      "notes": "First integer point in the dictionary (AHU-0029). The mode enumeration is this library's convention for the derived point, ordered cold-to-hot along the G36 supply-air sequence; neither ontology defines these composite AHU modes, and G36 Section 5.16 states the sequence without numbering it. Hosts map their own mode enum (or compute the mode from scratch) when binding; the three code constants are exposed as rule parameters so a host with a different enum can rebind without editing the graph. Semantic grounding deferred with the other derived aggregates."
+      "notes": "Provisional (#287): oco:ExpectedOperatingMode awaits the review of the derivation functions (ontology #35), and its inputs name Occupancy_Command (#298); resolved by #308. First integer point in the dictionary (AHU-0029). The mode enumeration is this library's convention for the derived point, ordered cold-to-hot along the G36 supply-air sequence; neither ontology defines these composite AHU modes, and G36 Section 5.16 states the sequence without numbering it. Hosts map their own mode enum (or compute the mode from scratch) when binding; the three code constants are exposed as rule parameters so a host with a different enum can rebind without editing the graph. Semantic grounding deferred with the other derived aggregates."
     },
     {
       "name": "Operating_Mode_Status",
@@ -647,18 +647,13 @@
       },
       "component": null,
       "belonging": null,
-      "derivation": {
-        "function": null,
-        "inputs": [],
-        "computation": "Read the BAS mode/state enumeration directly or derive it per G36 Section 5.16.14 (OS#1–OS#5). The direct binding requires no input points, so the input list is empty."
-      },
       "description": "Current AHU operating state reported by the control sequence. Recommended binding: G36 Section 5.16.14 (OS#1–OS#5). Any stable enumeration works because AHU-0004 counts transitions and never interprets specific values.",
       "kind": "int",
       "unit": "1",
       "qudt_unit": "UNITLESS",
       "s223": null,
-      "provisional": true,
-      "notes": "This is what the sequence says the state is, not what `Expected_Operating_Mode` predicts it should be. Keep the encoding stable: any re-mapping mid-stream registers as a spurious transition."
+      "provisional": false,
+      "notes": "Confirmed (#287): Brick 1.5.0 Operating_Mode_Status; 223 null, because the Open223 artifact has no enumeration of AHU operating states and the integer codes are the site's own. A direct reading of the BAS mode or state enumeration. A host whose BAS does not expose one may compute the state per G36 Section 5.16.14 (OS#1–OS#5) and supply it as this point. This is what the sequence says the state is, not what `Expected_Operating_Mode` predicts it should be. Keep the encoding stable: any re-mapping mid-stream registers as a spurious transition. Binding needs a point typed with this class and a hasPoint link to it from the air handler itself. Discovery does not find a point typed only Mode_Status: with no other point, binding is refused as insufficient (no candidate). If the site proposes it, binding is refused as incompatible (wrong class). The class also covers other equipment and control loops: a point that only a part, another unit or a loop has is a candidate that fails the owner test (wrong scope): binding is refused as incompatible when no other point passes. A point with no hasPoint link is refused as insufficient (missing ownership), even when the air handler has another one, until the site adds the link or proposes the right point. Two such points on the air handler, for example a system mode beside the sequence state, are refused as ambiguous until the site proposes the sequence state."
     },
     {
       "name": "Zone_Damper_Open_Fraction",
@@ -686,17 +681,9 @@
       "kind": "real",
       "unit": "1",
       "qudt_unit": "UNITLESS",
-      "s223": {
-        "pattern": "QuantifiableObservableProperty, host-computed aggregate",
-        "property_class": "QuantifiableObservableProperty",
-        "quantitykind": "DimensionlessRatio",
-        "unit": null,
-        "medium": null,
-        "aspects": [
-          "derived"
-        ]
-      },
-      "notes": "Aggregate point (zone_reheat_fraction precedent): the host computes the fraction of zones whose damper command exceeds the high-open counting threshold (PNNL-27338 §2.3 uses 90%; host configuration, not dictionary). Value range 0-1. Consumed by AHU-0035 as the cooling-starvation population signal."
+      "s223": null,
+      "provisional": true,
+      "notes": "Provisional (#287): oco:FractionAboveThreshold awaits the reworded derivation functions (ontology #35); resolved by #308. 223 null, because the earlier pattern's aspect, derived, is not a term of the Open223 artifact. Aggregate point (zone_reheat_fraction precedent): the host computes the fraction of zones whose damper command exceeds the high-open counting threshold (PNNL-27338 §2.3 uses 90%; host configuration, not dictionary). Value range 0-1. Consumed by AHU-0035 as the cooling-starvation population signal."
     },
     {
       "name": "Zone_Damper_Command_Top_Half_Average",
@@ -724,17 +711,9 @@
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "s223": {
-        "pattern": "QuantifiableObservableProperty, host-computed aggregate",
-        "property_class": "QuantifiableObservableProperty",
-        "quantitykind": "DimensionlessRatio",
-        "unit": "PERCENT",
-        "medium": null,
-        "aspects": [
-          "derived"
-        ]
-      },
-      "notes": "Aggregate point: sort every served zone's damper command, average the top half. PNNL-27338 §2.6's population-percentile signal — TOGETHER with zone_dmpr_low_avg it distinguishes a starved trunk (both halves elevated) from a few busy zones (top only). Consumed by AHU-0036; the host documents the zone population like zone_reheat_fraction."
+      "s223": null,
+      "provisional": true,
+      "notes": "Provisional (#287): oco:TopHalfAverage awaits the reworded derivation functions (ontology #35); resolved by #308. 223 null, because the earlier pattern's aspect, derived, is not a term of the Open223 artifact. Aggregate point: sort every served zone's damper command, average the top half. PNNL-27338 §2.6's population-percentile signal — TOGETHER with zone_dmpr_low_avg it distinguishes a starved trunk (both halves elevated) from a few busy zones (top only). Consumed by AHU-0036; the host documents the zone population like zone_reheat_fraction."
     },
     {
       "name": "Zone_Damper_Command_Bottom_Half_Average",
@@ -762,17 +741,9 @@
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "s223": {
-        "pattern": "QuantifiableObservableProperty, host-computed aggregate",
-        "property_class": "QuantifiableObservableProperty",
-        "quantitykind": "DimensionlessRatio",
-        "unit": "PERCENT",
-        "medium": null,
-        "aspects": [
-          "derived"
-        ]
-      },
-      "notes": "Aggregate point, the bottom-half mate of zone_dmpr_high_avg (one sorted pass yields both). Consumed by AHU-0036."
+      "s223": null,
+      "provisional": true,
+      "notes": "Provisional (#287): oco:BottomHalfAverage awaits the reworded derivation functions (ontology #35); resolved by #308. 223 null, because the earlier pattern's aspect, derived, is not a term of the Open223 artifact. Aggregate point, the bottom-half mate of zone_dmpr_high_avg (one sorted pass yields both). Consumed by AHU-0036."
     },
     {
       "name": "Cooling_Coil_Valve_Command_Baseline",
@@ -804,17 +775,9 @@
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
-      "s223": {
-        "pattern": "QuantifiableObservableProperty, host-computed",
-        "property_class": "QuantifiableObservableProperty",
-        "quantitykind": "DimensionlessRatio",
-        "unit": "PERCENT",
-        "medium": null,
-        "aspects": [
-          "derived"
-        ]
-      },
-      "notes": "HOST-DERIVED virtual point (cond_split_baseline precedent): the commissioning-period valve command fitted against the load condition (OAT band and supply setpoint), published for the CURRENT condition each tick. The fit window must be known-clean — a baseline fitted on a fouled coil learns the fouling as normal (the SYS-0006 training caveat). Consumed by AHU-0038: under temperature control a fouling coil holds its heat duty by opening the valve, so the hydraulic excess — not the temperatures — is the observable."
+      "s223": null,
+      "provisional": true,
+      "notes": "Provisional (#287): oco:SiteFittedBaseline awaits the review of the derivation functions (ontology #35); resolved by #308. 223 null, because the earlier pattern's aspect, derived, is not a term of the Open223 artifact. HOST-DERIVED virtual point (cond_split_baseline precedent): the commissioning-period valve command fitted against the load condition (OAT band and supply setpoint), published for the CURRENT condition each tick. The fit window must be known-clean — a baseline fitted on a fouled coil learns the fouling as normal (the SYS-0006 training caveat). Consumed by AHU-0038: under temperature control a fouling coil holds its heat duty by opening the valve, so the hydraulic excess — not the temperatures — is the observable."
     },
     {
       "name": "Start_Stop_Command__Supply_Fan",

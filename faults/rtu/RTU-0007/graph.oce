@@ -4,23 +4,35 @@ in Condenser_Leaving_Air_Temperature_Sensor : Real @record("OCE-Point","1","appl
 in Outside_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"oat\",\"name\":\"Outside_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-OutdoorAirIntake\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the outdoor-air intake\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
 in Condenser_Air_Temperature_Split_Baseline : Real @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#SiteFittedBaseline\",\"inputs\":[\"https://brickschema.org/schema/Brick#On_Off_Status\",\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\",\"https://brickschema.org/schema/Brick#Stages_Status\"]},\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"cond_split_baseline\",\"name\":\"Condenser_Air_Temperature_Split_Baseline\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":null,\"pattern\":\"Host baseline Function hasOutput a QuantifiableProperty\",\"property_class\":\"QuantifiableProperty\",\"quantitykind\":\"TemperatureDifference\",\"unit\":\"K\"},\"sourceUnit\":\"K\",\"unit\":\"http://qudt.org/vocab/unit/K\"}")
 in On_Off_Status__Compressor : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Compressor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"comp_status\",\"name\":\"On_Off_Status__Compressor\",\"provisional\":true,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Compressor via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
-out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the condenser split has exceeded the host's published baseline by more than fouling_threshold, on a compressor that has been running continuously for at least min_compressor_runtime")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the condenser split has exceeded the host's published baseline by more than fouling_threshold, or while that baseline is below min_baseline (yBaselineInvalid true), on a compressor that has been running continuously for at least min_compressor_runtime")
 out yRuntimeOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yRuntimeOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true when comp_status has been continuously true for min_compressor_runtime, the settling time below which the split says nothing about the coil. False means NO_EVAL and the host must ignore yFault")
+out yBaselineInvalid : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yBaselineInvalid\"}") @record("OCL-Output","1","text/plain","Sub-condition flag — true while the host's published baseline is below min_baseline. It explains a true yFault, which is then an alarm about the baseline and not about the coil. It is not an alarm by itself and does not wait for yRuntimeOk, and false never blocks the verdict")
 block split = CDL.Reals.Subtract
 block excess = CDL.Reals.Subtract
+block baselineLow = CDL.Reals.LessThreshold(t = 0.1)
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
 block ratio = CDL.Reals.Divide
 block excessHigh = CDL.Reals.GreaterThreshold(t = 0.3)
 block runtimeOk = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block alarm = CDL.Logical.Or
 block gate = CDL.Logical.And
 split.y -> excess.u1
+baselineLow.y -> denominator.u2
+one.y -> denominator.u1
 excess.y -> ratio.u1
+denominator.y -> ratio.u2
 ratio.y -> excessHigh.u
-excessHigh.y -> gate.u1
+excessHigh.y -> alarm.u1
+baselineLow.y -> alarm.u2
+alarm.y -> gate.u1
+baselineLow.y -> yBaselineInvalid
 runtimeOk.y -> gate.u2
 runtimeOk.y -> yRuntimeOk
 gate.y -> yFault
 Condenser_Leaving_Air_Temperature_Sensor -> split.u1
 Outside_Air_Temperature_Sensor -> split.u2
 Condenser_Air_Temperature_Split_Baseline -> excess.u2
-Condenser_Air_Temperature_Split_Baseline -> ratio.u2
+Condenser_Air_Temperature_Split_Baseline -> baselineLow.u
+Condenser_Air_Temperature_Split_Baseline -> denominator.u3
 On_Off_Status__Compressor -> runtimeOk.u

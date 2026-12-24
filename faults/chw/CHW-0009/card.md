@@ -54,8 +54,8 @@ validation:
     failures: 1
     notes: "single RunPeriod with timeline/cadence validation; graph copies use count_scale=60. Both January machines and one July machine are clear; the other July power-based status series contains repeated sampled starts and correctly raises the raw cycling finding. Cycles completed inside 120 s remain unobservable and no OEM damage claim is inferred. This run measured the rule's earlier moving-average graph; the sampled graph has not been re-swept"
 verified:
-  content_id: "oce:canon1:cea475e9ba58b43ae30d02d003eabce1830aa5784b58e35d763052b4d80459cf"
-  engine_version: "0.12.0"
+  content_id: "oce:canon1:f308ef82ba1d28eaafa6bb1771c4db86c98f0e08331bb7c22e42588422d1391f"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:dea043fd57992562dcf2005da727b69d"
   mutants: { caught: 4, total: 4 }
 ---

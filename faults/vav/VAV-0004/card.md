@@ -63,10 +63,10 @@ emissions:
   scope: "1|2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:46714a08e2717cc1fd4cd637fefe9cb21726f3ef5193b83772c9aaf5e5b2d8ee"
-  engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:0ca0e6ae69269fd68112e3254df1d490"
-  mutants: { caught: 4, total: 4 }
+  content_id: "oce:canon1:862adbd136b5dd07af3b2f93873b99e7f2a0a5e34563581c0dc8eb9ed714be2b"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:4c5463503ba6d16f0b7eb96034c38de3"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -86,8 +86,9 @@ casualty and energy the second, hence severity 3.
 ## Detection Logic
 
 ```
-ratio       = |zone_airflow − zone_airflow_sp| / zone_airflow_sp
 ySetpointOk = zone_airflow_sp > min_evaluable_setpoint     (false ⇒ host reports NO_EVAL)
+denominator = zone_airflow_sp if ySetpointOk else 1 L/s
+ratio       = |zone_airflow − zone_airflow_sp| / denominator
 yFault      = (ratio > tracking_error_threshold) AND ySetpointOk
               held continuously for tracking_duration, then a further alarm_delay
 ```
@@ -99,13 +100,16 @@ Block graph (`graph.cxf.jsonld`):
 Taking the absolute value before the division makes the test symmetric: 100 L/s
 and 300 L/s against a 200 L/s setpoint are both 50% out and both report, since a
 damper stuck open is as much a failure of the flow loop as one stuck shut.
-`gate` carries the evaluability branch and is also what makes the unguarded
-division safe — CDL `Divide` follows IEEE-754, so a zero setpoint yields ±∞ or
-NaN and a near-zero denominator amplifies noise into a fraction of any
-magnitude, but a denominator small enough to misbehave is below
-`min_evaluable_setpoint` by construction. False `yFault` under false
-`ySetpointOk` means *unknown*, not *healthy*, and the host must treat it that
-way. `track` and `persist` are two delays in series, so 20 minutes of continuous
+`gate` carries the evaluability branch. `denominator` guards the division on
+the same condition, before it: while `ySetpointOk` is false the setpoint is
+replaced by 1 L/s, so a zero setpoint (fan off, or an unoccupied zone at zero
+minimum flow) never reaches `ratio` and a host in Checked execution never has a
+frame refused there. The quotient it produces then means nothing, and `gate`
+holds `yFault` down over the same interval. Above `min_evaluable_setpoint` the
+setpoint passes through unchanged, so every verdict there is the unguarded
+graph's. False `yFault` under false `ySetpointOk` means *unknown*, not
+*healthy*, and the host must treat it that way. `track` and `persist` are two
+delays in series, so 20 minutes of continuous
 violation are required; any momentary return to setpoint drops both timers and
 discards the accumulated time, so the alarm describes one continuous excursion
 or nothing. Both comparisons are strict, matching the reference. Both
@@ -163,10 +167,13 @@ rate (MOER).
   timers discard their accumulated time and a host reading `yFault` never learns
   the box was 15 minutes into the condition. Intended: the alarm describes one
   continuous excursion.
-- **The division is unguarded, and the gate is what makes that safe.** AHU-0021's
-  arrangement verbatim — NaN cannot raise a comparison, ±∞ and noise-inflated
-  finite ratios can, and `gate` holds `yFault` down over exactly the interval
-  the host is told to disregard.
+- **The divisor is guarded before the division, on `ySetpointOk`.** Checked
+  execution, the engine's host default, checks every active block equation and
+  refuses a frame whose quotient is non-finite, so gating after the division
+  cannot help
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)). The
+  guard reuses the evaluability test, and `gate` still holds `yFault` down over
+  exactly the interval the host is told to disregard.
 - **Both comparisons are strict**, which is the reference's own notation on both
   sides rather than a substitution forced by the block set, so no measure-zero
   deviation arises. The boundary is exact rather than approximately exact:

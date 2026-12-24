@@ -1,0 +1,38 @@
+sequence rtu_0005
+derived_from none
+in Outside_Air_Temperature_Sensor : Real
+in Return_Air_Temperature_Sensor : Real
+in Mixed_Air_Temperature_Sensor : Real
+out yFault : Boolean
+out yTempDeltaOk : Boolean
+block matRat = CDL.Reals.Subtract
+block oatRat = CDL.Reals.Subtract
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
+block oaf = CDL.Reals.Divide
+block designConst = CDL.Reals.Sources.Constant(k = 0.15)
+block margin = CDL.Reals.Subtract
+block marginHigh = CDL.Reals.GreaterThreshold(t = 0.15)
+block absDelta = CDL.Reals.Abs
+block deltaOk = CDL.Reals.GreaterThreshold(t = 6.0)
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+matRat.y -> oaf.u1
+oatRat.y -> denominator.u3
+deltaOk.y -> denominator.u2
+one.y -> denominator.u1
+denominator.y -> oaf.u2
+oatRat.y -> absDelta.u
+oaf.y -> margin.u1
+designConst.y -> margin.u2
+margin.y -> marginHigh.u
+marginHigh.y -> gate.u1
+absDelta.y -> deltaOk.u
+deltaOk.y -> gate.u2
+deltaOk.y -> yTempDeltaOk
+gate.y -> persist.u
+persist.y -> yFault
+Outside_Air_Temperature_Sensor -> oatRat.u1
+Return_Air_Temperature_Sensor -> matRat.u2
+Return_Air_Temperature_Sensor -> oatRat.u2
+Mixed_Air_Temperature_Sensor -> matRat.u1

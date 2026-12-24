@@ -41,9 +41,12 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    not a clean coil. The host's 15-minute settling mask after a start or
    stage change hides the verdict during pull-down without pausing the
    rule's persistence timer.
-5. **Condenser fouling (RTU-0007):** measure condenser leaving air
-   temperature minus OAT and compare to baseline for the current stage and
-   OAT. A 30% or greater increase indicates fouling.
+5. **Condenser fouling (RTU-0007):** read `yBaselineInvalid` first. When it
+   is true, the alarm says that the host published a baseline below
+   `min_baseline`: correct the baseline, because the coil has not been judged.
+   Otherwise measure condenser leaving air temperature minus OAT and compare
+   to baseline for the current stage and OAT. A 30% or greater increase
+   indicates fouling.
 6. **Refrigerant charge (RTU-0008/0009):** with the compressor settled at a
    steady stage, measure suction superheat and liquid subcooling at the
    service ports and compare to the unit's charging chart for the current

@@ -64,8 +64,8 @@ validation:
     failures: 0
     notes: "single RunPeriod and 10,080 chronology-validated samples; exact HeatSys1 boiler/pump membership was traversed from PlantLoop supply branches, positive boiler PLR was the disclosed firing proxy, positive same-loop pump mass flow was the circulation proxy, and common loop outlet temperature was compared with its own node setpoint. Ten setpoint-stable windows began after an 1800 s active/settling lead, totaling 3,897 evaluated ticks (64.95 h), with zero false positives. This ideal LeavingSetpointModulated model is healthy FPR evidence, not sensor-noise robustness or TPR."
 verified:
-  content_id: "oce:canon1:9e2d4fb747921538bfb1ef4721d8a8734cf415a5f2368eb77a1f0ad81aff8821"
-  engine_version: "0.12.0"
+  content_id: "oce:canon1:25ce0746bfc659872bf5308a51d99ba608f7d3797220852f7bc10aad78b3ebbf"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:8ca9e3dad09dec5c0e4bf75673686080"
   mutants: { caught: 4, total: 4 }
 ---

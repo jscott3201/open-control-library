@@ -17,6 +17,10 @@
     {
       "path": "mutants/over_delivery_only.cxf.jsonld",
       "description": "Uses signed rather than absolute tracking error and misses under-delivery."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Swaps the divide guard's branches: divides by 1 while the rule can judge and by the raw divisor while it cannot."
     }
   ],
   "scenarios": [
@@ -160,6 +164,31 @@
         { "output": "yFault", "from_s": 0, "to_s": 900, "equals": false },
         { "output": "yFault", "from_s": 1500, "to_s": 2700, "equals": true },
         { "output": "yFault", "from_s": 3300, "to_s": 7200, "equals": false }
+      ]
+    },
+    {
+      "name": "night_setback_zero_setpoint_divide_guard",
+      "description": "Divide guard: a 50% shortfall asserts at t=1200 s. At t=3000 s the zone goes unoccupied at zero minimum flow, so the setpoint is exactly 0 L/s while the closed box's flow sensor still reads 15 L/s of zero drift. ySetpointOk is false, so the guard divides by 1 instead of the raw divisor and the quotient stays finite: a host in Checked execution accepts every frame. The fractional error still reads high, and the gate holds yFault down from that tick. When the zone reoccupies at t=4800 s with the same shortfall, both delays start again and yFault asserts at t=6000 s.",
+      "inputs": {
+        "Supply_Air_Flow_Sensor": [
+          { "t": 0, "value": 100.0 },
+          { "t": 3000, "value": 15.0 },
+          { "t": 4800, "value": 100.0 }
+        ],
+        "Supply_Air_Flow_Setpoint": [
+          { "t": 0, "value": 200.0 },
+          { "t": 3000, "value": 0.0 },
+          { "t": 4800, "value": 200.0 }
+        ]
+      },
+      "expect": [
+        { "output": "ySetpointOk", "from_s": 0, "to_s": 2700, "equals": true },
+        { "output": "ySetpointOk", "from_s": 3300, "to_s": 4500, "equals": false },
+        { "output": "ySetpointOk", "from_s": 5100, "to_s": 7200, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 900, "equals": false },
+        { "output": "yFault", "from_s": 1500, "to_s": 2700, "equals": true },
+        { "output": "yFault", "from_s": 3300, "to_s": 5700, "equals": false },
+        { "output": "yFault", "from_s": 6300, "to_s": 7200, "equals": true }
       ]
     }
   ]

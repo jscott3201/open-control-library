@@ -255,7 +255,7 @@ from `receipt.json`, and the names of the receipt fields are those of `docs/desi
 ```yaml
 verified:
   content_id: "oce:canon1:<64 hex digits>"
-  engine_version: "0.12.0"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:<32 hex digits>"
   mutants: { caught: 2, total: 2 }
 ```
@@ -430,7 +430,7 @@ description of each output states:
 - **An evaluability flag** (`y…Ok`). When the reference semantics include a test that can be
   computed from the rule's own inputs and that decides whether the rule can be evaluated at all,
   the graph exposes it as an output. False means the rule cannot be evaluated, and the host
-  consults it before it reads `yFault`.
+  consults it before it reads `yFault`. An output that explains a true `yFault` never ends in `Ok`.
 - **A sub-condition or direction flag.** Diagnostic detail only. False never means the rule cannot
   be evaluated.
 
@@ -753,7 +753,7 @@ routine bundles is an owner decision before admitting another profile. T-4 is th
 | # | Rule | Check |
 |---|---|---|
 | P-1 | Required: `schema` (`ocl/points/v1`), `equipment` (family stem), `equipment_class`, `namespaces`, `imports`, `points`. Only `notes` is optional. Require a nonempty dictionary for every listed family. Family anchors follow [§4.1](https://github.com/jscott3201/open-control-library/blob/development/docs/design/rule-inputs-named-by-brick-class.md#41-family-anchors-and-affected-rules); only sys and zone have null anchors. | `tools/point_resolution.py`, `tools/lint/brick_inputs.py` |
-| P-2 | Identity is `points/<family>.points.json#<name>`. Each record requires `name`, `label`, `class`, `component`, `belonging`, `description`, `kind` (real, int or bool), `unit`, nullable `qudt_unit` and nullable `s223`. Only `role`, `derivation`, `notes` and Boolean `provisional` are optional. | `tools/lint/point_semantics.py` |
+| P-2 | Identity is `points/<family>.points.json#<name>`. Each record requires `name`, `label`, `class`, `component`, `belonging`, `description`, `kind` (real, int or bool), `unit`, nullable `qudt_unit`, nullable `s223` and Boolean `provisional`. Only `role`, `derivation` and `notes` are optional. Until their family's step of [#287](https://github.com/jscott3201/open-control-library/issues/287), the rows in the lint's `UNFLAGGED_POINTS` may omit `provisional`; a row that has the flag must leave that list. | `tools/lint/point_semantics.py` |
 | P-3 | `imports` lists unique root-relative `points/<family>.points.json` paths. Missing files, self-imports and cycles are invalid. | `tools/point_resolution.py` |
 | P-4 | No aliases. Both names and nonempty labels must be unique within the family including direct imports. Labels are for diagrams, equations, playbooks and prose only. | `tools/point_resolution.py`; reader for prose |
 | P-5 | Resolve a bare name to exactly one concrete entry across the family and its direct imports, regardless of order. Return the defining dictionary’s identity. Refuse malformed, ambiguous or absent names. | `tools/point_resolution.py`, `tools/lint/fault_bundle.py` |
@@ -787,12 +787,12 @@ are closed `{ontology, name}` objects with ontology `brick` or `oco` and the exa
   semantic lint probes the recorded pinned `oce` directly and passes its observed limit
   to the validator. Unexpected probe outcomes fail the lint.
 
-`derivation` is required exactly for the 39 computed entries. For the 28 extension
+`derivation` is required exactly for the 38 computed entries. For the 28 extension
 computations, `function` references the declared `oco:derivationFunction` individual,
-`inputs` matches the `oco:inputClass` set exactly and `computation` is null. For the eight
+`inputs` matches the `oco:inputClass` set exactly and `computation` is null. For the seven
 computed Brick entries and three host-computed roles, `function` is null and `computation`
 describes the host calculation. `inputs` lists distinct Point class references, not dictionary
-keys. Only the AHU local date and the AHU and FCU sequence state enumerations have no point
+keys. Only the AHU local date and the FCU sequence state enumeration have no point
 inputs. The host selects features and supplies the entry’s unit. Input records preserve the
 active derivation branch and ordered input class IRIs, including an empty list. The graph
 does not execute that derivation. `tools/lint/brick_inputs.py` checks structure and ontology agreement; a reader
@@ -820,7 +820,7 @@ and plans to the frozen answers. It checks 246 CLI cases including permutations,
 plus three native Enum cases through the pinned Engine's private test seam.
 `tools/lint/tests/binding_inputs.py` checks required paths and the 23 test-only
 subjects against their public declarations, fresh Engine emission and committed
-bytes. See [qualification and counts](https://github.com/jscott3201/open-control-library/blob/development/docs/design/binding-exchange.md#qualification-against-engine-2fc24871).
+bytes. See [qualification and counts](https://github.com/jscott3201/open-control-library/blob/development/docs/design/binding-exchange.md#qualification-against-the-pinned-engine).
 This is synthetic offline evidence only. Neither reference routine is deployable.
 
 ## Registries
@@ -1555,7 +1555,7 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`2fc24871`, engine version `0.12.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`00ee4ddd`, engine version `0.13.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CXF export,
 `oce doc --json`, `oce bind`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;

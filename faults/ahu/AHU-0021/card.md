@@ -71,10 +71,10 @@ validation:
     failures: 31
     notes: "same DCV excess-OA events as AHU-0006 (see its note); winter-dominant"
 verified:
-  content_id: "oce:canon1:28082cf8e2a4ebef0ff36686e79d913e7f0f5efe4b14f55e904dd529104c4881"
-  engine_version: "0.12.0"
-  spec_id: "spec:fnv1a128:dea7d3a092fe71236012927c948f91f6"
-  mutants: { caught: 4, total: 4 }
+  content_id: "oce:canon1:e012ec639d8b03218488a7b31f1cc116db7c5399383fc24aa476a19e12fe34a3"
+  engine_version: "0.13.0"
+  spec_id: "spec:fnv1a128:e27a8628efc9220e38a9ddb704c621f4"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -94,8 +94,9 @@ the excess is most expensive.
 ## Detection Logic
 
 ```
-oaf          = (mat − rat) / (oat − rat)
 yTempDeltaOk = |oat − rat| > oaf_temp_threshold     (false ⇒ host reports NO_EVAL)
+denominator  = oat − rat if yTempDeltaOk else 1 K
+oaf          = (mat − rat) / denominator
 yFault       = (oaf − desired_oaf > oaf_threshold) AND yTempDeltaOk,
                sustained for alarm_delay
 ```
@@ -109,18 +110,18 @@ subtracts the design fraction so that `marginHigh` tests the excess against a si
 positive threshold. `oatRat` also drives `absDelta`, which feeds `deltaOk`. Its
 output is both the boundary output `yTempDeltaOk` and the second input of `gate` —
 so `yFault` is held down over exactly the interval the host is told to disregard it.
-That matters because the division is unguarded: CDL `Divide` follows IEEE-754, so
-`oat = rat` yields ±∞ or NaN rather than an error, and a near-zero denominator
-amplifies ordinary sensor noise into a fraction of any magnitude. NaN does not
-exceed the threshold, nor does negative infinity. Positive infinity or a
-sufficiently large finite fraction can raise `marginHigh`, and `gate` is what stops
-them. Both comparisons are strict: a fraction sitting exactly at `desired_oaf +
-oaf_threshold` is not a fault, and a temperature difference of exactly
-`oaf_temp_threshold` is not evaluable. The fraction is signed consistently across
-the year — summer both differences positive, winter both negative — so no seasonal
-branch is needed. `persist` requires 30 continuous minutes, riding out damper
-strokes and the mixing transient after a mode change; `delayOnInit = true` starts
-the full window again at a restart.
+`deltaOk` also guards the division, before it: while it is false, `denominator`
+replaces `oat − rat` with 1 K, so `oat = rat` never reaches `oaf` and a host in
+Checked execution never has a frame refused there. The quotient it produces then
+means nothing and may raise `marginHigh`, and `gate` is what stops it. Above
+`oaf_temp_threshold` the divisor passes through unchanged, so every verdict there is
+the unguarded graph's. Both comparisons are strict: a fraction sitting exactly at
+`desired_oaf + oaf_threshold` is not a fault, and a temperature difference of
+exactly `oaf_temp_threshold` is not evaluable. The fraction is signed consistently
+across the year — summer both differences positive, winter both negative — so no
+seasonal branch is needed. `persist` requires 30 continuous minutes, riding out
+damper strokes and the mixing transient after a mode change; `delayOnInit = true`
+starts the full window again at a restart.
 
 ## Possible Diagnoses
 
@@ -176,6 +177,14 @@ host-estimated fuel/kWh change above.
   `yTempDeltaOk` means "unknown", not "healthy".
 - Both comparisons are strict (`>`); the reference does not specify boundary
   behavior, so the library's strict convention applies.
+- **The divisor is guarded before the division, on `yTempDeltaOk`.** Checked
+  execution, the engine's host default, checks every active block equation and
+  refuses a frame whose quotient is non-finite, so gating after the division
+  cannot help
+  ([#322](https://github.com/jscott3201/open-control-library/issues/322)).
+  `denominator` substitutes 1 K for `oat − rat` while the rule cannot judge;
+  above `oaf_temp_threshold` the divisor passes through and the verdict is the
+  unguarded graph's.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the
   library's standing choice: an excess already present at load waits out the
   full 30 minutes instead of alarming on the first tick after a controller

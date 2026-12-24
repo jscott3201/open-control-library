@@ -138,13 +138,19 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(len(self.requests), 161)
         self.assertEqual(
             digest(self.requests["AHU-0031", "base"]),
-            "d1c06c2d8f4830cb6fc36579cc75879338304f5eb02556543afe85143a03924d",
+            "cd02bcb845252a597cdbce0cfa8f8db30a259234e0cd8796058247a14839b5b0",
         )
         for key, raw in self.requests.items():
             envelope = json.loads(self.envelopes[key])
             self.assertEqual(envelope["schema"], "ocl/binding-answers/v1")
             self.assertEqual(envelope["request_sha256"], digest(raw))
             self.assertEqual(json.loads(raw)["index_sha256"], INDEX_SHA256)
+            for row in json.loads(raw)["sources"]:
+                # [id, path, sha256]: a source cites no commit (#284).
+                self.assertEqual(len(row), 3, row)
+                self.assertNotRegex(row[1], r"^[0-9a-f]{40}$")
+                self.assertRegex(row[1], r"^[\w.-]+(/[\w.-]+)+$")
+                self.assertRegex(row[2], r"^[0-9a-f]{64}$")
             bundle, case = key
             compare(
                 result(bundle) if case == "base" else SITE_RESULTS[case],
@@ -190,11 +196,11 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(encoded(sites)),
-            "2c760568b9b8e449444065c6c98d81ec60a7b6711f98dd88de128c0d20673144",
+            "3a3369061d95f0cdd4660f3fd6a9678bdf4ec096b3d71888ec3dec4f3cda7dc2",
         )
         self.assertEqual(
             digest(encoded(SITE_RESULTS)),
-            "95b228e913317522a2248b2a444cd8ad6033c965689247c966fc6ff26a4d5730",
+            "1edf1616896b1e87477e12e97d892102f1834f80dfd6d1949352fda905ca1a3f",
         )
         counts = Counter()
         for site in sites:
@@ -221,7 +227,7 @@ class BindingEvidence(unittest.TestCase):
             )
         self.assertEqual(
             counts,
-            {"determinate": 11, "ambiguous": 2, "incompatible": 7, "insufficient": 54},
+            {"determinate": 39, "ambiguous": 2, "incompatible": 7, "insufficient": 26},
         )
 
     def test_damper_commissioning_only_in_controls(self):
@@ -260,7 +266,6 @@ class BindingEvidence(unittest.TestCase):
             self.assertIn(
                 [
                     "stroke",
-                    "3fcde558b71e05a68a8fc29bbb829bd22198f3da",
                     "third_party/Brick.ttl",
                     "f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9",
                 ],
@@ -306,17 +311,17 @@ class BindingEvidence(unittest.TestCase):
     def test_baseline_transcription_locks(self):
         self.assertEqual(
             digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
-            "36e2b38f4bdb3b0aae3d65888e2105d69856931bbcd98effa0b607cc2710bfaa",
+            "522605fbc19d7ceb9a119c77ef4e415500b17daa9c406d8d3cf8b1cc76778ba7",
         )
         self.assertEqual(
             digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
-            "17918cad3bf0be480436493f7fd25158bb298567ecd1238042df69699faa8646",
+            "6c699bc2aa103e31efd3fd717021cc26163a996d224376d1cb6ca5a03041e0fb",
         )
 
     def test_pinned_sources(self):
         self.assertEqual(
             digest((ROOT / "registry.json").read_bytes()),
-            "1a8c0ce0c20730136cdea1f3756194d2d87c68f5fe47a4e4cadce70ef180134d",
+            "9cafec75d048a32eff6c5471690100cc4d896a066407e60f88d4076c63232ac0",
         )
         paths = sorted(
             [
@@ -329,7 +334,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(listing.encode()),
-            "074152d7dc4e666c777f92d38f5d5799a225d14ebaab40920792036d0a1858d4",
+            "3566aaffd4eba7a308e209f9ef781e67878da99a9c460fa5ec74a31856c16245",
         )
         for b in read_json("registry.json")["bundles"]:
             for f in b["files"]:
@@ -401,7 +406,7 @@ class BindingEvidence(unittest.TestCase):
                     paths.keys(),
                 )
                 ids = facts(req)
-                src = unique((s[0], s[2]) for s in req["sources"])
+                src = unique((s[0], s[1]) for s in req["sources"])
                 self.assertTrue(ids.keys().isdisjoint(src))
                 self.assertEqual(
                     result["eligible"],
@@ -471,7 +476,7 @@ class BindingEvidence(unittest.TestCase):
                             )
                     self.assertEqual(node["S231:isOfDataType"]["@id"], "S231:" + kind)
         self.assertEqual(len(definitions), 179)
-        self.assertEqual(flags, {False: 182, True: 162, None: 23})
+        self.assertEqual(flags, {False: 212, True: 136, None: 19})
         self.assertEqual(
             imports,
             {
@@ -482,13 +487,13 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(
             outcomes,
             {
-                ("fault", "determinate"): 164,
-                ("fault", "insufficient"): 203,
+                ("fault", "determinate"): 194,
+                ("fault", "insufficient"): 173,
                 ("routine", "insufficient"): 9,
             },
         )
         self.assertEqual(
-            plans, {("fault", True): 22, ("fault", False): 115, ("routine", False): 2}
+            plans, {("fault", True): 41, ("fault", False): 96, ("routine", False): 2}
         )
 
     def test_exact_result_comparator(self):

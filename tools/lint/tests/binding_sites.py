@@ -15,7 +15,7 @@ from tools.lint.tests.binding_literals import (
 )
 from tools.lint.tests.binding_requests import REQUESTS, domain, request
 
-REQUESTS_SHA256 = "05e5663f7e1ef930deaa0264e6eb623b1bfc514360e2e264b0ee18430a0653da"
+REQUESTS_SHA256 = "89bd2c624f72845f9a803f51a6eb75f01a4b156237d8545f099ebf5b3d3702b0"
 
 
 def check_requests(requests):
@@ -130,7 +130,6 @@ def other_sites():
         req["sources"].append(
             [
                 "stroke",
-                "3fcde558b71e05a68a8fc29bbb829bd22198f3da",
                 "third_party/Brick.ttl",
                 "f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9",
             ]

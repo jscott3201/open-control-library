@@ -21,7 +21,7 @@
 19 o:SoftwareSignal :local_day int calendar
 20 o:SoftwareSignal :sample_ok bool gate
 21 o:Expected_Operating_Mode - int expected
-22 Operating_Mode_Status - int ahu
+22 Operating_Mode_Status - int -
 23 o:Zone_Damper_Open_Fraction - 1 open
 24 o:Zone_Damper_Command_Top_Half_Average - % top
 25 o:Zone_Damper_Command_Bottom_Half_Average - % bottom

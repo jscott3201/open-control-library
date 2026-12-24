@@ -11,8 +11,8 @@ g36: "5.3.5"
 scope: algebraic subsequence
 deployment: not qualified; not in generated deployment inventory
 verified:
-  content_id: "oce:canon1:8d2077c5182bfb95f94d9cc0a30011cbe3840fe90ba959e6121b5fcbf8c8331a"
-  engine_version: "0.12.0"
+  content_id: "oce:canon1:0f9a42b3ce75098f5a0ebbdbb2c0137501cf674b972e9a82f8a5823a2d4bb3af"
+  engine_version: "0.13.0"
   spec_id: "spec:fnv1a128:42c89b93a44cb142ca90dc45b696b963"
   mutants: { caught: 1, total: 1 }
 ---
