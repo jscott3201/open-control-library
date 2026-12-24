@@ -30,8 +30,8 @@ class SemanticSourceTests(unittest.TestCase):
 
     def test_coverage_and_evidence_are_separate_counts(self):
         subjects = frozen()
-        self.assertEqual(len(index(subjects)), 657)
-        self.assertEqual(sum(len(s.records) for s in subjects), 930)
+        self.assertEqual(len(index(subjects)), 658)
+        self.assertEqual(sum(len(s.records) for s in subjects), 932)
         points = [s for s in subjects if s.source.startswith("points/")]
         outputs = [s for s in subjects if s.source.startswith("faults/")]
         routines = [s for s in subjects if s.source.startswith("routines/")]
@@ -47,7 +47,7 @@ class SemanticSourceTests(unittest.TestCase):
             ),
             {"VAV": 7, "SYS": 1},
         )
-        self.assertEqual(len(outputs), 273)
+        self.assertEqual(len(outputs), 274)
         self.assertEqual(sum(s.iri.endswith(".yFault") for s in outputs), 137)
         self.assertEqual(Counter(s.direction for s in routines), {"in": 9, "out": 8})
         self.assertEqual(

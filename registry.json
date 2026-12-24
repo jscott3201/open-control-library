@@ -9448,69 +9448,119 @@
       }
     },
     {
-      "content_id": "oce:canon1:68d8af41a33248627d86dee96b2161ee9fcfdc65614703f8dd67d00265b0fbe5",
+      "content_id": "oce:canon1:7b291d58ef15a2bd44463f5f3962fcb0355bef92925b2afa32a20cb8c16703b5",
       "derived_from": null,
       "equipment": "rtu",
       "files": [
         {
-          "bytes": 18937,
+          "bytes": 22804,
           "path": "card.md",
-          "sha256": "d9970466f8d167a6f1e681eb78770d46d44c1442842ef27cb93fc47892fc18d1"
+          "sha256": "0403a663e9d3da1228bc46381609c43aef5e32e66e142bf29cb52d73f3516c58"
         },
         {
-          "bytes": 5110,
+          "bytes": 7432,
           "path": "diagram.svg",
-          "sha256": "f4833af3ecf3df3a8868b8530f6fd1d43e20317e9df663daaba5254ce7b05dac"
+          "sha256": "8841de0bd721b0b70fded8efe8c0b4296c5a239c1aa766868111079a5b6e12ed"
         },
         {
-          "bytes": 15560,
+          "bytes": 22095,
           "path": "graph.cxf.jsonld",
-          "sha256": "a718b062ea57ae0d01f1555e407be888e6f8c9c4094f1459ac883231a395e318"
+          "sha256": "ec29ec62fd246f49e3a29578aadabe730d381b0fb91968db75751051dd2373f6"
         },
         {
-          "bytes": 4336,
+          "bytes": 5227,
           "path": "graph.oce",
-          "sha256": "8bc7c68e142e979f66b3c2326e39678623d5126b28119021246c65ad731cb9f2"
+          "sha256": "986c0b316a907acbd3515a80c7f0728581846969da515ed92f4129e51f1f95e5"
         },
         {
-          "bytes": 12069,
+          "bytes": 12896,
+          "path": "mutants/baseline_guard_removed.cxf.jsonld",
+          "sha256": "3b8cebf7bd50eaa0282ee278a8015a4f5e7331e70a7711ac6f4c07f2aa98388e"
+        },
+        {
+          "bytes": 1101,
+          "path": "mutants/baseline_guard_removed.oce",
+          "sha256": "e97cc74803f858e1ce23800677eda35045f8dc6eab43730d4fc9cd1d71226bc6"
+        },
+        {
+          "bytes": 15647,
+          "path": "mutants/broken_baseline_alarm_dropped.cxf.jsonld",
+          "sha256": "48ad0bbab6dd7ffec8ee640c6b19c61300ea9b691051f232d3055ce2f4b61f11"
+        },
+        {
+          "bytes": 1274,
+          "path": "mutants/broken_baseline_alarm_dropped.oce",
+          "sha256": "eab0a65033669e0ecc3d32868d3774a5d66bc361fd59e936cf71728f5018e6a5"
+        },
+        {
+          "bytes": 15649,
+          "path": "mutants/broken_baseline_alarm_from_small_divisor.cxf.jsonld",
+          "sha256": "c27c03db573dbdf31f15cad602c040e046bc99fb9b2c82e688e749c2d99cfed5"
+        },
+        {
+          "bytes": 1276,
+          "path": "mutants/broken_baseline_alarm_from_small_divisor.oce",
+          "sha256": "5a34af947a69f71c42f25988d04e19d1f5a70c8d51d7b95d1142b4905a3e097e"
+        },
+        {
+          "bytes": 16984,
+          "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+          "sha256": "54939b6a3e02d99179dc11c08d4afc641f9aebc5f9547c3d96ab30741ff5a7bf"
+        },
+        {
+          "bytes": 1349,
+          "path": "mutants/denominator_branches_swapped.oce",
+          "sha256": "23c7b0e96cc902793a611d0ef62ee9e3810253629a63f00c144ff3b48be15a47"
+        },
+        {
+          "bytes": 17993,
+          "path": "mutants/exclusive_baseline_floor.cxf.jsonld",
+          "sha256": "16a79a8339f592683c05fd388b4ed485801420066664740e9294296a7465afe3"
+        },
+        {
+          "bytes": 1416,
+          "path": "mutants/exclusive_baseline_floor.oce",
+          "sha256": "4069e93f32e8ca32d9bba11e7a7510779146700a653825c050f648eaadb09785"
+        },
+        {
+          "bytes": 17989,
           "path": "mutants/inclusive_condenser_excess.cxf.jsonld",
-          "sha256": "85b26151014f78fac5869921b7cadeba1bf99eb0ea2edfb5d8e202ec4b99e4ad"
+          "sha256": "685abb1c4c377ba6b96b0404265d58bf233c4894f6389fecaf2524b542c14720"
         },
         {
-          "bytes": 986,
+          "bytes": 1410,
           "path": "mutants/inclusive_condenser_excess.oce",
-          "sha256": "199fc178084c1ab659d37cc66957cf3c3bf4fa81577f9a1644aa20a1ecde14e3"
+          "sha256": "dfbcf39a3c7ccbbdc2e60bc88a20d0e6adc406773025508b6fe9115197b3dede"
         },
         {
-          "bytes": 11064,
+          "bytes": 16984,
           "path": "mutants/short_compressor_warmup.cxf.jsonld",
-          "sha256": "65453f7c07c586e5138b73bd79bedea86ad94b95cb8960c70af8c98a33e4d6c3"
+          "sha256": "c10406a77721a8c43ef4e0c1f32a09308fbd4dce19911ac75a6812c88a79da09"
         },
         {
-          "bytes": 925,
+          "bytes": 1349,
           "path": "mutants/short_compressor_warmup.oce",
-          "sha256": "6d0a14d6e31a72ced9355f73d31a7ce6f4857f90b841047de415247b4c5c8d53"
+          "sha256": "41018b5632a85862be7d0a84f7b2cfb46a06a2815fbac1d46a52f6b09fd0be82"
         },
         {
-          "bytes": 12845,
+          "bytes": 18765,
           "path": "mutants/time_excess_after_warmup.cxf.jsonld",
-          "sha256": "3b3b45bbffae11993d29ce49e0c1f8baa3dde9ca77d1a98beaf0299986a8f399"
+          "sha256": "c2e3676323f7147e8acf626042da7e5b88b8f0c51f34f230688ffdda1862099d"
         },
         {
-          "bytes": 1034,
+          "bytes": 1458,
           "path": "mutants/time_excess_after_warmup.oce",
-          "sha256": "483cb9e7cf53e2ab6283cc30353f18fb7ddc11338749935d07c572be72f000b1"
+          "sha256": "fc8ddc1dc9ecfefd0439f47e2f02af50ee0148293bdfa4165057d97a357b8584"
         },
         {
-          "bytes": 9815,
+          "bytes": 17796,
           "path": "receipt.json",
-          "sha256": "7365ad59753105d38c3118ca764e891fccc5042119c656401803c23278d48893"
+          "sha256": "07beba54ce6ddb292869160ed55359fc93f31917240fe9c2b9a6c99cbcd3b05e"
         },
         {
-          "bytes": 13994,
+          "bytes": 25903,
           "path": "vectors.json",
-          "sha256": "50ea4561759e024f61282d4c5b189f70257300c4e401d74ec1f271a7bde5fd0d"
+          "sha256": "4ccdca8bd57f948bd7cf08d3022e749c78830e57584ed0bd74943a49170dc5db"
         }
       ],
       "g36": null,
@@ -9521,13 +9571,13 @@
       "path": "faults/rtu/RTU-0007",
       "status": "verified",
       "verified": {
-        "content_id": "oce:canon1:68d8af41a33248627d86dee96b2161ee9fcfdc65614703f8dd67d00265b0fbe5",
+        "content_id": "oce:canon1:7b291d58ef15a2bd44463f5f3962fcb0355bef92925b2afa32a20cb8c16703b5",
         "engine_version": "0.13.0",
         "mutants": {
-          "caught": 3,
-          "total": 3
+          "caught": 8,
+          "total": 8
         },
-        "spec_id": "spec:fnv1a128:10d6e43bdb47e33b385a8cfde08f53a5"
+        "spec_id": "spec:fnv1a128:2af8121bd4b5e12978ad437508abafb8"
       }
     },
     {

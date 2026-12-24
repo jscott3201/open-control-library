@@ -430,7 +430,7 @@ description of each output states:
 - **An evaluability flag** (`y…Ok`). When the reference semantics include a test that can be
   computed from the rule's own inputs and that decides whether the rule can be evaluated at all,
   the graph exposes it as an output. False means the rule cannot be evaluated, and the host
-  consults it before it reads `yFault`.
+  consults it before it reads `yFault`. An output that explains a true `yFault` never ends in `Ok`.
 - **A sub-condition or direction flag.** Diagnostic detail only. False never means the rule cannot
   be evaluated.
 

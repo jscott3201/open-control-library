@@ -304,6 +304,15 @@ re-emitted CXF. Every `d`, `z`, `i` and `stroke` digest is unchanged. The
 registry digest moved with the new content IDs. All 161 answer bodies are
 byte-identical (the baseline answer digest is still `6c699bc2`).
 
+For #329, which guarded RTU-0007's divisor and reworded the
+`cond_split_baseline` row's `notes` in the rtu dictionary, the script
+reproduced all six committed locks on base `90ddb78b`. On the branch all 11
+rtu `base` requests and their envelopes moved, because each cites the rtu
+dictionary (`d`). RTU-0007 also moved `cxf_sha256`, `c` and `g`. The registry
+digest and the dictionary listing digest moved with them. Every other request
+is byte-identical, and so are all 161 answer bodies (the baseline answer
+digest is still `6c699bc2`).
+
 ## Re-freezes
 
 A mapping review under
@@ -386,8 +395,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `7b5c0252f2f0fc64500be2f7da9a4968f3bb65d1202b67486923dc33a43e9ec5` |
-| 161 private answer envelopes | `70e2dee63cb3e7f80f0cdacffb1d3cb231517d6df43e6e9e201a4c651c35e1e5` |
+| 161 complete requests | `89bd2c624f72845f9a803f51a6eb75f01a4b156237d8545f099ebf5b3d3702b0` |
+| 161 private answer envelopes | `3595ec2f791077885753fb28ae1c174c88d003e79b5a52bc345fcff543f808b1` |
 
 Inspect the two byte sets separately in the gate Python environment:
 
