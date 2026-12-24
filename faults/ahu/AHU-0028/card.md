@@ -20,7 +20,7 @@ source:
   - "Gunay 2023"
 g36: null
 clusters: [CLU-09]
-suppresses: [AHU-0002, AHU-0003, AHU-0005, AHU-0006, AHU-0008, AHU-0010, AHU-0012, AHU-0014, AHU-0015, AHU-0021, AHU-0030, RTU-0005, RTU-0006]
+suppresses: [AHU-0005, AHU-0006, AHU-0008, AHU-0010, AHU-0012, AHU-0014, AHU-0015, AHU-0021, AHU-0030, RTU-0005, RTU-0006]
 suppressed_by: []
 related: [AHU-0002, AHU-0003]
 playbooks: [sensor-drift]
@@ -83,9 +83,10 @@ the MAT sensor is reading a stratified or sun-struck slice of the plenum rather
 than the mixture, or the mixing box itself is short-circuiting. This is APAR
 Rule 1 (Schein et al. 2006), the sanity check every mixed-air diagnostic is
 built on — a member of cluster CLU-09 (Sensor Integrity Failure), whose trigger is SYS-0005 and the
-library's first use of the suppression mechanism, since the MAT-consuming rules
-are running on data known to be wrong while it is active. Roughly 15% of
-buildings have at least one AHU with a mixed-air sensor this far out.
+library's first use of the suppression mechanism, since the rules that judge a
+coil, a damper or the outdoor-air fraction from MAT are running on data known to
+be wrong while it is active. Roughly 15% of buildings have at least one AHU with
+a mixed-air sensor this far out.
 
 ## Detection Logic
 
@@ -156,6 +157,15 @@ N/A.
   `suppresses` and CLU-09 for the host to enforce. The graph is
   equipment-agnostic: the two RTU entries in `suppresses` are gated by this
   rule instantiated on the RTU's own mat/oat/rat points.
+- **AHU-0002 and AHU-0003 are not suppressed.** Each tests one side of this same
+  envelope, so they report the contradiction itself and do not lean on MAT to
+  judge something else. Suppressing them would only hide which side failed.
+- **A small deviation will show this rule alone once the pair is widened.**
+  [#356](https://github.com/jscott3201/open-control-library/issues/356) plans a
+  wider band and five-minute means for AHU-0002 and AHU-0003, not for this rule.
+  A deviation beyond 2.0 °C but inside the wider band then has no direction. The
+  same happens today where a site sets their `mat_tolerance` above
+  `sensor_tolerance`.
 - Freeze-protect operation and the two-minute window after an economizer mode
   change — periods when MAT legitimately disagrees with the steady-state
   mixture — are host-enforced preconditions rather than in-rule gates.
@@ -166,21 +176,31 @@ N/A.
 ## Notes
 
 The suppression contract matters more than the fault itself. While `yFault` is
-true the host must silence all thirteen rules in `suppresses` *and* report every
-MAT-derived verdict as NO_EVAL rather than healthy — silence is not a clean bill
-of health. Both halves are necessary: a rule that fires on garbage sensor data
-erodes operator trust, and a rule that reports "no fault" from the same garbage
-hides real problems. Hence Step 1.3 of the
+true the host must silence all eleven rules in `suppresses` *and* report every
+verdict that judges something else from MAT as NO_EVAL rather than healthy —
+silence is not a clean bill of health. Both halves are necessary: a rule that
+fires on garbage sensor data erodes operator trust, and a rule that reports "no
+fault" from the same garbage hides real problems. Hence Step 1.3 of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook — when several
 faults fire on one AHU at once, suspect a shared sensor first. The fix is
 on-site: recalibrate against a NIST-traceable reference, or replace ($30–$80).
+
+An alarm here does not change the verdict of a rule that checks MAT itself:
+AHU-0002, AHU-0003, or SYS-0005, SYS-0006, SYS-0009 or SYS-0010 bound to MAT.
+
+AHU-0002 and AHU-0003 describe the same event as this rule. At the shipped values
+this rule alarms first, after 15 minutes. If MAT stays outside on one side for 30,
+AHU-0002 adds the direction for the low side, or AHU-0003 for the high side. A
+MAT that swings from one side to the other can hold this alarm without a
+direction. A host may group the three as one finding. The rule for the other side
+reads healthy meanwhile, which says only that MAT is not on that side.
 
 ### Host requirements
 
 Host obligations, not graph-verified behaviour (the stamp covers graph replay
 only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
-suppressor active/missing/stale/unstamped/recovered on all 13 edges;
+suppressor active/missing/stale/unstamped/recovered on all 11 edges;
 per-unit/RTU scope; SYS-0005 dispatch.
 
 **Evidence.** Authority requires same-unit oat/rat/mat binding (an RTU instance
@@ -193,8 +213,9 @@ identities/locations/uncertainties are binding records.
 withholds the verdict and discards persistence; the full delay re-runs on
 resumption. Rebinding starts a new instance; state is never carried across.
 
-**Verdict.** While asserting, this instance suppresses its thirteen
+**Verdict.** While asserting, this instance suppresses its eleven
 `suppresses` targets per-instance (outward SUPPRESSED on the targets, never
 OK); missing/stale/unstamped authority suppresses nothing and leaves targets
-NO_EVAL. SYS-0005 (CLU-09's trigger) is a separate ambiguous-pair verdict —
+NO_EVAL. AHU-0002 and AHU-0003 are not targets and keep their own verdicts.
+SYS-0005 (CLU-09's trigger) is a separate ambiguous-pair verdict —
 consumers of its points go NO_EVAL; it neither suppresses nor is suppressed.

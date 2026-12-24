@@ -321,6 +321,14 @@ did. The registry digest moved with the card bytes it lists; no content ID did.
 Every other request is byte-identical, and so are all 161 answer bodies (the
 baseline answer digest is still `6c699bc2`).
 
+For #360, which let AHU-0002 and AHU-0003 report beside AHU-0028, the script
+reproduced all six committed locks on base `41f2d910`. On the branch only the
+`base` requests of AHU-0002, AHU-0003, AHU-0028, AHU-0032, SYS-0005 and SYS-0010
+and their envelopes moved, on the `c` source alone: the cards changed and no CXF
+did. The registry digest moved with the card bytes it lists; no content ID did.
+Every other request is byte-identical, and so are all 161 answer bodies (the
+baseline answer digest is still `6c699bc2`).
+
 ## Re-freezes
 
 A mapping review under
@@ -403,8 +411,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `3ac978c04a91664c0ec296271f0f511c0065197eb31ebdab50ea1f831ec1203b` |
-| 161 private answer envelopes | `5c1b5df5ad8acc2fed79577ed340475ea01f0e29f7605cd830d65316e17ae470` |
+| 161 complete requests | `bc856e8a0ffc81a6546ee8317f1a4462b63cf234fe9afa390778568ad437c424` |
+| 161 private answer envelopes | `2717765f073bb3937c80997e6eaf924ef3ed8f2d6bdd26d3d2a7e1f24194ac6e` |
 
 Inspect the two byte sets separately in the gate Python environment:
 
