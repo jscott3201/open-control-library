@@ -20,11 +20,11 @@ source:
 g36: "§5.16.14 FC#2"
 clusters: [CLU-09]
 suppresses: []
-suppressed_by: [AHU-0028]
+suppressed_by: []
 related: [AHU-0003, AHU-0028]
 playbooks: [sensor-drift]
 operating_states: "OS 1-5"
-preconditions: "Supply fan running — MAT means nothing in still air. The host must not evaluate during coil freeze-protection or within a few minutes of an economizer mode transition, when MAT lags the mixture it is supposed to report, and must silence this rule while AHU-0028 is active. When a gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running — MAT means nothing in still air. The host must not evaluate during coil freeze-protection or within a few minutes of an economizer mode transition, when MAT lags the mixture it is supposed to report. When a gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Return_Air_Temperature_Sensor
@@ -157,11 +157,10 @@ year-round. Avoided-emissions basis: N/A.
 - **Strict inequality at the threshold.** `GreaterThreshold` is `u > t`, so a
   sensor sitting precisely at its rated accuracy stays off the alarm list; the
   inclusive mutant shows the difference by negating a strict less-than test.
-- **Suppression is declared, not encoded.** AHU-0028 tests the same envelope
-  with a shorter delay and suppresses this rule while active. The block graph
-  cannot express that — the engine is status-blind and each rule is an
-  independent composite — so the host enforces `suppressed_by` and AHU-0028's
-  reciprocal `suppresses` entry. CLU-09 records membership.
+- **Shown beside AHU-0028, not suppressed by it.** AHU-0028 tests both sides of
+  the same envelope with a shorter delay. An alarm there does not make this rule
+  unreliable, because both report the same contradiction; suppression would only
+  hide that the reading is on the low side. CLU-09 records membership.
 - **Operating states and preconditions are frontmatter, not graph.** Freeze
   protection and the minutes after an economizer mode change are periods when
   MAT legitimately disagrees with the steady-state mixture; all of it is
@@ -182,33 +181,33 @@ copy them. Step 1 of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook resolves the
 ambiguity one sensor at a time; the playbook prices recalibration or replacement
 at $50–$200 per sensor, and if all three check out, look at the mixing box for
-a leakage path onto the sensor. AHU-0028 runs a 15-minute delay against this
-pair's 30, so the operator sees the integrity alarm first and this rule confirms
-which side of the envelope the reading fell on.
+a leakage path onto the sensor.
+
+AHU-0028 and this rule describe one event. At the shipped values AHU-0028 alarms
+first, after 15 minutes. If MAT stays outside the envelope for 30, this rule adds
+the direction: the low side. A host may group the two as one finding.
+[#356](https://github.com/jscott3201/open-control-library/issues/356) plans a
+wider band and five-minute means for AHU-0002 and AHU-0003. A small deviation,
+beyond the 2.0 °C of AHU-0028 but inside the wider band, will then show AHU-0028
+alone, without a direction.
 
 ### Host requirements
 
 Host obligations, not graph-verified behaviour (the stamp covers graph replay
 only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
-unknown mode/fan/freeze states; suppressor
-active/missing/stale/unstamped/recovered; sensor identity/location.
+unknown mode/fan/freeze states; sensor identity/location.
 
 **Evidence.** Record the physical oat/rat/mat sensor identities, locations (MAT
 stratification/sun exposure) and uncertainties; the combined tolerance assumes
 that commissioned set. Fan-running and freeze-protection states come from
 sequence/proof devices, never from the temperatures under test.
 
-**State.** Eligibility loss (gate, invalid/stale samples, suppression)
-withholds the verdict and discards persistence; the full delay re-runs on
-resumption. Rebinding starts a new instance; state is never carried across.
-Suppressor: only an AHU-0028 instance bound to this unit's own oat/rat/mat at
-its stamped content id, gates met and inputs fresh, may suppress; while it
-asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
-missing, stale, draft, or differently-stamped suppressor has no authority:
-verdict NO_EVAL (suppressor unavailable), never OK and never a valid
-suppression. On its fresh recovery this rule restarts persistence;
-pre-suppression ticks never count.
+**State.** Eligibility loss (gate or invalid/stale samples) withholds the
+verdict and discards persistence; the full delay re-runs on resumption.
+Rebinding starts a new instance; state is never carried across. An AHU-0028
+alarm is not an eligibility loss: this rule keeps its timer and its verdict
+beside it, and needs no AHU-0028 instance to be evaluated.
 
 **Verdict.** FAULT only from an eligible evaluation. Unknown mixing/fan/freeze
 state → NO_EVAL, not healthy.
