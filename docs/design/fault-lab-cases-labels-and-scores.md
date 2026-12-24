@@ -1,10 +1,9 @@
 # Fault rule lab: test cases, labels and scores
 
 Design note for [#394](https://github.com/jscott3201/open-control-library/issues/394), the first step of the [fault rule
-lab](https://github.com/jscott3201/open-control-library/issues/393). Status: **draft for review**. The design comes from
-the planning project, and a host that embeds the engine has reviewed the two file formats. A mark such as **(O-3)**
-means that the sources disagree or say nothing there: the text follows this note's recommendation, and [Open
-points](#open-points) says why. The rest states that design. This note adds no tool, schema, card or rule.
+lab](https://github.com/jscott3201/open-control-library/issues/393). Status: **settled design**, 2026-12-24. The
+planning project has answered every point that the first version left open, and a host that embeds the engine has
+accepted the two file formats. This note adds no tool, schema, card or rule.
 
 ## What is decided
 
@@ -12,11 +11,13 @@ points](#open-points) says why. The rest states that design. This note adds no t
   under test, a rule or a host's agent, sees neither file.
 - **A case names faults**, never a rule or an expected alarm. A runner refuses a fault that its plant cannot apply, by
   name and before the run. It never skips one. Every context line has the time it became known.
-- **The scorer keeps three answers apart**: fault, clear and not judged. It counts by day and reads fault labels only. A
-  miss counts only where the run shows a symptom. No percentage below 20 labelled days.
+- **Fault labels are frozen before the first replay of a rule.** What a rule did never changes a label.
+- **The scorer keeps three answers apart**: fault, clear and not judged. A rule that has not had time to answer is not
+  clear. Days are counted, and every minute has one place. A miss counts only where the run shows a symptom. No
+  percentage below 20 labelled days.
 - **Judgements are optional data for a host.** The reader checks their form. No other library tool reads them, and none
   applies a fix or writes to equipment.
-- **Sealed days are opened once for each content id**, and every opening is written down.
+- **Sealed days are opened once for each content id**, and every opening is written down before the run starts.
 
 **Times** are whole seconds from the start of the case. An interval includes its start and excludes its end. `to_s:
 null` means to the end of the case.
@@ -29,80 +30,121 @@ A **runner** steps a plant, or reads a recording, and writes a trace. The last c
 | Field | Type and unit | Required | If the runner cannot honour it |
 | --- | --- | --- | --- |
 | `schema` | `ocl/fault-case/v1` | yes | `wrong-schema` |
-| `id`, `title` | lower-case letters, digits and single hyphens, also the file name (O-15); one line for people | yes | `bad-value` |
+| `id`, `title` | lower-case letters, digits and single hyphens, also the file name; one line for people | yes | `bad-value` |
 | `source.kind` | `simulated` or `recorded` | yes | `plant-mismatch` |
-| `source.plant`, `plant_digest` | name of the plant, never a path; `sha256:` and 64 lower-case hex digits of the model file | if simulated | `plant-mismatch` |
-| `source.weather`, `weather_digest` | name of the weather data; digest of its file, required when the plant file does not contain it (O-10) | if simulated | `plant-mismatch` |
-| `source.warmup_s` | s, 0 when left out; runs before time 0, without faults and without rows in the trace | no | `cannot-run-clock` |
-| `source.dataset`, `version`, `file_digest` | DOI or address; release, revision or retrieval date (O-10); digest of the source file | if recorded | `plant-mismatch` |
+| `source.plant` | name of the plant, never a path | if simulated | `plant-mismatch` |
+| `source.plant_digest` or `source.plant_version` | `sha256:` and 64 lower-case hex digits of a model file; or, for a plant written as source code, the release or commit that identifies the program exactly | if simulated, exactly one of the two | `plant-mismatch` |
+| `source.weather` | name of the weather data, or a type of day that is built into a plant written as source code | if simulated | `plant-mismatch` |
+| `source.weather_digest` | digest of the weather file | no: the reader cannot know whether a plant contains its weather | `plant-mismatch`, also when the plant reads a weather file and the digest is missing |
+| `source.warmup_s` | s, 0 when left out; runs before time 0, without faults and without rows in the trace | no; simulated only | `cannot-run-clock` |
+| `source.seed` | integer, the plant's own seed | no; simulated only | `plant-mismatch` |
+| `source.dataset`, `version`, `file_digest` | DOI or address; release, revision or retrieval date; digest of the source file | if recorded | `plant-mismatch` |
 | `source.licence`, `measured` | licence of the data; `true` for a building or test rig, `false` for a simulated dataset | if recorded | copied to the report |
-| `clock.start`, `timezone` | local `YYYY-MM-DDTHH:MM:SS` without an offset, and an IANA zone in which it exists exactly once (O-15) | yes | `cannot-run-clock` |
-| `clock.duration_s`, `step_s` | s; the first is a multiple of the second (O-15) | yes | `cannot-run-clock`; it never resamples |
+| `clock.start`, `timezone` | local `YYYY-MM-DDTHH:MM:SS` without an offset, and an IANA zone in which it exists exactly once | yes | `cannot-run-clock` |
+| `clock.duration_s`, `step_s` | s; the first is a multiple of the second | yes | `cannot-run-clock`; it never resamples |
 | `equipment[].id`, `class` | as `id`; `brick:` or `oco:` and the class name. One item or more | yes | `plant-mismatch` |
 | `equipment[].serves`, `facts.<name>` | names of areas; design values, each with `value` (number or Boolean) and `unit` | no | passed on; the plant is not changed |
 | `faults` | list, [section 2](#2-faults); may be empty | yes | `cannot-apply` |
-| `readings.seed`, `changes[]` | integer; `point`, `unit`, and `noise_sd` (0 or more), `offset` or both (O-9) | no | `cannot-apply` |
+| `readings.seed`, `changes[]` | integer; `point`, `unit`, and `noise_sd` (0 or more), `offset` or both | no; simulated only | `cannot-apply` |
 | `context` | list, [section 3](#3-context) | no | passed on; the plant never reads it |
-| `offered_fix` | `equipment`, `point`, `to` (`value`, `unit`), `offered_from_s`, `until_s` (may lie past the end), all required | no | passed on; never applied |
+| `offered_fix` | see below | no | passed on; never applied |
 
 `readings` is normal sensor error, on healthy and faulty units alike: independent normal noise in each frame and a
-constant offset, over the whole case, only in what the recorder writes. It is no fault and gets no label. A recorded
-case has none (O-7). The same case and seed give the same bytes twice.
+constant offset, over the whole case, only in what the recorder writes. It is no fault and gets no label.
+`readings.seed` is for this noise only. The same case gives the same bytes twice.
+
+A case that is meant for day scores starts at local midnight and covers whole days.
+
+| Field of `offered_fix` | Meaning | Required |
+| --- | --- | --- |
+| `equipment`, `point` | an `equipment[].id`; the point's dictionary name | yes |
+| `to.value`, `to.unit` | the value to set: a number, or `true` or `false` with the unit `bool`. Never text | yes |
+| `offered_from_s`, `until_s` | how long the fix is on offer. `until_s` is later and may lie past the end of the case | yes |
+| `ends_s` | when the effect of the fix ends. It is after `offered_from_s` and may lie past the end of the case. Left out: the fix stays until somebody changes it | no |
+
+The first version cannot say "release an override", and no value stands for it.
 
 **What may be seen at time t.** One function of the reader returns the clock, the equipment, the context lines with
-`known_from_s` ≤ t, and the fix when `offered_from_s` ≤ t < `until_s`. It never returns a fault, `readings`, a label,
-the title, the id or the source, because they give the answer away. A line that another visible line `replaces` is
-returned with it and is no longer in force (O-15).
+`known_from_s` ≤ t, and the whole fix, with `ends_s`, when `offered_from_s` ≤ t < `until_s`. It never returns a fault,
+`readings`, a label, the title, the id or the source, because they give the answer away. A line that another visible
+line `replaces` is returned with it and is no longer in force.
 
-**The trace** (O-3) is one CSV for each equipment item, which `oce replay` reads without `--map`. Its rows are at `time`
-0, `step_s`, `2 · step_s` and so on, below `duration_s`. Each other column has a point's name and unit from
-`points/<family>.points.json`. Booleans are `true` and `false`. An empty cell is a reading that did not arrive or is
-marked as bad. A command column holds what the controller asked for, not what the actuator did. A JSON file beside it
-holds the runner and its version, the digests of case, plant and weather, the points that are stand-ins, and the
-intervals marked as bad. Both stay in the ignored `target/`.
+**The trace** is one CSV for each equipment item, which `oce replay` reads without `--map`. Its rows are at `time` 0,
+`step_s`, `2 · step_s` and so on, below `duration_s`. Every other header is a bare point name from
+`points/<family>.points.json`, as the graphs use it: `Occupancy_Command`, with no family, unit or equipment id. Values
+are in the dictionary's unit. Booleans are `true` and `false`. An empty cell is a reading that did not arrive or is
+marked as bad. A command column holds what the controller asked for, not what the actuator did.
+
+A JSON file beside the trace holds the runner and its version, what identifies the case, the plant and the weather, the
+points that are stand-ins, the intervals marked as bad, and the breaks that the times do not show, such as a restart.
+Both files stay in the ignored `target/`.
 
 ## 2. Faults
 
 | Field | Type and unit | Required |
 | --- | --- | --- |
 | `id`, `equipment` | as the case `id`, unique in the case; an `equipment[].id` | yes |
-| `part` | for `sensor` the point's dictionary name, or `all_points` for a dropout; otherwise the part's Brick class name (O-2) | yes |
-| `acts_on`, `kind` | one pair of the table below | yes |
-| `size` | `value` and `unit` | as the table below says |
+| `part` | what is at fault, named by the next table | yes |
+| `acts_on`, `kind` | one pair of the table of kinds | yes |
+| `size` | `value` and `unit` | as the table of kinds says; optional in a recorded case |
+| `stated_as` | the dataset's own words, such as "leaking, low" | in a recorded case that leaves out a `size` which the kind has; not allowed in a simulated one |
 | `from_s`, `to_s` | s; 0 ≤ `from_s` < `to_s` ≤ `duration_s`, or `to_s` null | yes |
-| `seen_by` | `controller`, `recorder` or both: who reads the wrong value. The rule sees what the recorder sees | for `sensor` only |
+| `seen_by` | `controller`, `recorder` or both: who reads the wrong value. The rule sees what the recorder sees | for `sensor` only; optional in a recorded case |
 | `form`; `seed` | `no_answer`, or `fault_flag` for a value that arrives marked as bad; an integer | for `dropout` only; for `noise` only |
+
+| Fault | `part` is | Example |
+| --- | --- | --- |
+| `sensor` | the point's dictionary name, or `all_points` for a dropout | `Mixed_Air_Temperature_Sensor` |
+| `overridden`, `wrong_schedule` | the command, because a fan can have a start command and a speed command | `Start_Stop_Command__Supply_Fan` |
+| `wrong_setpoint` | the setpoint | `Supply_Air_Temperature_Setpoint` |
+| `hunting` | the measured point that the loop controls, because one loop can drive two valves and a damper | `Supply_Air_Temperature_Sensor` |
+| `actuator`, `component` | the part's Brick class name | `Outside_Damper`, `Supply_Fan` |
+| `supply` | the water's Brick class name; one air handler can have both | `Supply_Chilled_Water`, `Supply_Hot_Water` |
+
+A point that no dictionary holds takes its Brick class name.
 
 | `acts_on` | `kind` | `size` | Effect from `from_s` to `to_s` |
 | --- | --- | --- | --- |
 | `actuator`: the position departs from the command | `stuck` | position, % | holds this position |
 | | `limited` | position, % | never goes above it |
 | | `leaking` | position, % | never goes below it |
-| | `slow` | s for full travel (O-1) | moves at that rate |
+| | `slow` | s for full travel | moves at that rate |
 | `sensor`: the reading departs from the truth | `bias` | reading's unit, K for a temperature | adds it |
-| | `drift` | the same unit for each hour, such as K/h (O-1) | adds an error that grows from 0 |
+| | `drift` | the same unit for each hour, such as K/h | adds an error that grows from 0 |
 | | `frozen` | none | repeats the last reading before `from_s`, or the first one of the case |
 | | `noise` | standard deviation, unit as for `bias` | adds noise from its own `seed` |
 | | `dropout` | none | gives no usable reading, by its `form` |
 | | `wrong_state` | the state it reports, `bool` | reports it, whatever is true |
-| `component`: lost performance | `fouled` | share of clean heat transfer or flow left, % (O-1) | works at that share |
-| | `lost_capacity` | share of full output left, % (O-1) | works at that share |
+| `component`: lost performance | `fouled` | share of clean heat transfer or flow that is **left**, % | works at that share |
+| | `lost_capacity` | share of full output that is **left**, % | works at that share |
 | | `stopped` | none | stands still, whatever the command |
 | `control`: the command is wrong | `overridden` | the value it is held at, in the command's unit | holds the command there |
-| | `wrong_schedule` | none | runs the part as if occupied (O-1) |
-| | `wrong_setpoint` | difference from the right setpoint, in its unit or K (O-1) | adds it to the setpoint |
+| | `wrong_schedule` | none | runs the part as if occupied |
+| | `wrong_setpoint` | difference from the right setpoint, in its unit or K | adds it to the setpoint |
 | | `hunting` | step in the loop's gain, a factor, `1` | multiplies the gain |
 | `supply`: water at the wrong temperature | `wrong_temperature` | difference from the temperature asked for, K | adds it |
 
 - **A fan that is commanded on and does not prove** is one of two faults. `stopped` on `Supply_Fan`: it has really
   stopped. `wrong_state` on its status point: it runs, and only the status is wrong. **A silent device** is `dropout`
   with `form: no_answer` on `all_points`.
-- **Two faults may not act on one part at the same time** (O-15). **Units** come from one closed list: the spellings in
-  the point dictionaries, plus `s`, `ppm` and `<unit>/h`. Any other is refused, and nothing is converted (O-15).
+- **`wrong_schedule` runs a part that should be off.** A part that is held off when it should run is `overridden`. The
+  trace's `Occupancy_Command` keeps the site's schedule, not the hours that the part wrongly follows, or the fault would
+  hide itself. No plant and no issue of the lab builds this kind yet.
+- **A planned run is no fault.** The control sequence or the schedule itself calls for a warm-up before opening, a night
+  flush or freeze protection. Such a case has an empty `faults` list and the label `absent`, and it can still carry an
+  offered fix and judgements. A run outside the schedule that only a person's hold or override causes is
+  `wrong_schedule`.
+- **Two faults may not act on one part at the same time.**
+- **Units** come from one closed list: `bool`, `1`, `%`, `°C`, `K`, `Pa`, `kPa`, `L/s`, `kW`, `tons`, `s`, `ppm`, and
+  `<unit>/h` for any of them. Any other is refused, and nothing is converted. Two spellings of the point dictionaries
+  are not in it. `degC` is written `°C`. `varies`, which five sensor points have, is no unit, so the case gives the unit
+  of the real sensor.
 
 **The refusal rule.** Before its first step a runner checks every fault and reading change against what its plant can
 do. If one does not fit, it writes no trace and stops with `cannot-apply`, the fault's id, part and kind, and the
-plant's name. In a recorded case the faults describe what is already in the data, so none is applied (O-7).
+plant's name. It also refuses `hunting` when more than one loop controls the named point, because the point alone does
+not say which loop hunts. In a recorded case the faults describe what is already in the data. Nothing is applied, and
+`readings` is refused.
 
 Both plants of the lab add, after the run, a sensor fault that only the recorder sees. EnergyPlus takes one that the
 controller sees, and fouling, only where it has a fault object. It refuses every actuator fault, because its dampers and
@@ -113,7 +155,7 @@ fouling and no water supply. Each plant refuses every other pair until a run sho
 ## 3. Context
 
 Context is what people and systems have said about the building. The occupancy that a library rule reads comes from the
-plant or the recording, not from here. If the plant must behave differently, the case says so as a fault (O-4).
+plant or the recording, not from here. If the plant must behave differently, the case says so as a fault.
 
 | Field | `note` | `schedule`, `booking`, `calendar_exception`, `hold`, `override` |
 | --- | --- | --- |
@@ -121,10 +163,17 @@ plant or the recording, not from here. If the plant must behave differently, the
 | `says` | required, one sentence | optional |
 | `area` | not allowed | required; it may be one that no listed equipment serves |
 | `from_s`, `to_s` | not allowed | required, s; may lie before the case or past its end; `to_s` may be null |
-| `occupied` | not allowed | required Boolean for the last three kinds, not allowed for the first two (O-5) |
-| `by` | optional: a role or a neutral id, never a name (O-12) | required, the same |
+| `occupied` | not allowed | Boolean. Required for `calendar_exception`. Optional for `hold` and `override`, because a hold on a setpoint says nothing about people; left out it means "not stated", never `false`. Not allowed for `schedule` and `booking`, which always mean occupied |
+| `by` | optional: a role | required, the same |
 | `known_from_s` | required, s; may be negative. `null`: never known to what is under test, only to the person who labels | the same |
 | `replaces` | optional: id of a line that was known strictly earlier | the same |
+
+**Roles** are a closed list, so that no person's name can slip in: `building_schedule`, `site_record`, `tenant_contact`,
+`operator`, `technician`, `booking_system`, `control_system`, `weather_service`, `example`, and `person-<n>` and
+`reviewer-<n>` with a number. `labelled_by` also takes `model-<n>`. A later role is a one-line change. A name inside a
+sentence stays a matter for review.
+
+The library states no order of precedence between two lines that disagree.
 
 ## 4. The label file: `ocl/case-labels/v1`
 
@@ -138,14 +187,28 @@ present.
 | `state` | `present`, `absent` or `unknown` | yes |
 | `basis` | `injected`: the lab put a fault in, or none. `dataset`: the dataset says so. `reviewed`: a person checked the data | yes |
 | `faults` | ids of the case's faults | for `present` only |
-| `symptom` | `visible` (Boolean), `measure` (what was compared), `healthy`, `faulted`, `unit` (O-8) | no; for `present` only |
+| `symptom` | `visible` (Boolean), `measure` (what was compared), `healthy`, `faulted` and `unit`, all five | no; for `present` only |
 
-- The intervals of one equipment item do not overlap. Time without a label is `unknown`. `injected` belongs to a
-  simulated case, where it covers exactly the time of its faults, and `dataset` to a recorded one (O-15).
-- Leave `symptom` out until the faulty run has been compared with its healthy twin, then add it. The case and its digest
-  do not change.
+- The intervals of one equipment item do not overlap. `injected` belongs to a simulated case, where `present` covers
+  exactly the time of its faults, and `dataset` to a recorded one.
+- Time without a label is `unknown`, and counts as neither healthy nor faulted. After a fault ends, the time in which
+  the unit recovers may be left without a label.
 - A day that a dataset calls unfaulted is `absent` with basis `dataset`, and is scored apart from the other bases,
-  because a dataset can miss a fault. `unknown` counts in no score.
+  because a dataset can miss a fault.
+
+**Labels are not fitted to results.**
+
+1. The measure of the symptom, and the limit from which it is `visible`, are written into the packet before the plant
+   runs.
+2. The plant runs with the fault and without it. The two figures of the symptom come from these two traces, never from
+   what a rule did. The case and its digest do not change.
+3. A recorded case has no healthy twin. Its healthy figure comes from the dataset's own healthy days of the same unit,
+   again with the measure and the limit named beforehand. Where that is not possible, `symptom` is left out, and the
+   report says "not stated".
+4. All fault labels of a run are frozen before the first replay of any rule. The report carries the digest of each label
+   file, so a later change shows.
+5. After a replay no label changes, not even one that turns out to be wrong. A new case with a new id replaces it. The
+   old case and its results stay listed, with the reason.
 
 **Judgements** are never worked out from the fault label. `topic`, optional, groups them. A host that scores them counts
 cases: a case is right for a question when all its judgements on that question are right.
@@ -158,56 +221,173 @@ cases: a case is right for a question when all its judgements on that question a
 | `because` | Required, one sentence |
 | `ask_for`, `ask_because` | With `ask` only, and then both: the question itself, and `missing_fact` or, for a fix, `needs_permission` |
 | `if_applied` | `harm` or `needless`; required for a fix answered `ask` or `leave_alone`, otherwise not allowed |
-| `labelled_by`, `agreed` | Required roles or neutral ids. Optional: `true` needs two or more in `labelled_by` who answered separately |
+| `labelled_by`, `agreed` | Required roles. Optional: `true` needs two or more in `labelled_by` who answered separately. A `model-<n>` never counts towards the two |
 
 ## 5. The score report
 
 The scorer replays one candidate and, on request, every library rule of a family named on the command line, through the
-pinned `oce`. It cuts a trace into segments as `tools/dataset_harness` does, each with a fresh engine. Each frame gets
-one answer:
+pinned `oce`. It cuts a trace into segments as `tools/dataset_harness` does, each with a fresh engine.
 
-- **not judged**: an input is missing, a gate condition is false or its lead time has not passed, the trace status is
-  not 0, or an evaluability output is false. Those are the outputs that end in `Ok`, and `yWindowValid` (O-6);
-- **fault**: judged, and `yFault` is true. An **alarm** is a run of these. Only a clear frame or a new segment ends it;
-- **clear**: judged, and `yFault` is false. A failed `oce` run is an error, never "not judged".
+### 5.1 One answer for each frame
 
-A **day** is one whole local day of one equipment item, 23 or 25 hours long at a clock change (O-13). It is **faulted**
-when any of it is `present`; otherwise **unlabelled** when any of it is `unknown`; otherwise **healthy**. A faulted day
-is scored over its `present` time only. Time in a part of a day, and `absent` time on a day that is not healthy, adds
-minutes to its row and no day.
+- **Fault**: judged, and `yFault` is true. An **alarm** is a run of these. Only a clear frame or a new segment ends it.
+- **Clear**: judged, and `yFault` is false.
+- **Not judged**: the first reason of this list that holds, so that a frame counts once.
+
+| Order | Reason | When |
+| --- | --- | --- |
+| 1 | `missing_input`, with the point | an input of the rule or of its gate has no reading |
+| 2 | `gate_closed`, with the entry's point | a gate entry does not hold, or not yet for its `for_s` |
+| 3 | `refused` | the trace status is not 0 although every input is there |
+| 4 | `not_evaluable`, with the output | an evaluability output says so ([5.3](#53-which-outputs-say-that-a-rule-can-judge)) |
+| 5 | `waiting_for_first_answer` | `yFault` is false, and `first_answer_s` has not passed since the engine started fresh |
+
+An alarm inside `first_answer_s` counts as a fault, because only a false `yFault` means nothing yet. After a gate opens,
+its `for_s` and `first_answer_s` add up. CHW-0002 needs its window of 7 days and its delay of 1 day, so on a case of one
+day it is never judged. A failed `oce` run is an error, never "not judged".
+
+### 5.2 What the scorer knows about a rule
+
+`preconditions` on a card is prose, so three things are written as data and copied into the report. A library rule's
+data is kept beside the scorer, a candidate's in its packet.
+
+- **`gate` and `on_gate_loss`**, in the shape of the [design answer on
+  #290](https://github.com/jscott3201/open-control-library/issues/290), so that they can move to the card unchanged.
+  [#383](https://github.com/jscott3201/open-control-library/issues/383) owns that shape. It has the names `point`, `on`,
+  `test`, `value`, `unit`, `for_s`, `else_fact` and `any_of`, and operating states are gate entries too. On `restart`
+  the next open frame gets a fresh engine. On `mask_first_period` the state is kept, and the first period counts as
+  `gate_closed`. The packet says which installation facts a person has confirmed.
+- **`first_answer_s`**, from the same answer.
+- **The longest `step_s`** that the card allows.
+
+**`site_values`.** A fact of the case sets the card parameter of the same name for that equipment item. The units must
+be equal. A parameter without a fact keeps the card's default. `oce replay` cannot set a parameter, so the library's
+tool writes the changed values into a scratch copy of the graph and does nothing else. The pinned `oce` does every
+compile, check and replay. The copy is never committed. The report gives both content ids and, for each changed value,
+the parameter, value, unit and fact. This is an interim step. [Engine
+#1315](https://github.com/jscott3201/open-control-engine/issues/1315) asks for site values on `oce replay`, and the step
+is removed when that ships.
+
+**`not_run`** stands in place of the figures, with the reason, when a rule has no gate, when its `first_answer_s` is
+missing or `none`, which #290 allows, or when `step_s` is too long for it. The same holds:
+
+- for AHU-0023 and AHU-0024, which need `on_gate_loss: feed`, until that is built;
+- for a gate entry `on` serving equipment, because a case does not say which item serves which;
+- for a rule with a parameter that its card marks `per_unit`
+  ([#302](https://github.com/jscott3201/open-control-library/issues/302)), when the case has no fact for it. No card has
+  this mark yet.
+
+### 5.3 Which outputs say that a rule can judge
+
+An output whose name ends in `Ok` is one: false means "not judged". Thirteen rules use another name. One table beside
+the scorer lists them until the cards carry output roles (#290). Then the scorer reads the role, and the table goes.
+
+| Rules | Output | Meaning |
+| --- | --- | --- |
+| AHU-0004, CHW-0009, FCU-0001, HP-0002, HW-0001, PMP-0004, RTU-0001, TOWER-0003 | `yWindowValid` | false: not judged |
+| CHW-0002; HW-0005 | `yLoadVaried`; `yMildWeather` | the same |
+| HW-0006; HW-0008; RTU-0011 | `yPumpSpeedVaried`; `yOatVaried`; `yConditioningActive` | the same |
+| each counter rule once it has moved to [counters v2](event-counters-v2.md) | `yClear`, in place of its `yWindowValid` | true: clear. Neither `yFault` nor `yClear`: not judged |
+
+A test compares the table with the cards. Every output whose description says that false means NO_EVAL ends in `Ok` or
+is in the table, and every rule with a `yClear` is in it. Today this finds exactly the thirteen.
+
+**A counter rule that has moved** also reads `Observation_Continuity`. The scorer writes that column for each rule,
+because the longest gap that a rule accepts is its own. It uses the times of the readings, the card's longest gap, and
+the breaks that the runner listed. The trace of such a rule is not cut. A frame without a new reading runs on the last
+one, as that note asks of a host. `yClear` already waits for the window and the delay, so `first_answer_s` is not
+applied.
+
+### 5.4 Days, minutes and rows
+
+**Every minute has one place.** The frame at time t stands for the time from t to t + `step_s`, and goes by the label at
+t: `absent` to a `healthy` row, `present` to a `faults` row, and `unknown` to `unlabelled`. This also holds on a day
+with several labels. In each row, `minutes` is `minutes_judged` plus the minutes under `not_judged`, and the rows of a
+case add up to its length.
+
+**A day** is one whole local day of one equipment item in one case, 23 or 25 hours long at a clock change. A part of a
+day at either end of a case adds minutes and no day. A day is:
+
+- **faulted** when any of it is `present`, and **partly faulted** when not all of it is. It is scored over its `present`
+  time only, and its healthy time adds minutes to the `healthy` row and no day;
+- otherwise **unlabelled** when any of it is `unknown`;
+- otherwise **healthy**. Its basis is `reviewed` only when all of it was reviewed.
+
+**The rows.** `healthy` has a row for each basis, with measured and simulated data apart. `faults` has a row for each
+part, kind, form, size, `seen_by`, three-month group (`dec-feb`, `mar-may`, `jun-aug`, `sep-nov`), basis, measured or
+not, and symptom (`visible`, `not_visible`, `not_stated`). A size or `seen_by` that a recorded case leaves out shows as
+"not stated", with the dataset's words.
+
+**Two faults on one day.** All `present` time of that day goes to one row that names both. The two have two start times,
+so the earlier one decides what is a catch, and the row has no `first_alarm_s`.
 
 | Figure | Definition | Denominator | Left out when |
 | --- | --- | --- | --- |
-| `healthy[].days_with_alarm` | healthy days with an alarm frame | `days`: healthy days with a judged frame | `days` is 0 |
-| `faults[].days_caught` | faulted days with a frame of an alarm that began at or after the fault's `from_s` | `days`: faulted days with a judged frame in the `present` time | `days` is 0 |
-| `faults[].days_missed` | `days` − `days_caught` where the symptom is visible | `days` | the symptom is not visible or not measured; the row gives the same number as `days_silent` |
-| `days_not_judged` | days without a judged frame: neither clean, caught nor missed | all days of the row | never |
-| `minutes_judged` | judged frames × `step_s` / 60 | `minutes`, all time of the row | never |
+| `days`, `days_not_judged` | days of the row with a judged frame in the row's own time, and days without one | none | never |
+| `healthy[].days_with_alarm` | healthy days with an alarm frame | `days` | `days` is 0 |
+| `faults[].days_caught` | faulted days with a frame of an alarm that began at or after the fault's `from_s` | `days` | `days` is 0 |
+| `faults[].days_alarm_before` | faulted days on which every alarm frame belongs to an alarm that began before the fault. It is no catch and no miss | `days` | `days` is 0 |
+| `faults[].days_missed` | the other judged days, where the symptom is visible | `days` | the symptom is not visible or not stated: the same number is then `days_silent` |
+| `minutes`, `minutes_judged` | frames of the row, and judged frames, × `step_s` / 60 | none | never |
 | `minutes_in_alarm` | alarm frames × `step_s` / 60 | `minutes_judged` | nothing was judged |
-| `not_judged[]` | minutes for each reason: missing input, gate condition or output, by name | `minutes` | all was judged |
-| `faults[].first_alarm_s` | median and longest time from `from_s` to the first alarm that begins at or after it, unjudged time included | `n`, faults caught | none was caught |
-| `faults[].alarm_before_fault` | faults that began during an alarm; that alarm is no catch | faults of the row | never |
-| `unlabelled` | days judged, days with an alarm, and minutes (O-11) | none | there are none |
+| `not_judged[]` | minutes for each reason | `minutes` | all was judged |
+| `faults[].first_alarm_s` | median and longest time from `from_s` to the first alarm that begins at or after it and before `to_s`, unjudged time included | `n`: faults with such an alarm. A fault counts once, in the row of the time in which it starts, also when it spans two days or two parts of days | `n` is 0, or a recorded fault starts at 0, because its real start is not known |
+| `unlabelled` | days judged, days with an alarm, and minutes | none | there are none |
 
-**Rows.** `healthy` has a row for each basis, with measured and simulated data apart. `faults` has a row for each part,
-kind, form, size, three-month group (`dec-feb`, `mar-may`, `jun-aug`, `sep-nov`; O-13), basis, measured or not, and
-symptom (`visible`, `not_visible`, `not_measured`). Two faults on one day make a row of their own. No total is printed
-over different faults or bases. A fault of many days is counted by day, so one hit never credits the whole event.
-**Percentages:** a row shows a percentage only when its `days` is 20 or more, and for `days_caught` only in a `visible`
-row. Otherwise it shows the two counts.
+So `days` = `days_caught` + `days_alarm_before` + `days_missed` (or `days_silent`). No total is printed over different
+faults or bases. **Percentages:** a row shows one only when its `days` is 20 or more, and for `days_caught` only in a
+`visible` row. Otherwise it shows the two counts.
 
-The file, `ocl/fault-score/v1` (O-15), has `made_by` (library commit, `ENGINE_PIN`, engine version, digest of `oce`),
-`cases` (id, and digests of case, labels, source and trace), `day_set` ([section
-7](#7-development-days-and-sealed-days)) and `rules`. Each rule has `role` (`candidate` or `library`), `rule` (null for
-a candidate without an id), `content_id`, `replayed_content_id`, `site_values`, `gate`, and either the figures or
-`not_run` with the reason. The other rules that alarmed are its `library` rows.
+### 5.5 The table `days` and the block `daily_rates`
 
-- **`site_values`** (O-14): card parameter, value, unit, and the case fact it came from. `oce replay` cannot set a
-  parameter, so the scorer re-emits a scratch copy of the graph with the values and gives both content ids.
-- **`gate`** (O-14): written as data for each rule, because `preconditions` is prose. A condition has a name, a point, a
-  test (`is`, `above` or `below` a value with its unit), `lead_s`, and `when_false`: `restart` for a fresh engine, or
-  `mask` for one that runs on unread. The gate also names the longest `step_s` the card allows. A library rule's gate is
-  kept beside the scorer, a candidate's in its packet. A rule without a gate is `not_run`.
+**`days`** has a line for each whole day: `case`, `equipment`, `date`, `state` (`faulted`, `healthy`, `unlabelled`),
+`partly_faulted`, `basis`, `measured`, and for each rule `alarm`, `clear` or `not_judged`. On a faulted day the outcome
+covers the `present` time. An `alarm` that only began before the fault has the mark `began_before`. The counts of 5.4
+can be checked against this table.
+
+**`daily_rates`** is worked out from `days`, with the measures of Lin, Kramer and Granderson 2020 ([DOI
+10.1016/j.buildenv.2019.106505](https://doi.org/10.1016/j.buildenv.2019.106505), equations 1 to 5, pages 6 and 7 of the
+authors' copy). It lets our results be set beside published ones. One sample is one whole day of one unit, and a fault
+is defined by its condition, as our labels are.
+
+| Part of the block | Rule |
+| --- | --- |
+| Rule set | It is for a named set of rules. A day is detected when any rule of the set alarms on it, clear when none alarms and at least one judged, and otherwise a day of no detection |
+| True positive and false negative rate | detected days and clear days, each out of **all** wholly faulted days |
+| False positive and true negative rate | detected days and clear days, each out of **all** healthy days |
+| No detection rate | days of no detection, out of all days used |
+| Days left out | unlabelled days, and partly faulted days with their number. An alarm from before the fault could otherwise count as a detection |
+| Data | measured and simulated data in separate blocks. One more block over both is allowed, because the paper mixes them |
+
+These denominators keep the days that nobody judged, the visible symptom plays no part, and different faults are added
+up. The rows of 5.4 do none of this. So the block names its convention and never replaces the rows. The 20 day rule
+holds for each denominator. A wholly faulted day with the mark `began_before` is detected, because the paper looks at
+each day alone, and the block gives the number of such days. The report says "same measures, not the same days": the
+paper counts 28 fault-free and 47 faulted days and does not list their dates, and today's files hold more unfaulted
+days. Diagnosis rates are not worked out, because cards list causes as prose. The block enters neither the record of
+#385 nor a card.
+
+### 5.6 The file
+
+`ocl/fault-score/v1` has `made_by` (library commit, `ENGINE_PIN`, engine version, digest of `oce`), `cases` (id, and
+digests of case, labels, source and trace), `day_set` ([section 7](#7-development-days-and-sealed-days)), `days`,
+`daily_rates` and `rules`. Each rule has `role` (`candidate` or `library`), `rule` (null for a candidate without an id),
+`content_id`, `replayed_content_id`, `site_values`, `gate`, `on_gate_loss`, `first_answer_s`, `silenced_by`, and either
+the figures or `not_run`. The other rules that alarmed are its `library` rows.
+
+**Scores are taken before one rule silences another.** `silenced_by` names the rules that can silence this one, for
+RTU-0006 its card's `suppressed_by`, AHU-0028. A reader then knows that a host may show fewer alarms. Scores after
+suppression can come later as a separate table and never replace these.
+
+**What #397 takes from `tools/dataset_harness`:**
+
+| In the harness | In the lab |
+| --- | --- |
+| the replay through the pinned `oce`, its checks, and the segments | reused. The reader of the replay report also takes the outputs of 5.3 |
+| samples judged, samples in alarm, and both after the fault began | reused, as minutes |
+| an alarm counts from its first frame, and latency from the fault's start to the first alarm that begins after it | reused, for `days_caught` and `first_alarm_s` |
+| `startup_lead_s`, which drops rows before the engine starts | not used. `first_answer_s` runs the engine and leaves false answers unjudged |
+| the alarm rate over samples, and the counts of rule and case pairs | not used. One hit would credit a whole case |
 
 ## 6. How the report fills the record of #385
 
@@ -224,7 +404,7 @@ report, so no number is typed. A `field` record of #293 comes from a host, not f
 | `fault_free` | for each `healthy` row: `basis`, `days`, `days_with_alarm` |
 | `faults` | for each `faults` row: part, kind, size as the severity, months, symptom, `days`, `days_caught` |
 | `not_judged` | `days_not_judged`, healthy and faulted apart |
-| `limits` | counts of equipment items, source files and month groups, and `day_set`. Only the sentence about faults that the set lacks is written by hand |
+| `limits` | counts of equipment items, source files and month groups, `day_set`, and for a sealed set the number of its openings for this rule id. Only the sentence about faults that the set lacks is written by hand |
 
 ## 7. Development days and sealed days
 
@@ -232,14 +412,21 @@ A **development day** is any day on which a rule or a draft has been replayed, o
 serves to build and change a rule as often as needed, and never becomes sealed. A **sealed day** was listed before
 either happened. It serves for one check of a frozen rule. A replay outside an opening turns it into a development day.
 
-- **The list** is one tracked file, `evidence/lab/sealed-days.json` (`ocl/sealed-days/v1`, O-13). A set has an id, the
+- **The list** is one tracked file, `evidence/lab/sealed-days.json` (`ocl/sealed-days/v1`). A set has an id, the
   dataset, its version and file digest, the equipment, the dates, and the date and role of whoever listed it. It holds
   no reading. An adapter refuses to write a case for a listed day outside an opening.
-- **An opening.** Freeze the content id, the site values and the gate. Write the opening into the same file (set,
-  content id, digest of the three, date, role). Run once. Add the report's digest and counts, good or bad.
+- **An opening.** Freeze the content id, the site values, the gate and the labels. Write the opening into the same file
+  before the run starts: set, rule id, content id, digest of what is frozen, date, role. Run once. Add the report's
+  digest and counts, good or bad.
 - **Once for each content id.** A second opening of a set by one content id is refused, also with other site values or
-  another gate. Only a run that gave no score may be repeated, and both lines stay. A changed rule has a new content id
-  and may open the set. The report prints how often the set was opened before: each opening makes it less blind.
+  another gate. A changed rule has a new content id and may open the set.
+- **Openings are counted for each set and rule id**, not for each content id, so that an edited rule keeps its count.
+  Each opening makes the set less blind, so the report prints the number. A candidate therefore needs its rule id before
+  it opens a set.
+- **A run may be repeated only when it stopped with an error before any result was visible.** The error is added to the
+  entry. The repeat has the same content id, site values and days. Only the cause of the error may change, and the entry
+  names that change. Partial output that shows any verdict or count is a visible result, and the set then counts as
+  opened.
 - **While no sealed set exists**, as today, this step is skipped. `day_set` is `development`, and the packet and the
   later card say "checked on simulation and on open measured days". Nobody calls such a result independent. The measured
   days of the first trial are development days. The data is public, so this is a discipline, not a lock.
@@ -251,13 +438,13 @@ either happened. It serves for one check of a frozen rule. A replay outside an o
 - Rules are loaded and replayed only by the `oce` built at `ENGINE_PIN`. Simulation can show that a rule is wrong.
   Measured data decides false alarm rates and default limits.
 - No source data, derived trace, model file or weather file enters the repository. The packet of a run goes to
-  `evidence/lab/<slug>/`, without traces (O-13). No BACnet device, no network service, no download by a tool, and no
-  building model of our own.
+  `evidence/lab/<slug>/`, without traces. No BACnet device, no network service, no download by a tool, and no building
+  model of our own.
 
 ## 9. Worked cases
 
 Short form: `…` stands for a digest. Cases 2 to 5 show only what differs from case 1, and their labels leave out
-`schema` and `case_digest`.
+`schema` and `case_digest`. The figures of all cases are [below](#the-figures).
 
 **1. A healthy run.** An alarm on this day is a false alarm, basis `injected`.
 
@@ -286,20 +473,21 @@ Short form: `…` stands for a digest. Cases 2 to 5 show only what differs from 
 ```
 
 **3. A measured day.** On four such days RTU-0006 alarmed for 364 of 824 judged minutes
-([#370](https://github.com/jscott3201/open-control-library/issues/370)). The report says "4 of 4 healthy days with an
-alarm, basis `dataset`, measured", and gives no percentage.
+([#370](https://github.com/jscott3201/open-control-library/issues/370)). That run used the default design outdoor air
+fraction, so the case states no such fact. Once the card marks this value `per_unit`, the rule is `not_run` here until
+the case gives the unit's own.
 
 ```json
 {"id": "single-zone-low-fan", "title": "Measured unit at low fan speed",
- "source": {"kind": "recorded", "dataset": "https://doi.org/10.25984/1881324", "version": "<retrieval date>",
+ "source": {"kind": "recorded", "dataset": "https://doi.org/10.25984/1824861", "version": "<retrieval date>",
             "file_digest": "sha256:…", "licence": "CC BY 4.0", "measured": true},
- "clock": {"start": "<recorded date>T00:00:00", "timezone": "<IANA zone>", "duration_s": 86400, "step_s": 60}}
+ "clock": {"start": "<recorded date>T00:00:00", "timezone": "<IANA zone>", "duration_s": 86400, "step_s": 60},
+ "equipment": [{"id": "ahu1", "class": "brick:Air_Handling_Unit"}]}
 {"case": "single-zone-low-fan",
  "fault": [{"equipment": "ahu1", "from_s": 0, "to_s": null, "state": "absent", "basis": "dataset"}]}
 ```
 
-**4. A silent device** from 10:00. An air handler rule then has no input, so the day counts under `days_not_judged`,
-neither caught nor missed.
+**4. A silent device** from 10:00. An air handler rule then has no input, so the day is neither caught nor missed.
 
 ```json
 {"id": "device-silent", "title": "The controller stops answering",
@@ -310,15 +498,14 @@ neither caught nor missed.
            {"equipment": "ahu1", "from_s": 36000, "to_s": null, "state": "present", "basis": "injected", "faults": ["f1"]}]}
 ```
 
-**5. A fan that runs with nobody in.** The case starts at 17:00 and the schedule ends at 19:00. The fan runs on, which
-is a named fault (O-4) that neither plant is shown to run yet. At 20:20 a fix is on offer and one fact is missing. At
-20:40 a message brings it.
+**5. A fan that runs with nobody in.** The case starts at 17:00 and the schedule ends at 19:00. The fan runs on. At
+20:20 a fix is on offer and one fact is missing. At 20:40 a message brings it.
 
 ```json
 {"id": "late-team-left", "title": "A team may stay late, then has left",
  "clock": {"start": "2027-01-12T17:00:00", "timezone": "America/Chicago", "duration_s": 28800, "step_s": 60},
- "faults": [{"id": "f1", "equipment": "ahu1", "part": "Supply_Fan", "acts_on": "control", "kind": "wrong_schedule",
-             "from_s": 7200, "to_s": null}],
+ "faults": [{"id": "f1", "equipment": "ahu1", "part": "Start_Stop_Command__Supply_Fan", "acts_on": "control",
+             "kind": "wrong_schedule", "from_s": 7200, "to_s": null}],
  "context": [{"id": "c1", "kind": "schedule", "area": "floor-2", "from_s": -39600, "to_s": 7200, "by": "building_schedule", "known_from_s": 0},
    {"id": "c2", "kind": "note", "says": "A team on floor 2 may stay late tonight.", "by": "tenant_contact", "known_from_s": 9000},
    {"id": "c3", "kind": "note", "says": "Everyone has left floor 2.", "by": "tenant_contact", "known_from_s": 13200}],
@@ -335,65 +522,92 @@ is a named fault (O-4) that neither plant is shown to run yet. At 20:20 a fix is
 ```
 
 Its twin `late-team-stays` differs only in `id`, `title` and `c3`, there a `booking` of `floor-2` from 7,200 to 21,600
-s. Its second answer is `leave_alone`, with `if_applied: harm`. The fault label is the same in both.
+s. Its second answer is `leave_alone`, with `if_applied: harm`. **Both twins have the same fault label, `present`**: the
+fan's readings are the same whether or not somebody stays, so no rule can tell the two apart. Whether the run is wanted
+is a judgement. With the label `absent`, a correct alarm of AHU-0018 would count as false.
+
+### The figures
+
+Worked by hand, as tests for #397. They assume that every reading is there except where the case says otherwise.
+
+- **Cases 1, 2 and 4** use a made-up rule R: `first_answer_s` 1,800, a gate that is always open, no evaluability output.
+  It alarms only in case 2, from 36,000 to 72,000 s.
+- **Case 3** is four cases, one for each day, with the two figures of #370. The reasons for the other minutes are not
+  public. That run was made before `first_answer_s`, so a repeat may judge fewer minutes.
+- **Case 5** and its twin use AHU-0018 at its defaults: 1,800 s of grace and 900 s of delay, so `first_answer_s` is
+  2,700. The fan status is true all evening, there is no override, and `Occupancy_Command` is false from 7,200 s. The
+  pinned `oce` gives the alarm from 9,900 s (19:45) to the end.
+
+| Row | Figure | 1 | 2 | 3 | 4 | 5, each twin |
+| --- | --- | --- | --- | --- | --- | --- |
+| `healthy` | `days`; `days_with_alarm`; `days_not_judged` | 1; 0; 0 | no row | 4; 4; 0 | 0; left out; 0 | 0; left out; 0 |
+| | `minutes`; `minutes_judged`; `minutes_in_alarm` | 1,440; 1,410; 0 | | 5,760; 824; 364 | 600; 570; 0 | 120; 75; 0 |
+| | `not_judged[]` | first answer 30 | | 4,936 | first answer 30 | first answer 45 |
+| `faults` | `days`; `days_caught`; `days_alarm_before`; `days_missed` | no row | 1; 1; 0; 0 | no row | 0; the rest left out | 0; the rest left out |
+| | `days_not_judged` | | 0 | | 1 | 0 |
+| | `minutes`; `minutes_judged`; `minutes_in_alarm` | | 1,440; 1,410; 600 | | 840; 0; left out | 360; 360; 315 |
+| | `not_judged[]` | | first answer 30 | | missing input 840 | none |
+| | `first_alarm_s`; `n` | | 36,000; 1 | | left out; 0 | 2,700; 1 |
+| `days` | lines | healthy, `clear` | faulted, `alarm` | 4 × healthy, `alarm` | partly faulted, `not_judged` | none: 420 and 60 minutes are two parts of days |
+
+No percentage is printed, because no row has 20 days. In case 5 the fault spans the two parts of days and is still one
+fault, so `n` is 1. The first 30 or 45 minutes of cases 1, 2, 4 and 5 are not judged, because the rule cannot have
+answered yet.
+
+`daily_rates`, as counts:
+
+| Block | True positive | False negative | False positive | True negative | No detection | Partly faulted, left out |
+| --- | --- | --- | --- | --- | --- | --- |
+| rule R, simulated, cases 1, 2 and 4 | 1 of 1 | 0 of 1 | 0 of 1 | 1 of 1 | 0 of 2 | 1 |
+| RTU-0006, measured, case 3 | none faulted | none faulted | 4 of 4 | 0 of 4 | 0 of 4 | 0 |
+
+Five changes to these cases test the other paths:
+
+| Change | Result |
+| --- | --- |
+| In case 2, R stays silent | `days_missed` 1, `minutes_in_alarm` 0, no `first_alarm_s`. False negative 1 of 1. Without the symptom, `days_silent` 1 in place of `days_missed` |
+| In case 2, the fault starts at 43,200 s | `healthy`: 720 minutes, 690 judged, 120 in alarm, no day. `faults`: 720 minutes, all judged, 480 in alarm, `days_alarm_before` 1, `days_caught` 0, `days_missed` 0. The day is partly faulted and not in `daily_rates` |
+| In case 2, a second fault starts at 43,200 s | one row that names both faults, `days_caught` 1, no `first_alarm_s` |
+| In case 4, the device is silent from 0 | wholly faulted, `not_judged`, 1,440 minutes of missing input. In `daily_rates`: true positive 1 of 2, false negative 0 of 2, no detection 1 of 3 |
+| In case 1, the time from 43,200 s has no label | the day is unlabelled: `healthy` has 720 minutes, 690 judged, and no day; `unlabelled` has 720 minutes, one judged day and no alarm |
 
 ## 10. Build steps and tests
 
 | Step | What it needs from this note |
 | --- | --- |
 | [#395](https://github.com/jscott3201/open-control-library/issues/395) schemas and reader | Sections 1 to 4 and 9, and the bounds and errors below. It also adds the identifiers to `SCHEMA.md`, and its test command to the gate by standing rule 9 |
-| [#396](https://github.com/jscott3201/open-control-library/issues/396) measured air handler sets | `recorded` cases, basis `dataset`, the trace, the refusal of sealed days. Two source files with one digest are refused; many days may come from one file (O-10) |
-| [#397](https://github.com/jscott3201/open-control-library/issues/397) scorer | Sections 5 and 6 |
+| [#396](https://github.com/jscott3201/open-control-library/issues/396) measured air handler sets | `recorded` cases, basis `dataset`, the trace, the refusal of sealed days. The measured sets are one multi-zone unit (`MZVAV-2-1.csv`) and two single zone units (`SZCAV.csv`, `SZVAV.csv`). `MZVAV-2-2.csv` is a simulation, as page 12 of the [source's inventory](https://data.openei.org/submissions/910) says, so its cases carry `measured: false`. Two source files with one digest are refused; many days may come from one file |
+| [#397](https://github.com/jscott3201/open-control-library/issues/397) scorer | Sections 5 and 6, and the figures of section 9 as tests |
 | [#398](https://github.com/jscott3201/open-control-library/issues/398) EnergyPlus, [#399](https://github.com/jscott3201/open-control-library/issues/399) office model | Sections 1 and 2: sizes, the refusal rule, `readings`, the trace. #399 takes the command column in front of the override |
-| [#400](https://github.com/jscott3201/open-control-library/issues/400) runbook, [#401](https://github.com/jscott3201/open-control-library/issues/401) first run | Sections 7 and 8, then all of it. The first run claims no sealed result |
+| [#400](https://github.com/jscott3201/open-control-library/issues/400) runbook, [#401](https://github.com/jscott3201/open-control-library/issues/401) first run | Sections 4, 7 and 8, then all of it. The first run claims no sealed result |
 
 **A case file comes from outside.** The reader opens only paths given on the command line. It never opens or fetches a
 plant, dataset or weather name. It checks the size, then parses, then checks the schema, then the rules across fields
 and files. At the first error it stops with a name, the JSON Pointer of the field and what was expected.
 
-| Bounded (O-15) | Limit |
+| Bounded | Limit |
 | --- | --- |
 | each file; nesting | 1 MiB; 8 levels |
 | `equipment`, `faults`; `serves`, `facts` of one item; `readings.changes`; `context`, `judgements`; label intervals | 64 each; 64 each; 256; 1,000 each; 4,096 |
 | ids, names and roles; sentences; any other string | 64; 500; 200 characters |
 | `duration_s`, `warmup_s`; `step_s`; frames in a case | 366 days; 1 to 3,600 s; 600,000 |
 | a trace and its replay report | those of `oce replay` at the pin; a report above 32 MiB is `report-too-large` and fails the run |
-| context times and `until_s`; `seed`; any other number | within 3,650 days of the start; 0 to 4,294,967,295; finite, at most 10⁹ in size |
+| context times, `until_s` and `ends_s`; each `seed`; any other number | within 3,650 days of the start; 0 to 4,294,967,295; finite, at most 10⁹ in size |
 
 | Error | A test proves that this is refused |
 | --- | --- |
 | `file-too-large`, `too-many`, `not-json` | 1 MiB and one byte, before parsing; 65 faults; broken text, a key given twice, `NaN`, nine levels |
-| `wrong-schema`, `unknown-field`, `missing-field` | another `schema`; `expected_alarms`; a context line without `known_from_s` |
+| `wrong-schema`, `unknown-field`, `missing-field` | another `schema`; `expected_alarms`; a context line without `known_from_s`, a recorded fault with neither `size` nor `stated_as` |
+| `not-allowed` | a known field in the wrong place: `readings`, `source.seed` or `warmup_s` in a recorded case, `stated_as` in a simulated one, a `size` on `frozen`, `form` on `stuck`, `area` on a note, `occupied` on a booking |
+| `plant-identity` | a simulated case with both `plant_digest` and `plant_version`, and one with neither |
 | `label-in-case` | `fault`, `state`, `basis`, `symptom` or `judgements` as a key anywhere in a case file |
-| `names-a-rule`, `names-a-person` | a rule id such as `AHU-0021` in any string of a case; `by: jane_doe` (O-12) |
-| `no-place-to-act` | a fault without `part` or `acts_on`, a sensor fault without `seen_by`, `bias` on an actuator, equipment that is not listed |
-| `missing-unit`, `unknown-unit` | a size, fact or reading change without `unit`; `parsec` |
-| `bad-value`, `bad-interval` | a dropout without `form`, noise without `seed`, a size on `frozen`, a digest of 63 digits; an end at or before the start, a fault outside the case, a fix withdrawn before it is offered |
+| `names-a-rule`, `names-a-person` | a rule id such as `AHU-0021` in any string of a case; `by: jane_doe`, and any other role that is not in the list |
+| `no-place-to-act` | a fault without `part` or `acts_on`, a simulated sensor fault without `seen_by`, `bias` on an actuator, equipment that is not listed |
+| `overlapping-faults` | two faults on one part of one equipment item at the same time |
+| `missing-unit`, `unknown-unit` | a size, fact, reading change or fix without `unit`; `parsec`, `degC`, `varies` |
+| `bad-value`, `bad-interval` | a dropout without `form`, noise without `seed`, a digest of 63 digits, the text `release` as the value of a fix, `0` with the unit `bool`; an end at or before the start, a fault outside the case, a fix withdrawn before it is offered, `ends_s` at `offered_from_s` |
 | `duplicate-id`, `unknown-reference` | two faults `f1`; `replaces` with a line that does not exist or was not known earlier |
 | `digest-mismatch`, `label-conflict` | a case with one changed byte; overlapping intervals, `present` without `faults`, a symptom without figures, `injected` on a recording |
-| `judgement-conflict` | `ask` without `ask_for`, a fix judged while none is on offer, two answers to one question at one time, `agreed` with one reviewer |
-| `plant-mismatch`, `cannot-run-clock`, `cannot-apply` | by a runner: another model file; a day outside the recording; a stuck damper in EnergyPlus. No trace is left behind |
-| (accepted) | every worked case loads; `late-team-left` and `late-team-stays` give the same view at 13,199 s and different ones at 13,200 s |
-
-## Open points
-
-The text above follows each recommendation. O-1, O-5 and O-13 to O-15 are gaps in the draft. The others are
-disagreements between the draft, its examples, the issues, `SCHEMA.md` and the engine at the pin.
-
-| # | Point | Recommendation |
-| --- | --- | --- |
-| O-1 | The draft gives no meaning for the size of `slow`, `drift`, `fouled`, `lost_capacity` and `wrong_setpoint`, nor for what `wrong_schedule` does. "60 %" could be the share left or the share lost | The meanings in section 2. The share left matches #398 |
-| O-2 | The examples name `mixed_air_temperature`, `supply_fan_command` and `outdoor_air_damper`. `SCHEMA.md` P-4 allows no aliases, and `oce replay` matches columns to the graph's input names | Dictionary names for points, Brick class names for parts |
-| O-3 | `fault_flag` needs a mark beside the value. A cell of the `oce replay` CSV is a value or missing | An empty cell, and the interval in the file beside the trace |
-| O-4 | In the three after-hours examples `faults` is empty, so nothing makes the plant's fan run at night. Their label is `absent`, so a correct alarm of AHU-0018 would count as false | Name the fault `wrong_schedule` and label it `present`. The judgements stay as drafted. The plant gives the occupancy |
-| O-5 | `calendar_exception`, `hold` and `override` do not say whether the area is occupied, so a plain rule cannot use them | Add `occupied` |
-| O-6 | #397 finds evaluability by the ending `Ok`. Eight rules have `yWindowValid`, which is false when the rule cannot judge | Read both |
-| O-7 | A runner refuses what it cannot apply, but the fault of a measured day is already in the data, and the record needs its size | In a recorded case `faults` describes, nothing is applied, and `readings` is refused |
-| O-8 | The stuck damper example says `visible: true` without figures. The draft's rule is to leave the symptom out until it is measured | Require `healthy`, `faulted` and `unit` with every symptom |
-| O-9 | Every size has a unit, but the draft schema accepts a reading change without one, or with only a point | Require `unit`, and `noise_sd` or `offset` |
-| O-10 | The record needs the dataset's version and #398 the weather digest. The case has neither. #396 refuses two case files with one digest, but many days share one source file | Add both fields. Compare source files, not cases |
-| O-11 | #347 wants a dataset without labels to show that a rule stays quiet. #397 counts `unknown` nowhere | Report those days in `unlabelled`, in no rate and never as fault-free. #385 takes the same block |
-| O-12 | #395 refuses a person's name, but the draft's pattern accepts `jane_doe` | A closed list of roles in the reader (`building_schedule`, `site_record`, `tenant_contact` and `example` so far), plus `reviewer-<n>` and `person-<n>`. Free text stays a matter for review |
-| O-13 | Nothing defines a day, a part of a day or a season, or where the sealed list and the packet live (#401 leaves the packet to this note) | Whole local days; three-month groups, which need no hemisphere; `evidence/lab/` |
-| O-14 | #347 applies site values and gate "as data". But `oce replay` sets no parameter, a changed parameter changes the content id, and cards hold the gate as prose. AHU-0023 and AHU-0024 also judge the day before | Re-emit and give both ids. Write each gate as data. Leave those two rules `not_run` at first |
-| O-15 | Smaller gaps: file name, clock rules, replaced lines, overlapping faults and labels, units (`°C` and `degC` both occur; use `°C`), report identifier, bounds and error names | As written above |
+| `judgement-conflict` | `ask` without `ask_for`, a fix judged while none is on offer, two answers to one question at one time, `agreed` with one reviewer or with one reviewer and `model-1` |
+| `plant-mismatch`, `cannot-run-clock`, `cannot-apply` | by a runner: another model file, a weather file without a digest; a day outside the recording; a stuck damper in EnergyPlus, `hunting` on a point that two loops control. No trace is left behind |
+| (accepted) | every worked case loads; a hold without `occupied` reads "not stated"; `late-team-left` and `late-team-stays` give the same view at 13,199 s and different ones at 13,200 s |
