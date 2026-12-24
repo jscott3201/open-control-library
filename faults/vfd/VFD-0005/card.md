@@ -18,7 +18,7 @@ source:
   - "Brick 1.4.4 VFD_Enable_Command and Manual_Auto_Status; ASHRAE 223 artifact 1.0.0-ppr.2.1 binary command/operating-mode property patterns (see points/vfd.points.json)"
 g36: null
 clusters: []
-suppresses: [VFD-0002, VFD-0003, VFD-0004]
+suppresses: [VFD-0001, VFD-0002, VFD-0003, VFD-0004]
 suppressed_by: []
 related: [VFD-0001, PMP-0006]
 playbooks: [vfd-pump-faults]
@@ -132,10 +132,17 @@ emissions; do not infer full-load kW from bypass alone.
 - **Approved operation is host-gated.** Maintenance/emergency bypass has the
   same raw signature and the vectors pin that it alarms unless the host reports
   NO_EVAL.
-- **Suppression is broader than the roadmap's VFD-0004 example.** VFD-0002 and
-  VFD-0003 also require an active automatic loop, so this rule suppresses all
-  three same-drive inferences. Raw mode gates should apply immediately rather
-  than waiting for this rule's delayed `yFault`.
+- **Suppression covers the other four same-drive rules.** They share no input with
+  this rule. They share a premise that it reads directly: the drive follows its
+  remote command. Raw mode gates should apply immediately rather than waiting for
+  this rule's delayed `yFault`.
+- **VFD-0001 compares the command with the speed feedback**, and in bypass or
+  local control the drive does not follow that command. With bypass on, a 60%
+  command and a speed of 0, this rule alarms at 5 minutes and VFD-0001 at 10,
+  pointing at an internal drive fault.
+- **VFD-0002, VFD-0003 and VFD-0004 read the speed feedback as the output of the
+  automatic loop**: pinned at its minimum, pinned at its maximum, or hunting.
+  Without remote authority, that speed is not the loop's.
 - `persist.delayOnInit = true`, so a drive already in local/bypass at engine
   start waits the full configured settle time.
 - No replay validation is claimed: the harness exposes no real auto-authority
@@ -145,6 +152,8 @@ emissions; do not infer full-load kW from bypass alone.
 
 Check this rule before tuning or chasing capacity. If `yNotAuto` is true, confirm
 the selector position and configured command source; if `yBypass` is true,
-confirm the contactor/power path and why it transferred. Restore authority only
-through the site's approved sequence and safety procedure. Once the mode finding
-is resolved, VFD-0001 through VFD-0004 become interpretable again.
+confirm the contactor/power path and why it transferred. VFD-0001 is silent
+meanwhile, so a drive fault that caused the transfer has to be found at the
+drive. Restore authority only through the site's approved sequence and safety
+procedure. Once the mode finding is resolved, VFD-0001 through VFD-0004 become
+interpretable again.

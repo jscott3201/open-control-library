@@ -26,8 +26,8 @@ Point dictionary: [`points/vav.points.json`](../../points/vav.points.json).
 
 Severity and method per the reference's ch.10 cards (its §5.8.2 index carries
 no severity column). VAV-0010 is the neighbor-median drift rule the CUSUM
-batch reserved: it adjudicates `zone_temp` (verdict: invalid_while_active),
-informing VAV-0003 and the VPACC temperature channel, VAV-0008, which use that point.
+batch reserved: it adjudicates `zone_temp` (verdict: ambiguous). VAV-0003 and the
+VPACC temperature channel, VAV-0008, use that point and keep their verdicts beside it.
 
 VAV-0007/VAV-0008/VAV-0009 are the VPACC trio (NIST/CEC PIER Project 2.3 §5.1):
 two-sided CUSUM charts over the three per-box error signals, the library's

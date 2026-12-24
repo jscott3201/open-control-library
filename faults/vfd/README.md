@@ -27,8 +27,9 @@ adaptations on-card.
 
 - All five rules share the `vfd-pump-faults` playbook.
 - VFD-0001 suppresses the speed-limit and hunting rules when speed feedback is
-  not trustworthy. VFD-0005 suppresses those same-drive automatic-loop rules
-  while remote automatic authority is absent.
+  not trustworthy. VFD-0005 suppresses those rules and VFD-0001 on the same drive
+  while remote automatic authority is absent, because the drive then does not
+  follow its remote command.
 - No drive-control cluster is declared: mode, tracking, capacity, and tuning
   findings are peer symptoms without one causal trigger whose correction should
   clear the rest.

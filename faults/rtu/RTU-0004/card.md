@@ -21,11 +21,11 @@ source:
 g36: null
 clusters: [CLU-03]
 suppresses: []
-suppressed_by: [RTU-0003]
+suppressed_by: []
 related: [AHU-0017, RTU-0003, RTU-0005, RTU-0010, RTU-0011]
 playbooks: [economizer-failure]
 operating_states: "cooling call active"
-preconditions: "comp_status gates both branches inside the graph, so the rule is already silent with no mechanical cooling running; a false yFault under a stopped compressor is no verdict, not a healthy economizer. Everything above that stays host-side: mode transitions, morning warm-up, and any period when the damper is under manual override or a commissioning test. The OAT sensor must be trustworthy — a sensor reading high produces branch 1's signature with the economizer control working exactly as designed (diagnosis 4), which is why RTU-0003 (PNNL's AFDD0 sensor-consistency check) suppresses this rule while it is active. Damper position is taken from the command, not a feedback signal: a unit whose actuator ignores the command reports the command's story here and is caught by RTU-0003 or by the playbook's step 3. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "comp_status gates both branches inside the graph, so the rule is already silent with no mechanical cooling running; a false yFault under a stopped compressor is no verdict, not a healthy economizer. Everything above that stays host-side: mode transitions, morning warm-up, and any period when the damper is under manual override or a commissioning test. The OAT sensor must be trustworthy, and no rule in this family checks it: RTU-0003 (PNNL's AFDD0 sensor-consistency check) reads supply and mixed air, not outdoor air. A wrong outdoor reading can raise this alarm with the economizer control working exactly as designed (diagnosis 4), or hide a real fault. Damper position is taken from the command, not a feedback signal: a unit whose actuator ignores the command reports the command's story here and is caught by the playbook's step 3. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Damper_Position_Command__Outside_Damper
@@ -117,8 +117,8 @@ its own loop settles; `delayOnInit = true` requires a fresh 30 minutes if the vi
    (branch 2)
 3. Economizer controller disabled or misconfigured in the unit controller
 4. OAT sensor reading erroneously high, which locks out changeover while the
-   control sequence works correctly (branch 1's most common false positive, and
-   the reason RTU-0003 suppresses this rule)
+   control sequence works correctly (branch 1's most common false positive; no
+   rule in this family checks this sensor)
 5. Economizer high-limit setpoint set too low for the climate zone, so the unit
    locks out during weather it should be economizing in
 
@@ -174,13 +174,18 @@ swing.
 - **`comp_status` is in-graph; everything else about mode is not.** The
   reference lists "cooling call active" as the operating state and
   `comp_status` as a term of both equations. The term is implemented; broader
-  gating (unit mode, occupancy, manual override, RTU-0003's sensor check)
+  gating (unit mode, occupancy, manual override, a trusted outdoor air sensor)
   stays host-side, as in AHU-0017.
 - **Damper command, not damper feedback.** The RTU dictionary carries no damper
   position feedback point, so an actuator reporting 80% while the blades sit
-  closed is invisible here. That failure belongs to the mixed-air checks
-  (RTU-0003) and to step 3 of the playbook — which is why the two rules are
-  linked by suppression rather than by a shared input.
+  closed is invisible here. That failure belongs to step 3 of the playbook.
+  RTU-0003 reads no damper point and cannot see it either; RTU-0005 and RTU-0006
+  see it only when it moves the outdoor air fraction past their limits.
+- **RTU-0003 does not suppress this rule, although the reference has it do so.** It
+  compares supply and mixed air, and this rule reads neither, so a drifting mixed
+  air sensor would hide a valid economizer alarm. It would not catch a failed
+  outdoor air sensor. No rule in this family does: a host can bind SYS-0009 or
+  SYS-0010 to that sensor, or SYS-0005 where a second outdoor reading exists.
 - Severity 3 (warning), phase 2, method `rule`, and the tunable defaults are the
   reference's chapter 11 card; its §5.8.3 index corroborates and carries no
   severity column. `g36: null` — PNNL/Title 24-derived, not a G36 §5.16.14
@@ -200,8 +205,8 @@ Retune `econ_lockout_temp` for the climate zone before trusting the default:
 21 °C is near ASHRAE 90.1's 70 °F fixed high limit for zones 4A–5A, while zones
 1A–3A allow 75 °F (23.9 °C) and zones 5B–8 use 65 °F (18.3 °C). A limit set for
 the wrong zone produces branch 1's signature with nothing mechanically wrong
-(diagnosis 5, a remote fix). Verify order within CLU-03 is RTU-0003 first,
-then this rule, then RTU-0005, whose excess outdoor air is often branch 2 seen
-from the airflow side; the [economizer-failure](../../../playbooks/economizer-failure.md)
+(diagnosis 5, a remote fix). Verify the outdoor air sensor first (step 1 of the
+playbook), then this rule, then RTU-0005, whose excess outdoor air is often
+branch 2 seen from the airflow side; the [economizer-failure](../../../playbooks/economizer-failure.md)
 playbook carries the climate-zone table and puts the odds of a sibling unit on
 the same roof having the same problem at 30–50%.

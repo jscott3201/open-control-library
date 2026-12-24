@@ -313,6 +313,14 @@ digest and the dictionary listing digest moved with them. Every other request
 is byte-identical, and so are all 161 answer bodies (the baseline answer
 digest is still `6c699bc2`).
 
+For #359, which corrected three fault relations, the script reproduced all
+six committed locks on base `f2190f46`. On the branch only the `base` requests
+of RTU-0003, RTU-0004, VAV-0010, VFD-0001 and VFD-0005 and their envelopes
+moved, on the `c` source alone: the cards changed and no CXF did. The registry
+digest moved with the card bytes it lists; no content ID did. Every other
+request is byte-identical, and so are all 161 answer bodies (the baseline
+answer digest is still `6c699bc2`).
+
 ## Re-freezes
 
 A mapping review under
@@ -395,8 +403,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `89bd2c624f72845f9a803f51a6eb75f01a4b156237d8545f099ebf5b3d3702b0` |
-| 161 private answer envelopes | `3595ec2f791077885753fb28ae1c174c88d003e79b5a52bc345fcff543f808b1` |
+| 161 complete requests | `639808a679b02be101f9b212f07287a9e35848e0aa08f05bf9018c21f10d1b10` |
+| 161 private answer envelopes | `5aa8e1f5ac9dc7e08be4c49e2b1b883a762725805b7e6545983d6350c7f0eb26` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

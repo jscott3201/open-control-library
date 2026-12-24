@@ -569,7 +569,8 @@ first needs it.
   `g36: null`.
 - **`adjudicates`** names the canonical points whose validity a sensor-health rule judges. With
   `invalid_while_active`, a host treats each point as invalid for every consumer while the fault
-  asserts. `ambiguous` marks a redundancy-pair rule that cannot say which member drifted. A host
+  asserts. `ambiguous` marks a rule that cannot say which sensor drifted, or whether one did; its
+  card says what a host does with the rules that read the points. A host
   derives the set of affected rules from the `points` lists of the other cards, so the set stays
   complete as rules are added.
 - **`validation`** is a list of records of empirical runs against the rule. Each entry has `kind`

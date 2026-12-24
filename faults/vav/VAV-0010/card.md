@@ -15,7 +15,7 @@ estimation_method: QUALITATIVE_ONLY
 source:
   - "Yang, H., Cho, S., Tae, C.-S., Zaheeruddin, M. (2008). Sequential rule based algorithms for temperature sensor fault detection in air handling units. Energy Conversion and Management 49(8), 2291-2306. doi:10.1016/j.enconman.2008.01.029 — drift as a distinct sensor-fault class detected by rule-based comparison against a reference, and the isolation caveat this card inherits"
   - "Library-authored: no reference card exists for a neighbor-comparison drift rule; name, severity, thresholds and the median reference are argued here. This is the rule VAV-0008's diagnosis 3 and faults/vav/README.md have pointed at since the CUSUM batch"
-  - "Library precedent: SYS-0005 (pairwise cross-validation, ambiguous verdict — this card is its fleet-referenced descendant with a NAMED verdict), SYS-0009/SYS-0010 (single-sensor adjudication form), HP-0001 (commissioning parameters shipped as documented placeholders)"
+  - "Library precedent: SYS-0005 (pairwise cross-validation — this card is its fleet-referenced descendant) and FPB-0005 (one sensor against a reference), both with the ambiguous verdict this card takes, HP-0001 (commissioning parameters shipped as documented placeholders)"
   - "points/vav.points.json zone_temp_neighbor_median — the self-excluding median contract (population >= ~5 zones, divergent-purpose zones excluded) this rule stands on"
 g36: null
 clusters: [CLU-09]
@@ -23,7 +23,7 @@ suppresses: []
 suppressed_by: []
 adjudicates:
   points: [Zone_Air_Temperature_Sensor]
-  verdict: invalid_while_active
+  verdict: ambiguous
 related: [SYS-0005, SYS-0009, SYS-0010, VAV-0008]
 playbooks: [sensor-drift]
 operating_states: "occupied, host-enforced. Unoccupied setback diverges zones legitimately — different masses recover at different rates — so the comparison means something only while every zone is holding an occupied setpoint. The comparison has no occupancy input; the host gates the verdict while the persistence delay keeps running (contrast the VAV-0007/0008/0009 accumulators, which had to reset in-graph)."
@@ -70,11 +70,12 @@ A zone temperature sensor that drifts takes its whole zone with it: the box
 dutifully conditions the room to a wrong number, the occupants adjust the
 setpoint to fight it, and VAV diagnostics that consume `zone_temp` inherit the error.
 A single drifted sensor is invisible from inside its own control loop — the
-loop closes on the sensor, so the trend looks healthy. What exposes it is the
-rest of the fleet: sibling zones on the same air handler see the same supply
-air and roughly the same weather, so a zone that reads persistently far from
-its neighbors' median is the outlier, and the median — unlike SYS-0005's
-two-sensor pair — says *which* sensor to distrust.
+loop closes on the sensor, so the trend looks healthy. Sibling zones on the same
+air handler see the same supply air and roughly the same weather, so a zone that
+reads persistently far from its neighbors' median is the outlier. The median says
+which zone that is, not why. A working loop holds the reading at setpoint, so
+this rule sees a drift only when the box runs out of capacity or the loop is not
+holding the zone, and a box out of capacity with a true sensor trips it as easily.
 
 ## Detection Logic
 
@@ -102,7 +103,7 @@ Both comparisons are strict; equality at the threshold reads healthy.
 
 ## Possible Diagnoses
 
-1. **Sensor drift or failed calibration** — the finding this card names.
+1. **Sensor drift or failed calibration** — the finding this card is named for.
    Verify with a handheld reference at the thermostat; recalibrate or
    replace, per the [sensor-drift](../../../playbooks/sensor-drift.md)
    playbook.
@@ -115,7 +116,8 @@ Both comparisons are strict; equality at the threshold reads healthy.
 4. **The zone really is out of control** — starved airflow or a failed box
    holds the space off setpoint while the sensor tells the truth. The VAV
    family's own rules (VAV-0004, VAV-0008) fire alongside this one in that
-   case; this card alone, with the box quiet, points at the sensor.
+   case. VAV-0008 also fires for a drifted sensor on a box at its limit, so
+   only a reference reading at the thermostat separates the two.
 
 ## Energy Impact
 
@@ -134,12 +136,17 @@ QUALITATIVE_EMISSIONS. No direct term; abatement rides the downstream fix.
 
 ## Deviations
 
-- **The median names the verdict; the pair could not.** SYS-0005 ships
-  `verdict: ambiguous` because two sensors that disagree carry no majority.
-  Five or more siblings do: this card adjudicates `zone_temp` as
-  `invalid_while_active`, the single-sensor form SYS-0009/0010 established.
-  The cost is the median contract itself — population size and composition
-  are host obligations the graph cannot check.
+- **The verdict is `ambiguous`, as on SYS-0005 and FPB-0005.** Five or more
+  siblings carry a majority that a pair does not, so the median says which zone
+  is the outlier. It cannot say whether that zone's sensor drifted or the zone
+  itself left the group. Population size and composition are host obligations the
+  graph cannot check.
+- **`invalid_while_active` would silence valid alarms.** VAV-0003 and VAV-0008
+  read `zone_temp`, and a box out of capacity trips this rule just when their
+  verdicts matter most.
+- **The `yFault` description says that the verdict names this zone's sensor.**
+  That text is part of the graph's records and has not changed. Read it as the
+  point this card adjudicates; the front matter has the verdict.
 - **drift_threshold 3.0 °C and persist_time 7200 s are library defaults, not
   literature values.** Yang et al. (2008) validate pairwise comparison
   thresholds on co-located AHU sensors; no source publishes a
@@ -173,11 +180,11 @@ QUALITATIVE_EMISSIONS. No direct term; abatement rides the downstream fix.
 
 ## Notes
 
-This closes the reservation VAV-0008's Notes and the family README have
-carried since batch 19: the drift rule adjudicates `zone_temp` for VAV-0003 and VAV-0008.
-The airflow and discharge-temperature charts do not read that point. If
-VAV-0008 and this rule both assert, check the sensor and the possibility
-of a genuinely divergent zone (diagnoses 3 and 4).
+VAV-0003 and VAV-0008 read `zone_temp` and keep their verdicts while this rule is
+active. The airflow and discharge-temperature charts do not read that point. If
+VAV-0008 and this rule both assert, compare the sensor with a reference
+instrument first: until then a drifted sensor and a zone that is really out of
+control (diagnoses 1 and 4) look the same.
 
 ### Host requirements
 
@@ -198,6 +205,9 @@ withheld while unoccupied, persistence keeps running. Population/freshness
 failure is different evidence: median invalid → NO_EVAL and persistence
 restarts on recovery.
 
-**Verdict.** While asserting, zone_temp is invalid_while_active for consumers
-of this instance (card adjudicates); stale held values are resolved host-side
-before the rule runs, never fed as divergence.
+**Verdict.** While asserting, zone_temp is suspect, not invalid: the host keeps
+evaluating the rules that read it (VAV-0003 and VAV-0008) and shows this finding
+beside theirs. FPB-0005 does not invalidate its point either. SYS-0005 asks for
+NO_EVAL on the rules that read either member of its pair; this card does not.
+Stale held values are resolved host-side before the rule runs, never fed as
+divergence.
