@@ -2,14 +2,19 @@ sequence ahu_0022
 derived_from none
 
 in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
-out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the smoothed SAT deviation has stayed above oscillation_threshold for at least alarm_delay")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the smoothed SAT deviation has stayed above oscillation_threshold, and has gone both ways, for at least alarm_delay")
 
 block smooth = CDL.Reals.MovingAverage(delta = 120)
 block mu = CDL.Reals.MovingAverage(delta = 900)
 block err = CDL.Reals.Subtract
 block dev = CDL.Reals.Abs
 block mad = CDL.Reals.MovingAverage(delta = 900)
+block drift = CDL.Reals.MovingAverage(delta = 900)
+block driftAbs = CDL.Reals.Abs
+block driftLimit = CDL.Reals.MultiplyByParameter(k = 0.8)
 block absHigh = CDL.Reals.GreaterThreshold(t = 1.2)
+block twoSided = CDL.Reals.Less
+block hunting = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 1800, delayOnInit = true)
 
 Supply_Air_Temperature_Sensor -> smooth.u
@@ -18,6 +23,13 @@ smooth.y -> err.u1
 mu.y -> err.u2
 err.y -> dev.u
 dev.y -> mad.u
+err.y -> drift.u
+drift.y -> driftAbs.u
+mad.y -> driftLimit.u
 mad.y -> absHigh.u
-absHigh.y -> persist.u
+driftAbs.y -> twoSided.u1
+driftLimit.y -> twoSided.u2
+absHigh.y -> hunting.u1
+twoSided.y -> hunting.u2
+hunting.y -> persist.u
 persist.y -> yFault

@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 3,
+      "caught": 4,
       "entries": [
         {
-          "content_id": "oce:canon1:ca7506873f13662df2319d2048dde69930198d2730608830ad4fdb7429466d6c",
-          "digest": "fnv1a128:413ef4a0d010eb00788459149a1fe3d6",
+          "content_id": "oce:canon1:009885417a87c248fe8462443907c14d4ce2eefd1b2ee6ec42b133d3ee864ee6",
+          "digest": "fnv1a128:a323340d230a03d999b5f774d5eb19b9",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -25,23 +25,38 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:55b12b7017cbe25a6a4b42ad25780f58af59f17e7a34507c47c32e6b3b1fc40c",
-          "digest": "fnv1a128:69f3ffeff0edb0cef266ae684be83ab9",
+          "content_id": "oce:canon1:b63188b645f20a39f7c802255fa2e2640996d88ef87938022d6f8ea1b1e4a14d",
+          "digest": "fnv1a128:9a414f18c615713506663b593bf373ce",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": false,
             "output": "urn:open-control-library:bundle:ahu_0022.yFault",
-            "t": 2370.0
+            "t": 2760.0
           },
           "path": "mutants/smoothing_removed.cxf.jsonld",
           "scenario": "noisy_but_consistent",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:75178a9f8929a4df5a7e9517f8833cc7a66e277f912146e74aa696dcd16b5a1c",
-          "digest": "fnv1a128:47d6ad7e67dfa3b6c013b63c28d0d8b0",
+          "content_id": "oce:canon1:aa6bb46d19854f967acc3196357265fe68cfe83d7c49770743ef43af39ca9774",
+          "digest": "fnv1a128:3a69cbbbb2ab0417b15b4d7fd7b9d0bf",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0022.yFault",
+            "t": 2430.0
+          },
+          "path": "mutants/one_way_check_removed.cxf.jsonld",
+          "scenario": "noisy_but_consistent",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:a3dac0972538aa89865ab3a86e17d3a5e52c7045ac3a08a26bb4ca9e9cd9106d",
+          "digest": "fnv1a128:6d94379a23dcde37a0b84538a96aa529",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -57,7 +72,7 @@
       ],
       "status": "scored",
       "survived": 0,
-      "total": 3
+      "total": 4
     },
     "scenarios": [
       {
@@ -112,12 +127,33 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 720,
+          "checked": 717,
           "failed": 0,
           "masked": 0,
-          "passed": 720
+          "passed": 717
         },
         "name": "noisy_but_consistent",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 721,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 597,
+          "failed": 0,
+          "masked": 0,
+          "passed": 597
+        },
+        "name": "high_half_first",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -133,10 +169,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 720,
+          "checked": 718,
           "failed": 0,
           "masked": 0,
-          "passed": 720
+          "passed": 718
         },
         "name": "hunting_from_start",
         "params": [],
@@ -154,10 +190,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 718,
+          "checked": 713,
           "failed": 0,
           "masked": 0,
-          "passed": 718
+          "passed": 713
         },
         "name": "hunting_stops",
         "params": [],
@@ -217,10 +253,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 720,
+          "checked": 717,
           "failed": 0,
           "masked": 0,
-          "passed": 720
+          "passed": 717
         },
         "name": "swing_just_above_threshold",
         "params": [],
@@ -285,6 +321,48 @@
           "masked": 0,
           "passed": 721
         },
+        "name": "straight_line_start",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 721,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 721,
+          "failed": 0,
+          "masked": 0,
+          "passed": 721
+        },
+        "name": "steady_cooldown",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 721,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 721,
+          "failed": 0,
+          "masked": 0,
+          "passed": 721
+        },
         "name": "onset_stops_before_delay",
         "params": [],
         "status": "pass",
@@ -317,21 +395,21 @@
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 8652,
+        "executed": 10815,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 8627,
+        "checked": 10653,
         "failed": 0,
         "masked": 0,
-        "passed": 8627
+        "passed": 10653
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 12,
-        "total": 12
+        "pass": 15,
+        "total": 15
       },
       "warnings": 0
     }
@@ -339,13 +417,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:aa6bb46d19854f967acc3196357265fe68cfe83d7c49770743ef43af39ca9774",
+  "content_id": "oce:canon1:af6e4b5539dba24edbd1e6de4ecdd81e8c5cb3ee6bb5db9b9c762ce0a26504ee",
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:3ce472ae6c604db561c9f313c3a9e06d",
+  "receipt_id": "receipt:fnv1a128:c1ffa58f3b6a27fa5e16f9a2fdc5066e",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:eb58573e91c16d2bd517357a65575de1",
+  "spec_id": "spec:fnv1a128:652e67a409ef730d417e9fa0b20c5fee",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

@@ -2,5 +2,6 @@
 section: Changed
 ---
 - **Breaking (identity):** AHU-0022 reports hunting for as long as it lasts, also when it was
-  there from the start. The comparison with the unit's own 2 h baseline is gone, and a 120 s
-  average keeps sensor noise out. It asks for frames of 30 s or less (#327).
+  there from the start. It no longer compares with the unit's own 2 h baseline. A 120 s average
+  keeps noise out, and only swings in both directions count, so a steady cool-down stays
+  quiet (#327).

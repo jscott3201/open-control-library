@@ -2,8 +2,9 @@
 section: Migration notes
 ---
 - **AHU-0022:** new ID in
-  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json);
-  points and outputs are unchanged. Drop `long_window` and `k`, add `smoothing_window`
-  (`smooth.delta`), and set `window` at `mu.delta` and `mad.delta`. Report NO_EVAL for 30 min
-  instead of 2 h. Expect new alarms on units that always hunt; each clears when the hunting
-  stops, so a host can follow `yFault` (#327).
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json).
+  Drop `long_window` and `k`, add `smoothing_window` (`smooth.delta`), and set `window` at
+  `mu.delta`, `mad.delta` and `drift.delta`. Send a frame every 30 s or faster (60 s supported).
+  Report NO_EVAL for 62 min after engine start and after every return to a valid state
+  (`smoothing_window` + 2 × `window` + `alarm_delay`). Expect new alarms on units that always
+  hunt (#327).

@@ -1,0 +1,23 @@
+sequence ahu_0022
+derived_from none
+
+in Supply_Air_Temperature_Sensor : Real
+out yFault : Boolean
+
+block smooth = CDL.Reals.MovingAverage(delta = 120)
+block mu = CDL.Reals.MovingAverage(delta = 900)
+block err = CDL.Reals.Subtract
+block dev = CDL.Reals.Abs
+block mad = CDL.Reals.MovingAverage(delta = 900)
+block absHigh = CDL.Reals.GreaterThreshold(t = 1.2)
+block persist = CDL.Logical.TrueDelay(delayTime = 1800, delayOnInit = true)
+
+Supply_Air_Temperature_Sensor -> smooth.u
+smooth.y -> mu.u
+smooth.y -> err.u1
+mu.y -> err.u2
+err.y -> dev.u
+dev.y -> mad.u
+mad.y -> absHigh.u
+absHigh.y -> persist.u
+persist.y -> yFault

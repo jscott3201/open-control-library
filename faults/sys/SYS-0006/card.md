@@ -224,8 +224,8 @@ emits nothing. The quantity is entirely cascade, which is why
   time until its window fills — a residual present at load is in the mean within
   one tick. That is the honest behaviour of a statistic computed over the data
   available, but it is less data, so `preconditions` recommends the host report
-  NO_EVAL for the first `window` after a restart, the call AHU-0022 makes for
-  its own warmup. A transient can exceed the threshold over a partial window even if it
+  NO_EVAL for the first `window` after a restart. AHU-0022 asks for more, because
+  its averages follow one another. A transient can exceed the threshold over a partial window even if it
   would have stayed inside the band with a full hour of history.
 - **`virtual_value` is consumed and deliberately not adjudicated.** It is not a
   sensor, nothing downstream consumes it, and its health is a model question the
