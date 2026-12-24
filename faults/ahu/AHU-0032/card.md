@@ -221,17 +221,18 @@ highest in most grids. Diagnosis 5 is the exception: on-site fuel combustion for
 - `playbooks` cites two: `sensor-drift` first, because diagnoses 7 and 8 are the
   cheapest to eliminate and among the most likely to be right, then
   `simultaneous-hc` for diagnosis 5.
-- No suppression edge to AHU-0028. The MAT-based rules are silenced while the
-  mixing-box rule is active; this rule never reads MAT, which is the same
-  property that makes the card worth having.
+- No suppression edge to AHU-0028. The rules that judge a coil, a damper or the
+  outdoor-air fraction from MAT are silenced while the mixing-box rule is active;
+  this rule never reads MAT, which is the same property that makes the card worth
+  having.
 
 ## Notes
 
 Read this rule and AHU-0012 as one test with two instruments: FC-012 brackets
 the coil section and localises better, this one brackets the whole unit and
 covers more. A MAT fault does not disturb it, so on a unit whose mixing-box
-sensor has failed this rule still reports while the rest of the temperature
-family has gone quiet.
+sensor has failed this rule still reports while the coil rules that read MAT
+have gone quiet.
 
 Check the two sensors first — a portable reference against SAT and RAT costs an
 hour and eliminates diagnoses 7 and 8 ([sensor
