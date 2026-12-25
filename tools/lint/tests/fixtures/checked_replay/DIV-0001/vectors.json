@@ -1,0 +1,31 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {"step_s": 60, "horizon_s": 300},
+  "scenarios": [
+    {
+      "name": "divisor_stays_above_zero",
+      "description": "The ratio passes 2 at 120 s and is finite at every tick, in both execution modes.",
+      "inputs": {
+        "Numerator": [{"t": 0, "value": 1.0}, {"t": 120, "value": 3.0}],
+        "Divisor": 1.0
+      },
+      "expect": [
+        {"output": "yFault", "from_s": 0, "to_s": 60, "equals": false},
+        {"output": "yFault", "from_s": 120, "to_s": 300, "equals": true}
+      ]
+    },
+    {
+      "name": "divisor_reaches_zero",
+      "description": "The divisor is 0 from 90 s to 240 s, so the ratio is infinite at the ticks at 120 s and 180 s. Reference execution carries it on and the expectations hold. Checked execution refuses both frames.",
+      "inputs": {
+        "Numerator": 1.0,
+        "Divisor": [{"t": 0, "value": 1.0}, {"t": 90, "value": 0.0}, {"t": 240, "value": 1.0}]
+      },
+      "expect": [
+        {"output": "yFault", "from_s": 0, "to_s": 60, "equals": false},
+        {"output": "yFault", "from_s": 120, "to_s": 180, "equals": true},
+        {"output": "yFault", "from_s": 240, "to_s": 300, "equals": false}
+      ]
+    }
+  ]
+}

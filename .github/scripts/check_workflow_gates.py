@@ -157,6 +157,9 @@ PR_GATE = {
         "python3 -m unittest tools.lint.tests.pinned_input_limit -v",
         "python3 tools/generate_registry.py --check",
         "python3 tools/lint/verification_coverage.py",
+        # Until ENGINE_PIN brings jscott3201/open-control-engine#1279.
+        "python3 tools/lint/checked_replay.py",
+        "python3 -m unittest tools.lint.tests.pinned_checked_replay -v",
         "python3 tools/lint/witnesses.py --oce target/gate/oce-tools/bin/oce",
         "python3 -m tools.lint.tests.semantic_candidate",
         "python3 -m tools.lint.tests.binding_traversal",
