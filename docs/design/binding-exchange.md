@@ -75,7 +75,7 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 20 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`bcbcac272f62e0c610e565cdc7442558734635fd13996214aa3c1599e90bccd0`).
+`a0007bc8409fb6c8f9a64bc2b6aadcc89c46cb6974a40eddb5ee2aea158b6f13`).
 It sends only subject, public request ([without its empty `provided` table](#the-provided-table-is-ahead-of-the-pin))
 and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 250
@@ -123,7 +123,7 @@ pin reaches that change:
   before the table existed.
 * **There are two digests.** The frozen requests and the projected ones have a lock each, and the
   report of the consumer names both. An answer envelope binds the frozen request.
-* **A table with rows is never projected.** The 38 [provided controls](#provided-controls) are
+* **A table with rows is never projected.** The 40 [provided controls](#provided-controls) are
   **not yet qualified on an Engine**. Only this document stands behind their answers. A
   [separate check](../../tools/lint/tests/binding_provided_review.py) works each answer out
   again from the frozen request and the raw records of its subject.
@@ -172,7 +172,10 @@ literals in triples, imports, inference or general RDF reader in Engine.
 | `oco_sha256` | OCO `dist/brick-extension.nt` = Library `routines/ontology/brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 
 From their union keep each explicit IRI `rdfs:subClassOf` pair `[child,parent]`
-once iff `parent` reaches Brick `Equipment` in zero or more such steps. No
+once iff `parent` reaches Brick `Equipment` in zero or more such steps. Keep a pair
+too if `parent` reaches `oco:SoftwareSignal` in the same way, unless `child` is
+`oco:DerivedSignal` or reaches it by any path. The pinned files have no such pair: all 26
+classes below `oco:SoftwareSignal` are `oco:DerivedSignal` or stand below it. No
 closure edges. Sort by child then parent in decoded UTF-8 byte order. Encode
 keys `brick_sha256,edges,oco_sha256,schema` in that order, compact UTF-8 JSON
 without BOM, literal Unicode, no optional escapes, one final LF.
@@ -342,7 +345,7 @@ continuity flag is one: it says whether the host missed a frame. A `provided` ro
 input explicitly.
 
 The table is narrow, by [owner decision](https://github.com/jscott3201/open-control-engine/issues/1273#issuecomment-8042600364).
-It is for `oco:SoftwareSignal` and its named subclasses, and only when all three hold:
+It is for `oco:SoftwareSignal` and [its named subclasses](#which-classes-pass), and only when all three hold:
 
 * the input's derivation claim is a computation with no input classes;
 * no record of the input names a role, confirmed or not;
@@ -385,7 +388,7 @@ Every reason targets null.
 | --- | --- | --- | --- |
 | 1. Claims | As for any input: class absent, conflicting or unconfirmed claims, a required field missing. Here `derivation` is required, whether or not the use lists it. | `no-confirmed-mapping`, `claim-conflict`, `provisional`, `unspecified`, `missing-claim` | `insufficient` |
 | 2. Requirements | As for any input: a Real without a cited quantity or scale, contradictory requirements. | `missing-quantity-requirement`, `missing-scale-requirement`, `fact-conflict` | `insufficient` |
-| 3. Class | The confirmed class is neither `oco:SoftwareSignal` nor a named subclass of it in the reviewed index. | `wrong-class` | `incompatible` |
+| 3. Class | The confirmed class is not one that [passes](#which-classes-pass). | `wrong-class` | `incompatible` |
 | 4. Derivation | The claim is a function, or has input classes, or its text is not exactly the row's. | `wrong-derivation` | `incompatible` |
 | 4. Role | Any record of the input names a role: confirmed, tentative or without a flag, and even if the confirmed selector is another one. | `has-role` | `incompatible` |
 | 5. | None of these. | `host-declared` | `provided`, selected `{"provided":id}` |
@@ -407,10 +410,23 @@ The reader refuses these requests whole, as `invalid-request`, with the usual pr
 A role-bearing input can thus be refused in two ways. With the role constraint that its claim asks
 for, the request is `malformed`. Without the constraint, the row is `has-role`.
 
-**The index has no subclass of `oco:SoftwareSignal` yet.** Only the class itself passes step 3
-today, and a named subclass reads `wrong-class`, which fails safe. The Engine change that reads
-the table adds those facts. The pinned Ontology release has no class for frame continuity, so the
-controls below use `oco:SoftwareSignal`.
+#### Which classes pass
+
+`oco:SoftwareSignal` passes. So does a class from which a chain of
+[reviewed index pairs](#three-inputs-to-the-producer) leads to it, however long the chain is. The
+chain neither starts at `oco:DerivedSignal` nor passes it. A derived signal applies a function to
+input values, so it keeps the recipe path. `SCHEMA.md` draws the
+[same line](../../SCHEMA.md#derivation-manifests-oclroutine-derivation-manifestv1) for software
+signals. The index makes sure of it: a class below `oco:DerivedSignal` has no pair there, even if
+another chain leads from it to `oco:SoftwareSignal`.
+
+A row that reaches step 3 cites index pairs as `equipment` does: the shortest chain, none for
+`oco:SoftwareSignal` itself, and every pair reached if the class does not pass.
+
+The pinned Ontology release has no named subclass outside `oco:DerivedSignal`, so only
+`oco:SoftwareSignal` passes today. It has no class for frame continuity either, so the controls
+below use `oco:SoftwareSignal`. A later release that adds a named subclass moves the index, and
+needs a control whose class passes by a chain.
 
 #### Provided controls
 
@@ -428,6 +444,7 @@ with one row `px`; `beside-point` adds the fan proof of the qualified `fan-proof
 | `role` | `local_day`, which carries a role | `incompatible`, `has-role` |
 | `tentative-role` | A confirmed component, and a role in a tentative record | `incompatible`, `has-role` and `tentative-dissent` |
 | `physical-class`, `parent-class` | A Brick status class; `brick:Point`, the parent of `oco:SoftwareSignal` | `incompatible`, `wrong-class` |
+| `derived-class`, `derived-subclass` | `oco:DerivedSignal`; a class below it, on a Real with every requirement | `incompatible`, `wrong-class` |
 | `function`, `input-classes`, `other-text` | A function; input classes; another text in the row | `incompatible`, `wrong-derivation` |
 | `role-and-text` | `role` with another text | `incompatible`, `has-role` and `wrong-derivation` |
 | `class-and-text` | `physical-class` with another text | `incompatible`, `wrong-class` only |
@@ -581,7 +598,8 @@ consistent assignment. An unrelated refusal cannot erase a local match.
   asserted type (tie: smallest IRI sequence); equality needs no edge. On failure
   include all reachable edge IDs. Retain all direct witnesses, not a first hit.
 * For an input with a `provided` row: the use, its referenced scopes, the types
-  of its context and the row, on every decision. No point facts.
+  of its context and the row, on every decision, and the
+  [index pairs of its class](#which-classes-pass). No point facts.
 * Every row, even in a blocked component, gets the union of local facts
   plus constraint IDs and the scope IDs referenced by uses and constraints.
   Do not transitively include a scope just because a population names it.

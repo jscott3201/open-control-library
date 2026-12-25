@@ -840,7 +840,7 @@ quantity citations, site facts, each decision and joint eligibility.
 and plans to the frozen answers. It checks 250 CLI cases including permutations,
 plus three native Enum cases through the pinned Engine's private test seam.
 The pinned Engine does not read the `provided` table: it gets each request without the
-empty table, and the check fails as soon as it reads one. The 38 controls whose table has rows
+empty table, and the check fails as soon as it reads one. The 40 controls whose table has rows
 are not yet qualified on an Engine.
 `tools/lint/tests/test_binding_provided.py` checks their answers against the exchange.
 `tools/lint/tests/binding_inputs.py` checks required paths and the 23 test-only

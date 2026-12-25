@@ -33,7 +33,7 @@ NOTATION = list(rows("provided.txt"))
 SUBJECTS = unique((k, parts) for tag, k, *parts in NOTATION if tag == "subject")
 CASES = unique((k, parts) for tag, k, *parts in NOTATION if tag == "case")
 BUNDLE = "SYN-PROVIDED"
-REQUESTS_SHA256 = "186ab9e5e05cdc2fdad52dbb30134dbd967b7adb2efb18e6f347491312c0bf71"
+REQUESTS_SHA256 = "c946c6f4fc456c9056fdbeba399ec9a0b467b72c471e76c8cf7dd3df5f031565"
 
 
 def subject_file(case):

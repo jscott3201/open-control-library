@@ -17,6 +17,8 @@ subject measured share x:cuqd:-:1:UNITLESS:---
 subject unflagged continuity x:cud:-:bool:-:---
 subject point continuity x:cud:-:bool:-:---
 subject tentative-role continuity x:csud:-:bool:-:---
+subject derived continuity x:cud:-:bool:-:---
+subject zone-fraction share x:cuqd:dimensionless:1:UNITLESS:---
 # case, subject, request edits (or -)
 case continuity continuity -
 case beside-point fan -
@@ -26,6 +28,8 @@ case role role -
 case tentative-role tentative-role -
 case physical-class physical -
 case parent-class point -
+case derived-class derived -
+case derived-subclass zone-fraction -
 case function function -
 case input-classes inputs -
 case other-text continuity text:other

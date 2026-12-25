@@ -8,6 +8,8 @@ role no x:19:-:incompatible:-:has-role:A,px,tn,ux
 tentative-role no x:tentative-role:-:incompatible:-:has-role,tentative-dissent:px,ux
 physical-class no x:occupied:-:incompatible:-:wrong-class:px,ux
 parent-class no x:point:-:incompatible:-:wrong-class:px,ux
+derived-class no x:derived:-:incompatible:-:wrong-class:px,ux
+derived-subclass no x:zone-fraction:-:incompatible:-:wrong-class:px,ux
 function no x:mode:-:incompatible:-:wrong-derivation:px,ux
 input-classes no x:gate:-:incompatible:-:wrong-derivation:px,ux
 other-text no x:continuity:-:incompatible:-:wrong-derivation:px,ux

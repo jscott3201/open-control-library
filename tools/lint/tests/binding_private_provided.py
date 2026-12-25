@@ -26,7 +26,7 @@ PROSE = unique(
     .read_text(encoding="utf8")
     .splitlines()
 )
-ANSWERS_SHA256 = "3f79179993067d469a665c89c34d5dc38d794bf9fcd9f88bd690d781ca939fc6"
+ANSWERS_SHA256 = "5aedd3b6a468e725dc7de4854c95a0570e70d3a4e36029b7d803cef3a58300f7"
 SOFTWARE = OCO + "SoftwareSignal"
 OCCUPIED = BRICK + "Occupied_Mode_Status"
 
@@ -66,6 +66,13 @@ CLAIMS = {
         computation("share"),
     ],
     "point": [BRICK + "Point", "bool", None, computation("continuity")],
+    "derived": [OCO + "DerivedSignal", "bool", None, computation("continuity")],
+    "zone-fraction": [
+        OCO + "Satisfied_Zone_Fraction",
+        "1",
+        UNIT + "UNITLESS",
+        computation("share"),
+    ],
 }
 LOCATED = {
     "equipment": [BRICK + "Air_Handling_Unit", {"kind": "scope", "value": "site"}],

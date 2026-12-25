@@ -9,8 +9,12 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from tools.lint.tests import binding_provided, binding_sites
-from tools.lint.tests.binding_index import pinned_equipment
-from tools.lint.tests.binding_literals import OCO, digest, encoded
+from tools.lint.tests.binding_index import (
+    index_pairs,
+    ontology_pairs,
+    pinned_equipment,
+)
+from tools.lint.tests.binding_literals import BRICK, OCO, digest, encoded
 from tools.lint.tests.binding_locks import provided_locks
 from tools.lint.tests.binding_private_provided import (
     ANSWERS_SHA256,
@@ -34,7 +38,11 @@ from tools.lint.tests.binding_provided import (
     provided_request,
     subject_file,
 )
-from tools.lint.tests.binding_provided_review import PRIORITY, review
+from tools.lint.tests.binding_provided_review import (
+    PRIORITY,
+    review,
+    software_chain,
+)
 from tools.lint.tests.binding_references import check_references
 from tools.lint.tests.binding_synthetic import synthetic
 from tools.lint.tests.test_binding_evidence import compare, facts
@@ -42,9 +50,9 @@ from tools.lint.tests.test_binding_evidence import compare, facts
 PREFIX = "urn:open-control-library:bundle:syn_provided."
 
 
-def check_result(case, raw, answer):
+def check_result(case, raw, answer, edges):
     """Compare each row with its review. The fan proof is a copy of a qualified control."""
-    rows = review(raw, subject_file(case).read_bytes())
+    rows = review(raw, subject_file(case).read_bytes(), edges)
     if case == "beside-point":
         [fan] = synthetic_result("fan-proof")["rows"]
         rows[PREFIX + "s"] = {**fan, "input": PREFIX + "s"}
@@ -65,21 +73,24 @@ class ProvidedControls(unittest.TestCase):
     def setUpClass(cls):
         cls.requests = frozen_provided()
         cls.answers = frozen_provided_answers(cls.requests)
+        cls.edges = json.loads(pinned_equipment())["edges"]
 
     def test_every_answer_agrees_with_the_review(self):
         self.assertEqual(CASES.keys(), PRIVATE.keys())
-        self.assertEqual((len(DECISIONS), len(REFUSALS)), (24, 14))
+        self.assertEqual((len(DECISIONS), len(REFUSALS)), (26, 14))
         for case in REFUSALS:
             with self.subTest(case=case):
                 subject = subject_file(case).read_bytes()
-                self.assertEqual(review(self.requests[case], subject), REFUSALS[case])
+                self.assertEqual(
+                    review(self.requests[case], subject, self.edges), REFUSALS[case]
+                )
         counts, eligible = Counter(), []
         for case in DECISIONS:
             with self.subTest(case=case):
                 raw, result = self.requests[case], self.answers[case]["result"]
                 self.assertEqual(self.answers[case]["request_sha256"], digest(raw))
                 check_references(json.loads(raw))
-                check_result(case, raw, result)
+                check_result(case, raw, result, self.edges)
                 self.assertLessEqual(
                     {fact for row in result["rows"] for fact in row["facts"]},
                     facts(json.loads(raw)).keys(),
@@ -89,7 +100,7 @@ class ProvidedControls(unittest.TestCase):
                     eligible.append(case)
         self.assertEqual(
             counts,
-            {"provided": 5, "determinate": 1, "incompatible": 9, "insufficient": 10},
+            {"provided": 5, "determinate": 1, "incompatible": 11, "insufficient": 10},
         )
         self.assertEqual(
             eligible,
@@ -128,11 +139,11 @@ class ProvidedControls(unittest.TestCase):
                         wrong = provided_result(case)
                         wrong["rows"][index][field] = value
                         with self.assertRaisesRegex(ValueError, "result differs"):
-                            check_result(case, raw, wrong)
+                            check_result(case, raw, wrong, self.edges)
             wrong = provided_result(case)
             wrong["eligible"] = not wrong["eligible"]
             with self.assertRaisesRegex(ValueError, "result differs"):
-                check_result(case, raw, wrong)
+                check_result(case, raw, wrong, self.edges)
 
     def test_each_refusal_is_the_first_of_its_priority(self):
         self.assertEqual(set(REFUSALS.values()), set(PRIORITY))
@@ -163,7 +174,8 @@ class ProvidedControls(unittest.TestCase):
             with self.subTest(case=case):
                 request = json.loads(self.requests[case])
                 repair(request)
-                left = review(encoded(request), subject_file(case).read_bytes())
+                subject = subject_file(case).read_bytes()
+                left = review(encoded(request), subject, self.edges)
                 if case == "uncited-and-proposed":
                     self.assertEqual(left, "duplicate")
                 else:
@@ -186,12 +198,6 @@ class ProvidedControls(unittest.TestCase):
             self.assertEqual(fan["host"][table], beside["host"][table])
         [use] = fan["host"]["uses"]
         self.assertEqual([use[0], PREFIX + "s", *use[2:]], beside["host"]["uses"][0])
-
-    def test_no_named_subclass_of_software_signal_is_in_the_index(self):
-        # `review` accepts the class itself alone. A subclass in the index needs a case here
-        # and the hierarchy in `review`.
-        edges = json.loads(pinned_equipment())["edges"]
-        self.assertFalse([e for e in edges if OCO + "SoftwareSignal" in e])
 
     def test_every_subject_is_used_and_shares_no_file_with_a_qualified_control(self):
         self.assertEqual({subject for subject, *_ in CASES.values()}, SUBJECTS.keys())
@@ -218,6 +224,73 @@ class ProvidedControls(unittest.TestCase):
             frozen_provided_answers(
                 {**self.requests, "role": self.requests["continuity"]}
             )
+
+
+class SoftwareClasses(unittest.TestCase):
+    SOFTWARE, DERIVED = OCO + "SoftwareSignal", OCO + "DerivedSignal"
+
+    def chain(self, cls, *pairs):
+        return software_chain(cls, index_pairs(set(pairs)))
+
+    def test_the_pinned_ontology_adds_no_named_subclass(self):
+        # The first pair that this finds needs a frozen case whose class passes by it.
+        pairs = ontology_pairs()
+        below = {self.SOFTWARE}
+        while new := {c for c, p in pairs if p in below} - below:
+            below |= new
+        self.assertEqual(len(below), 27)
+        kept = [pair for pair in index_pairs(pairs) if below.intersection(pair)]
+        self.assertEqual(kept, [])
+
+    def test_a_chain_of_any_length_passes_and_cites_its_pairs(self):
+        a, b, c = (OCO + name for name in "ABC")
+        top = (self.SOFTWARE, BRICK + "Point")
+        self.assertEqual(self.chain(self.SOFTWARE, top), (True, []))
+        pairs = [top, (a, self.SOFTWARE), (b, a), (c, b)]
+        self.assertEqual(self.chain(a, *pairs), (True, ["index:0"]))
+        self.assertEqual(
+            self.chain(c, *pairs), (True, ["index:2", "index:1", "index:0"])
+        )
+        # The shortest chain, then the one with the smallest IRIs.
+        pairs = [(a, self.SOFTWARE), (b, self.SOFTWARE), (c, a), (c, b)]
+        self.assertEqual(self.chain(c, *pairs), (True, ["index:2", "index:0"]))
+        self.assertEqual(self.chain(c, *pairs, (c, self.SOFTWARE)), (True, ["index:4"]))
+
+    def test_a_derived_signal_does_not_pass(self):
+        a, b = OCO + "A", OCO + "B"
+        pairs = [(self.DERIVED, self.SOFTWARE), (a, self.DERIVED), (b, a)]
+        for cls in (self.DERIVED, a, b):
+            self.assertEqual(self.chain(cls, *pairs), (False, []), cls)
+            # The index has no such pair. The chain would not use one either.
+            self.assertFalse(software_chain(cls, sorted(pairs))[0], cls)
+
+    def test_a_second_chain_does_not_admit_a_derived_signal(self):
+        a, b = OCO + "A", OCO + "B"
+        pairs = [
+            (self.DERIVED, self.SOFTWARE),
+            (a, self.DERIVED),
+            (a, b),
+            (b, self.SOFTWARE),
+        ]
+        self.assertEqual(index_pairs(set(pairs)), [(b, self.SOFTWARE)])
+        self.assertEqual(self.chain(a, *pairs), (False, []))
+        self.assertEqual(self.chain(b, *pairs), (True, ["index:0"]))
+
+    def test_a_class_that_does_not_pass_cites_what_it_reached(self):
+        fan, part = BRICK + "Supply_Fan", BRICK + "Fan"
+        pairs = [(fan, part), (part, BRICK + "Equipment")]
+        self.assertEqual(self.chain(fan, *pairs), (False, ["index:1", "index:0"]))
+        # A cycle ends.
+        self.assertEqual(software_chain("a", [("a", "b"), ("b", "a")])[0], False)
+
+    def test_a_row_cites_the_chain_of_its_class(self):
+        # `derived-subclass` with a synthetic index that gives its class another parent.
+        raw = frozen_provided()["derived-subclass"]
+        subject = subject_file("derived-subclass").read_bytes()
+        cls = OCO + "Satisfied_Zone_Fraction"
+        [row] = review(raw, subject, [[cls, self.SOFTWARE]]).values()
+        self.assertEqual(row["decision"], "provided")
+        self.assertEqual(row["facts"], ["index:0", "px", "ux"])
 
 
 class Projection(unittest.TestCase):

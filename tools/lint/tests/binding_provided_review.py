@@ -2,9 +2,9 @@
 
 No Engine reads the table yet, so nothing else would catch a wrong expected answer. `review`
 reads the frozen request and the raw records of its committed subject, and applies the section
-"Inputs that the host provides" of `docs/design/binding-exchange.md` to them. It imports no
-answer. It judges only an input that has a row in the table: every other input is the pinned
-Engine's to decide. It goes when an Engine qualifies these cases.
+"Inputs that the host provides" of `docs/design/binding-exchange.md` to them, with the edges of
+the reviewed index. It imports no answer. It judges only an input that has a row in the table:
+every other input is the pinned Engine's to decide. It goes when an Engine qualifies these cases.
 """
 
 import json
@@ -13,6 +13,7 @@ from tools.lint.tests.binding_literals import FIELDS, OCO, unique
 from tools.lint.tests.semantic_exchange import PROPERTY, records
 
 SOFTWARE = OCO + "SoftwareSignal"
+DERIVED = OCO + "DerivedSignal"
 PRIORITY = ("malformed", "duplicate", "unknown", "dangling")
 
 
@@ -95,6 +96,26 @@ def evidence(points):
     return tuples, effective, gaps, dissent
 
 
+def software_chain(cls, edges):
+    """Say whether a class passes, and name the index pairs that its row cites.
+
+    The chain is the shortest, then the one with the smallest IRIs. A class that does not pass
+    cites every pair reached. No chain starts at or passes DerivedSignal.
+    """
+    chains, reached = {cls: []}, []
+    queue = [cls]
+    for child in queue:
+        if child in (SOFTWARE, DERIVED):
+            continue
+        for number, (start, parent) in enumerate(edges):
+            if start == child:
+                reached.append(f"index:{number}")
+                if parent not in chains:
+                    chains[parent] = [*chains[child], f"index:{number}"]
+                    queue.append(parent)
+    return SOFTWARE in chains, chains.get(SOFTWARE, reached)
+
+
 def contradictory(node, use, effective):
     """Say whether the use, the graph and the confirmed claims require different values."""
     quantity, scale, unit = use[6][:3]
@@ -111,7 +132,7 @@ def contradictory(node, use, effective):
     )
 
 
-def provided_row(request, node, use, row):
+def provided_row(request, node, use, row, edges):
     """Apply the order of the exchange: claims, requirements, class, then derivation and role."""
     points = point_records(node)
     claims, effective, reasons, dissent = evidence(points)
@@ -129,10 +150,11 @@ def provided_row(request, node, use, row):
             reasons.add("missing-scale-requirement")
         if contradictory(node, use, effective):
             reasons.add("fact-conflict")
-    decision, selected = "insufficient", None
+    decision, selected, pairs = "insufficient", None, []
     if not reasons:
         decision = "incompatible"
-        if effective["class"]["value"] != SOFTWARE:
+        passes, pairs = software_chain(effective["class"]["value"], edges)
+        if not passes:
             reasons.add("wrong-class")
         else:
             if effective["derivation"] != {
@@ -151,7 +173,12 @@ def provided_row(request, node, use, row):
         )
     host = request["host"]
     scopes = {scope[0]: scope[2] for scope in host["scope"]}
-    facts = {use[0], row[0], *(scope for scope in use[2:5] if scope is not None)}
+    facts = {
+        use[0],
+        row[0],
+        *pairs,
+        *(scope for scope in use[2:5] if scope is not None),
+    }
     facts.update(
         triple[0]
         for triple in request["triples"]
@@ -172,7 +199,7 @@ def provided_row(request, node, use, row):
     }
 
 
-def review(raw, subject):
+def review(raw, subject, edges):
     """Return a refusal detail, or the reviewed row of each input the table names."""
     request = json.loads(raw)
     if detail := refusal(request):
@@ -180,6 +207,6 @@ def review(raw, subject):
     nodes = unique((n["@id"], n) for n in json.loads(subject)["@graph"])
     uses = {use[1]: use for use in request["host"]["uses"]}
     return {
-        row[1]: provided_row(request, nodes[row[1]], uses[row[1]], row)
+        row[1]: provided_row(request, nodes[row[1]], uses[row[1]], row, edges)
         for row in request["host"]["provided"]
     }
