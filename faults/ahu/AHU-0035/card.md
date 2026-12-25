@@ -161,11 +161,15 @@ operating emissions rate (MOER).
   whose coil has failed is exactly the case this population test is good at.
 - **Both fractions are 0–1, not percent.** The source states 60% and 25%; the
   points compared against carry unit `1`. If percentages are supplied unscaled, a damper fraction entered as 45 exceeds 0.60 and reheat entered as 10 exceeds 0.25. This can hide a fault when reheat is nonzero or create a false one when reheat is zero.
-- **Per-zone counting thresholds stay in host configuration.** The 90% damper and
-  10% reheat thresholds define `zone_dmpr_fraction_open` and
-  `zone_reheat_fraction` in `points/ahu.points.json`, not this rule; library v1
+- **Per-zone counting thresholds are not parameters of this rule.** Library v1
   avoids array boundary points, so the counting happens host-side (the
-  `zone_reheat_fraction` precedent AHU-0019 set).
+  `zone_reheat_fraction` precedent AHU-0019 set). The 10% reheat threshold is
+  fixed in `points/ahu.points.json`; the 90% damper threshold behind
+  `zone_dmpr_fraction_open` is host configuration.
+- **Boxes without a reheat coil weaken the reheat test.** They are in the divisor as
+  zones that are not reheating, so the more of them the unit serves, the lower the
+  share. When fewer than a quarter of the boxes have a coil, the share stays below
+  0.25 with all of them at full reheat, and the test no longer holds an alarm back.
 - **`confidence: MEDIUM`, against AHU-0019's HIGH.** The population evidence is
   unambiguous about the symptom and the source publishes every threshold, but
   three unrelated causes produce it (diagnoses 2–4) and the graph cannot rank
@@ -193,10 +197,13 @@ directions, and CLU-02's trigger is the rule to fix. CLU-02 lists this card alon
 
 Evaluate a single-duct VAV AHU with terminal heating only, occupied in OS 2,
 3 or 4 with the supply fan running, outside morning pull-down. Record the
-served zones, per-zone damper-command and reheat-valve-command counting
-thresholds, freshness and minimum reporting count. Compute both 0–1 fractions
+served zones, the per-zone damper-command counting threshold (the reheat one is
+10%, see the dictionary), freshness and minimum reporting count. Compute both 0–1 fractions
 from the same eligible zones on the same scan; do not narrow the reheat
-denominator to the reheat-capable boxes.
+denominator to the reheat-capable boxes. A box without a reheat coil counts as a
+zone that is not reheating. An electric heater counts by its command, above 10% like
+a valve, a staged one while any stage is on. Record how many boxes have no coil:
+when fewer than a quarter have one, an alarm rests on the dampers alone.
 
 Keep persistence across eligible scans while the high-damper fraction stays
 above its graph threshold and the reheat fraction stays below its threshold.

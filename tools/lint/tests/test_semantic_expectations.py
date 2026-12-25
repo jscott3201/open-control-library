@@ -99,7 +99,7 @@ class SemanticSourceTests(unittest.TestCase):
         derived = [p["derivation"] for p in claims if "derivation" in p]
         self.assertEqual(
             Counter(("function" in d, bool(d["inputs"])) for d in derived),
-            {(True, True): 33, (False, True): 13, (False, False): 3},
+            {(True, True): 33, (False, True): 10, (False, False): 6},
         )
 
     def test_transcribed_dictionary_cases(self):

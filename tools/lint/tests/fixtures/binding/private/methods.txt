@@ -27,6 +27,7 @@ split SiteFittedBaseline On_Off_Status Outside_Air_Temperature_Sensor Stages_Sta
 regression - Point
 commands MaximumValue Valve_Position_Command
 schedule - Occupancy_Command
+hours -
 wet - Outside_Air_Temperature_Sensor Outside_Air_Humidity_Sensor Pressure_Sensor
 satisfied SatisfiedFraction Cooling_Zone_Air_Temperature_Setpoint Heating_Zone_Air_Temperature_Setpoint Target_Zone_Air_Temperature_Setpoint Zone_Air_Temperature_Sensor
 median MedianExcludingSubject Zone_Air_Temperature_Sensor

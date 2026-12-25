@@ -38,10 +38,11 @@ Point dictionary: [`points/sys.points.json`](../../points/sys.points.json).
 All severities/methods are re-verified against the chapter text (SYS-0003
 is severity 4/info per the chapter, correcting the provisional row).
 SYS-0009/SYS-0010 are library-authored (design doc + public sources: Yang et
-al. 2008, Liao et al. 2021, Dey & Dong 2016). Naming note: the sys
-dictionary's host-derived schedule boolean is `occ_scheduled`; the ahu
-dictionary spells the same concept `occ_schedule` — a known inconsistency,
-left in place because renaming a bound point churns verified content IDs.
+al. 2008, Liao et al. 2021, Dey & Dong 2016). Naming note: two inputs with
+similar labels hold different values. `occ_scheduled` in the sys dictionary is
+the hours when a space is meant to be in use, which the site enters.
+`occ_schedule` in the ahu dictionary is the schedule that drives the unit. Never
+feed one to both: a fan judged by its own 24-hour schedule never alarms.
 
 ## Relationships
 

@@ -521,6 +521,18 @@ byte-identical, and so are the other 164 answer bodies and the provided controls
 answer digest is now
 `0d59583d`.
 
+For #364, which defines the inputs that a host computes, the script reproduced every committed lock
+on base `54af1695`. This change also moves three answers, which the [next section](#re-freezes)
+records. The `description` and `notes` of rows in the ahu, rtu, sys, vav and chw dictionaries
+changed, the derivation of the sys row `Occupied_Mode_Status`, and the texts of ten cards. On the
+branch the 80 `base` requests of these families and 18 of the 22 site requests (16 for AHU-0031 and
+AHU-0040, 2 for VAV-0005) moved on `d`. AHU-0018, AHU-0019, AHU-0026, AHU-0035, CHW-0001, SYS-0003,
+SYS-0004, SYS-0008, VAV-0001 and VAV-0002 also moved on `c`. SYS-0003, SYS-0004 and SYS-0008 also
+moved in `cxf_sha256` and on `g`: their graphs carry the corrected derivation as a record, which no
+content ID covers. No request moved in any other field. The 98 envelopes, the registry digest and
+the dictionary listing digest moved with them. Every other request is byte-identical, and so are the
+other 162 answer bodies and the provided controls. The baseline answer digest is now `91f12e39`.
+
 ## Re-freezes
 
 A mapping review under
@@ -594,6 +606,20 @@ by hand before the binder ran on it. An independent reader then derived it witho
 after that run and not before it. The determinate uses go from 202 to 201 and the insufficient
 ones from 173 to 174. No plan changes: RTU-0002 was not eligible before, because of key 127.
 
+For #364 the [decision on the issue](https://github.com/jscott3201/open-control-library/issues/364#issuecomment-8076894817)
+corrected the derivation of key 145, the sys row `Occupied_Mode_Status`. It is the hours when a space
+is meant to be in use, which the site enters. No mapping was reviewed and no form of a use changed,
+so the table has no row for it. The three uses, in SYS-0003, SYS-0004 and SYS-0008, copy the new
+`computation` and an empty `inputs`: key 145 now takes the method `hours`. Key 173, the vav row of
+the same name, is the schedule that sets a zone's mode. It keeps the method `schedule` with
+`Occupancy_Command`, and VAV-0007, VAV-0008 and VAV-0009 keep their answers. The author had run the
+pinned binder on a scratch copy before the decision, to measure what moves. The rows were then
+written by hand from the corrected dictionary row, not from that output, and the pinned binder
+agreed with all 165 answers after that. An independent reader then derived the three rows without
+seeing them and
+[cleared them on the issue](https://github.com/jscott3201/open-control-library/issues/364#issuecomment-8077552526),
+after those runs and not before them. No decision, reason, lead, count or plan changes.
+
 ## Reproduce the freeze
 
 In the gate Python environment with the pinned `target/ontology/Brick.ttl`
@@ -611,9 +637,9 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `047b6c2651f4294a8680217d85f1719d3c67e7c8770e6ac261f6947190215b84` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `247e0ea9456620691c38729bb31cf7bf5aed9a3a7c9fccbaf092e5a980e2a81b` |
-| 165 private answer envelopes | `371409eadd2e13a8969239432e929bcd718118701f03fb2e0489e44b78954422` |
+| 165 complete requests, as frozen | `07f2408cc04cf79a5877dd6bd6ffce282f6991ef31155c4504ef953931ba24fe` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `c64ff53594b34f5771251531673431e971063a951bb2b9e8b25e6aa470889e4d` |
+| 165 private answer envelopes | `bde5102049eff7607ce951159027c39e30f0ccef46b07e3f70b06c3296ba0fa4` |
 | 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
 | Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 

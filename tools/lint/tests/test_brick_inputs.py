@@ -1,5 +1,6 @@
 """Design §§3–4: class and qualifier refusal fixtures."""
 
+import json
 import unittest
 from pathlib import Path
 
@@ -104,6 +105,28 @@ class BrickInputFixtures(unittest.TestCase):
             self.assertRaisesRegex(ValueError, "verified extension"),
         ):
             validate_binding(untyped, "ahu", entry)
+
+    def test_hours_of_use_name_no_input_point(self):
+        """The sys row has no input; the vav row of the same name keeps its schedule."""
+        schedule = [{"ontology": "brick", "name": "Occupancy_Command"}]
+        for family, inputs, refused in (
+            ("sys", [], schedule),
+            ("vav", schedule, []),
+        ):
+            path = ROOT / f"points/{family}.points.json"
+            entry = next(
+                p
+                for p in json.loads(path.read_text(encoding="utf-8"))["points"]
+                if p["name"] == "Occupied_Mode_Status"
+            )
+            with self.subTest(family=family):
+                self.assertEqual(entry["derivation"]["inputs"], inputs)
+                validate_binding(self.graph, family, entry)
+                changed = {**entry["derivation"], "inputs": refused}
+                with self.assertRaisesRegex(ValueError, "derivation inputs"):
+                    validate_binding(
+                        self.graph, family, {**entry, "derivation": changed}
+                    )
 
     def test_class_and_qualified_form(self):
         validate_input(self.graph, "erv", INLET, 64)

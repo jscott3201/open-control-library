@@ -16,6 +16,7 @@ source:
   - "HVAC FDD Reference v1.0 §10, VAV-0001"
   - "PNNL-25985 EEM-15 (minimum VAV flow reductions)"
   - "PNNL retuning"
+  - "ANSI/ASHRAE 62.1-2019 §6.2.4.3.2 — a zone's minimum primary airflow under the simplified procedure (see Deviations for the 2025 edition)"
 g36: null
 clusters: []
 suppresses: []
@@ -23,7 +24,7 @@ suppressed_by: []
 related: [AHU-0019, VAV-0003, VAV-0006]
 playbooks: [vav-min-flow-reheat]
 operating_states: "heating and deadband (host-gated)"
-preconditions: "The AHU serving this VAV box is running and the zone is in occupied mode. Both are host-enforced: an unoccupied box sitting at a high programmed minimum costs nothing while no air is moving, and the ventilation requirement this rule compares against is an occupied-mode quantity. The host must also confirm that zone_airflow_sp_min carries the box's configured minimum in L/s — the number the damper loop clamps to, not the active setpoint and not a design value in CFM — and that ventilation_requirement has been set for this specific zone (see Deviations; the shipped default is a placeholder from the reference's own test vectors, not a site value)."
+preconditions: "The AHU serving this VAV box is running and the zone is in occupied mode. Both are host-enforced: an unoccupied box sitting at a high programmed minimum costs nothing while no air is moving, and the ventilation requirement this rule compares against is an occupied-mode quantity. The host must also confirm that zone_airflow_sp_min carries the box's configured minimum in L/s — the number the damper loop clamps to, not the active setpoint and not a design value in CFM — and that ventilation_requirement has been set for this specific zone as the lowest primary airflow it needs for ventilation, not as its outdoor air (see Deviations; the shipped default is a placeholder from the reference's own test vectors, not a site value). A zone whose value is not known is NO_EVAL."
 points:
   - Min_Air_Flow_Setpoint_Limit
   - Valve_Position_Command__Reheat_Valve
@@ -34,12 +35,12 @@ params:
   ventilation_requirement:
     default: 70.0
     unit: L/s
-    description: The zone's design minimum outdoor-air requirement per ASHRAE 62.1. PER-ZONE SITE CONFIGURATION — the reference gives no default and the shipped 70.0 is a placeholder; a host that leaves it unset is comparing against an arbitrary number.
+    description: "The lowest primary airflow at which this zone still gets its ventilation at design occupancy: all the air the box takes from the air handler, outdoor and recirculated together. Take it from the site's ASHRAE 62.1 calculation: 1.5 × the zone outdoor airflow under the simplified procedure; the lowest zone primary airflow the calculation assumes under the alternative procedure; the zone outdoor airflow itself where the air handler supplies only outdoor air. PER-ZONE SITE CONFIGURATION — the reference gives no default and the shipped 70.0 is a placeholder; a host that leaves it unset is comparing against an arbitrary number."
     cxf: ventReq.k
   min_flow_multiplier:
     default: 1.5
     unit: "1"
-    description: How far above the ventilation requirement a programmed minimum may sit before it counts as oversized
+    description: How far above the ventilation requirement a programmed minimum may sit before it counts as oversized. A margin on the primary airflow, not the 1.5 of ASHRAE 62.1 (see Deviations)
     cxf: scaled.k
   reheat_active_threshold:
     default: 10.0
@@ -144,11 +145,24 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
 - **`ventilation_requirement` ships with a placeholder default.** The reference
   gives it as "Config" — no number, because the value comes from that zone's
   ASHRAE 62.1 calculation. This card ships 70.0 L/s (the reference's own test
-  value, roughly an 1,800 ft² office at 8 occupants) so the document is runnable
-  as delivered. **It is not a site value; hosts MUST set `ventReq.k` per box.**
+  value, about the outdoor air of an 1,800 ft² office at 8 occupants) so the document
+  is runnable as delivered. **It is not a site value; hosts MUST set `ventReq.k` per box.**
   Set it 2× too high and the rule never fires on a genuinely oversized box, 2×
   too low and every box in the building alarms. It is the only parameter in the
   rule whose default carries no authority.
+- **`ventilation_requirement` is primary air, not outdoor air.** A programmed
+  minimum is air from the air handler, and part of that air is recirculated, so
+  the requirement counts the same air. The reference says only "design minimum
+  ventilation", not which air.
+- **Two factors of 1.5 that must not be mixed.** ASHRAE 62.1 §6.2.4.3.2 asks for
+  1.5 × the zone outdoor airflow as primary air. A zone with 70 L/s of outdoor air
+  needs 105 L/s. Entered as 70, this rule's own 1.5 puts the limit at 105, so a box
+  at 106 alarms though it is right. Entered as 105, the limit is 157.5.
+- **Edition.** The clause was read in the 2019 edition. The text of the 2025
+  edition, the current one, was not read: a manufacturer's newsletter that cites it
+  (Trane, volume 55-5, November 2026) gives the same clause and factor, and ASHRAE's
+  2026 errata sheets still number the next clause 6.2.4.4. Check the edition that
+  applies to the site.
 - **`reheat_active_threshold` is adopted, not transcribed.** It appears in the
   reference's equation but not its tunables table. This card adopts 10.0%, the
   value the same chapter gives VAV-0006's identically-named parameter, which
@@ -192,8 +206,8 @@ check the SAT reset when more than 25% of zones have reheat open and the
 fleet-average reheat command exceeds 50%.
 
 The remote fix is the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md)
-playbook's step 2.1: reduce the minimum to the calculated ventilation
-requirement, reviewing the heating maximum on dual-maximum boxes at the same
-time. Clearing this fault should also quiet VAV-0006 on the same box, since an
+playbook's step 2.1: reduce the minimum to the lowest primary airflow the zone
+needs for ventilation, reviewing the heating maximum on dual-maximum boxes at the
+same time. Clearing this fault should also quiet VAV-0006 on the same box, since an
 oversized minimum is its diagnosis 1; it will not quiet VAV-0003, which reports a
 valve commanded open with the zone already warmer than its heating setpoint asks for.

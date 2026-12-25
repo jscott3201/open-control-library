@@ -129,13 +129,18 @@ operating emissions rate (MOER).
   PNNL-27338 §2.2.2–2.2.3 tests two quantities — zones with reheat valves open
   (>10%) exceeding 25%, AND fleet-average reheat command above 50%. This card
   follows the reference. Retuning `reheat_fraction_threshold` to 0.25 reproduces
-  only the zone-count test, and only if the host counts valves above 10%. The
-  fleet-average command is a separate conjunct; this graph has no such input.
+  only the zone-count test, because `zone_reheat_fraction` counts valves above 10%.
+  The fleet-average command is a separate conjunct; this graph has no such input.
 - The reference counts reheating zones across a per-zone valve command array.
   Library v1 avoids array boundary points, so the host does the counting and
   feeds the scalar `zone_reheat_fraction` (flagged `derived` in the dictionary,
-  same pattern as `zone_dmpr_pos_max` in AHU-0031). The reheat-active
-  counting threshold is host configuration, not a rule parameter.
+  same pattern as `zone_dmpr_pos_max` in AHU-0031). A zone counts as reheating
+  above a 10% valve command, the default of the PNNL checks; the dictionary holds
+  the number, so AHU-0019 and AHU-0035 read one value.
+- **Boxes without a reheat coil can blind this rule.** They are in the divisor as
+  zones that are not reheating, so the more of them the unit serves, the less the
+  rule can see. With two such boxes and two at full reheat the share is 0.50 and the
+  rule is silent. When half of the boxes or more have no coil, it cannot alarm.
 - `reheat_fraction_threshold` is a fraction 0–1, not a percent: the reference
   states 50%, but the point compared against carries unit `1`, so the parameter
   is 0.5. Hosts feeding a 0–100 percentage fire this rule on nearly every tick.
@@ -166,9 +171,13 @@ itself satisfy the rule's majority test on a multi-zone system.
 
 On a multi-zone AHU in occupied OS 2, 3 or 4, use the active cooling SAT
 setpoint including reset. Record the served-zone population, per-zone freshness
-limit, minimum reporting count and reheat-active valve-command threshold.
-For each eligible scan, divide the count above that threshold by the total
-eligible reporting zones; `zone_reheat_fraction` is 0–1.
+limit and minimum reporting count. For each eligible scan, divide the zones with
+a reheat valve command above 10% by all eligible reporting zones;
+`zone_reheat_fraction` is 0–1. A box without a reheat coil is in the divisor, as a
+zone that is not reheating. An electric heater counts by its command in the same
+way, a staged one while any stage is on. Record how many boxes have no coil: when
+half of them or more have none, this rule cannot alarm, and its silence says
+nothing about the setpoint.
 
 Keep the timer running across eligible scans while the setpoint remains low
 and the fraction remains above its graph threshold, even if different boxes
