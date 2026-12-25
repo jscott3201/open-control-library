@@ -4,7 +4,7 @@
   "mutants": [
     {
       "path": "mutants/inclusive_coil_drop.cxf.jsonld",
-      "description": "Treats equality at the coil drop limit (4.1623) as satisfying the comparison."
+      "description": "Treats equality at the coil drop limit (2.1623) as satisfying the comparison."
     },
     {
       "path": "mutants/short_alarm_delay.cxf.jsonld",
@@ -13,6 +13,14 @@
     {
       "path": "mutants/reversed_coil_drop.cxf.jsonld",
       "description": "Reverses the inlet and outlet temperatures for the coil drop."
+    },
+    {
+      "path": "mutants/fan_heat_added.cxf.jsonld",
+      "description": "Adds the fan heat term to the sensor allowance instead of subtracting it (4.1623)."
+    },
+    {
+      "path": "mutants/absolute_coil_drop.cxf.jsonld",
+      "description": "Compares the magnitude of the difference, so that a rise counts as a drop."
     }
   ],
   "scenarios": [
@@ -25,17 +33,25 @@
       ]
     },
     {
+      "name": "heating_coil_warms_the_air",
+      "description": "Healthy OS#1 in cold weather: the heating coil and the fan bring 10 °C mixed air to 22 °C. The measured drop is −12 °C, far from zero and in the healthy direction, so it stays clear. A rule that looks only at the size of the difference would alarm on every unit that heats.",
+      "inputs": { "Mixed_Air_Temperature_Sensor": 10.0, "Supply_Air_Temperature_Sensor": 22.0 },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
       "name": "drop_exactly_at_threshold",
-      "description": "The staged mat − sat equals the stamped, rounded drop threshold of 4.1623 °C. `dropBig` is strict, so equality stays clear.",
-      "inputs": { "Mixed_Air_Temperature_Sensor": 20.0, "Supply_Air_Temperature_Sensor": 15.8377 },
+      "description": "The staged mat − sat equals the stamped, rounded drop threshold of 2.1623 °C. `dropBig` is strict, so equality stays clear. The pair is 18 − 15.8377 because that difference is 2.1623 to the last bit; 20 − 17.8377 falls just short of it and would test nothing.",
+      "inputs": { "Mixed_Air_Temperature_Sensor": 18.0, "Supply_Air_Temperature_Sensor": 15.8377 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
     },
     {
       "name": "drop_just_over_threshold",
-      "description": "mat − sat = 4.2623 °C exceeds the strict limit. The 1800 s delay is bracketed: clear through 1500 s, alarming from 2100 s.",
-      "inputs": { "Mixed_Air_Temperature_Sensor": 20.0, "Supply_Air_Temperature_Sensor": 15.7377 },
+      "description": "mat − sat = 2.2623 °C exceeds the strict limit by 0.1 °C. The 1800 s delay is bracketed: clear through 1500 s, alarming from 2100 s.",
+      "inputs": { "Mixed_Air_Temperature_Sensor": 18.0, "Supply_Air_Temperature_Sensor": 15.7377 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -60,16 +76,26 @@
       ]
     },
     {
-      "name": "modest_drop_below_shipped_default",
-      "description": "A real but small leak: measured mat − sat = 3.5 °C, which after adding the fan's 1 °C rise back is a true coil drop of about 4.5 °C. The shipped 4.1623 °C threshold is measured against mat − sat, so it demands a true drop of ~5.16 °C and stays silent here. A site that retunes to sqrt(10) − 1 ≈ 2.1623 (accounting for the fan rise in the measured drop) catches this leak; the shipped default is deliberately the quieter one",
+      "name": "modest_leak_seen_through_the_fan_rise",
+      "description": "A real but small leak: measured mat − sat = 3.5 °C. The fan warms the air by 1 °C between the two sensors, so the coil takes out about 4.5 °C, more than the 3.1623 °C allowed for the errors of the two sensors. A threshold with the fan heat added (4.1623 °C) keeps this leak silent.",
       "inputs": { "Mixed_Air_Temperature_Sensor": 20.0, "Supply_Air_Temperature_Sensor": 16.5 },
       "expect": [
-        { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+        { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
+        { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
+      ]
+    },
+    {
+      "name": "drop_under_the_sensor_allowance_until_fan_heat_counts",
+      "description": "Measured mat − sat = 3 °C is below the 3.1623 °C sensor allowance, but with a 1 °C fan rise the coil takes out about 4 °C, which is above it. The case therefore separates the three ways to treat the fan heat: subtracted (2.1623 °C) it alarms, left out (3.1623 °C) or added (4.1623 °C) it stays clear.",
+      "inputs": { "Mixed_Air_Temperature_Sensor": 20.0, "Supply_Air_Temperature_Sensor": 17.0 },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
+        { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
       ]
     },
     {
       "name": "transient_clears_before_alarm_delay",
-      "description": "Transient: an 8 °C drop persists for 1200 s while chilled water still standing in a just-closed coil warms up, then SAT returns to mat + fan heat. Anything shorter than alarm_delay never reaches the operator",
+      "description": "Transient: an 8 °C drop persists for 1200 s while chilled water still standing in a just-closed coil warms up, then SAT recovers to 19 °C, a drop of 1 °C inside the 2.1623 °C limit. Anything shorter than alarm_delay never reaches the operator",
       "inputs": {
         "Mixed_Air_Temperature_Sensor": 20.0,
         "Supply_Air_Temperature_Sensor": [
@@ -99,7 +125,7 @@
     },
     {
       "name": "oscillating_drop_never_alarms",
-      "description": "The drop alternates between 8 and −1 °C every 600 s. A full cycle lasts 1200 s and averages 3.5 °C, below the 4.1623 °C allowance. Each compliant interval resets persistence before 1800 s; this vector does not test a rolling-average rule.",
+      "description": "The drop alternates between 8 and −1 °C every 600 s. A full cycle lasts 1200 s and averages 3.5 °C, above the 2.1623 °C limit. The rule still stays clear, because each compliant interval resets persistence before 1800 s; this vector does not test a rolling-average rule.",
       "inputs": {
         "Mixed_Air_Temperature_Sensor": 20.0,
         "Supply_Air_Temperature_Sensor": [

@@ -1140,69 +1140,89 @@
       }
     },
     {
-      "content_id": "oce:canon1:44e66788312f24e0f1a3d6e979c54d207bce4349ecafa0c8bef6e374bfe6c41a",
+      "content_id": "oce:canon1:2524307b1061bd45b71921939dc5df00ced4ec367271b9b6e198455a1a97841b",
       "derived_from": null,
       "equipment": "ahu",
       "files": [
         {
-          "bytes": 15964,
+          "bytes": 18043,
           "path": "card.md",
-          "sha256": "326a0233922320fd70060e5bcb4952763b58efbd4023ce30d1b1bd71fecb6868"
+          "sha256": "700bc336ede371ecd53a7815c72a64051ceb327c2a52b2072905ebd2a055e20c"
         },
         {
           "bytes": 2447,
           "path": "diagram.svg",
-          "sha256": "26ed981640ac8cdee0d1a33f3a8968091a04732fd4938978ec232e4534c40438"
+          "sha256": "b5ca876ac471ade507a222950b1ae7a9522b455e822464b731f9107ca69802ac"
         },
         {
           "bytes": 7956,
           "path": "graph.cxf.jsonld",
-          "sha256": "20b4d23184386ffe642959bbf5ba6e2b378fd247fb5e7800c749ac22e37fc762"
+          "sha256": "ef3a0b89977e44849fbbc9d7deba9b5f135b70651d212e9fc7f957446857b6b6"
         },
         {
           "bytes": 1948,
           "path": "graph.oce",
-          "sha256": "18de217bb0c0fa86e5e4040f06a3fd276f8132242260c31fcca932c563e0bcb2"
+          "sha256": "339d4674dff72acf4a2f0e0014b2d94aab1fe41cfaffa002642c08837c445f86"
+        },
+        {
+          "bytes": 6907,
+          "path": "mutants/absolute_coil_drop.cxf.jsonld",
+          "sha256": "e1ac48dc5fe3dbfdce5cf8489483e59f13e2d5432117152d35969701d1ddd412"
+        },
+        {
+          "bytes": 504,
+          "path": "mutants/absolute_coil_drop.oce",
+          "sha256": "aa9804501c5ec8e4fee4433b9ab9f2d2f26da37f79205848e5fb361c7d18fa8c"
+        },
+        {
+          "bytes": 5920,
+          "path": "mutants/fan_heat_added.cxf.jsonld",
+          "sha256": "0ef189b19a72093a87db15bfab3dd2c634cc43bebd68ffeff5ac1ba9f919b8e8"
+        },
+        {
+          "bytes": 445,
+          "path": "mutants/fan_heat_added.oce",
+          "sha256": "716f66e25429ced37221c6c37635c52025a23cfcf5bff76dc470e4168bb9297b"
         },
         {
           "bytes": 6922,
           "path": "mutants/inclusive_coil_drop.cxf.jsonld",
-          "sha256": "87cd5123a6c736a1f8f3dc296c42ed623152043569bec46cfff11f9dfb6749d4"
+          "sha256": "b1896e188689c4d7e970a21a78cfe0606ea392824a9133dd14c9a122743b4be7"
         },
         {
           "bytes": 503,
           "path": "mutants/inclusive_coil_drop.oce",
-          "sha256": "80ef63580e1ae5381e636afd21437bf6151b1df63c92cfac48e76bdef1563507"
+          "sha256": "502cdabc031f78235814b2e2350bc24c48539dba639a735e3dac6d0349a46f1f"
         },
         {
           "bytes": 5920,
           "path": "mutants/reversed_coil_drop.cxf.jsonld",
-          "sha256": "40174bd8246e45ce47b1ecfa8d5620cf82669214495ec146c1dcdbb432d19fc5"
+          "sha256": "2b7534118ee517aabfc9dc53ee42cc0ded6087fa2a031b0527208cc6bccf1967"
         },
         {
           "bytes": 445,
           "path": "mutants/reversed_coil_drop.oce",
-          "sha256": "cbc33f53de4de06e15501372299d92d56d1856738059ad66233d99ae9fb02d6d"
+          "sha256": "041e7c317504f0cac0ffd84d1e924a5e02a5494099bdb86d9130aecb91da7693"
         },
         {
           "bytes": 5920,
           "path": "mutants/short_alarm_delay.cxf.jsonld",
-          "sha256": "ca648283e2b3163f67a058804d97a72eb9bdf13e0a4a1c204f4dfb2b8b79196b"
+          "sha256": "5af0b1655819446183eb4301a7134a2100cf993b65cc72c500f9ef735211f2e9"
         },
         {
           "bytes": 445,
           "path": "mutants/short_alarm_delay.oce",
-          "sha256": "04f65a6e7bc3bb36e8f8ff8a5b43037ce8b91c4e58309cde46c2e7d088d9dc3a"
+          "sha256": "40de95202620f5bb6ccfe60a5669ff1506d7916b302643a919411d3223fd4627"
         },
         {
-          "bytes": 7258,
+          "bytes": 9421,
           "path": "receipt.json",
-          "sha256": "25d02bd12134e48f4066836a1e048964ced913e1f8808170047a7dfce7fea1da"
+          "sha256": "5755089676d6a0dd115e85e50438b83d9b2ce89f102c25109b7e02aece972580"
         },
         {
-          "bytes": 6320,
+          "bytes": 8063,
           "path": "vectors.json",
-          "sha256": "1a42234d4af0be525e3ded7e77d3bd80eeeb6c6a2bde9c6893ae3562c9e6e103"
+          "sha256": "e38ebdd45cedde5c08f094be8a87f61cab8ced8510b0f090b6614e6fa7ac490a"
         }
       ],
       "g36": "§5.16.14 FC#14",
@@ -1213,13 +1233,13 @@
       "path": "faults/ahu/AHU-0014",
       "status": "verified",
       "verified": {
-        "content_id": "oce:canon1:44e66788312f24e0f1a3d6e979c54d207bce4349ecafa0c8bef6e374bfe6c41a",
+        "content_id": "oce:canon1:2524307b1061bd45b71921939dc5df00ced4ec367271b9b6e198455a1a97841b",
         "engine_version": "0.13.0",
         "mutants": {
-          "caught": 3,
-          "total": 3
+          "caught": 5,
+          "total": 5
         },
-        "spec_id": "spec:fnv1a128:9c9bb64a5312ef63b22044036c49cb0b"
+        "spec_id": "spec:fnv1a128:b3a3365cd865aa207f9dfb6db7c5b6f5"
       }
     },
     {
@@ -1228,9 +1248,9 @@
       "equipment": "ahu",
       "files": [
         {
-          "bytes": 16227,
+          "bytes": 16161,
           "path": "card.md",
-          "sha256": "366f4cb0cee527ee314c41bd4fbd2e1b6e5101eb7eb0cb9ed58028e3cf8f3629"
+          "sha256": "ff13e511d03b801318936a93b2947ab6a44725de33a64595fe04cd59c8d381ef"
         },
         {
           "bytes": 2447,
@@ -5244,9 +5264,9 @@
       "equipment": "fcu",
       "files": [
         {
-          "bytes": 18355,
+          "bytes": 18546,
           "path": "card.md",
-          "sha256": "4fa7b503ef600d1589b12a8b9bd33b1dd17615368daa466ab0ef03c2cd0f95b2"
+          "sha256": "37b57dee4a408e8bad9ddcefa45ac05bef399dbab742b382679da34eeb637009"
         },
         {
           "bytes": 3996,

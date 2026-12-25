@@ -355,6 +355,14 @@ ahu dictionary (`d`). AHU-0029's `base` request also moved in `cxf_sha256` and t
 them. Every request of another family is byte-identical, and so are all 161 answer
 bodies (the baseline answer digest is still `6c699bc2`).
 
+For #208, which subtracts the fan heat from AHU-0014's threshold, the script
+reproduced all six committed locks on base `c5a4b7d7`. On the branch AHU-0014's
+`base` request moved in `cxf_sha256` and the `c` and `g` sources. The `base`
+requests of AHU-0015 and FCU-0004 moved on `c` alone, because their cards described
+the old threshold. The three envelopes and the registry digest moved with them. Every
+other request is byte-identical, and so are all 161 answer bodies (the baseline
+answer digest is still `6c699bc2`).
+
 ## Re-freezes
 
 A mapping review under

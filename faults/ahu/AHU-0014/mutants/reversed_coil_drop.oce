@@ -4,7 +4,7 @@ in Mixed_Air_Temperature_Sensor : Real
 in Supply_Air_Temperature_Sensor : Real
 out yFault : Boolean
 block drop = CDL.Reals.Subtract
-block dropBig = CDL.Reals.GreaterThreshold(t = 4.1623)
+block dropBig = CDL.Reals.GreaterThreshold(t = 2.1623)
 block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
 drop.y -> dropBig.u
 dropBig.y -> persist.u
