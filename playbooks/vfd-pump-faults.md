@@ -70,10 +70,11 @@ approved operating and electrical-safety procedure.
 
 ## Step 4 — Inspect hunting (VFD-0004)
 
-1. Acquire speed, process value, and setpoint together at 60 seconds or faster;
-   resample faster acquisition to the rule's legal fixed evaluator interval
-   (14.3–150 seconds at the defaults, 60 seconds recommended). Change-of-value
-   logs can hide crossings.
+1. Acquire speed, process value, and setpoint together at 60 seconds or faster.
+   Feed the rule at one fixed interval, 60 seconds recommended. Any interval from
+   half a second to just below 150 seconds works at the defaults, if `count_scale`
+   is set to 900 divided by the interval in seconds. At 150 seconds or slower the
+   crossing limit cannot be reached. Change-of-value logs can hide crossings.
 2. If only speed hunts, inspect command, feedback, drive limits, and mechanical
    backlash. If only the process hunts, inspect its sensor and external load.
 3. If both hunt, compare phase before retuning: process movement leading speed

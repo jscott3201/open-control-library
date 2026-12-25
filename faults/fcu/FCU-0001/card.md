@@ -174,8 +174,8 @@ basis: N/A.
 - **The clock condition replaces `count_scale` and its tick band.** The host
   must deliver a frame at every 180 s sample instant or more often
   (preconditions). A faster host keeps the 180 s resolution and needs no
-  setting, so the silent failure of a `count_scale` copied from AHU-0004 is
-  gone. A slower host or a dropped frame skips a sample instant, and the count
+  setting, so the silent failure of a `count_scale` that did not match the tick
+  is gone. A slower host or a dropped frame skips a sample instant, and the count
   over-counts until the gap has left the register, so a clear verdict stays
   trustworthy and an alarm does not. The guard reads the skip, withholds the
   alarm and reports NO_EVAL for 7380 s. The witnesses under

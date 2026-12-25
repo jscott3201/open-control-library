@@ -204,11 +204,10 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
   keeps the 300 s resolution and needs no setting, so the silent failure of a
   `count_scale` left at 12.0 on a 60 s tick, which read a fifth of the true
   cadence, is gone, and `count_window` and `count_scale` are retired. The rule
-  formerly accepted ticks from 57.1 s, the floor of the moving average's
-  64-checkpoint ring, to 450 s with `count_scale` retuned; a faster host is now
-  valid below 57.1 s too, while a host on a regular tick between 300 and 450 s
-  skips often enough to read NO_EVAL most of the time, and in a 100-hour run
-  one at 325 s or slower never reads valid. A slower host or a dropped frame
+  formerly accepted any regular tick under 450 s with `count_scale` retuned; a
+  host on a regular tick between 300 and 450 s now skips often enough to read
+  NO_EVAL most of the time, and in a 100-hour run one at 325 s or slower never
+  reads valid. A slower host or a dropped frame
   skips a sample instant, and the count can over-count until the gap has left
   the register, so a clear verdict stays trustworthy and an alarm does not. The
   guard reads the skip, withholds the alarm and reports NO_EVAL for 5700 s. A

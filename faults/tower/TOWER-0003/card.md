@@ -188,16 +188,16 @@ Avoided-emissions basis: N/A.
   (preconditions). A faster host keeps the 60 s resolution and needs no
   setting, so the silent failure of a `count_scale` left at 60 on a 120 s tick,
   which alarmed on three starts an hour, is gone, and `count_window` and
-  `count_scale` are retired with the old [57.2 s, 360 s) band. A slower host or
-  a dropped frame skips a sample instant, and the count can over-count until
-  the gap has left the register, so a clear verdict stays trustworthy and an
-  alarm does not. The guard reads the skip, withholds the alarm and reports
-  NO_EVAL for 4560 s. A host that frames exactly every 60 s with timestamps
-  that jitter across the sample instants reads a skip on every other frame and
-  NO_EVAL for good: it fails safe, and `replay-jitter_across_grid` shows it. The
-  witnesses under `evidence/TOWER-0003/witnesses/` run the rule at 30 s, 61 s
-  and 300 s frames, and replay one and two dropped frames, a gap, a start lost
-  in a dropped frame, a restart, jitter and float noise.
+  `count_scale` are retired. A slower host or a dropped frame skips a sample
+  instant, and the count can over-count until the gap has left the register, so
+  a clear verdict stays trustworthy and an alarm does not. The guard reads the
+  skip, withholds the alarm and reports NO_EVAL for 4560 s. A host that frames
+  exactly every 60 s with timestamps that jitter across the sample instants reads
+  a skip on every other frame and NO_EVAL for good: it fails safe, and
+  `replay-jitter_across_grid` shows it. The witnesses under
+  `evidence/TOWER-0003/witnesses/` run the rule at 30 s, 61 s and 300 s frames,
+  and replay one and two dropped frames, a gap, a start lost in a dropped frame, a
+  restart, jitter and float noise.
 - **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
   3600 s. A start at any other time reads as a skip, and when it falls between
   two sample instants so does the first frame after the next one, because
