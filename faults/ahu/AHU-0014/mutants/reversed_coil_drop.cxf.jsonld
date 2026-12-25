@@ -102,7 +102,7 @@
         "@id": "S231:Real"
       },
       "S231:value": {
-        "@value": "4.1623",
+        "@value": "2.1623",
         "@type": "http://www.w3.org/2001/XMLSchema#double"
       }
     },

@@ -181,10 +181,9 @@ cause is a sensor error there is nothing to attribute.
 - **The fan-heat term is included, and here it is what keeps healthy units
   quiet.** Fan heat and coil heat both raise SAT, so the measured rise is the
   true coil rise *plus* one dTSF and the threshold must discount the fan's own
-  contribution before charging anything to the coil. Unlike its cooling-side
-  twin this rule is not additionally desensitized by the binding, so there is no
-  sharper retune of the same kind to offer; sites with a measured fan rise other
-  than 1 °C substitute it in the sum directly.
+  contribution before charging anything to the coil. On the cooling side the
+  fan works the other way and AHU-0014 subtracts the term. Sites with a measured
+  fan rise other than 1 °C substitute it in the sum directly.
 - **G36's `≥` becomes a strict `>`.** CDL `Reals` offers only strict
   comparisons, so a rise of exactly 4.1623 °C reads healthy where G36 reports
   the fault. Measure zero on a real temperature signal, and it errs toward

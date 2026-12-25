@@ -4,7 +4,7 @@ in Mixed_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json
 in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
 out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while mat has stayed more than coil_drop_threshold above sat for at least alarm_delay")
 block drop = CDL.Reals.Subtract
-block dropBig = CDL.Reals.GreaterThreshold(t = 4.1623)
+block dropBig = CDL.Reals.GreaterThreshold(t = 2.1623)
 block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
 drop.y -> dropBig.u
 dropBig.y -> persist.u

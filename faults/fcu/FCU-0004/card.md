@@ -170,7 +170,8 @@ fan there is nothing to attribute at all.
   3.0 °C measured is about 4 °C of coil work, making this rule about half as
   sensitive in coil terms as its twin. The asymmetry is real, not an authoring
   slip; a host wanting matched sensitivity lowers this threshold by one fan-heat
-  term.
+  term. AHU-0014 now subtracts the term instead of adding it, as Addendum p to
+  Guideline 36-2021 does (GitHub #208); GitHub #242 revises this card's value.
 - **`clg_vlv_cmd = 0%` becomes `< 1.0%`.** CDL `Reals` has no equality block, and
   equality on a float from a BAS would be the wrong test anyway — controllers
   write 0.0001% and round-tripped analog values land near but not on zero. 1.0%

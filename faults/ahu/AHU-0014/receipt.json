@@ -7,11 +7,11 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 3,
+      "caught": 4,
       "entries": [
         {
-          "content_id": "oce:canon1:89b0e2f5a9065f293114a288b4015c692864b263c7b5d25d6643b0c64b381992",
-          "digest": "fnv1a128:969f1daa6fe539d456860fe268901d3c",
+          "content_id": "oce:canon1:b7189dfa3b29a425aedeb42580e059c993abb39d4bbf01af5ba0cca2b56a426d",
+          "digest": "fnv1a128:e242c2195edf64158bced3a0b46b779a",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:6ef2f95ccf6586fd95940bb3ee49eeaca3395201093b7fbabf36a1ceb42e64ac",
-          "digest": "fnv1a128:e8105e7eb051df5beae2e68c0bb3fe9c",
+          "content_id": "oce:canon1:4528b13b2f98c73e31a97c779fe29eb8eee5e566e48c307bb00f52558b91db10",
+          "digest": "fnv1a128:5ba9861e4e2fa40d46e721534f693e7a",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:38a4a9b796505afd842e97a2ab79734a37bbf81b719ad3f25b05610300fdfc3e",
-          "digest": "fnv1a128:9bdfa679b1279b92542f7d55651e6d75",
+          "content_id": "oce:canon1:615aac9fa00f55b63be3971d138b9a7fd4d703fc90e1ebbf069124c9b0d91167",
+          "digest": "fnv1a128:238c583d134cdda6e9f3bed88151bd0b",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -53,11 +53,26 @@
           "path": "mutants/reversed_coil_drop.cxf.jsonld",
           "scenario": "drop_just_over_threshold",
           "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:44e66788312f24e0f1a3d6e979c54d207bce4349ecafa0c8bef6e374bfe6c41a",
+          "digest": "fnv1a128:c6f9a3ac5a9e23ed3c380d1f2af22ffd",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0014.yFault",
+            "t": 2100.0
+          },
+          "path": "mutants/fan_heat_added.cxf.jsonld",
+          "scenario": "drop_just_over_threshold",
+          "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 3
+      "total": 4
     },
     "scenarios": [
       {
@@ -166,7 +181,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 1,
+        "expectations": 2,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -175,12 +190,33 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 19,
+          "checked": 18,
           "failed": 0,
           "masked": 0,
-          "passed": 19
+          "passed": 18
         },
-        "name": "modest_drop_below_shipped_default",
+        "name": "modest_leak_seen_through_the_fan_rise",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 18,
+          "failed": 0,
+          "masked": 0,
+          "passed": 18
+        },
+        "name": "drop_under_the_sensor_allowance_until_fan_heat_counts",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -254,21 +290,21 @@
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 171,
+        "executed": 190,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 166,
+        "checked": 183,
         "failed": 0,
         "masked": 0,
-        "passed": 166
+        "passed": 183
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 9,
-        "total": 9
+        "pass": 10,
+        "total": 10
       },
       "warnings": 0
     }
@@ -276,13 +312,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:44e66788312f24e0f1a3d6e979c54d207bce4349ecafa0c8bef6e374bfe6c41a",
+  "content_id": "oce:canon1:2524307b1061bd45b71921939dc5df00ced4ec367271b9b6e198455a1a97841b",
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:8ddf10987a5fd51b74b83539016c4345",
+  "receipt_id": "receipt:fnv1a128:b1b79346cb89f627e6e2a68d12bf6b63",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:9c9bb64a5312ef63b22044036c49cb0b",
+  "spec_id": "spec:fnv1a128:0e42bb72753fe21b1d5cf91acafd6a7b",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,
