@@ -15,7 +15,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 1. Wait for favorable conditions (outdoor air cooler than return air and above
    the low-limit cutoff). Is the OA damper stuck at minimum? Is mechanical
    cooling active (cooling valve open or compressor running)? Both true =
-   confirmed waste.
+   confirmed waste. AHU-0017 needs outdoor air more than 6 °C (10.8 °F) below
+   return air, the default `delta_min`. AHU-0034 looks for the opposite, a damper
+   left open in hot weather: it needs outdoor air more than 6 °C above return air.
+   Closer than that neither rule judges: `yTempDeltaOk` and `yFault` are false.
 2. Compare the OAT sensor to a nearby weather station — a sensor reading high
    can lock out the economizer. PNNL-27338 AIRCx computes outdoor air fraction
    OAF = (MAT − RAT)/(OAT − RAT), reliable only when |OAT − RAT| > 5 °F.
@@ -56,6 +59,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 1. Wait for the next favorable free-cooling period.
 2. Verify the OA damper modulates between minimum and 100% as conditions
    change, and mechanical cooling drops during favorable periods.
-3. The fault should clear within 24 hours.
+3. The fault should clear within 24 hours. For AHU-0017 and AHU-0034, count a
+   clear result only after `yTempDeltaOk` has been true for the whole
+   `alarm_delay` (30 min) in the weather that rule needs (step 1): a false
+   `yFault` at a small temperature difference says nothing about the repair.
 4. Multi-RTU sites: survey sibling units on the same roof; no proportion of
    affected siblings is assumed.

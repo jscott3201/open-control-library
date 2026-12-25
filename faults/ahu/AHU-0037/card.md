@@ -99,7 +99,8 @@ Block graph (`graph.cxf.jsonld`):
 `ddbUnfav` applies a strict less-than threshold to the differential gap
 (`rat − oat`), exactly as AHU-0017 does — same subtraction, same operand
 order, same `temp_deadband`, with `LessThreshold` where that card has
-`GreaterThreshold`. The strict unfavorable and favorable comparisons leave their common equality point in neither category. `minDmpr` and `excessThr` keep PNNL's
+`GreaterThreshold`. AHU-0017 also stays silent until the two temperatures are more
+than its `delta_min` apart; this rule has no such gate. The strict unfavorable and favorable comparisons leave their common equality point in neither category. `minDmpr` and `excessThr` keep PNNL's
 two published numbers as two live knobs: the 30% line is computed on the wire, so
 retuning a site's minimum position to 30% moves the threshold to 45% without
 anyone redoing the arithmetic. Both comparisons are strict, so a damper commanded
@@ -126,9 +127,10 @@ when nothing favors economizing:
 4. A changeover device — dry-bulb or enthalpy switch — failed in its
    "economize" state, a single point of failure with no other symptom
 5. OAT sensor reading low, so outdoor air still looks worth importing
-6. A mixed-air low-limit or freeze-protection loop holding the damper open, its
-   setpoint never re-tuned for cooling weather
-7. An override left in place after service (AHU-0027 finds the flag itself)
+6. An override left in place after service (AHU-0027 finds the flag itself)
+
+A freeze-protection or mixed-air low-limit loop is not on this list: it closes the
+outdoor-air damper, so it hides this fault for as long as it acts.
 
 ## Energy Impact
 EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. At the stamped
@@ -191,15 +193,16 @@ for those hours.
   the window wide open and half closed would trip the average and does not trip
   the delay. Persistence is the house form and the stricter of the two.
 - **`temp_deadband` ships at 1.0 °C, not PNNL's 1 °F (0.56 °C).** The value is
-  AHU-0017's and AHU-0034's, and one deadband across all three keeps their
-  changeover geometry coherent: that pair brackets a symmetric ±1.0 °C dead zone
-  and the unfavorable and favorable gates both exclude equality at their common boundary. Coherence is worth
-  more than half a degree of fidelity to a threshold PNNL itself calls
-  adjustable. A site with untrimmed sensors must raise it on all three together.
-- **No evaluability output.** AHU-0021 and AHU-0030 must publish `yTempDeltaOk`
-  because their quotient becomes meaningless as `|oat − rat|` shrinks. This rule
-  has no quotient, so there is no in-rule condition under which its own answer is
-  unknown, and per SCHEMA.md there is nothing to expose as a `y…Ok`.
+  AHU-0017's and AHU-0034's, and the unfavorable and favorable gates both exclude
+  equality at their common boundary. The value counts for more here: those two judge
+  only above their 6.0 °C `delta_min`, which hides a 1.0 °C deadband, while this rule
+  answers at any difference below it. Sharing the number is worth more than half a
+  degree of fidelity to a threshold PNNL itself calls adjustable.
+- **No evaluability output.** AHU-0021 and AHU-0030 publish `yTempDeltaOk`
+  because their quotient becomes meaningless as `|oat − rat|` shrinks, and this
+  rule has no quotient. AHU-0017 and AHU-0034 publish it because sensor error can
+  decide which of two close readings is higher. This rule answers there on purpose
+  (see Notes), so that error stays with the host's gate on OAT sensor quality.
 - **Both comparisons are strict** (`>` on the damper, `<` on the changeover gap).
   At `rat − oat` exactly equal to `temp_deadband` this rule stays silent where
   PNNL's `NOT (rat − oat > temp_deadband)` would evaluate — one boundary point,

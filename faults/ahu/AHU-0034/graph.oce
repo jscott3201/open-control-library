@@ -4,20 +4,29 @@ in Outside_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/js
 in Return_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Return_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"rat\",\"name\":\"Return_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Return\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
 in Valve_Position_Command__Cooling_Valve : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Valve_Position_Command\",\"component\":\"https://brickschema.org/schema/Brick#Cooling_Valve\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"clg_vlv_cmd\",\"name\":\"Valve_Position_Command__Cooling_Valve\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[\"Binary-Position\"],\"medium\":null,\"pattern\":\"QuantifiableActuatableProperty on the chilled-water Valve via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
 in Damper_Position_Command__Outside_Damper : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Damper_Position_Command\",\"component\":\"https://brickschema.org/schema/Brick#Outside_Damper\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"oa_dmpr_cmd\",\"name\":\"Damper_Position_Command__Outside_Damper\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[\"Binary-Position\"],\"medium\":null,\"pattern\":\"QuantifiableActuatableProperty on the Damper via hasProperty; Actuator actuates the damper\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"DimensionlessRatio\",\"unit\":\"PERCENT\"},\"sourceUnit\":\"%\",\"unit\":\"http://qudt.org/vocab/unit/PERCENT\"}")
-out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while outdoor conditions have been past changeover, mechanical cooling has run, and the OA damper command has stayed above econ_damper_high_threshold, all continuously for at least alarm_delay")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the outdoor-to-return temperature difference has been large enough to evaluate, outdoor conditions have been past changeover, mechanical cooling has run, and the OA damper command has stayed above econ_damper_high_threshold, all continuously for at least alarm_delay")
+out yTempDeltaOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yTempDeltaOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true when |oat − rat| exceeds delta_min; false means NO_EVAL and the host must ignore yFault")
 block ddbGap = CDL.Reals.Subtract
 block ddbPast = CDL.Reals.GreaterThreshold(t = 1.0)
+block absDelta = CDL.Reals.Abs
+block deltaOk = CDL.Reals.GreaterThreshold(t = 6.0)
 block clgOn = CDL.Reals.GreaterThreshold(t = 10.0)
 block dmprHigh = CDL.Reals.GreaterThreshold(t = 75.0)
 block econLate = CDL.Logical.And
 block econLate2 = CDL.Logical.And
+block gate = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
 ddbGap.y -> ddbPast.u
+ddbGap.y -> absDelta.u
+absDelta.y -> deltaOk.u
 ddbPast.y -> econLate.u1
 clgOn.y -> econLate.u2
 dmprHigh.y -> econLate2.u2
 econLate.y -> econLate2.u1
-econLate2.y -> persist.u
+econLate2.y -> gate.u1
+deltaOk.y -> gate.u2
+deltaOk.y -> yTempDeltaOk
+gate.y -> persist.u
 persist.y -> yFault
 Outside_Air_Temperature_Sensor -> ddbGap.u1
 Return_Air_Temperature_Sensor -> ddbGap.u2

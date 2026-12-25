@@ -373,6 +373,15 @@ card, vector, receipt and mutant bytes it lists; no content ID did. Every other 
 byte-identical, and so are all 161 answer bodies (the baseline answer digest is still
 `6c699bc2`).
 
+For #323, which made AHU-0017 and AHU-0034 judge only above a temperature difference
+and publish that as an output, the script reproduced all six committed locks on base
+`98473a7e`. On the branch the `base` requests of these two moved in `cxf_sha256` and the
+`c` and `g` sources. AHU-0037's `base` request moved on `c` alone, because its card
+compares it with both and no longer lists a freeze loop as a cause. The three
+envelopes and the registry digest moved with them. Every other request is
+byte-identical, and so are all 161 answer bodies (the baseline answer digest is still
+`6c699bc2`).
+
 ## Re-freezes
 
 A mapping review under
@@ -455,8 +464,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `e332dfc103d629173ecb5e0191ab1e13ec20796997311d6bfd5f4436e35bd048` |
-| 161 private answer envelopes | `8f53b9a6b4b39cc5f2bb225ed0cbbde2506121e3b52bca7f85d8fcdbfd49458c` |
+| 161 complete requests | `3339a3c2dc565e1ae9d92bb0454f3de98f4c29e75bc1b4e3e3962784da70a4ff` |
+| 161 private answer envelopes | `db8ab85c96258cea0190bab48c64aef741c96cd98fcb19284e3d69a099202a98` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

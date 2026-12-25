@@ -23,6 +23,9 @@
       "S231:hasOutput": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0034.yFault"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.yTempDeltaOk"
         }
       ],
       "S231:containsBlock": [
@@ -30,10 +33,13 @@
           "@id": "urn:open-control-library:bundle:ahu_0034.ddbGap"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0034.otherSide"
+          "@id": "urn:open-control-library:bundle:ahu_0034.ddbPast"
         },
         {
-          "@id": "urn:open-control-library:bundle:ahu_0034.ddbPast"
+          "@id": "urn:open-control-library:bundle:ahu_0034.absDelta"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.deltaOk"
         },
         {
           "@id": "urn:open-control-library:bundle:ahu_0034.clgOn"
@@ -93,62 +99,21 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:ahu_0034.otherSide.u"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:ahu_0034.otherSide",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
-      "S231:hasParameter": [
-        {
-          "@id": "urn:open-control-library:bundle:ahu_0034.otherSide.t"
-        }
-      ],
-      "S231:hasInput": [
-        {
-          "@id": "urn:open-control-library:bundle:ahu_0034.otherSide.u"
-        }
-      ],
-      "S231:hasOutput": [
-        {
-          "@id": "urn:open-control-library:bundle:ahu_0034.otherSide.y"
-        }
-      ]
-    },
-    {
-      "@id": "urn:open-control-library:bundle:ahu_0034.otherSide.t",
-      "@type": "S231:Parameter",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      },
-      "S231:value": {
-        "@value": "1.0",
-        "@type": "http://www.w3.org/2001/XMLSchema#double"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:ahu_0034.otherSide.u",
-      "@type": "S231:RealInput",
-      "S231:isOfDataType": {
-        "@id": "S231:Real"
-      }
-    },
-    {
-      "@id": "urn:open-control-library:bundle:ahu_0034.otherSide.y",
-      "@type": "S231:BooleanOutput",
-      "S231:isOfDataType": {
-        "@id": "S231:Boolean"
-      },
-      "S231:isConnectedTo": [
-        {
           "@id": "urn:open-control-library:bundle:ahu_0034.ddbPast.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.absDelta.u"
         }
       ]
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0034.ddbPast",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.ddbPast.t"
+        }
+      ],
       "S231:hasInput": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0034.ddbPast.u"
@@ -161,10 +126,21 @@
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:ahu_0034.ddbPast.u",
-      "@type": "S231:BooleanInput",
+      "@id": "urn:open-control-library:bundle:ahu_0034.ddbPast.t",
+      "@type": "S231:Parameter",
       "S231:isOfDataType": {
-        "@id": "S231:Boolean"
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0034.ddbPast.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
       }
     },
     {
@@ -176,6 +152,88 @@
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:ahu_0034.econLate.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0034.absDelta",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.Abs",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.absDelta.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.absDelta.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0034.absDelta.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0034.absDelta.y",
+      "@type": "S231:RealOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.deltaOk.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0034.deltaOk",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.deltaOk.t"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.deltaOk.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.deltaOk.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0034.deltaOk.t",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "6.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0034.deltaOk.u",
+      "@type": "S231:RealInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0034.deltaOk.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0034.yTempDeltaOk"
         }
       ]
     },
@@ -473,6 +531,13 @@
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0034.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0034.yTempDeltaOk",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
