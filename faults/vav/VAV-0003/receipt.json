@@ -1,17 +1,17 @@
 {
   "body": {
     "clock": {
-      "horizon_s": 5400,
+      "horizon_s": 14400,
       "step_s": 300
     },
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 4,
+      "caught": 16,
       "entries": [
         {
-          "content_id": "oce:canon1:29d00445ad8de2884978a4ce329e8a5cf576987a719ea26f7bd880a4334b31e6",
-          "digest": "fnv1a128:d195afacaddd3b1154d3f2d143beec61",
+          "content_id": "oce:canon1:b2e52ff3855b3f8c3a58a90c5520f87089f0389ff9b1e5b0a0ecc56df59b3164",
+          "digest": "fnv1a128:eed810ce226d0f2d5672f4c28478fe69",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -25,8 +25,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:bb1812f74a4ff1fc61ad144a0aa6bf32dd252ebb5fee1ace004ab65f1b0e0039",
-          "digest": "fnv1a128:967cb4b60f040cdc9684051f445fa9f0",
+          "content_id": "oce:canon1:6a7491ba9680f2472c086d07f7dfa8139048b3b49501191d5e575cb8ff2201c7",
+          "digest": "fnv1a128:8c34ee673d24ee94c185a08af75ba211",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,8 +40,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:d00361db2897ade376a9a25539da84b4d36d1a1f26d7d2af57f6e80b5dd4410c",
-          "digest": "fnv1a128:9d581e753e0043634e3dd3f973cf1ad0",
+          "content_id": "oce:canon1:2533fcca5bb73c691dd5bd9c3fbec0f810514c1824729a0fb0b59473bc943b6f",
+          "digest": "fnv1a128:1e9a978496093e00d5c5e1ce71a77de9",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -55,8 +55,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:2d17b1241ad2ff12de8f437a6b4bee7a8125bf8aab179f22375e14398cda5554",
-          "digest": "fnv1a128:e43a75686e4d053d5cb583e41b0fb511",
+          "content_id": "oce:canon1:cd5d959dc3c27f9362e9d1edf4a5eac6b2c01ffdbc32bf597573705ac2eecaf4",
+          "digest": "fnv1a128:1071484c3b7186c9a67ea5835e1f4bdc",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -68,11 +68,191 @@
           "path": "mutants/reheat_after_satisfied_dwell.cxf.jsonld",
           "scenario": "satisfied_time_without_reheat_does_not_age_the_alarm",
           "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:beced598dd1ee552bcbeb7031f134739a5bfd39cf5a37d091ba9a65df32f3b80",
+          "digest": "fnv1a128:413745fa698e6291a0ac983219ac85ab",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/heating_edge_below_setpoint.cxf.jsonld",
+          "scenario": "zone_at_lower_band_edge",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:baa60732fde59afb766439f75511d947e0ae12bc7de0692f4b8409a797c89b58",
+          "digest": "fnv1a128:860ff458961e1e0e126a3d2c1e4938bb",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/heating_edge_at_setpoint.cxf.jsonld",
+          "scenario": "zone_at_lower_band_edge",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:9474b02812dd9fafd1250d9c808b088fd6436b048b21d86b712e476b78e023b9",
+          "digest": "fnv1a128:d8ba2f48e613dd70f8e2fb509f2e431a",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 3600.0
+          },
+          "path": "mutants/heating_edge_with_hysteresis.cxf.jsonld",
+          "scenario": "short_break_restarts_the_delay",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:399e7b29364f7f43ce28af681bb2a359d7660f7db0ebfca5838c84b5f43d58f9",
+          "digest": "fnv1a128:cd053f48428d29ffedc4b1294397145e",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 5400.0
+          },
+          "path": "mutants/cooling_edge_with_hysteresis.cxf.jsonld",
+          "scenario": "short_break_restarts_the_delay",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:ef4dd730d18e9d40cd95d5c8420a196cf818a3a6b0f64d5320bbcdd4fd65cf69",
+          "digest": "fnv1a128:d3df861fc1fc71f720d538a4f29061f2",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/reheat_limit_with_hysteresis.cxf.jsonld",
+          "scenario": "short_break_restarts_the_delay",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:64cd6fcaf13dde68041ec1f9e4757857d8840ab8a8c241dec234ec9c06c21e72",
+          "digest": "fnv1a128:6b45b3523bf784927e8938a14a2b46e9",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 2100.0
+          },
+          "path": "mutants/heating_edge_from_middle_of_setpoints.cxf.jsonld",
+          "scenario": "lower_edge_follows_heating_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:fe823839b2ed5b42bb68a69bdf9ca336187a2032e558144fea08db31eb0434e1",
+          "digest": "fnv1a128:8c17cfda97d0db89b0a76efa5c3be29b",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 2100.0
+          },
+          "path": "mutants/cooling_edge_from_middle_of_setpoints.cxf.jsonld",
+          "scenario": "upper_edge_follows_cooling_setpoint",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:ca65c3c5ead6019e2791e417d7022ee1e0c525f841a1d223d35dc0f868e95235",
+          "digest": "fnv1a128:b61a285db91a305b675a91830a37d564",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 6000.0
+          },
+          "path": "mutants/heating_edge_after_timer.cxf.jsonld",
+          "scenario": "reheat_held_open_after_warm_up",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:7e9ed740f9942841188982dbe59266f49e650982d12e8c78939fb7d7d5ff488c",
+          "digest": "fnv1a128:275d58ce5224b1d44329883397708128",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 5400.0
+          },
+          "path": "mutants/cooling_edge_after_timer.cxf.jsonld",
+          "scenario": "short_break_restarts_the_delay",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:96f68f38167a5fba07946a5d9285ff9298d2a4c14a2604b54a704378ea693029",
+          "digest": "fnv1a128:47e3f02cf12fee3e78ee7e7bbc13c812",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 7200.0
+          },
+          "path": "mutants/long_satisfied_reheat_delay.cxf.jsonld",
+          "scenario": "short_break_restarts_the_delay",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:949bacab9d81e0891bc9b58daf9d63f0c6914aff4871841c80e2da3c55c568df",
+          "digest": "fnv1a128:501dc05f23bcbb80dee7f0465f67742a",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 2400.0
+          },
+          "path": "mutants/separate_periods_added_up.cxf.jsonld",
+          "scenario": "short_break_restarts_the_delay",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:45aec0a715ae4a3c8156e809e7a98b45f11ec3885d1dd0585daea730b1ec1449",
+          "digest": "fnv1a128:fc1301e6536329dc1531343f829e42b4",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0003.yFault",
+            "t": 2400.0
+          },
+          "path": "mutants/alarm_held_after_condition_ends.cxf.jsonld",
+          "scenario": "alarm_ends_when_any_condition_ends",
+          "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 4
+      "total": 16
     },
     "scenarios": [
       {
@@ -80,7 +260,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -101,7 +281,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -122,7 +302,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -143,7 +323,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -164,7 +344,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -185,7 +365,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -206,7 +386,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -227,7 +407,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -248,7 +428,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -269,7 +449,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -290,7 +470,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -311,7 +491,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -332,7 +512,7 @@
         "failures": [],
         "failures_total": 0,
         "frames": {
-          "executed": 19,
+          "executed": 49,
           "refused": 0,
           "substituted": 0
         },
@@ -347,27 +527,195 @@
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "zone_settles_just_above_heating_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "zone_held_at_heating_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 48,
+          "failed": 0,
+          "masked": 0,
+          "passed": 48
+        },
+        "name": "reheat_held_open_after_warm_up",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "short_break_restarts_the_delay",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 8,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 45,
+          "failed": 0,
+          "masked": 0,
+          "passed": 45
+        },
+        "name": "alarm_ends_when_any_condition_ends",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 47,
+          "failed": 0,
+          "masked": 0,
+          "passed": 47
+        },
+        "name": "lower_edge_follows_heating_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 47,
+          "failed": 0,
+          "masked": 0,
+          "passed": 47
+        },
+        "name": "upper_edge_follows_cooling_setpoint",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 49,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 49,
+          "failed": 0,
+          "masked": 0,
+          "passed": 49
+        },
+        "name": "equal_setpoints_leave_no_band",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
       }
     ],
     "status": "pass",
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 247,
+        "executed": 1029,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 240,
+        "checked": 623,
         "failed": 0,
         "masked": 0,
-        "passed": 240
+        "passed": 623
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 13,
-        "total": 13
+        "pass": 21,
+        "total": 21
       },
       "warnings": 0
     }
@@ -375,13 +723,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:e3190d4acb691ef5d4f03be6d40f113edcc55cb66a33d351974df1a1be5ac416",
+  "content_id": "oce:canon1:398fb6eb0f1376f8a09a59bf2cf52eed0e5742ab101b5fdf5ce3c47735527463",
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:755217f5c4858e32f5e5a3c52e045d4d",
+  "receipt_id": "receipt:fnv1a128:73b3339e91e2b45cc87a902aed4c01e2",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:45340b510bcc8213009dd0025f8af5fe",
+  "spec_id": "spec:fnv1a128:84faf09b30c2d7393dc74d9eb9ba6004",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

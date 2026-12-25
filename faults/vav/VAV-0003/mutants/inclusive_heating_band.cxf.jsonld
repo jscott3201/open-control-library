@@ -30,7 +30,7 @@
           "@id": "urn:open-control-library:bundle:vav_0003.gapH"
         },
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.outsideHeating"
+          "@id": "urn:open-control-library:bundle:vav_0003.belowHeatingEdge"
         },
         {
           "@id": "urn:open-control-library:bundle:vav_0003.aboveHtg"
@@ -96,31 +96,31 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.outsideHeating.u"
+          "@id": "urn:open-control-library:bundle:vav_0003.belowHeatingEdge.u"
         }
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0003.outsideHeating",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "@id": "urn:open-control-library:bundle:vav_0003.belowHeatingEdge",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
       "S231:hasParameter": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.outsideHeating.t"
+          "@id": "urn:open-control-library:bundle:vav_0003.belowHeatingEdge.t"
         }
       ],
       "S231:hasInput": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.outsideHeating.u"
+          "@id": "urn:open-control-library:bundle:vav_0003.belowHeatingEdge.u"
         }
       ],
       "S231:hasOutput": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.outsideHeating.y"
+          "@id": "urn:open-control-library:bundle:vav_0003.belowHeatingEdge.y"
         }
       ]
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0003.outsideHeating.t",
+      "@id": "urn:open-control-library:bundle:vav_0003.belowHeatingEdge.t",
       "@type": "S231:Parameter",
       "S231:isOfDataType": {
         "@id": "S231:Real"
@@ -131,14 +131,14 @@
       }
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0003.outsideHeating.u",
+      "@id": "urn:open-control-library:bundle:vav_0003.belowHeatingEdge.u",
       "@type": "S231:RealInput",
       "S231:isOfDataType": {
         "@id": "S231:Real"
       }
     },
     {
-      "@id": "urn:open-control-library:bundle:vav_0003.outsideHeating.y",
+      "@id": "urn:open-control-library:bundle:vav_0003.belowHeatingEdge.y",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
@@ -489,7 +489,7 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.gapH.u2"
+          "@id": "urn:open-control-library:bundle:vav_0003.gapH.u1"
         },
         {
           "@id": "urn:open-control-library:bundle:vav_0003.gapC.u1"
@@ -504,7 +504,7 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.gapH.u1"
+          "@id": "urn:open-control-library:bundle:vav_0003.gapH.u2"
         }
       ]
     },
