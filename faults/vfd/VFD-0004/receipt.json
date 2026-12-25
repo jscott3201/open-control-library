@@ -7,26 +7,26 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 4,
+      "caught": 5,
       "entries": [
         {
-          "content_id": "oce:canon1:4058eaaa174f1b178caa66f235a79e851e784ecfacd05ac98953150045eb07bc",
-          "digest": "fnv1a128:cb55257f1f378dd4ad2242ad83601554",
+          "content_id": "oce:canon1:72395ec6a3b4fb5d26f487456855a25e5c629d199b39a9eaa3cdaa007c9cfbef",
+          "digest": "fnv1a128:d868c4c30b52d410ea283528ff270511",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
-            "expectation": 0,
+            "expectation": 1,
             "expected": false,
-            "output": "urn:open-control-library:bundle:vfd_0004.yFault",
-            "t": 1200.0
+            "output": "urn:open-control-library:bundle:vfd_0004.ySpeedHunting",
+            "t": 1800.0
           },
           "path": "mutants/inclusive_speed_count.cxf.jsonld",
           "scenario": "count_exactly_allowed",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:3a8935ea5e25fbef461ebf5cf6cbd7adf999c8481c7432b778e517757f255498",
-          "digest": "fnv1a128:562900fed9d2ac6f39f1e75b17e842a8",
+          "content_id": "oce:canon1:8dde021430f87a8643502c12c68a2f3389a4d69229391522cd0f36847a0de182",
+          "digest": "fnv1a128:d977d1d5ed4cf43b1e2c44877e40ab0b",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -40,23 +40,23 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:86c6f0027aefaa5dc64baa4a64ea80a441d9367755fa3717e7d21540622f4322",
-          "digest": "fnv1a128:8be9b7db4bcad017a0ef191f6d2fc8bb",
+          "content_id": "oce:canon1:0827392e604289df2cdb6383b4c857fa86fb6d15cd8eeae28a053b4bd9998526",
+          "digest": "fnv1a128:4ba83f9b1b14e505f8e4c4cc7a316f68",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": false,
             "output": "urn:open-control-library:bundle:vfd_0004.yFault",
-            "t": 600.0
+            "t": 2040.0
           },
           "path": "mutants/short_hunting_delay.cxf.jsonld",
-          "scenario": "warmup_burst_raw_behavior",
+          "scenario": "persistent_both_error_directions",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:c6675d6e91a2fd76c0393d0b9c25a2a4e84c062e80beb379d86099977c132ba8",
-          "digest": "fnv1a128:43099ce4ce1e591d7702b6a3652d75ac",
+          "content_id": "oce:canon1:1e0841ab778c07d3eff1a3afcc5271939d870724f4f3833556dd47abf57cc4d8",
+          "digest": "fnv1a128:3e0aaec6e5940a4373994e674341ade3",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -68,11 +68,26 @@
           "path": "mutants/signed_process_average.cxf.jsonld",
           "scenario": "speed_mad_just_below_threshold",
           "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:fe7657b3072b591c5893f4dbac0ccf899708ea0bb5a8cf866cd7ef869813ebc9",
+          "digest": "fnv1a128:3a2f56a042fb66d4f4a4d00bd030d24e",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 2,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vfd_0004.ySpeedHunting",
+            "t": 120.0
+          },
+          "path": "mutants/start_wait_removed.cxf.jsonld",
+          "scenario": "persistent_both_error_directions",
+          "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 4
+      "total": 5
     },
     "scenarios": [
       {
@@ -127,10 +142,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 333,
+          "checked": 363,
           "failed": 0,
           "masked": 0,
-          "passed": 333
+          "passed": 363
         },
         "name": "fast_shallow_dither",
         "params": [],
@@ -148,10 +163,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 303,
+          "checked": 333,
           "failed": 0,
           "masked": 0,
-          "passed": 303
+          "passed": 333
         },
         "name": "speed_mad_just_below_threshold",
         "params": [],
@@ -211,10 +226,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 303,
+          "checked": 333,
           "failed": 0,
           "masked": 0,
-          "passed": 303
+          "passed": 333
         },
         "name": "slow_deep_speed_motion",
         "params": [],
@@ -253,10 +268,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 303,
+          "checked": 333,
           "failed": 0,
           "masked": 0,
-          "passed": 303
+          "passed": 333
         },
         "name": "count_exactly_allowed",
         "params": [],
@@ -295,10 +310,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 303,
+          "checked": 333,
           "failed": 0,
           "masked": 0,
-          "passed": 303
+          "passed": 333
         },
         "name": "pv_mae_exactly_threshold",
         "params": [],
@@ -328,7 +343,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 3,
+        "expectations": 6,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -337,10 +352,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 263,
+          "checked": 363,
           "failed": 0,
           "masked": 0,
-          "passed": 263
+          "passed": 363
         },
         "name": "persistent_both_error_directions",
         "params": [],
@@ -391,7 +406,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 7,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -400,12 +415,12 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 265,
+          "checked": 363,
           "failed": 0,
           "masked": 0,
-          "passed": 265
+          "passed": 363
         },
-        "name": "warmup_burst_raw_behavior",
+        "name": "warmup_burst_stays_quiet",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -484,10 +499,10 @@
         "substituted": 0
       },
       "instants": {
-        "checked": 5242,
+        "checked": 5590,
         "failed": 0,
         "masked": 0,
-        "passed": 5242
+        "passed": 5590
       },
       "scenarios": {
         "fail": 0,
@@ -501,13 +516,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:fe7657b3072b591c5893f4dbac0ccf899708ea0bb5a8cf866cd7ef869813ebc9",
+  "content_id": "oce:canon1:5f04f3ca5360d32fa8afb4bb231eaec0a41d4264e2423bba0425c63e02fc2b22",
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:d3e639bfcbf759b49f464d36cc773709",
+  "receipt_id": "receipt:fnv1a128:7700e4d2bf68560c61681597bada408f",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:9241fb750d1484f303ae6f98db1f43d8",
+  "spec_id": "spec:fnv1a128:0da5fd5977c2603d0548e49b0b1505a5",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

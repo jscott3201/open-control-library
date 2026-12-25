@@ -33,6 +33,10 @@ block processCrossRate = CDL.Reals.MovingAverage(delta = 900.0)
 block processCrossCount = CDL.Reals.MultiplyByParameter(k = 15.0)
 block processCrossHigh = CDL.Reals.GreaterThreshold(t = 6.0)
 block processBoth = CDL.Logical.And
+block always = CDL.Logical.Sources.Constant(k = true)
+block windowsSettled = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+block speedSettled = CDL.Logical.And
+block processSettled = CDL.Logical.And
 block candidate = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
 muSpeed.y -> above.u2
@@ -49,8 +53,7 @@ speedDev.y -> absSpeedDev.u
 absSpeedDev.y -> speedMad.u
 speedMad.y -> amplitudeHigh.u
 amplitudeHigh.y -> speedBoth.u2
-speedBoth.y -> candidate.u1
-speedBoth.y -> ySpeedHunting
+speedBoth.y -> speedSettled.u1
 pvErr.y -> absPvErr.u
 pvErr.y -> muProcess.u
 pvErr.y -> processAbove.u1
@@ -65,8 +68,14 @@ processPulseReal.y -> processCrossRate.u
 processCrossRate.y -> processCrossCount.u
 processCrossCount.y -> processCrossHigh.u
 processCrossHigh.y -> processBoth.u1
-processBoth.y -> candidate.u2
-processBoth.y -> yProcessUnstable
+processBoth.y -> processSettled.u1
+always.y -> windowsSettled.u
+windowsSettled.y -> speedSettled.u2
+windowsSettled.y -> processSettled.u2
+speedSettled.y -> candidate.u1
+speedSettled.y -> ySpeedHunting
+processSettled.y -> candidate.u2
+processSettled.y -> yProcessUnstable
 candidate.y -> persist.u
 persist.y -> yFault
 Motor_Speed_Sensor -> muSpeed.u

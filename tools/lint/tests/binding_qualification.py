@@ -183,7 +183,7 @@ def prove(scratch):
     )
     if (
         digest(listing.encode())
-        != "e59527a593058bf7281d6f5dcf395ecdba38f8db63f7d2fb5c7a0c5fba75f02a"
+        != "c32d852a43fd391391945eed4d1547a8fdb15ad9018ec22183b2ee459940b3dd"
     ):
         raise ValueError("binding fixture bytes differ from the independent freeze")
     index = scratch / "equipment.json"

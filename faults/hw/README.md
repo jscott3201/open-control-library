@@ -56,7 +56,9 @@ library-assigned by analogy to the AHU/CHW siblings.
   gates on firing plus established circulation and compares a coherent plant
   header with its final active target.
 - **HW-0011** adapts VFD-0004's dual mean-crossing/MAD regulation topology to
-  capacity-normalized boiler firing and HWS error. The vectors exercise a fixed 60 s tick and the host masks the first 1800 s.
+  capacity-normalized boiler firing and HWS error. The vectors exercise a fixed 60 s tick.
+  The graph stays quiet for 3600 s after engine start, and the host masks as long after
+  every other return to a valid state.
   Both count scales must match the window divided by the tick.
 - **HW-0012** uses a native integer firing-unit count and a host-derived 0..1
   useful-load fraction. `yLoadOk` is an evaluability output; fleet membership,

@@ -28,12 +28,16 @@
     {
       "path": "mutants/signed_hunting_amplitude.cxf.jsonld",
       "description": "Averages signed deviations so opposing damper swings cancel rather than contributing to amplitude."
+    },
+    {
+      "path": "mutants/start_wait_removed.cxf.jsonld",
+      "description": "Leaves out the start-up wait, so averages over a window that is not yet full can report hunting."
     }
   ],
   "scenarios": [
     {
       "name": "stable_position",
-      "description": "A damper parked at 50% for the whole run \u2014 a zone whose load has not moved. The only crossing in the entire trace is an artifact of the statistic: while the window fills, muS runs a hair under the constant input, so `above` is true; at t=1800 s the window is full, muS reads exactly 50.0, the strict comparison goes false and Logical.Change emits one pulse. The count reads 1.0 against a threshold of 10 for one window and ages back to zero at t=3600 s; the small warm-up deviations never qualify the amplitude test. This is the baseline every other scenario departs from.",
+      "description": "A damper parked at 50% for the whole run, a zone whose load has not moved. Nothing is reported from the first tick on. While the averages fill after a start, a constant position can read as a large deviation with many crossings; the start-up wait keeps that from the alarm. This is the baseline every other scenario departs from.",
       "inputs": {
         "Damper_Position_Sensor__Damper": 50.0
       },
@@ -48,7 +52,7 @@
     },
     {
       "name": "stable_control",
-      "description": "Reference vector 1 (3 reversals per 30 min, 5% amplitude). A 20-minute square wave of +/-2.5% about 50% \u2014 a damper following a slow load swing, which is what control is supposed to look like. Two crossings per cycle gives a steady count of exactly 3.0 and mad settles at 2.42; both tests fail and nothing is reported.",
+      "description": "Reference vector 1 (3 reversals per 30 min, 5% amplitude). A 20-minute square wave of +/-2.5% about 50% \u2014 a damper following a slow load swing, which is what control is supposed to look like. Two crossings per cycle gives a steady count of exactly 3.0 and mad is 2.5; both tests fail and nothing is reported.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -136,7 +140,7 @@
     },
     {
       "name": "mild_hunting",
-      "description": "Reference vector 2 (8 reversals per 30 min, 8% amplitude). An 8-minute square wave of +/-4% about 50%. The window holds 3.75 cycles, so the rolling count alternates between 7.0 and 8.0 \u2014 the reference's 8 reversals, as close as a symmetric wave can be placed on a 60 s grid \u2014 and mad settles at 4.06. Both tests fail, and either one alone would be enough.",
+      "description": "Reference vector 2 (8 reversals per 30 min, 8% amplitude). An 8-minute square wave of +/-4% about 50%. The window holds 3.75 cycles, so the rolling count alternates between 7.0 and 8.0 \u2014 the reference's 8 reversals, as close as a symmetric wave can be placed on a 60 s grid \u2014 and mad settles between 4.12 and 4.14. Both tests fail, and either one alone would be enough.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -332,7 +336,7 @@
     },
     {
       "name": "severe_hunting",
-      "description": "Reference vector 3 (15 reversals per 30 min, 20% amplitude). A 4-minute square wave of +/-10% about 50% \u2014 a proportional gain far too high for the box's damper authority, stroking the actuator every two ticks. The count settles at exactly 15.0 and mad at 9.67 (the 0.33 shortfall from 10 is the mean wobbling by +/-0.67 across the window's 7.5 cycles). Both conditions latch at t=240 s and yFault asserts one alarm_delay later at t=1140 s. Note this is inside the host's warm-up NO_EVAL window, but unlike warmup_burst_asserts the verdict survives the window filling: the fault stays asserted for the rest of the horizon.",
+      "description": "Reference vector 3 (15 reversals per 30 min, 20% amplitude). A 4-minute square wave of +/-10% about 50%: a proportional gain far too high for the box's damper authority, stroking the actuator every two ticks. The window holds 7.5 cycles, so the count is 14 to 15 and mad is 10. The hunting is there from the start: the start-up wait ends after two windows, at 3600 s, and yFault asserts one alarm_delay later, at 4500 s. That is the earliest alarm this rule can give, and it stays for the rest of the horizon.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -701,12 +705,12 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 1020,
+          "to_s": 4440,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 1260,
+          "from_s": 4500,
           "to_s": 10800,
           "equals": true
         }
@@ -1450,7 +1454,7 @@
     },
     {
       "name": "slow_and_deep",
-      "description": "Amplitude without count, the mirror of fast_but_shallow: a 20-minute +/-15% swing gives mad 14.5 \u2014 three times the amplitude threshold \u2014 on a count of exactly 3.0. A damper making large slow moves is tracking a load, not hunting, and the count test blocks the fault.",
+      "description": "Amplitude without count, the mirror of fast_but_shallow: a 20-minute +/-15% swing gives mad 15 \u2014 three times the amplitude threshold \u2014 on a count of exactly 3.0. A damper making large slow moves is tracking a load, not hunting, and the count test blocks the fault.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -2274,728 +2278,728 @@
     },
     {
       "name": "amplitude_just_over_threshold",
-      "description": "Amplitude edge, high side: the same wave at +/-5.5%, half a percent past the previous scenario. mad climbs past 5.0 at t=1500 s \u2014 still inside the warm-up, where both averaging stages are working on partial windows \u2014 and yFault asserts one alarm_delay later at t=2400 s; the settled reading is exactly 5.5 once the deviation average has flushed the warm-up at t=3600 s. The pair brackets min_oscillation_amplitude from both sides.",
+      "description": "Amplitude edge, high side: the same wave at +/-5.1%, a tenth of a percent past the previous scenario. The settled mad is exactly 5.1, above the strict limit, so yFault asserts at 4500 s, one alarm_delay after the start-up wait. The pair brackets min_oscillation_amplitude from both sides.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 60,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 120,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 180,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 240,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 300,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 360,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 420,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 480,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 540,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 600,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 660,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 720,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 780,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 840,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 900,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 960,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 1020,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 1080,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 1140,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 1200,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 1260,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 1320,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 1380,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 1440,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 1500,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 1560,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 1620,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 1680,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 1740,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 1800,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 1860,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 1920,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 1980,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 2040,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 2100,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 2160,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 2220,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 2280,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 2340,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 2400,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 2460,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 2520,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 2580,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 2640,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 2700,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 2760,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 2820,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 2880,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 2940,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 3000,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 3060,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 3120,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 3180,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 3240,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 3300,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 3360,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 3420,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 3480,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 3540,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 3600,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 3660,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 3720,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 3780,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 3840,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 3900,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 3960,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 4020,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 4080,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 4140,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 4200,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 4260,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 4320,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 4380,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 4440,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 4500,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 4560,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 4620,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 4680,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 4740,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 4800,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 4860,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 4920,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 4980,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 5040,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 5100,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 5160,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 5220,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 5280,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 5340,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 5400,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 5460,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 5520,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 5580,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 5640,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 5700,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 5760,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 5820,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 5880,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 5940,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 6000,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 6060,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 6120,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 6180,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 6240,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 6300,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 6360,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 6420,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 6480,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 6540,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 6600,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 6660,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 6720,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 6780,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 6840,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 6900,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 6960,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 7020,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 7080,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 7140,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 7200,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 7260,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 7320,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 7380,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 7440,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 7500,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 7560,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 7620,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 7680,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 7740,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 7800,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 7860,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 7920,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 7980,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 8040,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 8100,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 8160,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 8220,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 8280,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 8340,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 8400,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 8460,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 8520,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 8580,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 8640,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 8700,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 8760,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 8820,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 8880,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 8940,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 9000,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 9060,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 9120,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 9180,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 9240,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 9300,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 9360,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 9420,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 9480,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 9540,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 9600,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 9660,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 9720,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 9780,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 9840,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 9900,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 9960,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 10020,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 10080,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 10140,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 10200,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 10260,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 10320,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 10380,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 10440,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 10500,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 10560,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 10620,
-            "value": 44.5
+            "value": 44.9
           },
           {
             "t": 10680,
-            "value": 55.5
+            "value": 55.1
           },
           {
             "t": 10740,
-            "value": 44.5
+            "value": 44.9
           }
         ]
       },
@@ -3003,12 +3007,12 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 2280,
+          "to_s": 4380,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 2520,
+          "from_s": 4620,
           "to_s": 10800,
           "equals": true
         }
@@ -3016,7 +3020,7 @@
     },
     {
       "name": "count_exactly_at_threshold",
-      "description": "Count edge, low side. A 6-minute square wave of +/-15% about 50%: five whole cycles per window, so every rolling window holds exactly 10 crossings and xCount lands on exactly 10.000000 (the pulse integral is 600 s of area against an 1800 s window, times a count_scale of 30, all exact in IEEE-754). xHigh is strict, so ten crossings reads clear. mad is 14.7, far above its threshold, so the count test is the only thing blocking the fault.",
+      "description": "Count edge, low side. A 6-minute square wave of +/-15% about 50%: five whole cycles per window, so every rolling window holds exactly 10 crossings and xCount lands on exactly 10.000000 (the pulse integral is 600 s of area against an 1800 s window, times a count_scale of 30, all exact in IEEE-754). xHigh is strict, so ten crossings reads clear. mad is 15, far above its threshold, so the count test is the only thing blocking the fault.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -3272,7 +3276,7 @@
     },
     {
       "name": "count_just_over_threshold",
-      "description": "Count edge, high side. A 5-minute asymmetric cycle \u2014 one tick at 90%, four at 45% \u2014 puts 12 crossings in every window at mad 14.4. A symmetric wave cannot place 11 or 12 crossings on a 60 s grid (the available periods jump from 10 crossings at 360 s to 15 at 240 s), so the duty cycle is skewed instead; the mean sits at 54%, above the low value and below the high one, and each cycle still crosses it twice. yFault asserts at t=2760 s.",
+      "description": "Count edge, high side. A 5-minute asymmetric cycle \u2014 one tick at 90%, four at 45% \u2014 puts 12 crossings in every window at mad 14.4. A symmetric wave cannot place 11 or 12 crossings on a 60 s grid (the available periods jump from 10 crossings at 360 s to 15 at 240 s), so the duty cycle is skewed instead; the mean sits at 54%, above the low value and below the high one, and each cycle still crosses it twice. yFault asserts at t=4500 s, one alarm_delay after the start-up wait.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -3569,12 +3573,12 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 2640,
+          "to_s": 4380,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 2880,
+          "from_s": 4620,
           "to_s": 10800,
           "equals": true
         }
@@ -3582,7 +3586,7 @@
     },
     {
       "name": "hunting_stops_before_delay",
-      "description": "Transient: 22 minutes of hard hunting (+/-10%, 4-minute period) starting at t=1800 s, after the windows have filled, then the damper settles. The eleventh crossing lands at t=3120 s and lifts the count over the threshold just as the oscillation ends; the count falls back to exactly 10.0 at t=3720 s as the first crossing ages out of the trailing window. `both` holds for 540 s against a 900 s alarm_delay, so one disturbance rejection does not report.",
+      "description": "Transient: 22 minutes of hard hunting (+/-10%, 4-minute period) starting at t=3600 s, after the start-up wait, then the damper settles. The eleventh crossing at t=4800 s lifts the count over the threshold; the count falls back to exactly 10 at t=5520 s, when the first two of its twelve crossings have left the trailing window. Both tests hold for 720 s against a 900 s alarm_delay, so one disturbance rejection does not report.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -3590,51 +3594,51 @@
             "value": 50.0
           },
           {
-            "t": 1800,
+            "t": 3600,
             "value": 60.0
           },
           {
-            "t": 1920,
+            "t": 3720,
             "value": 40.0
           },
           {
-            "t": 2040,
+            "t": 3840,
             "value": 60.0
           },
           {
-            "t": 2160,
+            "t": 3960,
             "value": 40.0
           },
           {
-            "t": 2280,
+            "t": 4080,
             "value": 60.0
           },
           {
-            "t": 2400,
+            "t": 4200,
             "value": 40.0
           },
           {
-            "t": 2520,
+            "t": 4320,
             "value": 60.0
           },
           {
-            "t": 2640,
+            "t": 4440,
             "value": 40.0
           },
           {
-            "t": 2760,
+            "t": 4560,
             "value": 60.0
           },
           {
-            "t": 2880,
+            "t": 4680,
             "value": 40.0
           },
           {
-            "t": 3000,
+            "t": 4800,
             "value": 60.0
           },
           {
-            "t": 3120,
+            "t": 4920,
             "value": 50.0
           }
         ]
@@ -3650,7 +3654,7 @@
     },
     {
       "name": "recovery_clears",
-      "description": "Recovery: the same hunting starts at t=1800 s and runs for 90 minutes before a technician retunes the loop at t=7200 s. yFault asserts at t=4020 s and clears at t=7800 s \u2014 600 s after the last swing, the time five of the fifteen crossings in the window need to age out and bring the count back to exactly 10.0. Neither statistic drops when the hunting stops; both decay across the trailing window, and here the count reaches its threshold first (mad does not fall under 5.0 until t=8040 s).",
+      "description": "Recovery: the same hunting starts at t=3600 s and runs for 90 minutes before a technician retunes the loop at t=9000 s. The eleventh crossing at t=4800 s starts the delay and yFault asserts at t=5700 s. It clears at t=9600 s, 600 s after the last swing, when only ten crossings are left in the trailing window. Neither statistic drops when the hunting stops; both decay across the trailing window, and here the count reaches its threshold first (mad is still 6.8 at that time).",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -3658,187 +3662,187 @@
             "value": 50.0
           },
           {
-            "t": 1800,
-            "value": 60.0
-          },
-          {
-            "t": 1920,
-            "value": 40.0
-          },
-          {
-            "t": 2040,
-            "value": 60.0
-          },
-          {
-            "t": 2160,
-            "value": 40.0
-          },
-          {
-            "t": 2280,
-            "value": 60.0
-          },
-          {
-            "t": 2400,
-            "value": 40.0
-          },
-          {
-            "t": 2520,
-            "value": 60.0
-          },
-          {
-            "t": 2640,
-            "value": 40.0
-          },
-          {
-            "t": 2760,
-            "value": 60.0
-          },
-          {
-            "t": 2880,
-            "value": 40.0
-          },
-          {
-            "t": 3000,
-            "value": 60.0
-          },
-          {
-            "t": 3120,
-            "value": 40.0
-          },
-          {
-            "t": 3240,
-            "value": 60.0
-          },
-          {
-            "t": 3360,
-            "value": 40.0
-          },
-          {
-            "t": 3480,
-            "value": 60.0
-          },
-          {
             "t": 3600,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 3720,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 3840,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 3960,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 4080,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 4200,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 4320,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 4440,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 4560,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 4680,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 4800,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 4920,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 5040,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 5160,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 5280,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 5400,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 5520,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 5640,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 5760,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 5880,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 6000,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 6120,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 6240,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 6360,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 6480,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 6600,
-            "value": 60.0
+            "value": 40.0
           },
           {
             "t": 6720,
-            "value": 40.0
+            "value": 60.0
           },
           {
             "t": 6840,
-            "value": 60.0
-          },
-          {
-            "t": 6960,
             "value": 40.0
           },
           {
-            "t": 7080,
+            "t": 6960,
             "value": 60.0
           },
           {
+            "t": 7080,
+            "value": 40.0
+          },
+          {
             "t": 7200,
+            "value": 60.0
+          },
+          {
+            "t": 7320,
+            "value": 40.0
+          },
+          {
+            "t": 7440,
+            "value": 60.0
+          },
+          {
+            "t": 7560,
+            "value": 40.0
+          },
+          {
+            "t": 7680,
+            "value": 60.0
+          },
+          {
+            "t": 7800,
+            "value": 40.0
+          },
+          {
+            "t": 7920,
+            "value": 60.0
+          },
+          {
+            "t": 8040,
+            "value": 40.0
+          },
+          {
+            "t": 8160,
+            "value": 60.0
+          },
+          {
+            "t": 8280,
+            "value": 40.0
+          },
+          {
+            "t": 8400,
+            "value": 60.0
+          },
+          {
+            "t": 8520,
+            "value": 40.0
+          },
+          {
+            "t": 8640,
+            "value": 60.0
+          },
+          {
+            "t": 8760,
+            "value": 40.0
+          },
+          {
+            "t": 8880,
+            "value": 60.0
+          },
+          {
+            "t": 9000,
             "value": 50.0
           }
         ]
@@ -3847,26 +3851,26 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 3900,
+          "to_s": 5580,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 4140,
-          "to_s": 7620,
+          "from_s": 5820,
+          "to_s": 9480,
           "equals": true
         },
         {
           "output": "yFault",
-          "from_s": 7860,
+          "from_s": 9720,
           "to_s": 10800,
           "equals": false
         }
       ]
     },
     {
-      "name": "warmup_burst_asserts",
-      "description": "The warm-up artifact, and why the host NO_EVAL precondition is load-bearing. Ten minutes of tick-rate +/-20% swinging at engine start produces 8 crossings, and 8 crossings per 30 minutes is the reference's own NO_FAULT vector. But while the window is filling, xRate divides by elapsed time rather than by eval_window, so those 8 crossings read as a count of 24 at t=600 s and stay above 10 until t=1440 s. mad is inflated the same way. Both hold long enough for yFault to assert at t=1140 s; it clears at t=1440 s as the divisor grows, and the settled count after the window fills is 8. alarm_delay (900 s) is half of eval_window (1800 s) and cannot cover this \u2014 only the host gate can.",
+      "name": "warmup_burst_stays_quiet",
+      "description": "Ten minutes of tick-rate +/-20% swinging at engine start produces ten crossings at most, and that many per 30 minutes is not hunting. While the window is filling, xRate divides by elapsed time rather than by eval_window, so the same crossings read as a count far above 10, and mad is inflated the same way; without the start-up wait that reaches a verdict before the first window is full. With it nothing is reported: at 3600 s, when the wait ends, mad is below 1.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -3919,18 +3923,6 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 1020,
-          "equals": false
-        },
-        {
-          "output": "yFault",
-          "from_s": 1200,
-          "to_s": 1320,
-          "equals": true
-        },
-        {
-          "output": "yFault",
-          "from_s": 1500,
           "to_s": 10800,
           "equals": false
         }
@@ -4678,131 +4670,11 @@
     },
     {
       "name": "the_eleventh_crossing_starts_the_full_hunting_delay",
-      "description": "The damper stays at zero for thirty minutes, then alternates between 96 and 0 each minute. The first crossing is at 1800 s; the eleventh at 2400 s exceeds ten. By then six large high excursions have put MAD above 5. Sustained hunting needs another 900 s: clear at 3240 s, alarming by 3360 s.",
+      "description": "The damper stays at zero for an hour, then alternates between 96 and 0 each minute. The first crossing is at 3600 s, after the start-up wait; the eleventh at 4200 s exceeds ten. By then MAD is above 16, far over its limit of 5. Sustained hunting needs another 900 s and is due at 5100 s: clear at 5040 s, alarming by 5160 s.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
             "t": 0,
-            "value": 0
-          },
-          {
-            "t": 1800,
-            "value": 96
-          },
-          {
-            "t": 1860,
-            "value": 0
-          },
-          {
-            "t": 1920,
-            "value": 96
-          },
-          {
-            "t": 1980,
-            "value": 0
-          },
-          {
-            "t": 2040,
-            "value": 96
-          },
-          {
-            "t": 2100,
-            "value": 0
-          },
-          {
-            "t": 2160,
-            "value": 96
-          },
-          {
-            "t": 2220,
-            "value": 0
-          },
-          {
-            "t": 2280,
-            "value": 96
-          },
-          {
-            "t": 2340,
-            "value": 0
-          },
-          {
-            "t": 2400,
-            "value": 96
-          },
-          {
-            "t": 2460,
-            "value": 0
-          },
-          {
-            "t": 2520,
-            "value": 96
-          },
-          {
-            "t": 2580,
-            "value": 0
-          },
-          {
-            "t": 2640,
-            "value": 96
-          },
-          {
-            "t": 2700,
-            "value": 0
-          },
-          {
-            "t": 2760,
-            "value": 96
-          },
-          {
-            "t": 2820,
-            "value": 0
-          },
-          {
-            "t": 2880,
-            "value": 96
-          },
-          {
-            "t": 2940,
-            "value": 0
-          },
-          {
-            "t": 3000,
-            "value": 96
-          },
-          {
-            "t": 3060,
-            "value": 0
-          },
-          {
-            "t": 3120,
-            "value": 96
-          },
-          {
-            "t": 3180,
-            "value": 0
-          },
-          {
-            "t": 3240,
-            "value": 96
-          },
-          {
-            "t": 3300,
-            "value": 0
-          },
-          {
-            "t": 3360,
-            "value": 96
-          },
-          {
-            "t": 3420,
-            "value": 0
-          },
-          {
-            "t": 3480,
-            "value": 96
-          },
-          {
-            "t": 3540,
             "value": 0
           },
           {
@@ -5295,14 +5167,294 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 3240,
+          "to_s": 5040,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 3360,
+          "from_s": 5160,
           "to_s": 10800,
           "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ten_crossings_in_ten_minutes_stay_within_the_half_hour_count",
+      "description": "Each half hour starts with ten minutes of swinging between 90 and 10 every minute, ten crossings, and then rests at 48. Every full window holds exactly ten crossings, with mad far above its limit, so the strict count test stays clear. A crossing window one minute shorter would still hold all ten for twenty minutes, read them as 10.3 and report.",
+      "inputs": {
+        "Damper_Position_Sensor__Damper": [
+          {
+            "t": 0,
+            "value": 90.0
+          },
+          {
+            "t": 60,
+            "value": 10.0
+          },
+          {
+            "t": 120,
+            "value": 90.0
+          },
+          {
+            "t": 180,
+            "value": 10.0
+          },
+          {
+            "t": 240,
+            "value": 90.0
+          },
+          {
+            "t": 300,
+            "value": 10.0
+          },
+          {
+            "t": 360,
+            "value": 90.0
+          },
+          {
+            "t": 420,
+            "value": 10.0
+          },
+          {
+            "t": 480,
+            "value": 90.0
+          },
+          {
+            "t": 540,
+            "value": 10.0
+          },
+          {
+            "t": 600,
+            "value": 48.0
+          },
+          {
+            "t": 1800,
+            "value": 90.0
+          },
+          {
+            "t": 1860,
+            "value": 10.0
+          },
+          {
+            "t": 1920,
+            "value": 90.0
+          },
+          {
+            "t": 1980,
+            "value": 10.0
+          },
+          {
+            "t": 2040,
+            "value": 90.0
+          },
+          {
+            "t": 2100,
+            "value": 10.0
+          },
+          {
+            "t": 2160,
+            "value": 90.0
+          },
+          {
+            "t": 2220,
+            "value": 10.0
+          },
+          {
+            "t": 2280,
+            "value": 90.0
+          },
+          {
+            "t": 2340,
+            "value": 10.0
+          },
+          {
+            "t": 2400,
+            "value": 48.0
+          },
+          {
+            "t": 3600,
+            "value": 90.0
+          },
+          {
+            "t": 3660,
+            "value": 10.0
+          },
+          {
+            "t": 3720,
+            "value": 90.0
+          },
+          {
+            "t": 3780,
+            "value": 10.0
+          },
+          {
+            "t": 3840,
+            "value": 90.0
+          },
+          {
+            "t": 3900,
+            "value": 10.0
+          },
+          {
+            "t": 3960,
+            "value": 90.0
+          },
+          {
+            "t": 4020,
+            "value": 10.0
+          },
+          {
+            "t": 4080,
+            "value": 90.0
+          },
+          {
+            "t": 4140,
+            "value": 10.0
+          },
+          {
+            "t": 4200,
+            "value": 48.0
+          },
+          {
+            "t": 5400,
+            "value": 90.0
+          },
+          {
+            "t": 5460,
+            "value": 10.0
+          },
+          {
+            "t": 5520,
+            "value": 90.0
+          },
+          {
+            "t": 5580,
+            "value": 10.0
+          },
+          {
+            "t": 5640,
+            "value": 90.0
+          },
+          {
+            "t": 5700,
+            "value": 10.0
+          },
+          {
+            "t": 5760,
+            "value": 90.0
+          },
+          {
+            "t": 5820,
+            "value": 10.0
+          },
+          {
+            "t": 5880,
+            "value": 90.0
+          },
+          {
+            "t": 5940,
+            "value": 10.0
+          },
+          {
+            "t": 6000,
+            "value": 48.0
+          },
+          {
+            "t": 7200,
+            "value": 90.0
+          },
+          {
+            "t": 7260,
+            "value": 10.0
+          },
+          {
+            "t": 7320,
+            "value": 90.0
+          },
+          {
+            "t": 7380,
+            "value": 10.0
+          },
+          {
+            "t": 7440,
+            "value": 90.0
+          },
+          {
+            "t": 7500,
+            "value": 10.0
+          },
+          {
+            "t": 7560,
+            "value": 90.0
+          },
+          {
+            "t": 7620,
+            "value": 10.0
+          },
+          {
+            "t": 7680,
+            "value": 90.0
+          },
+          {
+            "t": 7740,
+            "value": 10.0
+          },
+          {
+            "t": 7800,
+            "value": 48.0
+          },
+          {
+            "t": 9000,
+            "value": 90.0
+          },
+          {
+            "t": 9060,
+            "value": 10.0
+          },
+          {
+            "t": 9120,
+            "value": 90.0
+          },
+          {
+            "t": 9180,
+            "value": 10.0
+          },
+          {
+            "t": 9240,
+            "value": 90.0
+          },
+          {
+            "t": 9300,
+            "value": 10.0
+          },
+          {
+            "t": 9360,
+            "value": 90.0
+          },
+          {
+            "t": 9420,
+            "value": 10.0
+          },
+          {
+            "t": 9480,
+            "value": 90.0
+          },
+          {
+            "t": 9540,
+            "value": 10.0
+          },
+          {
+            "t": 9600,
+            "value": 48.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 10800,
+          "equals": false
         }
       ]
     }

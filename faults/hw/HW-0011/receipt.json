@@ -7,101 +7,101 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 12,
+      "caught": 13,
       "entries": [
         {
-          "content_id": "oce:canon1:8801dae9a81d7d6e7229a93ffdb49cc582cbf194e450f1d4fc5b1f3710a64263",
-          "digest": "fnv1a128:a772009ad5f51c31c0125061eaa298ed",
+          "content_id": "oce:canon1:16f362dd5a73ad0ac76bc27f455e444882cdb93c7f9c8598e0373050969cacee",
+          "digest": "fnv1a128:378518ae128e1a0e50cff3ede7f65935",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
-            "expectation": 0,
+            "expectation": 1,
             "expected": false,
-            "output": "urn:open-control-library:bundle:hw_0011.yFault",
-            "t": 2100.0
+            "output": "urn:open-control-library:bundle:hw_0011.yFiringRateHunting",
+            "t": 3600.0
           },
           "path": "mutants/inclusive_firing_count.cxf.jsonld",
           "scenario": "count_exactly_allowed",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:9fdfb0f7d2786857366e0c5a220e2529b02291d3caa637cdb012b74268ad7423",
-          "digest": "fnv1a128:c3abc0ddf814a9d7f62b8a0167f13a9f",
+          "content_id": "oce:canon1:9461adfb3b464becab6ed67c6638f38cb128c8346cdc32b7d03e6987e44a5077",
+          "digest": "fnv1a128:a76225fbd15016194e38742c181e49f3",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
-            "expectation": 0,
+            "expectation": 2,
             "expected": false,
-            "output": "urn:open-control-library:bundle:hw_0011.yFault",
-            "t": 2100.0
+            "output": "urn:open-control-library:bundle:hw_0011.yTemperatureUnstable",
+            "t": 3600.0
           },
           "path": "mutants/inclusive_temperature_count.cxf.jsonld",
           "scenario": "temperature_count_exactly_allowed",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:1c5a406ee1b8b8a13ffb3b86a567ceca5e465c6ea36167e01e96fd0275885411",
-          "digest": "fnv1a128:e628465cba95938d3923be939ac7cdd0",
+          "content_id": "oce:canon1:c0480a80bde32c63d0cfbbe64c827fcbdc33f82816fa65c3e5f18a754c00d17d",
+          "digest": "fnv1a128:15abc53383058c9feb5ad00cde26e3e8",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": false,
             "output": "urn:open-control-library:bundle:hw_0011.yFault",
-            "t": 1200.0
+            "t": 3840.0
           },
           "path": "mutants/short_hunting_delay.cxf.jsonld",
-          "scenario": "warmup_burst_raw_behavior",
+          "scenario": "persistent_both_error_directions",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:9df3e7836e91bc7ae3b9884f267975acf518f1495f1cdeabb7dfbe8bd92e0e7a",
-          "digest": "fnv1a128:7633c686e3be553a569e535d8d0c7f97",
+          "content_id": "oce:canon1:345e6bfed51e5312f4eb2c7b6748588883301c3b56ef67f052d559e0a70c83a2",
+          "digest": "fnv1a128:ebc388f47b18fb79a0b5e2619787ac7f",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": false,
             "output": "urn:open-control-library:bundle:hw_0011.yFault",
-            "t": 1260.0
+            "t": 3900.0
           },
           "path": "mutants/either_diagnostic_suffices.cxf.jsonld",
           "scenario": "firing_mad_just_below_threshold",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:bcba64c708ba7b5cc19900e1b8880f9b14b570eeb48381023b6873b584e9088b",
-          "digest": "fnv1a128:89788f6c78ff7140190640784644b0c2",
+          "content_id": "oce:canon1:50017e6f1dc7f31ec13a3f05485eeab693a16c08541d4fdd9aa774721fc0dd97",
+          "digest": "fnv1a128:e063219e87491ed738f46302fd90f68a",
           "failure": {
-            "actual": true,
+            "actual": false,
             "code": "value-mismatch",
-            "expectation": 4,
-            "expected": false,
+            "expectation": 0,
+            "expected": true,
             "output": "urn:open-control-library:bundle:hw_0011.yFiringRateHunting",
-            "t": 1980.0
+            "t": 4380.0
           },
           "path": "mutants/early_firing_mean.cxf.jsonld",
-          "scenario": "diagnostic_overlap_shorter_than_persistence",
+          "scenario": "materiality_persists_while_the_last_sixteen_excursions_remain_in_the_window",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:6ac8d726f53b13a39d1564a0c601f6678e8fcbf7889e98d7365d5295d662096b",
-          "digest": "fnv1a128:135cc95543b066dad368312a8826e812",
+          "content_id": "oce:canon1:2411116d321ef690eef476e7f24f30d919368805b8496b6686808d462fc05bbe",
+          "digest": "fnv1a128:47ed7d5407fa6de79dd086e14ee5374c",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": true,
             "output": "urn:open-control-library:bundle:hw_0011.yTemperatureUnstable",
-            "t": 3660.0
+            "t": 5460.0
           },
           "path": "mutants/early_temperature_mean.cxf.jsonld",
           "scenario": "a_sample_equal_to_the_two_period_mean_splits_the_positive_run",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:daf95cebc41f803fee8ce7adcdd2611370198b557b22dcc33387efd9fd92d127",
-          "digest": "fnv1a128:a02952ca2f02dabb311b99d1cecbd60e",
+          "content_id": "oce:canon1:9e2c3187387710de8b19d1efc51b2862fc2a1a54cec4a9942383bcdf62a44f8e",
+          "digest": "fnv1a128:0a2a1a334f580bffa6b9e5fa3f87fd86",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -115,8 +115,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:3cfdcd445b7e98425ba03f4926112d6ce2c3773451c58581166b829e78f37505",
-          "digest": "fnv1a128:ca86cae4b7d96b5a6d7678f0cd7456e8",
+          "content_id": "oce:canon1:038bd0eaa4e09bf9773659e98aae7d84c4a8fef192f2ee303b522ac4f48bc770",
+          "digest": "fnv1a128:64298d0ec380eb7c59542a4945db7626",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -130,8 +130,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:d24d875c57ca2c0b14f1eb5c0d5be43c3ae48f7d7f85610a017784b9f87cdc42",
-          "digest": "fnv1a128:d23671bcdd6128ece42dcd6363f55a42",
+          "content_id": "oce:canon1:dda0e4db9749e46cc919225a9e9f97943016ce202291da0a5567f49f572a33c6",
+          "digest": "fnv1a128:6493b781e3d4e9681e6ca01693ebe80a",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -145,8 +145,8 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:5781280ae5c75a7b20d3b3e7b4e05a03095c7da8772b538851660b55227c54b4",
-          "digest": "fnv1a128:8132f69364c36063d0d834fff7552136",
+          "content_id": "oce:canon1:1650fe3a62a3a01894e1c5ab212fdee9cece844390bdb5f6ed46f7b6b60ac27c",
+          "digest": "fnv1a128:5c937c5794704fc8f58856d0b7408360",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -160,39 +160,54 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:c7133c3eecfa35800e5f7b99c430918d15f108febe76a735856e26337dff0653",
-          "digest": "fnv1a128:13e52d6cd708283b354337eff934bc23",
+          "content_id": "oce:canon1:4c7f636e946a61e0b2466aff13531eb0b5c096652421faf2e5e878f0f3711e86",
+          "digest": "fnv1a128:c89760f23659041f931622e005b296cf",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:hw_0011.yFiringRateHunting",
+            "t": 3720.0
+          },
+          "path": "mutants/undercount_firing_crossings.cxf.jsonld",
+          "scenario": "firing_mad_just_above_threshold",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:95315c78366fed3348bebed95346d3d407dca7903ef55b2f29428986d72d534b",
+          "digest": "fnv1a128:0c5f8f58f9c922614ef9ea7cae8c09b3",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
             "expectation": 2,
             "expected": true,
-            "output": "urn:open-control-library:bundle:hw_0011.yFiringRateHunting",
-            "t": 1740.0
+            "output": "urn:open-control-library:bundle:hw_0011.yTemperatureUnstable",
+            "t": 3720.0
           },
-          "path": "mutants/undercount_firing_crossings.cxf.jsonld",
-          "scenario": "diagnostic_overlap_shorter_than_persistence",
+          "path": "mutants/undercount_temperature_crossings.cxf.jsonld",
+          "scenario": "firing_mad_just_below_threshold",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:117a158c4689dd1b3619380a1319e0407c746d2936f19e7bc65c5e45d3eaf9cc",
-          "digest": "fnv1a128:a7da72049e94688e1d0910243c6b0e2b",
+          "content_id": "oce:canon1:f68ee78e9831b72cedbc98fc018afc0b5cc7c10c4b1d469fc467c776e9062cf8",
+          "digest": "fnv1a128:57e094a2a655ec0e4d33ec656f9b81e5",
           "failure": {
-            "actual": false,
+            "actual": true,
             "code": "value-mismatch",
-            "expectation": 0,
-            "expected": true,
+            "expectation": 4,
+            "expected": false,
             "output": "urn:open-control-library:bundle:hw_0011.yTemperatureUnstable",
-            "t": 1740.0
+            "t": 240.0
           },
-          "path": "mutants/undercount_temperature_crossings.cxf.jsonld",
-          "scenario": "six_temperature_crossings_stay_above_the_rate_limit_until_the_window_fills",
+          "path": "mutants/start_wait_removed.cxf.jsonld",
+          "scenario": "persistent_both_error_directions",
           "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 12
+      "total": 13
     },
     "scenarios": [
       {
@@ -247,10 +262,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 663,
+          "checked": 723,
           "failed": 0,
           "masked": 0,
-          "passed": 663
+          "passed": 723
         },
         "name": "fast_shallow_dither",
         "params": [],
@@ -268,10 +283,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 603,
+          "checked": 663,
           "failed": 0,
           "masked": 0,
-          "passed": 603
+          "passed": 663
         },
         "name": "firing_mad_just_below_threshold",
         "params": [],
@@ -331,10 +346,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 603,
+          "checked": 663,
           "failed": 0,
           "masked": 0,
-          "passed": 603
+          "passed": 663
         },
         "name": "slow_deep_firing_motion",
         "params": [],
@@ -373,10 +388,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 603,
+          "checked": 663,
           "failed": 0,
           "masked": 0,
-          "passed": 603
+          "passed": 663
         },
         "name": "count_exactly_allowed",
         "params": [],
@@ -415,10 +430,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 603,
+          "checked": 663,
           "failed": 0,
           "masked": 0,
-          "passed": 603
+          "passed": 663
         },
         "name": "temperature_mae_exactly_threshold",
         "params": [],
@@ -448,7 +463,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 3,
+        "expectations": 6,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -457,10 +472,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 523,
+          "checked": 723,
           "failed": 0,
           "masked": 0,
-          "passed": 523
+          "passed": 723
         },
         "name": "persistent_both_error_directions",
         "params": [],
@@ -511,7 +526,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 9,
+        "expectations": 4,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -520,12 +535,12 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 556,
+          "checked": 723,
           "failed": 0,
           "masked": 0,
-          "passed": 556
+          "passed": 723
         },
-        "name": "warmup_burst_raw_behavior",
+        "name": "warmup_burst_stays_quiet",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -604,10 +619,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 603,
+          "checked": 663,
           "failed": 0,
           "masked": 0,
-          "passed": 603
+          "passed": 663
         },
         "name": "temperature_count_exactly_allowed",
         "params": [],
@@ -616,7 +631,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 7,
+        "expectations": 6,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -625,10 +640,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 668,
+          "checked": 714,
           "failed": 0,
           "masked": 0,
-          "passed": 668
+          "passed": 714
         },
         "name": "diagnostic_overlap_shorter_than_persistence",
         "params": [],
@@ -637,7 +652,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 8,
+        "expectations": 6,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -646,10 +661,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 451,
+          "checked": 720,
           "failed": 0,
           "masked": 0,
-          "passed": 451
+          "passed": 720
         },
         "name": "stage_change_discontinuity_is_host_excluded",
         "params": [],
@@ -658,7 +673,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 2,
+        "expectations": 3,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -667,12 +682,12 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 9,
+          "checked": 723,
           "failed": 0,
           "masked": 0,
-          "passed": 9
+          "passed": 723
         },
-        "name": "six_temperature_crossings_stay_above_the_rate_limit_until_the_window_fills",
+        "name": "six_early_temperature_crossings_stay_quiet",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -719,27 +734,48 @@
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 241,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 723,
+          "failed": 0,
+          "masked": 0,
+          "passed": 723
+        },
+        "name": "eighteen_small_and_twelve_large_swings_average_below_both_limits",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
       }
     ],
     "status": "pass",
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 6025,
+        "executed": 6266,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 12909,
+        "checked": 15388,
         "failed": 0,
         "masked": 0,
-        "passed": 12909
+        "passed": 15388
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 25,
-        "total": 25
+        "pass": 26,
+        "total": 26
       },
       "warnings": 0
     }
@@ -747,13 +783,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:f68ee78e9831b72cedbc98fc018afc0b5cc7c10c4b1d469fc467c776e9062cf8",
+  "content_id": "oce:canon1:12b67e2abf2793908c7eb654594ecae0a2a517769526235eb40d11867eaa806f",
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:797d85a3e9f2dcff50a00246fe608dfa",
+  "receipt_id": "receipt:fnv1a128:2a4749988f3c7fdb15d44d5d96918716",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:4595f5d8850daaf6bb57e6ba5df5ef05",
+  "spec_id": "spec:fnv1a128:cab404e7d2ba9c9efc0666871a8b404d",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

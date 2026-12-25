@@ -7,56 +7,56 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 6,
+      "caught": 7,
       "entries": [
         {
-          "content_id": "oce:canon1:76bb41f8ec74f0c885f60378c21a474d19c4ff3b7ff98b395bb5570e998ea023",
-          "digest": "fnv1a128:ff2ee7cd14e33412d07ef0a3561e2218",
+          "content_id": "oce:canon1:ccdafe9bd4eda9c647497b37ad6b520c3452c2cffb811d562d84bbafc320da8b",
+          "digest": "fnv1a128:b69cb8eaf4d02d0f9fab4aacc11eb461",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": false,
             "output": "urn:open-control-library:bundle:vav_0005.yFault",
-            "t": 2700.0
+            "t": 4500.0
           },
           "path": "mutants/inclusive_crossing_count.cxf.jsonld",
           "scenario": "count_exactly_at_threshold",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:d1736f203b645a20f74d344ad93de51a0488ac5e17da78245dd03c84023d2f91",
-          "digest": "fnv1a128:535e6a6928ae2f801ba3f653c680e07e",
+          "content_id": "oce:canon1:2e3efa478d92a949030f659a3b17918705ab5f595fc63bb84fbb7021c448bf4a",
+          "digest": "fnv1a128:10e79c161e227f8b7768a4adc9c7f223",
           "failure": {
-            "actual": true,
+            "actual": false,
             "code": "value-mismatch",
-            "expectation": 0,
-            "expected": false,
+            "expectation": 1,
+            "expected": true,
             "output": "urn:open-control-library:bundle:vav_0005.yFault",
-            "t": 3780.0
+            "t": 4620.0
           },
           "path": "mutants/short_position_window.cxf.jsonld",
-          "scenario": "recovery_clears",
+          "scenario": "amplitude_just_over_threshold",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:d481c4607a4c3939e4a1cbf953b1f31a32b96c93c41fb8952e2bb077106158be",
-          "digest": "fnv1a128:5791fdd267736180952c2f7f6cdaf750",
+          "content_id": "oce:canon1:395d5316f538576ae212632a42f6479d378fa3fa3aeb977a4bc8ab7d46b00304",
+          "digest": "fnv1a128:2a589db363d3b3c183997c64c68a941d",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": false,
             "output": "urn:open-control-library:bundle:vav_0005.yFault",
-            "t": 3900.0
+            "t": 5580.0
           },
           "path": "mutants/short_crossing_window.cxf.jsonld",
           "scenario": "recovery_clears",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:d2b43cfd3ba8c99a79973ce109bd41b56300da52dfcaf6c7ee084316432eeaef",
-          "digest": "fnv1a128:8a19f7701fd847b6696669c9b20c01c2",
+          "content_id": "oce:canon1:a22de3bbfd957767a02f0165c8c35b74f731b5fc3d41296072e75b06cf69a51a",
+          "digest": "fnv1a128:1ef5bb57bbe992bef69c80873ea66ccf",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -70,39 +70,54 @@
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:a5ed661f0167220fda6699aa012036d71d0df5ea5bde495a6006c195f88d0bae",
-          "digest": "fnv1a128:2b2833c25907ec924e71e16e154ea582",
+          "content_id": "oce:canon1:0e336406315a90d0b146a9e127261effbfdbbb1916dbe4eca10184d35a0357c1",
+          "digest": "fnv1a128:cd8c935a73f96579f2f31ab5d4915845",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": false,
             "output": "urn:open-control-library:bundle:vav_0005.yFault",
-            "t": 3240.0
+            "t": 4440.0
           },
           "path": "mutants/short_hunting_delay.cxf.jsonld",
-          "scenario": "the_eleventh_crossing_starts_the_full_hunting_delay",
+          "scenario": "severe_hunting",
           "status": "caught"
         },
         {
-          "content_id": "oce:canon1:336617f7ddd998f99ce8e4ebf1f6a0eab801c24d8bae976b4b86bd62a08ee035",
-          "digest": "fnv1a128:18ba206c9e6f3038fb7136244cf04847",
+          "content_id": "oce:canon1:6fe900a4d324b4d7b0373a895abc6add71b7962f2cc13c62c4bdce5b5de8d69d",
+          "digest": "fnv1a128:fe0ee4cc862e219fd90b927094a40e0c",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
             "expectation": 1,
             "expected": true,
             "output": "urn:open-control-library:bundle:vav_0005.yFault",
-            "t": 1260.0
+            "t": 4500.0
           },
           "path": "mutants/signed_hunting_amplitude.cxf.jsonld",
+          "scenario": "severe_hunting",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:eab4dfba64a3184830643047c047c8a15b69817bb9695788fb6830d759d97bf2",
+          "digest": "fnv1a128:06e616c652ca44fd03351b97430a762b",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:vav_0005.yFault",
+            "t": 1140.0
+          },
+          "path": "mutants/start_wait_removed.cxf.jsonld",
           "scenario": "severe_hunting",
           "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 6
+      "total": 7
     },
     "scenarios": [
       {
@@ -178,10 +193,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 178,
+          "checked": 181,
           "failed": 0,
           "masked": 0,
-          "passed": 178
+          "passed": 181
         },
         "name": "severe_hunting",
         "params": [],
@@ -358,7 +373,7 @@
         "warnings_total": 0
       },
       {
-        "expectations": 3,
+        "expectations": 1,
         "failures": [],
         "failures_total": 0,
         "frames": {
@@ -367,12 +382,12 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 177,
+          "checked": 181,
           "failed": 0,
           "masked": 0,
-          "passed": 177
+          "passed": 181
         },
-        "name": "warmup_burst_asserts",
+        "name": "warmup_burst_stays_quiet",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -419,27 +434,48 @@
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 181,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 181,
+          "failed": 0,
+          "masked": 0,
+          "passed": 181
+        },
+        "name": "ten_crossings_in_ten_minutes_stay_within_the_half_hour_count",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
       }
     ],
     "status": "pass",
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 2715,
+        "executed": 2896,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 2605,
+        "checked": 2793,
         "failed": 0,
         "masked": 0,
-        "passed": 2605
+        "passed": 2793
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 15,
-        "total": 15
+        "pass": 16,
+        "total": 16
       },
       "warnings": 0
     }
@@ -447,13 +483,13 @@
   "comparison": {
     "mode": "exact"
   },
-  "content_id": "oce:canon1:eab4dfba64a3184830643047c047c8a15b69817bb9695788fb6830d759d97bf2",
+  "content_id": "oce:canon1:97aa83c254990e8eb0e3950679b75cccd88e2019b85edd2fe20926601db89581",
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:13d0de05f6a79adba13b9be5642e2299",
+  "receipt_id": "receipt:fnv1a128:caeb933e40b6f154d33725a7f73c8e3e",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:1fa6c402058c6b1c8f6b30a01efb5b1d",
+  "spec_id": "spec:fnv1a128:b8ee5ad12f81356baaddcb1cdfa5f76c",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

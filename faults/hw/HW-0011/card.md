@@ -23,7 +23,7 @@ suppressed_by: []
 related: [HW-0001, HW-0010, HW-0012]
 playbooks: [hot-water-plant-faults]
 operating_states: "one boiler, or one semantically continuous capacity-weighted aggregate, in settled normal automatic temperature control"
-preconditions: "Use actual normalized firing feedback where available. A firing command or rated-input-normalized gas-power signal is a disclosed proxy; never average percentages across unequal boilers. Boiler stage identity and count must remain stable for the full evaluation window. hws_temp and hws_temp_sp must be the same controlled loop/header in the same units, with a stable final active target. Exclude startup, purge/light-off, minimum-fire cycling that is normal for the appliance, setpoint reset, warm-up, lead/lag transfer, stage change, tuning tests, real load steps, and safety/current/fuel/demand/emissions limits, then restart the warm-up. The host must report NO_EVAL for at least the first evaluation_window after every valid-state entry. Use the exercised 60 s tick with the shipped count_scale of 30. At a different fixed tick, retune both count scales to evaluation_window / tick; irregular or change-of-value sampling invalidates the crossing counts. Firing-rate and temperature signals must be fresh, aligned, and resolved below the configured materiality bands."
+preconditions: "Use actual normalized firing feedback where available. A firing command or rated-input-normalized gas-power signal is a disclosed proxy; never average percentages across unequal boilers. Boiler stage identity and count must remain stable for the full evaluation window. hws_temp and hws_temp_sp must be the same controlled loop/header in the same units, with a stable final active target. Exclude startup, purge/light-off, minimum-fire cycling that is normal for the appliance, setpoint reset, warm-up, lead/lag transfer, stage change, tuning tests, real load steps, and safety/current/fuel/demand/emissions limits, then restart the warm-up. The host must report NO_EVAL for the first two evaluation windows (60 min) after engine start and after every return to a valid state: a deviation is averaged around an average, so it rests on real readings only when both windows are full. The graph keeps its outputs false for startup_wait after engine start only. It cannot see a return to a valid state, so that wait is the host's, and its false outputs then mean NO_EVAL, not healthy. Use the exercised 60 s tick with the shipped count_scale of 30. At a different fixed tick, retune both count scales to evaluation_window / tick; irregular or change-of-value sampling invalidates the crossing counts. Firing-rate and temperature signals must be fresh, aligned, and resolved below the configured materiality bands."
 points:
   - Firing_Rate_Sensor
   - Leaving_Hot_Water_Temperature_Sensor
@@ -49,8 +49,13 @@ params:
   evaluation_window:
     default: 1800.0
     unit: s
-    description: "ADOPTED_TUNABLE 30-minute hydronic evidence window. All six rolling means must change together."
+    description: "ADOPTED_TUNABLE 30-minute hydronic evidence window. All six rolling means must change together, and startup_wait with them."
     cxf: [muFiring.delta, firingCrossRate.delta, firingMad.delta, muTemperatureError.delta, temperatureCrossRate.delta, temperatureMae.delta]
+  startup_wait:
+    default: 3600.0
+    unit: s
+    description: "DERIVED as 2 × evaluation_window. Keeps yFault and both diagnostics false after engine start, until the averages rest on full windows. Re-set it whenever evaluation_window changes; it is not a tunable of its own."
+    cxf: windowsSettled.delayTime
   max_crossings_per_window:
     default: 6.0
     unit: "1"
@@ -85,10 +90,10 @@ emissions:
   scope: "1"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:f68ee78e9831b72cedbc98fc018afc0b5cc7c10c4b1d469fc467c776e9062cf8"
+  content_id: "oce:canon1:12b67e2abf2793908c7eb654594ecae0a2a517769526235eb40d11867eaa806f"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:4595f5d8850daaf6bb57e6ba5df5ef05"
-  mutants: { caught: 12, total: 12 }
+  spec_id: "spec:fnv1a128:cab404e7d2ba9c9efc0666871a8b404d"
+  mutants: { caught: 13, total: 13 }
 ---
 
 ## Description
@@ -101,15 +106,18 @@ show which half is present before the combined finding matures.
 
 ## Detection Logic
 
-`warmup_burst_raw_behavior` asserts the exact raw alarm expiry at 1260 s; the host still masks this interval.
+`persistent_both_error_directions` asserts two expiry ticks: the start-up wait ends at 3600 s, and the alarm follows at 3900 s.
 
 ```text
+settled      = false for startup_wait after engine start, then true
+
 firing_mean  = MovingAverage(boiler_firing_rate, evaluation_window)
 firing_count = MovingAverage(Change(boiler_firing_rate > firing_mean), window)
                * count_scale
 firing_mad   = MovingAverage(abs(boiler_firing_rate - firing_mean), window)
 yFiringRateHunting = firing_count > max_crossings_per_window
                    AND firing_mad > min_firing_rate_mad
+                   AND settled
 
 temperature_error = hws_temp - hws_temp_sp
 temperature_mean  = MovingAverage(temperature_error, evaluation_window)
@@ -118,6 +126,7 @@ temperature_count = MovingAverage(Change(temperature_error > temperature_mean), 
 temperature_mae   = MovingAverage(abs(temperature_error), window)
 yTemperatureUnstable = temperature_count > max_crossings_per_window
                      AND temperature_mae > temperature_allowance
+                     AND settled
 
 yFault = TrueDelay(yFiringRateHunting AND yTemperatureUnstable,
                    alarm_persistence)
@@ -131,6 +140,32 @@ Each `Change` pulse is converted Boolean -> Integer -> Real before its moving
 average. `count_scale` converts a one-tick pulse area back to an event count.
 Diagnostics age out with their trailing windows; the final delay drops on the
 tick either diagnostic clears and uses `delayOnInit=true`.
+
+`windowsSettled` is a delay on a constant that is always true. It keeps both
+diagnostics, and with them the alarm, false for two evaluation windows after engine
+start, because averages over windows that are not yet full can look like hunting.
+The earliest alarm is therefore 65 minutes after engine start. Hunting that is there
+from the start is reported at that minute, and hunting that begins within the first
+hour 21 to 65 minutes after it begins. In replay, sine swings of about ±21 points
+and ±4 K that began later were reported after 21 to 26 minutes.
+
+**An alarm can end while the hunt goes on.** After a load or setpoint step the
+rolling mean needs up to a window to reach the new level. Until then the readings
+stay on one side of it, few crossings are counted, and the alarm can end. These
+figures come from replays of single steps during alarms on swings of ±15 to ±20
+points and ±1.8 to ±4 K with periods of 3 to 8 minutes. They state the worst of
+several step speeds and of two engine versions:
+
+- A firing rate that moves to a new level ended no alarm up to 12 points, 11 % of
+  them at 18 points, 47 % at 25 and 66 % at 30, for up to 43 minutes.
+- A setpoint step that the water followed over 5 to 60 minutes ended fewer than
+  1 % up to 1 K, 6 % at 2 K, 24 % at 4 K, 50 % at 6 K and 81 % at 10 K, for up to
+  65 minutes at 6 K and 95 minutes at 10 K.
+
+The alarm came back by itself in every one of these replays. It can stay off when
+the step leaves a lasting offset of about 1 to 2 K: the average error of a swing
+just above the limit (±1.8 K) can then fall to the limit, although the hunt goes on.
+So an alarm that ends after a step does not mean that the loop is repaired.
 
 ## Possible Diagnoses
 
@@ -171,8 +206,17 @@ or claim a portable emissions benefit.
   Six crossings in a full window are clear. At most one crossing per tick
   is visible, so exceeding six needs `dt < 300 s` at the default window.
   The vectors exercise 60 s; sub-tick reversals can be missed.
-- Partial-window divisors can extrapolate a warm-up burst, so the first 1800 s
-  and every excluded discontinuity are host NO_EVAL despite raw outputs.
+- A `count_scale` that is slightly too low does not show at 60 s frames. Counts over
+  a full window are whole numbers there, so 26 to 29 give the same verdicts as 30,
+  and the vectors cannot tell them apart. They catch 25, which reads seven
+  crossings as 5.8.
+- Averages over a window that is not yet full can turn a short burst into hunting.
+  The graph waits out two windows after engine start. After an excluded
+  discontinuity the wait is the host's, whatever the raw outputs say.
+- A settled average can still be off. For a square wave the rolling MAD and MAE are
+  wrong by at most one frame divided by the window, as a share of the swing's
+  amplitude: 3.3 % at 60 s frames. Within that distance of a limit the verdict
+  depends on the period, the phase and the engine version.
 - No simulation FPR/TPR is claimed. EnergyPlus lacks realistic burner PI
   dynamics and no local LBNL dataset copy was available for a faithful replay.
 
@@ -197,11 +241,13 @@ across unequal boilers. Stage identity/count stable for the full window.
 Tick/count-scales commissioned as a pair (60 s shipped); irregular sampling
 invalidates counts.
 
-**State.** NO_EVAL for at least the first evaluation_window after every
-valid-state entry (priming). Every excluded state (startup, purge, minimum-fire
+**State.** NO_EVAL for the first two evaluation windows (60 min) after engine
+start and after every valid-state entry (priming). The graph covers engine start
+only: a host that keeps the engine running through an excluded state times the
+wait itself. Every excluded state (startup, purge, minimum-fire
 cycling, reset, warm-up, lead/lag transfer, stage change, tuning, load step,
 safety limits) restarts the warm-up per the card; a valid gap-free checkpoint
 restores without re-priming, invalid gaps/rebinding re-prime.
 
 **Verdict.** FAULT only settled automatic control on a stable stage identity
-with a fully primed window.
+with both windows fully primed.

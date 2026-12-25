@@ -20,12 +20,16 @@
     {
       "path": "mutants/signed_process_average.cxf.jsonld",
       "description": "Averages signed process error so positive and negative excursions can cancel inside the allowance band."
+    },
+    {
+      "path": "mutants/start_wait_removed.cxf.jsonld",
+      "description": "Leaves out the start-up wait, so averages over a window that is not yet full can report hunting."
     }
   ],
   "scenarios": [
     {
       "name": "constant_speed_first_sample_artifact",
-      "description": "Constant speed and satisfied PV remain clear. The speed-mean crossing branch has a zero-area initialization pulse and one harmless fill artifact, neither of which can satisfy both speed criteria.",
+      "description": "Constant speed and satisfied PV remain clear from the first tick. While the averages fill after a start, a constant signal can read as a large deviation with many crossings; the start-up wait keeps that from every output.",
       "inputs": {
         "Motor_Speed_Sensor": 50.0,
         "Sensor__process": 100.0,
@@ -361,7 +365,7 @@
         },
         {
           "output": "ySpeedHunting",
-          "from_s": 1800,
+          "from_s": 0,
           "to_s": 7200,
           "equals": false
         },
@@ -375,248 +379,248 @@
     },
     {
       "name": "speed_mad_just_below_threshold",
-      "description": "A +/-4.9% square speed wave brackets the computed materiality boundary from the nonfaulting side. Rolling MAD is not asserted at an exact equality edge; the process branch is independently active.",
+      "description": "A +/-4.5% square speed wave stays below the strict 5-point materiality limit while the process branch is independently active. The window holds 3.75 cycles, so the rolling mean moves with the wave and the continuous rolling MAD is 4.64 to 4.66, not 4.5. One frame of averaging error adds at most 60/900 x 4.5 = 0.30.",
       "inputs": {
         "Motor_Speed_Sensor": [
           {
             "t": 0,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 120,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 240,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 360,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 480,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 600,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 720,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 840,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 960,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 1080,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 1200,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 1320,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 1440,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 1560,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 1680,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 1800,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 1920,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 2040,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 2160,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 2280,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 2400,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 2520,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 2640,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 2760,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 2880,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 3000,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 3120,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 3240,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 3360,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 3480,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 3600,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 3720,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 3840,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 3960,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 4080,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 4200,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 4320,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 4440,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 4560,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 4680,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 4800,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 4920,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 5040,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 5160,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 5280,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 5400,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 5520,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 5640,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 5760,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 5880,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 6000,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 6120,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 6240,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 6360,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 6480,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 6600,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 6720,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 6840,
-            "value": 45.1
+            "value": 45.5
           },
           {
             "t": 6960,
-            "value": 54.9
+            "value": 54.5
           },
           {
             "t": 7080,
-            "value": 45.1
+            "value": 45.5
           }
         ],
         "Sensor__process": [
@@ -872,7 +876,7 @@
         },
         {
           "output": "ySpeedHunting",
-          "from_s": 1800,
+          "from_s": 0,
           "to_s": 7200,
           "equals": false
         },
@@ -2020,7 +2024,7 @@
         },
         {
           "output": "ySpeedHunting",
-          "from_s": 1800,
+          "from_s": 0,
           "to_s": 7200,
           "equals": false
         },
@@ -2753,7 +2757,7 @@
         },
         {
           "output": "ySpeedHunting",
-          "from_s": 1800,
+          "from_s": 0,
           "to_s": 7200,
           "equals": false
         },
@@ -3765,7 +3769,7 @@
         },
         {
           "output": "yProcessUnstable",
-          "from_s": 1800,
+          "from_s": 0,
           "to_s": 7200,
           "equals": false
         }
@@ -4284,7 +4288,7 @@
     },
     {
       "name": "persistent_both_error_directions",
-      "description": "Material speed hunting paired with PV alternating above and below setpoint proves the process statistic is symmetric and the combined fault persists.",
+      "description": "Material speed hunting paired with PV alternating above and below setpoint proves the process statistic is symmetric and the combined fault persists. The hunting is there from the start: both diagnostics are held false for two windows (1800 s) and are true from then on, and yFault follows 300 s later, at 2100 s. That is the earliest alarm this rule can give.",
       "inputs": {
         "Motor_Speed_Sensor": [
           {
@@ -4775,15 +4779,33 @@
       "expect": [
         {
           "output": "yFault",
-          "from_s": 2400,
+          "from_s": 0,
+          "to_s": 2040,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 2100,
           "to_s": 7200,
           "equals": true
+        },
+        {
+          "output": "ySpeedHunting",
+          "from_s": 0,
+          "to_s": 1740,
+          "equals": false
         },
         {
           "output": "ySpeedHunting",
           "from_s": 1800,
           "to_s": 7200,
           "equals": true
+        },
+        {
+          "output": "yProcessUnstable",
+          "from_s": 0,
+          "to_s": 1740,
+          "equals": false
         },
         {
           "output": "yProcessUnstable",
@@ -5712,8 +5734,8 @@
       ]
     },
     {
-      "name": "warmup_burst_raw_behavior",
-      "description": "Eight tick-rate speed changes during the partial-window fill can be extrapolated above the rolling count threshold while PV is off setpoint. The raw result is pinned; hosts must report NO_EVAL during the first evaluation window.",
+      "name": "warmup_burst_stays_quiet",
+      "description": "Eight tick-rate speed changes in the first eight minutes, with PV off setpoint throughout. Averaged over a window that is not yet full they read as more than six crossings per window, but the burst is over and nothing is reported: the start-up wait holds both diagnostics false for 1800 s, and by then the speed MAD is below 1 point. The process diagnostic comes true when the wait ends.",
       "inputs": {
         "Motor_Speed_Sensor": [
           {
@@ -6001,37 +6023,19 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 600,
+          "to_s": 7200,
           "equals": false
         },
         {
-          "output": "yFault",
-          "from_s": 720,
-          "to_s": 840,
-          "equals": true
-        },
-        {
           "output": "ySpeedHunting",
-          "from_s": 300,
-          "to_s": 840,
-          "equals": true
+          "from_s": 0,
+          "to_s": 7200,
+          "equals": false
         },
         {
           "output": "yProcessUnstable",
-          "from_s": 420,
-          "to_s": 840,
-          "equals": true
-        },
-        {
-          "output": "yFault",
-          "from_s": 3000,
-          "to_s": 7200,
-          "equals": false
-        },
-        {
-          "output": "ySpeedHunting",
-          "from_s": 3000,
-          "to_s": 7200,
+          "from_s": 0,
+          "to_s": 1740,
           "equals": false
         },
         {
