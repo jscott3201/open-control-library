@@ -39,10 +39,15 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    For dual-maximum VAV boxes, also review the heating maximum flow — it may
    be higher than necessary. G36 recommends a minimum of 20% of design
    airflow or the ventilation minimum, whichever is greater.
-2. If the reheat valve is open while the zone is already satisfied
-   (VAV-0003): command the valve to 0% and watch the zone temperature
-   response. If the temperature continues to rise, the valve is physically
-   stuck — see the [stuck-actuator](stuck-actuator.md) playbook.
+2. If the reheat valve is commanded open while the zone is already satisfied
+   (VAV-0003): find what holds the command open and correct it — the zone
+   heating loop, the mode logic, a minimum output, an override, or a setpoint
+   that differs from the one the rule reads. The rule reads the command, so it
+   says nothing about the valve itself. To check that, command the valve to 0%
+   and watch the zone temperature response. If the temperature continues to
+   rise, the valve is physically stuck or leaking — see the
+   [stuck-actuator](stuck-actuator.md) playbook. VAV-0009 finds a leaking valve
+   on its own, on boxes with a discharge air temperature sensor.
 3. Enable a summer reheat lockout if not already active: when outdoor air is
    above 21 °C (70 °F) and the zone is satisfied, disable the reheat valve
    entirely. SYS-0007 specifically detects zone reheat active during warm

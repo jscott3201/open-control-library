@@ -1,10 +1,10 @@
 {
   "schema": "oce/vectors/v1",
-  "clock": { "step_s": 300, "horizon_s": 5400 },
+  "clock": { "step_s": 300, "horizon_s": 14400 },
   "mutants": [
     {
       "path": "mutants/inclusive_heating_band.cxf.jsonld",
-      "description": "Counts equality at the heating edge of the satisfied band as inside."
+      "description": "Counts equality at the heating edge of the satisfied band (exactly heating setpoint plus 0.5) as inside."
     },
     {
       "path": "mutants/inclusive_cooling_band.cxf.jsonld",
@@ -17,6 +17,54 @@
     {
       "path": "mutants/reheat_after_satisfied_dwell.cxf.jsonld",
       "description": "Credits time spent inside the satisfied band even with the reheat valve closed."
+    },
+    {
+      "path": "mutants/heating_edge_below_setpoint.cxf.jsonld",
+      "description": "Starts the satisfied band at the heating setpoint minus zone_deadband, as the earlier graph did, so a zone held at its setpoint reads as satisfied."
+    },
+    {
+      "path": "mutants/heating_edge_at_setpoint.cxf.jsonld",
+      "description": "Starts the satisfied band at the heating setpoint itself, without zone_deadband."
+    },
+    {
+      "path": "mutants/heating_edge_with_hysteresis.cxf.jsonld",
+      "description": "Gives the heating edge a hysteresis of 0.25, so a zone once in the band stays in it, and holds an alarm, down to heating setpoint plus 0.25."
+    },
+    {
+      "path": "mutants/cooling_edge_with_hysteresis.cxf.jsonld",
+      "description": "Gives the cooling edge a hysteresis of 0.25, so a zone once in the band stays in it, and holds an alarm, up to cooling setpoint plus 0.75."
+    },
+    {
+      "path": "mutants/reheat_limit_with_hysteresis.cxf.jsonld",
+      "description": "Gives the reheat limit a hysteresis of 5, so a valve once counted as open stays open down to 10%."
+    },
+    {
+      "path": "mutants/heating_edge_from_middle_of_setpoints.cxf.jsonld",
+      "description": "Measures the heating edge from the middle of the two setpoints (0.5 below it), which is right only while they are 2 K apart."
+    },
+    {
+      "path": "mutants/cooling_edge_from_middle_of_setpoints.cxf.jsonld",
+      "description": "Measures the cooling edge from the middle of the two setpoints (1.5 above it), which is right only while they are 2 K apart."
+    },
+    {
+      "path": "mutants/heating_edge_after_timer.cxf.jsonld",
+      "description": "Times reheat open below the cooling edge and checks the heating edge only after the timer, so warm-up with reheat open counts toward the alarm delay."
+    },
+    {
+      "path": "mutants/cooling_edge_after_timer.cxf.jsonld",
+      "description": "Times reheat open above the heating edge and checks the cooling edge only after the timer, so time above the band counts toward the alarm delay."
+    },
+    {
+      "path": "mutants/long_satisfied_reheat_delay.cxf.jsonld",
+      "description": "Raises the reheat alarm after 35 rather than 30 minutes."
+    },
+    {
+      "path": "mutants/separate_periods_added_up.cxf.jsonld",
+      "description": "Adds up separate periods of reheat in a satisfied zone instead of asking for 30 minutes without a break."
+    },
+    {
+      "path": "mutants/alarm_held_after_condition_ends.cxf.jsonld",
+      "description": "Holds the alarm for 300 s after the condition has ended."
     }
   ],
   "scenarios": [
@@ -55,16 +103,16 @@
     },
     {
       "name": "zone_at_lower_band_edge",
-      "description": "Boundary: zone exactly at zone_temp_sp_htg − zone_deadband (21.0 − 0.5 = 20.5 °C) with reheat at 30%. The gap is exactly 0.5 and `aboveHtg` tests `< 0.5`, so the zone reads as still calling for heat and the rule stays silent — the reference's `>=` would have called it satisfied.",
-      "inputs": { "Valve_Position_Command__Reheat_Valve": 30.0, "Zone_Air_Temperature_Sensor": 20.5, "Heating_Zone_Air_Temperature_Setpoint": 21.0, "Cooling_Zone_Air_Temperature_Setpoint": 23.0 },
+      "description": "Boundary: zone exactly at zone_temp_sp_htg + zone_deadband (21.0 + 0.5 = 21.5 °C) with reheat at 30%. The gap is exactly 0.5, in binary too, and `aboveHtg` tests `> 0.5`, so the zone does not yet read as satisfied and the rule stays silent.",
+      "inputs": { "Valve_Position_Command__Reheat_Valve": 30.0, "Zone_Air_Temperature_Sensor": 21.5, "Heating_Zone_Air_Temperature_Setpoint": 21.0, "Cooling_Zone_Air_Temperature_Setpoint": 23.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
     },
     {
       "name": "zone_just_inside_lower_band_edge",
-      "description": "Boundary from the other side: 20.6 °C, one tenth of a degree inside the band, same 30% reheat. The zone now reads satisfied and the alarm lands after alarm_delay.",
-      "inputs": { "Valve_Position_Command__Reheat_Valve": 30.0, "Zone_Air_Temperature_Sensor": 20.6, "Heating_Zone_Air_Temperature_Setpoint": 21.0, "Cooling_Zone_Air_Temperature_Setpoint": 23.0 },
+      "description": "Boundary from the other side: 21.5625 °C, a sixteenth of a degree inside the band and exact in binary, same 30% reheat. The zone now reads satisfied and the alarm lands after alarm_delay.",
+      "inputs": { "Valve_Position_Command__Reheat_Valve": 30.0, "Zone_Air_Temperature_Sensor": 21.5625, "Heating_Zone_Air_Temperature_Setpoint": 21.0, "Cooling_Zone_Air_Temperature_Setpoint": 23.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
@@ -122,7 +170,7 @@
     },
     {
       "name": "alarm_clears_when_valve_closes",
-      "description": "Recovery: the alarm asserts at 1800 s, then the valve is commanded shut at t=3000 s (playbook step 2.2 — the discriminator between a stuck valve and a sequence bug) and it obeys. yFault drops on that same tick, since TrueDelay only delays the rising edge.",
+      "description": "Recovery: the alarm asserts at 1800 s, then the command goes to 0% at t=3000 s. yFault drops on that same tick, since TrueDelay only delays the rising edge. The rule reads the command, so this shows that the sequence has released reheat, not that the valve has shut: a leaking valve looks the same here.",
       "inputs": {
         "Valve_Position_Command__Reheat_Valve": [
           { "t": 0, "value": 30.0 },
@@ -169,6 +217,258 @@
           "to_s": 5400,
           "equals": true
         }
+      ]
+    },
+    {
+      "name": "zone_settles_just_above_heating_setpoint",
+      "description": "Morning warm-up: the zone climbs from 17 °C and settles 0.1 K above its 21 °C heating setpoint, held there by a steady 30% reheat. The coil is carrying the heat loss, so the rule stays silent. A band that starts at the heating setpoint, or half a degree below it, alarms here.",
+      "inputs": {
+        "Valve_Position_Command__Reheat_Valve": 30.0,
+        "Zone_Air_Temperature_Sensor": [
+          { "t": 0, "value": 17.0 },
+          { "t": 600, "value": 17.91 },
+          { "t": 1200, "value": 18.61 },
+          { "t": 1800, "value": 19.16 },
+          { "t": 2400, "value": 19.59 },
+          { "t": 3000, "value": 19.93 },
+          { "t": 3600, "value": 20.19 },
+          { "t": 4200, "value": 20.39 },
+          { "t": 4800, "value": 20.55 },
+          { "t": 5400, "value": 20.67 },
+          { "t": 6000, "value": 20.76 },
+          { "t": 6600, "value": 20.84 },
+          { "t": 7200, "value": 20.9 },
+          { "t": 7800, "value": 20.94 },
+          { "t": 8400, "value": 20.98 },
+          { "t": 9000, "value": 21.0 },
+          { "t": 9600, "value": 21.02 },
+          { "t": 10200, "value": 21.04 },
+          { "t": 10800, "value": 21.05 },
+          { "t": 11400, "value": 21.1 }
+        ],
+        "Heating_Zone_Air_Temperature_Setpoint": 21.0,
+        "Cooling_Zone_Air_Temperature_Setpoint": 23.0
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 14400, "equals": false }
+      ]
+    },
+    {
+      "name": "zone_held_at_heating_setpoint",
+      "description": "Four hours of ordinary heating: the zone moves 0.3 K to either side of its 21 °C heating setpoint in a two-hour cycle and the loop answers with 20 to 45% reheat. Reheat is open the whole time, far longer than alarm_delay, and nothing is wrong. The start of the band keeps the rule silent, not the delay.",
+      "inputs": {
+        "Valve_Position_Command__Reheat_Valve": [
+          { "t": 0, "value": 32.5 },
+          { "t": 600, "value": 26.25 },
+          { "t": 1200, "value": 21.67 },
+          { "t": 1800, "value": 20.0 },
+          { "t": 2400, "value": 21.67 },
+          { "t": 3000, "value": 26.25 },
+          { "t": 3600, "value": 32.5 },
+          { "t": 4200, "value": 38.75 },
+          { "t": 4800, "value": 43.33 },
+          { "t": 5400, "value": 45.0 },
+          { "t": 6000, "value": 43.33 },
+          { "t": 6600, "value": 38.75 },
+          { "t": 7200, "value": 32.5 },
+          { "t": 7800, "value": 26.25 },
+          { "t": 8400, "value": 21.67 },
+          { "t": 9000, "value": 20.0 },
+          { "t": 9600, "value": 21.67 },
+          { "t": 10200, "value": 26.25 },
+          { "t": 10800, "value": 32.5 },
+          { "t": 11400, "value": 38.75 },
+          { "t": 12000, "value": 43.33 },
+          { "t": 12600, "value": 45.0 },
+          { "t": 13200, "value": 43.33 },
+          { "t": 13800, "value": 38.75 },
+          { "t": 14400, "value": 32.5 }
+        ],
+        "Zone_Air_Temperature_Sensor": [
+          { "t": 0, "value": 21.0 },
+          { "t": 600, "value": 21.15 },
+          { "t": 1200, "value": 21.26 },
+          { "t": 1800, "value": 21.3 },
+          { "t": 2400, "value": 21.26 },
+          { "t": 3000, "value": 21.15 },
+          { "t": 3600, "value": 21.0 },
+          { "t": 4200, "value": 20.85 },
+          { "t": 4800, "value": 20.74 },
+          { "t": 5400, "value": 20.7 },
+          { "t": 6000, "value": 20.74 },
+          { "t": 6600, "value": 20.85 },
+          { "t": 7200, "value": 21.0 },
+          { "t": 7800, "value": 21.15 },
+          { "t": 8400, "value": 21.26 },
+          { "t": 9000, "value": 21.3 },
+          { "t": 9600, "value": 21.26 },
+          { "t": 10200, "value": 21.15 },
+          { "t": 10800, "value": 21.0 },
+          { "t": 11400, "value": 20.85 },
+          { "t": 12000, "value": 20.74 },
+          { "t": 12600, "value": 20.7 },
+          { "t": 13200, "value": 20.74 },
+          { "t": 13800, "value": 20.85 },
+          { "t": 14400, "value": 21.0 }
+        ],
+        "Heating_Zone_Air_Temperature_Setpoint": 21.0,
+        "Cooling_Zone_Air_Temperature_Setpoint": 23.0
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 14400, "equals": false }
+      ]
+    },
+    {
+      "name": "reheat_held_open_after_warm_up",
+      "description": "The fault beside the healthy warm-up: the same start at 17 °C, but the reheat command is held at 30% and the zone climbs on to 22 °C. It enters the band at 6000 s and the alarm follows one alarm_delay later, at 7800 s. Time spent warming up with reheat open does not count.",
+      "inputs": {
+        "Valve_Position_Command__Reheat_Valve": 30.0,
+        "Zone_Air_Temperature_Sensor": [
+          { "t": 0, "value": 17.0 },
+          { "t": 600, "value": 18.11 },
+          { "t": 1200, "value": 18.97 },
+          { "t": 1800, "value": 19.64 },
+          { "t": 2400, "value": 20.16 },
+          { "t": 3000, "value": 20.57 },
+          { "t": 3600, "value": 20.88 },
+          { "t": 4200, "value": 21.13 },
+          { "t": 4800, "value": 21.32 },
+          { "t": 5400, "value": 21.47 },
+          { "t": 6000, "value": 21.59 },
+          { "t": 6600, "value": 21.68 },
+          { "t": 7200, "value": 21.75 },
+          { "t": 7800, "value": 21.81 },
+          { "t": 8400, "value": 21.85 },
+          { "t": 9000, "value": 21.88 },
+          { "t": 9600, "value": 21.91 },
+          { "t": 10200, "value": 21.93 },
+          { "t": 10800, "value": 21.94 },
+          { "t": 11400, "value": 21.96 },
+          { "t": 12000, "value": 21.97 },
+          { "t": 13200, "value": 21.98 },
+          { "t": 14400, "value": 21.99 }
+        ],
+        "Heating_Zone_Air_Temperature_Setpoint": 21.0,
+        "Cooling_Zone_Air_Temperature_Setpoint": 23.0
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 7500, "equals": false },
+        { "output": "yFault", "from_s": 8100, "to_s": 14400, "equals": true }
+      ]
+    },
+    {
+      "name": "short_break_restarts_the_delay",
+      "description": "Each condition breaks for one 300 s step and touches its limit exactly: the command falls to 15% at 1500 s, the zone to 21.5 °C at 3300 s, and the zone rises to 23.5 °C at 5100 s. Each break restarts the full delay, so the alarm comes at 7200 s, which is asserted on the tick. A limit with hysteresis, a timer that adds up separate periods, or a timer that ignores one condition alarms earlier.",
+      "inputs": {
+        "Valve_Position_Command__Reheat_Valve": [
+          { "t": 0, "value": 30.0 },
+          { "t": 1500, "value": 15.0 },
+          { "t": 1800, "value": 30.0 }
+        ],
+        "Zone_Air_Temperature_Sensor": [
+          { "t": 0, "value": 22.0 },
+          { "t": 3300, "value": 21.5 },
+          { "t": 3600, "value": 22.0 },
+          { "t": 5100, "value": 23.5 },
+          { "t": 5400, "value": 22.0 }
+        ],
+        "Heating_Zone_Air_Temperature_Setpoint": 21.0,
+        "Cooling_Zone_Air_Temperature_Setpoint": 23.0
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 6900, "equals": false },
+        { "output": "yFault", "from_s": 7200, "to_s": 14400, "equals": true }
+      ]
+    },
+    {
+      "name": "alarm_ends_when_any_condition_ends",
+      "description": "The alarm is on three times and ends each time on the tick at which one condition reaches its limit: the zone falls to exactly 21.5 °C at 2400 s, the zone rises to exactly 23.5 °C at 5100 s, and the command falls to exactly 15% at 7800 s. Each time the full delay runs again before the next alarm.",
+      "inputs": {
+        "Valve_Position_Command__Reheat_Valve": [
+          { "t": 0, "value": 30.0 },
+          { "t": 7800, "value": 15.0 },
+          { "t": 8100, "value": 30.0 }
+        ],
+        "Zone_Air_Temperature_Sensor": [
+          { "t": 0, "value": 22.0 },
+          { "t": 2400, "value": 21.5 },
+          { "t": 2700, "value": 22.0 },
+          { "t": 5100, "value": 23.5 },
+          { "t": 5400, "value": 22.0 }
+        ],
+        "Heating_Zone_Air_Temperature_Setpoint": 21.0,
+        "Cooling_Zone_Air_Temperature_Setpoint": 23.0
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
+        { "output": "yFault", "from_s": 2100, "to_s": 2100, "equals": true },
+        { "output": "yFault", "from_s": 2400, "to_s": 4200, "equals": false },
+        { "output": "yFault", "from_s": 4800, "to_s": 4800, "equals": true },
+        { "output": "yFault", "from_s": 5100, "to_s": 6900, "equals": false },
+        { "output": "yFault", "from_s": 7500, "to_s": 7500, "equals": true },
+        { "output": "yFault", "from_s": 7800, "to_s": 9600, "equals": false },
+        { "output": "yFault", "from_s": 10200, "to_s": 14400, "equals": true }
+      ]
+    },
+    {
+      "name": "lower_edge_follows_heating_setpoint",
+      "description": "Only the heating setpoint moves; the zone stays at 20.5625 °C under a 25 °C cooling setpoint with the command at 100%. At a setpoint of 20 °C the zone is in the band. At 20.0625 °C it is exactly zone_deadband above and outside. A setback to 18 °C puts it back in the band, and the return to 21 °C at 9000 s is the start of a warm-up, which is no fault.",
+      "inputs": {
+        "Valve_Position_Command__Reheat_Valve": 100.0,
+        "Zone_Air_Temperature_Sensor": 20.5625,
+        "Heating_Zone_Air_Temperature_Setpoint": [
+          { "t": 0, "value": 20.0 },
+          { "t": 3600, "value": 20.0625 },
+          { "t": 5400, "value": 18.0 },
+          { "t": 9000, "value": 21.0 }
+        ],
+        "Cooling_Zone_Air_Temperature_Setpoint": 25.0
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
+        { "output": "yFault", "from_s": 2100, "to_s": 3300, "equals": true },
+        { "output": "yFault", "from_s": 3600, "to_s": 6900, "equals": false },
+        { "output": "yFault", "from_s": 7500, "to_s": 8700, "equals": true },
+        { "output": "yFault", "from_s": 9000, "to_s": 14400, "equals": false }
+      ]
+    },
+    {
+      "name": "upper_edge_follows_cooling_setpoint",
+      "description": "Only the cooling setpoint moves; the zone stays at 24.4375 °C over a 20 °C heating setpoint with the command at 60%. At a setpoint of 24 °C the zone is in the band. At 23.9375 °C it is exactly zone_deadband above and outside. At 26 °C it is back in the band, and at 23 °C it is above it.",
+      "inputs": {
+        "Valve_Position_Command__Reheat_Valve": 60.0,
+        "Zone_Air_Temperature_Sensor": 24.4375,
+        "Heating_Zone_Air_Temperature_Setpoint": 20.0,
+        "Cooling_Zone_Air_Temperature_Setpoint": [
+          { "t": 0, "value": 24.0 },
+          { "t": 3600, "value": 23.9375 },
+          { "t": 5400, "value": 26.0 },
+          { "t": 9000, "value": 23.0 }
+        ]
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
+        { "output": "yFault", "from_s": 2100, "to_s": 3300, "equals": true },
+        { "output": "yFault", "from_s": 3600, "to_s": 6900, "equals": false },
+        { "output": "yFault", "from_s": 7500, "to_s": 8700, "equals": true },
+        { "output": "yFault", "from_s": 9000, "to_s": 14400, "equals": false }
+      ]
+    },
+    {
+      "name": "equal_setpoints_leave_no_band",
+      "description": "A zone with one setpoint, bound as heating and cooling setpoint alike (22 °C). The band is as wide as the distance between the two setpoints, so here it is empty: the rule stays silent below, at and above 22.5 °C with reheat at 30% throughout. False here means not judged, not healthy.",
+      "inputs": {
+        "Valve_Position_Command__Reheat_Valve": 30.0,
+        "Zone_Air_Temperature_Sensor": [
+          { "t": 0, "value": 22.25 },
+          { "t": 3600, "value": 22.5 },
+          { "t": 7200, "value": 22.75 }
+        ],
+        "Heating_Zone_Air_Temperature_Setpoint": 22.0,
+        "Cooling_Zone_Air_Temperature_Setpoint": 22.0
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 14400, "equals": false }
       ]
     }
   ]

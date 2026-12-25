@@ -62,6 +62,7 @@
     {
       "id": "CLU-05",
       "name": "Zone Heating & Cooling Conflict",
+      "description": "An oversized minimum airflow or too cold supply air makes zones reheat while the building is cooled. VAV-0006 and SYS-0007 report that, and repairing either cause should clear both. VAV-0003 reports reheat commanded in a zone that is already above its heating setpoint, which those causes do not make: check the reheat sequence of that zone on its own. A warm-weather reheat lockout quiets all three while it acts, but repairs none of these causes.",
       "trigger": "VAV-0006",
       "members": [
         "VAV-0003",

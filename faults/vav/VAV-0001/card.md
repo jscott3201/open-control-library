@@ -195,5 +195,5 @@ The remote fix is the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-rehe
 playbook's step 2.1: reduce the minimum to the calculated ventilation
 requirement, reviewing the heating maximum on dual-maximum boxes at the same
 time. Clearing this fault should also quiet VAV-0006 on the same box, since an
-oversized minimum is its diagnosis 1; it will not quiet VAV-0003, which sees a
-valve open with the zone already satisfied.
+oversized minimum is its diagnosis 1; it will not quiet VAV-0003, which reports a
+valve commanded open with the zone already warmer than its heating setpoint asks for.

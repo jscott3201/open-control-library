@@ -144,9 +144,10 @@ QUALITATIVE_EMISSIONS. No direct term; abatement rides the downstream fix.
   graph cannot check.
 - **`invalid_while_active` would silence valid alarms.** VAV-0003 and VAV-0008
   read `zone_temp`. A box out of capacity trips this rule and VAV-0008 together,
-  and VAV-0008 is then right. VAV-0003 fires only within 0.5 °C of the zone's own
-  band, where this rule can trip because the zone is kept at another setpoint than
-  its neighbors, and that does not excuse an open reheat valve.
+  and VAV-0008 is then right. VAV-0003 fires only between 0.5 °C above the zone's
+  own heating setpoint and 0.5 °C above its cooling setpoint, where this rule can
+  trip because the zone is kept at another setpoint than its neighbors, and that
+  does not excuse an open reheat command.
 - **The `yFault` description says that the verdict names this zone's sensor.**
   That text is part of the graph's records and has not changed. Read it as the
   point this card adjudicates; the front matter has the verdict.
