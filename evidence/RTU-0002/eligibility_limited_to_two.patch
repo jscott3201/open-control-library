@@ -6,10 +6,10 @@
  block select4 = CDL.Reals.Switch
 +block legacyBound = CDL.Integers.LessEqualThreshold(t = 2)
 +block restricted = CDL.Logical.And
- block mapped = CDL.Reals.GreaterThreshold
+ block baselineLow = CDL.Reals.LessThreshold(t = 1.2)
+ block mapped = CDL.Logical.Not
  block one = CDL.Reals.Sources.Constant(k = 1.0)
- block denominator = CDL.Reals.Switch
-@@ -62,8 +64,11 @@
+@@ -64,8 +66,11 @@
  shortfall.y -> ratio.u1
  denominator.y -> ratio.u2
  ratio.y -> ratioHigh.u

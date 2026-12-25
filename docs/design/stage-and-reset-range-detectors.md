@@ -6,6 +6,12 @@ on the [source derivation](https://github.com/jscott3201/open-control-library/is
 
 ## RTU-0002: compare the split with the running stage
 
+> Changed on 2026-12-25 by
+> [#363](https://github.com/jscott3201/open-control-library/issues/363). The rule now
+> reports low cooling capacity, its split is `mat − sat`, and a row counts from 1.2 K,
+> where this note says a fouled coil, `rat − sat` and any positive row. The text below
+> records the design of #168. The selection, the 25% limit and the hour are as described.
+
 The [card](../../faults/rtu/RTU-0002/card.md) and
 [service guide](../../playbooks/rtu-compressor-refrigerant.md) give clean-coil
 splits at design airflow of 8 K for stage 1 and 12 K for stage 2. Neither

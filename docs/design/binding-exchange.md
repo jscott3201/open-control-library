@@ -59,10 +59,12 @@ counts did not change.
 #209 and #241 replaced four fan rules with eight that read the same points. The table
 holds the counts since then: four more fault cases, eight more inputs, all determinate,
 and four more eligible plans.
+#363 replaced RTU-0002's return air temperature, which is confirmed, by its mixed air
+temperature, which is provisional. So one determinate decision became insufficient.
 
 | Group | Cases | Inputs | Determinate | Insufficient | Incompatible | Ambiguous | Eligible plans |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Verified faults | 141 | 375 | 202 | 173 | 0 | 0 | 45 |
+| Verified faults | 141 | 375 | 201 | 174 | 0 | 0 | 45 |
 | Reference routines | 2 | 9 | 0 | 9 | 0 | 0 | 0 |
 | Registered-subject controls | 22 | 74 | 39 | 26 | 7 | 2 | 2 |
 | Detached controls | 88 | 115 | 27 | 41 | 47 | 0 | 20 |
@@ -75,7 +77,7 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 20 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`cb6afa5ef6b0edd2b4218853d23b9d05116ec8bb5bdb833601a2be31e60f6b1d`).
+`f2cf56c0b85a4e85dd9b183a234ffdc31b56725d15c9f6297342304bf58f8f5a`).
 It sends only subject, public request ([without its empty `provided` table](#the-provided-table-is-ahead-of-the-pin))
 and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 250

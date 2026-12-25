@@ -6,7 +6,7 @@
 | **Fix complexity** | On-site service required |
 | **Typical time** | 1–4 h on-site |
 | **Typical cost** | $100–$500 (cleaning/filter) / $500–$2,000 (capacitor/charge) / $2,000–$8,000 (compressor) |
-| **Energy impact** | No generic percentage is claimed for these findings. EEM-23 (3–11% electricity) prices an advanced-RTU-controls retrofit package, not these faults. For evaporator fouling (RTU-0002), Catrini & Piacentino (2023) measured up to 47% more fan power when capacity was restored; their separate high-load model gave a 13.3% capacity reduction. Estimate refrigerant/compressor energy on site per each card (metered power preferred). |
+| **Energy impact** | No generic percentage is claimed for these findings. EEM-23 (3–11% electricity) prices an advanced-RTU-controls retrofit package, not these faults. For a fouled evaporator, which no rule here detects, Catrini & Piacentino (2023) measured up to 47% more fan power when capacity was restored; their separate high-load model gave a 13.3% capacity reduction. Estimate refrigerant/compressor energy on site per each card (metered power preferred). |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
 
@@ -30,17 +30,20 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    abnormal. (Albayati et al. 2023 achieved 95.7% accuracy on RTU fault
    classification with semi-supervised learning; the trend check remains the
    ground truth.)
-4. **Evaporator fouling (RTU-0002):** calculate the temperature split
-   RAT − SAT during steady-state cooling and compare to the baseline split
-   for the current compressor stage. A reduction **strictly greater than**
-   25% below that stage's baseline, sustained 60 minutes, indicates fouling;
-   exactly 25% below is not a fault. Typical baselines: 8 °C (14 °F) at
-   stage 1, 12 °C (22 °F) at stage 2. Stages 3 and 4 evaluate only where the
-   site has commissioned a positive baseline for that stage; otherwise — and
+4. **Low cooling capacity (RTU-0002):** calculate the temperature split
+   MAT − SAT during steady-state cooling and compare to the baseline split
+   for the current compressor stage, measured on the same two sensors. A
+   reduction **strictly greater than** 25% below that stage's baseline,
+   sustained for 60 unbroken minutes, indicates low cooling capacity; exactly
+   25% below is not a fault. Placeholder baselines until the site measures its
+   own: 8 °C (14 °F) at stage 1, 12 °C (22 °F) at stage 2. A stage evaluates
+   only where its baseline is at least 1.2 °C (2.2 °F); otherwise — and
    whenever the compressor is off — RTU-0002 reports NO_EVAL for that stage,
-   not a clean coil. The host's 15-minute settling mask after a start or
-   stage change hides the verdict during pull-down without pausing the
-   rule's persistence timer.
+   not a healthy unit. A unit that cycles is not judged either. The host's
+   15-minute settling mask after a start or stage change hides the verdict
+   during pull-down without pausing the rule's persistence timer. A split
+   **above** the baseline is a different fault: it points at low airflow
+   (Step 3 item 4), which RTU-0002 does not detect.
 5. **Condenser fouling (RTU-0007):** read `yBaselineInvalid` first. When it
    is true, the alarm says that the host published a baseline below
    `min_baseline`: correct the baseline, because the coil has not been judged.
@@ -88,15 +91,18 @@ approaching belts, capacitors, contactors, fans, or compressors.
    4. Oversized equipment: if the unit is significantly oversized for the
       load, cycling is inherent — staging controls or a compressor VFD may
       help.
-2. **Evaporator fouling:**
-   1. Replace the air filter — the most common cause and the cheapest fix
-      ($50–$200/bank).
-   2. Inspect the evaporator coil; clean with coil cleaner and low-pressure
-      water ($200–$500).
-   3. Check the evaporator fan motor — degraded motors reduce airflow across
-      the coil, mimicking fouling.
-   4. Check for ice on the coil — icing indicates low refrigerant charge or
-      a failed defrost cycle.
+2. **Low cooling capacity (RTU-0002) — check in this order:**
+   1. Sensors: compare the mixed and supply air sensors with a reference
+      thermometer. Take the mixed air reading at several points across the duct.
+   2. Stages: confirm that every compressor whose stage is on also runs — check
+      contactor, overload, safeties and running current.
+   3. Condenser: rule out restricted airflow (item 3), which lowers the split too.
+   4. Refrigerant charge: measure superheat and subcooling (Step 1 item 6). Find
+      and repair the leak before charging by weight.
+   5. Liquid line: check for a temperature drop across the filter-drier, a kinked
+      line or a clogged metering device.
+   6. Compressor: compare suction and discharge pressures with the manufacturer's
+      data — a leaking valve narrows the difference.
 3. **Condenser fouling (RTU-0007):**
    1. Inspect the condenser coil from outside the unit — cottonwood seeds,
       leaves, and debris are the most common culprits.
@@ -105,15 +111,24 @@ approaching belts, capacitors, contactors, fans, or compressors.
    3. Check the condenser fan motor and blade condition.
    4. Check that adjacent RTUs are not discharging hot air into this unit's
       condenser intake — rearranging discharge hoods can fix this.
+4. **Low airflow across the evaporator (split above the baseline):**
+   1. Replace the air filter — the most common cause and the cheapest fix
+      ($50–$200/bank).
+   2. Inspect the evaporator coil; clean with coil cleaner and low-pressure
+      water ($200–$500).
+   3. Check the evaporator fan motor — degraded motors reduce airflow across
+      the coil, mimicking fouling.
+   4. Check for ice on the coil — icing indicates low refrigerant charge or
+      a failed defrost cycle.
 
 ## Step 4 — Confirm resolution
 
 1. **Short-cycling:** monitor starts per hour over 48 hours. Target: fewer
    than 6 starts/hr with minimum 5-minute on-time.
-2. **Evaporator fouling:** recalculate the temperature split — it should
-   return to within 15% of baseline. (Note: this resolution target is
+2. **Low cooling capacity:** recalculate the temperature split MAT − SAT — it
+   should return to within 15% of baseline. (Note: this resolution target is
    tighter than RTU-0002's 25% alarm threshold — the fault clears well
-   before the coil is fully recovered, so confirm against the 15% target,
+   before the capacity is fully recovered, so confirm against the 15% target,
    not against the alarm clearing.)
 3. **Condenser fouling:** recalculate the condenser split — it should return
    to within 20% of baseline.

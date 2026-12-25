@@ -1,6 +1,6 @@
 sequence rtu_0002
 derived_from none
-in Return_Air_Temperature_Sensor : Real
+in Mixed_Air_Temperature_Sensor : Real
 in Supply_Air_Temperature_Sensor : Real
 in Stages_Status__Compressor : Integer
 out yFault : Boolean
@@ -22,7 +22,8 @@ block code4 = CDL.Integers.Sources.Constant(k = 4)
 block stage4 = CDL.Integers.Equal
 block base4 = CDL.Reals.Sources.Constant(k = 0.0)
 block select4 = CDL.Reals.Switch
-block mapped = CDL.Reals.GreaterThreshold
+block baselineLow = CDL.Reals.LessThreshold(t = 1.2)
+block mapped = CDL.Logical.Not
 block one = CDL.Reals.Sources.Constant(k = 1.0)
 block denominator = CDL.Reals.Switch
 block shortfall = CDL.Reals.Subtract
@@ -30,7 +31,7 @@ block ratio = CDL.Reals.Divide
 block ratioHigh = CDL.Reals.GreaterThreshold(t = 0.25)
 block gate = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
-Return_Air_Temperature_Sensor -> split.u1
+Mixed_Air_Temperature_Sensor -> split.u1
 Supply_Air_Temperature_Sensor -> split.u2
 Stages_Status__Compressor -> stage1.u1
 code1.y -> stage1.u2
@@ -52,7 +53,8 @@ code4.y -> stage4.u2
 base4.y -> select4.u1
 stage4.y -> select4.u2
 select3.y -> select4.u3
-select4.y -> mapped.u
+select4.y -> baselineLow.u
+baselineLow.y -> mapped.u
 select4.y -> denominator.u1
 mapped.y -> denominator.u2
 one.y -> denominator.u3

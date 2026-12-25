@@ -77,8 +77,7 @@ colder than the mixture; with gas or electric heat energized it must be warmer.
 Half an hour of the temperatures saying otherwise means either a sensor is lying
 or the equipment is not doing what its status point claims. This is PNNL's AFDD0
 (PNNL-23790), the sensor check that comes first there. Here it gates one rule,
-RTU-0002, which reads the same supply air sensor. Present on roughly 15% of
-units.
+RTU-0002, which reads the same two sensors. Present on roughly 15% of units.
 
 ## Detection Logic
 
@@ -129,8 +128,8 @@ computable: a mis-read temperature burns no fuel by itself, and a compressor
 running without refrigerant burns plenty but this rule has no capacity data to
 price it. PNNL EEM-01 (sensor recalibration) covers the sensor half at 0–5% of
 site energy across a whole sensor population. The value of the rule is the
-accuracy it restores to RTU-0002, which reads the same supply air sensor, plus
-the mechanical failures it catches on the way.
+accuracy it restores to RTU-0002, which reads the same two sensors, plus the
+mechanical failures it catches on the way.
 
 ## Emissions Impact
 
@@ -159,9 +158,10 @@ later misdirects. Avoided-emissions basis: N/A.
   starts the timer at the moment of the change.
 - **Fan-running is a precondition too.** With the fan off both sensors read
   stagnant air in different parts of a cabinet and the comparison means nothing.
-- **RTU-0002 is suppressed because both rules read the supply air sensor.** An
-  alarm here says that `sat` or `mat` may be wrong and cannot say which, so the
-  temperature split RTU-0002 takes from `sat` is not evidence until it clears.
+- **RTU-0002 is suppressed because it reads the two sensors this rule checks.** An
+  alarm here says that `sat` or `mat` may be wrong and cannot say which. RTU-0002's
+  temperature split is `mat − sat`, so either one spoils it, and the split is not
+  evidence until this alarm clears.
 - **RTU-0004 is not suppressed, although the reference suppresses it.** It reads
   outdoor air, the damper command and compressor status. This rule reads neither
   outdoor air nor the damper, so a drifting mixed air sensor would hide a valid
@@ -184,12 +184,12 @@ later misdirects. Avoided-emissions basis: N/A.
 
 ## Notes
 
-While `yFault` is true, RTU-0002 is computing on a supply air reading that may be
-wrong, and the host must report it as NO_EVAL rather than healthy — a silenced
-rule is not a passing rule. RTU-0004 reads neither temperature and keeps its
-verdict. RTU-0002 consumes `sat` in its temperature split against an 8 °C
-baseline, where a 3 °C sensor bias moves the ratio by 37 percentage points: the
-entire distance from a clean coil to an alarm.
+While `yFault` is true, RTU-0002 is computing on two readings of which at least
+one may be wrong, and the host must report it as NO_EVAL rather than healthy — a
+silenced rule is not a passing rule. RTU-0004 reads neither temperature and keeps
+its verdict. RTU-0002 compares `mat − sat` with an 8 °C baseline, where a 3 °C
+bias in either sensor moves the ratio by 37 percentage points: more than the
+entire distance from a healthy unit to an alarm.
 
 Check the sensors first, because it is the cheap end — two thermometers and ten
 minutes settle whether `sat` and `mat` agree with reality, and the

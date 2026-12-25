@@ -1,10 +1,10 @@
 sequence rtu_0002
 derived_from none
-in Return_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Return_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"rat\",\"name\":\"Return_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Return\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty at the AHU return-air InletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
+in Mixed_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Mixed_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"mat\",\"name\":\"Mixed_Air_Temperature_Sensor\",\"provisional\":true,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty located topologically downstream of the OA/RA mixing junction via hasObservationLocation\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
 in Supply_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"sat\",\"name\":\"Supply_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[\"Role-Supply\"],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty attached to the AHU supply-air OutletConnectionPoint\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
 in Stages_Status__Compressor : Integer @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Stages_Status\",\"component\":\"https://brickschema.org/schema/Brick#Compressor\",\"equipment\":\"https://brickschema.org/schema/Brick#Rooftop_Unit\",\"label\":\"comp_stage\",\"name\":\"Stages_Status__Compressor\",\"provisional\":true,\"relation\":\"part\",\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
 out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the measured temperature split has stayed more than split_degradation_threshold below the baseline for the running stage, for at least alarm_delay")
-out yStageOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yStageOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true only when comp_stage is an exact integer 1-4 and the baseline commissioned for that stage is positive; false means NO_EVAL and the host must ignore yFault (which stays false)")
+out yStageOk : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yStageOk\"}") @record("OCL-Output","1","text/plain","Evaluability signal — true only when comp_stage is an exact integer 1-4 and the baseline commissioned for that stage is at least 1.2 K; false means NO_EVAL and the host must ignore yFault (which stays false)")
 block split = CDL.Reals.Subtract
 block unmapped = CDL.Reals.Sources.Constant(k = 0.0)
 block code1 = CDL.Integers.Sources.Constant(k = 1)
@@ -23,7 +23,8 @@ block code4 = CDL.Integers.Sources.Constant(k = 4)
 block stage4 = CDL.Integers.Equal
 block base4 = CDL.Reals.Sources.Constant(k = 0.0)
 block select4 = CDL.Reals.Switch
-block mapped = CDL.Reals.GreaterThreshold
+block baselineLow = CDL.Reals.LessThreshold(t = 1.2)
+block mapped = CDL.Logical.Not
 block one = CDL.Reals.Sources.Constant(k = 1.0)
 block denominator = CDL.Reals.Switch
 block shortfall = CDL.Reals.Subtract
@@ -31,7 +32,7 @@ block ratio = CDL.Reals.Divide
 block ratioHigh = CDL.Reals.GreaterThreshold(t = 0.25)
 block gate = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
-Return_Air_Temperature_Sensor -> split.u1
+Mixed_Air_Temperature_Sensor -> split.u1
 Supply_Air_Temperature_Sensor -> split.u2
 Stages_Status__Compressor -> stage1.u1
 code1.y -> stage1.u2
@@ -53,7 +54,8 @@ code4.y -> stage4.u2
 base4.y -> select4.u1
 stage4.y -> select4.u2
 select3.y -> select4.u3
-select4.y -> mapped.u
+select4.y -> baselineLow.u
+baselineLow.y -> mapped.u
 select4.y -> denominator.u1
 mapped.y -> denominator.u2
 one.y -> denominator.u3
