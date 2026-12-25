@@ -24,7 +24,7 @@ suppressed_by: [AHU-0028]
 related: [AHU-0016, AHU-0020, AHU-0014, AHU-0012, AHU-0028]
 playbooks: [stuck-actuator]
 operating_states: "OS#2-#4 (heating coil commanded off) — host-gated"
-preconditions: "Supply fan running, and the unit in one of the three states where G36 requires the heating coil to be off (Table 5.16.14.4, for one common outdoor air damper; a unit with a return fan uses Table 5.16.14.2, one with a separate minimum outdoor air damper Table 5.16.14.3): OS#2 free cooling (HC = 0, CC = 0, minimum < OA damper < 100%), OS#3 mechanical plus economizer cooling (HC = 0, CC > 0, OA damper = 100%), or OS#4 mechanical cooling on minimum OA (HC = 0, CC > 0, OA damper at minimum). In OS#1 the coil is commanded to heat and a rise across it is the intended result, not a fault. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, and whenever the AHU is not operating (G36 §5.16.14.10) — a coil coasting down still shows its rise, and a preheat coil in freeze protection shows one on purpose. This binding reads the coil through MAT and SAT, so a unit with no MAT sensor cannot run the rule as shipped: install dedicated coil sensors and rebind, or omit. Silence the rule while AHU-0028 is active: a MAT outside the OAT/RAT envelope is not a coil entering temperature. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running, and the unit in one of the three states where G36 requires the heating coil to be off (Table 5.16.14.4, for one common outdoor air damper; a unit with a return fan uses Table 5.16.14.2, which goes by the return air damper and not by the outdoor air damper; one with a separate minimum outdoor air damper uses Table 5.16.14.3): OS#2 free cooling (HC = 0, CC = 0, minimum < OA damper < 100%), OS#3 mechanical plus economizer cooling (HC = 0, CC > 0, OA damper = 100%), or OS#4 mechanical cooling on minimum OA (HC = 0, CC > 0, OA damper at minimum). In OS#1 the coil is commanded to heat and a rise across it is the intended result, not a fault. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, and whenever the AHU is not operating (G36 §5.16.14.10) — a coil coasting down still shows its rise, and a preheat coil in freeze protection shows one on purpose. This binding reads the coil through MAT and SAT, so a unit with no MAT sensor cannot run the rule as shipped: install dedicated coil sensors and rebind, or omit. Silence the rule while AHU-0028 is active: a MAT outside the OAT/RAT envelope is not a coil entering temperature. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Supply_Air_Temperature_Sensor
   - Mixed_Air_Temperature_Sensor
@@ -122,7 +122,7 @@ Transcribed from G36 §5.16.14 FC#15:
 2. HCLT sensor error
 3. Heating coil valve stuck open or leaking
 
-The single-zone version of the same row (§5.18.13, Table 5.18.13.6 in addendum
+The single-zone version of the same row (§5.18.13, Table 5.18.13.5 in addendum
 p) adds "gas or electric heat stuck on", which applies to any unit with a
 non-hydronic heat source even though the VAV row omits it.
 
@@ -167,7 +167,7 @@ cause is a sensor error there is nothing to attribute.
   logic and the diagnosis list come from ASHRAE Guideline 36 §5.16.14 FC#15,
   first read in the public review of addendum u to 36-2018. Addendum p to 36-2021
   keeps them and renumbers the clauses and tables; this card uses its numbers. The
-  fourth diagnosis comes from the single-zone table (Table 5.18.13.6) and is marked
+  fourth diagnosis comes from the single-zone table (Table 5.18.13.5) and is marked
   as such.
 - **HCET and HCLT are bound to MAT and SAT.** G36 leaves the instrumentation
   open (§5.16.14.5) and Table 5.16.14.6 supplies the proxied epsilons. The
