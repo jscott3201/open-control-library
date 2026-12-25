@@ -7,7 +7,7 @@ in Damper_Position_Command__Outside_Damper : Real
 out yFault : Boolean
 block kHeat = CDL.Integers.Sources.Constant(k = 1)
 block kEcon = CDL.Integers.Sources.Constant(k = 2)
-block kMech = CDL.Integers.Sources.Constant(k = 3)
+block kMech = CDL.Integers.Sources.Constant(k = 4)
 block isHeat = CDL.Integers.Equal
 block isEcon = CDL.Integers.Equal
 block isMech = CDL.Integers.Equal

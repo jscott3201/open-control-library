@@ -630,13 +630,13 @@
         ],
         "computation": null
       },
-      "description": "Expected AHU operating mode for current conditions (host-derived: determine_g36_mode over oat, zone demands, and the occupancy schedule, per G36 Section 5.16). Integer encoding defined by this library: 1 = HEATING, 2 = ECONOMIZER, 3 = MECHANICAL_COOLING_MIN_OA",
+      "description": "Expected AHU operating mode for current conditions (host-derived: determine_g36_mode over oat, zone demands, and the occupancy schedule, per G36 Section 5.16). Integer encoding, the state numbers of G36 Section 5.16.14: 1 = HEATING, 2 = ECONOMIZER, 4 = MECHANICAL_COOLING_MIN_OA",
       "kind": "int",
       "unit": "1",
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": true,
-      "notes": "Provisional (#287): oco:ExpectedOperatingMode awaits the review of the derivation functions (ontology #35), and its inputs name Occupancy_Command (#298); resolved by #308. First integer point in the dictionary (AHU-0029). The mode enumeration is this library's convention for the derived point, ordered cold-to-hot along the G36 supply-air sequence; neither ontology defines these composite AHU modes, and G36 Section 5.16 states the sequence without numbering it. Hosts map their own mode enum (or compute the mode from scratch) when binding; the three code constants are exposed as rule parameters so a host with a different enum can rebind without editing the graph. Semantic grounding deferred with the other derived aggregates."
+      "notes": "Provisional (#287): oco:ExpectedOperatingMode awaits the review of the derivation functions (ontology #35), and its inputs name Occupancy_Command (#298); resolved by #308. First integer point in the dictionary (AHU-0029). The codes are the operating state numbers of G36 Section 5.16.14 (36-2018 addendum u and 36-2021 addendum p); neither ontology defines these composite AHU modes. State 3, economizing together with mechanical cooling, has a number but AHU-0029 does not judge it. Only the numbers are shared: G36 reads its state from the valve and damper commands, and this point is what the unit should do whatever the commands say, so never derive it from them. Hosts map their own mode enum (or compute the mode from scratch) when binding; the three code constants are exposed as rule parameters so a host with a different enum can rebind without editing the graph. Semantic grounding deferred with the other derived aggregates."
     },
     {
       "name": "Operating_Mode_Status",
