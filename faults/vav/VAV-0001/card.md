@@ -173,7 +173,7 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
   occupied) are declared in frontmatter for host enforcement rather than encoded
   in the block graph, per the library's design stance.
 - **Frontmatter `clusters` is empty.** CLU-05 covers this fault's neighbours
-  (VAV-0003, VAV-0006, SYS-0007) but chapter 7 does not list VAV-0001
+  (VAV-0006, SYS-0007) but chapter 7 does not list VAV-0001
   among its members, and this card does not edit the cluster definition. The
   relationship is carried by the shared playbook and by `related`; worth
   revisiting when the cluster set is next reviewed, since an oversized minimum

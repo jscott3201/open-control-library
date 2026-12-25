@@ -21,7 +21,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    ventilation requirement, it is set too high.
 3. Check whether the zone is in deadband (satisfied) or heating mode — is the
    reheat valve active?
-4. Count how many boxes are flagged:
+4. Count how many boxes are flagged (leave out boxes that only VAV-0003
+   flags: cold supply air does not cause that alarm, see step 2.2):
    - More than 50% of boxes flagged → likely an air-handler-level issue
      (supply air temperature set too low, forcing excess reheat). See the
      [missing-reset](missing-reset.md) playbook. PNNL-27338 AIRCx check: if
@@ -43,11 +44,13 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    (VAV-0003): find what holds the command open and correct it — the zone
    heating loop, the mode logic, a minimum output, an override, or a setpoint
    that differs from the one the rule reads. The rule reads the command, so it
-   says nothing about the valve itself. To check that, command the valve to 0%
-   and watch the zone temperature response. If the temperature continues to
-   rise, the valve is physically stuck or leaking — see the
-   [stuck-actuator](stuck-actuator.md) playbook. VAV-0009 finds a leaking valve
-   on its own, on boxes with a discharge air temperature sensor.
+   says nothing about the valve itself. To check that, hold the valve at 0%
+   until the discharge air settles and compare it with the supply air; the zone
+   temperature alone does not tell, because sun and people warm a room too. If
+   the discharge air stays clearly warmer, the valve is physically stuck or
+   leaking — see the [stuck-actuator](stuck-actuator.md) playbook. VAV-0009
+   finds a leaking valve on its own, on boxes with a discharge air temperature
+   sensor.
 3. Enable a summer reheat lockout if not already active: when outdoor air is
    above 21 °C (70 °F) and the zone is satisfied, disable the reheat valve
    entirely. SYS-0007 specifically detects zone reheat active during warm
@@ -59,7 +62,7 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
 
 ## Step 3 — On-site service
 
-Only if the reheat valve is physically stuck: see the
+Only if the reheat valve is physically stuck or leaking: see the
 [stuck-actuator](stuck-actuator.md) playbook for valve inspection and
 replacement procedures.
 
@@ -68,7 +71,8 @@ replacement procedures.
 1. After reducing minimums, verify zone airflow during satisfied/deadband
    periods sits close to the ventilation requirement, and reheat energy has
    dropped (valve mostly closed when the zone is comfortable).
-2. Faults should clear within 24 hours.
+2. Faults should clear within 24 hours. VAV-0003 clears on the correction in
+   step 2.2, not on a lower minimum.
 3. If more than 50% of boxes were affected, the air-handler-level fault (SAT
    setpoint too low) should also improve or resolve.
 4. At 5–16% of site energy, this fix alone often pays for the entire FDD

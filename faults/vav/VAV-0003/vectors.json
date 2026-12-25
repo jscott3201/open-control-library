@@ -382,7 +382,7 @@
     },
     {
       "name": "alarm_ends_when_any_condition_ends",
-      "description": "The alarm is on three times and ends each time on the tick at which one condition reaches its limit: the zone falls to exactly 21.5 °C at 2400 s, the zone rises to exactly 23.5 °C at 5100 s, and the command falls to exactly 15% at 7800 s. Each time the full delay runs again before the next alarm.",
+      "description": "The alarm comes on four times and ends three times, each time on the tick at which one condition reaches its limit: the zone falls to exactly 21.5 °C at 2400 s, the zone rises to exactly 23.5 °C at 5100 s, and the command falls to exactly 15% at 7800 s. After each end the full delay runs again before the next alarm.",
       "inputs": {
         "Valve_Position_Command__Reheat_Valve": [
           { "t": 0, "value": 30.0 },

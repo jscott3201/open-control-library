@@ -249,5 +249,7 @@ other two as the source's reduced VPACC and loses only this coil's coverage.
 VAV-0003 and this card meet at the same valve from opposite sides: VAV-0003
 convicts a valve *commanded* open while the zone is satisfied, this card a
 valve *passing* while commanded shut. Neither suppresses the other. A leak alone
-does not raise VAV-0003. Where both have fired on one box there are two faults: a
-sequence that holds reheat open, and a valve that passes when it is shut.
+does not raise VAV-0003. Where VAV-0003 and this card's `yHigh` have both fired on
+one box, look for two faults: something that holds the command open, and a coil that
+heats when it is commanded shut. A `yLow` beside VAV-0003 says nothing about the
+valve; it is an instrumentation finding (diagnosis 4).

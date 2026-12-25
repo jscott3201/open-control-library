@@ -17,7 +17,7 @@ source:
   - "PNNL retuning"
   - "PNNL-25985 EEM-15/38"
 g36: null
-clusters: [CLU-05]
+clusters: []
 suppresses: []
 suppressed_by: []
 related: [AHU-0016, VAV-0001, VAV-0006, VAV-0009]
@@ -41,7 +41,7 @@ params:
   zone_deadband:
     default: 0.5
     unit: °C
-    description: "Distance above each setpoint at which the satisfied band starts and ends: from the heating setpoint plus this to the cooling setpoint plus this. A larger value moves both edges up and does not widen the band. The rule then alarms less near the heating setpoint and misses a valve held open in a zone at or below the new edge (see Deviations)"
+    description: "Distance above each setpoint at which the satisfied band starts and ends: from the heating setpoint plus this to the cooling setpoint plus this. Never negative: the band would then start below the heating setpoint, and the rule would alarm on healthy zones held there. A larger value moves both edges up and does not widen the band. The rule then alarms less near the heating setpoint and misses a valve held open in a zone at or below the new edge (see Deviations)"
     cxf: [aboveHtg.t, belowClg.t]
   alarm_delay:
     default: 1800.0
@@ -59,7 +59,7 @@ emissions:
 verified:
   content_id: "oce:canon1:398fb6eb0f1376f8a09a59bf2cf52eed0e5742ab101b5fdf5ce3c47735527463"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:84faf09b30c2d7393dc74d9eb9ba6004"
+  spec_id: "spec:fnv1a128:a1023f0ce2c23d367ab201fc6ceeb301"
   mutants: { caught: 16, total: 16 }
 ---
 
@@ -155,8 +155,14 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
   reported healthy boxes; the issue has the measurements.
 - **What the rule no longer judges:** reheat open at or below heating setpoint plus
   `zone_deadband`, 20.5 to 21.5 °C at the shipped values. A loop that heats a little
-  more than it should looks the same there as one that works. Of the zone rules only
-  VAV-0006 and SYS-0007 still report reheat there, and only in warm weather.
+  too much looks there like one that works. VAV-0001 reports reheat there in any
+  weather, but only on a box with an oversized minimum airflow; VAV-0006 and SYS-0007
+  only in warm weather. In cold weather no other zone rule reports it.
+- **`clusters` is empty: the rule has left CLU-05**
+  ([#324](https://github.com/jscott3201/open-control-library/issues/324)), where the
+  library had it from the reference's chapter 7. The causes that cluster shares, an
+  oversized minimum airflow and too cold supply air, make a zone need reheat at its
+  heating setpoint, below this band, so their repair is not expected to clear this rule.
 - **`zone_deadband` moves both edges up; it does not widen the band.** The default of
   0.5 °C is 0.9 °F, so a zone held 1 °F above its heating setpoint still alarms. Set
   it above the zone's normal swing over that setpoint, and to at least one step of
@@ -203,16 +209,21 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 The remote check is the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md)
 playbook's step 2.2. Start at the controller and find what holds the command open:
-the loop output, the mode logic, a minimum or an override. Then command 0% and
-release it. If reheat returns, the sequence is the problem (diagnosis 1, a
-programming fix); if it stays shut, an override was (diagnosis 2). If the zone
-goes on warming with the command at 0%, the valve passes heat while shut. That is
-a second fault, which this rule did not report: hand it to `stuck-actuator`.
+the loop output, the mode logic, a configured minimum, an override, or a heating
+setpoint that differs from the one bound here.
 
-Within CLU-05 this rule is a member and VAV-0006 is the trigger. Where both
-fire on one box, fix the trigger first, but do not count on that to clear this
-rule: an oversized minimum or a too-low supply air temperature makes a zone need
-reheat at its heating setpoint, not above it. All three siblings watch the same
-valve command: VAV-0001 asks whether the box is configured to force reheat,
-VAV-0006 whether reheat runs while the building is trying to cool, and this rule
-whether reheat runs when the zone wanted nothing at all.
+To check the valve as well, hold the command at 0% until the discharge air has
+settled, and compare it with the supply air before you release the command.
+Discharge air that stays clearly warmer means that the valve passes heat while shut.
+That is a second fault, which this rule did not report: hand it to `stuck-actuator`.
+The zone temperature does not settle the question, because sun and people warm a room
+too. After the release, reheat that returns in a zone still above the band's start
+means that a cause remains: the sequence, a configured minimum or the setpoint
+(diagnoses 1 to 3). If the command stays shut, an override or a stale loop output had
+held it.
+
+VAV-0001, VAV-0006 and this rule watch the same valve command. VAV-0001 asks whether
+the box is configured to force reheat, VAV-0006 whether reheat runs while the building
+is trying to cool, and this rule whether reheat runs when the zone wanted nothing at
+all. Where two of them fire on one box, work each: the repair for the other two is not
+expected to clear this one.
