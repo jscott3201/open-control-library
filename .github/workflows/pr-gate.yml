@@ -155,6 +155,9 @@ jobs:
       - name: Test the dataset harness
         run: python3 -m unittest discover -s tools/dataset_harness/tests -v
 
+      - name: Test the fault lab's reader of case and label files
+        run: python3 -m unittest discover -s tools/fault_lab/tests -v
+
   verify:
     name: Engine verification
     runs-on: ubuntu-latest

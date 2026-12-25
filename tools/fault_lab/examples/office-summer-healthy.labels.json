@@ -1,0 +1,14 @@
+{
+  "schema": "ocl/case-labels/v1",
+  "case": "office-summer-healthy",
+  "case_digest": "sha256:50ad1a1e70b4538400df9f82c4ea02d7079c4f470f2e4c10a0882c1533bde939",
+  "fault": [
+    {
+      "equipment": "ahu1",
+      "from_s": 0,
+      "to_s": null,
+      "state": "absent",
+      "basis": "injected"
+    }
+  ]
+}

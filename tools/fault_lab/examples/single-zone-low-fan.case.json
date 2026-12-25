@@ -1,0 +1,26 @@
+{
+  "schema": "ocl/fault-case/v1",
+  "id": "single-zone-low-fan",
+  "title": "Measured unit at low fan speed",
+  "source": {
+    "kind": "recorded",
+    "dataset": "https://doi.org/10.25984/1824861",
+    "version": "example: the date of retrieval stands here",
+    "file_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "licence": "CC BY 4.0",
+    "measured": true
+  },
+  "clock": {
+    "start": "2000-01-01T00:00:00",
+    "timezone": "UTC",
+    "duration_s": 86400,
+    "step_s": 60
+  },
+  "equipment": [
+    {
+      "id": "ahu1",
+      "class": "brick:Air_Handling_Unit"
+    }
+  ],
+  "faults": []
+}
