@@ -29,7 +29,10 @@ See the [fragment format](changelog.d/README.md) or run
 Corrected rules at the same engine pin (`00ee4ddd`, engine 0.13.0). 125 of the 139 bundles in v0.3.1
 keep their content id. The
 [content id table](https://github.com/jscott3201/open-control-library/blob/v0.4.0/docs/releases/v0.4.0-content-ids.md)
-maps the others.
+maps the others. A rule that keeps its id can still ask something new of a host, so read this list to
+the end.
+
+**Rules**
 
 - **Ten rules change logic:** AHU-0014, AHU-0017, AHU-0022, AHU-0029, AHU-0034, HW-0011, RTU-0007,
   VAV-0003, VAV-0005 and VFD-0004. AHU-0017 and AHU-0034 judge only when outdoor and return air
@@ -37,16 +40,33 @@ maps the others.
 - **AHU-0014 finds smaller leaks, and its alarms need a second look.** On one measured unit it also
   alarmed on 4 of 4 days called unfaulted, all judged at 10 % fan speed. The card gives the figures.
 - **Fan proof is split by direction.** Eight new rules replace AHU-0039, FCU-0006, FPB-0001 and
-  TOWER-0004: a fan that does not start is severity 1, a fan that runs without a command is severity 3.
-- **`retired-ids.json` is new.** It names each retired rule and the rules that replace it.
-- **Cards state limits.** A parameter that keeps a divisor safe has a smallest value, which a host
-  checks before it sets a site value.
-- **Three cards change when a rule may judge** without a new content id: RTU-0004, VAV-0009 and
-  HX-0001.
-- **The binding exchange gains a `provided` table** for inputs that the host computes. Engine 0.13.0
-  does not read it yet, so do not send it to that version.
+  TOWER-0004. A fan that does not start is severity 1 and stays `PROTECTIVE`. A fan that runs without
+  a command is severity 3 and is now `EXCESS_CONSUMPTION`. `retired-ids.json` is new and names the
+  successors.
 
-Read the migration notes before you load the changed rules.
+**What a host changes for other rules**
+
+- **Check economizer high limits again** if you took one from the card of AHU-0017 or RTU-0004 or from
+  the economizer playbook. Their values by climate zone were the wrong way round.
+- **When to judge.** RTU-0004 waits until the site has entered the unit's own limit. VAV-0009 needs
+  air moving through the box. HX-0001 needs heat that flows the right way and a result of at most 1.
+  VFD-0001 is NO_EVAL while the drive is in bypass or local control. AHU-0017 applies only where the
+  economizer compares outdoor with return air. On a unit with a return fan, AHU-0006 and AHU-0008 to
+  AHU-0015 go by the return air damper.
+- **Suppression.** AHU-0028 no longer silences AHU-0002 and AHU-0003, RTU-0003 no longer silences
+  RTU-0004, and VAV-0010 no longer stops VAV-0003 and VAV-0008. VFD-0005 now also silences VFD-0001.
+- **Inputs and settings.** Clean short dropouts from the status that HP-0002, TOWER-0003 and FCU-0001
+  read. Give VFD-0004 one frame every 60 s. Set the damper limit of AHU-0017 and AHU-0029 for each
+  unit.
+- **Limits.** Most parameters that keep a divisor safe now state a smallest value. Check your site
+  values against it, the stored ones too.
+
+**Binding exchange**
+
+- A reader of `oce/bind/v1` must accept a new table, `provided`, for inputs that the host computes.
+  Engine 0.13.0 does not read it yet, so do not send it to that version.
+
+Read the migration notes and the entries marked **Rule behaviour** before you load the rules.
 
 ### Migration notes
 
