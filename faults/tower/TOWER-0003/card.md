@@ -185,19 +185,23 @@ Avoided-emissions basis: N/A.
   and the clock condition asks for a frame at every sample instant.
 - **The clock condition replaces `count_scale` and its tick band.** The host
   must deliver a frame at every 60 s sample instant or more often
-  (preconditions). A faster host keeps the 60 s resolution and needs no
-  setting, so the silent failure of a `count_scale` left at 60 on a 120 s tick,
-  which alarmed on three starts an hour, is gone, and `count_window` and
-  `count_scale` are retired. A slower host or a dropped frame skips a sample
-  instant, and the count can over-count until the gap has left the register, so
-  a clear verdict stays trustworthy and an alarm does not. The guard reads the
-  skip, withholds the alarm and reports NO_EVAL for 4560 s. A host that frames
-  exactly every 60 s with timestamps that jitter across the sample instants reads
-  a skip on every other frame and NO_EVAL for good: it fails safe, and
+  (preconditions). A faster host keeps the 60 s resolution and needs no setting,
+  so the silent failure of a `count_scale` left at 60 on a 120 s tick, which
+  alarmed on three starts an hour, is gone, and `count_window` and `count_scale`
+  are retired. The counter reads every frame, though, so a host that frames
+  every few seconds also counts contact bounce as starts. Replayed with three
+  starts an hour and a proof that drops out for 10 s after each: alarm at 5 s
+  frames, none at 30 s and 60 s. Clean such a proof first, or frame every 60 s.
+  A slower host or a dropped frame skips a sample instant, and the count can
+  over-count until the gap has left the register, so a clear verdict stays
+  trustworthy and an alarm does not. The guard reads the skip, withholds the
+  alarm and reports NO_EVAL for 4560 s. A host that frames exactly every 60 s
+  with timestamps that jitter across the sample instants reads a skip on every
+  other frame and NO_EVAL for good: it fails safe, and
   `replay-jitter_across_grid` shows it. The witnesses under
   `evidence/TOWER-0003/witnesses/` run the rule at 30 s, 61 s and 300 s frames,
-  and replay one and two dropped frames, a gap, a start lost in a dropped frame, a
-  restart, jitter and float noise.
+  and replay one and two dropped frames, a gap, a start lost in a dropped frame,
+  a restart, jitter and float noise.
 - **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
   3600 s. A start at any other time reads as a skip, and when it falls between
   two sample instants so does the first frame after the next one, because

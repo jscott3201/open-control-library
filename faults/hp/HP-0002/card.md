@@ -203,20 +203,24 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
   at every 300 s sample instant or more often (preconditions). A faster host
   keeps the 300 s resolution and needs no setting, so the silent failure of a
   `count_scale` left at 12.0 on a 60 s tick, which read a fifth of the true
-  cadence, is gone, and `count_window` and `count_scale` are retired. The rule
+  cadence, is gone, and `count_window` and `count_scale` are retired. The
+  counter reads every frame, though, so a host that frames every few seconds
+  also counts a flickering flag as defrosts. Replayed with three defrosts an
+  hour and a flag that drops out for 10 s in each: alarm at 5 s frames, none at
+  30 s and 60 s. Clean such a flag first, or frame every 60 s. The rule
   formerly accepted any regular tick under 450 s with `count_scale` retuned; a
   host on a regular tick between 300 and 450 s now skips often enough to read
   NO_EVAL most of the time, and in a 100-hour run one at 325 s or slower never
-  reads valid. A slower host or a dropped frame
-  skips a sample instant, and the count can over-count until the gap has left
-  the register, so a clear verdict stays trustworthy and an alarm does not. The
-  guard reads the skip, withholds the alarm and reports NO_EVAL for 5700 s. A
-  host that frames exactly every 300 s with timestamps that jitter across the
-  sample instants reads a skip on every other frame and NO_EVAL for good: it
-  fails safe, and `replay-jitter_across_grid` shows it. The witnesses under
+  reads valid. A slower host or a dropped frame skips a sample instant, and the
+  count can over-count until the gap has left the register, so a clear verdict
+  stays trustworthy and an alarm does not. The guard reads the skip, withholds
+  the alarm and reports NO_EVAL for 5700 s. A host that frames exactly every
+  300 s with timestamps that jitter across the sample instants reads a skip on
+  every other frame and NO_EVAL for good: it fails safe, and
+  `replay-jitter_across_grid` shows it. The witnesses under
   `evidence/HP-0002/witnesses/` run the rule at 60 s, 306 s and 600 s frames,
-  and replay one and two dropped frames, a gap, a start lost in a dropped frame,
-  a restart, jitter and float noise.
+  and replay one and two dropped frames, a gap, a start lost in a dropped
+  frame, a restart, jitter and float noise.
 - **Sampling floor on the point itself.** A defrost cycle shorter than one
   frame interval is invisible to the counter — the point may never be sampled
   true. The point dictionary flags this on `defrost_status`; at a 300 s frame

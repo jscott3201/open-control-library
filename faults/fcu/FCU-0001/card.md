@@ -175,7 +175,11 @@ basis: N/A.
   must deliver a frame at every 180 s sample instant or more often
   (preconditions). A faster host keeps the 180 s resolution and needs no
   setting, so the silent failure of a `count_scale` that did not match the tick
-  is gone. A slower host or a dropped frame skips a sample instant, and the count
+  is gone. The counter reads every frame, though, so a host that frames every
+  few seconds also counts a flickering mode. Replayed with four mode changes an
+  hour and a mode that drops back for 10 s after every second one: alarm at 5 s
+  frames, none at 30 s and 60 s. Clean such a mode first, or frame every 60 s.
+  A slower host or a dropped frame skips a sample instant, and the count
   over-counts until the gap has left the register, so a clear verdict stays
   trustworthy and an alarm does not. The guard reads the skip, withholds the
   alarm and reports NO_EVAL for 7380 s. The witnesses under

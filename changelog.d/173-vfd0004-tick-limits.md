@@ -1,6 +1,6 @@
 ---
 section: Fixed
 ---
-- **Rule behaviour:** VFD-0004 takes any fixed tick from 0.5 s to below 150 s; the 14.3 s limit on its
-  card and in the pump playbook was wrong. Set `count_scale` to 900 divided by the tick in seconds.
-  Left at 15 on a 5 s tick, the rule misses hunting. IDs are unchanged (#173).
+- **Rule behaviour:** Give VFD-0004 one frame every 60 s, and from faster data take one reading a
+  minute, not an average. A slower tick misses fast hunting; at a few seconds sensor noise counts as
+  crossings. The 14.3 s limit on the card and in the pump playbook was wrong. IDs are unchanged (#173).

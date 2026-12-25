@@ -24,7 +24,7 @@ suppressed_by: [VFD-0001, VFD-0005]
 related: [VFD-0002, VFD-0003]
 playbooks: [vfd-pump-faults]
 operating_states: "drive and one identified process loop in settled remote automatic operation"
-preconditions: "The drive must be enabled and accepting remote automatic control; VFD-0005 suppresses the rule during local/hand or bypass operation, and VFD-0001 suppresses it while speed feedback cannot establish actual drive motion. Exclude startup, shutdown, smoke/purge, lead/lag changeover, commissioning, manual tuning tests, safety/current/torque/demand limits, and real load or setpoint-reset transitions until the loop is settled. vfd_process_value and vfd_process_sp must be the same loop in the same units, and pv_allowance_band must be configured in those units. The host must report NO_EVAL for the first two evaluation windows (30 min) after engine start and after every return to valid operation: a deviation is averaged around an average, so it rests on real readings only when both windows are full. The graph keeps its outputs false for startup_wait after engine start only. It cannot see a return to valid operation, so that wait is the host's. Use a fixed tick of 0.5 s or more and less than 150 s at the defaults, 60 s recommended, and set count_scale = evaluation_window / tick on both count lanes; with count_scale left at 15.0 a faster tick misses hunting and a slower one counts too many crossings. Irregular timing and change-of-value deadbands invalidate the counts. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The drive must be enabled and accepting remote automatic control; VFD-0005 suppresses the rule during local/hand or bypass operation, and VFD-0001 suppresses it while speed feedback cannot establish actual drive motion. Exclude startup, shutdown, smoke/purge, lead/lag changeover, commissioning, manual tuning tests, safety/current/torque/demand limits, and real load or setpoint-reset transitions until the loop is settled. vfd_process_value and vfd_process_sp must be the same loop in the same units, and pv_allowance_band must be configured in those units. The host must report NO_EVAL for the first two evaluation windows (30 min) after engine start and after every return to valid operation: a deviation is averaged around an average, so it rests on real readings only when both windows are full. The graph keeps its outputs false for startup_wait after engine start only. It cannot see a return to valid operation, so that wait is the host's. Give the rule one frame every 60 s; the default count_scale of 15.0 belongs to that tick. If the site reads faster, take one reading a minute, not the average of the minute, which makes a fast swing smaller. At a slower tick the rule misses fast hunting, so its silence does not mean a settled loop. At a tick of a few seconds sensor noise counts as crossings, and a swing far too slow for this rule can alarm. If the site cannot give 60 s, keep the tick fixed and set count_scale = evaluation_window / tick on both count lanes. The arithmetic allows 0.5 s to below 150 s at the defaults; that is not a recommendation (see Deviations). Irregular timing and change-of-value deadbands invalidate the counts. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Motor_Speed_Sensor
   - Sensor__process
@@ -238,15 +238,29 @@ statistics themselves have no emissions factor.
 - **Event counts are tick-coupled.** A one-tick pulse has area equal to the
   preceding tick interval; `count_scale = evaluation_window / dt` converts its
   moving average back to a count. Irregular ticks bias individual events.
-- **The tick must stay below 150 s.** At most one crossing per tick is visible, so
-  a count above six needs `dt < 900/6 = 150 s`. At 150 s or slower, with a
-  `count_scale` that matches, the rule can never alarm.
-- **A fast tick is no problem for the averages, only for `count_scale`.** The pinned
-  moving average keeps the whole window at any regular tick of 0.5 s or more. With
-  `count_scale = 900/dt`, a square swing with a period of 240 s alarms at 2100 s at
-  ticks of 1, 5, 10 and 60 s alike; at 5 s with `count_scale` left at 15 it never
-  does. Below 0.44 s the average merges readings, the engine warns, and the count is
-  off. The vectors exercise 60 s only.
+- **The rule is made for one frame every 60 s.** With `count_scale = 900/dt` the
+  arithmetic allows any fixed tick from 0.5 s to below 150 s. At most one crossing
+  per tick is visible, so a count above six needs `dt < 900/6 = 150 s`, and at 150 s
+  or slower the rule can never alarm. Below 0.44 s the average merges readings, the
+  engine warns, and the count is off. Inside that range the verdict still depends on
+  the tick, as the next two points show. The vectors exercise 60 s only.
+- **Above 60 s, fast hunting is missed.** Replayed with sine and square swings of
+  ±15 % speed and twice `pv_allowance_band`, with periods of 130 s to 250 s: at 60 s
+  every period was reported, apart from the steady sine of 4 minutes described above.
+  At 90 s the rule never reported 130 s, at 100 s neither 130 s nor 150 s, at 120 s
+  nothing up to 200 s, and at 149 s none of them. Even at 60 s, swings of 2 minutes
+  and faster can be missed.
+- **Far below 60 s, noise counts as crossings.** While a slow signal passes its mean,
+  noise carries it across several times. Replayed with a swing of 30 minutes, ±12 %
+  speed and 2.5 times the band, which this rule is not meant to report, and random
+  noise on both readings. At 60 s and 30 s it never alarmed, with noise up to 4 %
+  speed and 0.4 times the band (standard deviation). At 5 s, half that noise made
+  `yFault` true in 3 to 41 % of the frames, and at 1 s an eighth of it in 13 to 67 %.
+- **Faster data become one reading a minute, not an average.** The average over a
+  minute shrinks a fast swing. Replayed with a sine of ±14 % speed and twice the band:
+  periods of 130 s to 170 s were reported from single readings and not from averages.
+- **`count_scale` must match the tick.** At 5 s with 15 left in place, a square swing
+  of 240 s is never reported. At 120 s with 15 left in place, one of 8 minutes is.
 - **The graph waits after its own start, the host after every other return.**
   Averages over a window that is not yet full can turn a short burst into hunting,
   and the 5 minutes of persistence do not cover that. The first 1800 seconds are
