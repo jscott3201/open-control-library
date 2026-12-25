@@ -7882,9 +7882,9 @@
       "equipment": "hw",
       "files": [
         {
-          "bytes": 14438,
+          "bytes": 15669,
           "path": "card.md",
-          "sha256": "182b228731f7d19af53669d9338a70905a3e8406f6bc2dc847f9981c2b0f4ae0"
+          "sha256": "351a31d4055144ce38aa97f651835b2e6465c185cfc7314df98c52bbc4fde114"
         },
         {
           "bytes": 9579,
@@ -8032,14 +8032,14 @@
           "sha256": "5234b48571fe411fb332c83114d0b6a570cd88179ed7c573e7fda030f4674508"
         },
         {
-          "bytes": 22020,
+          "bytes": 22524,
           "path": "receipt.json",
-          "sha256": "09bf563e2801f0db4e5a995c27d64fcd118d67f9016d69a45b7de615f5432b42"
+          "sha256": "5086cd4b1e1530035b5fa34b44f10661ba33778adffa1212b1f494fa777ac6b9"
         },
         {
-          "bytes": 232550,
+          "bytes": 242109,
           "path": "vectors.json",
-          "sha256": "1649acc84a97231e239442d3580a8667671ff12c6021596bab021f5e81b2ccdb"
+          "sha256": "e003af31b763a5263b4ed49213a4f86f7bb0c12944601a9f774164b3f7fd30bf"
         }
       ],
       "g36": null,
@@ -8056,7 +8056,7 @@
           "caught": 13,
           "total": 13
         },
-        "spec_id": "spec:fnv1a128:cab404e7d2ba9c9efc0666871a8b404d"
+        "spec_id": "spec:fnv1a128:9c8845b02297261eaae7dbae39e723ec"
       }
     },
     {
@@ -11728,9 +11728,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 18877,
+          "bytes": 19926,
           "path": "card.md",
-          "sha256": "424caeae64775dbbe49c039f09d2477a2eedeffa27295c7ba982efe976b432c9"
+          "sha256": "5ad275ec422bc242d924237201abed8db247d65a289175a1621b86516826e92e"
         },
         {
           "bytes": 8028,
@@ -11820,12 +11820,12 @@
         {
           "bytes": 12980,
           "path": "receipt.json",
-          "sha256": "91122837b0a42956e358d5574fcd3e73570e7e818a400ca62245ecdfaf4c7b77"
+          "sha256": "0e8d0dcf2b74660935406de68cf1c6a368761998e46b4ca92d5959954dc2cf83"
         },
         {
-          "bytes": 107542,
+          "bytes": 107594,
           "path": "vectors.json",
-          "sha256": "2a2b6e01fcd5758ddc193239ca2ff900a560196f7832847ae247e8d3674c3323"
+          "sha256": "fd2e450f2e13328b5a8e5d23619478a5957f9fa6b137ebe094b74d3d4b01c213"
         }
       ],
       "g36": null,
@@ -11842,7 +11842,7 @@
           "caught": 7,
           "total": 7
         },
-        "spec_id": "spec:fnv1a128:b8ee5ad12f81356baaddcb1cdfa5f76c"
+        "spec_id": "spec:fnv1a128:1fabe0905ea6a49b3df9cb8bbdf801a4"
       }
     },
     {
@@ -12585,9 +12585,9 @@
       "equipment": "vfd",
       "files": [
         {
-          "bytes": 14468,
+          "bytes": 15709,
           "path": "card.md",
-          "sha256": "b80072f437c66ab2d5fca4234e9eb0a279d01f799731d0ed7506e9c3f781529a"
+          "sha256": "49f444ead4b5325bcf212a6ac9c8e907038df699bf687f8b97752cd200c5584c"
         },
         {
           "bytes": 7542,
@@ -12657,12 +12657,12 @@
         {
           "bytes": 13379,
           "path": "receipt.json",
-          "sha256": "a50aaa3700a68e63c3a06472feec21893914bc385b0a5715c8df0666b2339277"
+          "sha256": "7bf34a66c9a847de0860e58e725e9357f748be89131a3cef07c01c07df3ea685"
         },
         {
-          "bytes": 129449,
+          "bytes": 129722,
           "path": "vectors.json",
-          "sha256": "646531b11bf5cbdce0a253f8b0db7c67ffb29f6d4c64a5bfd04e0e7bdd20964d"
+          "sha256": "3694b205d8e762084ab7561519f8490226c5642d47ff38b32ec0c7533f6d028c"
         }
       ],
       "g36": null,
@@ -12679,7 +12679,7 @@
           "caught": 5,
           "total": 5
         },
-        "spec_id": "spec:fnv1a128:0da5fd5977c2603d0548e49b0b1505a5"
+        "spec_id": "spec:fnv1a128:4985303507dbc8947ba4785064c14e03"
       }
     },
     {

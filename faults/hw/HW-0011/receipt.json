@@ -640,10 +640,10 @@
           "substituted": 0
         },
         "instants": {
-          "checked": 714,
+          "checked": 717,
           "failed": 0,
           "masked": 0,
-          "passed": 714
+          "passed": 717
         },
         "name": "diagnostic_overlap_shorter_than_persistence",
         "params": [],
@@ -755,27 +755,48 @@
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
+      },
+      {
+        "expectations": 11,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 241,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 598,
+          "failed": 0,
+          "masked": 0,
+          "passed": 598
+        },
+        "name": "the_temperature_mean_includes_all_thirty_minutes",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
       }
     ],
     "status": "pass",
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 6266,
+        "executed": 6507,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 15388,
+        "checked": 15989,
         "failed": 0,
         "masked": 0,
-        "passed": 15388
+        "passed": 15989
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 26,
-        "total": 26
+        "pass": 27,
+        "total": 27
       },
       "warnings": 0
     }
@@ -787,9 +808,9 @@
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:2a4749988f3c7fdb15d44d5d96918716",
+  "receipt_id": "receipt:fnv1a128:00a0bb88fa1e4fb979d7791ae494d1d2",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:cab404e7d2ba9c9efc0666871a8b404d",
+  "spec_id": "spec:fnv1a128:9c8845b02297261eaae7dbae39e723ec",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

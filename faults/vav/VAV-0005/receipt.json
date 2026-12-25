@@ -487,9 +487,9 @@
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:caeb933e40b6f154d33725a7f73c8e3e",
+  "receipt_id": "receipt:fnv1a128:2c2734ac2c64e104d2bf6c434d777e23",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:b8ee5ad12f81356baaddcb1cdfa5f76c",
+  "spec_id": "spec:fnv1a128:1fabe0905ea6a49b3df9cb8bbdf801a4",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

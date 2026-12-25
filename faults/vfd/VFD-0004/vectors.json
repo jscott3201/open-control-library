@@ -58,7 +58,7 @@
     },
     {
       "name": "load_step_monotonic_recovery",
-      "description": "After a settled baseline, speed moves once from 50% to 60% while PV carries a 20-unit error for only five minutes. The error area is below pv_allowance_band times the window and the speed never repeatedly crosses its center.",
+      "description": "After a settled baseline, speed moves once from 50% to 60% while PV carries a 20-unit error for only five minutes. The error area is below pv_allowance_band times the window and the speed never repeatedly crosses its center. The continuous speed MAD peaks at exactly 5 %, which is the strict limit; one crossing in the window is far from the seven that the count needs.",
       "inputs": {
         "Motor_Speed_Sensor": [
           {
@@ -379,7 +379,7 @@
     },
     {
       "name": "speed_mad_just_below_threshold",
-      "description": "A +/-4.5% square speed wave stays below the strict 5-point materiality limit while the process branch is independently active. The window holds 3.75 cycles, so the rolling mean moves with the wave and the continuous rolling MAD is 4.64 to 4.66, not 4.5. One frame of averaging error adds at most 60/900 x 4.5 = 0.30.",
+      "description": "A +/-4.5% square speed wave stays below the strict 5-point materiality limit while the process branch is independently active. The window holds 3.75 cycles, so the rolling mean moves with the wave and the continuous rolling MAD is 4.64 to 4.66, not 4.5. The limit is 5.",
       "inputs": {
         "Motor_Speed_Sensor": [
           {
@@ -890,7 +890,7 @@
     },
     {
       "name": "speed_mad_just_above_threshold",
-      "description": "A +/-5.1% square wave brackets the materiality boundary from the active side. Fast crossings and unstable process error allow the combined fault to mature.",
+      "description": "A +/-5.1% square wave brackets the materiality boundary from the active side. Fast crossings and unstable process error allow the combined fault to mature. The continuous rolling MAD is 5.25 to 5.29 % and the limit 5 %.",
       "inputs": {
         "Motor_Speed_Sensor": [
           {
@@ -3266,7 +3266,7 @@
     },
     {
       "name": "pv_mae_exactly_threshold",
-      "description": "With established speed hunting, a constant absolute PV error of exactly 10.0 loop units leaves the strict process-MAE comparison false and blocks the fault.",
+      "description": "With established speed hunting, a constant absolute PV error of exactly 10.0 loop units leaves the strict process-MAE comparison false and blocks the fault. The continuous rolling MAE is 10.0, equal to the limit.",
       "inputs": {
         "Motor_Speed_Sensor": [
           {
@@ -3777,7 +3777,7 @@
     },
     {
       "name": "pv_mae_just_over_threshold",
-      "description": "A 10.1-unit mean absolute PV error brackets the process boundary from the active side while the speed branch is materially hunting.",
+      "description": "A 10.1-unit mean absolute PV error brackets the process boundary from the active side while the speed branch is materially hunting. The continuous rolling MAE is 10.1 and the limit 10.0.",
       "inputs": {
         "Motor_Speed_Sensor": [
           {

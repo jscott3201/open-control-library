@@ -90,7 +90,7 @@
     },
     {
       "name": "load_step_monotonic_recovery",
-      "description": "After a settled baseline, firing rate moves once from 50% to 65% while HWS carries a 3 K error for only ten minutes. The response is monotonic and cannot satisfy both rolling instability lanes.",
+      "description": "After a settled baseline, firing rate moves once from 50% to 65% while HWS carries a 3 K error for only ten minutes. The response is monotonic and cannot satisfy both rolling instability lanes. The continuous firing MAD peaks at exactly 7.5 points, which is the strict limit; one crossing in the window is far from the seven that the count needs.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -411,7 +411,7 @@
     },
     {
       "name": "firing_mad_just_below_threshold",
-      "description": "A +/-6.9-point square firing-rate wave stays below the strict 7.5-point rolling-MAD limit while the temperature lane is independently active. The window holds 3.75 cycles, so the rolling mean moves with the wave and the continuous rolling MAD is 7.11 to 7.15, not 6.9. One frame of averaging error adds at most 60/1800 x 6.9 = 0.23.",
+      "description": "A +/-6.9-point square firing-rate wave stays below the strict 7.5-point rolling-MAD limit while the temperature lane is independently active. The window holds 3.75 cycles, so the rolling mean moves with the wave and the continuous rolling MAD is 7.11 to 7.15 points, not 6.9. The limit is 7.5.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -922,7 +922,7 @@
     },
     {
       "name": "firing_mad_just_above_threshold",
-      "description": "A +/-7.65-point square firing-rate wave brackets the strict 7.5-point rolling-MAD boundary from the active side; fast crossings and unstable temperature permit the combined fault.",
+      "description": "A +/-7.65-point square firing-rate wave brackets the strict 7.5-point rolling-MAD boundary from the active side; fast crossings and unstable temperature permit the combined fault. The continuous rolling MAD is 7.88 to 7.93 points and the limit 7.5.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -3282,7 +3282,7 @@
     },
     {
       "name": "temperature_mae_exactly_threshold",
-      "description": "With established firing-rate hunting, a constant absolute HWS error of exactly 1.5 K leaves the strict rolling-MAE comparison false and blocks the fault.",
+      "description": "With established firing-rate hunting, a constant absolute HWS error of exactly 1.5 K leaves the strict rolling-MAE comparison false and blocks the fault. The continuous rolling MAE is 1.5 K, equal to the limit.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -3793,7 +3793,7 @@
     },
     {
       "name": "temperature_mae_just_over_threshold",
-      "description": "A 1.515 K mean absolute HWS error brackets the rolling-MAE boundary from the active side while firing rate is materially hunting.",
+      "description": "A 1.515 K mean absolute HWS error brackets the rolling-MAE boundary from the active side while firing rate is materially hunting. The continuous rolling MAE is 1.515 K and the limit 1.5 K.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -6501,7 +6501,7 @@
     },
     {
       "name": "firing_mad_exact_threshold_clear",
-      "description": "Firing rests at 0 % for the first hour and then alternates 45 and 30 % each minute: +/-7.5 points about 37.5 %. From 7200 s every window holds fifteen whole cycles, so the rolling MAD is exactly 7.5 and the strict materiality comparator stays false while the temperature lane remains active. With these levels every running sum is exact in binary floating point.",
+      "description": "Firing rests at 0 % for the first hour and then alternates 45 and 30 % each minute: +/-7.5 points about 37.5 %. From 7200 s every window holds fifteen whole cycles, so the rolling MAD is exactly 7.5, equal to the limit, and the strict materiality comparator stays false while the temperature lane remains active. With these levels every running sum is exact in binary floating point.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -8666,8 +8666,8 @@
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 4440,
-          "to_s": 5400,
+          "from_s": 4380,
+          "to_s": 5460,
           "equals": true
         },
         {
@@ -8684,7 +8684,7 @@
         },
         {
           "output": "yTemperatureUnstable",
-          "from_s": 5400,
+          "from_s": 5340,
           "to_s": 14400,
           "equals": true
         }
@@ -9175,7 +9175,7 @@
     },
     {
       "name": "materiality_persists_while_the_last_sixteen_excursions_remain_in_the_window",
-      "description": "Firing alternates 14 points about 50% and temperature alternates 2.875 K about target, then both settle at 3600 s. At 4380 s the window still holds 17 minutes of swinging: firing MAD is about 8.0 points and temperature MAE is 17/30 x 2.875 = 1.63 K, and both diagnostics are true. At 4500 s it holds 15 minutes, 7.1 points and 1.44 K: both are below their materiality limits.",
+      "description": "Firing alternates 14 points about 50% and temperature alternates 2.875 K about target, then both settle at 3600 s. At 4380 s the window still holds 17 minutes of swinging: firing MAD is about 8.0 points and temperature MAE is 17/30 x 2.875 = 1.63 K, and both diagnostics are true. At 4500 s it holds 15 minutes, 7.1 points and 1.44 K. The limits are 7.5 points and 1.5 K.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -9931,7 +9931,7 @@
     },
     {
       "name": "eighteen_small_and_twelve_large_swings_average_below_both_limits",
-      "description": "Both signals change side every minute. Each half hour holds 18 minutes at +/-3 firing points and +/-0.4 K, then 12 minutes at +/-14 points and +/-3.1 K. Every full window averages (18 x 3 + 12 x 14)/30 = 7.4 points and (18 x 0.4 + 12 x 3.1)/30 = 1.48 K, just below the two limits, so both diagnostics stay clear. A window one minute shorter would drop a small swing and read above both limits.",
+      "description": "Both signals change side every minute. Each half hour holds 18 minutes at +/-3 firing points and +/-0.4 K, then 12 minutes at +/-14 points and +/-3.1 K. Every full window averages (18 x 3 + 12 x 14)/30 = 7.4 points and (18 x 0.4 + 12 x 3.1)/30 = 1.48 K, just below the limits of 7.5 points and 1.5 K, so both diagnostics stay clear. A window one minute shorter would drop a small swing and read above both limits.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -11885,6 +11885,448 @@
           "from_s": 0,
           "to_s": 14400,
           "equals": false
+        }
+      ]
+    },
+    {
+      "name": "the_temperature_mean_includes_all_thirty_minutes",
+      "description": "Firing rests at 50 % and the HWS error repeats +2, +2, +3, +3, +3, +3, +3, -3 K, one value a minute. Its half-hour mean stays between 1.93 and 2.17 K, close to the +2 K readings, and is crossed downwards when the -3 K reading arrives and upwards a minute later. A window holds six, seven or eight crossings. The seventh arrives with the -3 K reading at 3780 s and every 480 s after that, and holds for at least six minutes; each true window begins at that tick. The continuous MAE is 2.73 to 2.80 K and the limit 1.5 K. A mean over one minute less can put the upward crossing at another minute, and then six crossings are read at those ticks.",
+      "inputs": {
+        "Firing_Rate_Sensor": 50.0,
+        "Leaving_Hot_Water_Temperature_Sensor": [
+          {
+            "t": 0,
+            "value": 62.0
+          },
+          {
+            "t": 120,
+            "value": 63.0
+          },
+          {
+            "t": 420,
+            "value": 57.0
+          },
+          {
+            "t": 480,
+            "value": 62.0
+          },
+          {
+            "t": 600,
+            "value": 63.0
+          },
+          {
+            "t": 900,
+            "value": 57.0
+          },
+          {
+            "t": 960,
+            "value": 62.0
+          },
+          {
+            "t": 1080,
+            "value": 63.0
+          },
+          {
+            "t": 1380,
+            "value": 57.0
+          },
+          {
+            "t": 1440,
+            "value": 62.0
+          },
+          {
+            "t": 1560,
+            "value": 63.0
+          },
+          {
+            "t": 1860,
+            "value": 57.0
+          },
+          {
+            "t": 1920,
+            "value": 62.0
+          },
+          {
+            "t": 2040,
+            "value": 63.0
+          },
+          {
+            "t": 2340,
+            "value": 57.0
+          },
+          {
+            "t": 2400,
+            "value": 62.0
+          },
+          {
+            "t": 2520,
+            "value": 63.0
+          },
+          {
+            "t": 2820,
+            "value": 57.0
+          },
+          {
+            "t": 2880,
+            "value": 62.0
+          },
+          {
+            "t": 3000,
+            "value": 63.0
+          },
+          {
+            "t": 3300,
+            "value": 57.0
+          },
+          {
+            "t": 3360,
+            "value": 62.0
+          },
+          {
+            "t": 3480,
+            "value": 63.0
+          },
+          {
+            "t": 3780,
+            "value": 57.0
+          },
+          {
+            "t": 3840,
+            "value": 62.0
+          },
+          {
+            "t": 3960,
+            "value": 63.0
+          },
+          {
+            "t": 4260,
+            "value": 57.0
+          },
+          {
+            "t": 4320,
+            "value": 62.0
+          },
+          {
+            "t": 4440,
+            "value": 63.0
+          },
+          {
+            "t": 4740,
+            "value": 57.0
+          },
+          {
+            "t": 4800,
+            "value": 62.0
+          },
+          {
+            "t": 4920,
+            "value": 63.0
+          },
+          {
+            "t": 5220,
+            "value": 57.0
+          },
+          {
+            "t": 5280,
+            "value": 62.0
+          },
+          {
+            "t": 5400,
+            "value": 63.0
+          },
+          {
+            "t": 5700,
+            "value": 57.0
+          },
+          {
+            "t": 5760,
+            "value": 62.0
+          },
+          {
+            "t": 5880,
+            "value": 63.0
+          },
+          {
+            "t": 6180,
+            "value": 57.0
+          },
+          {
+            "t": 6240,
+            "value": 62.0
+          },
+          {
+            "t": 6360,
+            "value": 63.0
+          },
+          {
+            "t": 6660,
+            "value": 57.0
+          },
+          {
+            "t": 6720,
+            "value": 62.0
+          },
+          {
+            "t": 6840,
+            "value": 63.0
+          },
+          {
+            "t": 7140,
+            "value": 57.0
+          },
+          {
+            "t": 7200,
+            "value": 62.0
+          },
+          {
+            "t": 7320,
+            "value": 63.0
+          },
+          {
+            "t": 7620,
+            "value": 57.0
+          },
+          {
+            "t": 7680,
+            "value": 62.0
+          },
+          {
+            "t": 7800,
+            "value": 63.0
+          },
+          {
+            "t": 8100,
+            "value": 57.0
+          },
+          {
+            "t": 8160,
+            "value": 62.0
+          },
+          {
+            "t": 8280,
+            "value": 63.0
+          },
+          {
+            "t": 8580,
+            "value": 57.0
+          },
+          {
+            "t": 8640,
+            "value": 62.0
+          },
+          {
+            "t": 8760,
+            "value": 63.0
+          },
+          {
+            "t": 9060,
+            "value": 57.0
+          },
+          {
+            "t": 9120,
+            "value": 62.0
+          },
+          {
+            "t": 9240,
+            "value": 63.0
+          },
+          {
+            "t": 9540,
+            "value": 57.0
+          },
+          {
+            "t": 9600,
+            "value": 62.0
+          },
+          {
+            "t": 9720,
+            "value": 63.0
+          },
+          {
+            "t": 10020,
+            "value": 57.0
+          },
+          {
+            "t": 10080,
+            "value": 62.0
+          },
+          {
+            "t": 10200,
+            "value": 63.0
+          },
+          {
+            "t": 10500,
+            "value": 57.0
+          },
+          {
+            "t": 10560,
+            "value": 62.0
+          },
+          {
+            "t": 10680,
+            "value": 63.0
+          },
+          {
+            "t": 10980,
+            "value": 57.0
+          },
+          {
+            "t": 11040,
+            "value": 62.0
+          },
+          {
+            "t": 11160,
+            "value": 63.0
+          },
+          {
+            "t": 11460,
+            "value": 57.0
+          },
+          {
+            "t": 11520,
+            "value": 62.0
+          },
+          {
+            "t": 11640,
+            "value": 63.0
+          },
+          {
+            "t": 11940,
+            "value": 57.0
+          },
+          {
+            "t": 12000,
+            "value": 62.0
+          },
+          {
+            "t": 12120,
+            "value": 63.0
+          },
+          {
+            "t": 12420,
+            "value": 57.0
+          },
+          {
+            "t": 12480,
+            "value": 62.0
+          },
+          {
+            "t": 12600,
+            "value": 63.0
+          },
+          {
+            "t": 12900,
+            "value": 57.0
+          },
+          {
+            "t": 12960,
+            "value": 62.0
+          },
+          {
+            "t": 13080,
+            "value": 63.0
+          },
+          {
+            "t": 13380,
+            "value": 57.0
+          },
+          {
+            "t": 13440,
+            "value": 62.0
+          },
+          {
+            "t": 13560,
+            "value": 63.0
+          },
+          {
+            "t": 13860,
+            "value": 57.0
+          },
+          {
+            "t": 13920,
+            "value": 62.0
+          },
+          {
+            "t": 14040,
+            "value": 63.0
+          },
+          {
+            "t": 14340,
+            "value": 57.0
+          },
+          {
+            "t": 14400,
+            "value": 62.0
+          }
+        ],
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yFiringRateHunting",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 3780,
+          "to_s": 4140,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 4260,
+          "to_s": 4620,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 4740,
+          "to_s": 5100,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 5220,
+          "to_s": 5580,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 5700,
+          "to_s": 6060,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 6180,
+          "to_s": 6540,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 6660,
+          "to_s": 7020,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 7140,
+          "to_s": 7500,
+          "equals": true
         }
       ]
     }

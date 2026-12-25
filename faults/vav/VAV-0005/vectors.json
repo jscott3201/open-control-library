@@ -1542,7 +1542,7 @@
     },
     {
       "name": "amplitude_exactly_at_threshold",
-      "description": "Amplitude edge, low side. A tick-rate square wave of +/-5% about 50%: the window holds 15 whole cycles, so muS is exactly 50.0, every deviation is exactly 5.0, and mad reads exactly 5.000000 with no rounding. madHigh is strict, so scatter sitting exactly on min_oscillation_amplitude reads clear even with the count at its 30-crossing ceiling.",
+      "description": "Amplitude edge, low side. A tick-rate square wave of +/-5% about 50%: the window holds 15 whole cycles, so muS is exactly 50.0, every deviation is exactly 5.0, and mad reads exactly 5.000000 with no rounding. madHigh is strict, so scatter sitting exactly on min_oscillation_amplitude reads clear even with the count at its 30-crossing ceiling. The continuous mad is 5.0, equal to the limit.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -2278,7 +2278,7 @@
     },
     {
       "name": "amplitude_just_over_threshold",
-      "description": "Amplitude edge, high side: the same wave at +/-5.1%, a tenth of a percent past the previous scenario. The settled mad is exactly 5.1, above the strict limit, so yFault asserts at 4500 s, one alarm_delay after the start-up wait. The pair brackets min_oscillation_amplitude from both sides.",
+      "description": "Amplitude edge, high side: the same wave at +/-5.1%, a tenth of a percent past the previous scenario. The settled mad is exactly 5.1, above the strict limit of 5, so yFault asserts at 4500 s, one alarm_delay after the start-up wait. The pair brackets min_oscillation_amplitude from both sides.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {

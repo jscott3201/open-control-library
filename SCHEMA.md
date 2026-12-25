@@ -330,7 +330,7 @@ bundle's own files. The claim is exactly this:
 | V-6 | The stamp equals the receipt fields it copies, and `oce id graph.cxf.jsonld` prints the stamp's `content_id`. | the bundle lint and `oce id` |
 | V-7 | The `oce` binary is built from the engine checkout at the commit in `ENGINE_PIN`, with no tracked file of that checkout modified, and with the Rust toolchain that checkout names. | `bash .github/scripts/pinned-sources.sh check` and the pinned-source `oce` build in the gate |
 | V-8 | A status of `verified` or `reference` requires a stamp, and a status of `draft` forbids one. A bundle is never stamped on the strength of scenarios alone: a set that lists no mutant produces no mutant score to copy. | the bundle lint (inherited fault cards use the earlier stamp shape) |
-| V-9 | No expectation, vector or mutant is edited to make a failing run pass. A failing scenario is a finding and is reported. A new scenario may be added and is named in the pull request. | reader |
+| V-9 | No expectation, vector or mutant is edited to make a failing run pass. A failing scenario is a finding and is reported. A new scenario may be added and is named in the pull request. Where a rule averages sampled readings, an expectation is the verdict of the continuous signal, and a scenario closer to a limit than the averaging error on its card states its continuous value and the limit in its description. | reader |
 
 A warning-only `oce validate` can exit 0. In particular, `stage-zero-hold` is advisory at the
 pin; `oce emit` can still write the graph. V-5 enforces zero **load** warnings in the receipt.

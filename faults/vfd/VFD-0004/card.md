@@ -93,7 +93,7 @@ emissions:
 verified:
   content_id: "oce:canon1:5f04f3ca5360d32fa8afb4bb231eaec0a41d4264e2423bba0425c63e02fc2b22"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:0da5fd5977c2603d0548e49b0b1505a5"
+  spec_id: "spec:fnv1a128:4985303507dbc8947ba4785064c14e03"
   mutants: { caught: 5, total: 5 }
 ---
 
@@ -147,12 +147,20 @@ and persistence timer, and starts the wait again.
 `windowsSettled` is a delay on a constant that is always true. It keeps both
 diagnostics, and with them the alarm, false for two evaluation windows after engine
 start, because averages over windows that are not yet full can look like hunting.
-The earliest alarm is therefore 35 minutes after engine start. Hunting that is there
-from the start is reported at that minute, and hunting that begins within the first
-half hour at most 35 minutes after it begins. In replay, sine swings of about ±14 %
-speed and 2.6 times the process band that began later were reported after 13 to 19
-minutes. `persistent_both_error_directions` asserts both expiry ticks: the wait ends
-at 1800 s and the alarm follows at 2100 s.
+The earliest alarm is therefore 35 minutes after engine start.
+`persistent_both_error_directions` asserts both expiry ticks: the wait ends at 1800 s
+and the alarm follows at 2100 s. If a site makes `evaluation_window` longer and leaves
+`startup_wait` as it is, the outputs come on while the averages are still part full,
+and a short burst can be reported as hunting; nothing in this repository ties the two
+values together.
+
+In replays of swings of ±14 to ±15 % speed and 2.5 to 2.6 times the process band,
+hunting with a period of 130 s to 4 minutes that was there from the start was reported
+at minute 35. Slower swings barely reach seven crossings in a window: up to 268 s the
+report came as much as 28 minutes later, and from 270 s on there was none. Hunting that
+began within the first half hour was reported at most 35 minutes after it began, and
+hunting that began later at most 20 minutes after, both for periods of 130 s to 4
+minutes.
 
 **An alarm can end while the hunt goes on.** After a load or setpoint step the
 rolling mean needs up to a window to reach the new level. Until then the readings
@@ -171,7 +179,16 @@ They state the worst of several step speeds and of two engine versions:
 The alarm came back by itself in every one of these replays. It can stay off when
 the step leaves a lasting offset of 0.6 to 1.3 times the band: the average error of a
 swing just above the band (1.2 times) can then fall to the band, although the hunt
-goes on. So an alarm that ends after a step does not mean that the loop is repaired.
+goes on.
+
+An alarm can also end with no step at all. At one reading per minute, a swing with a
+period near 4 minutes is read at almost the same four points for a long time, and its
+averages can read low. In replay, steady sine swings below about ±11 % speed or 2.1
+times the band, with a period within 5 seconds of 4 minutes, lost the alarm for more
+than 2 hours at a time, and at exactly 4 minutes some were never reported. Swings
+within 10 % of a limit can do so at other periods too.
+
+So an alarm that ends does not mean that the loop is repaired.
 
 ## Possible Diagnoses
 
@@ -229,10 +246,14 @@ statistics themselves have no emissions factor.
   Averages over a window that is not yet full can turn a short burst into hunting,
   and the 5 minutes of persistence do not cover that. The first 1800 seconds are
   NO_EVAL both times, but the graph sees only engine start.
-- **A settled average can still be off.** For a square wave the rolling MAD and MAE
-  are wrong by at most one frame divided by the window, as a share of the swing's
-  amplitude: 6.7 % at 60 s frames. Within that distance of a limit the verdict
-  depends on the period, the phase and the engine version.
+- **A settled average can still be off.** The averages rest on one reading per frame,
+  so `speed_mad` can differ from that of the continuous signal: at 60 s frames by up
+  to 20 % of the swing's amplitude for periods of 130 s to 4¼ minutes, and by up to
+  10 % for periods of 4¼ to 5 minutes. For `process_mae` the figures are 38 % and
+  25 %, the most for a swing that stays on one side of the setpoint. They were
+  measured on sine and square swings; faster swings can be further off. Within that
+  distance of the limit the verdict depends on the period, the phase and the engine
+  version.
 - **Moving averages are continuous-time integrals**, not sample statistics, and
   event history is half-open: an event exactly one window old has aged out.
 - **Change-of-value and sub-tick blindness remain.** A wide COV deadband hides

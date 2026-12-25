@@ -76,7 +76,7 @@ emissions:
 verified:
   content_id: "oce:canon1:97aa83c254990e8eb0e3950679b75cccd88e2019b85edd2fe20926601db89581"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:b8ee5ad12f81356baaddcb1cdfa5f76c"
+  spec_id: "spec:fnv1a128:1fabe0905ea6a49b3df9cb8bbdf801a4"
   mutants: { caught: 7, total: 7 }
 ---
 
@@ -132,10 +132,16 @@ requires a fresh dwell when starting from initial state.
 `windowsSettled` is a delay on a constant that is always true. It holds the two
 tests back for two evaluation windows after engine start, because averages over
 windows that are not yet full can look like hunting. The earliest alarm is therefore
-75 minutes after engine start; `severe_hunting` asserts that expiry tick, 4500 s.
-Hunting that is there from the start is reported at that minute, and hunting that
-begins within the first hour 31 to 75 minutes after it begins. In replay, sine
-swings of about ±14 % that began later were reported after 30 to 43 minutes.
+75 minutes after engine start; `severe_hunting` asserts that expiry tick, 4500 s. If a
+site makes `eval_window` longer and leaves `startup_wait` as it is, the alarm can come
+on while the averages are still part full, and a short burst can be reported as hunting;
+nothing in this repository ties the two values together.
+
+In replays of swings of ±10 to ±14 %, hunting with a period of 2.5 to 5.4 minutes that
+was there from the start was reported at minute 75. Slower swings do not hold eleven
+crossings in every window, and from 5.5 minutes on none was reported. Hunting that
+began within the first hour was reported at most 75 minutes after it began, and hunting
+that began later at most 45 minutes after, both for periods of 2.5 to 5 minutes.
 
 **An alarm can end while the hunt goes on.** After a load step the rolling mean
 needs up to a window to reach the damper's new level. Until then the positions stay
@@ -144,8 +150,16 @@ single steps during alarms on swings of ±10 to ±15 % with periods of 150 s to 
 minutes, a step of up to 8 points ended fewer than 1 % of the alarms, a step of 10
 points 5 %, 12 points 16 %, 15 points 43 %, 20 points 78 % and 30 points every one,
 for up to 68 minutes. These are the worst of several step speeds and of two engine
-versions. The alarm came back by itself in every replay. So an alarm that ends after
-a load step does not mean that the loop is repaired.
+versions. The alarm came back by itself in every replay.
+
+An alarm can also end with no step at all. At one reading per minute, a swing with a
+period near 4 minutes is read at almost the same four points for a long time, and `mad`
+can read low. In replay, steady sine swings below about ±10 %, with a period within 5
+seconds of 4 minutes, lost the alarm for more than 2 hours at a time, and at exactly 4
+minutes some were never reported. Swings within 10 % of the limit can do so at other
+periods too.
+
+So an alarm that ends does not mean that the loop is repaired.
 
 ## Possible Diagnoses
 
@@ -234,10 +248,12 @@ N/A.
   graph stays quiet for two windows after engine start (`warmup_burst_stays_quiet`).
   It sees only engine start, so after every return to a valid state the host still
   reports NO_EVAL for 60 minutes.
-- **A settled average can still be off.** For a square wave `mad` is wrong by at most
-  one frame divided by the window, as a share of the swing's amplitude: 3.3 % at 60 s
-  frames. Within that distance of the limit the verdict depends on the period, the
-  phase and the engine version.
+- **A settled average can still be off.** The averages rest on one reading per frame, so
+  `mad` can differ from that of the continuous signal: at 60 s frames by up to 6 % of
+  the swing's amplitude for periods of 4¼ to 6 minutes, and by up to 16 % for periods of
+  2.5 to 4¼ minutes. The figures were measured on sine and square swings; faster swings
+  can be further off. Within that distance of the limit the verdict depends on the
+  period, the phase and the engine version.
 - **Startup artifact: a spurious first-tick pulse, which costs nothing.** On the
   first tick `muS` outputs 0.0, so any positive damper position makes `above`
   true and `Logical.Change` emits a pulse at t = 0. It encloses no area (`dt` is
