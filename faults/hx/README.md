@@ -32,14 +32,17 @@ and an HX bank whose temperatures/flows do not preserve one coherent identity.
 
 `primary` and `secondary` are side identities, never synonyms for hot/cold or
 supply/return. Positive `heat_transfer_rate` means primary loses heat and
-secondary gains it; cooling normally has the opposite sign. HX-0001 and
-HX-0003 are magnitude-based and work in either direction.
+secondary gains it; cooling normally has the opposite sign. Both rules work with
+either sign. HX-0003 reads the magnitude alone. HX-0001 also needs the heat to
+flow from the side with the warmer inlet to the side with the cooler one: the
+host checks that before it takes the magnitude, and publishes no effectiveness
+if the direction is wrong or cannot be told.
 
 Common-header/fleet flow, duplicated side sensors, unaligned timestamps, a
 baseline fitted on the scored interval, or missing glycol properties make the
 thermal rules NO_EVAL. The CXF graphs do not calculate effectiveness: the host
-must validate every denominator and side energy balance before publishing the
-derived point.
+must validate every denominator, side energy balance and direction of heat flow
+before publishing the derived point.
 
 ## Source and validation posture
 
