@@ -346,6 +346,15 @@ envelopes and the registry digest moved with them. Every other request is
 byte-identical, and so are all 161 answer bodies (the baseline answer digest is
 still `6c699bc2`).
 
+For #206, which moved AHU-0029's mechanical cooling code from 3 to 4 and reworded
+the `Expected_Operating_Mode` row's `description` and `notes` in the ahu dictionary,
+the script reproduced all six committed locks on base `940fe443`. On the branch the
+same 55 ahu requests as for #304 and their envelopes moved, because each cites the
+ahu dictionary (`d`). AHU-0029's `base` request also moved in `cxf_sha256` and the
+`c` and `g` sources. The registry digest and the dictionary listing digest moved with
+them. Every request of another family is byte-identical, and so are all 161 answer
+bodies (the baseline answer digest is still `6c699bc2`).
+
 ## Re-freezes
 
 A mapping review under
@@ -428,8 +437,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `d9e56b54390b5d9c314319e0d127d162aa4332fa939ed1bcd0237b5d50b23bf8` |
-| 161 private answer envelopes | `d16ee198cc905325ede6fc8732e3ff2dac7f7cd5dc37c2030b6ae240101f082c` |
+| 161 complete requests | `87e91c9698148364e97996df25816a595889e9d4221698ffa07458cb6db99026` |
+| 161 private answer envelopes | `3f1ad97f5c77bc14e3df69ed8436d0b315e5123b04717259b0d8146964df603d` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

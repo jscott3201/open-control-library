@@ -2635,99 +2635,109 @@
       }
     },
     {
-      "content_id": "oce:canon1:739ffc65662e7bac1d1b2741ad6e6e729554ed35680029f8c8c71440741a07c4",
+      "content_id": "oce:canon1:c28c5541d384da60d941199e32209089870deae93a20e18d917137c73d475f16",
       "derived_from": null,
       "equipment": "ahu",
       "files": [
         {
-          "bytes": 11948,
+          "bytes": 14512,
           "path": "card.md",
-          "sha256": "6860199ff1ff39881c12750a58f03c5a5ea21dafa7f780a55bd0ee0f039cb7e4"
+          "sha256": "0019764b23e04df70039d325beb7d50a09997b66b305f9d65550d979554f9794"
         },
         {
           "bytes": 8845,
           "path": "diagram.svg",
-          "sha256": "abdb476c9cf4cfe3e811f72ddc8b0e89b9215cfe53991d328ddc85a621a1e252"
+          "sha256": "9286b23a9e062fe6b3bd97168e13ed8c9124697be09f3df03c322a57899f9c1c"
         },
         {
           "bytes": 30221,
           "path": "graph.cxf.jsonld",
-          "sha256": "aa5024cafe6bba90a3ab0c299e564a1f75d95ca6566ccb8321d533f273e165f8"
+          "sha256": "895a2d48b1c8abf8accfc371fb3616443db3358a5320076ab18b574235e7ceaa"
         },
         {
           "bytes": 5150,
           "path": "graph.oce",
-          "sha256": "febcf6a5275b0a237fb0c91915d31ff0bab9e958107338d3ed696b5e49058284"
+          "sha256": "9e187a0f6acdc7167f9303c084cd85fd48bbdc148815e4e17d380f9251672aea"
         },
         {
           "bytes": 26878,
           "path": "mutants/inclusive_cooling_command.cxf.jsonld",
-          "sha256": "30f7260133a1ab2cd06ef23bc0a7a71c4f13aaf2d85bc1469cbb0d05fed43173"
+          "sha256": "89c3a6bd8f8a927b8f37dcbb78b80766003210c2193c4909f0a254be0aa3873d"
         },
         {
           "bytes": 1804,
           "path": "mutants/inclusive_cooling_command.oce",
-          "sha256": "4af0579abea5f68567fa9f5d2238c129f874ca4ba049c9d4f699414dfd606a34"
+          "sha256": "1f439f5c48d0ee0733ad520c64a56c3d8c0a4b89b5721da3c999dc38d42851d4"
         },
         {
           "bytes": 26876,
           "path": "mutants/inclusive_economizer_command.cxf.jsonld",
-          "sha256": "d8a4de54274f0ebb921aa1933e59a7c3bcfe71b2a857bd9874818561836e174e"
+          "sha256": "7c671b21c265e672b19449a72d440be41439bba035461ff7a85d484c536996a2"
         },
         {
           "bytes": 1804,
           "path": "mutants/inclusive_economizer_command.oce",
-          "sha256": "b8ffe2792507c29e2a367331ac8bf0f7fed74e90a1b23e4a6fb685cb2cc3a90f"
+          "sha256": "6e8c0e008ca5ea4130d3f24b032d062c6a35c3ffb20ccbfda895d1c1ee9f0514"
         },
         {
           "bytes": 26878,
           "path": "mutants/inclusive_heating_command.cxf.jsonld",
-          "sha256": "f23dfb91a5657d0db35b93cf0bc37e939ad0f369b40998105b9585c28d6f40d8"
+          "sha256": "24e9363438e770f063d5f12009e627b32b78628eead6c2f4ca301d4efc512d75"
         },
         {
           "bytes": 1804,
           "path": "mutants/inclusive_heating_command.oce",
-          "sha256": "27940467c8edec18e026c8060505b227ae1ce87d8d52d67eeb913f88408467f7"
+          "sha256": "abe8dbd0373c425a0c02ad124b6107e7fbdc2dc037e6da81e38988b22fac25d8"
+        },
+        {
+          "bytes": 25876,
+          "path": "mutants/mechanical_cooling_state_three.cxf.jsonld",
+          "sha256": "3a1141885dd89926156c9b9c1a1f9908adb677b5ff6621cf9229f32522b7add7"
+        },
+        {
+          "bytes": 1746,
+          "path": "mutants/mechanical_cooling_state_three.oce",
+          "sha256": "d5fee46fb88c59285321720caa78045358d025f40b31e43566dcf5ed67d26c07"
         },
         {
           "bytes": 24519,
           "path": "mutants/omit_economizer_cooling.cxf.jsonld",
-          "sha256": "316e30144f4058510a3e9215524dfcc6e094e6a546fa199693d0fd70e3990dd0"
+          "sha256": "519289c7b620f5d26b055468785c8e64f420bcb807b704bdb5045d0423e7923c"
         },
         {
           "bytes": 1667,
           "path": "mutants/omit_economizer_cooling.oce",
-          "sha256": "601f1931aea952a7b8a759f06d16c73adff7ef4275a173ccd0c873ab8514c8f4"
+          "sha256": "a91f2450d30b243e4fe262fc59b5fb0ca1685c4dbc5d50bff907d54531663dfd"
         },
         {
           "bytes": 24519,
           "path": "mutants/omit_mechanical_damper.cxf.jsonld",
-          "sha256": "ddacbbd84e2ca8601ada4ccc90cdcc0953d6bd420b4bf4ad54fa97f545ab82bd"
+          "sha256": "0b96ba45acd98eefeed623d06d56300dbb8d41c98191618b08ff4f48aba6a163"
         },
         {
           "bytes": 1666,
           "path": "mutants/omit_mechanical_damper.oce",
-          "sha256": "2f0302ba906e4dc23f328bde502ac134405d35ab549e491149f856fd9cefbaa5"
+          "sha256": "0b2ecfc9e356280f01342e3e88e74df588e2638ed6eab9f6693157e1c729e892"
         },
         {
           "bytes": 25876,
           "path": "mutants/short_alarm_delay.cxf.jsonld",
-          "sha256": "6e77799e2ca26212b41e2ded7743bd5e70ab5b5926a0921860aa5ec7e39da3d1"
+          "sha256": "8731b362116a815c373180137a77e811982d1a71f2d88402c010eb77088d0364"
         },
         {
           "bytes": 1746,
           "path": "mutants/short_alarm_delay.oce",
-          "sha256": "eedf9ce5120bfc4f7ee80ec64f573d21b56fe2d90ae94fb08559176499343bea"
+          "sha256": "575f3515499c578e00d07f072800ea589d3adddd41fc3ea41134b9b059fde378"
         },
         {
-          "bytes": 11141,
+          "bytes": 13228,
           "path": "receipt.json",
-          "sha256": "e7812367fff62b24b8c816bca0e603cbc1e43adc53ec7f76f108b04d997851e7"
+          "sha256": "ba39ee0c76500155ede0b081d6430824a1c33858240c55a042b299ac56b04744"
         },
         {
-          "bytes": 10356,
+          "bytes": 12655,
           "path": "vectors.json",
-          "sha256": "05360a781406963399c813312f75ca4760553cf6b79de630f6fe2274ec055ff7"
+          "sha256": "50234a1eb01ca848bf928c46a4e30fb5986a20fd81c664c304f4aa500058d82f"
         }
       ],
       "g36": null,
@@ -2738,13 +2748,13 @@
       "path": "faults/ahu/AHU-0029",
       "status": "verified",
       "verified": {
-        "content_id": "oce:canon1:739ffc65662e7bac1d1b2741ad6e6e729554ed35680029f8c8c71440741a07c4",
+        "content_id": "oce:canon1:c28c5541d384da60d941199e32209089870deae93a20e18d917137c73d475f16",
         "engine_version": "0.13.0",
         "mutants": {
-          "caught": 6,
-          "total": 6
+          "caught": 7,
+          "total": 7
         },
-        "spec_id": "spec:fnv1a128:3683084c1b932ea80f1fa0109545664b"
+        "spec_id": "spec:fnv1a128:fc5f217d835ac2c72dd9e1b795eb908c"
       }
     },
     {

@@ -17,6 +17,7 @@ source:
   - "Torabi et al. 2022"
   - "Gunay et al. 2022"
   - "G36 §5.16"
+  - "ASHRAE Guideline 36-2018 addendum u and 36-2021 addendum p, §5.16.14 (the numbers of the operating states)"
   - "PNNL-25985 EEM-38"
 g36: null
 clusters: [CLU-01]
@@ -24,8 +25,8 @@ suppresses: []
 suppressed_by: []
 related: [AHU-0016, AHU-0025]
 playbooks: [simultaneous-hc]
-operating_states: "all occupied modes (host-gated)"
-preconditions: "The host derives expected_mode per G36 §5.16 from OAT, zone demands, and the occupancy schedule, and reports NO_EVAL — never healthy — whenever that derivation is unavailable, the unit is in a mode this rule does not encode (warmup, cooldown, setback, unoccupied), or the unit is inside a mode-transition window where actuators are still stroking to their new positions. The OAT sensor feeding the derivation must be trustworthy: a biased reading yields the wrong expected mode and this rule then reports a mismatch that the sequence did not commit (diagnosis 4), so OAT data quality gates this rule even though oat is not an input to the graph."
+operating_states: "all occupied modes that expected_mode has a code for: heating, economizer, mechanical cooling at minimum outdoor air (host-gated on expected_mode, never on a state read from the commands)"
+preconditions: "The host derives expected_mode per G36 §5.16 from OAT, zone demands, and the occupancy schedule, and reports NO_EVAL — never healthy — whenever that derivation is unavailable, the unit is in a mode this rule does not encode (state 3, economizing together with mechanical cooling; state 5, unknown or dehumidification; warmup, cooldown, setback, unoccupied), or the unit is inside a mode-transition window where actuators are still stroking to their new positions. The OAT sensor feeding the derivation must be trustworthy: a biased reading yields the wrong expected mode and this rule then reports a mismatch that the sequence did not commit (diagnosis 4), so OAT data quality gates this rule even though oat is not an input to the graph. econ_damper_threshold must be set for each unit, above the highest minimum position its OA damper uses."
 points:
   - Expected_Operating_Mode
   - Valve_Position_Command__Heating_Valve
@@ -46,7 +47,7 @@ params:
     description: Value of expected_mode meaning ECONOMIZER
     cxf: kEcon.k
   mech_cooling_mode_code:
-    default: 3
+    default: 4
     unit: "1"
     description: Value of expected_mode meaning MECHANICAL_COOLING_MIN_OA
     cxf: kMech.k
@@ -58,7 +59,7 @@ params:
   econ_damper_threshold:
     default: 30.0
     unit: "%"
-    description: OA damper command above which the damper counts as economizing rather than sitting at its minimum position
+    description: "OA damper command above which the damper counts as economizing rather than sitting at its minimum position. Set it for each unit, above the highest minimum position the unit uses: at the default, a healthy unit in heating with a 35% minimum alarms after alarm_delay"
     cxf: dmprEcon.t
   alarm_delay:
     default: 1800.0
@@ -74,18 +75,18 @@ emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
 verified:
-  content_id: "oce:canon1:739ffc65662e7bac1d1b2741ad6e6e729554ed35680029f8c8c71440741a07c4"
+  content_id: "oce:canon1:c28c5541d384da60d941199e32209089870deae93a20e18d917137c73d475f16"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:3683084c1b932ea80f1fa0109545664b"
-  mutants: { caught: 6, total: 6 }
+  spec_id: "spec:fnv1a128:fc5f217d835ac2c72dd9e1b795eb908c"
+  mutants: { caught: 7, total: 7 }
 ---
 
 ## Description
 
-Valve and damper positions contradict the operating mode the current conditions
-call for: the cooling coil open while the unit should be heating, the heating
-coil open while it should be economizing, the outdoor damper economizing while
-it should hold minimum outdoor air. Each actuator tracks its own loop
+Valve and damper commands contradict the operating mode the current conditions
+call for: the cooling valve commanded open while the unit should be heating, the
+heating valve open while it should be economizing, the outdoor damper economizing
+while it should hold minimum outdoor air. Each actuator tracks its own loop
 faithfully, so nothing looks broken from the equipment side — only the
 sequencing that arbitrates between them is wrong, and comfort is usually
 maintained while two subsystems run against each other. Within CLU-01 this rule
@@ -123,10 +124,11 @@ MECHANICAL_COOLING_MIN_OA but is the entire point of ECONOMIZER. All three
 comparisons are strict, so a valve parked at exactly 5% or a damper at exactly
 30% is not a violation. `persist` requires 30 minutes of continuous mismatch,
 giving actuators half an hour to catch up after a mode flip; `delayOnInit = true`
-requires the full delay for a condition already true at initialization. If `expected_mode` matches none
-of the three codes, every mode gate is false and the rule is silent no matter
-what the actuators are doing — that silence is NO_EVAL territory, not a health
-claim (see Deviations).
+requires the full delay for a condition already true at initialization. The
+scenario `mechanical_cooling_damper_above_limit` asserts the tick on which the
+delay expires. If `expected_mode` matches none of the three codes, every mode
+gate is false and the rule is silent no matter what the actuators are doing —
+that silence is NO_EVAL territory, not a health claim (see Deviations).
 
 ## Possible Diagnoses
 
@@ -134,12 +136,15 @@ claim (see Deviations).
    is wrong, so the unit is executing the wrong sequence correctly
 2. Mode transition deadband too narrow: the unit hunts between modes and
    actuators never settle where the current mode wants them
-3. Valve stuck in the wrong position — actuator or linkage failure, or a
-   normally-open valve with no signal
+3. The unit's minimum damper position is above `econ_damper_threshold` — the
+   unit is healthy and the limit was not set for it
 4. Incorrect OAT sensor causing wrong mode selection: the sequence and the
    actuators are both fine and the derived expected mode is the thing that is
    wrong
 5. Manual override left on a valve or damper command (BACnet priority array)
+6. A loop making up for a stuck or leaking valve or damper that the rule cannot
+   see: in ECONOMIZER a leaking heating valve warms the supply air, the loop
+   opens the cooling valve, and the rule alarms on that command
 
 ## Energy Impact
 
@@ -168,10 +173,22 @@ marginal operating emissions rate (MOER).
   annotates it host-side; deriving the mode needs zone demands and the schedule,
   neither of which is an AHU point, so the graph consumes the host's output
   (precedent: AHU-0026 and `occ_schedule`). OAT survives as a precondition.
-- The integer encoding (1 = HEATING, 2 = ECONOMIZER, 3 =
-  MECHANICAL_COOLING_MIN_OA) is this library's convention — the reference names
-  the modes without numbering them. The three codes are parameters, so a host
-  with its own mode enum rebinds the constants instead of editing the graph.
+- The default codes (1 = HEATING, 2 = ECONOMIZER, 4 =
+  MECHANICAL_COOLING_MIN_OA) are the numbers Guideline 36 gives these states
+  (36-2018 addendum u and 36-2021 addendum p, §5.16.14); the reference names the
+  modes without numbering them. The three codes are parameters, so a host with
+  its own mode enum rebinds the constants instead of editing the graph. A site's
+  code replaces the default, as `evidence/AHU-0029/site-mode-codes.json` shows
+  (replayed by hand, not gated).
+- Only the numbers come from Guideline 36's operating states. The guideline reads
+  its state from the valve and damper commands. A host that sends that state as
+  `expected_mode` compares the commands with themselves, and a contradiction can
+  never show. Gating the rule on that state hides one in the same way.
+- State 3, economizing together with mechanical cooling, is deliberately not
+  judged. An open damper and an open cooling valve are both right there, and a
+  heating valve open beside the cooling valve is AHU-0016's finding. A heating
+  valve open while the cooling valve is shut is judged by neither rule in state 3.
+  The host reports NO_EVAL there.
 - An `expected_mode` outside the three codes leaves the rule structurally
   silent: all three gates go false and both coils can be wide open with no fault
   raised. Warmup, cooldown, setback, and unoccupied operation are states this
@@ -181,6 +198,9 @@ marginal operating emissions rate (MOER).
 - All three comparisons are strict (`>`); the reference says nothing about
   boundary behavior, so a valve at exactly 5% and a damper on its 30%
   minimum-position setpoint stay out of the alarm.
+- `econ_damper_threshold` is set for each unit; 30% is a starting value, not a
+  property of the unit. A healthy unit in heating with a 35% minimum alarms at
+  1800 s, and one with a 10% minimum is not reported between 10% and 30%.
 - `valve_open_threshold` is one card parameter bound to two CXF paths
   (`clgOpen.t`, `htgOpen.t`), matching the reference's single tunable. Hosts
   must set both together; per-coil thresholds are a documented divergence.
@@ -199,11 +219,17 @@ marginal operating emissions rate (MOER).
 
 ## Notes
 
-The rule tests only for actuators open when the mode says they should be shut.
-The converse — a damper stuck at minimum in ECONOMIZER, a cooling valve that
-will not open under mechanical cooling — is a failure to deliver, not to
-sequence, and belongs to AHU-0017 and the temperature-control rules. A clear
-`yFault` means no actuator is contradicting the mode, nothing more.
+The rule tests only for actuators commanded open when the mode says they should
+be shut. It reads commands, so it cannot see the valve or damper that is stuck,
+leaks or has lost its signal: that actuator's own command can stay right. A loop
+that makes up for it can command another actuator against the mode, and `yFault`
+then points at the second one (diagnosis 6). A coil valve that is stuck open or
+leaks can show in AHU-0014 and AHU-0015, and an actuator with position feedback
+in AHU-0020. The converse — a damper kept at
+minimum in ECONOMIZER, a cooling valve kept shut under mechanical cooling — is a
+failure to deliver, not to sequence, and belongs to AHU-0017 and the
+temperature-control rules. A clear `yFault` means no command contradicts the
+mode, nothing more.
 
 Check diagnosis 4 before anyone edits a sequence: this rule consumes a derived
 point, so a bad OAT reading arrives pre-laundered as a wrong mode and looks
@@ -224,13 +250,14 @@ restart.
 **Evidence.** expected_mode is host-derived from quality-gated oat, zone
 demands and schedule — independently of the htg/clg/oa commands under test;
 derivation inputs, freshness, and the site-enum→library-code mapping are
-binding records (oat gates although it is not a graph input).
+binding records (oat gates although it is not a graph input), and so is
+econ_damper_threshold with the minimum damper position it was set against.
 
 **State.** Withhold the verdict through a mode transition and start persistence
 afresh after it: actuator strokes during changeover never count toward the
 new expected mode. Invalid samples are not fed and break continuity (timers
 restart on recovery); rebinding starts a new instance.
 
-**Verdict.** Unmapped/unknown expected_mode,
+**Verdict.** Unmapped/unknown expected_mode, state 3 or 5,
 warmup/cooldown/setback/unoccupied, or inside the transition window → NO_EVAL;
 graph silence under an unmapped code is never OK (expected ≠ actual).

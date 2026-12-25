@@ -1,0 +1,43 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": { "step_s": 300, "horizon_s": 5400 },
+  "scenarios": [
+    {
+      "name": "own_code_is_judged",
+      "description": "A site that numbers mechanical cooling at minimum outdoor air 12 sets kMech.k to 12. The OA damper at 40% contradicts that mode from t=0, so the alarm lands at 1800 s.",
+      "params": { "kMech.k": 12 },
+      "inputs": { "Expected_Operating_Mode": 12, "Valve_Position_Command__Heating_Valve": 0.0, "Valve_Position_Command__Cooling_Valve": 60.0, "Damper_Position_Command__Outside_Damper": 40.0 },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
+        { "output": "yFault", "from_s": 1800, "to_s": 5400, "equals": true }
+      ]
+    },
+    {
+      "name": "own_code_replaces_the_default",
+      "description": "The same site, with 4 at the input. The site's code replaces the default and does not add to it, so 4 matches nothing and yFault stays false.",
+      "params": { "kMech.k": 12 },
+      "inputs": { "Expected_Operating_Mode": 4, "Valve_Position_Command__Heating_Valve": 0.0, "Valve_Position_Command__Cooling_Valve": 60.0, "Damper_Position_Command__Outside_Damper": 40.0 },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "site_that_keeps_three_sets_the_code",
+      "description": "A site that still sends 3 for mechanical cooling at minimum outdoor air sets kMech.k to 3. The OA damper at 40% alarms at 1800 s, as it did under the old default.",
+      "params": { "kMech.k": 3 },
+      "inputs": { "Expected_Operating_Mode": 3, "Valve_Position_Command__Heating_Valve": 0.0, "Valve_Position_Command__Cooling_Valve": 60.0, "Damper_Position_Command__Outside_Damper": 40.0 },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
+        { "output": "yFault", "from_s": 1800, "to_s": 5400, "equals": true }
+      ]
+    },
+    {
+      "name": "site_that_keeps_three_without_the_code",
+      "description": "The same site with the default left at 4. No code matches 3, so the same open damper raises nothing: silence, not an error.",
+      "inputs": { "Expected_Operating_Mode": 3, "Valve_Position_Command__Heating_Valve": 0.0, "Valve_Position_Command__Cooling_Valve": 60.0, "Damper_Position_Command__Outside_Damper": 40.0 },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+      ]
+    }
+  ]
+}
