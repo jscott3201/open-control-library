@@ -11,9 +11,9 @@ rules. Words such as `days` and `basis` mean what they mean there.
 
 ## Decided choices
 
-Source: design answer, planning project, 2026-12-25. The answer does not cover how section 1 works out P6: the names
-`margin` and `fact_missing`, the sign rule, the reading for `any_of`, and check DR-14. Everything else comes from the
-issues or the lab note.
+Source: design answer, planning project, 2026-12-25. The answer does not cover how section 1 works out P2 (the list of
+units) and P6 (the names `margin` and `fact_missing`, the sign rule, and that a missing fact fails the whole gate).
+jscott3201/open-control-library#383 settles P6. Everything else comes from the issues or the lab note.
 
 | # | Decided | Alternative, and why it is not taken |
 | --- | --- | --- |
@@ -43,25 +43,26 @@ One JSON file for each rule, dataset and run. The record tool writes it from the
 | `subject.content_id` | text | yes | `oce:canon1:` and 64 hex digits | report `content_id`: the graph as shipped |
 | `subject.engine_version` | text | yes | a release version | report `made_by` |
 | `made_by` | `library_commit`, `engine_pin`, `oce_sha256`, `report_sha256`, `command` | yes, all | 40 or 64 hex digits; text without a local path | report `made_by`; the record tool |
-| `dataset.name`, `credit` | text | yes | | the tracked list of jscott3201/open-control-library#396 |
+| `dataset.id`, `short_name`, `name`, `credit` | text | yes | `id`: lower-case letters, digits and single hyphens | the tracked list of jscott3201/open-control-library#396 |
 | `dataset.doi` or `address` | text | one of them | | report `cases`, from `source.dataset` |
-| `dataset.version`, `licence` | text | yes | release, revision or retrieval date; the licence as the publisher names it | `source` |
+| `dataset.version`, `licence` | text | yes | release, revision or date of publication; the licence as the publisher names it. The retrieval date stays in the tracked list | `source` |
 | `dataset.measured` | Boolean | yes | one value for the record | `source.measured` |
 | `dataset.files[]` | `names` (list), `sha256` | yes, one or more | no digest twice | the distinct `file_digest` values |
 | `day_set`, `openings` | text; count | yes; for `sealed` only | `development`, `sealed`; 1 or more | report `day_set`; the list of sealed days |
 | `gate`, `on_gate_loss` | list; text | yes | the shape of jscott3201/open-control-library#383, where a `value` may be a fact with a margin, see below. `[]` means that none is needed | report `gate`, `on_gate_loss` |
-| `groups[].name`, `units` | text; count | yes | unique; 1 or more | the adapter's list of units |
-| `groups[].facts` | name to `value` and `unit` | each one that the gate or a parameter names, if the units have it | the real value, without an allowance | the case's facts |
+| `groups[].name`, `units` | text; count | yes | unique; 1 or more | the tracked list, see "Groups and units" |
+| `groups[].facts` | name to `value` and `unit` | each one that the gate or a parameter names, if the units have it | the real value, without an allowance | `replays[].facts`, new |
 | `groups[].site_values[]` | `parameter`, `value`, `unit`, `fact` | yes | `[]`: every parameter had the card's default | `replays[].site_values` |
 | `groups[].replayed_content_id` | text | if `site_values` is not empty | differs from `subject.content_id` | `replays[]` |
 | `groups[].first_answer_s`, `answer_again_s` | s | yes; if the rule has an evaluability output | 0 or more | `replays[]` |
 | `eligible_hours` | h, one decimal | if a day is labelled | 0 or more | `minutes_judged` / 60 over `fault_free` and `faults` |
-| `fault_free[]` | a row, see below | yes, may be `[]` | | `healthy` rows |
-| `faults[]` | a row, see below | yes, may be `[]` | | `faults` rows |
-| `unlabelled[]` | a row, see below | yes, may be `[]` | | `unlabelled` |
-| `not_judged.fault_free`, `.faults` | `days`; `minutes` for each reason | yes | the reasons of section 5.1 of the lab note, and `fact_missing`, see below | `days_not_judged`; `not_judged[]` |
-| `left_out[]` | `what`, `days`, `reason`, `says` | yes, may be `[]` | the `not_run` reasons of section 5.2 of the lab note, or `two_bases` | `replays[].not_run`; `left_out` |
-| `limits` | `buildings`, `units`, `months`; `climate_zone`; `not_in_set` | yes; no; yes | counts; the four month groups; text; one sentence | counted; the tracked list; **by hand** |
+| `fault_free[]` | a row, see below | yes, may be `[]` | | `healthy` rows, by group |
+| `faults[]` | a row, see below | yes, may be `[]` | | `faults` rows, by group |
+| `unlabelled[]` | a row, see below | yes, may be `[]` | | `unlabelled` rows, by group |
+| `not_judged.fault_free`, `.faults`, `.unlabelled` | `days`; `minutes` for each reason | each one that has rows | the reasons of section 5.1 of the lab note, and `fact_missing`, see below | `days_not_judged`; `not_judged[]` |
+| `left_out[]` | `equipment`, `days`, `reason`; `name` | yes, may be `[]`; if the reason has one | the `not_run` reasons of section 5.2 of the lab note, or `two_bases`. `name`: the fact, the parameter or the date | `replays[].not_run`; `left_out` |
+| `limits.buildings`, `units` | counts | yes | `units` counts physical machines: one that stands in two groups counts once | the tracked list, for the units with a row |
+| `limits.months`, `climate_zone`, `not_in_set` | list; text; one sentence | yes; no; yes | the four month groups | the dates in `days`; the tracked list; **by hand** |
 | `silenced_by` | list of rule ids | yes | | report `silenced_by`. The figures are from before any silencing |
 
 `not_in_set` names the faults that the set lacks. It is the one sentence that a person writes.
@@ -70,33 +71,40 @@ One JSON file for each rule, dataset and run. The record tool writes it from the
 
 | Column | `fault_free` | `faults` | `unlabelled` |
 | --- | --- | --- | --- |
-| `group`, `minutes_judged`, `minutes_in_alarm` | yes | yes | yes |
-| `days`, `days_not_judged` | yes | yes | yes |
+| `group`, `days`, `days_not_judged`, `minutes_judged` | yes | yes | yes |
+| `minutes_in_alarm` | when `minutes_judged` is not 0 | the same | the same |
 | `basis` | `dataset` or `reviewed` | the same | no |
-| `days_with_alarm` | yes | no | yes |
+| `days_with_alarm` | when `days` is not 0 | no | the same |
 | `part`, `acts_on`, `kind`, `form` | no | as section 2 of the lab note | no |
 | `size`, or `stated_as` in the dataset's own words | no | the severity: one of them, if the kind has a size | no |
 | `seen_by`, `months`, `symptom` | no | the row's key in the lab note | no |
 | `days_caught`, `days_alarm_before` | no | when `days` is not 0 | no |
-| `days_missed`, or `days_silent` | no | the first only when `symptom` is `visible` | no |
+| `days_missed`, or `days_silent` | no | the same; the first only when `symptom` is `visible` | no |
 | `dates` | no | no | when other days of the set have labels |
 
 **Fault-free days carry the basis of their label.** `dataset` means that the source says so and that we have not
 reviewed the day. The book prints it as "called unfaulted by the dataset".
 
-**Groups.** The adapter's list of units names the group of each unit. Units are in one group when they have the same
-setup, facts and site values. A set of two units has one or two groups. A building with 200 like boxes has one.
+**Groups and units.** Units are in one group when they have the same setup, facts and site values. The tracked list names
+each unit of a set once: `equipment` (the id that all its cases use), `group`, `machine` and `building`. The lab's report
+has no groups today, so build step 3 adds them. The scorer reads the list, `group` joins the key of the `healthy`,
+`faults` and `unlabelled` rows, `unlabelled` gets the same figures as `healthy`, and each line of `replays` gets the
+`facts` of its case.
 
 **A gate entry with a fact.** Its `value` is `{"fact": <name>, "margin": <number>}`. The entry compares the point with the
 fact **plus** the margin, whatever the test, so `above` and `below` meet at one number. The margin is in the entry's
 `unit`, which is also the fact's. It may be negative, and it is 0 when left out. jscott3201/open-control-library#383
 settles the final names.
 
-**A unit without the fact** fails the whole entry, also an `any_of` with another alternative that would hold. It is then
-judged on no day, and its days and minutes stand in `not_judged`. No reason in the lab note fits: `gate_closed` would
-hide the cause, and `fact_not_confirmed` is for a statement that a person confirms and takes the unit out of the rows, as
-`not_run`. So build step 3 adds **`fact_missing`**, with the fact's name, to the lab note: section 5.1, row 2 of the
-table, between `missing_input` and `gate_closed`.
+**A unit without the fact** fails the whole gate, also when the fact stands inside an `any_of`. It is judged on no day, and
+its days and minutes stand in `not_judged`. No reason in the lab note fits: `gate_closed` would hide the cause, and
+`fact_not_confirmed` is for a statement that a person confirms, and takes the unit out of the rows. So build step 3 adds
+**`fact_missing`**, with the fact's name, to the table in section 5.1 of the lab note, after the rule's inputs and before
+the gate's entries. It is decided once for the unit. Otherwise an earlier entry would hide it, for 12,914 of the 37,440
+minutes of section 9.
+
+**Installation facts** that a person has confirmed, and that an `else_fact` names, are not in the record. A unit that lacks
+one it needs is `not_run`, so every judged unit has them.
 
 ## 2. What a `field` record shares
 
@@ -107,20 +115,20 @@ one coarse record. It stays with the host: raw records do not enter this reposit
 | --- | --- |
 | `schema`, `subject`, `gate`, `on_gate_loss`, `silenced_by` | the same |
 | `fault_free` | the same columns without `group`; `basis` is always `reviewed`, and only days that a person checked whole count |
+| `unlabelled` | the days that nobody checked: the same columns without `group` and `dates` |
 | `not_judged` | the same reasons, minutes as a share in steps of 10 % |
 | `groups` | dropped. In its place `equipment_class`, and `changed`: the names of the parameters that are not at their default |
 | `facts`, `site_values`, `replayed_content_id` | dropped. A design value can identify a unit, and so can a content id worked out from it |
 | `date` | the year |
 | `eligible_hours`, `minutes_judged`, `minutes_in_alarm` | to the nearest 100 hours |
-| `months`, `climate_zone` | the season, by the same four month groups; the zone. Required |
+| `limits` | only `climate_zone` and `months`, the season by the same four month groups. Both required |
 | `faults` | `part`, `acts_on`, `kind` of the confirmed cause, and `alarms`. No size, no days caught: a host seldom knows what a rule missed |
 | new: `alarms_checked` | `real_fault`, `false_alarm`, `cannot_tell`. All three are shown |
-| `dataset`, `made_by`, `day_set`, `left_out`, `limits` | dropped: file digests, commands and unit names lead back to a building |
+| `dataset`, `made_by`, `day_set`, `left_out` | dropped: file digests, commands and unit names lead back to a building |
 | never | a site or building name, an address, an owner, a time zone, an exact date |
 
 A card shows only a sum over three sites or more, with `sites` as the count. A zone, year or season that fewer than
-three of them share is left out. Whether any such record is published stays the owner's decision. Until then the lint
-refuses `kind: field` on a card.
+three of them share is left out. Until the owner has decided (P11), the lint refuses `kind: field` on a card.
 
 ## 3. A record about an earlier revision
 
@@ -162,20 +170,21 @@ names its graph is never replaced (P8). On AHU-0014 the book would show:
 **Recommendation: both.** A card shows every run made on its rule, and the package ships `card.md`, so a bad result
 travels with the rule. The entry has a fixed size. The file holds the rest and touches no digest.
 
-The price is the re-pin. A binding request cites the digest of the card, so each card that changes moves its request. A
-re-pin touches seven files beside the cards and adds a changelog fragment. One re-pin serves any number of cards, so the
-records of one dataset and one equipment family come in one pull request. The marks of section 3 cost nothing, because
-they are never written.
+The price is the re-pin: a binding request cites the digest of its card. A re-pin touches seven files beside the cards
+and adds a changelog fragment, but it serves any number of cards. So the records of one dataset and one equipment family
+come in one pull request. The marks of section 3 cost nothing, because they are never written.
 
-**The file** is `evidence/<ID>/datasets/<n>-<dataset>.json`. `n` counts the runs on that rule from 1 without a gap.
+**The file** is `evidence/<ID>/datasets/<n>-<dataset.id>.json`. `n` counts the runs on that rule from 1 without a gap.
 
-**The entry** is generated from the file:
+**The entry** is generated from the file. `dataset` is the short name, the DOI or address, and "measured" or "simulated".
+A record with `unlabelled` rows also gives `unlabelled`, with the counts of `fault_free` and no `basis`. A set without
+fault labels has only that, and so its alarms show on the card too.
 
 ```yaml
 validation:
   - kind: dataset
     date: 2026-12-25
-    record: evidence/AHU-0014/datasets/1-lbnl-fdd-2019-measured.json
+    record: evidence/AHU-0014/datasets/1-lbnl-fdd-2019.json
     record_sha256: "…"
     content_id: "oce:canon1:2524307b…"
     engine_version: "0.13.0"
@@ -204,11 +213,12 @@ A reader must be able to repeat the run from the dataset's own address and one c
 | Rule, content id, gate, `on_gate_loss`, both waiting times | AHU-0014, `2524307b…`, the gate below, `restart`, 1,800 s, none |
 | For each group: units, facts, site values with their source, replayed content id | one unit each; `damper_minimum` 15 %, see below; every parameter at its default |
 | Every day: label, basis, outcome, minutes judged and in alarm | 26 lines |
-| Days whose label is `unknown`, by name; units not run, with the reason | none; `MZVAV-2-1`, `no_gate` |
+| Days whose label is `unknown`, by name; units not run, with the reason | none; `mzvav-2-1`, `no_gate` |
 | The command, with `<dataset>` for the folder | a one-off script, see below |
 | Digests of the report and of the record | none yet |
 
-The same command on the same files writes the same record, except for `date` and the digest of `oce`.
+The same command on the same files writes the same record, except for `date`, the digest of `oce`, and `report_sha256`,
+because the report holds that digest.
 
 ## 6. Rules
 
@@ -231,10 +241,10 @@ The lint reads records and cards. It runs no rule. Each check has a test with th
 | # | Check | A record that is refused |
 | --- | --- | --- |
 | DR-1 | Closed keys for each kind, types, 1 MiB, 8 levels, 4,096 rows | one with a field `detection_rate`; a number given as text |
-| DR-2 | The file lies in the folder of its own rule, and the numbers have no gap | a record of AHU-0015 under `evidence/AHU-0014/`; numbers 1 and 3 |
-| DR-3 | Each file has one card entry, and each entry equals what the file gives | a bad run whose file is there and whose entry is not; an entry with 3 days in alarm where the file has 4 |
-| DR-4 | DOI or address, version and licence are there and equal the tracked list, and so is each digest | no licence; a digest of 63 digits; a file that the list does not hold |
-| DR-5 | No digest twice, and `measured` equals the list | two entries for one digest; `MZVAV-2-2.csv`, a simulation, in a record with `measured: true` |
+| DR-2 | The file lies in the folder of its own rule, its name has its own `dataset.id`, and the numbers have no gap | a record of AHU-0015 under `evidence/AHU-0014/`; numbers 1 and 3 |
+| DR-3 | Each file of a live rule has one card entry, and each entry equals what the file gives. A retired rule has no card: its files stay, without entry or mark | a bad run whose file is there and whose entry is not; an entry with 3 days in alarm where the file has 4 |
+| DR-4 | Everything under `dataset` is as the tracked list has it, each digest included | no licence; a digest of 63 digits; a file that the list does not hold |
+| DR-5 | No digest twice, and `measured` is that of each file in the list | two entries for one digest; `MZVAV-2-2.csv`, a simulation, in a record with `measured: true` |
 | DR-6 | The sums hold: caught, alarm before, and missed or silent make `days`; no more alarm than judged minutes; `not_judged.days`; `eligible_hours` | a day not judged that is counted as silent; 5 days with 6 in alarm |
 | DR-7 | `days_missed` only with a visible symptom | `days_missed: 1` with `not_stated` |
 | DR-8 | A set without fault labels has only `unlabelled` rows | a `fault_free` row from a set that the list marks as unlabelled |
@@ -243,20 +253,20 @@ The lint reads records and cards. It runs no rule. Each check has a test with th
 | DR-11 | A `sealed` record has an entry in the list of sealed days, with the same count | `sealed` without `openings` |
 | DR-12 | No `kind: field` on a card. Once it is allowed, `sites` is 3 or more | a `field` entry; later, one with 2 sites or with `site_values` |
 | DR-13 | The content id has the right form. **Then the mark is printed, and nothing fails** | a `dataset` record without a content id |
-| DR-14 | A group has each fact that the gate names, in the entry's unit, or it has no judged day | a group without `damper_minimum` and with 4 judged days; a fact in °C for an entry in % |
+| DR-14 | A group has each fact that a gate `value` names, in the entry's unit, or it has no judged day | a group without `damper_minimum` and with 4 judged days; a fact in °C for an entry in % |
 
 A test of the book checks that a row with 19 judged days shows no percentage. The lint cannot see that the newest record
 was deleted, that a run was made and not recorded, or that a fact holds an allowance. These are for the reviewer.
 
 ## 8. Build steps
 
-One pull request each. jscott3201/open-control-library#394 is done, and all steps use its words.
+One pull request each. All steps use the words of the lab note, and a step also changes the documents that it makes wrong.
 
 | # | Step | Needs |
 | --- | --- | --- |
-| 1 | The record's schema, the entry in `SCHEMA.md`, `content_id` on the simulation kinds, checks DR-1 to DR-14 with records written here | nothing; the tracked list with its label mark comes from jscott3201/open-control-library#396 or is started here |
-| 2 | The adapter for the measured sets, with groups, facts and the tracked list | jscott3201/open-control-library#395 for the case files; jscott3201/open-control-library#396 is this step |
-| 3 | The score report with its `days` table, and `fact_missing` in the lab note | jscott3201/open-control-library#397, and gate data for the first rules |
+| 1 | The record's schema, the entry in `SCHEMA.md`, `content_id` on the simulation kinds, checks DR-1 to DR-14 with records written here. `SCHEMA.md` says that nothing rests on other files under `evidence/<ID>/`, and gets the exception | nothing; the tracked list with its label mark comes from jscott3201/open-control-library#396 or is started here |
+| 2 | The adapter for the measured sets, with facts and the tracked list: `id`, `short_name`, label mark, climate zone and units. jscott3201/open-control-library#396 and section 10 of the lab note refuse two files with one digest, and get P10 | jscott3201/open-control-library#395 for the case files; jscott3201/open-control-library#396 is this step |
+| 3 | The score report with its `days` table, groups, `facts` and `fact_missing`. The lab note changes in sections 5.1, 5.4, 5.6 and 6 | step 2, jscott3201/open-control-library#397, and gate data for the first rules |
 | 4 | The record tool: report in, file and card entry out | steps 1 and 3 |
 | 5 | The section "Results on data" in the book, for all kinds | step 1 |
 | 6 | The first records: the air handler rules on the measured sets, in one pull request with one re-pin | steps 2, 4 and 5 |
@@ -272,7 +282,8 @@ The [publisher's page](https://data.openei.org/submissions/910) names the licenc
 4.0](https://creativecommons.org/licenses/by/4.0/); the DOI's metadata gives no licence and no version. The digests equal
 those in jscott3201/open-control-library#396. Both files are one air handler in a test facility: with a constant fan at
 50 % in March 2017, and with a variable fan of 10 to 50 % in September 2017. On all 26 days the fault column agrees with
-tables 3-3 and 3-4 of the source's inventory.
+tables 3-3 and 3-4 of the source's inventory. The third measured set, `MZVAV-2-1.csv`, was not run. That unit has a return
+fan, so the card goes by the return air damper, and no point dictionary row holds that command.
 
 **The run.** A one-off script, not kept, converted °F to °C, applied the gate and called the pinned `oce replay` on the
 bundle's own graph, by section 5 of the lab note, one case for each day. The program of steps 2 to 4 repeats it, and its
@@ -292,24 +303,25 @@ and the missing last row of 2017-09-24 are missing readings.
 ```
 
 `damper_minimum` is 15 %, from the source's inventory. The margin of 0.5 % is for rounding, so both entries compare with
-15.5 %. The first form of this note had 15.5 % as the fact; a repeat of the run in the new form gives the same figures on
-all 26 days. The entries were written before the first replay, except the one on occupancy, which was forgotten and then
-added because the card asks for it. That changed no day's outcome.
+15.5 %. The entries were written before the first replay, except the one on occupancy, which was forgotten and then added
+because the card asks for it. That changed no day's outcome.
 
 **With the variable fan the minimum is not one value.** The inventory gives 10 to 15 %, by fan speed. In the file it is
 15 % at 10 % fan speed and falls to 10 % at 50 %. The example enters 15 %, the real value for every judged minute of that
-unit but 461, all on the day with the cooling valve stuck at 100 %. With a minimum on a straight line between
-the two, only that day changes, from 507 / 1,163 to 281 / 937 minutes, and it stays caught. So no day's outcome rests on
-it here. But one fact cannot state a minimum that moves, and jscott3201/open-control-library#383 has to say what such a
-unit does.
+unit but 461, all on the day with the cooling valve stuck at 100 %. **There the fact can change the outcome.** The day has
+507 / 1,163 minutes in alarm with 15 %, 281 / 937 with a straight line between the two values, and 0 / 600 with 10 %. With
+10 %, five faults are caught and not six, and the four unfaulted days still alarm, for 296 minutes and not 248. One fact
+cannot state a minimum that moves, and jscott3201/open-control-library#383 has to say what such a unit does.
 
 **The record**, without `made_by`, `gate` and `silenced_by`, with two of 21 `faults` rows, and with digests cut at `…`.
 
 ```json
 {"schema": "ocl/dataset-record/v1", "kind": "dataset", "date": "2026-12-25",
  "subject": {"rule": "AHU-0014", "content_id": "oce:canon1:2524307b…", "engine_version": "0.13.0"},
- "dataset": {"name": "Data Sets for Evaluation of Building Fault Detection and Diagnostics Algorithms",
-   "doi": "10.25984/1824861", "version": "published 2019-02-26, retrieved 2026-12-25", "licence": "CC BY 4.0", "measured": true,
+ "dataset": {"id": "lbnl-fdd-2019", "short_name": "LBNL fault detection data sets",
+   "name": "Data Sets for Evaluation of Building Fault Detection and Diagnostics Algorithms",
+   "credit": "Lin, G., & Mitchell, R. (2019). Lawrence Berkeley National Laboratory",
+   "doi": "10.25984/1824861", "version": "published 2019-02-26", "licence": "CC BY 4.0", "measured": true,
    "files": [{"names": ["SZCAV.csv"], "sha256": "6bb116a7…"}, {"names": ["SZVAV.csv"], "sha256": "51299215…"}]},
  "day_set": "development", "on_gate_loss": "restart", "groups": [
   {"name": "constant fan", "units": 1, "facts": {"damper_minimum": {"value": 15, "unit": "%"}}, "site_values": [], "first_answer_s": 1800},
@@ -324,8 +336,7 @@ unit does.
    "months": "mar-may", "basis": "dataset", "symptom": "not_stated", "days": 0, "days_not_judged": 1, "minutes_judged": 0}],
  "not_judged": {"fault_free": {"days": 0, "minutes": {"gate_closed": 4684, "waiting_for_first_answer": 450, "missing_input": 16}},
   "faults": {"days": 6, "minutes": {"gate_closed": 21171, "waiting_for_first_answer": 1215, "missing_input": 75}}},
- "left_out": [{"what": "MZVAV-2-1", "days": 15, "reason": "no_gate",
-   "says": "It has a return fan. The card then goes by the return air damper, and no point dictionary row holds that command."}],
+ "left_out": [{"equipment": "mzvav-2-1", "days": 15, "reason": "no_gate"}],
  "limits": {"buildings": 1, "units": 1, "months": ["mar-may", "sep-nov"], "climate_zone": "3C",
    "not_in_set": "No temperature sensor error and no DX cooling, so three of the four diagnoses on the card are missing."}}
 ```
@@ -354,7 +365,8 @@ occupied hours. **The cause is not confirmed.** Two things were measured on thes
   low flow would both look like this.
 
 The card already warns of low fan speed, of a mixed air reading that is too high and of duct loss, so this points to no
-defect of the graph. AHU-0028, which would silence this rule, stayed silent on all ten days with an alarm.
+defect of the graph. AHU-0028, which would silence this rule, stayed silent on all ten days with an alarm. That
+is no contradiction: in their judged minutes mixed air was at most 1.59 °C above both, and its tolerance is 2.0 °C.
 
 **The same days at the limit of v0.3.1.** That graph differs from today's only in its limit. It ran with the same tool and
 gate, so the judged minutes are the same. The table has the minutes in alarm.
