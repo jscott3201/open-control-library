@@ -1,6 +1,6 @@
 ---
 section: Fixed
 ---
-- HP-0002 and TOWER-0003 no longer mention a lower limit on the tick of 57 s: the engine has none. With
-  FCU-0001 they now say that frames of a few seconds also count a flickering status as starts, defrosts
-  or mode changes: clean the status, or frame every 60 s (#173).
+- **Rule behaviour:** Clean the status that HP-0002, TOWER-0003 and FCU-0001 read: each dropout that
+  lands on a frame counts as an event, and a slower frame only samples fewer of them. The 57 s lower
+  limit on the tick, which two of the cards mentioned, does not exist. IDs are unchanged (#173).
