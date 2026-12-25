@@ -17,6 +17,10 @@
     {
       "path": "mutants/fan_heat_added.cxf.jsonld",
       "description": "Adds the fan heat term to the sensor allowance instead of subtracting it (4.1623)."
+    },
+    {
+      "path": "mutants/absolute_coil_drop.cxf.jsonld",
+      "description": "Compares the magnitude of the difference, so that a rise counts as a drop."
     }
   ],
   "scenarios": [
@@ -24,6 +28,14 @@
       "name": "heating_state_with_the_cooling_coil_off",
       "description": "In OS#1 the cooling coil is off; 18 °C mixed air and 19 °C supply air give a net 1 °C rise. The vector does not separate fan heat from heating-coil output. The measured drop is −1 °C, so it stays clear.",
       "inputs": { "Mixed_Air_Temperature_Sensor": 18.0, "Supply_Air_Temperature_Sensor": 19.0 },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "heating_coil_warms_the_air",
+      "description": "Healthy OS#1 in cold weather: the heating coil and the fan bring 10 °C mixed air to 22 °C. The measured drop is −12 °C, far from zero and in the healthy direction, so it stays clear. A rule that looks only at the size of the difference would alarm on every unit that heats.",
+      "inputs": { "Mixed_Air_Temperature_Sensor": 10.0, "Supply_Air_Temperature_Sensor": 22.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]

@@ -47,7 +47,7 @@ energy_impact:
   affected_subsystem: AHU cooling coil, and in OS#1 the heating coil paying to undo it
   savings_range: "No generic savings range claimed; site estimate only from host-supplied supply airflow with the formula in runtime_estimation"
   climate_sensitivity: heating-dominant
-  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((mat − sat) + dTSF) — signed net sensible cooling between the two temperature sensors, with the fan-heat correction dTSF added back. supply_airflow_m3s is host-supplied (measured preferred; a design value is an assumption and must be stated). This is not cooling-coil load alone: in OS#1 an active heating coil can mask part of it, and duct heat gain between coil and sensor is unmeasured. If the quantity is not positive, no waste is claimed."
+  runtime_estimation: "waste_kw = supply_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K × ((mat − sat) + dTSF) — signed net sensible cooling between the two temperature sensors, with the fan-heat correction dTSF added back. dTSF is the fan rise between the two sensors: zero where the fan is not between them. supply_airflow_m3s is host-supplied (measured preferred; a design value is an assumption and must be stated). This is not cooling-coil load alone: in OS#1 an active heating coil can mask part of it, and duct heat gain between coil and sensor is unmeasured. If the quantity is not positive, no waste is claimed."
 emissions:
   scope: "1+2"
   method: PROXY_EMISSIONS
@@ -62,8 +62,8 @@ validation:
 verified:
   content_id: "oce:canon1:2524307b1061bd45b71921939dc5df00ced4ec367271b9b6e198455a1a97841b"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:0e42bb72753fe21b1d5cf91acafd6a7b"
-  mutants: { caught: 4, total: 4 }
+  spec_id: "spec:fnv1a128:b3a3365cd865aa207f9dfb6db7c5b6f5"
+  mutants: { caught: 5, total: 5 }
 ---
 
 ## Description
@@ -146,7 +146,8 @@ waste_kw = supply_airflow_m3s × 1.2 × 1.005 × ((mat − sat) + dTSF)
 
 Inputs the host must supply and state: supply airflow in m³/s (measured
 preferred; design airflow is an assumption), density and specific heat, and the
-fan-heat term dTSF. In OS#1 the heating coil can mask some cooling, so this is
+fan-heat term dTSF: the fan's rise between the two sensors, zero where the fan is
+not between them. In OS#1 the heating coil can mask some cooling, so this is
 net cooling, not the cooling coil's load alone. No generic percentage is
 claimed: the reference index maps leaking-valve correction to PNNL EEM-03 at
 population level, but this finding is a temperature signature and does not by
@@ -169,13 +170,15 @@ Convert only the host-estimated energy change above.
   internal variables, vectors, severity, diagnoses, or preconditions. Detection
   logic and the diagnosis list are transcribed from ASHRAE Guideline 36
   §5.16.14 FC#14 as it appears in Addendum u to Guideline 36-2018 (First Public
-  Review, 2021).
+  Review, 2021), except the sign of the fan-heat term, which follows Addendum p to
+  Guideline 36-2021.
 - **CCET and CCLT are bound to MAT and SAT.** G36 leaves the instrumentation
   open (§5.16.14.5) and Table 5.16.14.5 supplies the proxied epsilons. The
   consequence is that the rule sees the whole air path from the mixing box to
   the supply sensor: the fan is inside the measurement (handled by dTSF) and so
   is any duct heat gain between coil and sensor (not handled — it biases the
-  drop downward and makes the rule quieter). A site with dedicated coil
+  drop downward and makes the rule quieter; a duct that loses heat before the
+  supply sensor makes it louder). A site with dedicated coil
   sensors rebinds the two boundary inputs at deployment and retunes
   `coil_drop_threshold` with its own sensor errors; because the fan is then
   outside the pair, that retune also drops the dTSF term.
@@ -237,15 +240,24 @@ direction for the same 30 minutes against 3.0 °C. Both subtract the fan's rise;
 differ in how the sensor bands compose — linearly for AHU-0005 (3 + 1 − 1), in
 quadrature here — so this rule is the sharper one by 0.84 °C. At the shipped values a
 drop above 3.0 °C trips both and one between 2.1623 and 3.0 °C trips this rule alone.
-What this rule adds is its diagnosis list, which names the cooling coil and the DX
-circuit directly. In OS#2 it reports the same drops as the cold side of AHU-0008,
-which takes the fan's 1 °C off first and compares with 3.1623 °C: one event, not two.
+This rule adds those smaller drops, and OS#2 as a whole, where AHU-0005 does not
+apply. There the cold side of AHU-0008 reports the same drops, because it takes the
+fan's 1 °C off first and compares with 3.1623 °C: one event, not two.
 
-Start at the sensors, since a MAT reading high or a SAT reading low
-produces this trace with nothing wrong in the mechanical room; an active AHU-0028
-should already be suppressing the rule. Then isolate the coil and watch the drop
-disappear, and let the stuck-actuator playbook separate a failed actuator from an
-eroded seat.
+Check the threshold first. For a single-zone unit the guideline takes 0.5 °C of fan
+heat, which makes it 2.6623 °C, and a fan at low speed adds less than its design rise.
+Then the sensors, since a MAT reading high or a SAT reading low produces this trace
+with nothing wrong in the mechanical room; an active AHU-0028 should already be
+suppressing the rule. Stratified mixed air does the same without a bad sensor: in
+OS#1 at minimum outdoor air a MAT 5 °C above the true mixture, with 1 °C of heating
+and 1 °C of fan rise, reads a drop of 3.0 °C.
+
+To tell a sensor error from a leak, shut the cooling coil off at its isolation valve
+(or lock out the DX circuit) and let it warm up. If the drop goes away, the coil was
+cooling: the stuck-actuator playbook separates a failed actuator from an eroded seat.
+If it stays, the coil is not the cause; look at the two sensors, at where MAT sits in
+the mixing box and at heat lost from the duct before SAT. With both coils isolated and
+the fan running, a good pair reads SAT about one fan rise above MAT.
 
 ### Host requirements
 

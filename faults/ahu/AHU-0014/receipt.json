@@ -7,7 +7,7 @@
     "load_warnings": [],
     "load_warnings_total": 0,
     "mutants": {
-      "caught": 4,
+      "caught": 5,
       "entries": [
         {
           "content_id": "oce:canon1:b7189dfa3b29a425aedeb42580e059c993abb39d4bbf01af5ba0cca2b56a426d",
@@ -43,15 +43,15 @@
           "content_id": "oce:canon1:615aac9fa00f55b63be3971d138b9a7fd4d703fc90e1ebbf069124c9b0d91167",
           "digest": "fnv1a128:238c583d134cdda6e9f3bed88151bd0b",
           "failure": {
-            "actual": false,
+            "actual": true,
             "code": "value-mismatch",
-            "expectation": 1,
-            "expected": true,
+            "expectation": 0,
+            "expected": false,
             "output": "urn:open-control-library:bundle:ahu_0014.yFault",
-            "t": 2100.0
+            "t": 1800.0
           },
           "path": "mutants/reversed_coil_drop.cxf.jsonld",
-          "scenario": "drop_just_over_threshold",
+          "scenario": "heating_coil_warms_the_air",
           "status": "caught"
         },
         {
@@ -68,11 +68,26 @@
           "path": "mutants/fan_heat_added.cxf.jsonld",
           "scenario": "drop_just_over_threshold",
           "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:b9782f9f9fedf23b3ec210c6d43b47158639e7b0e89b8b8a7b82354cefc3852f",
+          "digest": "fnv1a128:746c622b2b3fff8cdfa85f4b3073dbaf",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0014.yFault",
+            "t": 1800.0
+          },
+          "path": "mutants/absolute_coil_drop.cxf.jsonld",
+          "scenario": "heating_coil_warms_the_air",
+          "status": "caught"
         }
       ],
       "status": "scored",
       "survived": 0,
-      "total": 4
+      "total": 5
     },
     "scenarios": [
       {
@@ -91,6 +106,27 @@
           "passed": 19
         },
         "name": "heating_state_with_the_cooling_coil_off",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 19,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 19,
+          "failed": 0,
+          "masked": 0,
+          "passed": 19
+        },
+        "name": "heating_coil_warms_the_air",
         "params": [],
         "status": "pass",
         "warnings": [],
@@ -290,21 +326,21 @@
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 190,
+        "executed": 209,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 183,
+        "checked": 202,
         "failed": 0,
         "masked": 0,
-        "passed": 183
+        "passed": 202
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 10,
-        "total": 10
+        "pass": 11,
+        "total": 11
       },
       "warnings": 0
     }
@@ -316,9 +352,9 @@
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:b1b79346cb89f627e6e2a68d12bf6b63",
+  "receipt_id": "receipt:fnv1a128:f75c049f9b7f317b71aba4d31c0018b9",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:0e42bb72753fe21b1d5cf91acafd6a7b",
+  "spec_id": "spec:fnv1a128:b3a3365cd865aa207f9dfb6db7c5b6f5",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

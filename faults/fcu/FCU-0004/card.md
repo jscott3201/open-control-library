@@ -155,11 +155,10 @@ fan there is nothing to attribute at all.
 ## Deviations
 
 - **`inactive_coil_threshold` is adopted, not transcribed.** The reference names
-  the parameter and publishes no tunables line for this card. 3.0 °C is G36's
-  composition for the same fault on an air handler — `sqrt(εSAT² + εRAT²) + ΔTSF`,
-  the form Addendum u §5.17.4.5 FC#3 uses on the same sensor pair — which gives
-  2.41 at that clause's 1 °C values and 2.98 with the ±1.4 °C-class sensors an FCU
-  typically carries. It is also the value FCU-0005 ships, because the reference
+  the parameter and publishes no tunables line for this card. 3.0 °C follows
+  `sqrt(εSAT² + εRAT²) + ΔTSF`, the form Addendum u §5.17.4.5 FC#3 uses on the same
+  sensor pair, which gives 2.41 at that clause's 1 °C values and 2.98 with the
+  ±1.4 °C-class sensors an FCU typically carries. It is also the value FCU-0005 ships, because the reference
   names one parameter for both equations. (Only FC#3's right-hand side is
   borrowed; its operands read as a drop under a description that says rise, so
   this card's sign comes from the reference's `entering_temp − leaving_temp`.)
@@ -168,10 +167,11 @@ fan there is nothing to attribute at all.
   G36's ΔTSF via AHU-0014. The fan raises the discharge and the leaking coil
   lowers it, so `rat − sat` under-reports the true coil drop by one fan rise:
   3.0 °C measured is about 4 °C of coil work, making this rule about half as
-  sensitive in coil terms as its twin. The asymmetry is real, not an authoring
-  slip; a host wanting matched sensitivity lowers this threshold by one fan-heat
-  term. AHU-0014 now subtracts the term instead of adding it, as Addendum p to
-  Guideline 36-2021 does (GitHub #208); GitHub #242 revises this card's value.
+  sensitive in coil terms as its twin. The fan makes the two directions differ,
+  and adding its term to a drop makes the difference larger; a host wanting matched
+  sensitivity lowers this threshold by one fan-heat term. AHU-0014 subtracts the
+  term, as Addendum p to Guideline 36-2021 does for the same fault on an air handler
+  (GitHub #208). This card still adds it; its value is an open question in GitHub #242.
 - **`clg_vlv_cmd = 0%` becomes `< 1.0%`.** CDL `Reals` has no equality block, and
   equality on a float from a BAS would be the wrong test anyway — controllers
   write 0.0001% and round-tripped analog values land near but not on zero. 1.0%
