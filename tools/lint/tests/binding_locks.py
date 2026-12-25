@@ -32,25 +32,32 @@ LOCKS = (
 
 
 def provided_locks(root: Path, requests: dict) -> dict:
-    """Measure the locks that exist only while the pinned Engine does not read the table."""
-    if not (root / "tools/lint/tests/binding_projection.py").exists():
-        return {}
-    from tools.lint.tests import binding_private_provided as answers
-    from tools.lint.tests import binding_provided as provided
+    """Measure the locks of the `provided` table, each in a tree that has its module.
+
+    The projection goes when the pinned Engine reads the table. The controls stay.
+    """
     from tools.lint.tests.binding_literals import digest, encoded
-    from tools.lint.tests.binding_projection import engine_request
 
     def joined(values):
         return digest(b"".join(values[k] for k in sorted(values)))
 
-    raw = {case: encoded(provided.provided_request(case)) for case in provided.CASES}
-    return {
-        "engine_reads": joined({k: engine_request(v) for k, v in requests.items()}),
-        "provided_requests": joined(raw),
-        "provided_answers": joined(
-            {case: encoded(body) for case, body in answers.envelopes(raw).items()}
-        ),
-    }
+    locks = {}
+    if (root / "tools/lint/tests/binding_projection.py").exists():
+        from tools.lint.tests.binding_projection import engine_request
+
+        locks["engine_reads"] = joined(
+            {key: engine_request(raw) for key, raw in requests.items()}
+        )
+    if (root / "tools/lint/tests/binding_provided.py").exists():
+        from tools.lint.tests.binding_private_provided import envelopes
+        from tools.lint.tests.binding_provided import CASES, provided_request
+
+        frozen = {case: encoded(provided_request(case)) for case in CASES}
+        locks["provided_requests"] = joined(frozen)
+        locks["provided_answers"] = joined(
+            {case: encoded(body) for case, body in envelopes(frozen).items()}
+        )
+    return locks
 
 
 def measure(root: Path) -> dict:

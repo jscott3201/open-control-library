@@ -12,12 +12,20 @@ subject dissent continuity x:cud:-:bool:-:---
 subject opaque continuity x:cud:-:bool:-:---
 subject underived continuity x:cu:-:bool:-:---
 subject real share x:cuqd:-:1:UNITLESS:---
+subject equipment continuity x:cesud:-:bool:-:---
+subject measured share x:cuqd:-:1:UNITLESS:---
+subject unflagged continuity x:cud:-:bool:-:---
+subject point continuity x:cud:-:bool:-:---
+subject tentative-role continuity x:csud:-:bool:-:---
 # case, subject, request edits (or -)
 case continuity continuity -
 case beside-point fan -
 case site-hits continuity hits
+case equipment-claim equipment -
 case role role -
+case tentative-role tentative-role -
 case physical-class physical -
+case parent-class point -
 case function function -
 case input-classes inputs -
 case other-text continuity text:other
@@ -26,15 +34,21 @@ case class-and-text physical text:other
 case class-dissent dissent -
 case provisional provisional -
 case provisional-and-text provisional text:other
+case unspecified unflagged -
 case class-conflict conflict -
 case class-absent opaque -
 case derivation-absent underived -
 case quantity-uncited real -
+case class-and-quantity measured -
+case scale-uncited real quantity:dimensionless scale:-
+case scale-conflict continuity scale:%
 case undeclared-input continuity undeclared
 case also-proposed continuity proposal
 case also-method continuity method
 case also-recipe continuity recipe
 case second-row continuity again
+case shared-id continuity id:ux
+case source-twice continuity cited-twice
 case empty-text continuity text:-
 case uncited-row continuity uncited
 case in-pair fan constraint:pair

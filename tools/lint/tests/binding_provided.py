@@ -33,7 +33,7 @@ NOTATION = list(rows("provided.txt"))
 SUBJECTS = unique((k, parts) for tag, k, *parts in NOTATION if tag == "subject")
 CASES = unique((k, parts) for tag, k, *parts in NOTATION if tag == "case")
 BUNDLE = "SYN-PROVIDED"
-REQUESTS_SHA256 = "4c51de6c4e8da60331a84f4629db080f83a2f00fd418c626d9e9165328c590bf"
+REQUESTS_SHA256 = "186ab9e5e05cdc2fdad52dbb30134dbd967b7adb2efb18e6f347491312c0bf71"
 
 
 def subject_file(case):
@@ -102,7 +102,7 @@ def unit_scope(host):
 
 
 def change(edit, request):
-    """Add or replace only what the case is about. Every edit is about the row `px`."""
+    """Add or replace only what the case is about: the row `px`, or the use of its input."""
     op, _, arg = edit.partition(":")
     host = request["host"]
     [row] = host["provided"]
@@ -118,6 +118,16 @@ def change(edit, request):
             ]
         )
         host["domains"].append(delivery("x", "proof"))
+    elif op in ("quantity", "scale"):
+        # A requirement of the use and its citation, or neither.
+        slot = ("quantity", "scale").index(op)
+        [use] = [use for use in host["uses"] if use[1] == path]
+        use[6][slot] = None if arg == "-" else arg
+        use[8 + slot] = [] if arg == "-" else ["fixture"]
+    elif op == "id":
+        row[0] = arg
+    elif op == "cited-twice":
+        row[3].append("g")
     elif op == "text":
         row[2][1] = "" if arg == "-" else TEXTS[arg]
     elif op == "function":

@@ -4,12 +4,16 @@ import json
 import unittest
 from collections import Counter
 from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from tools.lint.tests import binding_provided, binding_sites
 from tools.lint.tests.binding_index import pinned_equipment
 from tools.lint.tests.binding_literals import OCO, digest, encoded
+from tools.lint.tests.binding_locks import provided_locks
 from tools.lint.tests.binding_private_provided import (
+    ANSWERS_SHA256,
     DECISIONS,
     PRIVATE,
     REFUSALS,
@@ -64,7 +68,7 @@ class ProvidedControls(unittest.TestCase):
 
     def test_every_answer_agrees_with_the_review(self):
         self.assertEqual(CASES.keys(), PRIVATE.keys())
-        self.assertEqual((len(DECISIONS), len(REFUSALS)), (17, 12))
+        self.assertEqual((len(DECISIONS), len(REFUSALS)), (24, 14))
         for case in REFUSALS:
             with self.subTest(case=case):
                 subject = subject_file(case).read_bytes()
@@ -85,10 +89,17 @@ class ProvidedControls(unittest.TestCase):
                     eligible.append(case)
         self.assertEqual(
             counts,
-            {"provided": 4, "determinate": 1, "incompatible": 7, "insufficient": 6},
+            {"provided": 5, "determinate": 1, "incompatible": 9, "insufficient": 10},
         )
         self.assertEqual(
-            eligible, ["continuity", "beside-point", "site-hits", "class-dissent"]
+            eligible,
+            [
+                "continuity",
+                "beside-point",
+                "site-hits",
+                "class-dissent",
+                "equipment-claim",
+            ],
         )
 
     def test_a_wrong_expected_answer_fails(self):
@@ -135,6 +146,8 @@ class ProvidedControls(unittest.TestCase):
             "also-method": lambda r: r["host"]["methods"].clear(),
             "also-recipe": lambda r: r["host"].update(methods=[], derivations=[]),
             "second-row": lambda r: r["host"]["provided"].pop(),
+            "shared-id": lambda r: r["host"]["provided"][0].__setitem__(0, "px"),
+            "source-twice": lambda r: r["host"]["provided"][0][3].pop(),
             "empty-text": lambda r: r["host"]["provided"][0][2].__setitem__(1, "text"),
             "uncited-row": lambda r: r["host"]["provided"][0][3].append("g"),
             "in-pair": lambda r: r["host"]["constraints"].clear(),
@@ -244,6 +257,27 @@ class Projection(unittest.TestCase):
         changed["host"]["domains"].pop()
         with self.assertRaisesRegex(ValueError, "projected request digest"):
             engine_requests({**self.requests, ("AHU-0031", "base"): encoded(changed)})
+
+
+class Locks(unittest.TestCase):
+    def test_each_lock_is_measured_in_a_tree_that_has_its_module(self):
+        requests = binding_sites.frozen_requests(pinned_equipment())
+        controls = {
+            "provided_requests": binding_provided.REQUESTS_SHA256,
+            "provided_answers": ANSWERS_SHA256,
+        }
+        with TemporaryDirectory() as tmp:
+            tests = Path(tmp) / "tools/lint/tests"
+            tests.mkdir(parents=True)
+            self.assertEqual(provided_locks(Path(tmp), requests), {})
+            # The tree after the pin advance: the controls without the projection.
+            (tests / "binding_provided.py").touch()
+            self.assertEqual(provided_locks(Path(tmp), requests), controls)
+            (tests / "binding_projection.py").touch()
+            self.assertEqual(
+                provided_locks(Path(tmp), requests),
+                {"engine_reads": ENGINE_READS_SHA256, **controls},
+            )
 
 
 if __name__ == "__main__":

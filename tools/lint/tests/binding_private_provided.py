@@ -26,7 +26,7 @@ PROSE = unique(
     .read_text(encoding="utf8")
     .splitlines()
 )
-ANSWERS_SHA256 = "67e768b3896598f281adeea2d032feb29edbf72b355ead9cccb834af03a44b3e"
+ANSWERS_SHA256 = "3f79179993067d469a665c89c34d5dc38d794bf9fcd9f88bd690d781ca939fc6"
 SOFTWARE = OCO + "SoftwareSignal"
 OCCUPIED = BRICK + "Occupied_Mode_Status"
 
@@ -44,8 +44,8 @@ EXPECTED_MODE = {
     "function": OCO + "ExpectedOperatingMode",
     "inputs": [BRICK + "Occupancy_Command", BRICK + "Outside_Air_Temperature_Sensor"],
 }
-# Class, scale, QUDT unit and derivation. No claims here name equipment or a selector. Only the
-# two phrasebook entries do: 9 is the fan proof and 19 is `local_day`.
+# Class, scale, QUDT unit and derivation. `LOCATED` has the claims that also name equipment or a
+# selector, with the two phrasebook entries: 9 is the fan proof and 19 is `local_day`.
 CLAIMS = {
     "continuity": [SOFTWARE, "bool", None, computation("continuity")],
     "occupied": [OCCUPIED, "bool", None, computation("occupied")],
@@ -59,22 +59,52 @@ CLAIMS = {
     "underived": [SOFTWARE, "bool", None, None],
     "share": [SOFTWARE, "1", UNIT + "UNITLESS", computation("share")],
     "opaque": [None, None, None, None],
+    "measured": [
+        BRICK + "Damper_Position_Sensor",
+        "1",
+        UNIT + "UNITLESS",
+        computation("share"),
+    ],
+    "point": [BRICK + "Point", "bool", None, computation("continuity")],
 }
+LOCATED = {
+    "equipment": [BRICK + "Air_Handling_Unit", {"kind": "scope", "value": "site"}],
+    "tentative-role": [
+        None,
+        {
+            "kind": "component",
+            "component": BRICK + "Supply_Fan",
+            "relation": "part",
+        },
+    ],
+}
+# Keys whose claims are those of the continuity flag, but for a flag, a place or a second record.
+SAME_FLAG = (
+    "provisional",
+    "unflagged",
+    "conflict",
+    "dissent",
+    "equipment",
+    "tentative-role",
+)
 
 
 def provided_claims(key):
     if key.isdecimal():
         return claims(key, "C")
-    flag = "T" if key == "provisional" else "C"
-    word = "continuity" if key in ("provisional", "conflict", "dissent") else key
-    cls, scale, unit, method = CLAIMS[word]
-    values = [cls, None, None, scale, unit, method]
+    flag = {"provisional": "T", "unflagged": "U"}.get(key, "C")
+    cls, scale, unit, method = CLAIMS["continuity" if key in SAME_FLAG else key]
+    equipment, selector = LOCATED.get(key, [None, None])
+    values = [cls, equipment, selector, scale, unit, method]
     result = [claim(f, flag, v) for f, v in zip(FIELDS, values, strict=True)]
     if key in ("conflict", "dissent"):
         flag = key == "dissent"
         result[0][3].append([1, 1, flag, {"kind": "text", "value": OCCUPIED}])
         if key == "conflict":
             result[0][1:3] = [None, None]
+    if key == "tentative-role":
+        role = {"kind": "role", "name": "sample_gate", "binds": PROSE["pairing"]}
+        result[2][3].append([1, 1, True, role])
     return result
 
 

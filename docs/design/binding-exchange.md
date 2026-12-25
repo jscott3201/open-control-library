@@ -75,7 +75,7 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 20 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`037c75a975682fb10f554cdad0deb7ddbc5f781c536f15609eab48999e0c08f7`).
+`bcbcac272f62e0c610e565cdc7442558734635fd13996214aa3c1599e90bccd0`).
 It sends only subject, public request ([without its empty `provided` table](#the-provided-table-is-ahead-of-the-pin))
 and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 250
@@ -123,7 +123,7 @@ pin reaches that change:
   before the table existed.
 * **There are two digests.** The frozen requests and the projected ones have a lock each, and the
   report of the consumer names both. An answer envelope binds the frozen request.
-* **A table with rows is never projected.** The 29 [provided controls](#provided-controls) are
+* **A table with rows is never projected.** The 38 [provided controls](#provided-controls) are
   **not yet qualified on an Engine**. Only this document stands behind their answers. A
   [separate check](../../tools/lint/tests/binding_provided_review.py) works each answer out
   again from the frozen request and the raw records of its subject.
@@ -345,12 +345,18 @@ The table is narrow, by [owner decision](https://github.com/jscott3201/open-cont
 It is for `oco:SoftwareSignal` and its named subclasses, and only when all three hold:
 
 * the input's derivation claim is a computation with no input classes;
-* the input carries no role claim;
+* no record of the input names a role, confirmed or not;
 * no `pair`, `role` or `distinct` constraint names it.
 
 Every other input keeps the recipe path of [Derived outputs](#derived-outputs), even if the host
-computes it. `local_day` does, because it carries a role. So does a number that belongs to one
-unit, such as a design airflow.
+computes it. `local_day` does, because it carries a role.
+
+A number that belongs to one unit, such as a design airflow, keeps the recipe path too, so that the
+report says which unit it belongs to. The table cannot tell such a number from another computed
+value. Its class keeps it out: the class of a design value must not stand below
+`oco:SoftwareSignal`. [Ontology #72](https://github.com/jscott3201/open-control-ontology/issues/72)
+decides those classes. An equipment claim is no reason to refuse a row, because continuity and gate
+inputs carry one as well.
 
 ```json
 "uses": [["ux", "urn:open-control-library:bundle:syn_provided.x", null, null, null,
@@ -381,7 +387,7 @@ Every reason targets null.
 | 2. Requirements | As for any input: a Real without a cited quantity or scale, contradictory requirements. | `missing-quantity-requirement`, `missing-scale-requirement`, `fact-conflict` | `insufficient` |
 | 3. Class | The confirmed class is neither `oco:SoftwareSignal` nor a named subclass of it in the reviewed index. | `wrong-class` | `incompatible` |
 | 4. Derivation | The claim is a function, or has input classes, or its text is not exactly the row's. | `wrong-derivation` | `incompatible` |
-| 4. Role | The input carries a role claim. | `has-role` | `incompatible` |
+| 4. Role | Any record of the input names a role: confirmed, tentative or without a flag, and even if the confirmed selector is another one. | `has-role` | `incompatible` |
 | 5. | None of these. | `host-declared` | `provided`, selected `{"provided":id}` |
 
 So a row whose class passes can be `wrong-derivation` and `has-role` at once. `tentative-dissent`
@@ -394,6 +400,7 @@ The reader refuses these requests whole, as `invalid-request`, with the usual pr
 | --- | --- |
 | The computation text is empty, the row cites no source, or a constraint of any relation names the input | `malformed` |
 | Two rows name one input, or the input also has a proposal or a method. A recipe for the input needs that method, so it is refused too. | `duplicate` |
+| As for any row: its ID is also the ID of another row, triple or source, or it cites a source twice | `duplicate` |
 | The operation's tag is not `computation` | `unknown` |
 | The input has no `uses` row | `dangling` |
 
@@ -417,18 +424,24 @@ with one row `px`; `beside-point` adds the fan proof of the qualified `fan-proof
 | `beside-point` | The same beside a fan proof | `provided` and `determinate`; eligible |
 | `site-hits` | The site has a typed, owned and delivered point of the class | As `continuity`; the point is neither candidate nor fact |
 | `class-dissent` | A tentative record names another class | `provided`, `host-declared` and `tentative-dissent`; eligible |
+| `equipment-claim` | The input claims an air handling unit and `site`, and its use has no scopes | As `continuity`; `claims` cites both |
 | `role` | `local_day`, which carries a role | `incompatible`, `has-role` |
-| `physical-class` | A Brick status class | `incompatible`, `wrong-class` |
+| `tentative-role` | A confirmed component, and a role in a tentative record | `incompatible`, `has-role` and `tentative-dissent` |
+| `physical-class`, `parent-class` | A Brick status class; `brick:Point`, the parent of `oco:SoftwareSignal` | `incompatible`, `wrong-class` |
 | `function`, `input-classes`, `other-text` | A function; input classes; another text in the row | `incompatible`, `wrong-derivation` |
 | `role-and-text` | `role` with another text | `incompatible`, `has-role` and `wrong-derivation` |
 | `class-and-text` | `physical-class` with another text | `incompatible`, `wrong-class` only |
 | `class-absent`, `class-conflict` | No class; two confirmed classes | `insufficient`, `no-confirmed-mapping`; `claim-conflict` |
 | `provisional`, `provisional-and-text` | A tentative record; the same with another text | `insufficient`, `provisional` only |
+| `unspecified` | A record without the `provisional` flag | `insufficient`, `unspecified` |
 | `derivation-absent` | No derivation claim, and the use does not list it | `insufficient`, `missing-claim` |
-| `quantity-uncited` | A Real with no quantity in its use | `insufficient`, `missing-quantity-requirement` |
+| `quantity-uncited`, `scale-uncited` | A Real with no quantity in its use; one with no scale | `insufficient`, `missing-quantity-requirement`; `missing-scale-requirement` |
+| `class-and-quantity` | `quantity-uncited` with a Brick class | `insufficient`, `missing-quantity-requirement` only |
+| `scale-conflict` | The use requires `%` and the claim says `bool` | `insufficient`, `fact-conflict` |
 | `empty-text`, `uncited-row`, `in-pair`, `in-role`, `in-distinct` | The read-time conditions one by one | `malformed` |
 | `uncited-and-proposed` | Two defects | `malformed`, before `duplicate` |
 | `also-proposed`, `also-method`, `also-recipe`, `second-row` | The input is bound twice | `duplicate` |
+| `shared-id`, `source-twice` | The row has the ID of the use; it cites `g` twice | `duplicate` |
 | `function-row` | The row's tag is `function` | `unknown` |
 | `undeclared-input` | The row names an input with no use | `dangling` |
 

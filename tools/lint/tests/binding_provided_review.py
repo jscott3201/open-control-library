@@ -24,11 +24,15 @@ def refusal(request):
     constrained = {path for row in host["constraints"] for path in row[3]}
     taken = [row[0] for row in request["proposals"]] + [r[1] for r in host["methods"]]
     named = [row[1] for row in host["provided"]]
+    tables = [request["sources"], request["triples"], *host.values()]
+    ids = [row[0] for table in tables for row in table]
     found = set()
-    for _, path, (tag, text), citations in host["provided"]:
+    for key, path, (tag, text), citations in host["provided"]:
         if not text or not citations or path in constrained:
             found.add("malformed")
         if named.count(path) > 1 or path in taken:
+            found.add("duplicate")
+        if ids.count(key) > 1 or len(citations) > len(set(citations)):
             found.add("duplicate")
         if tag != "computation":
             found.add("unknown")
@@ -48,6 +52,8 @@ def declared(field, record):
                 "component": component,
                 "relation": record["relation"],
             }
+        if place := record.get("belonging"):
+            return {"kind": "scope", "value": place}
         return None
     if field == "derivation":
         if method := record.get("derivation"):
@@ -58,13 +64,16 @@ def declared(field, record):
     return None if value is None else {"kind": "text", "value": value}
 
 
-def evidence(node):
-    """Return the six claims tuples, each confirmed value, and the reasons the claims give."""
-    points = [
+def point_records(node):
+    return [
         (ordinal, json.loads(payload))
         for ordinal, (*kind, payload) in enumerate(records(node[PROPERTY]))
         if kind == ["OCE-Point", "1", "application/json"]
     ]
+
+
+def evidence(points):
+    """Return the six claims tuples, each confirmed value, and the reasons the claims give."""
     tuples, effective, gaps, dissent = [], {}, set(), set()
     for field in FIELDS:
         origins = []
@@ -86,34 +95,53 @@ def evidence(node):
     return tuples, effective, gaps, dissent
 
 
+def contradictory(node, use, effective):
+    """Say whether the use, the graph and the confirmed claims require different values."""
+    quantity, scale, unit = use[6][:3]
+    claimed = {
+        field: (effective[field] or {}).get("value") for field in ("sourceUnit", "unit")
+    }
+    return any(
+        len({value for value in slot if value is not None}) > 1
+        for slot in (
+            (quantity, node.get("S231:quantity")),
+            (scale, node.get("S231:unit"), claimed["sourceUnit"]),
+            (unit, claimed["unit"]),
+        )
+    )
+
+
 def provided_row(request, node, use, row):
     """Apply the order of the exchange: claims, requirements, class, then derivation and role."""
-    claims, effective, reasons, dissent = evidence(node)
+    points = point_records(node)
+    claims, effective, reasons, dissent = evidence(points)
     present = {field for field, *_, origins in claims if origins}
     if "class" not in present:
         reasons, dissent = {"no-confirmed-mapping"}, set()
     elif not present.issuperset([*use[5], "derivation"]):
         reasons.add("missing-claim")
-    if not reasons and node["S231:isOfDataType"] == {"@id": "S231:Real"}:
+    if not reasons:
         quantity, scale = use[6][:2]
-        if quantity is None or not use[8]:
+        real = node["S231:isOfDataType"] == {"@id": "S231:Real"}
+        if real and (quantity is None or not use[8]):
             reasons.add("missing-quantity-requirement")
-        if scale is None or not use[9]:
+        if real and (scale is None or not use[9]):
             reasons.add("missing-scale-requirement")
+        if contradictory(node, use, effective):
+            reasons.add("fact-conflict")
     decision, selected = "insufficient", None
     if not reasons:
         decision = "incompatible"
-        method, selector = effective["derivation"], effective["selector"]
         if effective["class"]["value"] != SOFTWARE:
             reasons.add("wrong-class")
         else:
-            if method != {
+            if effective["derivation"] != {
                 "kind": "computation",
                 "computation": row[2][1],
                 "inputs": [],
             }:
                 reasons.add("wrong-derivation")
-            if selector is not None and selector["kind"] == "role":
+            if any("role" in record for _, record in points):
                 reasons.add("has-role")
     if not reasons:
         reasons, decision, selected = (
