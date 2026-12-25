@@ -71,11 +71,14 @@ reaches the actuator at all. This is the chapter's one template rule —
 `actuator_cmd` and `actuator_pos` are a command/feedback pair the host binds per
 actuated device, so a typical AHU carries three instances (outdoor air damper,
 heating valve, cooling valve). Severity 2 because a stuck actuator defeats
-whatever sequence commands it. The rules that read temperatures show the symptom: a
-cooling valve stuck open in AHU-0014, a heating valve stuck open in AHU-0015, an
-outdoor air damper stuck open in AHU-0021 or AHU-0030. When one of them fires alongside
-this rule on the same device, this one is naming the cause. AHU-0016, AHU-0017 and
-AHU-0025 read commands, so a stuck valve or damper does not raise them by itself.
+whatever sequence commands it. The rules that read temperatures show the symptom. A
+cooling valve stuck open shows in AHU-0014 and a heating valve stuck open in AHU-0015,
+but only while the other coil is idle or with sensors around that coil; otherwise
+stroke the valve. An outdoor air damper stuck open shows in AHU-0021, and in AHU-0030
+while the unit heats. One stuck shut shows in AHU-0010, while the unit cools with the
+damper commanded to 100%. When one of them fires alongside this rule on the same
+device, this one is naming the cause. AHU-0016, AHU-0017 and AHU-0025 read commands,
+so a stuck valve or damper does not raise them by itself.
 
 ## Detection Logic
 

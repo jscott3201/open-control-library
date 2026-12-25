@@ -533,13 +533,13 @@ content ID covers. No request moved in any other field. The 98 envelopes, the re
 the dictionary listing digest moved with them. Every other request is byte-identical, and so are the
 other 162 answer bodies and the provided controls. The baseline answer digest is now `91f12e39`.
 
-For #365, which corrects the preconditions and the causes on 14 air handler cards, the script
+For #365, which corrects the preconditions and the causes on 15 air handler cards, the script
 reproduced every committed lock on base `2646554c`. On the branch the `base` requests of AHU-0002,
 AHU-0009, AHU-0011, AHU-0016, AHU-0018, AHU-0019, AHU-0020, AHU-0025, AHU-0026, AHU-0028, AHU-0030,
-AHU-0031, AHU-0037 and AHU-0038 moved on `c` alone, and so did the 14 fan scenarios on AHU-0031,
-which cite its card. The 28 envelopes and the registry digest moved with them. Every other request
-is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline answer
-digest is still `91f12e39`).
+AHU-0031, AHU-0034, AHU-0037 and AHU-0038 moved on `c` alone, and so did the 14 fan scenarios on
+AHU-0031, which cite its card. The 29 envelopes and the registry digest moved with them. Every other
+request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
+answer digest is still `91f12e39`).
 
 ## Re-freezes
 
@@ -645,9 +645,9 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `3ed6b591719e8f6b0a093762ddd669855a965c85cac5da76cb1988113989418c` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `dab97b5ab0b823e92c2b121c397bb17af3ee4a65b4c2f0a90c4f0c60ce315871` |
-| 165 private answer envelopes | `57bba0e674010b91b35e21908e98e17e802e4be21a0e6670100d5f7a7bfd6578` |
+| 165 complete requests, as frozen | `cfc0e46e07cd541d5f0ab5d5ea143d4653760113ed8ae8d147dc95444bc639a8` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `984f4fecbc09a7babe418c3d36743611268c3cdf81ed5594c67f01256b087453` |
+| 165 private answer envelopes | `c65a92cf72b34a6a5a04a5a2994185f47a694b0428acf3a573b7e942bc1d8f70` |
 | 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
 | Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 

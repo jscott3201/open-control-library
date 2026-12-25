@@ -26,7 +26,7 @@ suppressed_by: []
 related: [AHU-0017, AHU-0030]
 playbooks: [economizer-failure]
 operating_states: "OS#3 (mechanical cooling with 100% outdoor air) — host-gated. The actuator half of that signature, a modulating cooling coil with the OA damper open, is also tested in-rule by clgOn and dmprHigh; the mode determination itself is the host's."
-preconditions: "Supply fan running, and the unit must have a return-air path — a 100%-outdoor-air or makeup-air unit has no changeover to miss and reads as a permanent fault. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy. Hosts also gate on the quality of the OAT sensor this rule reads. Outdoor air must read above return air, so a sensor that reads high creates this alarm with the economizer working correctly (diagnosis 5), and one that reads low hides the fault or makes yTempDeltaOk false. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running, and the unit must have a return-air path — a 100%-outdoor-air or makeup-air unit has no changeover to miss and reads as a permanent fault. Bind the rule only to a unit that changes over on dry-bulb temperature. On a unit that changes over on enthalpy, the damper can be open on purpose in dry outdoor air that is warmer than return air: at 31 °C against 23 °C return air a healthy one alarms after 30 minutes. If this is not known, the verdict is NO_EVAL. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy. Hosts also gate on the quality of the OAT sensor this rule reads. Outdoor air must read above return air, so a sensor that reads high creates this alarm with the economizer working correctly (diagnosis 5), and one that reads low hides the fault or makes yTempDeltaOk false. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Return_Air_Temperature_Sensor
@@ -164,8 +164,8 @@ or make the rule read it as past changeover:
    drifted), so outdoor air still looks worth importing. The alarm shows it only
    when this rule reads another sensor: on a shared one the low reading also hides
    the fault
-4. A changeover device — dry-bulb or enthalpy switch — failed in its
-   "economize" state, a single point of failure with no other symptom
+4. A changeover device — a dry-bulb switch — failed in its "economize" state, a single
+   point of failure with no other symptom
 5. The OAT sensor this rule reads is reading high — over a warm roof, in the sun,
    or drifted. A false alarm: outdoor air is not past changeover, and the open
    damper is correct
@@ -175,8 +175,8 @@ A freeze-protection or mixed-air low-limit loop is not on this list: it closes t
 outdoor-air damper, so it hides this fault for as long as it acts.
 
 A damper commanded to minimum but mechanically stuck open never raises
-`oa_dmpr_cmd` and is invisible here — that is AHU-0020 and AHU-0028
-territory, recorded as a blind spot under Deviations.
+`oa_dmpr_cmd` and is invisible here — that is AHU-0020 and AHU-0021 territory, and
+AHU-0030 while the unit heats, recorded as a blind spot under Deviations.
 
 ## Energy Impact
 EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION. The sensible-load
@@ -245,9 +245,9 @@ emissions rate (MOER) for those hours.
   false `yFault` under a false `yTempDeltaOk` means "unknown", not "healthy".
 - `delta_min` ships at 6.0 °C, the value of AHU-0006 and AHU-0017, not APAR's
   5.6 °C. The cost is coverage: with return air at 22 °C, a damper left open in 23
-  to 28 °C weather is not judged here (AHU-0037 has no such gate and still answers
-  there). A site may lower it on both cards once it has compared the two sensors,
-  but not below their combined error.
+  to 28 °C weather is not judged here, nor by AHU-0037, whose host gate uses the same
+  difference. A site may lower it on AHU-0017, AHU-0034 and AHU-0037 together once it
+  has compared the two sensors, but not below their combined error.
 - All four comparisons are strict (`>`); neither source specifies boundary
   behaviour, and the engine's `Reals` comparisons are strict in any case. Readings
   in tenths of a degree can land just above the limit: 33.2 − 27.2 is

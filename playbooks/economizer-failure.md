@@ -33,26 +33,35 @@ shut. AHU-0034 and AHU-0037 read the damper command. AHU-0021 and AHU-0030 read 
 outdoor air fraction from three temperatures, and a command at minimum does not clear
 them. RTU-0005 is the same finding on a rooftop unit.
 
-1. Rule out a reason for the air: demand ventilation above the design minimum, a purge
-   or a flush. The cards say which of these the host leaves out.
+1. Rule out a reason for the air: demand ventilation above the design minimum, a purge,
+   a flush, or an economizer that changes over on enthalpy and is open in dry, warm air.
+   AHU-0034 and AHU-0037 do not fit a unit of that last kind. The cards say which of
+   these the host leaves out. With demand ventilation, check the CO2 sensor too: one that
+   is stuck high opens the damper, and AHU-0037 takes that for the active minimum.
 2. AHU-0021 and AHU-0030: check the MAT sensor. With −5 °C outdoors and 22 °C return
    air, one that reads 3 °C low adds 0.11 to the fraction, and a clear AHU-0028 does
    not rule it out.
 3. Look at the damper command while the rule alarms.
    - **Above minimum** (always so for AHU-0034 and AHU-0037): the sequence asks for the
      air, and the fix is at a desk. Check in this order: the minimum position setpoint,
-     raised after a complaint; an override left in place; the changeover limit or
-     switch (Step 2, item 2); the outdoor sensor of the controller, reading low.
+     raised after a complaint; an override left in place; an enable with no way to switch
+     off; the changeover limit or switch (Step 2, item 2); the outdoor sensor of the
+     controller, reading low.
+     Skip the first for an AHU-0037 alarm where a point publishes the minimum: a command
+     at that minimum does not alarm, so compare the point with the design at another
+     time. A limit or a sensor makes AHU-0034 or AHU-0037 alarm only if it is wrong by
+     more than the difference at which these rules are judged. A smaller error leaves
+     them quiet, so their silence does not clear either.
    - **At minimum:** command the damper shut for a few minutes and watch MAT. If it
      goes to the return air temperature, the damper works and the minimum position lets
      in more air than the design: correct the setting. If it does not, go on site: linkage
      and actuator (Step 3, items 1 to 3), then blade seals (Step 3, item 5). If the
      damper is truly shut and tight, measure building pressure: an exhaust fan that is
      too large draws outdoor air in.
-4. Confirm in weather that the rule can judge: outdoor and return air more than 6 °C
-   apart, for AHU-0034 and AHU-0037 with outdoor air the warmer, and for AHU-0030 with
-   the heating coil on. Count a clear result only after a full `alarm_delay` (30 min) of
-   that. Step 4 is for a damper that stayed shut.
+4. Confirm in weather that the rule can judge: outdoor and return air as far apart as
+   its card asks, for AHU-0034 and AHU-0037 with outdoor air the warmer, and for
+   AHU-0030 with the heating coil on. Count a clear result only after a full
+   `alarm_delay` (30 min) of that. Step 4 is for a damper that stayed shut.
 
 ## Step 2 — Remote fix
 

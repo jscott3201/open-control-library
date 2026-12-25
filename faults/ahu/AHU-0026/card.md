@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0018, AHU-0017]
 playbooks: [after-hours-operation]
 operating_states: all
-preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy. This input is the schedule itself, so the rule finds a unit that does not follow it, and a schedule that is itself wrong stays invisible: a unit on a 24-hour schedule reads occupied all night and never alarms. Exclude the runs that open the damper outside the schedule on purpose: a morning warm-up purge, a scheduled pre-occupancy flush, a night purge, and economizer cooling while the controller calls for cooling and outdoor air is cooler than return air. The host needs to know which of these the unit has, when each one is running, and the longest time that the site allows for each, as on AHU-0018. While such a run is inside its longest time the verdict is NO_EVAL; after that the rule is judged again. A warm-up, cool-down or setback run without outdoor air is not excluded, because its damper belongs shut. A timed tenant override is NO_EVAL until it ends, because people are there; one without an end is a manual hold and stays judged. If the host does not know whether such a run or override is under way, or no longest time is entered, the verdict is NO_EVAL. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it cannot run with the damper shut."
+preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy. This input is the schedule itself, so the rule finds a unit that does not follow it, and a schedule that is itself wrong stays invisible: a unit on a 24-hour schedule reads occupied all night and never alarms. Exclude the runs that open the damper outside the schedule on purpose: a morning warm-up purge, a scheduled pre-occupancy flush, a night purge, and economizer cooling while the controller calls for cooling and outdoor air is cooler than return air. The host needs to know which of these the unit has, when each one is active, and the longest time that the site allows for each, as on AHU-0018. A run starts in an unoccupied period when the damper is open and one of these states is reported. It goes on until the damper command is at or below oa_closed_threshold or occupancy begins. A flag that drops out, a fan that stops, or one state after another does not start a new run; where states follow each other, the longest time entered among them counts. While such a state is active and its run is inside the longest time, the verdict is NO_EVAL; after that the rule is judged again, whatever the flag says. A purge or flush before occupancy that cannot be read can only run within its longest time before the next occupied period: the verdict is NO_EVAL in that window, and the rule is judged for the rest of the night. A night purge or economizer cooling that cannot be read is NO_EVAL throughout. So is a unit for which it is not known which of these runs it has, or for which a longest time is missing. A warm-up, cool-down or setback run without outdoor air is not excluded, because its damper belongs shut. A timed tenant override is NO_EVAL until it ends, because people are there; the host takes the end from the override itself. One without an end is a manual hold and stays judged. If the host cannot tell whether an override is active, the verdict is NO_EVAL. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it cannot run with the damper shut."
 points:
   - Fan_On_Off_Status__Supply_Fan
   - Occupancy_Command
@@ -175,15 +175,30 @@ schedule staleness; command vs position/flow evidence.
 
 **Evidence.** oa_dmpr_cmd is a command: "damper not closed" as a device finding
 needs position feedback (AHU-0020), outdoor-air flow, or a MAT signature beyond
-it. Schedule source/freshness and independent fan proof as on AHU-0018. The planned
-runs are recorded as there: the point or the hours that show each one, and its longest
-time.
+it. Schedule source/freshness and independent fan proof as on AHU-0018.
+
+**What the site needs.** Settle these at commissioning. They decide whether this rule
+can give a verdict on the unit at all.
+
+- Which runs open the damper on purpose. A run that the unit does not have never blocks
+  the rule.
+- For each one, the point or the hours that show when it is active, and its longest time.
+  A purge or flush before occupancy without either still leaves the rest of the night
+  judged, as on AHU-0018. A night purge or economizer cooling without either keeps the rule silent on
+  this unit for good.
+- Tenant overrides: not possible on this unit, or a point that reports one and its end.
 
 **State.** Unknown/stale schedule → NO_EVAL and persistence restarts on
 recovery, and the same for an excluded run or a tenant override. A damper that is
 still open when it ends, or when its longest time is over, alarms 15 minutes later.
+Keep one clock for each run, as on AHU-0018, but here only a damper command back at or
+below `oa_closed_threshold` or the start of occupancy stops it. A tenant override that
+ends days from now keeps the rule silent until then. Limit its length in the controller:
+the [after-hours-operation](../../../playbooks/after-hours-operation.md) playbook allows
+2 hours.
 Invalid samples are not fed and break continuity (timers restart on
 recovery); rebinding starts a new instance.
 
 **Verdict.** FAULT only in a fresh unoccupied window with the fan proven
-running, outside the excluded runs and any timed tenant override.
+running, outside the excluded runs and any timed tenant override. Show with NO_EVAL
+which run or fact is the reason, for example "night purge status not readable".

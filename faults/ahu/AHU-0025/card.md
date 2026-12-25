@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0016]
 playbooks: [simultaneous-hc]
 operating_states: "all (fan running)"
-preconditions: "Supply fan running — a coil lockout only matters while the unit moves air. The OAT reading must be trustworthy: a biased outdoor sensor produces this exact signature with no lockout defect present (diagnosis 4), so hosts should gate on OAT data quality. Exclude the states that AHU-0016 excludes: freeze protection, valve exercise, commissioning tests, and intentional cooling with reheat to dry the air. The host needs to know which of these the unit has and when each one runs, from the controller's mode or status point, and for a test from the people who run it; it must not infer them from the valve commands. The cooling half also needs an airside economizer in service: without one, the cooling coil is the only way to cool a core zone in cold weather. The host needs that fact about the unit. While the unit has no airside economizer, while the site has switched it off, or while this is not known, the verdict is NO_EVAL whenever OAT is below cooling_lockout_temp. The heating half does not need it and stays judged. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan proven running — a coil lockout only matters while the unit moves air. The OAT reading must be trustworthy: a biased outdoor sensor produces this exact signature with no lockout defect present (diagnosis 4), so hosts should gate on OAT data quality. The states that AHU-0016 leaves out are left out here too, decided for each state in the same order, but each blocks only the half that it can affect. Freeze protection blocks the cooling half only, because it can open the cooling valve in cold weather, while the heating half judges warm weather. Where it cannot be read, the limit, the hold time and the rule for a protection that stays on until somebody resets it are those of AHU-0016. Reheat to dry the air blocks both halves while it is active. Reheat to dry the air that cannot be read blocks both halves throughout. Valve exercise blocks both halves while it is active, and throughout where it has neither a status nor a schedule. A commissioning test blocks both halves where the people who run it log it; a missing log does not block the rule. The host must not infer any of these states from the valve commands. The cooling half also needs an airside economizer in service: without one, the cooling coil is the only way to cool a core zone in cold weather. While the unit has no airside economizer, while the site has switched it off, or while this is not known, the verdict is NO_EVAL whenever OAT is below cooling_lockout_temp. A unit that takes in outdoor air only is the exception and stays judged there, because the air it moves is already cold. The heating half does not need an economizer and stays judged. A unit that by design heats its supply air to a neutral temperature needs heating_lockout_temp raised to that temperature first: at the default of 18 °C a healthy one that heats at 19 °C outdoors alarms after 30 minutes. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Valve_Position_Command__Heating_Valve
   - Valve_Position_Command__Cooling_Valve
@@ -158,7 +158,9 @@ electricity (MOER). Convert only the host-validated fuel/kWh change above.
   encoded in the block graph, as in AHU-0016. The reference asks for a running fan
   and a trustworthy OAT. The excluded states and the economizer are library
   additions ([#365](https://github.com/jscott3201/open-control-library/issues/365)):
-  without them a unit that works as designed alarms after 30 minutes.
+  without them a unit that works as designed alarms after 30 minutes. The heating half
+  is judged during freeze protection, so a heating valve that a protection still holds
+  open at 25 °C outdoors alarms, as it should.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load still waits out the full
   30 minutes instead of alarming on the first tick after a controller restart.
@@ -186,15 +188,37 @@ biased oat vs true lockout failure; command vs independent valve evidence.
 the outdoor lockout, not that a valve is stuck/leaking — that needs position
 feedback (AHU-0020), coil ΔT (AHU-0014/0015), or flow proof recorded alongside.
 oat identity/quality is a binding record (a biased sensor manufactures the
-signature). Record whether the unit has an airside economizer. It is in service
-unless the site has switched it off, for repair or by design. A cooling coil served
-by a waterside economizer does not count as one.
+signature).
+
+**What the site needs.** Settle these at commissioning. They decide which half of this
+rule can give a verdict on the unit at all.
+
+- Both halves: proof that the supply fan runs and a good outdoor air temperature.
+- Both halves: reheat to dry the air is not on the unit, or a point reports it. Valve
+  exercise is not on the unit, or a point reports it, or its schedule is known. Otherwise
+  the whole rule stays silent on this unit for good.
+- Cooling half: freeze protection is not on the unit, or a point reports it, or the site
+  enters the limit and the hold time of AHU-0016. One that stays on until somebody resets
+  it while the fan runs needs the point.
+- Cooling half: whether the unit has an airside economizer, or takes in outdoor air only.
+  An economizer is in service unless the site has switched it off, for repair or by
+  design. A cooling coil served by a waterside economizer does not count as one.
+- Heating half: the supply temperature that a unit for neutral air is designed for.
+- A log of commissioning tests. Without one the rule is still judged, and a test of 30
+  minutes on the wrong side of a lockout alarms.
 
 **State.** Eligibility loss (gate or invalid/stale samples)
 withholds the verdict and discards persistence; the full delay re-runs on
-resumption. Rebinding starts a new instance; state is never carried across.
+resumption. Rebinding starts a new instance; state is never carried across. A state that
+never ends hides this fault, such as a drying mode held on by a failed humidity sensor,
+and in the cooling half a freeze protection that stays on with the fan running. An
+economizer that was switched off and never put back is not found by this rule: the
+cooling half stays silent.
 
-**Verdict.** Fan unproven or oat quality unknown → NO_EVAL. Excluded state active,
-or not known → NO_EVAL. No airside economizer in service, or not known → NO_EVAL
-below `cooling_lockout_temp` only: the two halves never overlap in OAT, so the
-heating half loses nothing.
+**Verdict.** Fan unproven or oat quality unknown → NO_EVAL. Reheat, valve exercise or
+a logged test active, or one of the first two not known → NO_EVAL. Below
+`cooling_lockout_temp` only: freeze protection active or possible, or no airside
+economizer in service and not a unit with outdoor air only → NO_EVAL. The two halves
+never overlap in OAT, so the heating half loses nothing by these. Show with NO_EVAL
+which state or fact is the reason, for example "freeze protection status not readable"
+or "no airside economizer in service".

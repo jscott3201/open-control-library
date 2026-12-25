@@ -26,7 +26,7 @@ suppressed_by: []
 related: [AHU-0021, AHU-0030, AHU-0006, AHU-0034]
 playbooks: [economizer-failure]
 operating_states: "occupied, supply fan running — host-gated. Whether outdoor conditions favor economizing is not a host mode here: it is tested in-rule from oat and rat. Unoccupied hours belong to AHU-0026, where the damper expectation is closed rather than minimum."
-preconditions: "Supply fan running, and the unit past its start-up transient — a morning warm-up purge or a scheduled pre-occupancy flush opens the damper by design and needs a host NO_EVAL, not a fault. min_damper_sp must be set to the unit's own commissioned minimum damper position before deployment: the default 20% minimum gives a strict threshold of 30%. A command at 30% does not alarm; a higher commissioned minimum left unconfigured can cause a false alarm during unfavorable conditions. The verdict is also NO_EVAL while outdoor and return air are no more than 6.0 °C apart, the limit of AHU-0017 and AHU-0034 (their delta_min; use the site's value if it has changed that one). The graph has no output for this, so the host computes |oat − rat| from this rule's own inputs. Where the active minimum position moves and can rise above min_damper_sp × excess_damper_multiplier (demand ventilation, a ventilation reset, a minimum that follows fan speed), the host needs its present value: from a point that publishes it, or else from a short table over a named point, such as fan speed. A command above the rule's line but no more than 0.5% above the active minimum is at minimum, and the verdict is NO_EVAL. A unit whose minimum moves in this way without either source, or a unit for which this is not known, is NO_EVAL throughout. OAT sensor quality is a host gate: when this rule reads another sensor than the controller, its own sensor reading high makes this alarm out of a working economizer. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it has no minimum position to hold. The rule reads the damper command, so it is silent on a damper commanded to minimum and stuck open — that is AHU-0020, and AHU-0021 or AHU-0030 by the outdoor air fraction. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Bind the rule only to a unit that changes over on the difference between the outdoor and return dry-bulb temperatures. On a unit that changes over on enthalpy or at a fixed temperature, the damper can be open on purpose in outdoor air that is warmer than return air: in dry air at 31 °C against 23 °C return air, a healthy enthalpy changeover alarms after 30 minutes. If this is not known, the verdict is NO_EVAL throughout. Supply fan running, and the unit past its start-up transient — a morning warm-up purge or a scheduled pre-occupancy flush opens the damper by design and needs a host NO_EVAL, not a fault. min_damper_sp must be set to the unit's own commissioned minimum damper position before deployment: the default 20% minimum gives a strict threshold of 30%. A command at 30% does not alarm; a higher commissioned minimum left unconfigured can cause a false alarm during unfavorable conditions. The verdict is also NO_EVAL while outdoor and return air are no more than 6.0 °C apart, the limit of AHU-0017 and AHU-0034 (their delta_min; use the site's value if it has changed that one). The graph has no output for this, so the host computes |oat − rat| from this rule's own inputs. Where the active minimum position moves and can rise above min_damper_sp × excess_damper_multiplier (demand ventilation, a ventilation reset, a minimum that follows fan speed), the host needs its present value: from a point that publishes it, or else from a short table over a named point, such as fan speed. A command above the rule's line but no more than 0.5% above the active minimum is at minimum, and the verdict is NO_EVAL. A unit whose minimum moves in this way without either source, or a unit for which this is not known, is NO_EVAL throughout. OAT sensor quality is a host gate: when this rule reads another sensor than the controller, its own sensor reading high makes this alarm out of a working economizer. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it has no minimum position to hold. The rule reads the damper command, so it is silent on a damper commanded to minimum and stuck open — that is AHU-0020, and AHU-0021 or AHU-0030 by the outdoor air fraction. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Return_Air_Temperature_Sensor
@@ -48,7 +48,7 @@ params:
   temp_deadband:
     default: 1.0
     unit: "°C"
-    description: Margin by which outdoor air must beat the changeover point before economizing counts as favorable. It gives the comparison its direction. Its size has no effect where the host judges the rule, more than 6.0 °C from return air (see preconditions). PNNL-27338 §3.1's own value is 1 °F — see Deviations
+    description: Margin by which outdoor air must beat the changeover point before economizing counts as favorable. It gives the comparison its direction. Its size has no effect where the host judges the rule, further from return air than the limit in the preconditions. PNNL-27338 §3.1's own value is 1 °F — see Deviations
     cxf: ddbUnfav.t
   alarm_delay:
     default: 1800.0
@@ -59,7 +59,7 @@ energy_impact:
   affected_subsystem: AHU mechanical cooling energy, from outdoor air imported above the ventilation minimum while outdoor air is no cheaper than return air
   savings_range: "No generic savings range claimed; PNNL-27338 §3.4 publishes no annual percentage for this fault (see Energy Impact)"
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "excess_clg_kw = (oa_dmpr_cmd − min_damper_sp)/100 × supply_airflow × ρ·cp × (oat − rat) — the sensible load imported above the ventilation minimum, with supply_airflow a host value rather than a point of this rule. PNNL-27338 §3.4 prices each event from measured temperatures with a (mat − oat) term plus fan-speed/efficiency inputs this rule does not bind; that term is differently signed from the (oat − rat) term above (mat lies between oat and rat, so mat − oat carries rat − oat’s sign, opposite to oat − rat) and is not reproduced here as the same quantity. These are sensible proxies; damper command does not measure outdoor-air fraction. The first expression is signed and can be negative below RAT or zero at equality while the rule is active; latent load is not measured"
+  runtime_estimation: "excess_clg_kw = (oa_dmpr_cmd − active_min)/100 × supply_airflow × ρ·cp × (oat − rat) — the sensible load imported above the ventilation minimum, with active_min the minimum position in force at the time (min_damper_sp where it never moves), and with active_min and supply_airflow host values rather than points of this rule. PNNL-27338 §3.4 prices each event from measured temperatures with a (mat − oat) term plus fan-speed/efficiency inputs this rule does not bind; that term is differently signed from the (oat − rat) term above (mat lies between oat and rat, so mat − oat carries rat − oat’s sign, opposite to oat − rat) and is not reproduced here as the same quantity. These are sensible proxies; damper command does not measure outdoor-air fraction. The first expression is signed and can be negative below RAT or zero at equality while the rule is active; latent load is not measured"
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -115,21 +115,29 @@ which rides out the damper stroke and the minutes either side of changeover;
 
 PNNL-27338 §3.4 emits a diagnostic message rather than a fault set, so this list
 is authored from the mechanisms that hold an OA damper *command* above minimum
-when nothing favors economizing:
+when nothing favors economizing. The host judges the rule only beyond the temperature
+difference in the preconditions, called the margin below, and only above the active
+minimum. That hides some of these causes, so each one says when the alarm can show it:
 
-1. Minimum position parameter set well above the ventilation design minimum —
-   dialled up during a complaint or a commissioning shortcut, and a $0 desk fix.
-   Check it before anything else.
+1. Minimum position set well above the ventilation design minimum — dialled up during
+   a complaint or a commissioning shortcut, and a $0 desk fix. Check it before anything
+   else. Shown where the host has the minimum from commissioning, as one number or a
+   table. Not shown where a point publishes it: a minimum raised at its source is then
+   the active minimum, so compare that point with the design by hand
 2. Economizer enable with no disable path: the sequence opens on a favorable
-   comparison and never re-tests it
-3. Changeover setpoint or high limit left at a factory default that does not fit
-   the climate
-4. A changeover device — dry-bulb or enthalpy switch — failed in its
-   "economize" state, a single point of failure with no other symptom
+   comparison and never re-tests it. Shown in weather beyond the margin
+3. Changeover limit set too high. Shown only if it is too high by more than the margin
+4. A changeover device — a dry-bulb switch — failed in its "economize" state, a single
+   point of failure with no other symptom. Shown in weather beyond the margin
 5. OAT sensor of the controller reading low, so outdoor air still looks worth
-   importing. The alarm shows it only when this rule reads another sensor: on a
-   shared one the low reading also hides the fault
-6. An override left in place after service (AHU-0027 finds the flag itself)
+   importing. Shown only if it reads low by more than the margin, and only when this
+   rule reads another sensor: on a shared one the low reading also hides the fault
+6. An override left in place after service (AHU-0027 finds the flag itself). Shown in
+   weather beyond the margin
+
+A CO2 sensor stuck high is not on this list. With demand ventilation it raises the
+published minimum, to 100% at worst, and a damper that is wide open for no reason is then
+at its active minimum.
 
 A freeze-protection or mixed-air low-limit loop is not on this list: it closes the
 outdoor-air damper, so it hides this fault for as long as it acts.
@@ -146,18 +154,17 @@ defaults the rule sees a high damper *command* when outdoor air is less than
 sensible-load proxy is:
 
 ```
-excess_clg_kw = (oa_dmpr_cmd − min_damper_sp)/100 × supply_airflow × ρ·cp × (oat − rat)
+excess_clg_kw = (oa_dmpr_cmd − active_min)/100 × supply_airflow × ρ·cp × (oat − rat)
 ```
 
-with volumetric airflow (m³/s), density and specific heat supplied by the
-host. Preserve the sign: the term is zero at equal temperatures and can be
+with `active_min` the minimum position in force at the time (`min_damper_sp` where it
+never moves) and with volumetric airflow (m³/s), density and specific heat supplied by
+the host. Preserve the sign: the term is zero at equal temperatures and can be
 negative while the graph still alarms, in which case no cooling waste is claimed.
-Where the host judges the rule, outdoor air is more than 6 °C warmer than return air
-and the term is positive. The graph measures neither outdoor-air fraction nor latent
-load, and
-the alarm can occur with no mechanical cooling running. PNNL-27338 §3.4
-publishes no annual percentage for this fault. Cooling-dominant and sharply
-seasonal.
+Where the host judges the rule and it alarms, outdoor air is the warmer and the term
+is positive. The graph measures neither outdoor-air fraction nor latent load, and the
+alarm can occur with no mechanical cooling running. PNNL-27338 §3.4 publishes no
+annual percentage for this fault. Cooling-dominant and sharply seasonal.
 
 ## Emissions Impact
 Scope 2, PROXY_EMISSIONS, MEDIUM confidence; no annual figure is claimed (the
@@ -187,8 +194,8 @@ for those hours.
   branches.** §3.4's prose is written around the dry-bulb case, and AHU-0017
   and AHU-0034 encode only the differential comparison; this card does the
   same, with `temp_deadband` unchanged. The fixed high-limit branch §3.1
-  defines is a source limitation, not encoded here, and a unit that changes
-  over only on a fixed temperature is out of scope for this rule.
+  defines is a source limitation, not encoded here. A unit that changes over at a fixed
+  temperature or on enthalpy is out of scope for this rule, as the preconditions say.
 - **`min_damper_sp` × `excess_damper_multiplier` ships as two parameters, not one
   30% threshold.** PNNL publishes the minimum as the site value and the excess
   threshold as its derivative; collapsing them makes a site with a 30% minimum
@@ -203,10 +210,10 @@ for those hours.
   the delay. Persistence is the house form and the stricter of the two.
 - **`temp_deadband` ships at 1.0 °C, not PNNL's 1 °F (0.56 °C).** The value is
   AHU-0017's and AHU-0034's, and the unfavorable and favorable gates both exclude
-  equality at their common boundary. All three are judged only above 6.0 °C, those two
-  by their `delta_min` and this one by its host gate, so the size of the deadband has no
-  effect there. Sharing the number is worth more than half a degree of fidelity to a
-  threshold PNNL itself calls adjustable.
+  equality at their common boundary. All three are judged only at a larger difference,
+  those two by their `delta_min` and this one by its host gate, so the size of the
+  deadband has no effect there. Sharing the number is worth more than half a degree of
+  fidelity to a threshold PNNL itself calls adjustable.
 - **No evaluability output.** AHU-0021 and AHU-0030 publish `yTempDeltaOk`
   because their quotient becomes meaningless as `|oat − rat|` shrinks, and this
   rule has no quotient. AHU-0017 and AHU-0034 publish it because sensor error can
@@ -257,18 +264,19 @@ for those hours.
 
 ## Notes
 
-AHU-0021, AHU-0030 and this rule look for excess outdoor air, and all three are
-judged only while outdoor and return air are more than 6 °C apart. AHU-0021 and
-AHU-0030 infer the fraction from `(mat − rat) / (oat − rat)`. This rule reads the
-damper command, and speaks only where outdoor air is the warmer of the two. There
-both forms can evaluate, but a high command alone does not establish excess measured
-fraction: PNNL-27338 §3.5 runs the raw damper test beside its OAF check against the
-same 30% line and reports both causes when both trip. In genuine free-cooling
-weather this rule is silent by construction.
+AHU-0021, AHU-0030 and this rule look for excess outdoor air, and all three are judged
+only while outdoor and return air are far enough apart. AHU-0021 and AHU-0030 infer
+the fraction from `(mat − rat) / (oat − rat)`, AHU-0030 only while the unit heats.
+This rule reads the damper command, and speaks only where outdoor air is the warmer of
+the two. There both forms can evaluate, but a high command alone does not establish
+excess measured fraction: PNNL-27338 §3.5 runs the raw damper test beside its OAF
+check against the same 30% line and reports both causes when both trip. In genuine
+free-cooling weather this rule is silent by construction.
 
-The difference gate costs coverage. With return air at 23 °C, a damper left open while
-outdoor air is between 22 and 29 °C is judged by none of these rules, although at the
-upper end the outdoor air is a real load.
+The difference gate costs coverage. A damper left open in outdoor air that is warmer
+than return air by less than the margin is judged by none of these rules, although that
+air is a real load. A changeover limit or a controller sensor that is wrong by less than
+the margin is therefore never found.
 
 Check the minimum-position parameter before sending anyone to the roof, then
 command the damper to minimum and watch it move. If the command changes and the
@@ -285,10 +293,18 @@ only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
 flush/warm-up exclusion; minimum commissioning; command vs measured position.
 
+**What the site needs.** Settle these at commissioning. They decide whether this rule
+can give a verdict on the unit at all.
+
+- Which quantity the economizer changes over on. Only a difference of dry-bulb
+  temperatures fits this rule.
+- `min_damper_sp`, and whether the minimum position ever moves above the rule's line.
+- For one that moves, the point that publishes it, or the table and the point it is read
+  against. Without either the rule stays silent for good.
+
 **Evidence.** min_damper_sp must be commissioned before deployment — the
 shipped 20% (→30% strict threshold) is a placeholder; uncommissioned → NO_EVAL.
-A minimum that never moves goes there. For one that moves, record the point that
-publishes it, or the table and the point it is read against. Do not enter its highest
+A minimum that never moves goes there. For one that moves, do not enter its highest
 or its lowest value instead. The 0.5% covers rounding, and a command exactly on
 minimum plus 0.5% counts as at minimum.
 oat/rat quality-gated with recorded identities, and with whether the controller reads
@@ -300,6 +316,7 @@ withholds the verdict and discards persistence; the full delay re-runs on
 resumption. Rebinding starts a new instance; state is never carried across.
 
 **Verdict.** Warm-up purge and scheduled pre-occupancy flush are named
-exclusions → NO_EVAL; unoccupied hours belong to AHU-0026. |oat − rat| of 6.0 °C or
-less → NO_EVAL. Command at the active minimum, or that minimum needed and not known →
-NO_EVAL.
+exclusions → NO_EVAL; unoccupied hours belong to AHU-0026. |oat − rat| no more
+than the limit in the preconditions → NO_EVAL. Command at the active minimum, or that
+minimum needed and not known → NO_EVAL. Changeover not on a dry-bulb difference, or not
+known → NO_EVAL. Show with NO_EVAL which of these is the reason.

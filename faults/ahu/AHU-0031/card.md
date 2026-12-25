@@ -158,8 +158,10 @@ and converts to no emissions figure here.
 - The gate on the lowest commissioned setpoint is a library addition
   ([#365](https://github.com/jscott3201/open-control-library/issues/365)). The
   reference has none, and a reset that rests there with every damper below 50%
-  alarms after 30 minutes although it has done its work. The 2 Pa cover rounding (0.01
-  in. w.g. is 2.5 Pa) and stay well below one trim step (12 Pa in Guideline 36).
+  alarms after 30 minutes although it has done its work. The 2 Pa cover the rounding
+  error of a setpoint kept to 0.01 in. w.g., which is at most half a step or 1.25 Pa,
+  but not a whole step (2.5 Pa). They stay well below one trim step (12 Pa in Guideline
+  36).
 - `high_sp_fraction` is dimensionless (0–1), consistent with the reference's
   0.95; `low_demand_damper_threshold` stays in percent because
   `zone_dmpr_pos_max` is a percent point.
@@ -170,9 +172,11 @@ and converts to no emissions figure here.
 ## Notes
 
 This rule and AHU-0024 are the DSP half of CLU-02 from opposite sides. AHU-0024 checks the completed day's setpoint range;
-this rule does not care whether a reset exists, only that the fan is pushing
-pressure nobody is asking for. A misconfigured but active reset can leave AHU-0024 quiet while this rule alarms — diagnosis 2. Both share the `missing-reset` playbook
-and the same $0 fix per G36 §5.16.1.
+the graph of this rule does not ask whether a reset exists, only whether the fan is
+pushing pressure nobody is asking for. The host does ask, because it leaves out a
+reset that rests at its lowest setpoint. A misconfigured but active reset can leave
+AHU-0024 quiet while this rule alarms — diagnosis 2. Both share the `missing-reset`
+playbook and the same $0 fix per G36 §5.16.1.
 
 Before touching the setpoint, check for a rogue zone (playbook step 1.2).
 Healthy operation puts most zone dampers in the 50–75% band; all near 0% with
@@ -191,7 +195,15 @@ explicit rebinding and starts a new instance.
 
 Record whether `dsp_sp` is reset and, if it is, the lowest setpoint that
 commissioning found the zones need. Do not copy the lower limit from the
-controller without checking it at the zones: that would hide a limit set too high.
+controller without checking it at the zones: that would hide a limit set too high. Enter
+it in the resolution of the point that reports the setpoint.
+
+This gate hides a fan that does not follow its setpoint. With the drive in hand at 400
+Pa the dampers close, a reset lowers the setpoint to its lowest value, here 125 Pa, and
+from then on the rule is NO_EVAL although the pressure is three times too high. No other
+air handler rule names the fan: AHU-0024 can alarm at the end of a day on which the
+setpoint did not move, but it points to the reset. Compare `dsp` with `dsp_sp` by hand
+when the setpoint stays at its lowest value.
 
 Publish `yFault` only while occupied, with the fan proven running and valid
 pressure and damper inputs, and, where the setpoint is reset, while it is more than

@@ -22,7 +22,7 @@ suppressed_by: []
 related: [AHU-0004, AHU-0020, AHU-0025]
 playbooks: [simultaneous-hc]
 operating_states: all
-preconditions: "Equipment is in occupied mode or supply fan is running. Exclude freeze protection, valve exercise, commissioning tests, and intentional cooling with reheat to dry the air: these can open both valves on a healthy unit. The host needs to know which of these the unit has and when each one runs, from the controller's mode or status point, and for a test from the people who run it. It must not infer them from the two valve commands, because the fault looks the same. If it does not know, the verdict is NO_EVAL. Do not bind the rule to a unit that heats and cools at the same time by design, such as one with a hot and a cold deck. Host gates evaluation; when any gate is unmet, the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan proven running. Do not bind the rule to a unit that heats and cools at the same time by design, such as one with a hot and a cold deck. Four states can open both valves on a healthy unit: freeze protection, valve exercise, commissioning tests, and cooling with reheat to dry the air. While one of them is active the verdict is NO_EVAL. The host must not infer any of them from the two valve commands, because the fault looks the same, nor reheat from humidity. For each state the host decides in this order. (1) Commissioning records once whether the unit has the function. A function that the unit does not have never blocks the rule; if this is not known, treat the state as one that cannot be read. (2) If the state can be read, or a schedule gives its times, use that; with a schedule in place, no entry means that it is not active. (3) Freeze protection that cannot be read is possible only in cold weather. The verdict is NO_EVAL while outdoor air is at or below a limit that the site enters, and until a hold time that the site enters has passed since the last frame at or below that limit; then the rule is judged again. Without the limit, the hold time or a good outdoor air reading, the verdict is NO_EVAL. A protection that stays on until somebody resets it while the fan runs must be readable; if it is not, the verdict is NO_EVAL throughout. (4) Reheat to dry the air that cannot be read is NO_EVAL throughout, and so is a valve exercise with neither a status nor a schedule. A commissioning test is left out where the people who run it log it; a missing log does not block the rule. Host gates evaluation; when any gate is unmet, the verdict is NO_EVAL, not healthy."
 points:
   - Valve_Position_Command__Heating_Valve
   - Valve_Position_Command__Cooling_Valve
@@ -100,8 +100,11 @@ on the first tick after a controller restart).
 
 A stuck valve and a wrongly wired one are not on this list. This rule reads the two
 commands, so a valve that passes water at a command of 0% is invisible here. AHU-0014
-finds it at the cooling coil and AHU-0015 at the heating coil, by the temperature
-change across a coil commanded shut. AHU-0020 compares command with position.
+sees it at the cooling coil and AHU-0015 at the heating coil, by the temperature
+change across a coil commanded shut, but only while the other coil is idle or with
+sensors around that coil. When the other coil makes up for the leak, stroke the valve
+([stuck-actuator](../../../playbooks/stuck-actuator.md)). AHU-0020 compares command
+with position.
 
 ## Energy Impact
 
@@ -126,8 +129,12 @@ basis: marginal operating emissions rate (MOER).
   ([#365](https://github.com/jscott3201/open-control-library/issues/365)), the
   same as on FCU-0007. The reference has none. Freeze protection and cooling with
   reheat both raise this alarm after 15 minutes on a unit that works as designed.
-- The reference card's precondition ("equipment in occupied mode or fan
-  running") is declared in frontmatter for host enforcement rather than encoded
+- The reference accepts "equipment in occupied mode or fan running". This card asks
+  for a supply fan proven running
+  ([#365](https://github.com/jscott3201/open-control-library/issues/365)). A freeze
+  protection that stops the fan and opens both valves then needs no status point. Two
+  valves open with the fan off are not judged.
+- The precondition is declared in frontmatter for host enforcement rather than encoded
   in the block graph. The CXF computes the pure fault condition; gating its
   evaluation (and the NO_EVAL verdict when data is bad or the unit is off) is
   the host's responsibility, matching the open-control engine's status-blind
@@ -151,13 +158,37 @@ faults (mode mismatch, lockout issues) within 24–48 hours. Remote fix succeeds
 Host obligations, not graph-verified behaviour (the stamp covers graph replay
 only).
 
-**Evidence.** Record at commissioning whether the unit's sequence dries the air
-with cooling and reheat, protects the coils from freezing or exercises the valves,
-and which point says that it is doing so now. A unit that has none of these needs
-no such point.
+**What the site needs.** Settle these at commissioning. They decide whether this rule
+can give a verdict on the unit at all.
 
-**State.** While an excluded state is active, the verdict is withheld and
-persistence is discarded. When it ends the full delay runs again, so valves that
-stay open together afterwards alarm 15 minutes later.
+- Supply fan: proof that it runs. Without it the rule stays silent.
+- Freeze protection: not on the unit, or a point that reports it, or a limit, a hold
+  time and a good outdoor air temperature. One that stays on until somebody resets it
+  while the fan runs needs the point. A stage that stops the fan needs nothing here,
+  because the rule is not judged then, such as the third stage of Guideline 36
+  (§5.16.12.3 in the 2018 edition). An earlier stage, with the fan still running, does.
+- Reheat to dry the air: not on the unit, or a point that reports it. Otherwise the rule
+  stays silent on this unit for good.
+- Valve exercise: not on the unit, or a point that reports it, or its schedule. Otherwise
+  the rule stays silent for good.
+- Commissioning tests: a log. Without one the rule is still judged, and a test that holds
+  both valves open for 15 minutes alarms. The people who test will know it.
 
-**Verdict.** Excluded state active, or not known → NO_EVAL.
+**Limit and hold time.** Both are the site's own, and the library gives no value. The
+limit is the highest outdoor temperature at which this unit's freeze protection can act,
+plus the error of the outdoor sensor that the host reads. The hold time covers how long
+the protection can go on after the cold; one that is too short brings the false alarm
+back. It counts from the last frame at or below the limit. After a restart of the host or
+a gap in the readings, when that frame is not known, it counts from the first good reading.
+
+**State.** While an excluded state is active or possible, the verdict is withheld and
+persistence is discarded. When it ends the full delay runs again, so valves that stay
+open together afterwards alarm 15 minutes later. A state that never ends hides this
+fault: a drying mode held on by a failed humidity sensor, or a freeze protection that
+stays on with the fan running. So does an outdoor sensor that has failed low, on a unit
+whose freeze protection cannot be read.
+
+**Verdict.** Any gate unmet → NO_EVAL. Show with it which state or fact is the reason,
+for example "freeze protection status not readable" or "no freeze limit entered". A
+reason that does not go away tells the site what is missing, and one that does not fit
+the weather or the mode points to a failed sensor.

@@ -23,7 +23,7 @@ suppressed_by: []
 related: [SYS-0003, SYS-0004, AHU-0026]
 playbooks: [after-hours-operation]
 operating_states: all
-preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy. This input is the schedule itself, so the rule finds a unit that does not follow it, and a schedule that is itself wrong stays invisible: a unit on a 24-hour schedule reads occupied all night and never alarms. Exclude the runs that the unit's own sequence starts outside the schedule: warm-up, cool-down, night setback or setup, and purge. The host needs to know which of these the unit has, when each one is running, and the longest time that the site allows for each. The controller's mode point says when, if it means that this run is under way and not only that the building is unoccupied; a run at fixed hours may be taken from those hours. While such a run is inside its longest time, the verdict is NO_EVAL. After that time the rule is judged again, from a fresh start, so a run that does not end is still found. If the host does not know whether such a run is under way, or no longest time is entered, the verdict is NO_EVAL."
+preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy. This input is the schedule itself, so the rule finds a unit that does not follow it, and a schedule that is itself wrong stays invisible: a unit on a 24-hour schedule reads occupied all night and never alarms. Exclude the runs that the unit's own sequence starts outside the schedule: warm-up, cool-down, night setback or setup, and purge. The host needs to know which of these the unit has, when each one is active, and the longest time that the site allows for each. The controller's mode point says when, if it means that this state is active and not only that the building is unoccupied; a run at fixed hours may be taken from those hours. A run starts in an unoccupied period when the fan is on and one of these states is reported. It goes on until the fan is proven off or occupancy begins. A flag that drops out, or one state after another, does not start a new run; where states follow each other, the longest time entered among them counts. While such a state is active and its run is inside the longest time, the verdict is NO_EVAL. After that time the rule is judged again, from a fresh start, whatever the flag says, so a run that does not end is still found. A warm-up, cool-down or purge before occupancy that cannot be read can only run within its longest time before the next occupied period: the verdict is NO_EVAL in that window, and the rule is judged for the rest of the night. A setback, setup or night purge that cannot be read is NO_EVAL throughout. So is a unit for which it is not known which of these runs it has, or for which a longest time is missing."
 points:
   - Fan_On_Off_Status__Supply_Fan
   - Occupancy_Command
@@ -160,19 +160,35 @@ recovery.
 **Evidence.** Commissioning records the schedule source itself (calendar, time
 zone, holidays) with a freshness limit, the fan proof device (independent
 proof, not a command echo), and override_active's composition — which point(s)
-justify this fan's run (per-point role split pending GitHub #123). For each
-planned run, record the point or the hours that show it and its longest time. The
-[after-hours-operation](../../../playbooks/after-hours-operation.md) playbook limits
-warm-up and cool-down to 1 to 2 hours. A longest time as long as the night would hide
-diagnosis 5.
+justify this fan's run (per-point role split pending GitHub #123).
+
+**What the site needs.** Settle these at commissioning. They decide whether this rule
+can give a verdict on the unit at all.
+
+- Which planned runs the unit has. A run that it does not have never blocks the rule.
+- For each one, the point or the hours that show when it is active. A warm-up, cool-down
+  or purge before occupancy without either still leaves the rest of the night judged, if
+  the schedule gives the start of the next occupied period. A fan that somebody switches
+  on inside that window is then not found. A setback, setup or night purge without either
+  keeps the rule silent on this unit for good.
+- For each one, the longest time. The
+  [after-hours-operation](../../../playbooks/after-hours-operation.md) playbook limits
+  warm-up and cool-down to 1 to 2 hours. A longest time as long as the night would hide
+  diagnosis 5. Where a setback can pass into warm-up without a stop of the fan, the two
+  are one run, so enter a time that covers both.
 
 **State.** Unknown/stale schedule makes the verdict NO_EVAL and restarts
 grace+persistence on recovery; ticks behind a schedule outage never count.
-A planned run does the same. The longest time counts from the start of each run. A
-run that goes on past it alarms 45 minutes later (`grace_period` + `alarm_delay`), so
-an overrun shorter than that is not reported, nor are many short runs in one night.
+A planned run does the same. Keep one clock for each run. Only a fan proven off or the
+start of occupancy stops it: a lost sample of the fan or of the mode does not, and
+neither does a flag that drops. Otherwise a setback flag that comes back every 70
+minutes would hide a fan that is on all night. A healthy setback that stops the fan each
+time starts a new clock each time. A run that goes on past its longest time alarms 45
+minutes later (`grace_period` + `alarm_delay`), so an overrun shorter than that is not
+reported, nor are many short runs in one night.
 Invalid samples are not fed and break continuity (timers restart on recovery);
 rebinding starts a new instance.
 
 **Verdict.** FAULT only with fresh schedule, proven fan, no recorded
-justifying override, and no planned run inside its longest time.
+justifying override, and no planned run inside its longest time. Show with NO_EVAL
+which run or fact is the reason, for example "setback status not readable".
