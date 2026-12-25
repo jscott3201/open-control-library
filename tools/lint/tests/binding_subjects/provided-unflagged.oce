@@ -1,0 +1,7 @@
+sequence syn_provided
+derived_from none
+in x : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#SoftwareSignal\",\"derivation\":{\"computation\":\"Frame continuity that the host computes: true at a frame when the host missed no scheduled frame since the previous one, and false otherwise. No building point supplies it.\",\"inputs\":[]},\"name\":\"x\",\"sourceUnit\":\"bool\"}")
+out result_x : Boolean
+block use_x = CDL.Logical.Not
+x -> use_x.u
+use_x.y -> result_x

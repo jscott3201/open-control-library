@@ -1,0 +1,5 @@
+continuity Frame continuity that the host computes: true at a frame when the host missed no scheduled frame since the previous one, and false otherwise. No building point supplies it.
+occupied Occupied state that the host reads from its own schedule. No building point supplies it.
+gate Sample gate that the host computes from the fan proof and the fan speed. No single building point supplies it.
+share Share of the scheduled frames that the host completed in the last hour, 0 to 1.
+pairing Pair the flag with the sample gate of the same rule.

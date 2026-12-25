@@ -829,7 +829,8 @@ including unlisted inputs; controls count separately. The private answers
 are never producer inputs. The [frozen byte locks](https://github.com/jscott3201/open-control-library/blob/development/tools/lint/tests/fixtures/binding/README.md#reproduce-the-freeze)
 cover the independently reproduced equipment index, 143 baseline and 22
 site requests and all 165 private envelopes, each bound by `request_sha256`
-to its exact request. `tools/lint/tests/test_binding_evidence.py` checks
+to its exact request. Every request has the exchange's `provided` table, for
+inputs that the host computes and that have no building point. `tools/lint/tests/test_binding_evidence.py` checks
 these hashes, source identity, coverage, claim transcriptions, witness
 references, counts and sensitivity. `tools/lint/tests/test_binding_synthetic.py` checks
 the detached synthetic declaration and decision fixtures. Independent review covers
@@ -838,6 +839,10 @@ quantity citations, site facts, each decision and joint eligibility.
 `tools/lint/tests/binding_qualification.py` compares all 253 results (573 inputs)
 and plans to the frozen answers. It checks 250 CLI cases including permutations,
 plus three native Enum cases through the pinned Engine's private test seam.
+The pinned Engine does not read the `provided` table: it gets each request without the
+empty table, and the check fails as soon as it reads one. The 42 controls whose table has rows
+are not yet qualified on an Engine.
+`tools/lint/tests/test_binding_provided.py` checks their answers against the exchange.
 `tools/lint/tests/binding_inputs.py` checks required paths and the 23 test-only
 subjects against their public declarations, fresh Engine emission and committed
 bytes. See [qualification and counts](https://github.com/jscott3201/open-control-library/blob/development/docs/design/binding-exchange.md#qualification-against-the-pinned-engine).

@@ -1,0 +1,7 @@
+sequence syn_provided
+derived_from none
+in x : Real @min 0 @max 1 @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#SoftwareSignal\",\"derivation\":{\"computation\":\"Share of the scheduled frames that the host completed in the last hour, 0 to 1.\",\"inputs\":[]},\"name\":\"x\",\"provisional\":false,\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+out result_x : Real
+block use_x = CDL.Reals.Abs
+x -> use_x.u
+use_x.y -> result_x
