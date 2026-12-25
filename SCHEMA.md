@@ -40,7 +40,7 @@ shape is added. The point resolver requires the single dictionary shape.
 
 | Check entry | Meaning |
 |---|---|
-| a script or tool name | The gate runs the check. `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` check the library contract, and `tools/lint/verification_coverage.py` runs pinned `oce`, as `tools/lint/witnesses.py --oce` does for the [witnesses](#witnesses). |
+| a script or tool name | The gate runs the check. `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` check the library contract, and `tools/lint/verification_coverage.py` runs pinned `oce`, as `tools/lint/witnesses.py --oce` does for the [witnesses](#witnesses) and `tools/lint/checked_replay.py` for X-5. |
 | `not yet checked (L<n>)` | No tool enforces the rule yet. The library-track step named adds the check, and what follows the colon is the check it adds. L2 is issue #107 (five bundles), L3 is #108 (every bundle), L4 is #109 (the library's own lints), L5 is #110 (the index). Until that step merges, the rule is also not yet true of every file in the tree: the corpus is brought to this contract once, in L2 and L3. |
 | `reader` | No tool can enforce the rule. A reviewer does. |
 
@@ -1283,6 +1283,7 @@ its card says.
 | X-1 | The gate replays every bundle a registry lists, whatever its status. On every one it runs V-1, V-2 and `oce verify`, which must exit 0. On every bundle whose status is `verified` or `reference` it runs `oce verify` with `--require-mutants-caught` and applies V-4 to V-6. | the gate loop, and a lint that fails unless every registry row is covered |
 | X-2 | A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate. | V-3 |
 | X-3 | No tool in this repository loads, replays or compares a graph. | `tools/lint/package.py`: no `Cargo.toml`, `Cargo.lock` or `.rs` file is allowed, except the files of [the data package](#the-data-package): the root `Cargo.toml` and `Cargo.lock`, `build.rs`, `src/lib.rs` and `src/bundles.rs`. Graph-handling code in other languages: `reader`. |
+| X-5 | In Checked execution, the default on a host, the engine refuses no frame of any scenario of a registered fault. `oce verify` does not show this: it replays in Reference execution, which carries on a result that is not finite. The rule is no part of the stamp, and it covers no routine, mutant or witness. | `tools/lint/checked_replay.py`, until the pin brings an `oce verify` that replays in Checked execution too (jscott3201/open-control-engine#1279) |
 
 ## Witnesses
 
@@ -1563,7 +1564,8 @@ scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CX
 no contract here relies on an unpinned engine branch. The routines were written by hand,
 without importing `hasInstance`. Port spelling follows the pinned catalog (G-5).
 `oce verify` selects Reference execution for both the subject and its mutants, and so does
-`oce verify --commission` for the reference it replays. The host default is Checked execution.
+`oce verify --commission` for the reference it replays. The host default is Checked execution, in
+which X-5 replays the fault scenarios.
 
 | Dependency | Library boundary |
 |---|---|

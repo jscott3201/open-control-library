@@ -181,6 +181,12 @@ engine_step 'point semantic lint at the probed engine limit' python3 tools/lint/
 engine_step 'probe pinned oce input identifier limit' python3 -m unittest tools.lint.tests.pinned_input_limit -v
 engine_step 'bundle index matches pinned schema, cards and files' python3 tools/generate_registry.py --check
 engine_step 'every registered bundle verified with pinned oce' python3 tools/lint/verification_coverage.py
+# `oce verify` replays in Reference execution and a host runs Checked, which refuses a frame with a
+# result that is not finite. The next two steps go away in the pull request that advances ENGINE_PIN
+# to an engine whose `oce verify` replays in Checked execution too
+# (jscott3201/open-control-engine#1279).
+engine_step 'every fault scenario replayed in Checked execution with pinned oce' python3 tools/lint/checked_replay.py
+engine_step 'Checked replay catches a division by zero with pinned oce' python3 -m unittest tools.lint.tests.pinned_checked_replay -v
 engine_step 'every evidence witness run with pinned oce' python3 tools/lint/witnesses.py --oce target/gate/oce-tools/bin/oce
 engine_step 'boundary records, author and loaded exchanges and projection' python3 -m tools.lint.tests.semantic_candidate
 engine_step 'equipment traversal including cycles and shared paths' python3 -m tools.lint.tests.binding_traversal
@@ -234,6 +240,11 @@ PY
     sed 's/^/  /' target/gate/verification-coverage.txt
   else
     echo '  verifier coverage: no completed report'
+  fi
+  if [ -s target/gate/checked-replay.txt ]; then
+    sed 's/^/  /' target/gate/checked-replay.txt
+  else
+    echo '  Checked replay: no completed report'
   fi
   if [ -s target/gate/evidence-witnesses.txt ]; then
     sed 's/^/  /' target/gate/evidence-witnesses.txt
