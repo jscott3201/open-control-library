@@ -103,9 +103,9 @@ Four blocks, the same shape AHU-0010 uses for its equality test: `spGap`
 subtracts the setpoint from the measurement, `absGap` folds the two signs
 together, `gapBig` compares the magnitude against `sat_error_threshold`, and
 `persist` requires 60 continuous minutes before reporting. There is no fifth
-block, and the absence is the whole point of the card: every other SAT rule in
-this library carries a second conjunct — a saturated valve on AHU-0007 and
-AHU-0013, a reheat fraction on AHU-0019, a baseline on AHU-0022 — and each
+block, and the absence is the whole point of the card: its nearest siblings
+carry a second conjunct — a saturated valve on AHU-0007 and
+AHU-0013, a reheat fraction on AHU-0019 — and each
 conjunct is what makes its rule specific and also what makes it blind. Rule 25
 buys generality by spending specificity: it says the unit is not delivering what
 it was asked for and nothing at all about why. Persistence and the host's mode

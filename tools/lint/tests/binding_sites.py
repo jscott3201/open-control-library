@@ -15,7 +15,7 @@ from tools.lint.tests.binding_literals import (
 )
 from tools.lint.tests.binding_requests import REQUESTS, domain, request
 
-REQUESTS_SHA256 = "bc856e8a0ffc81a6546ee8317f1a4462b63cf234fe9afa390778568ad437c424"
+REQUESTS_SHA256 = "0f123cc9699e2d8eecfb8510a4524e4858095de54b4da4faf4da56e9ba8a857b"
 
 
 def check_requests(requests):

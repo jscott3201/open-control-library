@@ -15,7 +15,7 @@ estimation_method: QUALITATIVE_ONLY
 source:
   - "NIST, Automatically Detecting Faulty Regulation in HVAC Controls (2013), pp. 412 and 416-419 — setpoint allowance bands, oscillatory regulation, regulating-variable hunting, reset exclusions, and field-tuned alarm parameters"
   - "Library precedent VAV-0005 — verified rolling-mean crossing count plus rolling MAD hunting topology and its sampling/count-scale contract"
-  - "Library precedent AHU-0022 — moving-average/MAD implementation and warm-up treatment; its short/long onset ratio is not reused because it self-clears sustained hunting"
+  - "Library precedent AHU-0022 — moving-average/MAD implementation and warm-up treatment"
   - "PNNL Variable Speed Drives O&M Best Practice — trend drive output speed/frequency with the controlled process variable"
 g36: null
 clusters: []

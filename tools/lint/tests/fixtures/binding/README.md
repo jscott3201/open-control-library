@@ -329,6 +329,15 @@ did. The registry digest moved with the card bytes it lists; no content ID did.
 Every other request is byte-identical, and so are all 161 answer bodies (the
 baseline answer digest is still `6c699bc2`).
 
+For #327, which took the 2 h baseline out of AHU-0022, the
+script reproduced all six committed locks on base `86b8191e`. On the branch
+AHU-0022's `base` request moved in `cxf_sha256` and the `c` and `g` sources. The
+`base` requests of AHU-0033, SYS-0006, VAV-0005 and VFD-0004 moved on `c` alone,
+because their cards described AHU-0022 as it was before, and so did VAV-0005's
+`fan-damper` and `zone-damper` site requests. The seven envelopes and the registry
+digest moved with them. Every other request is byte-identical, and so are all 161
+answer bodies (the baseline answer digest is still `6c699bc2`).
+
 ## Re-freezes
 
 A mapping review under
@@ -411,8 +420,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `bc856e8a0ffc81a6546ee8317f1a4462b63cf234fe9afa390778568ad437c424` |
-| 161 private answer envelopes | `2717765f073bb3937c80997e6eaf924ef3ed8f2d6bdd26d3d2a7e1f24194ac6e` |
+| 161 complete requests | `0f123cc9699e2d8eecfb8510a4524e4858095de54b4da4faf4da56e9ba8a857b` |
+| 161 private answer envelopes | `8f619728b84f56a51210fff806222b2447fdb49556621c0f3e974d61345a69b6` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

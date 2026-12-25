@@ -192,7 +192,7 @@ N/A.
   `mad.delta` — and a host must set all three together and recompute
   `count_scale` with them. Splitting them changes what the statistic means: a
   mean over one window compared against deviations averaged over another is not a
-  MAD of anything. AHU-0022 bound two paths per window for the same reason.
+  MAD of anything. AHU-0022's `window` binds three paths for the same reason.
 - **Rolling count built from a moving average, because the block set has no
   windowed counter.** `Integers.OnCounter` counts monotonically from a reset, so
   a trailing-window count would need a host-driven reset — a tumbling count whose
