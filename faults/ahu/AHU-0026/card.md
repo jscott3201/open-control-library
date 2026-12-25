@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0018, AHU-0017]
 playbooks: [after-hours-operation]
 operating_states: all
-preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy. This input is the schedule itself, so the rule finds a unit that does not follow it, and a schedule that is itself wrong stays invisible: a unit on a 24-hour schedule reads occupied all night and never alarms."
+preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy. This input is the schedule itself, so the rule finds a unit that does not follow it, and a schedule that is itself wrong stays invisible: a unit on a 24-hour schedule reads occupied all night and never alarms. Exclude the runs that open the damper outside the schedule on purpose: a morning warm-up purge, a scheduled pre-occupancy flush, a night purge, and economizer cooling while the controller calls for cooling and outdoor air is cooler than return air. The host needs to know which of these the unit has, when each one is running, and the longest time that the site allows for each, as on AHU-0018. While such a run is inside its longest time the verdict is NO_EVAL; after that the rule is judged again. A warm-up, cool-down or setback run without outdoor air is not excluded, because its damper belongs shut. A timed tenant override is NO_EVAL until it ends, because people are there; one without an end is a manual hold and stays judged. If the host does not know whether such a run or override is under way, or no longest time is entered, the verdict is NO_EVAL. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it cannot run with the damper shut."
 points:
   - Fan_On_Off_Status__Supply_Fan
   - Occupancy_Command
@@ -60,10 +60,12 @@ verified:
 ## Description
 
 The air handler runs outside the occupancy schedule with the outdoor air
-damper still commanded open. Unoccupied operation — night setback, morning
-warmup, a tenant override — needs no ventilation: there is nobody to ventilate
-for, so every cubic metre of outdoor air drawn in is heated or cooled to no
-purpose. A damper left at its occupied minimum (typically 15–30%) through a
+damper still commanded open. Night setback and morning warmup need no ventilation:
+there is nobody to ventilate for, so every cubic metre of outdoor air drawn in is
+heated or cooled to no purpose. The exceptions are the runs that want outdoor air, a
+purge, a flush or free cooling, and a tenant override with people in the space; the
+preconditions leave them out. A damper left at its occupied minimum (typically
+15–30%) through a
 winter night puts the full outdoor-to-return enthalpy difference on the coils
 for the entire run. The fix is usually a single
 line in the unoccupied sequence. This is the ventilation half of the after-hours
@@ -100,7 +102,9 @@ damper close resets the timer, and a damper that reopens restarts the full 15 mi
    while commanded shut is invisible to this rule
 3. Economizer logic overriding unoccupied damper control — the economizer
    sees a favorable outdoor condition and modulates the damper open without
-   consulting occupancy
+   consulting occupancy, in a run that does not call for cooling
+4. A purge or flush that does not end: past the longest time that the site has
+   entered for it
 
 ## Energy Impact
 CRITICAL_WASTE, MEDIUM confidence, QUALITATIVE_ONLY. The graph reads the
@@ -130,9 +134,12 @@ the overnight hours. This rule alone attributes nothing.
 - **Energy/emissions classification (catalog correction, GitHub #165).** A damper command was scaled by design flow under an absolute-temperature term and presented as a measurement (was DIRECT_MEASUREMENT/DIRECT_EMISSIONS/HIGH); classified QUALITATIVE_ONLY/QUALITATIVE_EMISSIONS at MEDIUM confidence. No signed estimate exists in-rule: this rule reads no temperatures, flows or power, an absolute term would falsely claim a sign and count beneficial economizing as waste, and any site attribution needs separate metered loads establishing mode and purpose for the flagged period. Generic percentages, the “about 10%” prevalence sentence and all annual kg figures are removed.
 
 - No grace period, matching the reference, where AHU-0018 grants 30 minutes.
-  The difference is deliberate: legitimate unoccupied fan operation — setback,
-  warmup, an authorized override — should still run with the OA damper closed,
-  so there is no state this rule needs to forgive.
+  The difference is deliberate: a setback or warmup run should have the OA damper
+  closed from its start.
+- The excluded runs and the tenant override are a library addition
+  ([#365](https://github.com/jscott3201/open-control-library/issues/365)). The
+  reference has none, and each of them raises this alarm after 15 minutes on a unit
+  that works as designed.
 - The reference's logic uses a schedule-evaluation predicate over an occupancy
   schedule object; as in AHU-0018 we consume the host-evaluated boolean
   `occ_schedule` point, leaving time zone, calendar, and holiday
@@ -168,11 +175,15 @@ schedule staleness; command vs position/flow evidence.
 
 **Evidence.** oa_dmpr_cmd is a command: "damper not closed" as a device finding
 needs position feedback (AHU-0020), outdoor-air flow, or a MAT signature beyond
-it. Schedule source/freshness and independent fan proof as on AHU-0018.
+it. Schedule source/freshness and independent fan proof as on AHU-0018. The planned
+runs are recorded as there: the point or the hours that show each one, and its longest
+time.
 
 **State.** Unknown/stale schedule → NO_EVAL and persistence restarts on
-recovery. Invalid samples are not fed and break continuity (timers restart on
+recovery, and the same for an excluded run or a tenant override. A damper that is
+still open when it ends, or when its longest time is over, alarms 15 minutes later.
+Invalid samples are not fed and break continuity (timers restart on
 recovery); rebinding starts a new instance.
 
 **Verdict.** FAULT only in a fresh unoccupied window with the fan proven
-running.
+running, outside the excluded runs and any timed tenant override.

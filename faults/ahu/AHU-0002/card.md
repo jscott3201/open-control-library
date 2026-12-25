@@ -76,9 +76,9 @@ verified:
 
 Mixed air is a blend of outdoor and return air, so it cannot be colder than
 both streams. When MAT reads more than combined sensor accuracy below the
-colder of OAT and RAT, the reading is impossible and something is wrong with
-the measurement or the mixing plenum: a sensor out of calibration, or outdoor
-air leaking past the mixing box straight onto the MAT sensor.
+colder of OAT and RAT, the reading is impossible and a measurement is wrong.
+Poorly mixed air is not the reason: outdoor air that reaches the MAT sensor
+unmixed is still no colder than outdoor air, so it stays inside the envelope.
 
 This is G36 §5.16.14 FC#2, the low half of the mixed-air envelope check.
 AHU-0003 is its mirror on the high side; both sit in cluster CLU-09 (Sensor
@@ -112,8 +112,6 @@ AHU-0003's.
 1. MAT sensor out of calibration, reading low
 2. OAT sensor out of calibration, reading high
 3. RAT sensor out of calibration, reading high
-4. Cold air leakage into the mixing plenum — outdoor air short-circuiting to
-   the sensor rather than mixing
 
 ## Energy Impact
 
@@ -180,8 +178,8 @@ bounds reads high — which is why the diagnoses mirror AHU-0003's rather than
 copy them. Step 1 of the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook resolves the
 ambiguity one sensor at a time; the playbook prices recalibration or replacement
-at $50–$200 per sensor, and if all three check out, look at the mixing box for
-a leakage path onto the sensor.
+at $50–$200 per sensor. If all three check out, look at where they sit, not at the
+mixing box: unmixed air on the MAT sensor cannot cause this alarm.
 
 AHU-0028 and this rule describe one event. At the shipped values AHU-0028 alarms
 first, after 15 minutes. If MAT stays below the envelope for 30, this rule adds the

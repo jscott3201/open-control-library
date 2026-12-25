@@ -23,7 +23,7 @@ suppressed_by: []
 related: [SYS-0003, SYS-0004, AHU-0026]
 playbooks: [after-hours-operation]
 operating_states: all
-preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy. This input is the schedule itself, so the rule finds a unit that does not follow it, and a schedule that is itself wrong stays invisible: a unit on a 24-hour schedule reads occupied all night and never alarms."
+preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point. When schedule provenance is unknown or stale, the verdict is NO_EVAL, not healthy. This input is the schedule itself, so the rule finds a unit that does not follow it, and a schedule that is itself wrong stays invisible: a unit on a 24-hour schedule reads occupied all night and never alarms. Exclude the runs that the unit's own sequence starts outside the schedule: warm-up, cool-down, night setback or setup, and purge. The host needs to know which of these the unit has, when each one is running, and the longest time that the site allows for each. The controller's mode point says when, if it means that this run is under way and not only that the building is unoccupied; a run at fixed hours may be taken from those hours. While such a run is inside its longest time, the verdict is NO_EVAL. After that time the rule is judged again, from a fresh start, so a run that does not end is still found. If the host does not know whether such a run is under way, or no longest time is entered, the verdict is NO_EVAL."
 points:
   - Fan_On_Off_Status__Supply_Fan
   - Occupancy_Command
@@ -88,7 +88,8 @@ condition (fan on · unoccupied past grace · no override) to hold for `alarm_de
 Re-occupancy resets both timers; a fan stop or active override resets only the final
 timer. If the fan stays on and no override intervenes, alarm maturity is 45 minutes
 after schedule end. A fan starting after grace has elapsed needs only the 15-minute
-alarm delay.
+alarm delay. That is every warm-up: a fan that starts two hours before occupancy
+would alarm 15 minutes later, which is why the preconditions leave planned runs out.
 
 ## Possible Diagnoses
 
@@ -98,7 +99,8 @@ alarm delay.
 3. Fan relay or contactor stuck closed
 4. Fan control responding to a spurious occupancy signal while `occ_schedule`
    remains false and no override is reported
-5. Night setback / morning warmup running too long
+5. Night setback / morning warmup running too long: past the longest time that the
+   site has entered for it
 
 ## Energy Impact
 
@@ -132,6 +134,10 @@ Avoided-emissions basis: MOER.
   same grace after schedule end and equally after any occupied→unoccupied
   transition — equivalent for schedule-driven hosts, and safer for hosts that
   drive `occ_schedule` from occupancy sensing.
+- The planned runs in the preconditions are a library addition
+  ([#365](https://github.com/jscott3201/open-control-library/issues/365)). The
+  reference's grace period counts from the end of occupancy, so it cannot cover a
+  run that starts later in the night.
 - `delayOnInit = true` on both timers: a controller restart mid-condition
   still waits out the full grace + persistence window (same startup-alarm
   rationale as AHU-0016).
@@ -154,12 +160,19 @@ recovery.
 **Evidence.** Commissioning records the schedule source itself (calendar, time
 zone, holidays) with a freshness limit, the fan proof device (independent
 proof, not a command echo), and override_active's composition — which point(s)
-justify this fan's run (per-point role split pending GitHub #123).
+justify this fan's run (per-point role split pending GitHub #123). For each
+planned run, record the point or the hours that show it and its longest time. The
+[after-hours-operation](../../../playbooks/after-hours-operation.md) playbook limits
+warm-up and cool-down to 1 to 2 hours. A longest time as long as the night would hide
+diagnosis 5.
 
 **State.** Unknown/stale schedule makes the verdict NO_EVAL and restarts
 grace+persistence on recovery; ticks behind a schedule outage never count.
+A planned run does the same. The longest time counts from the start of each run. A
+run that goes on past it alarms 45 minutes later (`grace_period` + `alarm_delay`), so
+an overrun shorter than that is not reported, nor are many short runs in one night.
 Invalid samples are not fed and break continuity (timers restart on recovery);
 rebinding starts a new instance.
 
-**Verdict.** FAULT only with fresh schedule, proven fan, and no recorded
-justifying override.
+**Verdict.** FAULT only with fresh schedule, proven fan, no recorded
+justifying override, and no planned run inside its longest time.

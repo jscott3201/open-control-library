@@ -26,6 +26,34 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
    (2) economizer staying open when OAT is above the lockout — the second
    brings in excess hot outdoor air.
 
+## Too much outdoor air (AHU-0021, AHU-0030, AHU-0034, AHU-0037)
+
+These four rules find a damper that lets in too much outdoor air, not one that stays
+shut. AHU-0034 and AHU-0037 read the damper command. AHU-0021 and AHU-0030 read the
+outdoor air fraction from three temperatures, and a command at minimum does not clear
+them. RTU-0005 is the same finding on a rooftop unit.
+
+1. Rule out a reason for the air: demand ventilation above the design minimum, a purge
+   or a flush. The cards say which of these the host leaves out.
+2. AHU-0021 and AHU-0030: check the MAT sensor. With −5 °C outdoors and 22 °C return
+   air, one that reads 3 °C low adds 0.11 to the fraction, and a clear AHU-0028 does
+   not rule it out.
+3. Look at the damper command while the rule alarms.
+   - **Above minimum** (always so for AHU-0034 and AHU-0037): the sequence asks for the
+     air, and the fix is at a desk. Check in this order: the minimum position setpoint,
+     raised after a complaint; an override left in place; the changeover limit or
+     switch (Step 2, item 2); the outdoor sensor of the controller, reading low.
+   - **At minimum:** command the damper shut for a few minutes and watch MAT. If it
+     goes to the return air temperature, the damper works and the minimum position lets
+     in more air than the design: correct the setting. If it does not, go on site: linkage
+     and actuator (Step 3, items 1 to 3), then blade seals (Step 3, item 5). If the
+     damper is truly shut and tight, measure building pressure: an exhaust fan that is
+     too large draws outdoor air in.
+4. Confirm in weather that the rule can judge: outdoor and return air more than 6 °C
+   apart, for AHU-0034 and AHU-0037 with outdoor air the warmer, and for AHU-0030 with
+   the heating coil on. Count a clear result only after a full `alarm_delay` (30 min) of
+   that. Step 4 is for a damper that stayed shut.
+
 ## Step 2 — Remote fix
 
 1. Check the economizer enable/disable flag in the BAS; enable if off.

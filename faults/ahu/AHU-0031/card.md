@@ -24,7 +24,7 @@ suppressed_by: []
 related: [AHU-0024, AHU-0001, FPB-0002]
 playbooks: [missing-reset]
 operating_states: "Occupied, fan running"
-preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy."
+preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy. The host also needs to know whether the setpoint is reset and, if it is, the lowest setpoint that commissioning found the zones need. While dsp_sp is no more than 2 Pa above that value, the reset has nothing left to trim and the verdict is NO_EVAL. This value is not the lower limit found in the controller: a limit left at the old fixed setpoint is diagnosis 2 and must stay visible. A setpoint that is not reset is judged at any value. If the host does not know whether there is a reset, or the value is not entered, the verdict is NO_EVAL."
 points:
   - Supply_Air_Static_Pressure_Sensor
   - Supply_Air_Static_Pressure_Setpoint
@@ -92,8 +92,10 @@ than a fixed offset, so the test travels with a setpoint the reset is allowed
 to move. `spHigh` compares the measurement against that band and `dmprLow`
 against the host-aggregated damper maximum; `demand` requires both, which is the
 whole diagnostic content of the rule. Note what the pair excludes: high pressure
-with an open damper is a system doing its job, and low dampers at low pressure
-are a reset already working. `gated` adds the fan-running condition, since `dsp`
+with an open damper is a system doing its job. It does not exclude a reset that
+rests at its lowest setpoint with every damper low, because the pressure is compared
+with the setpoint of the moment. The preconditions leave that state out. `gated`
+adds the fan-running condition, since `dsp`
 and `dsp_sp` mean nothing with the fan off and a stale reading would otherwise
 alarm overnight. `persist` requires 30 minutes of continuous violation, riding
 out morning start-up and the settling period after a setpoint change;
@@ -153,6 +155,11 @@ and converts to no emissions figure here.
   states `sf_status = ON` as part of its detection logic and `sf_status` is a
   canonical point, so it is wired as a boundary input (as in AHU-0018). The
   multi-zone and damper-data preconditions stay in frontmatter.
+- The gate on the lowest commissioned setpoint is a library addition
+  ([#365](https://github.com/jscott3201/open-control-library/issues/365)). The
+  reference has none, and a reset that rests there with every damper below 50%
+  alarms after 30 minutes although it has done its work. The 2 Pa cover rounding (0.01
+  in. w.g. is 2.5 Pa) and stay well below one trim step (12 Pa in Guideline 36).
 - `high_sp_fraction` is dimensionless (0–1), consistent with the reference's
   0.95; `low_demand_damper_threshold` stays in percent because
   `zone_dmpr_pos_max` is a percent point.
@@ -182,8 +189,13 @@ freshness limit, report NO_EVAL and restart persistence on complete data.
 Do not use the maximum of the remaining boxes. Removing a served zone is an
 explicit rebinding and starts a new instance.
 
+Record whether `dsp_sp` is reset and, if it is, the lowest setpoint that
+commissioning found the zones need. Do not copy the lower limit from the
+controller without checking it at the zones: that would hide a limit set too high.
+
 Publish `yFault` only while occupied, with the fan proven running and valid
-pressure and damper inputs. Otherwise report NO_EVAL. A known fan stop clears
+pressure and damper inputs, and, where the setpoint is reset, while it is more than
+2 Pa above that lowest value. Otherwise report NO_EVAL. A known fan stop clears
 the graph timer; loss of eligibility or invalid data breaks continuity.
 Successive complete scans keep the timer while the graph conjunction holds,
 even when a different zone supplies the maximum.

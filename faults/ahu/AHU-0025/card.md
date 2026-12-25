@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0016]
 playbooks: [simultaneous-hc]
 operating_states: "all (fan running)"
-preconditions: "Supply fan running — a coil lockout only matters while the unit moves air. The OAT reading must be trustworthy: a biased outdoor sensor produces this exact signature with no lockout defect present (diagnosis 4), so hosts should gate on OAT data quality. When either gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running — a coil lockout only matters while the unit moves air. The OAT reading must be trustworthy: a biased outdoor sensor produces this exact signature with no lockout defect present (diagnosis 4), so hosts should gate on OAT data quality. Exclude the states that AHU-0016 excludes: freeze protection, valve exercise, commissioning tests, and intentional cooling with reheat to dry the air. The host needs to know which of these the unit has and when each one runs, from the controller's mode or status point, and for a test from the people who run it; it must not infer them from the valve commands. The cooling half also needs an airside economizer in service: without one, the cooling coil is the only way to cool a core zone in cold weather. The host needs that fact about the unit. While the unit has no airside economizer, while the site has switched it off, or while this is not known, the verdict is NO_EVAL whenever OAT is below cooling_lockout_temp. The heating half does not need it and stays judged. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Valve_Position_Command__Heating_Valve
   - Valve_Position_Command__Cooling_Valve
@@ -73,8 +73,9 @@ The heating valve is commanded open in warm outdoor air, or the cooling valve is
 commanded open in cold outdoor air. Either way the lockout that should have disabled
 that coil may be missing or overridden. The graph reads commands: a mechanically
 stuck valve commanded shut does not by itself satisfy either branch. Out-of-season
-coil operation is pure waste — the load it serves is either nonexistent or better
-met by outdoor air — and it usually runs for months before anyone notices, because
+coil operation is waste where the load it serves is nonexistent or better met by
+outdoor air. That is why the cooling half needs an economizer, and why the states in
+the preconditions are left out. It usually runs for months before anyone notices, because
 nothing about it is uncomfortable. a member
 fault of CLU-01 (Simultaneous Heating & Cooling), whose trigger is AHU-0016.
 
@@ -108,6 +109,9 @@ morning warmup tails, and short manual valve strokes.
    command, not whether the valve obeyed it
 4. Incorrect OAT sensor reading (sun-exposed or wall-heated sensor reads warm;
    a sensor in an exhaust path reads warm year-round)
+5. An economizer that is in service but stays shut in cold weather, so the cooling
+   coil carries a load that outdoor air should. Check AHU-0017, and AHU-0020 on the
+   outdoor air damper, before the lockout
 
 ## Energy Impact
 CRITICAL_WASTE, MEDIUM confidence, PROXY_ESTIMATION. The graph reads valve
@@ -150,8 +154,11 @@ electricity (MOER). Convert only the host-validated fuel/kWh change above.
   (`htgOpen.t`, `clgOpen.t`), matching the reference's single threshold. Hosts
   must set both together; a site needing per-coil thresholds should retune the
   paths individually and note the divergence.
-- Preconditions (fan running, OAT trustworthy) are declared in frontmatter for
-  host enforcement rather than encoded in the block graph, as in AHU-0016.
+- Preconditions are declared in frontmatter for host enforcement rather than
+  encoded in the block graph, as in AHU-0016. The reference asks for a running fan
+  and a trustworthy OAT. The excluded states and the economizer are library
+  additions ([#365](https://github.com/jscott3201/open-control-library/issues/365)):
+  without them a unit that works as designed alarms after 30 minutes.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load still waits out the full
   30 minutes instead of alarming on the first tick after a controller restart.
@@ -179,10 +186,15 @@ biased oat vs true lockout failure; command vs independent valve evidence.
 the outdoor lockout, not that a valve is stuck/leaking — that needs position
 feedback (AHU-0020), coil ΔT (AHU-0014/0015), or flow proof recorded alongside.
 oat identity/quality is a binding record (a biased sensor manufactures the
-signature).
+signature). Record whether the unit has an airside economizer. It is in service
+unless the site has switched it off, for repair or by design. A cooling coil served
+by a waterside economizer does not count as one.
 
 **State.** Eligibility loss (gate or invalid/stale samples)
 withholds the verdict and discards persistence; the full delay re-runs on
 resumption. Rebinding starts a new instance; state is never carried across.
 
-**Verdict.** Fan unproven or oat quality unknown → NO_EVAL.
+**Verdict.** Fan unproven or oat quality unknown → NO_EVAL. Excluded state active,
+or not known → NO_EVAL. No airside economizer in service, or not known → NO_EVAL
+below `cooling_lockout_temp` only: the two halves never overlap in OAT, so the
+heating half loses nothing.

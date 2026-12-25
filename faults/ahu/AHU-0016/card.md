@@ -22,7 +22,7 @@ suppressed_by: []
 related: [AHU-0004, AHU-0020, AHU-0025]
 playbooks: [simultaneous-hc]
 operating_states: all
-preconditions: "Equipment is in occupied mode or supply fan is running. Host gates evaluation; when unmet, the verdict is NO_EVAL, not healthy."
+preconditions: "Equipment is in occupied mode or supply fan is running. Exclude freeze protection, valve exercise, commissioning tests, and intentional cooling with reheat to dry the air: these can open both valves on a healthy unit. The host needs to know which of these the unit has and when each one runs, from the controller's mode or status point, and for a test from the people who run it. It must not infer them from the two valve commands, because the fault looks the same. If it does not know, the verdict is NO_EVAL. Do not bind the rule to a unit that heats and cools at the same time by design, such as one with a hot and a cold deck. Host gates evaluation; when any gate is unmet, the verdict is NO_EVAL, not healthy."
 points:
   - Valve_Position_Command__Heating_Valve
   - Valve_Position_Command__Cooling_Valve
@@ -94,10 +94,14 @@ on the first tick after a controller restart).
 
 1. Control sequence error — heating and cooling loops fighting (missing
    interlock or overlapping deadbands)
-2. Stuck heating valve (mechanically open)
-3. Stuck cooling valve (mechanically open)
-4. Incorrect valve wiring (normally-open vs normally-closed)
-5. Poorly tuned PID loops with overlapping deadbands
+2. Poorly tuned PID loops with overlapping deadbands
+3. An override that holds one valve command open while the other loop answers it
+   (AHU-0027 finds the flag itself)
+
+A stuck valve and a wrongly wired one are not on this list. This rule reads the two
+commands, so a valve that passes water at a command of 0% is invisible here. AHU-0014
+finds it at the cooling coil and AHU-0015 at the heating coil, by the temperature
+change across a coil commanded shut. AHU-0020 compares command with position.
 
 ## Energy Impact
 
@@ -117,6 +121,11 @@ basis: marginal operating emissions rate (MOER).
 
 - The `both_open` windows leave the 900 s expiry tick unasserted. A delay of
   930 s instead of 900 s therefore passes these vectors.
+- The excluded states (freeze protection, valve exercise, commissioning tests,
+  cooling with reheat) are a library addition
+  ([#365](https://github.com/jscott3201/open-control-library/issues/365)), the
+  same as on FCU-0007. The reference has none. Freeze protection and cooling with
+  reheat both raise this alarm after 15 minutes on a unit that works as designed.
 - The reference card's precondition ("equipment in occupied mode or fan
   running") is declared in frontmatter for host enforcement rather than encoded
   in the block graph. The CXF computes the pure fault condition; gating its
@@ -136,3 +145,19 @@ basis: marginal operating emissions rate (MOER).
 Fix the trigger first: resolving this rule typically clears the CLU-01 member
 faults (mode mismatch, lockout issues) within 24–48 hours. Remote fix succeeds
 ~70% of the time (interlock/deadband/override corrections) at $0 cost.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only).
+
+**Evidence.** Record at commissioning whether the unit's sequence dries the air
+with cooling and reheat, protects the coils from freezing or exercises the valves,
+and which point says that it is doing so now. A unit that has none of these needs
+no such point.
+
+**State.** While an excluded state is active, the verdict is withheld and
+persistence is discarded. When it ends the full delay runs again, so valves that
+stay open together afterwards alarm 15 minutes later.
+
+**Verdict.** Excluded state active, or not known → NO_EVAL.
