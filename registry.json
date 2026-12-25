@@ -11526,9 +11526,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 10807,
+          "bytes": 10797,
           "path": "card.md",
-          "sha256": "544dfdc40b4ddba0a85789fd85eedd291313c047273dbdcc4f4745906ca96af3"
+          "sha256": "7217370bfe82d260a278da326925ad20192de4ec3782ae13c5263a5afd294da5"
         },
         {
           "bytes": 3484,
@@ -11702,9 +11702,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 12402,
+          "bytes": 13237,
           "path": "card.md",
-          "sha256": "0ecb670001c4eccc8dbd975e4666cbf9e6273181f43aa77d9b10ff310dd388aa"
+          "sha256": "54fc1658f33f22e72b3b2e0d979cec4ef07c20e712d56f3f0f3d9de0ce47490d"
         },
         {
           "bytes": 4978,
@@ -11884,12 +11884,12 @@
         {
           "bytes": 20910,
           "path": "receipt.json",
-          "sha256": "c0fac8c2f37f8b34d76fdf2d8083a496a47610a227237411bffba260726146aa"
+          "sha256": "65b076bd10e21fcbf67d7d0101a3a9db49ec3806b79837ed0d3c36223a0adcd6"
         },
         {
-          "bytes": 24360,
+          "bytes": 24380,
           "path": "vectors.json",
-          "sha256": "40c428805b83ff793162d7c62720f16cafa52d9405d1953f4e67c0a7099b6827"
+          "sha256": "b472ed0116c41b1ff5ccb9d24f1f52ea48c5a611df9488d9dae6426c0d1a140e"
         }
       ],
       "g36": null,
@@ -11906,7 +11906,7 @@
           "caught": 16,
           "total": 16
         },
-        "spec_id": "spec:fnv1a128:84faf09b30c2d7393dc74d9eb9ba6004"
+        "spec_id": "spec:fnv1a128:a1023f0ce2c23d367ab201fc6ceeb301"
       }
     },
     {
@@ -12141,9 +12141,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 10708,
+          "bytes": 10546,
           "path": "card.md",
-          "sha256": "4b81a701495ebc861cc64929ac76841f390d467a5545f9666032f31586b28905"
+          "sha256": "26abc5afbf1bbfe33d0456945e0edae0ec9c1fa10282a8b0dac59dcca400e5d9"
         },
         {
           "bytes": 3873,
@@ -12420,9 +12420,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 17985,
+          "bytes": 18133,
           "path": "card.md",
-          "sha256": "124381d75f7b0ddd1ca342b613985eb8bca195f3eb477bb66d22d81772811a13"
+          "sha256": "8bd26377931c2508bd9a5065e93ddc300ebf35f29afc7cb26e524dc93c7148c0"
         },
         {
           "bytes": 11268,
