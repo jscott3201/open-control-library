@@ -15,6 +15,18 @@ only AHU-0035 is a member of CLU-02.
 
 ## Step 1 — Verify the fault
 
+**A flat day can also be a working reset, so check that first.**
+
+- SAT (AHU-0023): compare the day's outdoor temperatures with the two outdoor
+  limits of the reset. On a day wholly at or above the upper limit, the setpoint
+  rests at its lowest value. On a day wholly at or below the lower limit, without
+  cooling requests, it rests at its highest.
+- DSP (AHU-0024): the setpoint rests at its minimum while few zones ask for
+  pressure, and at its maximum while many do.
+
+If that explains the day, the verdict shows no fault. Judge the reset on a day that
+should move the setpoint.
+
 1. Read AHU-0023's completed-day verdict. It accumulates the fan-proven
    SAT setpoint over one local day (at least 10
    accepted 300 s samples) and, at midnight, reports that day flat if
@@ -25,9 +37,10 @@ only AHU-0035 is a member of CLU-02.
 2. Read AHU-0024's completed-day verdict the same way: the day is flat if
    MAX(dsp_stpt) − MIN(dsp_stpt) < 0.25 in. w.g. (stored as 62.2722275 Pa at
    the adopted 249.08891 Pa/in. convention; equality is not flat). Damper
-   position is operator context, not a gate on the verdict: flat setpoint
-   with dampers well below 100% is the classic missing-reset picture, but
-   the day verdict stands on the setpoint range alone. Good operation: most
+   position is operator context, not a gate on the verdict: a flat setpoint
+   with dampers well below 100% is typical of a missing reset, but a working
+   reset that rests at its minimum looks the same (see above).
+   The day verdict stands on the setpoint range alone. Good operation: most
    zone dampers 50–75% open; bad: all near 100% or all near 0%. AHU-0023 is
    the CLU-02 trigger in the cluster manifest and AHU-0024 a member; both
    detectors also bind this guide directly.
