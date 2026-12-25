@@ -65,6 +65,9 @@ def check_references(req):
     for _, path, _, _, _, citations in host["methods"]:
         refs("input", inputs, [path])
         refs("source", sources, citations)
+    for _, path, _, citations in host["provided"]:
+        refs("provided input", inputs, [path])
+        refs("source", sources, citations)
     for _, _, scope, method, population, groups, citations in host["derivations"]:
         refs("scope", scopes, [scope])
         refs("method", methods, [method])

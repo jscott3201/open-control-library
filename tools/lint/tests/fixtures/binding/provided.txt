@@ -1,0 +1,44 @@
+# Requests with a row in the `provided` table. See binding_provided.py.
+# subject, handle of the row's text, one use per input: id:fields:quantity:scale:unit:scopes
+subject continuity continuity x:cud:-:bool:-:---
+subject fan continuity s:cesu:-:bool:-:AA- x:cud:-:bool:-:---
+subject role calendar x:cesuqd:-:1:UNITLESS:AA-
+subject physical occupied x:cud:-:bool:-:---
+subject function continuity x:cuqd:-:1:UNITLESS:---
+subject inputs gate x:cud:-:bool:-:---
+subject provisional continuity x:cud:-:bool:-:---
+subject conflict continuity x:cud:-:bool:-:---
+subject dissent continuity x:cud:-:bool:-:---
+subject opaque continuity x:cud:-:bool:-:---
+subject underived continuity x:cu:-:bool:-:---
+subject real share x:cuqd:-:1:UNITLESS:---
+# case, subject, request edits (or -)
+case continuity continuity -
+case beside-point fan -
+case site-hits continuity hits
+case role role -
+case physical-class physical -
+case function function -
+case input-classes inputs -
+case other-text continuity text:other
+case role-and-text role text:other
+case class-and-text physical text:other
+case class-dissent dissent -
+case provisional provisional -
+case provisional-and-text provisional text:other
+case class-conflict conflict -
+case class-absent opaque -
+case derivation-absent underived -
+case quantity-uncited real -
+case undeclared-input continuity undeclared
+case also-proposed continuity proposal
+case also-method continuity method
+case also-recipe continuity recipe
+case second-row continuity again
+case empty-text continuity text:-
+case uncited-row continuity uncited
+case in-pair fan constraint:pair
+case in-role role constraint:role
+case in-distinct fan constraint:distinct
+case function-row continuity function
+case uncited-and-proposed continuity uncited proposal

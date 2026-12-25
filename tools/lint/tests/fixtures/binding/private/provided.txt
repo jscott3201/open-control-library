@@ -1,0 +1,31 @@
+# case eligible, then per input: id:claims:candidates:decision:selected:reasons:facts
+continuity yes x:continuity:-:provided:provided=px:host-declared:px,ux
+beside-point yes s:9:s:determinate:point=s:unique@s:A,ds,fs,nf,tf,tn,ts,us x:continuity:-:provided:provided=px:host-declared:px,ux
+site-hits yes x:continuity:-:provided:provided=px:host-declared:px,ux
+class-dissent yes x:dissent:-:provided:provided=px:host-declared,tentative-dissent:px,ux
+role no x:19:-:incompatible:-:has-role:A,px,tn,ux
+physical-class no x:occupied:-:incompatible:-:wrong-class:px,ux
+function no x:mode:-:incompatible:-:wrong-derivation:px,ux
+input-classes no x:gate:-:incompatible:-:wrong-derivation:px,ux
+other-text no x:continuity:-:incompatible:-:wrong-derivation:px,ux
+role-and-text no x:19:-:incompatible:-:has-role,wrong-derivation:A,px,tn,ux
+class-and-text no x:occupied:-:incompatible:-:wrong-class:px,ux
+provisional no x:provisional:-:insufficient:-:provisional:px,ux
+provisional-and-text no x:provisional:-:insufficient:-:provisional:px,ux
+class-conflict no x:conflict:-:insufficient:-:claim-conflict:px,ux
+class-absent no x:opaque:-:insufficient:-:no-confirmed-mapping:px,ux
+derivation-absent no x:underived:-:insufficient:-:missing-claim:px,ux
+quantity-uncited no x:share:-:insufficient:-:missing-quantity-requirement:px,ux
+# case refused, then the detail of `invalid-request`
+undeclared-input refused dangling
+also-proposed refused duplicate
+also-method refused duplicate
+also-recipe refused duplicate
+second-row refused duplicate
+empty-text refused malformed
+uncited-row refused malformed
+in-pair refused malformed
+in-role refused malformed
+in-distinct refused malformed
+function-row refused unknown
+uncited-and-proposed refused malformed

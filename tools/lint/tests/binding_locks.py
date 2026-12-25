@@ -4,10 +4,12 @@
 
 BASE_ROOT is an export of the base commit (`git archive <base> | tar -x -C DIR`, with the pinned
 `target/ontology` copied in) and BRANCH_ROOT the branch checkout. Each tree is measured in its own
-process, with its own code, and only the two aggregate digest checks this script reports are
-bypassed. The output gives the six locks in each tree and every request, envelope and answer body
-whose bytes differ, with the request fields and source tuples that moved. It changes no file:
-it measures a difference, and the re-pin entry is what records the reason for it.
+process, with its own code, and only the aggregate digest checks this script reports are
+bypassed. The output gives each lock in each tree and every request, envelope and answer body
+whose bytes differ, with the request fields and source tuples that moved. `requests` is the
+digest of the frozen requests and `engine_reads` that of what the pinned Engine reads of them.
+A lock that a tree does not have reads `absent`. It changes no file: it measures a difference,
+and the re-pin entry is what records the reason for it.
 """
 
 import json
@@ -18,12 +20,37 @@ from pathlib import Path
 
 LOCKS = (
     "requests",
+    "engine_reads",
     "envelopes",
     "baseline_requests",
     "baseline_answers",
+    "provided_requests",
+    "provided_answers",
     "registry",
     "fixture_listing",
 )
+
+
+def provided_locks(root: Path, requests: dict) -> dict:
+    """Measure the locks that exist only while the pinned Engine does not read the table."""
+    if not (root / "tools/lint/tests/binding_projection.py").exists():
+        return {}
+    from tools.lint.tests import binding_private_provided as answers
+    from tools.lint.tests import binding_provided as provided
+    from tools.lint.tests.binding_literals import digest, encoded
+    from tools.lint.tests.binding_projection import engine_request
+
+    def joined(values):
+        return digest(b"".join(values[k] for k in sorted(values)))
+
+    raw = {case: encoded(provided.provided_request(case)) for case in provided.CASES}
+    return {
+        "engine_reads": joined({k: engine_request(v) for k, v in requests.items()}),
+        "provided_requests": joined(raw),
+        "provided_answers": joined(
+            {case: encoded(body) for case, body in answers.envelopes(raw).items()}
+        ),
+    }
 
 
 def measure(root: Path) -> dict:
@@ -66,6 +93,7 @@ def measure(root: Path) -> dict:
         return {f"{bundle}|{scenario}": v for (bundle, scenario), v in values.items()}
 
     return {
+        **provided_locks(root, requests),
         "requests": sites.REQUESTS_SHA256,
         "envelopes": answer_sites.ENVELOPES_SHA256,
         "baseline_requests": digest(
@@ -95,8 +123,9 @@ def run(root: str) -> dict:
 def compare(base: dict, branch: dict) -> list[str]:
     lines = []
     for lock in LOCKS:
-        same = " (unchanged)" if base[lock] == branch[lock] else ""
-        lines.append(f"{lock}: {base[lock]} -> {branch[lock]}{same}")
+        before, after = base.get(lock, "absent"), branch.get(lock, "absent")
+        same = " (unchanged)" if before == after else ""
+        lines.append(f"{lock}: {before} -> {after}{same}")
     for part in ("request", "envelope", "answer"):
         if base[part].keys() != branch[part].keys():
             lines.append(f"{part} keys differ: {sorted(base[part].keys() ^ branch[part].keys())}")

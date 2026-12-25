@@ -1,0 +1,7 @@
+sequence syn_provided
+derived_from none
+in x : Integer @min 0 @max 2147483647 @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#SoftwareSignal\",\"derivation\":{\"function\":\"https://w3id.org/open-control/brick#ExpectedOperatingMode\",\"inputs\":[\"https://brickschema.org/schema/Brick#Occupancy_Command\",\"https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor\"]},\"name\":\"x\",\"provisional\":false,\"sourceUnit\":\"1\",\"unit\":\"http://qudt.org/vocab/unit/UNITLESS\"}")
+out result_x : Integer
+block use_x = CDL.Integers.Abs
+x -> use_x.u
+use_x.y -> result_x

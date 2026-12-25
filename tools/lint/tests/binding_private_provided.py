@@ -1,0 +1,134 @@
+"""Private answers for the `provided` controls. Reads no request, subject or annotation."""
+
+from tools.lint.tests.binding_literals import (
+    BRICK,
+    DATA,
+    FIELDS,
+    OCO,
+    SITE,
+    UNIT,
+    digest,
+    encoded,
+    root,
+    rows,
+    unique,
+)
+from tools.lint.tests.binding_private import claim, claims
+
+PRIVATE = unique((case, values) for case, *values in rows("private/provided.txt"))
+DECISIONS = [case for case, (kind, *_) in PRIVATE.items() if kind != "refused"]
+REFUSALS = {
+    case: detail for case, (kind, detail, *_) in PRIVATE.items() if kind == "refused"
+}
+PROSE = unique(
+    line.split(" ", 1)
+    for line in (DATA / "private/provided-prose.txt")
+    .read_text(encoding="utf8")
+    .splitlines()
+)
+ANSWERS_SHA256 = "67e768b3896598f281adeea2d032feb29edbf72b355ead9cccb834af03a44b3e"
+SOFTWARE = OCO + "SoftwareSignal"
+OCCUPIED = BRICK + "Occupied_Mode_Status"
+
+
+def computation(handle, *inputs):
+    return {
+        "kind": "computation",
+        "computation": PROSE[handle],
+        "inputs": [BRICK + word for word in inputs],
+    }
+
+
+EXPECTED_MODE = {
+    "kind": "function",
+    "function": OCO + "ExpectedOperatingMode",
+    "inputs": [BRICK + "Occupancy_Command", BRICK + "Outside_Air_Temperature_Sensor"],
+}
+# Class, scale, QUDT unit and derivation. No claims here name equipment or a selector. Only the
+# two phrasebook entries do: 9 is the fan proof and 19 is `local_day`.
+CLAIMS = {
+    "continuity": [SOFTWARE, "bool", None, computation("continuity")],
+    "occupied": [OCCUPIED, "bool", None, computation("occupied")],
+    "mode": [SOFTWARE, "1", UNIT + "UNITLESS", EXPECTED_MODE],
+    "gate": [
+        SOFTWARE,
+        "bool",
+        None,
+        computation("gate", "Fan_On_Off_Status", "Speed_Sensor"),
+    ],
+    "underived": [SOFTWARE, "bool", None, None],
+    "share": [SOFTWARE, "1", UNIT + "UNITLESS", computation("share")],
+    "opaque": [None, None, None, None],
+}
+
+
+def provided_claims(key):
+    if key.isdecimal():
+        return claims(key, "C")
+    flag = "T" if key == "provisional" else "C"
+    word = "continuity" if key in ("provisional", "conflict", "dissent") else key
+    cls, scale, unit, method = CLAIMS[word]
+    values = [cls, None, None, scale, unit, method]
+    result = [claim(f, flag, v) for f, v in zip(FIELDS, values, strict=True)]
+    if key in ("conflict", "dissent"):
+        flag = key == "dissent"
+        result[0][3].append([1, 1, flag, {"kind": "text", "value": OCCUPIED}])
+        if key == "conflict":
+            result[0][1:3] = [None, None]
+    return result
+
+
+def provided_row(token):
+    name, key, candidates, decision, selected, reasons, facts = token.split(":")
+    choice = None
+    if selected != "-":
+        kind, _, value = selected.partition("=")
+        choice = {kind: SITE + value if kind == "point" else value}
+    pairs = [reason.partition("@") for reason in reasons.split(",")]
+    return {
+        "input": root("SYN-PROVIDED") + "." + name,
+        "claims": provided_claims(key),
+        "candidates": [] if candidates == "-" else [SITE + candidates],
+        "leads": [],
+        "decision": decision,
+        "selected": choice,
+        "reasons": [[code, SITE + hit if hit else None] for code, _, hit in pairs],
+        "facts": facts.split(","),
+        "sources": ["fixture", "g"],
+    }
+
+
+def provided_result(case):
+    eligible, *tokens = PRIVATE[case]
+    return {
+        "scenario": case,
+        "bundle": "SYN-PROVIDED",
+        "root": root("SYN-PROVIDED"),
+        "direction": "in",
+        "rows": [provided_row(token) for token in tokens],
+        "eligible": {"yes": True, "no": False}[eligible],
+    }
+
+
+def envelopes(requests):
+    """Bind each answer to its exact request. A refusal has its detail, not a result."""
+    return {
+        case: {"request_sha256": digest(raw), "refused": REFUSALS[case]}
+        if case in REFUSALS
+        else {
+            "schema": "ocl/binding-answers/v1",
+            "request_sha256": digest(raw),
+            "result": provided_result(case),
+        }
+        for case, raw in requests.items()
+    }
+
+
+def frozen_provided_answers(requests):
+    """Return the envelopes of the frozen requests, under their own lock."""
+    if requests.keys() != PRIVATE.keys():
+        raise ValueError("provided answer keys differ")
+    answers = envelopes(requests)
+    if digest(b"".join(encoded(answers[k]) for k in sorted(answers))) != ANSWERS_SHA256:
+        raise ValueError("provided answer digest mismatch")
+    return answers
