@@ -1,0 +1,24 @@
+{
+  "schema": "ocl/case-labels/v1",
+  "case": "office-summer-damper-stuck",
+  "case_digest": "sha256:e50255afd04702aa9464486c861ae25523c2df45a0c5471802cc782610ac8cfa",
+  "fault": [
+    {
+      "equipment": "ahu1",
+      "from_s": 0,
+      "to_s": null,
+      "state": "present",
+      "basis": "injected",
+      "faults": [
+        "f1"
+      ],
+      "symptom": {
+        "visible": true,
+        "measure": "highest zone CO2",
+        "healthy": 850,
+        "faulted": 2160,
+        "unit": "ppm"
+      }
+    }
+  ]
+}
