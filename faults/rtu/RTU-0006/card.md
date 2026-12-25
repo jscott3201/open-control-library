@@ -245,7 +245,7 @@ schedule staleness; suppressor states; biased mat in both orderings.
 
 **Evidence.** Commissioned design fraction (deficit reverses with oat/rat
 order, so MAT bias matters both ways); occ_schedule provenance/freshness and
-independent sf_status proof as on AHU-0018/0039.
+independent sf_status proof as on AHU-0018, AHU-0040 and AHU-0041.
 
 **State.** Eligibility loss (gate, invalid/stale samples, suppression)
 withholds the verdict and discards persistence; the full delay re-runs on

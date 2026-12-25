@@ -1,0 +1,316 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.Start_Stop_Command__Supply_Fan"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.Fan_On_Off_Status__Supply_Fan"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.yFault"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.notCommand"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.13.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.notCommand",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.notCommand.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.notCommand.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.notCommand.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.notCommand.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld.u"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "14.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.mismatchHeld.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "60.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.commandOffHeld.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.bothHeld.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.Start_Stop_Command__Supply_Fan",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.notCommand.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.Fan_On_Off_Status__Supply_Fan",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:ahu_0041.stopMismatch.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:ahu_0041.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    }
+  ]
+}

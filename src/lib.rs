@@ -58,6 +58,11 @@ pub const LIBRARY_COMMIT: Option<&str> = option_env!("OCL_LIBRARY_COMMIT");
 /// have embedded bundle data.
 pub const REGISTRY: &[u8] = bundles::REGISTRY;
 
+/// The list of retired ids, `retired-ids.json` (`ocl/retired-ids/v1`), as tracked. Each entry
+/// names a retired id, the release that retired it and the live rules that replace it.
+/// [`bundle`] does not find a retired id.
+pub const RETIRED_IDS: &[u8] = bundles::RETIRED_IDS;
+
 /// The ontology pin record as tracked, including namespaces and vocabulary digests.
 pub const ONTOLOGY_PINS: &[u8] = bundles::ONTOLOGY_PINS;
 
@@ -175,7 +180,7 @@ pub fn bundle(id: &str) -> Option<&'static Bundle> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ENGINE_PIN, Kind, LIBRARY_COMMIT, REGISTRY, bundle, bundles};
+    use super::{ENGINE_PIN, Kind, LIBRARY_COMMIT, REGISTRY, RETIRED_IDS, bundle, bundles};
     use super::{LIBRARY_VOCABULARY, ONTOLOGY_EXTENSION, ONTOLOGY_PINS, dictionaries, dictionary};
     use std::vec::Vec;
 
@@ -244,6 +249,22 @@ mod tests {
     fn engine_pin_is_the_tracked_file() {
         assert!(is_commit(ENGINE_PIN));
         assert_eq!(include_str!("../ENGINE_PIN").trim(), ENGINE_PIN);
+    }
+
+    #[test]
+    fn retired_ids_are_the_tracked_file_and_are_not_found() {
+        assert_eq!(RETIRED_IDS, std::fs::read("retired-ids.json").unwrap());
+        let text = core::str::from_utf8(RETIRED_IDS).expect("the list is UTF-8");
+        let ids: Vec<&str> = text
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix(r#""id": ""#)?.strip_suffix(r#"","#))
+            .collect();
+        assert!(!ids.is_empty(), "no id was read from the list");
+        // Every entry has one retired_in, so a layout this reader does not know fails here.
+        assert_eq!(ids.len(), text.matches(r#""retired_in""#).count());
+        for id in ids {
+            assert!(bundle(id).is_none(), "{id} is retired and also in the registry");
+        }
     }
 
     #[test]

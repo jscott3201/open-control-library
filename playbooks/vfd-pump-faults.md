@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | AHU-0039 (supply fan proof-of-operation), PMP-0001, PMP-0002, PMP-0003, PMP-0004, PMP-0005, PMP-0006, VFD-0001, VFD-0002, VFD-0003, VFD-0004, VFD-0005 |
+| **Applies to** | AHU-0040 (supply fan fails to start), AHU-0041 (supply fan runs without a command), PMP-0001, PMP-0002, PMP-0003, PMP-0004, PMP-0005, PMP-0006, VFD-0001, VFD-0002, VFD-0003, VFD-0004, VFD-0005 |
 | **Fix complexity** | On-site service required |
 | **Typical time** | 2–4 h |
 | **Typical cost** | $200–$2,000 |

@@ -1,0 +1,923 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 1,
+    "horizon_s": 900
+  },
+  "mutants": [
+    {
+      "path": "mutants/inputs_swapped.cxf.jsonld",
+      "description": "Wires the command and the status the wrong way round, so the rule reports a run without a command instead of a failed start."
+    },
+    {
+      "path": "mutants/both_directions_tested.cxf.jsonld",
+      "description": "Tests that command and status differ, not that the command is on and the status off, so a run without a command also alarms."
+    },
+    {
+      "path": "mutants/short_start_proof.cxf.jsonld",
+      "description": "Waits 14 s for the proof instead of 15 s."
+    },
+    {
+      "path": "mutants/long_start_proof.cxf.jsonld",
+      "description": "Waits 16 s for the proof instead of 15 s."
+    },
+    {
+      "path": "mutants/start_proof_complete_at_start_up.cxf.jsonld",
+      "description": "Leaves delayOnInit at its default, so a mismatch that is there when the rule is loaded alarms at once."
+    },
+    {
+      "path": "mutants/command_outside_the_delay.cxf.jsonld",
+      "description": "Times the missing status alone and tests the command after the delay, so a start after a long stop alarms at once."
+    },
+    {
+      "path": "mutants/status_outside_the_delay.cxf.jsonld",
+      "description": "Times the command alone and tests the status after the delay, so a proof lost during a run alarms at once."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "agreement_stopped",
+      "description": "The fan coil unit fan is off and commanded off. Nothing to report.",
+      "inputs": {
+        "Start_Stop_Command__Fan": false,
+        "Fan_On_Off_Status__Fan": false
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "agreement_running",
+      "description": "The fan coil unit fan is commanded on and proven on. Nothing to report.",
+      "inputs": {
+        "Start_Stop_Command__Fan": true,
+        "Fan_On_Off_Status__Fan": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "start_up_with_the_command_on_and_no_proof",
+      "description": "The rule is loaded while the command is on and no proof comes. The full 15 s are served from the first tick: silent at 14 s, active at 15 s.",
+      "inputs": {
+        "Start_Stop_Command__Fan": true,
+        "Fan_On_Off_Status__Fan": false
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 15,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "proof_never_comes",
+      "description": "Commanded on at 100 s; the proof never comes. Silent at 114 s, active at 115 s.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": false
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 114,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 115,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "proof_after_14_s",
+      "description": "Commanded on at 100 s, proven at 114 s, one second inside the limit. No alarm.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 114,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "proof_after_15_s",
+      "description": "Commanded on at 100 s, proven at 115 s. At the 15 s limit command and status agree again. No alarm.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 115,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "proof_after_16_s",
+      "description": "Commanded on at 100 s, proven at 116 s, one second past the limit. The alarm is active at 115 s and gone at 116 s.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 116,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 114,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 115,
+          "to_s": 115,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 116,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "proof_lost_late_in_a_long_run",
+      "description": "The fan coil unit fan starts well and loses its proof at 700 s, with the command on for ten minutes. The 15 s start at the loss: active at 715 s.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 105,
+            "value": true
+          },
+          {
+            "t": 700,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 714,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 715,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "interrupted_command_starts_the_time_again",
+      "description": "No proof, and the command drops for two seconds, 10 s after the start. The 15 s start again when it returns at 112 s: active at 127 s, not at 115 s.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          },
+          {
+            "t": 110,
+            "value": false
+          },
+          {
+            "t": 112,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": false
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 126,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 127,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "one_second_of_proof_starts_the_time_again",
+      "description": "The proof appears for one second, 10 s after the start. The 15 s start again when it is lost at 111 s: active at 126 s, not at 115 s.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 110,
+            "value": true
+          },
+          {
+            "t": 111,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 125,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 126,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "alarm_ends_with_the_proof_or_the_command",
+      "description": "Two failed starts. The first alarm ends when the proof comes at 300 s, the second, after a proof lost at 500 s, when the command is withdrawn at 600 s.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          },
+          {
+            "t": 600,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 300,
+            "value": true
+          },
+          {
+            "t": 500,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 114,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 115,
+          "to_s": 299,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 300,
+          "to_s": 514,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 515,
+          "to_s": 599,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 600,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "short_mismatches_do_not_add_up",
+      "description": "The proof drops out for 10 s in every 20 s against a steady on command. No single gap lasts 15 s, so nothing is reported.",
+      "inputs": {
+        "Start_Stop_Command__Fan": true,
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 200,
+            "value": false
+          },
+          {
+            "t": 210,
+            "value": true
+          },
+          {
+            "t": 220,
+            "value": false
+          },
+          {
+            "t": 230,
+            "value": true
+          },
+          {
+            "t": 240,
+            "value": false
+          },
+          {
+            "t": 250,
+            "value": true
+          },
+          {
+            "t": 260,
+            "value": false
+          },
+          {
+            "t": 270,
+            "value": true
+          },
+          {
+            "t": 280,
+            "value": false
+          },
+          {
+            "t": 290,
+            "value": true
+          },
+          {
+            "t": 300,
+            "value": false
+          },
+          {
+            "t": 310,
+            "value": true
+          },
+          {
+            "t": 320,
+            "value": false
+          },
+          {
+            "t": 330,
+            "value": true
+          },
+          {
+            "t": 340,
+            "value": false
+          },
+          {
+            "t": 350,
+            "value": true
+          },
+          {
+            "t": 360,
+            "value": false
+          },
+          {
+            "t": 370,
+            "value": true
+          },
+          {
+            "t": 380,
+            "value": false
+          },
+          {
+            "t": 390,
+            "value": true
+          },
+          {
+            "t": 400,
+            "value": false
+          },
+          {
+            "t": 410,
+            "value": true
+          },
+          {
+            "t": 420,
+            "value": false
+          },
+          {
+            "t": 430,
+            "value": true
+          },
+          {
+            "t": 440,
+            "value": false
+          },
+          {
+            "t": 450,
+            "value": true
+          },
+          {
+            "t": 460,
+            "value": false
+          },
+          {
+            "t": 470,
+            "value": true
+          },
+          {
+            "t": 480,
+            "value": false
+          },
+          {
+            "t": 490,
+            "value": true
+          },
+          {
+            "t": 500,
+            "value": false
+          },
+          {
+            "t": 510,
+            "value": true
+          },
+          {
+            "t": 520,
+            "value": false
+          },
+          {
+            "t": 530,
+            "value": true
+          },
+          {
+            "t": 540,
+            "value": false
+          },
+          {
+            "t": 550,
+            "value": true
+          },
+          {
+            "t": 560,
+            "value": false
+          },
+          {
+            "t": 570,
+            "value": true
+          },
+          {
+            "t": 580,
+            "value": false
+          },
+          {
+            "t": 590,
+            "value": true
+          },
+          {
+            "t": 600,
+            "value": false
+          },
+          {
+            "t": 610,
+            "value": true
+          },
+          {
+            "t": 620,
+            "value": false
+          },
+          {
+            "t": 630,
+            "value": true
+          },
+          {
+            "t": 640,
+            "value": false
+          },
+          {
+            "t": 650,
+            "value": true
+          },
+          {
+            "t": 660,
+            "value": false
+          },
+          {
+            "t": 670,
+            "value": true
+          },
+          {
+            "t": 680,
+            "value": false
+          },
+          {
+            "t": 690,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "run_without_a_command_is_left_to_the_stop_rule",
+      "description": "The fan coil unit fan runs without a command throughout. That is the other direction, which FCU-0009 reports; this rule stays silent.",
+      "inputs": {
+        "Start_Stop_Command__Fan": false,
+        "Fan_On_Off_Status__Fan": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "time_from_the_other_direction_does_not_count",
+      "description": "The fan coil unit fan runs without a command until 300 s, when command and status change places in one second. The 15 s of this direction start there: active at 315 s.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 300,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 300,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 314,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 315,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "proof_after_45_s_alarms_on_a_healthy_start",
+      "description": "A slow drive, or a host that delivers the status late, brings the proof 45 s after the command. At the shipped 15 s that healthy start raises an alarm from 115 s until the proof at 145 s.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 145,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 114,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 115,
+          "to_s": 144,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 145,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "status_in_60_s_steps_alarms_on_a_healthy_start",
+      "description": "The host refreshes the status every 60 s, and the fan coil unit fan proves 5 s after each command. Commanded on at 125 s, the proof of 130 s is read at 180 s: a healthy start that alarms from 140 s to 179 s. Commanded on again at 470 s, the proof of 475 s is read at 480 s: no alarm.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 125,
+            "value": true
+          },
+          {
+            "t": 400,
+            "value": false
+          },
+          {
+            "t": 470,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 180,
+            "value": true
+          },
+          {
+            "t": 420,
+            "value": false
+          },
+          {
+            "t": 480,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 139,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 140,
+          "to_s": 179,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 180,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "command_echo_hides_a_failed_start",
+      "description": "The status input is an echo of the command and the fan coil unit fan never turns. The pair agrees, so nothing is reported: the status has to be an independent proof.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          },
+          {
+            "t": 600,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          },
+          {
+            "t": 600,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "upstream_enable_bound_as_the_command",
+      "description": "The unit enable is bound as the fan command, and the sequence rightly keeps the fan off. That raises a false alarm: only the final fan command is a valid binding.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 300,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": false
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 314,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 315,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "wrong_speed_stage_is_not_seen",
+      "description": "The fan is commanded to high speed and turns at low speed. Command and status are both true, so nothing is reported: a wrong speed needs speed feedback.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 100,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 105,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

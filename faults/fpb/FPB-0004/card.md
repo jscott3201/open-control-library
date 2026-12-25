@@ -20,7 +20,7 @@ g36: null
 clusters: []
 suppresses: []
 suppressed_by: []
-related: [FPB-0001, FPB-0002, FPB-0005, FPB-0006]
+related: [FPB-0007, FPB-0008, FPB-0002, FPB-0005, FPB-0006]
 playbooks: [fan-powered-terminal-faults]
 operating_states: "stable automatic PFPU or SFPU fan operation with proven fan status and a ready same-path expected-airflow model"
 preconditions: "fan_airflow_expected is host-fitted on a known-good period, frozen/versioned, fresh, and in-domain for the current fan command/speed, pressure, subtype, damper/topology, and operating state. Actual and expected must represent the same fan path: PFPU fan/plenum branch; SFPU series-fan path. fan_status must prove the same fan. Exclude startup, speed/mode/damper transitions, smoke operation, maintenance, local control, and invalid airflow sensing. minimum_expected_airflow is adoption-blocking. yBaselineOk proves only numerical positivity; other unmet obligations are NO_EVAL, not healthy."
@@ -105,5 +105,5 @@ Scope 2 qualitative through fan and compensating HVAC electricity.
 - **No Divide block is used.** Cross-multiplication is equivalent in the positive expected-flow domain and structurally safe at zero.
 - **The expected point is site-fitted, not a universal fan curve.** Readiness, training, features, path scope, and domain checks remain host obligations.
 - **All defaults require commissioning.** 50 L/s is adoption-blocking; 20% and 900 s are adopted tunables.
-- **Proof remains related rather than a suppressor.** FPB-0001 fail-to-start invalidates the premise, but unexpected run can still leave this degradation signature meaningful.
+- **Proof remains related rather than a suppressor.** An FPB-0007 alarm (commanded, not proven) invalidates the premise. Under an FPB-0008 alarm (running without a command) this degradation signature can stay meaningful.
 - **No empirical FPR/TPR is claimed.** LBNL mapping/replay is deferred to PR11.

@@ -1,0 +1,13 @@
+sequence ahu_0040
+derived_from none
+in Start_Stop_Command__Supply_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Start_Stop_Command\",\"component\":\"https://brickschema.org/schema/Brick#Supply_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sf_cmd\",\"name\":\"Start_Stop_Command__Supply_Fan\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedActuatableProperty on the supply Fan via hasProperty\",\"property_class\":\"EnumeratedActuatableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Fan_On_Off_Status__Supply_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Supply_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sf_status\",\"name\":\"Fan_On_Off_Status__Supply_Fan\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Fan via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the supply fan has been commanded on without proof that it runs for start_proof_time without a break")
+block notStatus = CDL.Logical.Not
+block startMismatch = CDL.Logical.And
+block startProof = CDL.Logical.TrueDelay(delayTime = 15.0, delayOnInit = true)
+notStatus.y -> startMismatch.u2
+startMismatch.y -> startProof.u
+startProof.y -> yFault
+Start_Stop_Command__Supply_Fan -> startMismatch.u1
+Fan_On_Off_Status__Supply_Fan -> notStatus.u

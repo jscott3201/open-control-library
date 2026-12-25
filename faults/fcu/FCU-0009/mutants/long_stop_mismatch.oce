@@ -1,0 +1,18 @@
+sequence fcu_0009
+derived_from none
+in Start_Stop_Command__Fan : Boolean
+in Fan_On_Off_Status__Fan : Boolean
+out yFault : Boolean
+block notCommand = CDL.Logical.Not
+block stopMismatch = CDL.Logical.And
+block mismatchHeld = CDL.Logical.TrueDelay(delayTime = 16.0, delayOnInit = true)
+block commandOffHeld = CDL.Logical.TrueDelay(delayTime = 60.0, delayOnInit = true)
+block bothHeld = CDL.Logical.And
+notCommand.y -> commandOffHeld.u
+notCommand.y -> stopMismatch.u2
+stopMismatch.y -> mismatchHeld.u
+mismatchHeld.y -> bothHeld.u1
+commandOffHeld.y -> bothHeld.u2
+bothHeld.y -> yFault
+Start_Stop_Command__Fan -> notCommand.u
+Fan_On_Off_Status__Fan -> stopMismatch.u1

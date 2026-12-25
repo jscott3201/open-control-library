@@ -20,6 +20,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from tools.lint.catalog import ROW, applies_to
+from tools.lint.registry import read_retired
 from tools.point_resolution import load_point_corpus, read_json_object
 
 SRC = REPO / "book" / "src"
@@ -221,6 +222,7 @@ def build_family(family_dir: Path, known: set, point_corpus):
         text = text.replace("](../../points/", "](../../points/").replace(
             f"](../../points/{family}.points.json)", f"](../../points/{family}.md)"
         )
+        text = text.replace("](../../retired-ids.json)", "](../../registry.md#retired-ids)")
         (dest / "index.md").write_text(text, encoding="utf-8")
     return entries
 
@@ -415,6 +417,24 @@ def read_fault_aliases(root: Path) -> dict:
     return aliases
 
 
+def build_retired(entries, source: Path) -> list[str]:
+    """Write a page at each retired id's old address and return the table for the code map."""
+    lines = ["\n## Retired ids\n", "| Retired ID | Since release | Replaced by |", "|---|---|---|"]
+    for entry in entries:
+        old, since = entry["id"], entry["retired_in"]
+        family = old.split("-")[0].lower()
+        pages = {new: f"{new.split('-')[0].lower()}/{new}" for new in entry["successors"]}
+        html = ", ".join(f'<a href="../{page}.html">{new}</a>' for new, page in pages.items())
+        (source / "faults" / family / f"{old}.html").write_text(
+            f'<!DOCTYPE html><html><head><meta charset="utf-8">\n<title>{old} is retired</title></head>\n'
+            f"<body>{old} is retired since release {since}. It is replaced by {html}.</body></html>\n",
+            encoding="utf-8",
+        )
+        links = ", ".join(f"[{new}](faults/{page}.md)" for new, page in pages.items())
+        lines.append(f"| {old} | {since} | {links} |")
+    return lines
+
+
 RELEASED_REGISTRY = "https://jscott3201.github.io/open-control-library/registry.html"
 
 
@@ -552,6 +572,7 @@ def main():
             f"| [{r['id']}](faults/{fam}/{r['id']}.md) | {r['name']} | {fam.upper()} "
             f"| {r['method']} | {r['status']} | {', '.join(legacy.get(r['id'], [])) or '—'} |"
         )
+    reg += build_retired(read_retired(REPO), SRC)
     (SRC / "registry.md").write_text("\n".join(reg) + "\n", encoding="utf-8")
 
     build_clusters(known)

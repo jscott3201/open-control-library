@@ -20,7 +20,7 @@ g36: null
 clusters: []
 suppresses: []
 suppressed_by: []
-related: [TOWER-0001, TOWER-0002, TOWER-0004, CHW-0005]
+related: [TOWER-0001, TOWER-0002, TOWER-0007, TOWER-0008, CHW-0005]
 playbooks: [cooling-tower-performance]
 operating_states: "Tower cell enabled for normal mechanical heat rejection with an active setpoint, proven fan operation, and normal automatic isolation/bypass control"
 preconditions: "Bind tower_leaving_temp to the cold water leaving this tower/cell and tower_leaving_temp_sp to the active target for that same stream; the latter is commonly named condenser-water supply or entering-chiller setpoint. Parallel cells may share a common setpoint only when that target truly applies to each cell and per-cell outlet sensing exists. Fan status and speed must describe the same cell: status is independent run proof, while speed is preferably feedback. A verified command proxy is allowed only with a documented limitation and must not be used where local control, current limiting, or drive overrides can separate command from delivered airflow. Configure minimum_fan_speed from the same-cell feedback/power relationship and effective drive minimum before adoption; the shipped 30% is NO_PORTABLE_DEFAULT. Points must be fresh and time-aligned. Exclude waterside economizer/free cooling, thermal-storage charging, emergency heat rejection, mandated low-condenser-water modes, startup/shutdown transients, drain-down, manual/local operation, and abnormal isolation or bypass states. Sensor calibration and topology must be valid; otherwise report NO_EVAL."
@@ -145,9 +145,9 @@ emissions rate. No portable savings or emissions fraction is claimed.
   else. The host must label that binding and avoid near-threshold conclusions.
 - **This rule stays outside CLU-10.** It is a control/energy finding, not the
   condenser-side degradation syndrome triggered by TOWER-0001.
-- **No suppression is encoded.** TOWER-0004 failure-to-start can invalidate the
-  fan premise, while its unexpected-run direction can cause this exact fault;
-  whole-rule suppression would erase a useful diagnosis.
+- **No suppression is encoded.** The premise is a fan that runs. When TOWER-0007
+  alarms, that premise is gone and the host reports NO_EVAL. TOWER-0008 can name
+  the cause of this exact fault, so it must not hide it.
 - **Simulation validates healthy FPR only, not causal TPR.** The recorded Denver
   July campaign uses native per-object outlet temperature, fan power, and
   airflow ratio at 60 s. Airflow ratio is an effective-airflow proxy rather

@@ -13,7 +13,7 @@ category: PROTECTIVE
 confidence: HIGH
 estimation_method: PROXY_ESTIMATION
 source:
-  - "Library proof-of-operation precedents AHU-0039, TOWER-0004, PMP-0003, and HW-0009 — final command versus independent status, separate direction timers, and initialization-safe persistence"
+  - "Library proof-of-operation precedents AHU-0040 and AHU-0041, TOWER-0007 and TOWER-0008, PMP-0003, and HW-0009 — final command versus independent status, separate direction timers, and initialization-safe persistence"
   - "ASHRAE Guideline 36-2021 section 5.1.6 — equipment is proven when its digital status matches the state set by its digital command; semantic grounding only, not a source for these shipped timer values"
   - "Library-authored RTU supply fan timing adaptation; no cited source publishes 60 s start and 120 s stop proof limits as portable values"
 g36: null

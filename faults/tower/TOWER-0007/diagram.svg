@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 250" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#718096"/></marker></defs>
+<style>.title{font:700 20px sans-serif;fill:#172033}.port{font:600 13px sans-serif;fill:#172033}.inst{font:700 12px sans-serif;fill:#172033}.cls{font:9px sans-serif;fill:#4b5563}.pin{font:9px sans-serif;fill:#718096}.note{font:11px sans-serif;fill:#4b5563}.wire{stroke:#718096;stroke-width:2;fill:none;marker-end:url(#arrow)}.in{fill:#dbeafe;stroke:#2563eb;stroke-width:1.5}.out{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}.blk{fill:#f8fafc;stroke:#64748b;stroke-width:1.5}</style>
+<text x="24" y="30" class="title">TOWER-0007 block graph</text>
+<path d="M195 99 H473" class="wire"/>
+<path d="M195 179 H248" class="wire"/>
+<path d="M410 179 H442 V129 H473" class="wire"/>
+<path d="M645 114 H733" class="wire"/>
+<path d="M925 114 H998" class="wire"/>
+<rect x="20" y="82" width="175" height="34" rx="17" class="in"/>
+<text x="107.5" y="104" text-anchor="middle" class="port">tower_fan_cmd</text>
+<rect x="20" y="162" width="175" height="34" rx="17" class="in"/>
+<text x="107.5" y="184" text-anchor="middle" class="port">tower_fan_status</text>
+<rect x="250" y="152" width="160" height="54" rx="8" class="blk"/>
+<text x="262" y="174" class="inst">notStatus</text>
+<text x="262" y="191" class="cls">Logical.Not</text>
+<rect x="475" y="82" width="170" height="64" rx="8" class="blk"/>
+<text x="487" y="109" class="inst">startMismatch</text>
+<text x="487" y="126" class="cls">Logical.And</text>
+<rect x="735" y="87" width="190" height="54" rx="8" class="blk"/>
+<text x="747" y="109" class="inst">startProof</text>
+<text x="747" y="126" class="cls">TrueDelay · 15 s</text>
+<rect x="1000" y="97" width="110" height="34" rx="17" class="out"/>
+<text x="1055" y="119" text-anchor="middle" class="port">yFault</text>
+<text x="446" y="91" class="pin">u1</text>
+<text x="446" y="146" class="pin">u2</text>
+<text x="24" y="234" class="note">Commanded on and not proven, without a break for 15 s. The proof, or the end of the command, clears the alarm at once.</text>
+</svg>

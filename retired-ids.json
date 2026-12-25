@@ -1,0 +1,37 @@
+{
+  "retired": [
+    {
+      "id": "AHU-0039",
+      "retired_in": "0.4.0",
+      "successors": [
+        "AHU-0040",
+        "AHU-0041"
+      ]
+    },
+    {
+      "id": "FCU-0006",
+      "retired_in": "0.4.0",
+      "successors": [
+        "FCU-0008",
+        "FCU-0009"
+      ]
+    },
+    {
+      "id": "FPB-0001",
+      "retired_in": "0.4.0",
+      "successors": [
+        "FPB-0007",
+        "FPB-0008"
+      ]
+    },
+    {
+      "id": "TOWER-0004",
+      "retired_in": "0.4.0",
+      "successors": [
+        "TOWER-0007",
+        "TOWER-0008"
+      ]
+    }
+  ],
+  "schema": "ocl/retired-ids/v1"
+}

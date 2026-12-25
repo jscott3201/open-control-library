@@ -28,6 +28,7 @@ on:
       - "tools/book/**"
       - "tools/point_resolution.py"
       - "registry.json"
+      - "retired-ids.json"
       - "faults/**"
       - "routines/**"
       - "points/**"

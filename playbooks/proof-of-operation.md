@@ -2,15 +2,20 @@
 
 | | |
 |---|---|
-| **Applies to** | AHU-0039 (supply fan), PMP-0003 (pump), HW-0009 (boiler), ERV-0004 (active recovery device), FCU-0006 (fan), FPB-0001 (terminal fan), RTU-0010 (supply fan), HP-0007 (compressor) |
+| **Applies to** | AHU-0040 (supply fan fails to start), AHU-0041 (supply fan runs without a command), PMP-0003 (pump), HW-0009 (boiler), ERV-0004 (active recovery device), FCU-0008 (FCU fan fails to start), FCU-0009 (FCU fan runs without a command), FPB-0007 (terminal fan fails to start), FPB-0008 (terminal fan runs without a command), RTU-0010 (supply fan), HP-0007 (compressor) |
 | **Fix complexity** | Remote (40%) · On-site (60%) |
 | **Typical time** | 5–15 min remote; 30 min–2 h on-site |
 | **Typical cost** | $0 remote / $100–$800 on-site (belt, contactor, overload reset; motor or drive repairs run higher) |
 | **Energy impact** | Direction-dependent: fail-to-start costs delivery, not energy; unexpected-run is pure waste — a 10 kW pump left in HAND over a weekend is ~640 kWh nobody asked for, and the fan-affinity cube makes oversized fans worse |
 
 **Library-authored playbook** for the proof-of-operation family: command
-versus status, both directions (`yFailToStart` — commanded on, not proven;
-`yUnexpectedRun` — proven on, not commanded). Grounded in ASHRAE Guideline
+versus status, in both directions: a device that is commanded on and not proven,
+and a device that is proven on and not commanded. The fan rules of air handlers,
+fan coil units and fan powered boxes have one rule for each direction: AHU-0040,
+FCU-0008 and FPB-0007 for a fan that does not start, AHU-0041, FCU-0009 and
+FPB-0008 for a fan that runs without a command. The other rules here have one
+`yFault` for both and name the direction in `yFailToStart` and `yUnexpectedRun`.
+Grounded in ASHRAE Guideline
 36's proof definition (36-2018 §5.1.6) and its alarm instances, paraphrased:
 fans in 36-2021 addendum u (§5.16.13.2), pumps and tower fans in 36-2018
 addenda x (§5.20.17.6) and y (§5.21.10.5), boiler prove in addendum y (§5.21.3).
@@ -25,11 +30,13 @@ addenda x (§5.20.17.6) and y (§5.21.10.5), boiler prove in addendum y (§5.21.
    read ON); a **DP or flow switch** proves air/water actually moves; a
    **VFD status word** proves only what the drive believes; an **aux
    contact** proves the starter closed and nothing downstream.
-3. For fail-to-start: confirm the command is actually reaching the
+3. For a device that does not start (`yFailToStart`, AHU-0040, FCU-0008,
+   FPB-0007): confirm the command is actually reaching the
    equipment — read the BAS output at the controller, then the terminal.
    Check the HOA/HOA-equivalent switch position, the overload/reset flag,
    the drive's local/remote mode and fault code, and the disconnect.
-4. For unexpected-run: look for HAND at the starter or drive, a local
+4. For a device that runs without a command (`yUnexpectedRun`, AHU-0041,
+   FCU-0009, FPB-0008): look for HAND at the starter or drive, a local
    override, or a welded contactor. A qualified person must apply lockout/tagout
    and verify absence of hazardous energy before opening panels or approaching
    belts, fans, capacitors, contactors, or compressors.
@@ -84,10 +91,10 @@ work and forced compressor cycles require the appropriate licensed technician.
 
 1. When the OEM procedure and operating conditions permit, coordinate a safe
    stop→start→stop cycle from the final command and watch both directions prove
-   within their windows. Never force past smoke, freeze, condensate,
+   within the times on the rule's card. Never force past smoke, freeze, condensate,
    high/low-pressure, oil, electrical, or burner safeties.
-2. Both sub-condition flags should clear immediately on agreement; the
-   fault should not reassert across at least one scheduled
+2. The alarm, and the direction flag where the rule has one, should clear
+   immediately on agreement; the fault should not reassert across at least one scheduled
    occupied/unoccupied transition.
 3. If the same equipment reappears here monthly, the root cause is
    upstream: sizing, power quality, or an operator working around a

@@ -156,7 +156,7 @@ class LblFpuAdapterTests(unittest.TestCase):
                     LblFpuAdapter(root)
 
     def test_required_gate_applicability_cannot_be_routed_away(self):
-        for gate, applies_to in [("baseline_ready", ["FPB-0001"]), ("point_valid", ["FPB-0001"])]:
+        for gate, applies_to in [("baseline_ready", ["FPB-0007"]), ("point_valid", ["FPB-0007"])]:
             with self.subTest(gate=gate), tempfile.TemporaryDirectory() as temporary:
                 root = self.copy_fixture(Path(temporary))
                 manifest_path = root / "lbl_fpu_manifest.json"

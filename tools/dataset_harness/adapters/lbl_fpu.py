@@ -21,7 +21,10 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[3]
 MANIFEST_NAME = "lbl_fpu_manifest.json"
 MANIFEST_SCHEMA = "cxf-library/dataset-manifest/lbl-fpu/v1"
-KNOWN_RULES = tuple(f"FPB-{number:04d}" for number in range(1, 7))
+FAN_PROOF_RULES = ("FPB-0007", "FPB-0008")
+MODEL_RULES = ("FPB-0004", "FPB-0005", "FPB-0006")
+AIRFLOW_RULES = ("FPB-0002", "FPB-0003", *MODEL_RULES)
+KNOWN_RULES = (*AIRFLOW_RULES, *FAN_PROOF_RULES)
 REQUIRED_GATES = {
     "occupied",
     "enabled",
@@ -33,9 +36,9 @@ REQUIRED_GATES = {
 GATE_RULE_CONTRACT = {
     "occupied": set(KNOWN_RULES),
     "enabled": set(KNOWN_RULES),
-    "airflow_established": set(KNOWN_RULES[1:]),
-    "stable": set(KNOWN_RULES[1:]),
-    "baseline_ready": set(KNOWN_RULES[3:]),
+    "airflow_established": set(AIRFLOW_RULES),
+    "stable": set(AIRFLOW_RULES),
+    "baseline_ready": set(MODEL_RULES),
     "point_valid": set(KNOWN_RULES),
 }
 MODEL_POINTS = {"Expected_Fan_Air_Flow", "Expected_Reheat_Coil_Air_Temperature_Rise"}
