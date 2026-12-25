@@ -81,10 +81,11 @@ continuous motion, wearing the actuator and burning coil energy on overshoot it
 then has to undo. The usual cause is proportional gain set too high, or integral
 time too short, for the coil's actual authority — often after a valve or
 actuator was replaced with a differently sized part. The rule reports hunting
-for as long as it lasts, whether it started today or was there when the unit was
-commissioned: it asks how far SAT swings and whether it swings both ways, not
-whether the unit used to be calmer. Present in roughly 5% of buildings;
-severity 3, nothing here is unsafe.
+that started today and hunting that was there when the unit was commissioned: it
+asks how far SAT swings and whether it swings both ways, not whether the unit
+used to be calmer. It goes on reporting while the hunting lasts, within the limits
+that Detection Logic gives for a setpoint that moves. Present in roughly 5% of
+buildings; severity 3, nothing here is unsafe.
 
 ## Detection Logic
 
@@ -126,12 +127,16 @@ the latch, a 5 K step ended the alarm of a ±3 K hunt in 119 of 128 replays, for
 to 51 minutes, which reads as a repair.
 
 `yFault` follows the hunting. For swings of ±3 to ±5 K with a period of 5 to 20
-minutes, it rises 34 to 44 minutes after the hunt begins in a unit that was
-steady before, stays true while SAT keeps swinging, and clears within 22 minutes
-after it stops (27 minutes at ±15 K). A setpoint step on the way does not end it.
-The exception is a step of 3 to 4 K that cancels part of a ±3 K swing: in 6 of 192
-replays the scatter fell to the threshold and the alarm was off for up to 43
-minutes.
+minutes around a setpoint that does not move, it rises 34 to 44 minutes after the
+hunt begins in a unit that was steady before, stays true while SAT keeps
+swinging, and clears within 22 minutes after it stops (27 minutes at ±15 K).
+
+**An alarm can end while the hunt goes on.** A sudden setpoint step of more than
+about 1 K, up to 5 K, can cancel part of a ±3 K swing, and then the scatter falls
+to the threshold. In replay up to 1 in 20 single steps ended the alarm, for up to
+44 minutes each. Steps that SAT followed over 10 minutes did the same. Repeated
+steps can keep the alarm off for hours. So on a unit whose setpoint moves like
+this, an alarm that ends does not mean that the loop is repaired.
 
 A host shows hunting that was there from the start from minute 62, when the
 NO_EVAL time ends. Raw `yFault` can rise earlier, between minute 32 and minute 57
@@ -145,11 +150,26 @@ smoothed away and can stay silent. At ±2.5 K and below the verdict can come and
 go or stay silent, depending on the period. Swings slower than about 22 minutes
 are not reported: within 15 minutes they look like a one-way change.
 
-Large moves of the setpoint delay the first alarm, because swings in both
-directions must hold for 30 minutes between them. With moves of 5 K every 45
-minutes it can take up to 3 hours. The same goes for hunting that begins during a
-fast steady change: ±3 K on 12 °C per hour is mostly not reported until the change
-is over, and then within an hour. Hunting that was already reported stays reported.
+**A setpoint that moves often can hide a new hunt.** Swings in both directions must
+hold for 30 minutes between two moves. These limits come from replays with moves
+back and forth, and state the worse of two engine versions:
+
+- Safe: moves of 1 K every 30 minutes or slower, and moves of up to 5 K an hour or
+  more apart. Every ±3 K hunt with a period of 5 to 20 minutes was reported, after
+  95 minutes at most, or 111 minutes where SAT takes longer than 15 minutes to
+  follow a move. A sudden step can still end the alarm for a while, as above.
+- Not safe: larger moves, or moves that come more often. Of 56 hunts in each case,
+  sudden moves every 30 minutes hid 2 at 2 K, 7 at 3 K, 28 at 4 K and 48 at 5 K, and
+  every 45 minutes 2 at 4 K and 3 at 5 K. These hunts were not reported in
+  10.5 hours.
+
+On a unit whose setpoint swings by several K more than once an hour, a quiet rule
+therefore says little. A supply air setpoint that moves 3 K or more every 45 minutes
+or faster is itself worth a look: check the reset that drives it before the loop.
+
+A fast steady change also delays the first alarm: ±3 K on 12 °C per hour is mostly
+not reported until the change is over, and then within an hour. An alarm that was on
+before such a one-way change stays on through it.
 
 The latch has a cost. When hunting stops and a one-way change of about 10 °C per
 hour or more begins at once, the scatter does not fall and the alarm stays until
@@ -217,7 +237,7 @@ result as an order-of-magnitude estimate.
   noise up to 1.5 K stays quiet and noise above it can raise false alarms. At 120 s
   and slower the smoothing does nothing, so this card claims no protection from
   noise there, and hunts can be missed: at 300 s, one with a 5 min period is, and
-  one of 10 or 20 min can be, depending on when the frames fall. Noise of that size
+  one of 10 to 20 min can be, depending on when the frames fall. Noise of that size
   on a supply air sensor is itself a fault to look at.
 - Rolling standard deviation → rolling mean absolute deviation. The reference
   uses `rolling_std`, and the engine's elementary block set has no variance or
