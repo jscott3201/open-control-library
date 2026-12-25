@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0019, AHU-0023, AHU-0024]
 playbooks: []
 operating_states: "Cooling modes"
-preconditions: "AHU running and serving multiple zones — a reset loop with two or three boxes on it has no majority to be rogue against. satisfied_zone_fraction must be fresh and computed over the OTHER zones on this AHU's reset loop, with the judged zone in neither count: counted over all zones, a loop of five cannot exceed 0.80 while this zone is unsatisfied, and the rule would never alarm there. When the aggregate is stale, or fewer than three other zones report, the verdict is NO_EVAL rather than healthy. The zone's own request must be reaching the AHU reset logic: a box whose requests never arrive cannot be driving anything, and its saturated request is a comms finding instead."
+preconditions: "AHU running and serving multiple zones — a reset loop with two or three boxes on it has no majority to be rogue against. satisfied_zone_fraction must be fresh and computed over the OTHER zones on this AHU's reset loop, with the judged zone in neither count: counted over all zones, a loop of five cannot exceed 0.80 while this zone is unsatisfied, and the rule would never alarm there. Only zones in the occupied mode count: one zone kept in use for an evening event, among four in setback, would otherwise read 1.0 and alarm. When the aggregate is stale, or fewer than three other zones in the occupied mode report, the verdict is NO_EVAL rather than healthy. The graph does not see this floor, so the host has to hold it: in a loop of three zones, two satisfied others read 1.0 and alarm. The zone's own request must be reaching the AHU reset logic: a box whose requests never arrive cannot be driving anything, and its saturated request is a comms finding instead."
 points:
   - Cooling_Demand_Sensor
   - Satisfied_Zone_Fraction
@@ -156,6 +156,9 @@ marginal operating emissions rate (MOER).
   An unsatisfied zone then lowers its own share: with five zones it is at most
   0.80, so the strict 0.8 test never holds. The test asks how the rest of the loop
   fares, and over the other zones 0.8 means the same in a loop of any size.
+- **Only zones in the occupied mode count, and three of them are the floor.** The
+  reference says neither. A zone in setback is satisfied by its wide setpoints, and
+  one or two other zones are no majority. Both limits are the host's to hold.
 - **`satisfied_threshold` is a fraction 0–1, not a percent.** The reference
   states 80%; the point it compares against carries unit `1`, so the default is
   0.8. A host feeding a 0–100 percentage will never fire this rule.
@@ -211,14 +214,14 @@ survives the translation as long as the ceiling is the same number on both sides
 Host obligations, not graph-verified behaviour (the stamp covers graph replay
 only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
-judged zone left out of both counts; changing satisfied count through both delays;
-population freshness/minimum; undelivered request.
+judged zone left out of both counts; zones in setback left out; changing satisfied
+count through both delays; population freshness/minimum; undelivered request.
 
 **Evidence.** satisfied_zone_fraction: record the reset-loop population,
-freshness and commissioned minimum count, three other zones or more. The judged
-zone counts in neither numerator nor denominator; a host that has only a share
-of all zones reports NO_EVAL. The subject's request must be shown to reach the
-reset logic.
+freshness and commissioned minimum count, three other zones in the occupied mode or
+more. The judged zone and zones in setback count in neither numerator nor
+denominator; a host that has only a share of all zones reports NO_EVAL. The
+subject's request must be shown to reach the reset logic.
 
 **State.** While both predicates stay true on eligible scans, continue through
 `rogue_duration` then `alarm_delay`, even if the satisfied count changes. A

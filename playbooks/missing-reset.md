@@ -81,7 +81,9 @@ should move the setpoint.
    too high, lower it; >25% of zones with reheat valves above 10%, and an
    average reheat command above 50% → SAT too low. The share of zones is what
    AHU-0019 and AHU-0035 read as `zone_reheat_fraction`; the average is a second
-   quantity, which neither rule reads.
+   quantity, which neither rule reads. Boxes without a reheat coil count in that
+   share as not reheating. When half of the boxes or more have none, AHU-0019
+   cannot alarm: compare the boxes that have a coil by hand.
 
 ## Step 3 — On-site service (rarely needed)
 

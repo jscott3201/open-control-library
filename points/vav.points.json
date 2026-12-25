@@ -228,13 +228,13 @@
         ],
         "computation": null
       },
-      "description": "Fraction of the other zones on the judged zone's reset loop that are satisfied (host-derived: other zones between their active heating and cooling setpoints, over other zones reporting)",
+      "description": "Fraction of the other zones on the judged zone's reset loop that are satisfied (host-derived: other zones in the occupied mode between their active heating and cooling setpoints, over other zones in the occupied mode reporting)",
       "kind": "real",
       "unit": "1",
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": true,
-      "notes": "Host-derived aggregate, range 0-1, read by VAV-0002. Leave the judged zone out of both counts, so each zone on a loop has its own value: counted over all zones, a loop of five cannot exceed 0.80 while the judged zone is unsatisfied, and the rule needs more than 0.80. A zone is satisfied when its temperature lies between its active heating and cooling setpoints, limits included; with one setpoint, within the controller's deadband around it. Take temperatures and setpoints from one scan and count only zones with fresh values. With fewer than three other zones reporting, or fewer than the minimum set at commissioning, the value is unknown: NO_EVAL. Semantic tags belong on the underlying zone points."
+      "notes": "Host-derived aggregate, range 0-1, read by VAV-0002. Leave the judged zone out of both counts, so each zone on a loop has its own value: counted over all zones, a loop of five cannot exceed 0.80 while the judged zone is unsatisfied, and the rule needs more than 0.80. A zone is satisfied when its temperature lies between its active heating and cooling setpoints, limits included; with one setpoint, within the controller's deadband around it. Take temperatures and setpoints from one scan and count only zones with fresh values that are in the occupied mode: a zone in setback is satisfied by its wide setpoints and says nothing about the loop. With fewer than three such zones besides the judged one, or fewer than the minimum set at commissioning, the value is unknown: NO_EVAL. Semantic tags belong on the underlying zone points."
     },
     {
       "name": "Outside_Air_Temperature_Sensor",

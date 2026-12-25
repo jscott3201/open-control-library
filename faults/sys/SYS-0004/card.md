@@ -24,14 +24,14 @@ suppressed_by: []
 related: [AHU-0018, SYS-0003, SYS-0008]
 playbooks: [exhaust-fan-schedule-misalignment, after-hours-operation]
 operating_states: "all — the conjunction is self-gating on unoccupied hours with no override"
-preconditions: "demand_override_active must aggregate EVERY legitimate hold on this fan before the rule is trusted: kitchen hood interlock, restroom or locker-room call, fume-hood or lab makeup, DCV purge, night flush, planned start before use, post-occupancy runout. The graph receives only the aggregate Demand_Override_Status, so it cannot check that the host wired them all in, and each one missed is a nightly false positive with a real reason behind it. Fans that must run continuously by code — general lab exhaust, elevator machine rooms, battery and chemical storage — are not instances of this rule at all, and are excluded by not binding them rather than by anything the graph does. ef_status should be proven run status (current switch, differential pressure, VFD run feedback), not the start command, since diagnosis 3 is a relay that closed without being told to. occ_scheduled is TRUE while the space this fan serves is meant to be in use, by hours the site enters (see the point dictionary). It is not the schedule that drives the fan, nor a copy of it: a wrong fan schedule is diagnosis 1, and a fan on a 24-hour schedule would then never alarm. Hours of use that were never entered, or are out of date, are NO_EVAL rather than unoccupied."
+preconditions: "demand_override_active must aggregate EVERY legitimate hold on this fan before the rule is trusted: kitchen hood interlock, restroom or locker-room call, fume-hood or lab makeup, DCV purge, night flush, planned start before use, post-occupancy runout. The site enters a longest time for the planned start and for the runout: with a start of 8 hours and a runout of 6 around 10 hours of use, a fan that runs for 24 hours never alarms. A manual hold in the controller is not a legitimate hold: one that somebody forgot is diagnosis 2, and in this input it would hide itself. The graph receives only the aggregate Demand_Override_Status, so it cannot check that the host wired them all in, and each one missed is a nightly false positive with a real reason behind it. Fans that must run continuously by code — general lab exhaust, elevator machine rooms, battery and chemical storage — are not instances of this rule at all, and are excluded by not binding them rather than by anything the graph does. ef_status should be proven run status (current switch, differential pressure, VFD run feedback), not the start command, since diagnosis 3 is a relay that closed without being told to. occ_scheduled is TRUE while the space this fan serves is meant to be in use, by hours the site enters (see the point dictionary); a fan that serves several zones is in use while any of them is. It is not the schedule that drives the fan, nor a copy of it: a wrong fan schedule is diagnosis 1, and a fan on a 24-hour schedule would then never alarm. Hours of use that were never entered, or are out of date, are NO_EVAL rather than unoccupied."
 points:
   - Fan_On_Off_Status__Exhaust_Fan
   - Occupied_Mode_Status
   - Demand_Override_Status
 outputs:
   - name: yFault
-    description: True while the exhaust fan has been proven running outside the occupied schedule with no demand override active, continuously for alarm_delay
+    description: True while the exhaust fan has been proven running outside the hours of use with no demand override active, continuously for alarm_delay
 params:
   alarm_delay:
     default: 900.0
@@ -149,6 +149,10 @@ air is heated by a fuel-fired plant; the reference assigns the whole card Scope
   than in the graph: the rule treats "no override" as "no justification," and a
   site that has not wired every legitimate hold into that one boolean gets
   nightly false positives it will learn to ignore.
+- **Planned start and run-on go into `demand_override_active`.** The reference
+  names demand alone. A fan that is planned on from 07:00 to 19:00 around hours of
+  use from 08:00 to 18:00 alarms at 07:15 and at 18:15 without them. The point
+  dictionary says what belongs in this input and what does not.
 - **One delay, not two.** The reference lists a single tunable for this rule,
   `AlarmDelay = 15 min`, so there is one `TrueDelay` and no grace period. The
   sibling AHU-0018 has a `grace_period` because its own entry gives it one;

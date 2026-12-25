@@ -35,7 +35,8 @@ with library-authored command/proof, tracking, and cycling triage.
    machine. On parallel plants, do not read a mixed-header value onto each
    chiller without proving that boundary is the controlled target. For CHW-0001
    the load must come from cooling output (tons ÷ rated tons): one from motor
-   current rises with the degradation and hides it.
+   current rises with the degradation and hides it. With one meter on the common
+   header, judge a machine only while it is the only one running.
 4. Rule out sensor, scaling, timestamp, flow-meter, and power-meter error.
 
 ## Step 3 — Inspect CHWST tracking direction (CHW-0007)

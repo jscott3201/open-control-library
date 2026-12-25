@@ -13,4 +13,5 @@ heat HOST-DERIVED for this canonical contract: aligned HW flow x leaving/enterin
 transfer HOST-DERIVED signed value. Primary-side estimate is rho*cp*flow*(primary entering-primary leaving); secondary-side estimate is rho*cp*flow*(secondary leaving-secondary entering). Reconcile only after timestamp, fluid-property, flow, and energy-balance checks; otherwise report NO_EVAL. HX-0003 uses the absolute magnitude, so heating and cooling are symmetric.
 regression Predict the bound physical sensor at each tick with a regression trained over a learning period on three or more correlated features. Select independent features and record their classes in the deployment manifest.
 schedule Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time.
+hours Evaluate the hours when the space is meant to be in use, which the site enters, at the current time. The schedule that drives the equipment is not a source. Without hours, or with hours that are out of date, the host reports NO_EVAL.
 wet Compute outdoor wet bulb from dry bulb, relative humidity and station pressure, or bind a physical wet-bulb sensor directly.

@@ -23,7 +23,7 @@ suppressed_by: []
 related: [CHW-0002, CHW-0004, CHW-0005, CHW-0007, CHW-0009, HP-0001]
 playbooks: [chiller-efficiency]
 operating_states: "chiller running and loaded above min_chiller_load, past the start transient — one rule instance per chiller, each carrying that machine's fitted coefficients"
-preconditions: "The host owns the baseline. It runs the learning_period_days (30 d) Ridge regression of kW/ton against load, the condenser water temperature leaving the condenser and CHWST for THIS machine, confirms the fit is good enough to hold the plant to, and writes the four coefficients in with set_param; until it has, the rule is comparing against the shipped placeholders and means nothing (see Deviations). chiller_load MUST come from cooling output, for the fit and at run time alike: 100 × chiller_tons ÷ this machine's rated cooling capacity in tons, one fixed number. A controller percentage serves only when it is computed from cooling output. Motor current (%RLA) does not: a degraded machine draws more of it for the same cooling, so the load would rise with the fault and raise the allowance that should catch it. Without a load from cooling output the verdict is NO_EVAL. chiller_tons MUST be bound in refrigeration tons — the point dictionary flags this as its main hazard, because kW/ton and the fitted coefficients go wrong together and silently if the host feeds kW thermal instead. On most plants chiller_tons is a host-computed virtual point (flow × delta-T × cp), so its provenance is part of the baseline precondition rather than separate from it: a tons figure derived from a drifting flow meter moves the quotient and the fit together. The chiller must also have settled after a start or a capacity step before the quotient means anything; a machine still pulling down reads degraded on physics. The regressors must lie inside the range the fit was taken over — the graph extrapolates the plane forever and knows nothing about where the fit stops being physical. Evaluability is signalled in-rule by two outputs: yLoadOk (the reference's min_chiller_load gate) and yTonsOk (the divide guard). When either is false the verdict is NO_EVAL, not healthy."
+preconditions: "The host owns the baseline. It runs the learning_period_days (30 d) Ridge regression of kW/ton against load, the condenser water temperature leaving the condenser and CHWST for THIS machine, confirms the fit is good enough to hold the plant to, and writes the four coefficients in with set_param; until it has, the rule is comparing against the shipped placeholders and means nothing (see Deviations). chiller_load MUST come from cooling output, for the fit and at run time alike: 100 × chiller_tons ÷ this machine's rated cooling capacity in tons, one fixed number. A controller percentage serves only when it is computed from cooling output. Motor current (%RLA) does not: a degraded machine draws more of it for the same cooling, so the load would rise with the fault and raise the allowance that should catch it. Without a load from cooling output the verdict is NO_EVAL. It is NO_EVAL too on a plant with one meter on the common header, where the output and the load of a single machine are not known, unless only one machine runs. chiller_tons MUST be bound in refrigeration tons — the point dictionary flags this as its main hazard, because kW/ton and the fitted coefficients go wrong together and silently if the host feeds kW thermal instead. On most plants chiller_tons is a host-computed virtual point (flow × delta-T × cp), so its provenance is part of the baseline precondition rather than separate from it: a tons figure derived from a drifting flow meter moves the quotient and the fit together. The chiller must also have settled after a start or a capacity step before the quotient means anything; a machine still pulling down reads degraded on physics. The regressors must lie inside the range the fit was taken over — the graph extrapolates the plane forever and knows nothing about where the fit stops being physical. Evaluability is signalled in-rule by two outputs: yLoadOk (the reference's min_chiller_load gate) and yTonsOk (the divide guard). When either is false the verdict is NO_EVAL, not healthy."
 points:
   - Active_Power_Sensor
   - Thermal_Power_Sensor
@@ -264,6 +264,11 @@ dispatched.
   `min_chiller_load`, so the rule goes quiet instead. Set `min_chiller_tons` from
   the machine's real minimum output rather than from zero, and read `yFault`
   beside the plant's own tonnage trend.
+- **Small sensor errors use up the 10% margin.** Take the shipped plane at half load,
+  with 2.8 K across the evaporator and tons computed from flow and that difference. A
+  flow meter that reads 5% high hides up to 16% of extra power per ton. A chilled
+  water supply sensor that reads 0.3 K low hides up to 25%; one that reads 0.3 K high
+  alarms on a healthy machine. The fit takes in most of an error that it already saw.
 - **The smallest `min_chiller_tons` relies on the load floor.** 1 ton is just over
   30% of a 3-ton machine, a small packaged chiller. The 9% in `range_basis` is the
   error of the water temperature difference at 30% load, where a design difference
@@ -303,7 +308,8 @@ dispatched.
 - **One instance per chiller.** The reference's points are per-machine and so is
   the fit; a plant with three chillers runs three instances with three
   coefficient sets. The library has no plant-level aggregate rule, and averaging
-  machines would hide exactly the one that is degraded.
+  machines would hide exactly the one that is degraded. One meter on the common
+  header gives such an average as soon as a second machine runs, hence NO_EVAL.
 - **`method: statistical` describes the baseline's provenance, not the
   runtime.** The graph performs one division, four multiplies, three adds, three
   comparisons and a delay; the classification is honest because the coefficients

@@ -25,8 +25,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
      air the box delivers is recirculated. On an air handler that supplies only
      outdoor air it is the zone outdoor airflow itself.
 
-   VAV-0001 reads the last figure as `ventilation_requirement`. The reference
-   finds many boxes set 2–5× above the first one.
+   VAV-0001 reads the last figure as `ventilation_requirement`, in L/s. The rates
+   above give cfm: multiply by 0.472 before you enter `ventReq.k`. A figure entered
+   in cfm is about twice as high as it should be and hides an oversized minimum.
+   The reference finds many boxes set 2–5× above the first figure.
 2. If the minimum airflow setpoint is significantly higher than that primary
    airflow (VAV-0001 alarms above 1.5 times), it is set too high.
 3. Check whether the zone is in deadband (satisfied) or heating mode — is the

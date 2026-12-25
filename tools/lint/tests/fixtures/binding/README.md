@@ -522,13 +522,16 @@ answer digest is now
 `0d59583d`.
 
 For #364, which defines the inputs that a host computes, the script reproduced every committed lock
-on base `54af1695`. Only the `description` and `notes` of rows in the ahu, rtu, sys, vav and chw
-dictionaries changed, and the texts of ten cards. On the branch the 80 `base` requests of these
-families and 18 of the 22 site requests (16 for AHU-0031 and AHU-0040, 2 for VAV-0005) moved on `d`.
-AHU-0018, AHU-0019, AHU-0026, AHU-0035, CHW-0001, SYS-0003, SYS-0004, SYS-0008, VAV-0001 and VAV-0002
-also moved on `c`. No request moved in any other field. The 98 envelopes, the registry digest and the
-dictionary listing digest moved with them. Every other request is byte-identical, and so are all 165
-answer bodies and the provided controls: the baseline answer digest stays `0d59583d`.
+on base `54af1695`. This change also moves three answers, which the [next section](#re-freezes)
+records. The `description` and `notes` of rows in the ahu, rtu, sys, vav and chw dictionaries
+changed, the derivation of the sys row `Occupied_Mode_Status`, and the texts of ten cards. On the
+branch the 80 `base` requests of these families and 18 of the 22 site requests (16 for AHU-0031 and
+AHU-0040, 2 for VAV-0005) moved on `d`. AHU-0018, AHU-0019, AHU-0026, AHU-0035, CHW-0001, SYS-0003,
+SYS-0004, SYS-0008, VAV-0001 and VAV-0002 also moved on `c`. SYS-0003, SYS-0004 and SYS-0008 also
+moved in `cxf_sha256` and on `g`: their graphs carry the corrected derivation as a record, which no
+content ID covers. No request moved in any other field. The 98 envelopes, the registry digest and
+the dictionary listing digest moved with them. Every other request is byte-identical, and so are the
+other 162 answer bodies and the provided controls. The baseline answer digest is now `91f12e39`.
 
 ## Re-freezes
 
@@ -603,6 +606,20 @@ by hand before the binder ran on it. An independent reader then derived it witho
 after that run and not before it. The determinate uses go from 202 to 201 and the insufficient
 ones from 173 to 174. No plan changes: RTU-0002 was not eligible before, because of key 127.
 
+For #364 the [decision on the issue](https://github.com/jscott3201/open-control-library/issues/364#issuecomment-8076894817)
+corrected the derivation of key 145, the sys row `Occupied_Mode_Status`. It is the hours when a space
+is meant to be in use, which the site enters. No mapping was reviewed and no form of a use changed,
+so the table has no row for it. The three uses, in SYS-0003, SYS-0004 and SYS-0008, copy the new
+`computation` and an empty `inputs`: key 145 now takes the method `hours`. Key 173, the vav row of
+the same name, is the schedule that sets a zone's mode. It keeps the method `schedule` with
+`Occupancy_Command`, and VAV-0007, VAV-0008 and VAV-0009 keep their answers. The author had run the
+pinned binder on a scratch copy before the decision, to measure what moves. The rows were then
+written by hand from the corrected dictionary row, not from that output, and the pinned binder
+agreed with all 165 answers after that. An independent reader works the three rows out without
+seeing them, and the clearance goes
+[on the issue](https://github.com/jscott3201/open-control-library/issues/364). No decision, reason,
+lead, count or plan changes.
+
 ## Reproduce the freeze
 
 In the gate Python environment with the pinned `target/ontology/Brick.ttl`
@@ -620,9 +637,9 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `1a4f334edee069b56e25bfd063f22020ba1ea2aac7cfb4a2a2204998d8dbac94` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `01875345a62f68c3280b1a621498ad8ef2d4957a386705f689dbfc47857cd11f` |
-| 165 private answer envelopes | `7236ce3e1d358521bb089ba923c13798ed69ccb0d44c5422af8e97db3b21f20a` |
+| 165 complete requests, as frozen | `ab37fa3f0058a17421f2cc32caa7c1d9dd7e94208adaf257c19bbaa30dbd631b` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `f033b4506ad1b8bad473c1a2584b7c1f0f060819fd40174f4754b7dae77052ce` |
+| 165 private answer envelopes | `87eb41ce59978e288ba1de2181fefde3929ff25b4cb3e336080f23e183d855a6` |
 | 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
 | Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 

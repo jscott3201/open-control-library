@@ -1,8 +1,8 @@
 ---
 section: Migration notes
 ---
-- **Host-computed inputs:** all IDs stay. SYS-0003, SYS-0004, SYS-0008: enter the hours of use.
-  VAV-0002: leave out the judged zone. VAV-0001: set `ventReq.k` to the lowest primary airflow.
-  AHU-0019, AHU-0035: count above 10%. CHW-0001: take load from cooling output and fit all four
-  coefficients again. A host that does nothing keeps its verdicts: a 24-hour fan, a rogue zone among
-  five and a worn chiller stay silent, and boxes with a right minimum still alarm (#364).
+- **VAV-0001, VAV-0002, AHU-0019, AHU-0035:** set `ventReq.k` to the lowest primary airflow, or
+  right boxes still alarm. Take the satisfied share over the other zones in occupied mode; below
+  three report NO_EVAL, or a loop of three alarms. Count reheat above 10%, boxes without a coil in
+  the divisor. If you do nothing, a rogue zone among five stays silent, and a count above 5% makes
+  AHU-0019 alarm more easily and AHU-0035 less, one above 50% the reverse (#364).

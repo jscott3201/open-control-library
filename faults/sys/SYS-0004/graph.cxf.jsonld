@@ -273,7 +273,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
-      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Occupied_Mode_Status\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time.\\\",\\\"inputs\\\":[\\\"https://brickschema.org/schema/Brick#Occupancy_Command\\\"]},\\\"label\\\":\\\"occ_scheduled\\\",\\\"name\\\":\\\"Occupied_Mode_Status\\\",\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Occupied_Mode_Status\\\",\\\"derivation\\\":{\\\"computation\\\":\\\"Evaluate the hours when the space is meant to be in use, which the site enters, at the current time. The schedule that drives the equipment is not a source. Without hours, or with hours that are out of date, the host reports NO_EVAL.\\\",\\\"inputs\\\":[]},\\\"label\\\":\\\"occ_scheduled\\\",\\\"name\\\":\\\"Occupied_Mode_Status\\\",\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
       "S231:isConnectedTo": [
         {
           "@id": "urn:open-control-library:bundle:sys_0004.notSched.u"
@@ -299,7 +299,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
-      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the exhaust fan has been proven running outside the occupied schedule with no demand override active, continuously for alarm_delay\"}]"
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the exhaust fan has been proven running outside the hours of use with no demand override active, continuously for alarm_delay\"}]"
     }
   ]
 }

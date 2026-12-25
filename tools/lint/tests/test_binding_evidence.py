@@ -138,7 +138,7 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(len(self.requests), 165)
         self.assertEqual(
             digest(self.requests["AHU-0031", "base"]),
-            "a64a4053976dc53220288d563b317115d5cebed767072ffbfdd8c0a99b7089d0",
+            "499a77ddda4d5dbcba4f41558097d7bee2424fe0d6de5493eccb5be1f570027b",
         )
         for key, raw in self.requests.items():
             envelope = json.loads(self.envelopes[key])
@@ -196,7 +196,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(encoded(sites)),
-            "e53ab993d4d181abbb79dc241f01b50d132ff5038d91e16489d5156963023b40",
+            "b0763ac6acb593b8daae3d540ca37ab995cffe0fadebb7c0a0b2b6210b059b5d",
         )
         self.assertEqual(
             digest(encoded(SITE_RESULTS)),
@@ -311,17 +311,17 @@ class BindingEvidence(unittest.TestCase):
     def test_baseline_transcription_locks(self):
         self.assertEqual(
             digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
-            "0b0ff3bc45ef614b939423166338adaf58aa468b5e503726c6ec73f75abfa927",
+            "b2566279d2f8bafd42922635a4eb615872962cdb7dcc7e32ec281077958998f6",
         )
         self.assertEqual(
             digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
-            "0d59583d906cdf7f1b36339679ec1c17e952db969aec99bf89141fc311212b8c",
+            "91f12e390225ac7a25c0bd369616347ad8a7c55b8b245f51a912f35cdfff11e0",
         )
 
     def test_pinned_sources(self):
         self.assertEqual(
             digest((ROOT / "registry.json").read_bytes()),
-            "a8b1459f67c8d6d64336e9ae818373910427a50d1c5551f00f48aa8f9bb6baa2",
+            "8f38c50745827ef26cdf33446e2ee2a2de7a606ef0e11f0e290eeaa7f89c6efd",
         )
         paths = sorted(
             [
@@ -334,7 +334,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(listing.encode()),
-            "621a4256ae156855e6f4e4a3b1955b7a80623e22c11d57569f0625b48bd7a237",
+            "78e1164fdca1c2953d8387f6a9a0631933b44598545a9086e875b0306de01f1a",
         )
         for b in read_json("registry.json")["bundles"]:
             for f in b["files"]:

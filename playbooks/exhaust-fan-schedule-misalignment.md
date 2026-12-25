@@ -16,10 +16,13 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 173–175).
    - Pull a 7-day trend of exhaust fan status overlaid with the hours when the
      space it serves is meant to be in use, and with the fan's own schedule.
    - Confirm the exhaust fan is running outside the hours of use for more
-     than 15 minutes. If its schedule calls for that run, the schedule is wrong.
+     than 15 minutes.
    - Check whether the run is a legitimate demand override (e.g., lab
-     exhaust, parking garage, kitchen hood) or a planned start or run-on, which
-     the site reports as an override.
+     exhaust, parking garage, kitchen hood), a purge or night flush, or a planned
+     start or run-on within its longest time. The site reports all of these as an
+     override. A manual hold in the controller is not one of them.
+   - If none of them accounts for the run and the fan's schedule calls for it, the
+     schedule is wrong.
 2. For exhaust/AHU misalignment (SYS-0008):
    - Compare exhaust fan status to supply fan status over 7 days.
    - Condition 1: exhaust ON but supply OFF — this creates negative building

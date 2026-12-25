@@ -821,10 +821,11 @@ computations, `function` references the declared `oco:derivationFunction` indivi
 `inputs` matches the `oco:inputClass` set exactly and `computation` is null. For the seven
 computed Brick entries and three host-computed roles, `function` is null and `computation`
 describes the host calculation. `inputs` lists distinct Point class references, not dictionary
-keys. Only the AHU local date and the FCU sequence state enumeration have no point
-inputs. The host selects features and supplies the entry’s unit. Input records preserve the
-active derivation branch and ordered input class IRIs, including an empty list. The graph
-does not execute that derivation. `tools/lint/brick_inputs.py` checks structure and ontology agreement; a reader
+keys. Only the AHU local date, the FCU sequence state enumeration and the SYS hours of use
+have no point inputs. The site enters those hours, and the schedule that drives the equipment
+is not a source for them. The host selects features and supplies the entry’s unit. Input
+records preserve the active derivation branch and ordered input class IRIs, including an
+empty list. The graph does not execute that derivation. `tools/lint/brick_inputs.py` checks structure and ontology agreement; a reader
 checks host input selection against the prose.
 
 ## Offline binding evidence

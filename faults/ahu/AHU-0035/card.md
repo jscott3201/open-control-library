@@ -166,6 +166,10 @@ operating emissions rate (MOER).
   `zone_reheat_fraction` precedent AHU-0019 set). The 10% reheat threshold is
   fixed in `points/ahu.points.json`; the 90% damper threshold behind
   `zone_dmpr_fraction_open` is host configuration.
+- **Boxes without a reheat coil weaken the reheat test.** They are in the divisor as
+  zones that are not reheating, so the more of them the unit serves, the lower the
+  share. When fewer than a quarter of the boxes have a coil, the share stays below
+  0.25 with all of them at full reheat, and the test no longer holds an alarm back.
 - **`confidence: MEDIUM`, against AHU-0019's HIGH.** The population evidence is
   unambiguous about the symptom and the source publishes every threshold, but
   three unrelated causes produce it (diagnoses 2–4) and the graph cannot rank
@@ -196,7 +200,10 @@ Evaluate a single-duct VAV AHU with terminal heating only, occupied in OS 2,
 served zones, the per-zone damper-command counting threshold (the reheat one is
 10%, see the dictionary), freshness and minimum reporting count. Compute both 0–1 fractions
 from the same eligible zones on the same scan; do not narrow the reheat
-denominator to the reheat-capable boxes.
+denominator to the reheat-capable boxes. A box without a reheat coil counts as a
+zone that is not reheating. An electric heater counts by its command, above 10% like
+a valve, a staged one while any stage is on. Record how many boxes have no coil:
+when fewer than a quarter have one, an alarm rests on the dampers alone.
 
 Keep persistence across eligible scans while the high-damper fraction stays
 above its graph threshold and the reheat fraction stays below its threshold.
