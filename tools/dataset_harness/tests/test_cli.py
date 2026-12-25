@@ -47,7 +47,7 @@ class RuleIdentityTests(unittest.TestCase):
                 ),
                 self.assertRaisesRegex(harness.DatasetError, "invalid content id"),
             ):
-                harness.rule_content_id("FPB-0001")
+                harness.rule_content_id("FPB-0007")
 
     def test_stale_gate_binary_is_rejected_before_identification(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -62,7 +62,7 @@ class RuleIdentityTests(unittest.TestCase):
                 mock.patch.object(harness.subprocess, "run") as run,
                 self.assertRaisesRegex(harness.DatasetError, "does not match ENGINE_PIN"),
             ):
-                harness.rule_content_id("FPB-0001")
+                harness.rule_content_id("FPB-0007")
             run.assert_not_called()
 
     def test_fallback_rejects_an_off_pin_checkout(self):
@@ -72,7 +72,7 @@ class RuleIdentityTests(unittest.TestCase):
             mock.patch.object(harness.subprocess, "check_output", return_value="wrong\n"),
             self.assertRaisesRegex(harness.DatasetError, "differs from ENGINE_PIN"),
         ):
-            harness.rule_content_id("FPB-0001")
+            harness.rule_content_id("FPB-0007")
 
 
 class DatasetHarnessCliTests(unittest.TestCase):
@@ -145,7 +145,7 @@ class DatasetHarnessCliTests(unittest.TestCase):
                 "--dataset",
                 str(FIXTURE),
                 "--rules",
-                "FPB-0001,FPB-0004",
+                "FPB-0004,FPB-0007",
                 "--verifier",
                 str(FAKE_VERIFIER),
             ]
@@ -202,7 +202,7 @@ class DatasetHarnessCliTests(unittest.TestCase):
                 "--dataset",
                 str(FIXTURE),
                 "--rules",
-                "FPB-0001",
+                "FPB-0007",
                 "--verifier",
                 str(FAKE_VERIFIER),
                 "--output",
@@ -259,8 +259,8 @@ class DatasetHarnessCliTests(unittest.TestCase):
             self.assertIsNone(metrics["median_detection_latency_s"])
 
     def test_malformed_or_unobserved_trace_is_refused(self):
-        content_id = harness.rule_content_id("FPB-0001")
-        output = {"path": "fpb_0001.yFault", "kind": "Boolean", "values": [True, False]}
+        content_id = harness.rule_content_id("FPB-0007")
+        output = {"path": "fpb_0007.yFault", "kind": "Boolean", "values": [True, False]}
         trace = {"times": [0.0, 60.0], "status": [0, 0], "outputs": [output]}
         valid = {"schema": "oce-report/1", "command": "replay", "ok": True, "content_id": content_id, "trace": trace}
         self.assertEqual(harness.observed_faults(valid, content_id, 2, 60), [True, False])
@@ -294,7 +294,7 @@ class DatasetHarnessCliTests(unittest.TestCase):
             mock.patch.object(harness.subprocess, "run", return_value=types.SimpleNamespace(returncode=1)),
             self.assertRaisesRegex(harness.DatasetError, "pfpu_fault_free_tiny__segment_0001.*exit 1"),
         ):
-            harness.replay_case_rule(loaded, "FPB-0001", FAKE_VERIFIER)
+            harness.replay_case_rule(loaded, "FPB-0007", FAKE_VERIFIER)
 
     def test_gap_restarts_csv_clock_and_alarm_episode(self):
         adapter = harness.ADAPTERS["lbl-fpu"](FIXTURE)
@@ -309,7 +309,7 @@ class DatasetHarnessCliTests(unittest.TestCase):
                 "schema": "oce-report/1",
                 "command": "replay",
                 "ok": True,
-                "content_id": harness.rule_content_id("FPB-0001"),
+                "content_id": harness.rule_content_id("FPB-0007"),
                 "trace": {
                     "times": times,
                     "status": [0] * len(times),
@@ -323,7 +323,7 @@ class DatasetHarnessCliTests(unittest.TestCase):
             mock.patch.object(type(loaded), "evaluable_segments", return_value=[[0, 1], [3, 4, 5]]),
             mock.patch.object(harness.subprocess, "run", side_effect=observed),
         ):
-            result = harness.replay_case_rule(loaded, "FPB-0001", FAKE_VERIFIER)
+            result = harness.replay_case_rule(loaded, "FPB-0007", FAKE_VERIFIER)
         self.assertEqual(windows, [[0, 60], [0, 60, 120]])
         self.assertEqual(result["metrics"]["alarm_episodes"], 2)
 

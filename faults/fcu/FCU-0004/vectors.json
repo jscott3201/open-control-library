@@ -398,7 +398,7 @@
     },
     {
       "name": "fan_off_standing_water_reads_as_a_leak",
-      "description": "The known hole, pinned so it cannot change silently: with the fan stopped, the discharge sensor sits in still air over a coil full of chilled water and reads 15 \u00b0C while the return sensor reads the room at 22 \u00b0C. No air is moving and nothing is being wasted, but the rule alarms. Canonical fan status now exists for FCU-0006, but this graph does not consume it, so this gate remains the host's \u2014 see preconditions",
+      "description": "The known hole, pinned so it cannot change silently: with the fan stopped, the discharge sensor sits in still air over a coil full of chilled water and reads 15 \u00b0C while the return sensor reads the room at 22 \u00b0C. No air is moving and nothing is being wasted, but the rule alarms. Canonical fan status now exists for FCU-0008 and FCU-0009, but this graph does not consume it, so this gate remains the host's \u2014 see preconditions",
       "inputs": {
         "Valve_Position_Command__Cooling_Valve": 0.0,
         "Supply_Air_Temperature_Sensor": 15.0,

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Lint registry.json against the fault dirs (SCHEMA.md "Layout").
+"""Lint registry.json and retired-ids.json against the fault dirs (SCHEMA.md "Layout").
 
 Checks, per the general-namespace contract:
   - every fault dir has exactly one registry row and vice versa (bijection)
   - ids match `{EQUIP}-{NNNN}` and their directory / frontmatter id
-  - per family, numbers are contiguous from 0001 (IDs are never reused,
-    so a gap means a deleted rule — which the library does not do)
+  - per family, live and retired numbers together are contiguous from 0001
+    (IDs are never reused, so a gap means a rule that left without an entry
+    in retired-ids.json)
+  - each retired id has left the registry and names live rules as successors,
+    and no card relation names a retired id
   - name/method/status in the registry match the card frontmatter
   - each registered card agrees with the CXF, vectors and point dictionary
 """
@@ -24,6 +27,9 @@ from tools.lint.fault_bundle import lint_fault
 from tools.point_resolution import load_point_corpus, read_json_object
 
 ID_RE = re.compile(r"^([A-Z]+)-(\d{4})$")
+RELEASE_RE = re.compile(r"(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}")
+RETIRED_PATH = "retired-ids.json"
+RETIRED_SCHEMA = "ocl/retired-ids/v1"
 
 
 def read_rows(repo: Path) -> list[dict]:
@@ -45,15 +51,64 @@ def read_rows(repo: Path) -> list[dict]:
     return rows
 
 
+def read_retired(repo: Path) -> list[dict]:
+    """The entries of the list of retired ids, in ascending order of id."""
+    errors = []
+    document = read_json_object(repo, RETIRED_PATH, errors)
+    if document is None:
+        raise ValueError("\n".join(errors))
+    if document.keys() != {"schema", "retired"} or document["schema"] != RETIRED_SCHEMA:
+        raise ValueError(f"{RETIRED_PATH}: not a closed {RETIRED_SCHEMA} document")
+    entries = document["retired"]
+    if not isinstance(entries, list):
+        raise TypeError(f"{RETIRED_PATH}: retired must be an array")
+    for index, entry in enumerate(entries):
+        where = f"{RETIRED_PATH}: retired[{index}]"
+        if not isinstance(entry, dict) or entry.keys() != {"id", "retired_in", "successors"}:
+            raise ValueError(f"{where} must hold exactly id, retired_in and successors")
+        if not isinstance(entry["id"], str) or not ID_RE.fullmatch(entry["id"]):
+            raise ValueError(f"{where}: id does not match {{EQUIP}}-{{NNNN}}")
+        if not isinstance(entry["retired_in"], str) or not RELEASE_RE.fullmatch(entry["retired_in"]):
+            raise ValueError(f"{where}: retired_in is not a release X.Y.Z")
+        if not isinstance(entry["successors"], list) or not all(
+            isinstance(successor, str) for successor in entry["successors"]
+        ):
+            raise TypeError(f"{where}: successors must be an array of ids")
+    ids = [entry["id"] for entry in entries]
+    if any(first >= second for first, second in zip(ids, ids[1:])):
+        raise ValueError(f"{RETIRED_PATH}: ids are not unique and in ascending order")
+    return entries
+
+
+def validate_retired(entries: list[dict], live: set[str]) -> list[str]:
+    failures = []
+    for entry in entries:
+        old, successors = entry["id"], entry["successors"]
+        if old in live:
+            failures.append(f"{RETIRED_PATH}: {old} is retired and also a live rule")
+        if not successors:
+            failures.append(f"{RETIRED_PATH}: {old} names no successor")
+        if len(set(successors)) != len(successors):
+            failures.append(f"{RETIRED_PATH}: {old} names a successor twice")
+        failures.extend(
+            f"{RETIRED_PATH}: {old} names successor {successor}, which is not a live rule"
+            for successor in sorted(set(successors) - live)
+        )
+    return failures
+
+
 def validate(repo: Path) -> list[str]:
     try:
         rules = [row for row in read_rows(repo) if row["kind"] == "fault"]
+        retired = read_retired(repo)
     except (TypeError, ValueError) as error:
         return [str(error)]
     failures = []
     rows = {row["id"]: row for row in rules}
     if len(rows) != len(rules):
         failures.append("registry: duplicate ids")
+    failures.extend(validate_retired(retired, set(rows)))
+    retired_ids = {entry["id"] for entry in retired}
 
     dirs = {}
     for directory in sorted(repo.glob("faults/*/*")):
@@ -102,14 +157,23 @@ def validate(repo: Path) -> list[str]:
                     failures.append(
                         f"{fid}: card {field} {card[field]!r} != registry {row.get(field)!r}"
                     )
+            for field in ("related", "suppresses", "suppressed_by"):
+                failures.extend(
+                    f"{fid}: {field} names retired id {other}"
+                    for other in sorted(retired_ids.intersection(card.get(field) or []))
+                )
         except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as error:
             message = str(error).replace(f"{repo}/", "")
             failures.append(f"{directory.relative_to(repo)}: {message}")
 
+    for old in retired_ids - rows.keys():
+        fam, num = ID_RE.fullmatch(old).groups()
+        by_family.setdefault(fam, []).append(int(num))
     for fam, nums in sorted(by_family.items()):
         if sorted(nums) != list(range(1, len(nums) + 1)):
             failures.append(
-                f"registry: {fam} numbers {sorted(nums)} not contiguous from 0001"
+                f"registry: {fam} numbers {sorted(nums)}, live and retired together,"
+                " not contiguous from 0001"
             )
     return failures
 

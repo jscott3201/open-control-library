@@ -806,7 +806,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Start_Stop_Command attached via isPointOf to brick:Supply_Fan (pump_cmd precedent — the class is equipment-agnostic and checked in Brick 1.5.0). The command HALF of the sf_status pair; AHU-0039 proof-of-operation compares the two. On VFD-driven fans bind the run enable, not the speed reference (sf_speed carries that)."
+      "notes": "brick:Start_Stop_Command attached via isPointOf to brick:Supply_Fan (pump_cmd precedent — the class is equipment-agnostic and checked in Brick 1.5.0). The command HALF of the sf_status pair; AHU-0040 and AHU-0041 compare the two. On VFD-driven fans bind the run enable, not the speed reference (sf_speed carries that)."
     }
   ]
 }

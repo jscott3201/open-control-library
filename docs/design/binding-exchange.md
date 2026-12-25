@@ -54,11 +54,15 @@ layout ([Engine #1234](https://github.com/jscott3201/open-control-engine/issues/
 Re-emitting 139 graphs and 522 mutants and replaying all 1,912 scenarios moved
 every content id and changed no verdict, output, scenario, mutant score or
 warning. All 161 requests moved, every answer body is byte-identical, and the
-counts below are unchanged.
+counts did not change.
+
+#209 and #241 replaced four fan rules with eight that read the same points. The table
+holds the counts since then: four more fault cases, eight more inputs, all determinate,
+and four more eligible plans.
 
 | Group | Cases | Inputs | Determinate | Insufficient | Incompatible | Ambiguous | Eligible plans |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Verified faults | 137 | 367 | 194 | 173 | 0 | 0 | 41 |
+| Verified faults | 141 | 375 | 202 | 173 | 0 | 0 | 45 |
 | Reference routines | 2 | 9 | 0 | 9 | 0 | 0 | 0 |
 | Registered-subject controls | 22 | 74 | 39 | 26 | 7 | 2 | 2 |
 | Detached controls | 88 | 115 | 27 | 41 | 47 | 0 | 20 |
@@ -71,9 +75,9 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 16 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`79e508e6ddf6b79d3d7e56394f77065d465f94e0ba9d38247321a962638a2eb5`).
+`11b60f1467f90c25b8fdde78a1cbe355585b1f401eca48efc77eb2ce40825572`).
 It sends only subject, public request and pinned index to `oce bind`. It
-compares the exact result, ordered refusal findings and exit twice for 246
+compares the exact result, ordered refusal findings and exit twice for 250
 cases: original, then reversed triples, host rows and proposal rows. It rejects
 missing, extra, duplicate, reassigned or altered decisions, witnesses and plans.
 An untrusted index even with a matching request hash, stale subject digest,

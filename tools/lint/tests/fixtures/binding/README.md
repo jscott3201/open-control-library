@@ -15,7 +15,7 @@ difference by rerunning a writer.
 
 | Baseline | Bundles | Determinate | Insufficient | Incompatible | Ambiguous | Eligible |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Verified faults | 137 | 194 | 173 | 0 | 0 | 41 |
+| Verified faults | 141 | 202 | 173 | 0 | 0 | 45 |
 | Reference routines | 2 | 0 | 9 | 0 | 0 | 0 |
 
 The 173 include 136 provisional, 19 unspecified and 18 confirmed uses
@@ -228,8 +228,10 @@ three steps:
 1. Measure an export of the base commit and the branch with
    `python3 tools/lint/tests/binding_locks.py BASE_ROOT BRANCH_ROOT`. On the
    base it must reproduce every committed lock.
-2. Show all 161 answer bodies byte-identical. A change that moves an answer
-   is not a re-pin; it needs a new decision on its issue. The answer bodies
+2. Show all 165 answer bodies byte-identical. A change that moves an answer
+   is not a re-pin; it needs a new decision on its issue. When rules leave or
+   enter the library, show it for every rule in both trees, and say in the entry
+   where the answers of the new rules come from. The answer bodies
    never read bundle bytes, so this step shows only that no answer was
    edited. The evidence that the Engine's behaviour is unchanged is CI's
    comparison with the pinned `oce bind` (`binding_qualification.py`).
@@ -401,6 +403,25 @@ registry digest and the dictionary listing digest moved with them; no content ID
 Every other request is byte-identical, and so are all 161 answer bodies (the baseline
 answer digest is still `6c699bc2`).
 
+For #209 and #241, which replaced AHU-0039, FCU-0006, FPB-0001 and TOWER-0004 with a
+start rule and a stop rule each, the script reproduced all six committed locks on base
+`1b0bd344`. The set of requests changed. The four `base` requests left, those of
+AHU-0040, AHU-0041, FCU-0008, FCU-0009, FPB-0007, FPB-0008, TOWER-0007 and TOWER-0008
+entered, and the two site requests of AHU-0039 are now AHU-0040's. No mapping was
+reviewed: a new rule reads the same two confirmed points as the rule it replaces and needs
+the same proof that both belong to one fan. Its lines in `requests.txt` and
+`private/answers.txt` are the old lines with the new id, and its answer body is the old
+body with the new id, as are those of the two site requests. So the determinate uses
+go from 194 to 202 and the eligible plans from 41 to 45.
+
+Of the requests in both trees 69 moved, in `sources` alone. The ahu and tower dictionaries
+(`d`) name the new rules in their notes, which moves 38 ahu and 5 tower `base` requests
+and the 14 fan scenarios on AHU-0031. The cards (`c`) of 15 rules name them: ERV-0004,
+FCU-0001 to FCU-0005, FPB-0002 to FPB-0004, HP-0007, RTU-0006, RTU-0010, TOWER-0001,
+TOWER-0003 and TOWER-0005. The registry digest and the dictionary listing digest moved with them. Every
+other request is byte-identical, and so are the 155 answer bodies in both trees. The
+baseline answer digest is now `a6008de6`, because the set of rules changed.
+
 ## Re-freezes
 
 A mapping review under
@@ -483,8 +504,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `c69a86d052774a992723736d469950ac8e2d4febdcbcc08bd3f6591ae042f3ed` |
-| 161 private answer envelopes | `6eb29da1ddd17f752be2d2d8edaefd999c28b2b2838f7bad58bcc0552a438eb4` |
+| 165 complete requests | `c205dde99da1c06c64ca639e813c5ad93619f009ce27334f235e9c7470efcca1` |
+| 165 private answer envelopes | `1eee32f87453300dcbffe5331135d41ecc29a39d0537528b06510a7cf6f88ce6` |
 
 Inspect the two byte sets separately in the gate Python environment:
 
@@ -505,7 +526,7 @@ private = answers["AHU-0031", "base"]
 Each object uses `encoded`: compact recursively sorted-key UTF-8 JSON,
 literal Unicode, no BOM, exactly one final LF. Each `request_sha256`
 hashes that single original request including its LF. For each aggregate,
-sort the 139 baseline and 22 site keys together by `(bundle, scenario)`
+sort the 143 baseline and 22 site keys together by `(bundle, scenario)`
 in UTF-8 order. Concatenate the corresponding encoded objects without
 another delimiter or array wrapper, then SHA-256 the whole stream. The
 answer stream includes schema, request digest and complete reviewed result.

@@ -1,0 +1,1031 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 1,
+    "horizon_s": 900
+  },
+  "mutants": [
+    {
+      "path": "mutants/inputs_swapped.cxf.jsonld",
+      "description": "Wires the command and the status the wrong way round, so the rule reports a failed start instead of a run without a command."
+    },
+    {
+      "path": "mutants/one_timer_for_both.cxf.jsonld",
+      "description": "Merges the two times into one 60 s timer on the mismatch, so a fan that starts by itself is reported after 60 s instead of 15 s."
+    },
+    {
+      "path": "mutants/timers_stacked.cxf.jsonld",
+      "description": "Starts the 15 s only when the 60 s are over, so an ordinary stop is reported after 75 s."
+    },
+    {
+      "path": "mutants/mismatch_timer_missing.cxf.jsonld",
+      "description": "Leaves out the 15 s of mismatch, so a fan that starts by itself long after its stop is reported at once."
+    },
+    {
+      "path": "mutants/command_off_timer_missing.cxf.jsonld",
+      "description": "Leaves out the 60 s of off command, so an ordinary stop is reported after 15 s."
+    },
+    {
+      "path": "mutants/either_timer_is_enough.cxf.jsonld",
+      "description": "Joins the two times with an Or, so one complete timer is enough."
+    },
+    {
+      "path": "mutants/short_stop_mismatch.cxf.jsonld",
+      "description": "Waits for 14 s of mismatch instead of 15 s."
+    },
+    {
+      "path": "mutants/long_stop_mismatch.cxf.jsonld",
+      "description": "Waits for 16 s of mismatch instead of 15 s."
+    },
+    {
+      "path": "mutants/short_command_off.cxf.jsonld",
+      "description": "Waits for 59 s of off command instead of 60 s."
+    },
+    {
+      "path": "mutants/long_command_off.cxf.jsonld",
+      "description": "Waits for 61 s of off command instead of 60 s."
+    },
+    {
+      "path": "mutants/command_off_complete_at_start_up.cxf.jsonld",
+      "description": "Leaves delayOnInit of the 60 s timer at its default, so a rule loaded while the fan runs without a command alarms at 15 s."
+    },
+    {
+      "path": "mutants/status_outside_the_delay.cxf.jsonld",
+      "description": "Times the off command alone and tests the status after both timers, so a fan that starts by itself is reported at once."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "agreement_stopped",
+      "description": "The tower fan is off and commanded off. Nothing to report.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": false
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "agreement_running",
+      "description": "The tower fan is commanded on and proven on. Nothing to report.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "start_up_with_the_fan_running_and_no_command",
+      "description": "The rule is loaded while the tower fan runs without a command. Both times are served from the first tick: silent at 59 s, active at 60 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 59,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 60,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ordinary_stop_and_the_fan_keeps_running",
+      "description": "Commanded off at 100 s; the tower fan keeps running. The mismatch has lasted 15 s at 115 s, the off command 60 s at 160 s. Silent until 159 s, active at 160 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 159,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 160,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fan_stops_after_59_s",
+      "description": "Commanded off at 100 s, proven off at 159 s, one second inside the limit. No alarm.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 159,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fan_stops_after_60_s",
+      "description": "Commanded off at 100 s, proven off at 160 s. At the 60 s limit command and status agree again. No alarm.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 160,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fan_stops_after_61_s",
+      "description": "Commanded off at 100 s, proven off at 161 s, one second past the limit. The alarm is active at 160 s and gone at 161 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 161,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 159,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 160,
+          "to_s": 160,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 161,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fan_starts_by_itself_long_after_its_stop",
+      "description": "Stopped at 100 s, the tower fan starts at 600 s without a command. The off command has long lasted 60 s, the mismatch reaches 15 s at 615 s. Active there, not 60 s after the start.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 110,
+            "value": false
+          },
+          {
+            "t": 600,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 614,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 615,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "run_without_a_command_for_14_s",
+      "description": "Long after its stop the tower fan runs for 14 s without a command, one second inside the limit. No alarm.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 600,
+            "value": true
+          },
+          {
+            "t": 614,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "run_without_a_command_for_15_s",
+      "description": "Long after its stop the tower fan runs without a command and stops at 15 s. At the limit command and status agree again. No alarm.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 600,
+            "value": true
+          },
+          {
+            "t": 615,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "run_without_a_command_for_16_s",
+      "description": "Long after its stop the tower fan runs for 16 s without a command, one second past the limit. The alarm is active at 615 s and gone at 616 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 600,
+            "value": true
+          },
+          {
+            "t": 616,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 614,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 615,
+          "to_s": 615,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 616,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fan_restarts_30_s_after_its_stop",
+      "description": "Commanded off at 100 s, the tower fan stops and starts again at 130 s. The mismatch has lasted 15 s at 145 s, the off command 60 s only at 160 s. Active at 160 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 110,
+            "value": false
+          },
+          {
+            "t": 130,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 159,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 160,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fan_restarts_50_s_after_its_stop",
+      "description": "Commanded off at 100 s, the tower fan stops and starts again at 150 s. The off command has lasted 60 s at 160 s, the mismatch 15 s only at 165 s. Active at 165 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 110,
+            "value": false
+          },
+          {
+            "t": 150,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 164,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 165,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "interrupted_off_command_starts_the_time_again",
+      "description": "The tower fan never stops. The off command of 100 s is interrupted for one second at 140 s. The 60 s start again at 141 s: active at 201 s, not at 160 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          },
+          {
+            "t": 140,
+            "value": true
+          },
+          {
+            "t": 141,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": true
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 200,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 201,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "one_second_without_proof_starts_the_15_s_again",
+      "description": "Long after its stop the tower fan starts by itself at 600 s, and the proof drops out for one second at 610 s. The 15 s start again at 611 s: active at 626 s, not at 615 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 600,
+            "value": true
+          },
+          {
+            "t": 610,
+            "value": false
+          },
+          {
+            "t": 611,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 625,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 626,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "alarm_ends_with_the_stop_or_the_command",
+      "description": "The first alarm, after an ordinary stop at 100 s, ends when the tower fan stops at 300 s. The second, after a start by itself at 400 s, ends when the command comes on at 500 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          },
+          {
+            "t": 500,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 300,
+            "value": false
+          },
+          {
+            "t": 400,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 159,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 160,
+          "to_s": 299,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 300,
+          "to_s": 414,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 415,
+          "to_s": 499,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 500,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "short_runs_do_not_add_up",
+      "description": "The tower fan runs for 10 s in every 20 s against a steady off command. No single run lasts 15 s, so nothing is reported.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 200,
+            "value": true
+          },
+          {
+            "t": 210,
+            "value": false
+          },
+          {
+            "t": 220,
+            "value": true
+          },
+          {
+            "t": 230,
+            "value": false
+          },
+          {
+            "t": 240,
+            "value": true
+          },
+          {
+            "t": 250,
+            "value": false
+          },
+          {
+            "t": 260,
+            "value": true
+          },
+          {
+            "t": 270,
+            "value": false
+          },
+          {
+            "t": 280,
+            "value": true
+          },
+          {
+            "t": 290,
+            "value": false
+          },
+          {
+            "t": 300,
+            "value": true
+          },
+          {
+            "t": 310,
+            "value": false
+          },
+          {
+            "t": 320,
+            "value": true
+          },
+          {
+            "t": 330,
+            "value": false
+          },
+          {
+            "t": 340,
+            "value": true
+          },
+          {
+            "t": 350,
+            "value": false
+          },
+          {
+            "t": 360,
+            "value": true
+          },
+          {
+            "t": 370,
+            "value": false
+          },
+          {
+            "t": 380,
+            "value": true
+          },
+          {
+            "t": 390,
+            "value": false
+          },
+          {
+            "t": 400,
+            "value": true
+          },
+          {
+            "t": 410,
+            "value": false
+          },
+          {
+            "t": 420,
+            "value": true
+          },
+          {
+            "t": 430,
+            "value": false
+          },
+          {
+            "t": 440,
+            "value": true
+          },
+          {
+            "t": 450,
+            "value": false
+          },
+          {
+            "t": 460,
+            "value": true
+          },
+          {
+            "t": 470,
+            "value": false
+          },
+          {
+            "t": 480,
+            "value": true
+          },
+          {
+            "t": 490,
+            "value": false
+          },
+          {
+            "t": 500,
+            "value": true
+          },
+          {
+            "t": 510,
+            "value": false
+          },
+          {
+            "t": 520,
+            "value": true
+          },
+          {
+            "t": 530,
+            "value": false
+          },
+          {
+            "t": 540,
+            "value": true
+          },
+          {
+            "t": 550,
+            "value": false
+          },
+          {
+            "t": 560,
+            "value": true
+          },
+          {
+            "t": 570,
+            "value": false
+          },
+          {
+            "t": 580,
+            "value": true
+          },
+          {
+            "t": 590,
+            "value": false
+          },
+          {
+            "t": 600,
+            "value": true
+          },
+          {
+            "t": 610,
+            "value": false
+          },
+          {
+            "t": 620,
+            "value": true
+          },
+          {
+            "t": 630,
+            "value": false
+          },
+          {
+            "t": 640,
+            "value": true
+          },
+          {
+            "t": 650,
+            "value": false
+          },
+          {
+            "t": 660,
+            "value": true
+          },
+          {
+            "t": 670,
+            "value": false
+          },
+          {
+            "t": 680,
+            "value": true
+          },
+          {
+            "t": 690,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "missing_proof_is_left_to_the_start_rule",
+      "description": "The tower fan is commanded on and never proven on. That is the other direction, which TOWER-0007 reports; this rule stays silent.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": true,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": false
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "time_from_the_other_direction_does_not_count",
+      "description": "The tower fan is commanded on without proof until 300 s, when command and status change places in one second. Both times of this direction start there: active at 360 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 300,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 300,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 359,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 360,
+          "to_s": 900,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "coast_down_of_45_s",
+      "description": "The wheel, or a host that delivers the status late, holds the proof for 45 s after the off command. The 15 s are over, the 60 s are not. No alarm.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 145,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "coast_down_of_90_s_alarms_on_a_healthy_stop",
+      "description": "A large wheel, or a host that delivers the status late, holds the proof for 90 s after the off command. At the shipped 60 s that healthy stop raises an alarm from 160 s until the proof drops at 190 s.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 100,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 190,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 159,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 160,
+          "to_s": 189,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 190,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "hand_operation_alarms_unless_the_host_excludes_it",
+      "description": "Service runs the fan by hand from 300 s to 800 s while the command is off. The rule reports it from 315 s; during approved hand operation the host does not evaluate the rule.",
+      "inputs": {
+        "Start_Stop_Command__Cooling_Tower_Fan": false,
+        "Fan_On_Off_Status__Cooling_Tower_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 300,
+            "value": true
+          },
+          {
+            "t": 800,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 314,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 315,
+          "to_s": 799,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 800,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

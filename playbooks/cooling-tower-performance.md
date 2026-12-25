@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | TOWER-0001 (approach high), TOWER-0002 (range collapse), TOWER-0003 (fan short-cycling), TOWER-0004 (fan proof), TOWER-0005 (overcooling with fan energy), TOWER-0006 (basin freeze protection), CHW-0005 (condenser approach high), CLU-10 |
+| **Applies to** | TOWER-0001 (approach high), TOWER-0002 (range collapse), TOWER-0003 (fan short-cycling), TOWER-0005 (overcooling with fan energy), TOWER-0006 (basin freeze protection), TOWER-0007 (fan fails to start), TOWER-0008 (fan runs without a command), CHW-0005 (condenser approach high), CLU-10 |
 | **Fix complexity** | Remote controls review or qualified on-site tower/electrical service |
 | **Typical time** | 15–30 min remote triage; 1–4 h on-site after safe access is established |
 | **Typical cost** | Site-specific; freeze/electrical protective findings are not safely reducible to a generic service-cost range |
@@ -41,12 +41,12 @@ commissioning or site/OEM values as stated on each card.
 
 ## Step 2 — Select the diagnostic branch
 
-### A. No fan proof or unexpected fan operation — TOWER-0004
+### A. No fan proof or unexpected fan operation — TOWER-0007, TOWER-0008
 
-1. Read `yFailToStart` versus `yUnexpectedRun`; the repairs differ.
-2. Failure to start: check VFD/starter faults, disconnect/overload, vibration or
+1. Read which rule alarms; the repairs differ.
+2. The fan does not start (TOWER-0007): check VFD/starter faults, disconnect/overload, vibration or
    OEM interlock, motor/belt/gearbox, final cell-stage command, and proof source.
-3. Unexpected run: check local/manual mode, service override, second controller,
+3. The fan runs without a command (TOWER-0008): check local/manual mode, service override, second controller,
    stuck output/contactor, VFD internal command, and normal coast-down timing.
 4. Compare with TOWER-0003. Cycling plus intermittent proof often points to a
    drive/overload/control issue before it points to tower thermal performance.

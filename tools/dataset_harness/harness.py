@@ -663,7 +663,7 @@ def add_selectors(parser: argparse.ArgumentParser, *, rules: bool) -> None:
     parser.add_argument("--adapter", choices=sorted(ADAPTERS), required=True)
     parser.add_argument("--dataset", type=Path, required=True)
     if rules:
-        parser.add_argument("--rules", help="comma-separated rule ids; defaults to FPB-0001..FPB-0006")
+        parser.add_argument("--rules", help="comma-separated rule ids; defaults to every FPB rule, FPB-0002..FPB-0008")
     else:
         parser.add_argument("--rules", help="optional comma-separated rules for the inspection report")
     parser.add_argument("--case", help="comma-separated case ids")

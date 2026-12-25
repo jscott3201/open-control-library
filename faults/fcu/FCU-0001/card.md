@@ -20,7 +20,7 @@ g36: "§5.22.6 FC#1"
 clusters: [CLU-01]
 suppresses: []
 suppressed_by: []
-related: [AHU-0004, FCU-0006]
+related: [AHU-0004, FCU-0008, FCU-0009]
 playbooks: [fcu-faults]
 operating_states: "OS 1–4 (all)"
 preconditions: "The host must deliver a frame at every 180 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. Clean operating_state before the rule reads it: every change that a frame shows counts, so a mode that drops back for a moment adds two changes. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7380 s); it is false for the first hour after a start at t = 0, and for 7560 s after a start at any other time without a snapshot. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every unit whose state moved, across the whole building at once. Operator activity is not a fault: commissioning, manual mode forcing, and scheduled occupancy testing must be excluded host-side, since a deliberate mode change counts the same as an oscillation — this matters more on an FCU than on an AHU, because a guest or tenant at a wall thermostat produces exactly that signal. When any gate is unmet the verdict is NO_EVAL, not healthy."
@@ -254,8 +254,8 @@ basis: N/A.
 - **`related` is the library's, not the reference's.** The chapter 12 card
   carries no Related row; AHU-0004 is named as the same rule one level up the
   air path, one-way: AHU-0004's own list names the AHU rules it shares a
-  pathology with. FCU-0006
-  is the related fan-proof rule on the same unit.
+  pathology with. FCU-0008 and FCU-0009
+  are the related fan-proof rules on the same unit.
 - Severity 3 (warning) and method `rule` per the reference's chapter 12 card and
   the FCU index; its §5.8.5 index carries no severity column. Operating states
   OS 1–4 are declared, not gated — the chapter marks the fault applicable in

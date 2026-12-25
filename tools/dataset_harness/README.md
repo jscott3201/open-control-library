@@ -113,8 +113,8 @@ Candidate LBNL mappings remain case-specific:
 | Primary damper/control fault | FPB-0002 | primary inlet flow and final active primary setpoint |
 | Fault-free PFPU/SFPU | every rule with complete points | all rule-specific gates satisfied |
 
-FPB-0001 is not independently evaluable unless the data has both a final fan
-command and an independent run proof. One modeled run signal cannot be copied
+FPB-0007 and FPB-0008 are not independently evaluable unless the data has both a
+final fan command and an independent run proof. One modeled run signal cannot be copied
 into both inputs. Likewise, FPB-0004/0006 are NO_EVAL without defensible
 expected models, and FPB-0005 is NO_EVAL without independent evidence.
 
@@ -123,7 +123,7 @@ airflow-established, stable mode/setpoint, baseline/reference ready, and point
 valid/fresh. Each gate declares the rules it applies to, and the adapter rejects
 an applicability list that routes a required gate away from a consumer (for
 example, baseline readiness must cover FPB-0004..0006 and point validity must
-cover all six rules). The harness ANDs the applicable gates, enforces the
+cover all seven rules). The harness ANDs the applicable gates, enforces the
 startup lead, and additionally requires every rule input to be present. Invalid
 rows and source gaps split windows into fresh engine scenarios, resetting both
 engine state and the startup lead exactly as host NO_EVAL should. Boolean status
@@ -212,7 +212,7 @@ python3 -m unittest discover -s tools/dataset_harness/tests -v
 ```
 
 This suite runs in CI and exercises the original synthetic PFPU/SFPU fixture and an explicit
-trace double. A separate gate check runs all six FPB rules through pinned `oce replay`
+trace double. A separate gate check runs all seven FPB rules through pinned `oce replay`
 and requires zero fault-free alarm samples and detection of the one declared target.
 This is synthetic evidence only; no full-data FPR/TPR result is claimed.
 

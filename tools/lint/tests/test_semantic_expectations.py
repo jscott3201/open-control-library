@@ -30,14 +30,14 @@ class SemanticSourceTests(unittest.TestCase):
 
     def test_coverage_and_evidence_are_separate_counts(self):
         subjects = frozen()
-        self.assertEqual(len(index(subjects)), 660)
+        self.assertEqual(len(index(subjects)), 664)
         self.assertEqual(sum(len(s.records) for s in subjects), 936)
         points = [s for s in subjects if s.source.startswith("points/")]
         outputs = [s for s in subjects if s.source.startswith("faults/")]
         routines = [s for s in subjects if s.source.startswith("routines/")]
-        self.assertEqual(len({s.bundle for s in outputs}), 137)
+        self.assertEqual(len({s.bundle for s in outputs}), 141)
         self.assertEqual(len({s.bundle for s in routines}), 2)
-        self.assertEqual(len(points), 367)
+        self.assertEqual(len(points), 375)
         self.assertEqual(len({s.source for s in points}), 179)
         self.assertEqual(
             Counter(
@@ -47,8 +47,8 @@ class SemanticSourceTests(unittest.TestCase):
             ),
             {"VAV": 7, "SYS": 1},
         )
-        self.assertEqual(len(outputs), 276)
-        self.assertEqual(sum(s.iri.endswith(".yFault") for s in outputs), 137)
+        self.assertEqual(len(outputs), 272)
+        self.assertEqual(sum(s.iri.endswith(".yFault") for s in outputs), 141)
         self.assertEqual(Counter(s.direction for s in routines), {"in": 9, "out": 8})
         self.assertEqual(
             Counter(
@@ -68,7 +68,7 @@ class SemanticSourceTests(unittest.TestCase):
         claims = [json.loads(s.records[0][3]) for s in points]
         self.assertEqual(
             Counter(p.get("provisional") for p in claims),
-            {False: 212, True: 136, None: 19},
+            {False: 220, True: 136, None: 19},
         )
         self.assertEqual(
             Counter(
@@ -77,7 +77,7 @@ class SemanticSourceTests(unittest.TestCase):
                 for k in ("equipment", "unit", "s223", "role")
                 if k in p
             ),
-            {"equipment": 338, "unit": 268, "s223": 327, "role": 19},
+            {"equipment": 346, "unit": 268, "s223": 335, "role": 19},
         )
         self.assertEqual(
             Counter(
@@ -87,7 +87,7 @@ class SemanticSourceTests(unittest.TestCase):
                 for p in claims
             ),
             {
-                "part": 78,
+                "part": 86,
                 "own equipment": 5,
                 "serving equipment": 7,
                 "site": 22,

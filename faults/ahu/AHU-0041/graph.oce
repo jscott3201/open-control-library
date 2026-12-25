@@ -1,0 +1,18 @@
+sequence ahu_0041
+derived_from none
+in Start_Stop_Command__Supply_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Start_Stop_Command\",\"component\":\"https://brickschema.org/schema/Brick#Supply_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sf_cmd\",\"name\":\"Start_Stop_Command__Supply_Fan\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedActuatableProperty on the supply Fan via hasProperty\",\"property_class\":\"EnumeratedActuatableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+in Fan_On_Off_Status__Supply_Fan : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Supply_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"label\":\"sf_status\",\"name\":\"Fan_On_Off_Status__Supply_Fan\",\"provisional\":false,\"relation\":\"part\",\"s223\":{\"aspects\":[],\"enumerationkind\":\"Binary-OnOff\",\"medium\":null,\"pattern\":\"EnumeratedObservableProperty on the Fan via hasProperty\",\"property_class\":\"EnumeratedObservableProperty\",\"quantitykind\":null,\"unit\":null},\"sourceUnit\":\"bool\"}")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the supply fan is proven running against an off command, once the mismatch has lasted stop_mismatch_time and the off command has lasted command_off_time, each without a break")
+block notCommand = CDL.Logical.Not
+block stopMismatch = CDL.Logical.And
+block mismatchHeld = CDL.Logical.TrueDelay(delayTime = 15.0, delayOnInit = true)
+block commandOffHeld = CDL.Logical.TrueDelay(delayTime = 60.0, delayOnInit = true)
+block bothHeld = CDL.Logical.And
+notCommand.y -> commandOffHeld.u
+notCommand.y -> stopMismatch.u2
+stopMismatch.y -> mismatchHeld.u
+mismatchHeld.y -> bothHeld.u1
+commandOffHeld.y -> bothHeld.u2
+bothHeld.y -> yFault
+Start_Stop_Command__Supply_Fan -> notCommand.u
+Fan_On_Off_Status__Supply_Fan -> stopMismatch.u1

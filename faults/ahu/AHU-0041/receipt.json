@@ -1,0 +1,678 @@
+{
+  "body": {
+    "clock": {
+      "horizon_s": 900,
+      "step_s": 1
+    },
+    "load_warnings": [],
+    "load_warnings_total": 0,
+    "mutants": {
+      "caught": 12,
+      "entries": [
+        {
+          "content_id": "oce:canon1:94023a3baeeb58bb45bfd44eaf8147b8e1e210a8a8b4b3467c955db73b333f0c",
+          "digest": "fnv1a128:9e9e02ad6d23ab9381a8b34f9550b597",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 60.0
+          },
+          "path": "mutants/inputs_swapped.cxf.jsonld",
+          "scenario": "start_up_with_the_fan_running_and_no_command",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:575e187e93f84b828556453c5421d8d8f337d972aef2a8c51548a8d20a5e626d",
+          "digest": "fnv1a128:438dbe99d9de004000850a7f5ead8f58",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 615.0
+          },
+          "path": "mutants/one_timer_for_both.cxf.jsonld",
+          "scenario": "fan_starts_by_itself_long_after_its_stop",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:94a1b7170f036e352a8dd06bfa57e79bf99f83aff795fe131c83261a256a984d",
+          "digest": "fnv1a128:c7200ce03888541a81f2756d2a4b62ad",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 60.0
+          },
+          "path": "mutants/timers_stacked.cxf.jsonld",
+          "scenario": "start_up_with_the_fan_running_and_no_command",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:5a214dfbf1cf81c9319b013a9267d20181d51ea03a675bc170c29678abdf1419",
+          "digest": "fnv1a128:1842cd9ace5777b5b2c2fc007ca0f5ae",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 600.0
+          },
+          "path": "mutants/mismatch_timer_missing.cxf.jsonld",
+          "scenario": "fan_starts_by_itself_long_after_its_stop",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:ae8fe00a93682f4be3ca756a10560bd0116a22b5202003dc10d61b6caf66d0c5",
+          "digest": "fnv1a128:065889cfcb501703e0ed5f43d405d4f0",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 15.0
+          },
+          "path": "mutants/command_off_timer_missing.cxf.jsonld",
+          "scenario": "start_up_with_the_fan_running_and_no_command",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:946f466111d9f1822e8d227b0f3cd656815589ba5b3fdb71df3d0c465b4ea371",
+          "digest": "fnv1a128:00e6de3a14fa0f9da39cc6166e8f46f3",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 60.0
+          },
+          "path": "mutants/either_timer_is_enough.cxf.jsonld",
+          "scenario": "agreement_stopped",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:30850f8e7dd775617985960c02782c5165ece887574cc062f0af6b718fd8cebc",
+          "digest": "fnv1a128:63dfe4f4d253d111d5bf4c7272f63aa8",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 614.0
+          },
+          "path": "mutants/short_stop_mismatch.cxf.jsonld",
+          "scenario": "fan_starts_by_itself_long_after_its_stop",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:86df9e471040f4d76356cc4c2dac5146b83718bdf9e5c8c00aa83e41258260e8",
+          "digest": "fnv1a128:e8eabd8d0551f8703ea61e7a75a29c9a",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 615.0
+          },
+          "path": "mutants/long_stop_mismatch.cxf.jsonld",
+          "scenario": "fan_starts_by_itself_long_after_its_stop",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:6ba0985b8fadaaf442bea4c769e6057e7e45887f9b7c872444ebf426ac3e488a",
+          "digest": "fnv1a128:d51c9b278e97dc25e1d9ead4a8d5855d",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 59.0
+          },
+          "path": "mutants/short_command_off.cxf.jsonld",
+          "scenario": "start_up_with_the_fan_running_and_no_command",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:b888fc297b0bce1d3e0241f309e11f3c189e3cd71bc1a05541764cca67fee9f6",
+          "digest": "fnv1a128:e29f648042a8a27bbcecf827903b09b2",
+          "failure": {
+            "actual": false,
+            "code": "value-mismatch",
+            "expectation": 1,
+            "expected": true,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 60.0
+          },
+          "path": "mutants/long_command_off.cxf.jsonld",
+          "scenario": "start_up_with_the_fan_running_and_no_command",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:0d9402cd458e756d2efb039711c7a59a162c0495e1034f6cf3add6fb600327b6",
+          "digest": "fnv1a128:dda91cf7e024a46fa4e825346daf8ab7",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 15.0
+          },
+          "path": "mutants/command_off_complete_at_start_up.cxf.jsonld",
+          "scenario": "start_up_with_the_fan_running_and_no_command",
+          "status": "caught"
+        },
+        {
+          "content_id": "oce:canon1:2b258ea09e95483000de33fce6a95af0c020fb818175803f4d2ddc2080f6a987",
+          "digest": "fnv1a128:62c702372bab7318ead21c68264d5e31",
+          "failure": {
+            "actual": true,
+            "code": "value-mismatch",
+            "expectation": 0,
+            "expected": false,
+            "output": "urn:open-control-library:bundle:ahu_0041.yFault",
+            "t": 600.0
+          },
+          "path": "mutants/status_outside_the_delay.cxf.jsonld",
+          "scenario": "fan_starts_by_itself_long_after_its_stop",
+          "status": "caught"
+        }
+      ],
+      "status": "scored",
+      "survived": 0,
+      "total": 12
+    },
+    "scenarios": [
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "agreement_stopped",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "agreement_running",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "start_up_with_the_fan_running_and_no_command",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "ordinary_stop_and_the_fan_keeps_running",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "fan_stops_after_59_s",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "fan_stops_after_60_s",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "fan_stops_after_61_s",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "fan_starts_by_itself_long_after_its_stop",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "run_without_a_command_for_14_s",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "run_without_a_command_for_15_s",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "run_without_a_command_for_16_s",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "fan_restarts_30_s_after_its_stop",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "fan_restarts_50_s_after_its_stop",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "interrupted_off_command_starts_the_time_again",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "one_second_without_proof_starts_the_15_s_again",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 5,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "alarm_ends_with_the_stop_or_the_command",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "short_runs_do_not_add_up",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "missing_proof_is_left_to_the_start_rule",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 2,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "time_from_the_other_direction_does_not_count",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 1,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "coast_down_of_45_s",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "coast_down_of_90_s_alarms_on_a_healthy_stop",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      }
+    ],
+    "status": "pass",
+    "totals": {
+      "failures": 0,
+      "frames": {
+        "executed": 18921,
+        "refused": 0,
+        "substituted": 0
+      },
+      "instants": {
+        "checked": 18921,
+        "failed": 0,
+        "masked": 0,
+        "passed": 18921
+      },
+      "scenarios": {
+        "fail": 0,
+        "no_data": 0,
+        "pass": 21,
+        "total": 21
+      },
+      "warnings": 0
+    }
+  },
+  "comparison": {
+    "mode": "exact"
+  },
+  "content_id": "oce:canon1:a0c14a9a09cce3c4eb2eaaa5d70f32de31be531deab279c8a655081e1af68c0a",
+  "engine_version": "0.13.0",
+  "kind": "vectors",
+  "passed": true,
+  "receipt_id": "receipt:fnv1a128:5550e838e85fac7d62a453ad449e6169",
+  "schema": "oce/receipt/v1",
+  "spec_id": "spec:fnv1a128:aaa35d8abf46c25b9a69b18e7e8e4494",
+  "timings": {
+    "compare_ms": 0,
+    "load_ms": 0,
+    "run_ms": 0
+  }
+}

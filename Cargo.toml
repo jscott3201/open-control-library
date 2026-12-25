@@ -23,6 +23,7 @@ include = [
     "/LICENSE-APACHE",
     "/LICENSE-MIT",
     "/registry.json",
+    "/retired-ids.json",
     "/points/*.points.json",
     "/routines/ontology/ontology-pins.json",
     "/routines/ontology/ocl-vocabulary.ttl",

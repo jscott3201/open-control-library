@@ -80,6 +80,7 @@ Every identifier is at revision 1.
 | `ocl/card/v1` | `card.md` front matter, in every bundle |
 | `ocl/points/v1` | `points/<family>.points.json` |
 | `oce/registry/v1` | `registry.json` |
+| `ocl/retired-ids/v1` | `retired-ids.json` |
 | `ocl/clusters/v1` | `clusters/clusters.json` |
 | `ocl/parameter-limits/v1` | `evidence/parameter-limits.json` |
 | `ocl/generated-routine-registry/v1` | `routines/generated-registry.json` |
@@ -119,6 +120,7 @@ open-control-library/
 ├── ENGINE_PIN                        # the one engine commit the oce tool is built from
 ├── Cargo.toml, build.rs, src/        # the data package: the fault bundles for a Cargo host
 ├── registry.json                     # one generated row per fault or routine bundle
+├── retired-ids.json                  # fault ids no longer in use, and the rules that replace them
 ├── faults/<family>/README.md         # chapter index for one equipment family
 ├── faults/<family>/<ID>/             # one bundle of kind fault
 ├── evidence/<ID>/witnesses/          # a fault rule's witnesses and the mutants they kill
@@ -277,9 +279,9 @@ the tool built from it (V-4).
 
 | # | Rule | Check |
 |---|---|---|
-| I-1 | A fault id matches `{FAMILY}-{NNNN}`, equals its folder name and its card's `id`, its family is the directory the folder is in, and the numbers of a family are contiguous from `0001`. | `tools/lint/registry.py` checks the format, the folder name, the card's `id`, the contiguous numbers, and that the registry row's `equipment` is the id's prefix in lower case. It also checks the family directory. |
+| I-1 | A fault id matches `{FAMILY}-{NNNN}`, equals its folder name and its card's `id`, its family is the directory the folder is in, and the numbers of a family, those of its rules and those of its [retired ids](#retired-ids) together, are contiguous from `0001`. | `tools/lint/registry.py` checks the format, the folder name, the card's `id`, the contiguous numbers across live and retired ids, and that the registry row's `equipment` is the id's prefix in lower case. It also checks the family directory. |
 | I-2 | A routine id matches the routine grammar of [Kinds](#kinds), is unique, and equals its card's `id`. | `tools/routines/reference.py` |
-| I-3 | A bundle id is never reused, and a bundle is not renamed without an issue that says so. | reader |
+| I-3 | A bundle id is never reused, and a bundle is not renamed without an issue that says so. A fault id that leaves the library gets an entry in `retired-ids.json` in the same pull request. A retired id is never live again, each entry names at least one live rule as a successor, and no card relation names a retired id. | `tools/lint/registry.py` for the list; reader for the issue, and for an entry that must not disappear |
 | I-4 | The `sequence` statement of `graph.oce` names the bundle id in lower case with hyphens as underscores. | the bundle lint reads the root `@id` of `graph.cxf.jsonld`, which is the namespace followed by that name |
 | I-5 | `graph.cxf.jsonld` and every mutant's CXF are emitted under `urn:open-control-library:bundle:`. | G-3 and M-3 emit with that namespace and compare bytes |
 | I-6 | Each authored name is at most 128 bytes. Each qualified identity, including namespace, root prefix, sequence, separators, local name and any port or parameter suffix, is at most 512 bytes. | `oce validate` and `oce emit` with the bundle namespace, `invalid-name` |
@@ -825,16 +827,16 @@ checks host input selection against the prose.
 literal abbreviations used here. Baselines count inputs once per bundle,
 including unlisted inputs; controls count separately. The private answers
 are never producer inputs. The [frozen byte locks](https://github.com/jscott3201/open-control-library/blob/development/tools/lint/tests/fixtures/binding/README.md#reproduce-the-freeze)
-cover the independently reproduced equipment index, 139 baseline and 22
-site requests and all 161 private envelopes, each bound by `request_sha256`
+cover the independently reproduced equipment index, 143 baseline and 22
+site requests and all 165 private envelopes, each bound by `request_sha256`
 to its exact request. `tools/lint/tests/test_binding_evidence.py` checks
 these hashes, source identity, coverage, claim transcriptions, witness
 references, counts and sensitivity. `tools/lint/tests/test_binding_synthetic.py` checks
 the detached synthetic declaration and decision fixtures. Independent review covers
 quantity citations, site facts, each decision and joint eligibility.
 
-`tools/lint/tests/binding_qualification.py` compares all 249 results (565 inputs)
-and plans to the frozen answers. It checks 246 CLI cases including permutations,
+`tools/lint/tests/binding_qualification.py` compares all 253 results (573 inputs)
+and plans to the frozen answers. It checks 250 CLI cases including permutations,
 plus three native Enum cases through the pinned Engine's private test seam.
 `tools/lint/tests/binding_inputs.py` checks required paths and the 23 test-only
 subjects against their public declarations, fresh Engine emission and committed
@@ -861,6 +863,25 @@ A family chapter, `faults/<family>/README.md`, is authored prose with an index t
 family's bundles: id, name, severity, method and status. That the table agrees with the cards is
 `not yet checked (L3)`: `tools/lint/registry.py`.
 
+### Retired ids
+
+`retired-ids.json` (`ocl/retired-ids/v1`) lists every fault id that a release published and that is
+no longer in use. It is authored, and it is the one place that maps an old id to the rules that
+replace it. The root keys are `schema` and `retired`. Each entry of `retired`, in ascending order of
+id, holds exactly:
+
+| Field | What it is |
+|---|---|
+| `id` | The retired fault id. |
+| `retired_in` | The first release without the rule, as `X.Y.Z`. |
+| `successors` | One or more ids of live rules that together replace the retired one. |
+
+When a successor is itself retired, the entries that name it change to its successors in the same
+pull request, so a host never follows a chain. The list is separate from `registry.json` because
+the engine owns that file's closed schema, in which each row is a bundle with files. A host that
+finds a stored id that the index does not hold looks for it here. The migration note of the release
+says what a host does with alarms, suppressions and settings under the old id.
+
 `routines/generated-registry.json` (`ocl/generated-routine-registry/v1`) is an object with exactly
 `schema` and `deployments`. `deployments` is an empty list. It is the only inventory that may ever
 drive routine execution, and an entry in any other file is not a deployment and grants no
@@ -872,6 +893,7 @@ permission to deploy. An empty inventory means that no deployment scenario was t
 | R-2 | The index satisfies the pinned schema and regenerates byte for byte, including every stamp and manifest. | `tools/generate_registry.py --check`; X-1 checks the stamps against pinned `oce` |
 | R-3 | Each routine row identifies a complete reference bundle. | `tools/routines/reference.py` |
 | R-4 | `routines/generated-registry.json` has the shape above and `deployments` is empty. | `tools/lint/routines.py` |
+| R-5 | `retired-ids.json` has the shape above: closed keys, valid ids and release numbers, each id once and in ascending order, and each successor once. | `tools/lint/registry.py`; I-1 and I-3 hold the rest |
 
 ## Routine catalog
 
@@ -1242,7 +1264,7 @@ replays, compiles and compares no graph (X-3 holds for it). Nothing is published
 | `Cargo.toml` | Authored. | The manifest: the licence, no `publish = false`, no dependencies, and the `include` list. |
 | `Cargo.lock` | Generated by cargo. | Lists the package alone. |
 | `src/lib.rs` | Authored. | The public API. |
-| `src/bundles.rs` | Generated. | `python3 tools/lint/package.py --write` writes the fault and dictionary tables and the pin, registry and vocabulary constants. |
+| `src/bundles.rs` | Generated. | `python3 tools/lint/package.py --write` writes the fault and dictionary tables and the pin, registry, retired id and vocabulary constants. |
 | `build.rs` | Authored. | Finds the commit the package is built from. It reads `.cargo_vcs_info.json` or else the checkout's `.git`, runs no program and reads no bundle. It asks cargo to watch only files that exist, so a copy with neither is not rebuilt on every run. |
 
 What a consumer may rely on, at one commit of this repository:
@@ -1264,6 +1286,7 @@ What a consumer may rely on, at one commit of this repository:
   for a vendored copy (`cargo vendor`), which keeps neither. A host may require it to equal the
   commit it pinned when it is present, and must not require it to be present.
   `REGISTRY` holds the complete root `registry.json`, including routine metadata.
+- `RETIRED_IDS` holds the complete root `retired-ids.json`. `bundle(id)` does not find a retired id.
 - Nothing is stable from one commit to the next: the bytes, the content ids and the pin are those
   of the commit. A replay result obtained through the package is a result about that commit, and
   is obtained again after the conversion (L2, L3) and after every advance of `ENGINE_PIN`.
@@ -1273,11 +1296,11 @@ The pull request that first needs one of them adds it here.
 
 | # | Rule | Check |
 |---|---|---|
-| K-1 | `src/bundles.rs` is exactly what the generator writes: every fault row of `registry.json` in id order, every `points/*.points.json` in family order, the ontology pins and both vocabularies, the registry and the engine pin. | `tools/lint/package.py` |
+| K-1 | `src/bundles.rs` is exactly what the generator writes: every fault row of `registry.json` in id order, every `points/*.points.json` in family order, the ontology pins and both vocabularies, the registry, the list of retired ids and the engine pin. | `tools/lint/package.py` |
 | K-2 | Every fault has its three files and a family dictionary, both vocabularies and their pin record exist, and no directory under `faults/<family>/` holds a card without a registry row. | `tools/lint/package.py` |
 | K-3 | The manifest has a `license`, is not marked unpublished and has no dependencies of any kind. | `tools/lint/package.py` |
-| K-4 | The `include` list ships root `registry.json` and covers every embedded file and every file of the package, and matches no `.svg` anywhere in the tree. Cargo reads the patterns as gitignore patterns, so a pattern that matches a directory takes every file under it. Each pattern is anchored and has no `**` and no negation, and holds only the characters `A-Z a-z 0-9 . _ / * -`, so that no bracket, brace, escape, `?` or whitespace is read differently by the check than by cargo. `cargo package --list` names exactly the files of the package, the embedded files and the files cargo writes itself (`Cargo.lock`, `Cargo.toml.orig` and, in a git checkout, `.cargo_vcs_info.json`). | `tools/lint/package.py`; `python3 tools/lint/package.py --cargo`, a gate step, for the listing |
-| K-5 | The package builds with no sibling checkout: the listed ids equal the index's fault ids, each bundle is found by id and its dictionary by family, `ENGINE_PIN` equals the file, and every dictionary, the pin record and both vocabularies match the tracked bytes. | `cargo test --locked`, a gate step |
+| K-4 | The `include` list ships root `registry.json` and `retired-ids.json` and covers every embedded file and every file of the package, and matches no `.svg` anywhere in the tree. Cargo reads the patterns as gitignore patterns, so a pattern that matches a directory takes every file under it. Each pattern is anchored and has no `**` and no negation, and holds only the characters `A-Z a-z 0-9 . _ / * -`, so that no bracket, brace, escape, `?` or whitespace is read differently by the check than by cargo. `cargo package --list` names exactly the files of the package, the embedded files and the files cargo writes itself (`Cargo.lock`, `Cargo.toml.orig` and, in a git checkout, `.cargo_vcs_info.json`). | `tools/lint/package.py`; `python3 tools/lint/package.py --cargo`, a gate step, for the listing |
+| K-5 | The package builds with no sibling checkout: the listed ids equal the index's fault ids, each bundle is found by id and its dictionary by family, `ENGINE_PIN` and `RETIRED_IDS` equal their files, no retired id is found, and every dictionary, the pin record and both vocabularies match the tracked bytes. | `cargo test --locked`, a gate step |
 | K-6 | The package embeds data through `include_bytes!` and `include_str!`, parses none of it and follows no imports. Hosts look up each imported dictionary by its filename stem using the same family lookup and apply P-5. | reader |
 | K-7 | A change of bundle layout changes the file names in `tools/lint/package.py` and in the `include` list of `Cargo.toml`, and writes the table again, in the pull request that moves the files. The public functions keep their names. The generator selects `graph.cxf.jsonld` for a converted fault and `rule.cxf.jsonld` for an inherited fault. L3 brings the faults back to one layout. A host tells the two vector forms apart by the vector file's own `schema` value. | reader; K-1 fails until the table is written again, and K-2 and K-4 fail while a name or a pattern is missing |
 

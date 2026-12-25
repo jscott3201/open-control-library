@@ -179,7 +179,7 @@ def bundles():
         groups[subject.bundle].append(subject)
     rows = unique((r["id"], r) for r in read_rows(ROOT))
     unique((row["path"], row) for row in rows.values())
-    if rows.keys() != groups.keys() or len(rows) != 139:
+    if rows.keys() != groups.keys() or len(rows) != 143:
         raise ValueError("bundle inventory differs from frozen evidence")
     for bundle, row in rows.items():
         directory = ROOT / row["path"]

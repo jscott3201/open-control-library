@@ -15,7 +15,7 @@ from tools.lint.tests.binding_literals import (
 )
 from tools.lint.tests.binding_requests import REQUESTS, domain, request
 
-REQUESTS_SHA256 = "c69a86d052774a992723736d469950ac8e2d4febdcbcc08bd3f6591ae042f3ed"
+REQUESTS_SHA256 = "c205dde99da1c06c64ca639e813c5ad93619f009ce27334f235e9c7470efcca1"
 
 
 def check_requests(requests):
@@ -158,7 +158,7 @@ def other_sites():
             req["host"]["service"][0][3] = service
         yield req
     for case, proof in (("denied", False), ("uncommissioned", None)):
-        req = request("AHU-0039")
+        req = request("AHU-0040")
         req["scenario"] = case
         if proof is None:
             req["host"]["pairings"].clear()

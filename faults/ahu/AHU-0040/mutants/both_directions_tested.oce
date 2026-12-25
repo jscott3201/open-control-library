@@ -1,0 +1,11 @@
+sequence ahu_0040
+derived_from none
+in Start_Stop_Command__Supply_Fan : Boolean
+in Fan_On_Off_Status__Supply_Fan : Boolean
+out yFault : Boolean
+block mismatch = CDL.Logical.Xor
+block startProof = CDL.Logical.TrueDelay(delayTime = 15.0, delayOnInit = true)
+mismatch.y -> startProof.u
+startProof.y -> yFault
+Start_Stop_Command__Supply_Fan -> mismatch.u1
+Fan_On_Off_Status__Supply_Fan -> mismatch.u2

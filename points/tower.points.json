@@ -179,7 +179,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Fan_On_Off_Status and PPR2.1 s223:Fan with Binary-OnOff EnumeratedObservableProperty are exact. Bind independent electrical, rotation, airflow, or auxiliary-contact proof for one fan/cell, not command echo or fleet OR. TOWER-0003 counts this point's rising edges; TOWER-0004 compares it with the final same-fan command."
+      "notes": "brick:Fan_On_Off_Status and PPR2.1 s223:Fan with Binary-OnOff EnumeratedObservableProperty are exact. Bind independent electrical, rotation, airflow, or auxiliary-contact proof for one fan/cell, not command echo or fleet OR. TOWER-0003 counts this point's rising edges; TOWER-0007 and TOWER-0008 compare it with the final same-fan command."
     },
     {
       "name": "Start_Stop_Command__Cooling_Tower_Fan",
@@ -208,7 +208,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Start_Stop_Command is exact and equipment-agnostic; attach it to brick:Cooling_Tower_Fan. PPR2.1 s223:Fan plus Binary-OnOff EnumeratedActuatableProperty is exact. TOWER-0004 requires the final per-fan request after staging, free-convection, anti-cycle, and normal interlock logic; plant enable is invalid."
+      "notes": "brick:Start_Stop_Command is exact and equipment-agnostic; attach it to brick:Cooling_Tower_Fan. PPR2.1 s223:Fan plus Binary-OnOff EnumeratedActuatableProperty is exact. TOWER-0007 and TOWER-0008 require the final per-fan request after staging, free-convection, anti-cycle, and normal interlock logic; plant enable is invalid."
     },
     {
       "name": "Entering_Condenser_Water_Temperature_Setpoint",
