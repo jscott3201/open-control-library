@@ -47,6 +47,8 @@ params:
   oaf_temp_threshold:
     default: 6.0
     unit: "°C"
+    min: 2.7
+    range_basis: "PNNL-27338 (3.3, 3.5 and 3.6) calls this fraction reliable only from a difference of 4 to 5 °F (2.2 to 2.8 K); 2.7 K is the upper end rounded down so that a site can set 5 °F, and with sensors good to ±0.2 K it leaves the fraction known to about ±0.10 by root sum of squares, before stratification in the mixing box, just inside this rule's 0.10 margin (see Deviations)."
     description: Minimum |oat − rat| for the fraction to be meaningful; at or below it the rule is not evaluable
     cxf: deltaOk.t
   alarm_delay:
@@ -172,11 +174,19 @@ host-estimated fuel/kWh change above.
   `oaf_threshold` is algebraically identical and keeps both retunable alone.
 - Evaluability is an output, not just a precondition: the `|oat − rat|` test is
   computable from this rule's own inputs, so SCHEMA.md requires exposing it as
-  `yTempDeltaOk` (PNNL-27338 uses 5 °F for the same computation; the
-  reference's 6 °C default is adopted). A false `yFault` under a false
+  `yTempDeltaOk` (PNNL-27338 asks for at least 4 to 5 °F for the same
+  computation; the reference's 6 °C default is adopted). A false `yFault` under a false
   `yTempDeltaOk` means "unknown", not "healthy".
 - Both comparisons are strict (`>`); the reference does not specify boundary
   behavior, so the library's strict convention applies.
+- **The smallest `oaf_temp_threshold` leaves no room in the margin.** The ±0.10 in
+  `range_basis` adds independent errors of ±0.2 K in the three sensors as a root
+  sum of squares, for a fraction near 0.15, and it uses up nearly
+  all of the `oaf_threshold` of 0.10. With all three wrong in the worst direction it is
+  ±0.15 at 2.7 K, and sensor placement and stratification in the mixing box come
+  on top. So near 2.7 °C a healthy unit can alarm unless the sensors are better
+  than ±0.2 K and the mixed air sensor averages across the duct, or
+  `oaf_threshold` is raised with it.
 - **The divisor is guarded before the division, on `yTempDeltaOk`.** Checked
   execution, the engine's host default, checks every active block equation and
   refuses a frame whose quotient is non-finite, so gating after the division

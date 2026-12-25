@@ -81,6 +81,7 @@ Every identifier is at revision 1.
 | `ocl/points/v1` | `points/<family>.points.json` |
 | `oce/registry/v1` | `registry.json` |
 | `ocl/clusters/v1` | `clusters/clusters.json` |
+| `ocl/parameter-limits/v1` | `evidence/parameter-limits.json` |
 | `ocl/generated-routine-registry/v1` | `routines/generated-registry.json` |
 | `ocl/routine-class-manifest/v1` | `class-manifest.json` in a routine bundle |
 | `ocl/routine-interface/v1` | `interface.json` in a routine bundle |
@@ -122,6 +123,7 @@ open-control-library/
 ├── faults/<family>/<ID>/             # one bundle of kind fault
 ├── evidence/<ID>/witnesses/          # a fault rule's witnesses and the mutants they kill
 ├── evidence/witness-deferrals.json   # rules whose witnesses an issue owes
+├── evidence/parameter-limits.json    # a scenario per rule whose card states a `min`
 ├── routines/generated-registry.json  # deployment inventory, empty
 ├── routines/g36/<directory>/         # one bundle of kind routine
 ├── routines/g36/                     # source pins, source inventory, scope, coverage
@@ -544,7 +546,7 @@ first needs it.
 | `preconditions` | string | ✓ | The gate a host enforces before it evaluates the rule, in prose |
 | `points` | list | ✓ | The bare names of the points the rule consumes |
 | `outputs` | list | ✓ | `{name, description}` for each boundary output |
-| `params` | map | ✓ | name → `{default, unit, description, cxf}` |
+| `params` | map | ✓ | name → `{default, unit, description, cxf}`, and optionally `min`, `max` and `range_basis` |
 | `energy_impact` | map | ✓ | `{affected_subsystem, savings_range, climate_sensitivity, runtime_estimation}` |
 | `emissions` | map | ✓ | `{scope, method}` |
 | `clusters` | list | | Ids of the clusters the rule belongs to |
@@ -564,6 +566,19 @@ first needs it.
   (`persist.delayTime`). A host retunes a loaded rule by setting that path. It is a list of paths
   when one card parameter sets several block parameters, and a host then sets every path in the
   list together. `default` is the value `graph.oce` assigns at that path.
+- **`params.<name>.min`** and **`params.<name>.max`** are the smallest and the largest value a host
+  may set. Both are optional, both are finite numbers in the parameter's `unit`, and both ends are
+  allowed values. `range_basis` is one sentence that names the source or the rule of thumb behind
+  them, and it is required when either is present. This is the one shape for every parameter limit.
+  A host that sets a site value reads them from `card.md` and refuses a value outside them. The
+  engine does not read the card, so nothing else checks them. A parameter without a limit has none
+  stated: that is not a statement that every value is safe.
+- A parameter that the graph divides by, or that guards a divisor, states a `min` above zero. It is a
+  value at which the result still means something, not the smallest number that avoids a refused
+  frame. The parameter's `default` may equal it. There are two exceptions. RTU-0002's four stage
+  baselines state none, because zero is a setting there, which leaves the stage unmapped. A window or
+  a sample period (`MovingAverage.delta`, `Sampler.samplePeriod`, `UnitDelay.samplePeriod`) needs
+  none, because the engine refuses zero there when it loads the graph.
 - **`g36`** is set on a fault only when the rule implements a fault condition that Guideline 36
   itself numbers. A rule that draws on the guideline in another way cites it in `source` and has
   `g36: null`.
@@ -611,6 +626,8 @@ symbols to them explicitly.
 | C-10 | Kind `routine`: `deployment` is the exact string above, `g36` names the included clauses, and `standard` names their edition. | the bundle lint checks nonempty clause text and the two references' 2018 baseline; the citation against `source.md` is `reader` |
 | C-11 | Kind `routine`: each key of `integer_codes` names an Integer input of the graph, and its codes are consecutive from 1. Each pair of `ordered_inputs` names two Real inputs of the graph that declare one unit. | the bundle lint |
 | C-12 | The name, the method and the status in the bundle's registry row equal the card's. | `tools/lint/registry.py` (faults); `tools/routines/reference.py` (routines: id, name and status) |
+| C-13 | `params.<name>` holds no key but the seven the table names. Where it has a `min` or a `max`, each is a finite number, `default` is a finite number, `min <= default <= max`, and `range_basis` is a string that is not empty. Without either limit there is no `range_basis`. | `tools/lint/fault_bundle.py`; that `range_basis` is one sentence and names a source: `reader` |
+| C-14 | A parameter that sets or guards a divisor of the graph states a `min` above zero, with the two exceptions named above. | X-4 for each `min` a card states; that no divisor is missed: `reader` |
 
 ### Prose
 
@@ -1283,7 +1300,49 @@ its card says.
 | X-1 | The gate replays every bundle a registry lists, whatever its status. On every one it runs V-1, V-2 and `oce verify`, which must exit 0. On every bundle whose status is `verified` or `reference` it runs `oce verify` with `--require-mutants-caught` and applies V-4 to V-6. | the gate loop, and a lint that fails unless every registry row is covered |
 | X-2 | A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate. | V-3 |
 | X-3 | No tool in this repository loads, replays or compares a graph. | `tools/lint/package.py`: no `Cargo.toml`, `Cargo.lock` or `.rs` file is allowed, except the files of [the data package](#the-data-package): the root `Cargo.toml` and `Cargo.lock`, `build.rs`, `src/lib.rs` and `src/bundles.rs`. Graph-handling code in other languages: `reader`. |
+| X-4 | Every rule whose card states a `min` has one entry in `evidence/parameter-limits.json`, and the pinned `oce` replays that entry's scenario in Checked execution as the next section says. | `tools/lint/parameter_limits.py`, run by the coverage check |
 | X-5 | In Checked execution, the default on a host, the engine refuses no frame of any scenario of a registered fault. `oce verify` does not show this: it replays in Reference execution, which carries on a result that is not finite. The rule is no part of the stamp, and it covers no routine, mutant or witness. | `tools/lint/checked_replay.py`, until the pin brings an `oce verify` that replays in Checked execution too (jscott3201/open-control-engine#1279) |
+
+### Divisors at their smallest value
+
+The gate replays one scenario for each rule whose card states a `min`, with the parameter at that
+value. `oce verify` uses Reference execution, which carries a result that is not finite, and a host
+uses Checked execution, which refuses the frame; so this check uses `oce replay`, in Checked. X-5
+covers the shipped values, and this check the smallest ones. The replay takes no parameter values
+at the pin. The tool therefore writes a scratch copy of the rule's
+`graph.cxf.jsonld` outside the tree, with the values of those parameters replaced and nothing else
+(`AGENTS.md`, standing rule 5). A copy is another graph. Its content id appears nowhere, and what
+the gate prints about it gives the content id of the original and the values that were replaced.
+
+One scenario shows that the value does not break the arithmetic. It does not show that the rule still
+judges well there: that is what `range_basis` answers. The scenario must reach the division, or the
+check shows nothing. The check enforces that with two controls on the same frames:
+
+1. With each parameter in turn at its `min`, and the others at their defaults, the engine executes
+   every frame. In a rule with more than one, it does so again with all of them at their `min`. With
+   all at their `min`, every output equals `expect`.
+2. Control: with one parameter at 0 and the others at their `min`, the engine executes every frame
+   before the time in `refused_at_zero` and refuses that frame, because a result is not finite. The
+   scenario's numbers therefore reach the division, and only the `min` keeps them from breaking it.
+3. Control: with one parameter raised to its default and the others at their `min`, the engine
+   executes every frame and at least one output differs from `expect`. The frames therefore lie where
+   only the smaller value lets the rule judge, or judge that way. Where the default equals the `min`,
+   the parameter is raised to twice its `min` instead.
+
+`evidence/parameter-limits.json` is authored and holds
+`{"schema": "ocl/parameter-limits/v1", "rules": [...]}`, in id order. An entry has exactly these keys:
+
+| Key | Meaning |
+|---|---|
+| `id` | The rule |
+| `description` | What the frames show, in words: where the divisor stands, and which quotient decides |
+| `inputs` | The rule's `points`, in the order of the columns of `frames` |
+| `frames` | One row per frame: the time in seconds, then one value per input. Times increase from 0 |
+| `expect` | Output name → its value at each frame, for every output of the card. Worked out from the card's equation by hand, never read from the copy |
+| `refused_at_zero` | Parameter name → the time of the frame the engine refuses when that parameter is 0. Its keys are the card's parameters with a `min` |
+
+Every `min` a card states today belongs to a divisor. The pull request that first states a `min` for
+another parameter says here how this file treats it.
 
 ## Witnesses
 

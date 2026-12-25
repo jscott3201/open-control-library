@@ -66,11 +66,13 @@ params:
   min_chiller_load:
     default: 30.0
     unit: "%"
-    description: "Chiller load below which kW/ton is not evaluated. The reference's min_chiller_load: a lightly loaded chiller is inefficient on physics, and the baseline was not fitted down there."
+    description: "Chiller load below which kW/ton is not evaluated. The reference's min_chiller_load: a lightly loaded chiller is inefficient on physics, and the baseline was not fitted down there. A site that sets it below 30 also needs a higher min_chiller_tons (see Deviations)."
     cxf: loadOk.t
   min_chiller_tons:
     default: 10.0
     unit: tons
+    min: 1.0
+    range_basis: "A rule of thumb: 1 ton is just over 30% of a 3-ton machine, a small packaged chiller, and while min_chiller_load stays at 30%, two water sensors good to ±0.1 K give a design difference of 5.6 K at that load to within 9% by root sum of squares, before the flow meter's error, just inside this rule's 10% margin (see Deviations)."
     description: "Cooling output at or below which the efficiency verdict is suppressed and the graph divides by 1 ton instead, so zero tons never reaches the division. PER-MACHINE SITE CONFIGURATION: set it from the machine's real minimum output, not from zero (see Deviations). The shipped 10 tons suits a mid-size machine and is arbitrary on a 3,000-ton one."
     cxf: tonsOk.t
   alarm_delay:
@@ -253,6 +255,15 @@ dispatched.
   alarm on a healthy machine. Set `min_chiller_tons` from the machine's real
   minimum output rather than from zero, and read `yFault` beside the plant's own
   tonnage trend.
+- **The smallest `min_chiller_tons` relies on the load floor.** 1 ton is just over
+  30% of a 3-ton machine, a small packaged chiller. The 9% in `range_basis` is the
+  error of the water temperature difference at 30% load, where a design difference
+  of 5.6 K has shrunk to 1.7 K. `min_chiller_load` keeps the rule above that point
+  whatever the size of the machine, but only while it stays at 30%. A site that
+  lowers it needs a higher tons limit instead, about 30% of its machine's
+  capacity. The flow meter's error comes on top of the 9% and can use up what is
+  left of the 10% margin, so a site that runs near 30% load needs a good meter or
+  a wider `degradation_ratio_threshold`.
 - **The tons unit hazard is the biggest single way to deploy this rule wrong.**
   The kW/ton convention uses refrigeration tons while most BAS trend kW thermal
   or derive tons from flow × delta-T; feeding kW thermal in place of refrigeration tons divides the quotient by

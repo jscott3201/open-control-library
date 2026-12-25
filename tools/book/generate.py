@@ -153,6 +153,15 @@ def render_fault_page(
                 f"| {cxf} | {spec.get('description', '')} |"
             )
         out.append("")
+        limited = {n: s for n, s in params.items() if "min" in s or "max" in s}
+        if limited:
+            out.append("**Values a host may set:**\n")
+            for name, spec in limited.items():
+                unit = "" if spec.get("unit") in (None, "1") else f" {spec['unit']}"
+                ends = [f"{word} {spec[key]}{unit}" for key, word in
+                        (("min", "at least"), ("max", "at most")) if key in spec]
+                out.append(f"- `{name}`: {' and '.join(ends)}. {spec['range_basis']}")
+            out.append("")
 
     # Body: fix diagram and playbook links for the book layout. Diagram
     # images become links to themselves so wide graphs open full-size.

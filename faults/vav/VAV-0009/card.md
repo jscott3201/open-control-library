@@ -55,7 +55,9 @@ params:
   error_sigma:
     default: 0.39
     unit: "°C"
-    description: "Normalization denominator, eq. 1's sigma-hat. Unlike VAV-0008's floor, this channel has a real healthy spread to measure and 0.39 °C is the same harness measurement — but simulation noise is cleaner than real sensors, so treat it as a starting point, not a statistic about your box."
+    min: 0.039
+    range_basis: "A rule of thumb, a tenth of the default, because the NIST/CEC report gives no smaller figure (5.2.2, Table 4: 0.7 °F, which is 0.39 K); a rise only 0.12 K off its mean then accumulates, less than two sensors good to ±0.2 K can tell apart, so it suits only a matched pair (see Deviations)."
+    description: "Normalization denominator, eq. 1's sigma-hat. Unlike VAV-0008's floor, this channel has a real healthy spread to measure and 0.39 °C is the same harness measurement — but simulation noise is cleaner than real sensors, so treat it as a starting point, not a statistic about your box. Lower it only to the scatter measured on this box without a fault, never just to make the rule more sensitive."
     cxf: sigmaC.k
   slack_k:
     default: 3.0
@@ -201,6 +203,12 @@ which is why it ranks above its comfort impact — the zone usually feels fine.
   OfficeMedium-4004 zones on reheat-off occupied ticks. They remain per-box
   commissioning values (§5.1.5): a long duct run or a series fan moves the
   baseline, and error_mean is where that lives.
+- **The smallest `error_sigma` is for a matched pair of sensors.** At 0.039 K a
+  steady rise 0.12 K off `error_mean` accumulates. Two sensors good to ±0.2 K can
+  differ by more than that in good order. `error_mean` takes up a fixed offset
+  between them, but not one that drifts or moves with the temperature, so set a
+  value near the smallest only where the two sensors were compared with each
+  other in place.
 - **`slack_k = 3.0` and `alarm_limit_h = 100` come from Table 5's Iowa
   campaign, not Figure 9's illustration** — the one channel in the trio whose
   defaults are measured. Still commissioning parameters; the campaign's boxes

@@ -1,0 +1,326 @@
+{
+  "schema": "ocl/parameter-limits/v1",
+  "rules": [
+    {
+      "id": "AHU-0006",
+      "description": "A difference of 2.75 K, just above the smallest. Mixed air 0.75 K above return air is a fraction of 0.27, within 0.30 of the 0.15 minimum: quiet for 31 minutes, where dividing by 1 K instead (0.75) would alarm. At 1.3 K the fraction is 0.47, 0.32 above the minimum, and the alarm follows after 30 minutes. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Mixed_Air_Temperature_Sensor",
+        "Return_Air_Temperature_Sensor",
+        "Outside_Air_Temperature_Sensor"
+      ],
+      "frames": [
+        [0, 20.75, 20.0, 22.75],
+        [1800, 20.75, 20.0, 22.75],
+        [1860, 21.3, 20.0, 22.75],
+        [3660, 21.3, 20.0, 22.75],
+        [3720, 20.0, 0.0, 2.7],
+        [3780, 20.0, 0.0, 1e-310]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true, false, false],
+        "yTempDeltaOk": [true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "delta_min": 3780 }
+    },
+    {
+      "id": "AHU-0021",
+      "description": "A difference of 2.75 K, just above the smallest. Mixed air 0.5 K above return air is a fraction of 0.18, within 0.10 of the 0.15 design fraction: quiet for 31 minutes, where dividing by 1 K instead (0.50) would alarm. At 1 K the fraction is 0.36 and the alarm follows after 30 minutes. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Mixed_Air_Temperature_Sensor",
+        "Return_Air_Temperature_Sensor",
+        "Outside_Air_Temperature_Sensor"
+      ],
+      "frames": [
+        [0, 20.5, 20.0, 22.75],
+        [1800, 20.5, 20.0, 22.75],
+        [1860, 21.0, 20.0, 22.75],
+        [3660, 21.0, 20.0, 22.75],
+        [3720, 20.0, 0.0, 2.7],
+        [3780, 20.0, 0.0, 1e-310]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true, false, false],
+        "yTempDeltaOk": [true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "oaf_temp_threshold": 3780 }
+    },
+    {
+      "id": "AHU-0030",
+      "description": "A difference of 2.75 K, just above the smallest, with the heating valve at 50%. Mixed air 0.5 K from return air is a fraction of 0.18, within 0.15 of the 0.15 design fraction: quiet for 31 minutes, where dividing by 1 K instead (0.50) would alarm. At 1 K the fraction is 0.36 and the alarm follows after 30 minutes. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Outside_Air_Temperature_Sensor",
+        "Return_Air_Temperature_Sensor",
+        "Mixed_Air_Temperature_Sensor",
+        "Valve_Position_Command__Heating_Valve"
+      ],
+      "frames": [
+        [0, 22.75, 20.0, 20.5, 50.0],
+        [1800, 22.75, 20.0, 20.5, 50.0],
+        [1860, 22.75, 20.0, 21.0, 50.0],
+        [3660, 22.75, 20.0, 21.0, 50.0],
+        [3720, 2.7, 0.0, 20.0, 50.0],
+        [3780, 1e-310, 0.0, 20.0, 50.0]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true, false, false],
+        "yTempDeltaOk": [true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "min_delta": 3780 }
+    },
+    {
+      "id": "CHW-0001",
+      "description": "1.25 tons, just above the smallest, at 50% load, 25 °C leaving condenser water and 7 °C leaving chilled water: 0.52 kW/ton expected and 0.572 allowed. 0.625 kW is 0.50 kW/ton: quiet for 61 minutes, where dividing by 1 ton instead (0.625) would alarm. 1 kW is 0.80 kW/ton and the alarm follows after 60 minutes. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Active_Power_Sensor",
+        "Thermal_Power_Sensor",
+        "Chiller_Load_Sensor",
+        "Leaving_Condenser_Water_Temperature_Sensor",
+        "Leaving_Chilled_Water_Temperature_Sensor"
+      ],
+      "frames": [
+        [0, 0.625, 1.25, 50.0, 25.0, 7.0],
+        [3600, 0.625, 1.25, 50.0, 25.0, 7.0],
+        [3660, 1.0, 1.25, 50.0, 25.0, 7.0],
+        [7260, 1.0, 1.25, 50.0, 25.0, 7.0],
+        [7320, 1.0, 1.0, 50.0, 25.0, 7.0],
+        [7380, 1.0, 1e-310, 50.0, 25.0, 7.0]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true, false, false],
+        "yLoadOk": [true, true, true, true, true, true],
+        "yTonsOk": [true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "min_chiller_tons": 7380 }
+    },
+    {
+      "id": "ERV-0001",
+      "description": "Exhaust air 2.125 K below entering outdoor air, just above the smallest difference. Outdoor air cooled by 1.5 K is an effectiveness of 0.71, within 0.15 of the 0.75 baseline: quiet for 31 minutes, where dividing by 1 K instead (-1.5) would alarm. Cooled by 1.125 K it is 0.53 and the alarm follows after 30 minutes. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit",
+        "Recovery_Leaving_Outside_Air_Temperature_Sensor",
+        "Exhaust_Air_Temperature_Sensor",
+        "Enable_Status"
+      ],
+      "frames": [
+        [0, 22.125, 20.625, 20.0, true],
+        [1800, 22.125, 20.625, 20.0, true],
+        [1860, 22.125, 21.0, 20.0, true],
+        [3660, 22.125, 21.0, 20.0, true],
+        [3720, 22.0, 21.0, 20.0, true],
+        [3780, 0.0, 20.0, 1e-310, true]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true, false, false],
+        "yTempDeltaOk": [true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "min_delta_for_eval": 3780 }
+    },
+    {
+      "id": "HP-0001",
+      "description": "A draw of 0.25 kW, just above the smallest, at 10 °C outdoors: a COP of 3.5 expected and 2.975 allowed. 0.8 kW of heat is a COP of 3.2: quiet for 61 minutes, where dividing by 1 kW instead (0.8) would alarm. 0.5 kW is a COP of 2.0 and the alarm follows after 60 minutes. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Thermal_Power_Sensor",
+        "Active_Power_Sensor__Compressor",
+        "Outside_Air_Temperature_Sensor"
+      ],
+      "frames": [
+        [0, 0.8, 0.25, 10.0],
+        [3600, 0.8, 0.25, 10.0],
+        [3660, 0.5, 0.25, 10.0],
+        [7260, 0.5, 0.25, 10.0],
+        [7320, 0.5, 0.2, 10.0],
+        [7380, 0.5, 1e-310, 10.0]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true, false, false],
+        "yPowerOk": [true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "elec_power_min": 7380 }
+    },
+    {
+      "id": "HW-0002",
+      "description": "1.25 kW of fuel, just above the smallest, at a firing rate of 50%: an efficiency of 0.81 expected, and 0.76 or more is quiet. 1 kW of heat is 0.80: quiet for 61 minutes. 0.875 kW is 0.70 and the alarm follows after 60 minutes, where dividing by 1 kW instead (0.875) would stay quiet. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Thermal_Power_Sensor",
+        "Fuel_Input_Power",
+        "Firing_Rate_Sensor"
+      ],
+      "frames": [
+        [0, 1.0, 1.25, 50.0],
+        [3600, 1.0, 1.25, 50.0],
+        [3660, 0.875, 1.25, 50.0],
+        [7260, 0.875, 1.25, 50.0],
+        [7320, 0.875, 1.0, 50.0],
+        [7380, 0.875, 1e-310, 50.0]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true, false, false],
+        "yFuelOk": [true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "fuel_power_min": 7380 }
+    },
+    {
+      "id": "RTU-0005",
+      "description": "A difference of 2.75 K, just above the smallest. Mixed air 0.5 K from return air is a fraction of 0.18, within 0.15 of the 0.15 design fraction: quiet for 31 minutes, where dividing by 1 K instead (0.50) would alarm. At 1 K the fraction is 0.36 and the alarm follows after 30 minutes. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Outside_Air_Temperature_Sensor",
+        "Return_Air_Temperature_Sensor",
+        "Mixed_Air_Temperature_Sensor"
+      ],
+      "frames": [
+        [0, 22.75, 20.0, 20.5],
+        [1800, 22.75, 20.0, 20.5],
+        [1860, 22.75, 20.0, 21.0],
+        [3660, 22.75, 20.0, 21.0],
+        [3720, 2.7, 0.0, 20.0],
+        [3780, 1e-310, 0.0, 20.0]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true, false, false],
+        "yTempDeltaOk": [true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "min_delta": 3780 }
+    },
+    {
+      "id": "RTU-0006",
+      "description": "Outdoor air 5.375 K below return air, just above the smallest difference, with the fan on in an occupied building. Mixed air 1 K below return air is a fraction of 0.19, above the 0.15 design fraction: quiet for 31 minutes, where dividing by 1 K instead (-1.0) would alarm. At 0.25 K the fraction is 0.05, 0.10 short, and the alarm follows after 30 minutes. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Outside_Air_Temperature_Sensor",
+        "Return_Air_Temperature_Sensor",
+        "Mixed_Air_Temperature_Sensor",
+        "Fan_On_Off_Status__Supply_Fan",
+        "Occupancy_Command"
+      ],
+      "frames": [
+        [0, 14.625, 20.0, 19.0, true, true],
+        [1800, 14.625, 20.0, 19.0, true, true],
+        [1860, 14.625, 20.0, 19.75, true, true],
+        [3660, 14.625, 20.0, 19.75, true, true],
+        [3720, -5.3, 0.0, 20.0, true, true],
+        [3780, -1e-310, 0.0, 20.0, true, true]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true, false, false],
+        "yTempDeltaOk": [true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "min_delta": 3780 }
+    },
+    {
+      "id": "RTU-0007",
+      "description": "A baseline of 0.1 K, exactly the smallest value, which this rule divides by. A split of 0.125 K is 25% over it: quiet once the compressor has run 15 minutes. A split of 0.14 K is 40% over it and alarms, where dividing by 1 K instead (0.04) would stay quiet. The last frame publishes a baseline of 0 K, which is not divided by and alarms as invalid.",
+      "inputs": [
+        "Condenser_Leaving_Air_Temperature_Sensor",
+        "Outside_Air_Temperature_Sensor",
+        "Condenser_Air_Temperature_Split_Baseline",
+        "On_Off_Status__Compressor"
+      ],
+      "frames": [
+        [0, 35.125, 35.0, 0.1, true],
+        [900, 35.125, 35.0, 0.1, true],
+        [960, 35.14, 35.0, 0.1, true],
+        [1020, 50.0, 35.0, 0.0, true]
+      ],
+      "expect": {
+        "yFault": [false, false, true, true],
+        "yRuntimeOk": [false, true, true, true],
+        "yBaselineInvalid": [false, false, false, true]
+      },
+      "refused_at_zero": { "min_baseline": 1020 }
+    },
+    {
+      "id": "VAV-0004",
+      "description": "A setpoint of 11.5 L/s, just above the smallest. A flow of 10 L/s is 13% off: quiet for 20 minutes, where dividing by 1 L/s instead (1.5) would alarm. A flow of 5.75 L/s is 50% off and the alarm follows after 15 and then 5 minutes. The last two frames put the divisor exactly at the smallest value and at 1e-310: neither is judged.",
+      "inputs": [
+        "Supply_Air_Flow_Sensor",
+        "Supply_Air_Flow_Setpoint"
+      ],
+      "frames": [
+        [0, 10.0, 11.5],
+        [900, 10.0, 11.5],
+        [1200, 10.0, 11.5],
+        [1260, 5.75, 11.5],
+        [2160, 5.75, 11.5],
+        [2460, 5.75, 11.5],
+        [2520, 5.75, 11.0],
+        [2580, 5.75, 1e-310]
+      ],
+      "expect": {
+        "yFault": [false, false, false, false, false, true, false, false],
+        "ySetpointOk": [true, true, true, true, true, true, false, false]
+      },
+      "refused_at_zero": { "min_evaluable_setpoint": 2580 }
+    },
+    {
+      "id": "VAV-0007",
+      "description": "The smallest sigma is the divisor in every frame. A flow 0.7 L/s over its setpoint is 2.97 sigma, under the slack of 3, so nothing accumulates when the hour of occupancy ends. 3 L/s over is 12.7 sigma and adds 9.7 a minute: 9.7, 19.4, then 29.1, over the limit of 20. With the shipped sigma, 3 L/s is 1.3 sigma and stays quiet.",
+      "inputs": [
+        "Supply_Air_Flow_Sensor",
+        "Supply_Air_Flow_Setpoint",
+        "Occupied_Mode_Status"
+      ],
+      "frames": [
+        [0, 100.7, 100.0, true],
+        [3600, 100.7, 100.0, true],
+        [3660, 103.0, 100.0, true],
+        [3720, 103.0, 100.0, true],
+        [3780, 103.0, 100.0, true]
+      ],
+      "expect": {
+        "yFault": [false, false, false, false, true],
+        "yHigh": [false, false, false, false, true],
+        "yLow": [false, false, false, false, false],
+        "yOccupiedOk": [false, true, true, true, true]
+      },
+      "refused_at_zero": { "sigma_flow_error": 0 }
+    },
+    {
+      "id": "VAV-0008",
+      "description": "The smallest sigma is the divisor in every frame. A zone 0.02 K over its cooling setpoint is 0.4 sigma, under the slack of 0.5, so nothing accumulates when the hour of occupancy ends. 0.2 K over is 4 sigma and adds 3.5 every 5 minutes: 3.5, then 7.0, over the limit of 5. With the shipped sigma, 0.2 K is 0.4 sigma and stays quiet.",
+      "inputs": [
+        "Zone_Air_Temperature_Sensor",
+        "Cooling_Zone_Air_Temperature_Setpoint",
+        "Heating_Zone_Air_Temperature_Setpoint",
+        "Occupied_Mode_Status"
+      ],
+      "frames": [
+        [0, 24.02, 24.0, 21.0, true],
+        [3600, 24.02, 24.0, 21.0, true],
+        [3900, 24.2, 24.0, 21.0, true],
+        [4200, 24.2, 24.0, 21.0, true]
+      ],
+      "expect": {
+        "yFault": [false, false, false, true],
+        "yHigh": [false, false, false, true],
+        "yLow": [false, false, false, false],
+        "yArmedOk": [false, true, true, true]
+      },
+      "refused_at_zero": { "error_sigma": 0 }
+    },
+    {
+      "id": "VAV-0009",
+      "description": "The smallest sigma is the divisor in every frame. A discharge 0.54 K above the supply is 2.6 sigma over the 0.44 K mean, under the slack of 3, so nothing accumulates when the hour of occupancy ends. 2.44 K above is 51 sigma over and adds 48 a minute: 48, 97, then 145, over the limit of 100. With the shipped sigma it is 5.1 sigma and adds 2 a minute: quiet here.",
+      "inputs": [
+        "Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box",
+        "Supply_Air_Temperature_Sensor__Air_Handling_Unit",
+        "Valve_Position_Command__Reheat_Valve",
+        "Occupied_Mode_Status"
+      ],
+      "frames": [
+        [0, 13.54, 13.0, 0.0, true],
+        [3600, 13.54, 13.0, 0.0, true],
+        [3660, 15.44, 13.0, 0.0, true],
+        [3720, 15.44, 13.0, 0.0, true],
+        [3780, 15.44, 13.0, 0.0, true]
+      ],
+      "expect": {
+        "yFault": [false, false, false, false, true],
+        "yHigh": [false, false, false, false, true],
+        "yLow": [false, false, false, false, false],
+        "yOccupiedOk": [false, true, true, true, true],
+        "yReheatOk": [true, true, true, true, true]
+      },
+      "refused_at_zero": { "error_sigma": 0 }
+    }
+  ]
+}

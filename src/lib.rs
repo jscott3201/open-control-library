@@ -136,7 +136,9 @@ impl Bundle {
     }
 
     /// The bundle's card: Markdown with YAML front matter, which holds the points the rule
-    /// needs, its parameters, its status and the verified stamp.
+    /// needs, its parameters, its status and the verified stamp. A parameter can state the
+    /// smallest and the largest value a host may set (`min`, `max`). The engine does not read
+    /// the card, so a host checks its site values against these limits itself.
     #[must_use]
     pub const fn card(&self) -> &'static str {
         self.card

@@ -151,6 +151,16 @@ afternoons, when the grid is dirtiest and the unit runs longest.
   emit and verify the site graph. Changing a row changes the subject's content
   ID. The [commissioning replays](../../../evidence/RTU-0002/README.md) use
   distinct test subjects; the bundle receipt covers only the shipped rows.
+- **The four baselines state no smallest value.** Zero is a setting here: it leaves
+  a stage unmapped, and stages 3 and 4 ship with it. A `min` above zero would
+  forbid that. The graph guards the divisor at zero only, so set a mapped row to
+  the split measured on the unit, several kelvins, and never below 1.2 K. Two
+  sensors good to ±0.2 K differ by up to about 0.28 K (root sum of squares), and
+  25% of 1.2 K is 0.30 K. A row of 0.5 K makes every ordinary split look better
+  than its baseline, so the rule stays silent with `yStageOk` true, and Checked
+  execution refuses the frame of a row near 1e-310.
+  [#363](https://github.com/jscott3201/open-control-library/issues/363) adds the
+  limit to the graph: a stage will then count as mapped from 1.2 K on.
 - The reference playbook says “25% or greater”; the detector uses strict
   `> 0.25`. Exactly 6 K on stage 1 or 9 K on stage 2 is evaluable and clear.
 

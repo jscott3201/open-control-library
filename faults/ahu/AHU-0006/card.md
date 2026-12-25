@@ -48,7 +48,9 @@ params:
   delta_min:
     default: 6.0
     unit: "°C"
-    description: "Minimum |rat − oat| for the mixing-box energy balance to locate the fraction. Default 6.0 °C is G36's dTMIN, whose stated purpose is to keep the mixing-box tests meaningful — below it the denominator is small enough that sensor error dominates the quotient"
+    min: 2.7
+    range_basis: "PNNL-27338 (3.3, 3.5 and 3.6) calls this fraction reliable only from a difference of 4 to 5 °F (2.2 to 2.8 K); 2.7 K is the upper end rounded down so that a site can set 5 °F, and with sensors good to ±0.2 K it leaves the fraction known to about ±0.10 by root sum of squares, before stratification in the mixing box, a third of this rule's 0.30 band."
+    description: "Minimum |rat − oat| for the mixing-box energy balance to locate the fraction. Default 6.0 °C is G36's dTMIN, whose stated purpose is to keep the mixing-box tests meaningful: the smaller the difference, the larger the share of sensor error in the quotient"
     cxf: deltaOk.t
   alarm_delay:
     default: 1800.0
@@ -93,8 +95,9 @@ cooling on minimum outdoor air). In OS#2 and OS#3 the damper is opening
 deliberately and the same three temperatures would read as a fault, so the host
 gate matters more here than the equation does. The fraction is inferred from
 three temperatures rather than measured, which is what makes the diagnostic
-cheap and what makes it conditional: when outdoor and return air are close, the
-quotient's denominator collapses and sensor error becomes an arbitrary answer.
+cheap and what makes it conditional: the closer outdoor and
+return air are, the larger the share of sensor error in the quotient, and where they
+meet there is no quotient at all.
 
 ## Detection Logic
 
@@ -205,6 +208,13 @@ to attribute. Convert only the host-estimated kWh/fuel change above.
   while a spread of exactly 6.000 °C is evaluable to G36 and unevaluable here.
   Measure zero on a real signal, and it errs toward silence on the one term
   whose purpose is to suppress meaningless verdicts.
+- **The smallest `delta_min` counts the sensors' own errors only.** The ±0.10 in
+  `range_basis` adds independent errors of ±0.2 K in the three sensors as a root
+  sum of squares, for a fraction near 0.15. With all three wrong in the worst
+  direction it is ±0.15 at 2.7 K. Sensor placement and stratification in the
+  mixing box come on top, and at 2.7 K the 1 °C MAT bias of the diagnoses above
+  is 37 points, more than the whole band. Go below G36's 6.0 °C only where the mixed
+  air sensor averages across the duct.
 - **The divisor is guarded before the division, on `yTempDeltaOk`.** Checked
   execution, the engine's host default, checks every active block equation and
   refuses a frame whose quotient is non-finite, so gating after the division
