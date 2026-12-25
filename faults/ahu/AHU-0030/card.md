@@ -49,6 +49,8 @@ params:
   min_delta:
     default: 6.0
     unit: "°C"
+    min: 2.7
+    range_basis: "PNNL-27338 (3.3, 3.5 and 3.6) calls this fraction reliable only from a difference of 4 to 5 °F (2.2 to 2.8 K); 2.7 K is the upper end rounded down so that a site can set 5 °F, and with sensors good to ±0.2 K it leaves the fraction known to about ±0.10 by root sum of squares, before stratification in the mixing box, inside this rule's 0.15 margin (see Deviations)."
     description: Minimum |oat − rat| for the fraction to be meaningful; at or below it the rule is not evaluable
     cxf: deltaOk.t
   valve_open_threshold:
@@ -154,8 +156,8 @@ combustion factor); electric heat and the extra fan energy are Scope 2
 - `min_delta` is adopted, not transcribed: the reference states the fraction is
   computed only when `|OAT − RAT| > min_delta` but omits the parameter from its
   tunables table. 6.0 °C matches AHU-0021's `oaf_temp_threshold` so the two
-  rules agree on when the shared measurement is meaningful (PNNL-27338 uses
-  5 °F for the same computation); retune one and retune the other.
+  rules agree on when the shared measurement is meaningful (PNNL-27338 asks
+  for at least 4 to 5 °F for the same computation); retune one and retune the other.
 - `valve_open_threshold` is likewise absent from the reference's tunables
   table. 5% is what chapter 9 uses everywhere else a valve counts as open
   (AHU-0016, AHU-0025), so "heating" means the same thing chapter-wide.
@@ -173,6 +175,12 @@ combustion factor); electric heat and the extra fan energy are Scope 2
   library's design stance, as in AHU-0017 and AHU-0021.
 - All three comparisons are strict (`>`); the reference does not specify
   boundary behavior, so the library's strict convention applies.
+- **The smallest `min_delta` counts the sensors' own errors only.** The ±0.10 in
+  `range_basis` adds independent errors of ±0.2 K in the three sensors as a root
+  sum of squares, for a fraction near 0.15. With all three wrong in the worst
+  direction it is ±0.15 at 2.7 K, nearly all of `oa_excess_margin`. Sensor
+  placement and stratification in the mixing box come on top, so go near 2.7 °C
+  only where the mixed air sensor averages across the duct.
 - **The divisor is guarded before the division, on `yTempDeltaOk`.** Checked
   execution, the engine's host default, checks every active block equation and
   refuses a frame whose quotient is non-finite, so gating after the division

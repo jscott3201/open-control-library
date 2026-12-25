@@ -58,7 +58,9 @@ params:
   error_sigma:
     default: 0.5
     unit: "°C"
-    description: "Normalization denominator, eq. 1's sigma-hat. NOT a measured healthy standard deviation and it cannot be one — measured healthy Temperror is identically zero (see Deviations) and division by zero is undefined. It is a FLOOR: the smallest sustained deviation the site is willing to treat as noise, in degrees. With slack_k it sets the detection floor, since nothing below slack_k × error_sigma (0.25 °C at the defaults) ever accumulates."
+    min: 0.05
+    range_basis: "A tenth of the default, just under the 0.1 °F (0.056 K) that the NIST/CEC report measured for this error (5.2.2, Table 4), so that a site can set the report's own figure."
+    description: "Normalization denominator, eq. 1's sigma-hat. The shipped value is NOT a measured healthy standard deviation: in the library's simulated zones the healthy Temperror is identically zero (see Deviations), and division by zero is undefined. It is a FLOOR: the smallest sustained deviation the site is willing to treat as noise, in degrees. With slack_k it sets the detection floor, since nothing below slack_k × error_sigma (0.25 °C at the defaults) ever accumulates. Lower it only to the scatter measured on this box without a fault, never just to make the rule more sensitive."
     cxf: sigmaK.k
   error_mean:
     default: 0.0
@@ -222,8 +224,10 @@ that decides it is one of the two things the rule actually knows.
   zones, one July and one January week, healthy Temperror came back identically
   zero in both seasons. That is a fact about a well-controlled simulated
   thermostat as much as about the piecewise, and simulation noise (order 0.01-
-  0.03 °C) is cleaner than any real sensor — but it does establish that there is
-  no healthy standard deviation to divide by. So sigma ships as a documented
+  0.03 °C) is cleaner than any real sensor — but it does establish that a
+  simulation gives no healthy standard deviation to divide by. The report's four
+  real boxes gave 0.1 °F (0.056 K; §5.2.2, Table 4), which is what the smallest
+  `error_sigma` leaves room for. So sigma ships as a documented
   floor in degrees, and the consequence is stated plainly: any sustained
   deviation above `slack_k × error_sigma` accumulates without limit.
 - **`slack_k = 0.5` and `alarm_limit_h = 5` are Figure 9's illustrative pair.**

@@ -48,7 +48,9 @@ params:
   sigma_flow_error:
     default: 2.36
     unit: L/s
-    description: "Standard deviation of the flow error under normal operation — the scale everything else is measured in. The source's 5 CFM (§5.2.2 Table 4) converted to L/s, measured on ~280 L/s Iowa Energy Center boxes at one-minute sampling. PER-BOX COMMISSIONING VALUE: it scales with box size and with the flow sensor's own noise, so a large box needs its own number and an unretuned default there is silently 10× too small. Floor it above the flow sensor's resolution — the graph divides by this constant unguarded, and a zero or near-zero sigma produces an infinite or noise-dominated z."
+    min: 0.236
+    range_basis: "A rule of thumb, a tenth of the default (0.5 CFM), because the NIST/CEC report gives no smaller figure (5.2.2, Table 4: 5 CFM); a steady error over 0.7 L/s then accumulates, about a third of the scatter the report measured, so it suits only a box whose flow signal is that quiet."
+    description: "Standard deviation of the flow error under normal operation — the scale everything else is measured in. The source's 5 CFM (§5.2.2 Table 4) converted to L/s, measured on ~280 L/s Iowa Energy Center boxes at one-minute sampling. PER-BOX COMMISSIONING VALUE: it scales with box size and with the flow sensor's own noise, so a large box needs its own number and an unretuned default there is silently 10× too small. Floor it above the flow sensor's resolution — the graph divides by this constant unguarded, and a zero or near-zero sigma produces an infinite or noise-dominated z. Lower it only to the scatter measured on this box without a fault, never just to make the rule more sensitive."
     cxf: sigmaC.k
   slack_k:
     default: 3.0
@@ -133,8 +135,8 @@ condition clears; at the commissioned mean this one drains at `slack_k` per samp
 from the current sum, so an alarm outlives the fix by however long the sum takes to
 fall back through the limit — minutes for a small bias, an hour for a large one.
 The comparison is strict and the graph divides by `sigma_flow_error` unguarded,
-which is safe only because that divisor is a commissioned constant with a
-documented floor and not a live signal.
+which is safe only because that divisor is a commissioned constant with a floor
+(its `min`) and not a live signal.
 
 ## Possible Diagnoses
 

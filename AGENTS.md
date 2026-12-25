@@ -177,7 +177,12 @@ python3 scripts/release/changelog_notes.py --version "$version" --max-chars 1200
 5. **No engine-shaped code.** Nothing that loads, replays, compiles or authors control graphs is
    added here. A build-time generator that writes authoring text for the library's own bundles is
    allowed when it loads, validates, emits and replays nothing and leaves every check to the pinned
-   `oce`; anything that loads, compiles or replays a control graph still belongs to the engine.
+   `oce`. A tool may also write a scratch copy of one of the library's own graphs with parameter
+   values replaced and nothing else, for the pinned `oce` to check and replay. The copy stays outside
+   the tree, and no content id, stamp or committed expected result is taken from it. This exception
+   ends when `ENGINE_PIN` reaches an engine whose `oce replay` takes parameter values itself
+   (open-control-engine#1315). Anything that loads, compiles or replays a control graph still belongs
+   to the engine.
    What the library needs from the engine is asked for in an engine issue and consumed at
    `ENGINE_PIN`.
 6. **`ENGINE_PIN` is the only pin of the engine**: one file, one 40-hex commit. It advances only
@@ -277,7 +282,7 @@ that shadows a command all pass.
 | --- | --- |
 | `SCHEMA.md` | The bundle contract and every other file format. |
 | `faults/<family>/<ID>/` | One fault bundle per folder, with authoring source, emitted CXF, card, vectors, mutants, receipt and diagram. The generated root `registry.json` maps faults and routines. |
-| `evidence/` | Evidence about fault rules beyond their vectors. `evidence/<ID>/witnesses/` holds a rule's gated clock and replay witnesses and the mutants they kill, and `evidence/witness-deferrals.json` the rules whose witnesses an issue owes (`SCHEMA.md`, "Witnesses"). Other files there are supplemental records, replayed by hand and not gated. |
+| `evidence/` | Evidence about fault rules beyond their vectors. `evidence/<ID>/witnesses/` holds a rule's gated clock and replay witnesses and the mutants they kill, and `evidence/witness-deferrals.json` the rules whose witnesses an issue owes (`SCHEMA.md`, "Witnesses"). `evidence/parameter-limits.json` holds one gated scenario for each rule whose card states a `min` (`SCHEMA.md`, "Divisors at their smallest value"). Other files there are supplemental records, replayed by hand and not gated. |
 | `routines/` | The routine catalog: two Guideline 36 reference bundles, schemas, the source inventory and its pins. |
 | `points/`, `playbooks/`, `clusters/` | Point dictionaries, remediation playbooks, fault clusters. |
 | `tools/` | The lints, verification loop, offline harnesses, book generator and the authoring-text generator rule 5 allows (`sampled_counter.py`). |

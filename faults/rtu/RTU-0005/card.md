@@ -48,6 +48,8 @@ params:
   min_delta:
     default: 6.0
     unit: "°C"
+    min: 2.7
+    range_basis: "PNNL-27338 (3.3, 3.5 and 3.6) calls this fraction reliable only from a difference of 4 to 5 °F (2.2 to 2.8 K); 2.7 K is the upper end rounded down so that a site can set 5 °F, and with sensors good to ±0.2 K it leaves the fraction known to about ±0.10 by root sum of squares, before stratification in the mixing box, inside this rule's 0.15 margin (see Deviations)."
     description: Minimum |oat − rat| for the fraction to be meaningful; below it the rule is not evaluable
     cxf: deltaOk.t
   alarm_delay:
@@ -151,8 +153,9 @@ emissions rate (MOER).
   fraction is computed only when `|OAT − RAT| > min_delta` but omits the
   parameter from its tunables table. This card adopts 6.0 °C, matching
   AHU-0021, AHU-0030 and RTU-0006 so every rule running this quotient
-  agrees on when it is meaningful (PNNL-27338 uses 5 °F for the same
-  computation). A site that retunes one should retune all of them.
+  agrees on when it is meaningful (PNNL-27338 asks for at least 4 to
+  5 °F for the same computation). A site that retunes one should retune all of them, but RTU-0006
+  goes no lower than 5.3 °C.
 - **The reference's `economizer_should_be_inactive(oat, mode)` term is not in
   the block graph.** Economizer state is an operating state, not a measurement,
   and this library keeps state gating host-side (precedent: AHU-0021, whose
@@ -173,6 +176,12 @@ emissions rate (MOER).
   behavior and CDL `Reals` offers no `GreaterEqual`, so the choice is made
   rather than inherited; the disagreement with an inclusive reading has measure
   zero on a real temperature signal and errs toward silence.
+- **The smallest `min_delta` counts the sensors' own errors only.** The ±0.10 in
+  `range_basis` adds independent errors of ±0.2 K in the three sensors as a root
+  sum of squares, for a fraction near 0.15. With all three wrong in the worst
+  direction it is ±0.15 at 2.7 K, nearly all of `oa_excess_margin`. Sensor
+  placement and stratification in the mixing box come on top, so go near 2.7 °C
+  only where the mixed air sensor averages across the duct.
 - **The divisor is guarded before the division, on `yTempDeltaOk`.** Checked
   execution, the engine's host default, checks every active block equation and
   refuses a frame whose quotient is non-finite, so gating after the division

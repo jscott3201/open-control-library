@@ -22,6 +22,9 @@ class CoverageTests(unittest.TestCase):
         catalog = patch.object(coverage, "catalog_defaults", return_value=self.defaults)
         catalog.start()
         self.addCleanup(catalog.stop)
+        limits = patch.object(coverage, "verify_limits", return_value=([], []))
+        self.limits = limits.start()
+        self.addCleanup(limits.stop)
         self.fault = Path("faults/ahu/AHU-0016")
         self.routine = Path("routines/g36/zone-state")
         for directory in (self.fault, self.routine):
@@ -58,6 +61,21 @@ class CoverageTests(unittest.TestCase):
             "4 scenarios passed, 2 mutants caught",
             (self.root / "target/gate/verification-coverage.txt").read_text(),
         )
+
+    def test_divisors_at_their_smallest_value_are_checked_after_the_bundles(self):
+        report = self.root / "target/gate/verification-coverage.txt"
+        self.limits.return_value = (["AHU-0016 detail", "limits total"], [])
+        with patch.object(coverage, "verify_bundle", return_value=(2, 1)):
+            coverage.verify(self.root)
+        self.limits.assert_called_once_with(self.root, self.root / coverage.OCE, [self.fault])
+        self.assertEqual(report.read_text().splitlines()[1:], ["limits total"])
+        self.limits.return_value = ([], ["AHU-0016: does not reach the division (X-4)"])
+        with (
+            patch.object(coverage, "verify_bundle", return_value=(2, 1)),
+            self.assertRaisesRegex(ValueError, "does not reach the division"),
+        ):
+            coverage.verify(self.root)
+        self.assertFalse(report.exists())
 
     def test_inherited_log_cannot_cover_a_missing_registered_graph(self):
         self.marker.unlink()

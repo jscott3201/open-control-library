@@ -1,6 +1,7 @@
 """The file, identity, vector, receipt and stamp rules for converted fault bundles."""
 
 import json
+import math
 import re
 from pathlib import Path
 
@@ -17,6 +18,15 @@ CATEGORIES = (
     "COMFORT_ENERGY",
     "PROTECTIVE",
 )
+PARAMETER_KEYS = {
+    "default",
+    "unit",
+    "description",
+    "cxf",
+    "min",
+    "max",
+    "range_basis",
+}
 
 
 def check_files(directory: Path, files: set[str], directories: set[str]) -> None:
@@ -93,6 +103,38 @@ def same_value(left, right) -> bool:
     return isinstance(left, bool) == isinstance(right, bool) and left == right
 
 
+def finite_number(value) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def check_limits(name: str, spec: dict) -> None:
+    """The values a host may set: min <= default <= max, both ends included (C-13)."""
+    if unknown := sorted(map(str, spec.keys() - PARAMETER_KEYS)):
+        raise ValueError(f"card.md: params.{name} has unknown keys {unknown} (C-13)")
+    limits = [key for key in ("min", "max") if key in spec]
+    if not limits:
+        if "range_basis" in spec:
+            raise ValueError(
+                f"card.md: params.{name}.range_basis needs a min or a max (C-13)"
+            )
+        return
+    for key in (*limits, "default"):
+        if not finite_number(spec.get(key)):
+            raise ValueError(
+                f"card.md: params.{name}.{key} must be a finite number beside a limit (C-13)"
+            )
+    basis = spec.get("range_basis")
+    if not isinstance(basis, str) or not basis.strip():
+        raise ValueError(
+            f"card.md: params.{name}.range_basis must say where its limits come from (C-13)"
+        )
+    ordered = [spec[key] for key in ("min", "default", "max") if key in spec]
+    if ordered != sorted(ordered):
+        raise ValueError(
+            f"card.md: params.{name} must have min <= default <= max (C-13)"
+        )
+
+
 def check_parameters(params: object, root_id: str, nodes: list[dict]) -> set[str]:
     if not isinstance(params, dict):
         raise TypeError("card.md: params must be a map (C-7)")
@@ -119,6 +161,7 @@ def check_parameters(params: object, root_id: str, nodes: list[dict]) -> set[str
                     f"card.md: params.{name}.default differs from {path} (C-8)"
                 )
             named.add(node_id)
+        check_limits(name, spec)
     return named
 
 

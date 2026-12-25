@@ -42,6 +42,8 @@ params:
   min_evaluable_setpoint:
     default: 50.0
     unit: L/s
+    min: 11.0
+    range_basis: "A rule of thumb: at 11 L/s the smallest usual inlet, 100 mm (4 in), with a usual pickup gain of 2.3, gives about 2.5 Pa (0.01 in. of water), about the least a box controller reads reliably; ASHRAE Guideline 36-2018, 5.1.16.3, has the method for other sizes and sensors."
     description: Airflow setpoint at or below which the fraction is not evaluated — at low flow the box's differential-pressure sensor is near its noise floor and a large percentage error is a small absolute one
     cxf: spOk.t
   tracking_duration:
@@ -216,7 +218,10 @@ not fix it.
 
 `min_evaluable_setpoint` deserves a moment at commissioning. At the 50 L/s
 default a box whose minimum setpoint is 40 L/s is never evaluated while it sits
-at minimum, which is most of the year for an interior zone. That is deliberate —
-the measurement is not trustworthy down there — but it means a damper stuck at
+at minimum, which is most of the year for an interior zone, so a damper stuck at
 minimum stays invisible until the zone calls for cooling and the setpoint rises
-past 50 L/s.
+past 50 L/s. How low the measurement can be trusted depends on the inlet. The
+2.5 Pa in `range_basis` is about 11 L/s in a 100 mm (4 in) inlet, 24 L/s in
+150 mm, 43 L/s in 200 mm, 68 L/s in 250 mm and 97 L/s in 300 mm. So lower the
+parameter for a small inlet, never below its own figure, and raise it for a
+large one.

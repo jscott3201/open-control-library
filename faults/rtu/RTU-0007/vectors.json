@@ -36,6 +36,14 @@
     {
       "path": "mutants/exclusive_baseline_floor.cxf.jsonld",
       "description": "Treats a baseline exactly at the floor as breaking the contract."
+    },
+    {
+      "path": "mutants/divisor_at_least_one_kelvin.cxf.jsonld",
+      "description": "Divides by the larger of the baseline and 1 K, so a baseline between the floor and 1 K is not the divisor."
+    },
+    {
+      "path": "mutants/divisor_switched_at_two_tenths.cxf.jsonld",
+      "description": "Switches to the safe divisor below 0.2 K while the alarm and yBaselineInvalid keep the floor of 0.1 K."
     }
   ],
   "scenarios": [
@@ -346,6 +354,23 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "small_split_over_a_baseline_at_the_floor_alarms",
+      "description": "Divisor at the floor: a split of 0.14 K over a baseline of 0.1 K is 40% excess and alarms on the runtime edge with yBaselineInvalid false. Any divisor of 0.14 K or more leaves the 0.04 K excess under the 30% line, so the alarm shows that the baseline itself is the divisor here.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 35.14,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.1,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
         { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
         { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
         { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }

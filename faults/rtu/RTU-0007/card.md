@@ -55,7 +55,9 @@ params:
   min_baseline:
     default: 0.1
     unit: K
-    description: "Smallest published baseline the rule divides by. A library choice, not a reference figure: 0.1 K is at most 1% of the 10–16 K baselines the ordinary vectors use, so it does not touch a normal fit, and it is large enough that the quotient of any real temperatures stays finite. Keep it above zero: with a floor of 0 a baseline of 1e-310 passes the test, the division overflows and Checked execution refuses the frame. It is not a plausibility limit for a site's fit (see Deviations)."
+    min: 0.1
+    range_basis: "A library choice: 0.1 K is at most 1% of the 10 to 16 K splits of a working condenser, so no real fit is this small, and the quotient of any real temperatures stays finite."
+    description: "Smallest published baseline the rule divides by. A library choice, not a reference figure: 0.1 K is at most 1% of the 10–16 K baselines the ordinary vectors use, so it does not touch a normal fit, and it is large enough that the quotient of any real temperatures stays finite. A host may raise it and not lower it: with a floor of 0 a baseline of 1e-310 passes the test, the division overflows and Checked execution refuses the frame. It is not a plausibility limit for a site's fit (see Deviations)."
     cxf: baselineLow.t
 energy_impact:
   affected_subsystem: RTU compressor — condensing pressure lift
@@ -68,8 +70,8 @@ emissions:
 verified:
   content_id: "oce:canon1:7b291d58ef15a2bd44463f5f3962fcb0355bef92925b2afa32a20cb8c16703b5"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:2af8121bd4b5e12978ad437508abafb8"
-  mutants: { caught: 8, total: 8 }
+  spec_id: "spec:fnv1a128:b588df51dd58b0840d4b426be91ed6fc"
+  mutants: { caught: 10, total: 10 }
 ---
 
 ## Description
@@ -222,11 +224,13 @@ marginal operating emissions rate (MOER) for the flagged hours.
   0.5 K passes it, and an ordinary split then alarms with `yBaselineInvalid` false, as
   `small_baseline_above_the_floor_alarms_without_the_flag` pins. Judging whether
   a fit is right for the unit stays with the host.
-- **No shipped mutant breaks the safe divisor alone.** Removing the `Switch`,
+- **No shipped mutant removes the safe divisor alone.** Removing the `Switch`,
   setting `one.k` to 0, or feeding `denominator.u1` from the baseline changes no
   output in Reference mode, where `oce verify` replays: the alarm masks the
   non-finite quotient. Each shows only in Checked execution, as refused frames.
-  `baseline_guard_removed` drops the switch and the alarm together.
+  `baseline_guard_removed` drops the switch and the alarm together. A safe divisor
+  that reaches above the floor does show there: `divisor_at_least_one_kelvin` and
+  `divisor_switched_at_two_tenths` stay silent on a 0.14 K split over 0.1 K.
 - **Strict `>` where the reference's playbook is inclusive** ("a 30% or greater
   increase indicates fouling"). The rule uses a strict threshold, so a split
   exactly 30% over baseline reads healthy. The disagreement is measure-zero on a

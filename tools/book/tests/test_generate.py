@@ -113,6 +113,22 @@ class PointBookGenerationTests(unittest.TestCase):
         self.assertIn("3/3 mutants caught", page)
         self.assertIn("vectors `spec:fnv1a128:", page)
 
+    def test_fault_pages_state_the_values_a_host_may_set(self):
+        page = self.render("RTU-0007")
+        self.assertIn("**Values a host may set:**\n\n- `min_baseline`: at least 0.1 K. A library choice", page)
+        self.assertNotIn("Values a host may set", self.render("AHU-0016"))
+        fault_dir = PRODUCT_ROOT / "faults/rtu/RTU-0007"
+        frontmatter, body = generate.read_card(fault_dir / "card.md")
+        frontmatter["params"] = {
+            "both": {"default": 0.5, "unit": "1", "cxf": "a.k", "min": 0.1, "max": 0.9, "range_basis": "B."},
+            "top": {"default": 1, "unit": "s", "cxf": "b.k", "max": 2, "range_basis": "T."},
+            "free": {"default": 1, "unit": "s", "cxf": "c.k"},
+        }
+        page = generate.render_fault_page(
+            "RTU-0007", fault_dir, frontmatter, body, {"RTU-0007"}, self.corpus
+        )
+        self.assertIn("- `both`: at least 0.1 and at most 0.9. B.\n- `top`: at most 2 s. T.\n\n", page)
+
     def test_point_pages_render_import_links_without_duplicate_anchors(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             destination = Path(temporary_directory) / "points"

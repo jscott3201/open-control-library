@@ -152,6 +152,53 @@ class FaultBundleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "params.setting.default.*C-8"):
                 lint_fault(self.bundle, "verified", self.corpus)
 
+    def test_limits_hold_the_default_between_them_and_say_where_they_come_from(self):
+        def lint(**limits):
+            spec = {"cxf": "htgThr.t", "default": 5, **limits}
+            self.write_card_fields(params={"threshold": spec})
+            lint_fault(self.bundle, "verified", self.corpus)
+
+        basis = {"range_basis": "a rule of thumb"}
+        for limits in (
+            {},
+            {"min": 1.5, **basis},
+            {"max": 9, **basis},
+            {"min": 1, "max": 9.5, **basis},
+            {"min": 5, **basis},
+            {"max": 5.0, **basis},
+            {"min": 5, "max": 5, **basis},
+        ):
+            with self.subTest(limits=limits):
+                lint(**limits)
+        for finding, limits in (
+            ("min <= default <= max", {"min": 5.1, **basis}),
+            ("min <= default <= max", {"max": 4.9, **basis}),
+            ("min <= default <= max", {"min": 6, "max": 4, **basis}),
+            ("min must be a finite number", {"min": float("nan"), **basis}),
+            ("min must be a finite number", {"min": float("-inf"), **basis}),
+            ("max must be a finite number", {"max": float("inf"), **basis}),
+            ("min must be a finite number", {"min": True, **basis}),
+            ("min must be a finite number", {"min": "1", **basis}),
+            ("max must be a finite number", {"max": None, **basis}),
+            ("range_basis must say", {"min": 1}),
+            ("range_basis must say", {"max": 9, "range_basis": "  "}),
+            ("range_basis must say", {"min": 1, "range_basis": ["a", "b"]}),
+            ("range_basis needs a min or a max", basis),
+            ("unknown keys .*'minimum'", {"minimum": 1, **basis}),
+            ("unknown keys .*'basis'", {"min": 1, "basis": "x", **basis}),
+        ):
+            with (
+                self.subTest(limits=limits),
+                self.assertRaisesRegex(ValueError, f"params.threshold.*{finding}.*C-13"),
+            ):
+                lint(**limits)
+
+    def test_limits_need_a_default_that_is_a_number(self):
+        spec = {"cxf": "persist.delayOnInit", "default": True, "min": 0, "range_basis": "x"}
+        self.write_card_fields(params={"setting": spec})
+        with self.assertRaisesRegex(ValueError, "default must be a finite number.*C-13"):
+            lint_fault(self.bundle, "verified", self.corpus)
+
     def test_diagram_mention_without_a_body_link_is_refused(self):
         self.card.write_text(
             self.card.read_text().replace("(diagram.svg)", "see diagram.svg")
