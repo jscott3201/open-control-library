@@ -11,13 +11,15 @@ rules. Words such as `days` and `basis` mean what they mean there.
 
 ## Decided choices
 
-Source: two design answers, planning project, 2026-12-25. They also settle what section 1 says on P2 (the list of units)
-and P6 (the three forms, the margin, `fact_missing`). jscott3201/open-control-library#383 settles the names. The rest comes
-from the issues or the lab note.
+Source: two design answers, planning project, 2026-12-25. The second settles what section 1 says on P2 (the list of
+units) and on P6 (the three forms, the margin, `fact_missing`). It is recorded on
+[jscott3201/open-control-library#385](https://github.com/jscott3201/open-control-library/issues/385#issuecomment-8073107890)
+and [jscott3201/open-control-library#383](https://github.com/jscott3201/open-control-library/issues/383#issuecomment-8071834381).
+jscott3201/open-control-library#383 settles the names. The rest comes from the issues or the lab note.
 
 | # | Decided | Alternative, and why it is not taken |
 | --- | --- | --- |
-| P1 | **Two places.** The whole record is a file under `evidence/<ID>/datasets/`. The card holds a generated entry of about ten lines | The whole record on the card. One rule on one dataset is already 8.5 kB, on a card of 18.5 kB |
+| P1 | **Two places.** The whole record is a file under `evidence/<ID>/datasets/`. The card holds a generated entry of about ten lines | The whole record on the card. One rule on one dataset is already 8.5 kB, on a card of 19.3 kB |
 | P2 | **Rows are kept for each group of units** that share a setup and site values | One row over all units, as in the report. The run below would read "4 of 5" and hide that all four are one setup and the fifth is another |
 | P3 | **Minutes judged and in alarm** stand beside the days in each row | Days only. A fault-free day with 71 judged minutes would look like one with 549 |
 | P4 | **`unlabelled` and `left_out`** are parts of the record | Leave them out, as section 6 of the lab note does today. A dataset without fault labels would then give an empty record with 0 eligible hours |
@@ -94,10 +96,12 @@ has no groups today, so build step 3 adds them. The scorer reads the list, `grou
 **A gate entry with a fact.** Its `value` is `{"fact": <name>, "margin": <number>}`, the same for every unit. The fact of a
 unit has the first of these forms that is possible:
 
-1. **A point**, when the controller publishes the value, here its present minimum position: `{"point": <name>}`.
-2. **A table**, when the value moves: its size at two or more readings of a named point, with a straight line between them
-   and the end value outside them. Without a reading of that point the entry has no reading either (`missing_input`).
-3. **One number**, only where the value stays the same within the margin.
+1. **A point**, when the controller publishes the value, here its present minimum position: `{"point": <name>}`. The unit is
+   the dictionary's.
+2. **A table**, when the value moves: its size at two or more readings of a named point, such as
+   `{"by": <point>, "by_unit": "%", "table": [[10, 15], [50, 10]], "unit": "%"}`. Between them it is a straight line, and
+   outside them the end value. Without a reading of that point the entry has no reading either (`missing_input`).
+3. **One number**, only where the value stays the same within the margin: `{"value": 15, "unit": "%"}`.
 
 The margin is **added** to the fact, whatever the test. It is in the entry's `unit`, which is also the fact's. It may be
 negative, and it is 0 when left out. In such an entry `above` is strict and `below` includes the value itself, so a
@@ -260,7 +264,7 @@ The lint reads records and cards. It runs no rule. Each check has a test with th
 | DR-11 | A `sealed` record has an entry in the list of sealed days, with the same count | `sealed` without `openings` |
 | DR-12 | No `kind: field` on a card. Once it is allowed, `sites` is 3 or more | a `field` entry; later, one with 2 sites or with `site_values` |
 | DR-13 | The content id has the right form. **Then the mark is printed, and nothing fails** | a `dataset` record without a content id |
-| DR-14 | A group has each fact that a gate `value` names, in one of the three forms and in the entry's unit, or it has no judged day. A point is in the dictionary. A table has two rows or more, by ascending reading | a group without `damper_minimum` and with 4 judged days; a fact in °C for an entry in %; a table with one row |
+| DR-14 | A group has each fact that a gate `value` names, in one of the three forms and in the entry's unit, or it has no judged day. A point is in the dictionary, which gives its unit. A table has two rows or more, by ascending reading | a group without `damper_minimum` and with 4 judged days; a fact in °C for an entry in %; a table with one row |
 
 A test of the book checks that a row with 19 judged days shows no percentage. The lint cannot see that the newest record
 was deleted, that a run was made and not recorded, that a fact holds an allowance, or that one number stands for a value
@@ -273,8 +277,8 @@ One pull request each. All steps use the words of the lab note, and a step also 
 | # | Step | Needs |
 | --- | --- | --- |
 | 1 | The record's schema, the entry in `SCHEMA.md`, `content_id` on the simulation kinds, checks DR-1 to DR-14 with records written here. `SCHEMA.md` says that nothing rests on other files under `evidence/<ID>/`, and gets the exception | nothing; the tracked list with its label mark comes from jscott3201/open-control-library#396 or is started here |
-| 2 | The adapter for the measured sets, with facts and the tracked list: `id`, `short_name`, label mark, climate zone and units. jscott3201/open-control-library#396 and section 10 of the lab note refuse two files with one digest, and get P10 | jscott3201/open-control-library#395 for the case files. Their facts, in section 1 of the lab note, get the point and the table; jscott3201/open-control-library#396 is this step |
-| 3 | The score report with its `days` table, groups, `facts` and `fact_missing`. The lab note changes in sections 5.1, 5.4, 5.6 and 6 | step 2, jscott3201/open-control-library#397, and gate data for the first rules |
+| 2 | The adapter for the measured sets, with facts and the tracked list: `id`, `short_name`, label mark, climate zone, units, and `measured` for each file. jscott3201/open-control-library#396 and section 10 of the lab note refuse two files with one digest, and get P10 | jscott3201/open-control-library#395 for the case files. Their facts, in section 1 of the lab note, get the point and the table; jscott3201/open-control-library#396 is this step |
+| 3 | The score report with its `days` table, groups, `facts` and `fact_missing`. The lab note changes in sections 5.1, 5.2, 5.4, 5.6 and 6. Its section 5.2 says that an `any_of` holds when one alternative does, and knows neither a fact as `value` nor the rule for a command exactly on the limit | step 2, jscott3201/open-control-library#397, and gate data for the first rules |
 | 4 | The record tool: report in, file and card entry out | steps 1 and 3 |
 | 5 | The section "Results on data" in the book, for all kinds | step 1 |
 | 6 | The first records: the air handler rules on the measured sets, in one pull request with one re-pin | steps 2, 4 and 5 |
@@ -298,7 +302,8 @@ bundle's own graph, by section 5 of the lab note, one case for each day. The pro
 record replaces this example. A second calculation from the card's equation agrees on every frame. Cells with `#VALUE!`
 and the missing last row of 2017-09-24 are missing readings.
 
-**The gate** is this note's reading of the card's `preconditions`. Every entry has `for_s: 1800`.
+**The gate** is this note's reading of the card's `preconditions`. Every entry has `for_s: 1800`, and in an `any_of` each
+alternative has it for itself.
 
 ```json
 [{"point": "Fan_On_Off_Status__Supply_Fan", "test": "equals", "value": true}, {"point": "Occupancy_Command", "test": "unchanged"},
@@ -310,8 +315,9 @@ and the missing last row of 2017-09-24 are missing readings.
  {"point": "Damper_Position_Command__Outside_Damper", "test": "below", "value": 100, "unit": "%"}]
 ```
 
-The entries were written before the first replay, except the one on occupancy, which was forgotten and then added because
-the card asks for it. That changed no day's outcome.
+The entries were written before the first replay, with two later changes. The one on occupancy was forgotten and then added
+because the card asks for it: fewer minutes were judged on 13 days, and no day's outcome changed. The table and the rule
+for a command exactly on the limit came with the second design answer. They changed no figure.
 
 **The fact.** With the constant fan `damper_minimum` is one number, 15 %, from the source's inventory. With the variable fan
 it moves. The inventory gives 10 to 15 %, by fan speed, and the file shows which end is which: 15 % at 10 % fan speed and
@@ -327,9 +333,11 @@ stands in for the speed reading of the dictionary. The margin of 0.5 % is for ro
 | a fixed 10 % | 0 / 600: silent, so five faults are caught and not six |
 
 With a fixed 10 % the four unfaulted days still alarm, for 296 minutes and not 248. On 22 minutes of the day in the table
-the command is exactly on fact plus margin. The run rounds to nine decimals before it compares. Without that, turning 0
-to 1 into % puts 11 of them above by 2 × 10⁻¹⁵, and the day has 415 / 1,071 minutes. So
-jscott3201/open-control-library#383 also has to say how equality is tested.
+the command is exactly on fact plus margin. The unit heats then, with the return air damper fully open and the outdoor air
+damper commanded to its minimum, and the file has whole percents, such as 14 for 13.5. So 507 / 1,163 is the right
+reading. The run rounds to nine decimals before it compares. Without that, turning 0 to 1 into % puts 11 of the 22 above
+by 2 × 10⁻¹⁵, and the day has 415 / 1,071. How equality is tested is asked on
+[jscott3201/open-control-library#383](https://github.com/jscott3201/open-control-library/issues/383#issuecomment-8073108126).
 
 **The record**, without `made_by`, `gate` and `silenced_by`, with two of 21 `faults` rows, and with digests cut at `…`.
 
