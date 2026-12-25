@@ -15,6 +15,9 @@ block absDev = CDL.Reals.Abs
 block mad = CDL.Reals.MovingAverage(delta = 1800.0)
 block madHigh = CDL.Reals.GreaterThreshold(t = 5.0)
 block both = CDL.Logical.And
+block always = CDL.Logical.Sources.Constant(k = true)
+block windowsSettled = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+block settled = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 840.0, delayOnInit = true)
 muS.y -> above.u2
 muS.y -> dev.u2
@@ -29,7 +32,10 @@ dev.y -> absDev.u
 absDev.y -> mad.u
 mad.y -> madHigh.u
 madHigh.y -> both.u2
-both.y -> persist.u
+both.y -> settled.u1
+always.y -> windowsSettled.u
+windowsSettled.y -> settled.u2
+settled.y -> persist.u
 persist.y -> yFault
 Damper_Position_Sensor__Damper -> muS.u
 Damper_Position_Sensor__Damper -> above.u1

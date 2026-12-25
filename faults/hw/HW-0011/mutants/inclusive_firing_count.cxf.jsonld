@@ -111,6 +111,18 @@
           "@id": "urn:open-control-library:bundle:hw_0011.temperatureBoth"
         },
         {
+          "@id": "urn:open-control-library:bundle:hw_0011.always"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.firingSettled"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled"
+        },
+        {
           "@id": "urn:open-control-library:bundle:hw_0011.candidate"
         },
         {
@@ -720,10 +732,7 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:hw_0011.candidate.u1"
-        },
-        {
-          "@id": "urn:open-control-library:bundle:hw_0011.yFiringRateHunting"
+          "@id": "urn:open-control-library:bundle:hw_0011.firingSettled.u1"
         }
       ]
     },
@@ -1291,6 +1300,192 @@
     },
     {
       "@id": "urn:open-control-library:bundle:hw_0011.temperatureBoth.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.always",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.always.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.always.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.always.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.always.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "3600.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.windowsSettled.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.firingSettled.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.firingSettled",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.firingSettled.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.firingSettled.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.firingSettled.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.firingSettled.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.firingSettled.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.firingSettled.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.candidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.yFiringRateHunting"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:hw_0011.temperatureSettled.y",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

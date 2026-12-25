@@ -32,6 +32,10 @@ block temperatureCrossRate = CDL.Reals.MovingAverage(delta = 1740.0)
 block temperatureCrossCount = CDL.Reals.MultiplyByParameter(k = 30.0)
 block temperatureCrossHigh = CDL.Reals.GreaterThreshold(t = 6.0)
 block temperatureBoth = CDL.Logical.And
+block always = CDL.Logical.Sources.Constant(k = true)
+block windowsSettled = CDL.Logical.TrueDelay(delayTime = 3600.0, delayOnInit = true)
+block firingSettled = CDL.Logical.And
+block temperatureSettled = CDL.Logical.And
 block candidate = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 300.0, delayOnInit = true)
 muFiring.y -> firingAboveMean.u2
@@ -47,8 +51,7 @@ firingDev.y -> absFiringDev.u
 absFiringDev.y -> firingMad.u
 firingMad.y -> firingAmplitudeHigh.u
 firingAmplitudeHigh.y -> firingBoth.u2
-firingBoth.y -> candidate.u1
-firingBoth.y -> yFiringRateHunting
+firingBoth.y -> firingSettled.u1
 temperatureError.y -> absTemperatureError.u
 temperatureError.y -> muTemperatureError.u
 temperatureError.y -> temperatureAboveMean.u1
@@ -63,8 +66,14 @@ temperaturePulseReal.y -> temperatureCrossRate.u
 temperatureCrossRate.y -> temperatureCrossCount.u
 temperatureCrossCount.y -> temperatureCrossHigh.u
 temperatureCrossHigh.y -> temperatureBoth.u1
-temperatureBoth.y -> candidate.u2
-temperatureBoth.y -> yTemperatureUnstable
+temperatureBoth.y -> temperatureSettled.u1
+always.y -> windowsSettled.u
+windowsSettled.y -> firingSettled.u2
+windowsSettled.y -> temperatureSettled.u2
+firingSettled.y -> candidate.u1
+firingSettled.y -> yFiringRateHunting
+temperatureSettled.y -> candidate.u2
+temperatureSettled.y -> yTemperatureUnstable
 candidate.y -> persist.u
 persist.y -> yFault
 Firing_Rate_Sensor -> muFiring.u

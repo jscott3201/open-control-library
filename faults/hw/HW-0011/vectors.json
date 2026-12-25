@@ -47,17 +47,21 @@
     },
     {
       "path": "mutants/undercount_firing_crossings.cxf.jsonld",
-      "description": "Uses 29 sample intervals instead of 30 to convert the firing crossing rate to a count."
+      "description": "Uses 25 sample intervals instead of 30 to convert the firing crossing rate to a count."
     },
     {
       "path": "mutants/undercount_temperature_crossings.cxf.jsonld",
-      "description": "Uses 29 sample intervals instead of 30 to convert the temperature crossing rate to a count."
+      "description": "Uses 25 sample intervals instead of 30 to convert the temperature crossing rate to a count."
+    },
+    {
+      "path": "mutants/start_wait_removed.cxf.jsonld",
+      "description": "Leaves out the start-up wait, so averages over a window that is not yet full can report hunting."
     }
   ],
   "scenarios": [
     {
       "name": "constant_firing_rate_first_sample_artifact",
-      "description": "Constant firing_rate and satisfied HWS temperature remain clear. The firing_rate-mean crossing branch has a zero-area initialization pulse and one harmless fill artifact, neither of which can satisfy both firing_rate criteria.",
+      "description": "Constant firing rate and satisfied HWS temperature remain clear from the first tick. While the averages fill after a start, a constant signal can read as a large deviation with many crossings; the start-up wait keeps that from every output.",
       "inputs": {
         "Firing_Rate_Sensor": 50.0,
         "Leaving_Hot_Water_Temperature_Sensor": 60.0,
@@ -86,7 +90,7 @@
     },
     {
       "name": "load_step_monotonic_recovery",
-      "description": "After a settled baseline, firing rate moves once from 50% to 65% while HWS carries a 3 K error for only ten minutes. The response is monotonic and cannot satisfy both rolling instability lanes.",
+      "description": "After a settled baseline, firing rate moves once from 50% to 65% while HWS carries a 3 K error for only ten minutes. The response is monotonic and cannot satisfy both rolling instability lanes. The continuous firing MAD peaks at exactly 7.5 points, which is the strict limit; one crossing in the window is far from the seven that the count needs.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -393,7 +397,7 @@
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 3600,
+          "from_s": 0,
           "to_s": 14400,
           "equals": false
         },
@@ -407,248 +411,248 @@
     },
     {
       "name": "firing_mad_just_below_threshold",
-      "description": "A +/-7.35-point square firing-rate wave brackets the strict 7.5-point rolling-MAD boundary from the clear side while the temperature lane is independently active.",
+      "description": "A +/-6.9-point square firing-rate wave stays below the strict 7.5-point rolling-MAD limit while the temperature lane is independently active. The window holds 3.75 cycles, so the rolling mean moves with the wave and the continuous rolling MAD is 7.11 to 7.15 points, not 6.9. The limit is 7.5.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
             "t": 0,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 240,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 480,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 720,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 960,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 1200,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 1440,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 1680,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 1920,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 2160,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 2400,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 2640,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 2880,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 3120,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 3360,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 3600,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 3840,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 4080,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 4320,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 4560,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 4800,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 5040,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 5280,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 5520,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 5760,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 6000,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 6240,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 6480,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 6720,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 6960,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 7200,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 7440,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 7680,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 7920,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 8160,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 8400,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 8640,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 8880,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 9120,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 9360,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 9600,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 9840,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 10080,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 10320,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 10560,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 10800,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 11040,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 11280,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 11520,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 11760,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 12000,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 12240,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 12480,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 12720,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 12960,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 13200,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 13440,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 13680,
-            "value": 42.65
+            "value": 43.1
           },
           {
             "t": 13920,
-            "value": 57.35
+            "value": 56.9
           },
           {
             "t": 14160,
-            "value": 42.65
+            "value": 43.1
           }
         ],
         "Leaving_Hot_Water_Temperature_Sensor": [
@@ -904,7 +908,7 @@
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 3600,
+          "from_s": 0,
           "to_s": 14400,
           "equals": false
         },
@@ -918,7 +922,7 @@
     },
     {
       "name": "firing_mad_just_above_threshold",
-      "description": "A +/-7.65-point square firing-rate wave brackets the strict 7.5-point rolling-MAD boundary from the active side; fast crossings and unstable temperature permit the combined fault.",
+      "description": "A +/-7.65-point square firing-rate wave brackets the strict 7.5-point rolling-MAD boundary from the active side; fast crossings and unstable temperature permit the combined fault. The continuous rolling MAD is 7.88 to 7.93 points and the limit 7.5.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -2052,7 +2056,7 @@
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 3600,
+          "from_s": 0,
           "to_s": 14400,
           "equals": false
         },
@@ -2785,7 +2789,7 @@
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 3600,
+          "from_s": 0,
           "to_s": 14400,
           "equals": false
         },
@@ -2799,7 +2803,7 @@
     },
     {
       "name": "one_crossing_over_limit",
-      "description": "A repeating seven-crossing firing-rate pattern is one event above the allowed six, with material MAD and unstable temperature; both diagnostics and the delayed fault mature after warm-up.",
+      "description": "Both signals follow a repeating half-hour pattern with exactly seven mean crossings, one above the allowed six, with material MAD and unstable temperature. Both diagnostics are true from the end of the start-up wait and the delayed fault matures. A count scale that reads seven crossings as six or fewer loses all three.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -3057,95 +3061,87 @@
             "value": 61.8
           },
           {
-            "t": 1680,
+            "t": 1800,
             "value": 58.2
           },
           {
-            "t": 1920,
+            "t": 2040,
             "value": 61.8
           },
           {
-            "t": 2160,
+            "t": 2280,
             "value": 58.2
           },
           {
-            "t": 2400,
+            "t": 2520,
             "value": 61.8
           },
           {
-            "t": 2640,
+            "t": 2760,
             "value": 58.2
           },
           {
-            "t": 2880,
+            "t": 3000,
             "value": 61.8
           },
           {
-            "t": 3120,
+            "t": 3240,
             "value": 58.2
-          },
-          {
-            "t": 3360,
-            "value": 61.8
           },
           {
             "t": 3600,
-            "value": 58.2
+            "value": 61.8
           },
           {
             "t": 3840,
-            "value": 61.8
+            "value": 58.2
           },
           {
             "t": 4080,
-            "value": 58.2
+            "value": 61.8
           },
           {
             "t": 4320,
-            "value": 61.8
+            "value": 58.2
           },
           {
             "t": 4560,
-            "value": 58.2
+            "value": 61.8
           },
           {
             "t": 4800,
-            "value": 61.8
+            "value": 58.2
           },
           {
             "t": 5040,
-            "value": 58.2
-          },
-          {
-            "t": 5280,
             "value": 61.8
           },
           {
-            "t": 5520,
+            "t": 5400,
             "value": 58.2
           },
           {
-            "t": 5760,
+            "t": 5640,
             "value": 61.8
           },
           {
-            "t": 6000,
+            "t": 5880,
             "value": 58.2
           },
           {
-            "t": 6240,
+            "t": 6120,
             "value": 61.8
           },
           {
-            "t": 6480,
+            "t": 6360,
             "value": 58.2
           },
           {
-            "t": 6720,
+            "t": 6600,
             "value": 61.8
           },
           {
-            "t": 6960,
+            "t": 6840,
             "value": 58.2
           },
           {
@@ -3177,95 +3173,87 @@
             "value": 61.8
           },
           {
-            "t": 8880,
+            "t": 9000,
             "value": 58.2
           },
           {
-            "t": 9120,
+            "t": 9240,
             "value": 61.8
           },
           {
-            "t": 9360,
+            "t": 9480,
             "value": 58.2
           },
           {
-            "t": 9600,
+            "t": 9720,
             "value": 61.8
           },
           {
-            "t": 9840,
+            "t": 9960,
             "value": 58.2
           },
           {
-            "t": 10080,
+            "t": 10200,
             "value": 61.8
           },
           {
-            "t": 10320,
+            "t": 10440,
             "value": 58.2
-          },
-          {
-            "t": 10560,
-            "value": 61.8
           },
           {
             "t": 10800,
-            "value": 58.2
+            "value": 61.8
           },
           {
             "t": 11040,
-            "value": 61.8
+            "value": 58.2
           },
           {
             "t": 11280,
-            "value": 58.2
+            "value": 61.8
           },
           {
             "t": 11520,
-            "value": 61.8
+            "value": 58.2
           },
           {
             "t": 11760,
-            "value": 58.2
+            "value": 61.8
           },
           {
             "t": 12000,
-            "value": 61.8
+            "value": 58.2
           },
           {
             "t": 12240,
-            "value": 58.2
-          },
-          {
-            "t": 12480,
             "value": 61.8
           },
           {
-            "t": 12720,
+            "t": 12600,
             "value": 58.2
           },
           {
-            "t": 12960,
+            "t": 12840,
             "value": 61.8
           },
           {
-            "t": 13200,
+            "t": 13080,
             "value": 58.2
           },
           {
-            "t": 13440,
+            "t": 13320,
             "value": 61.8
           },
           {
-            "t": 13680,
+            "t": 13560,
             "value": 58.2
           },
           {
-            "t": 13920,
+            "t": 13800,
             "value": 61.8
           },
           {
-            "t": 14160,
+            "t": 14040,
             "value": 58.2
           }
         ],
@@ -3294,7 +3282,7 @@
     },
     {
       "name": "temperature_mae_exactly_threshold",
-      "description": "With established firing-rate hunting, a constant absolute HWS error of exactly 1.5 K leaves the strict rolling-MAE comparison false and blocks the fault.",
+      "description": "With established firing-rate hunting, a constant absolute HWS error of exactly 1.5 K leaves the strict rolling-MAE comparison false and blocks the fault. The continuous rolling MAE is 1.5 K, equal to the limit.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -3797,7 +3785,7 @@
         },
         {
           "output": "yTemperatureUnstable",
-          "from_s": 3600,
+          "from_s": 0,
           "to_s": 14400,
           "equals": false
         }
@@ -3805,7 +3793,7 @@
     },
     {
       "name": "temperature_mae_just_over_threshold",
-      "description": "A 1.515 K mean absolute HWS error brackets the rolling-MAE boundary from the active side while firing rate is materially hunting.",
+      "description": "A 1.515 K mean absolute HWS error brackets the rolling-MAE boundary from the active side while firing rate is materially hunting. The continuous rolling MAE is 1.515 K and the limit 1.5 K.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -4316,7 +4304,7 @@
     },
     {
       "name": "persistent_both_error_directions",
-      "description": "Material firing-rate hunting paired with HWS alternating above and below setpoint proves the temperature statistic is symmetric and the combined fault persists.",
+      "description": "Material firing-rate hunting paired with HWS alternating above and below setpoint proves the temperature statistic is symmetric and the combined fault persists. The hunting is there from the start: both diagnostics are held false for two windows (3600 s) and are true from then on, and yFault follows 300 s later, at 3900 s. That is the earliest alarm this rule can give.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -4807,15 +4795,33 @@
       "expect": [
         {
           "output": "yFault",
-          "from_s": 4800,
+          "from_s": 0,
+          "to_s": 3840,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 3900,
           "to_s": 14400,
           "equals": true
+        },
+        {
+          "output": "yFiringRateHunting",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
         },
         {
           "output": "yFiringRateHunting",
           "from_s": 3600,
           "to_s": 14400,
           "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
         },
         {
           "output": "yTemperatureUnstable",
@@ -5744,8 +5750,8 @@
       ]
     },
     {
-      "name": "warmup_burst_raw_behavior",
-      "description": "Eight tick-rate firing changes during partial-window fill can extrapolate above the crossing limit while HWS is unstable. Both raw diagnostics overlap from 960 s; yFault is clear at 1200 s, asserts exactly at the 1260 s persistence boundary, and remains true after it. The host reports NO_EVAL through the first 1800 seconds.",
+      "name": "warmup_burst_stays_quiet",
+      "description": "Eight firing changes in the first 16 minutes, with HWS unstable throughout. Averaged over a window that is not yet full they read as more than six crossings per half hour, but the burst is over and nothing is reported: the start-up wait holds both diagnostics false for 3600 s, and by then the firing MAD is below 1 point. The temperature diagnostic comes true when the wait ends.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -6033,54 +6039,24 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 1200,
-          "equals": false
-        },
-        {
-          "output": "yFault",
-          "from_s": 1260,
-          "to_s": 1320,
-          "equals": true
-        },
-        {
-          "output": "yFiringRateHunting",
-          "from_s": 960,
-          "to_s": 960,
-          "equals": true
-        },
-        {
-          "output": "yTemperatureUnstable",
-          "from_s": 960,
-          "to_s": 960,
-          "equals": true
-        },
-        {
-          "output": "yFiringRateHunting",
-          "from_s": 600,
-          "to_s": 1680,
-          "equals": true
-        },
-        {
-          "output": "yTemperatureUnstable",
-          "from_s": 1200,
-          "to_s": 1680,
-          "equals": true
-        },
-        {
-          "output": "yFault",
-          "from_s": 6000,
           "to_s": 14400,
           "equals": false
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 6000,
+          "from_s": 0,
           "to_s": 14400,
           "equals": false
         },
         {
           "output": "yTemperatureUnstable",
-          "from_s": 1200,
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 3600,
           "to_s": 14400,
           "equals": true
         }
@@ -6088,7 +6064,7 @@
     },
     {
       "name": "setpoint_step_excluded_raw_behavior",
-      "description": "A setpoint step at t=1800 followed by sustained materially reversing firing_rate raises the raw diagnostics and fault. Deployment must instead report NO_EVAL until reset and disturbance response are settled.",
+      "description": "A setpoint step at t=3600 followed by sustained materially reversing firing_rate raises the raw diagnostics and fault. Deployment must instead report NO_EVAL until reset and disturbance response are settled.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -6525,972 +6501,736 @@
     },
     {
       "name": "firing_mad_exact_threshold_clear",
-      "description": "A +/-7.5-percentage-point square wave has exactly 7.5 points settled rolling MAD. The strict materiality comparator stays false while the temperature lane remains active.",
+      "description": "Firing rests at 0 % for the first hour and then alternates 45 and 30 % each minute: +/-7.5 points about 37.5 %. From 7200 s every window holds fifteen whole cycles, so the rolling MAD is exactly 7.5, equal to the limit, and the strict materiality comparator stays false while the temperature lane remains active. With these levels every running sum is exact in binary floating point.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
             "t": 0,
-            "value": 57.5
-          },
-          {
-            "t": 60,
-            "value": 42.5
-          },
-          {
-            "t": 120,
-            "value": 57.5
-          },
-          {
-            "t": 180,
-            "value": 42.5
-          },
-          {
-            "t": 240,
-            "value": 57.5
-          },
-          {
-            "t": 300,
-            "value": 42.5
-          },
-          {
-            "t": 360,
-            "value": 57.5
-          },
-          {
-            "t": 420,
-            "value": 42.5
-          },
-          {
-            "t": 480,
-            "value": 57.5
-          },
-          {
-            "t": 540,
-            "value": 42.5
-          },
-          {
-            "t": 600,
-            "value": 57.5
-          },
-          {
-            "t": 660,
-            "value": 42.5
-          },
-          {
-            "t": 720,
-            "value": 57.5
-          },
-          {
-            "t": 780,
-            "value": 42.5
-          },
-          {
-            "t": 840,
-            "value": 57.5
-          },
-          {
-            "t": 900,
-            "value": 42.5
-          },
-          {
-            "t": 960,
-            "value": 57.5
-          },
-          {
-            "t": 1020,
-            "value": 42.5
-          },
-          {
-            "t": 1080,
-            "value": 57.5
-          },
-          {
-            "t": 1140,
-            "value": 42.5
-          },
-          {
-            "t": 1200,
-            "value": 57.5
-          },
-          {
-            "t": 1260,
-            "value": 42.5
-          },
-          {
-            "t": 1320,
-            "value": 57.5
-          },
-          {
-            "t": 1380,
-            "value": 42.5
-          },
-          {
-            "t": 1440,
-            "value": 57.5
-          },
-          {
-            "t": 1500,
-            "value": 42.5
-          },
-          {
-            "t": 1560,
-            "value": 57.5
-          },
-          {
-            "t": 1620,
-            "value": 42.5
-          },
-          {
-            "t": 1680,
-            "value": 57.5
-          },
-          {
-            "t": 1740,
-            "value": 42.5
-          },
-          {
-            "t": 1800,
-            "value": 57.5
-          },
-          {
-            "t": 1860,
-            "value": 42.5
-          },
-          {
-            "t": 1920,
-            "value": 57.5
-          },
-          {
-            "t": 1980,
-            "value": 42.5
-          },
-          {
-            "t": 2040,
-            "value": 57.5
-          },
-          {
-            "t": 2100,
-            "value": 42.5
-          },
-          {
-            "t": 2160,
-            "value": 57.5
-          },
-          {
-            "t": 2220,
-            "value": 42.5
-          },
-          {
-            "t": 2280,
-            "value": 57.5
-          },
-          {
-            "t": 2340,
-            "value": 42.5
-          },
-          {
-            "t": 2400,
-            "value": 57.5
-          },
-          {
-            "t": 2460,
-            "value": 42.5
-          },
-          {
-            "t": 2520,
-            "value": 57.5
-          },
-          {
-            "t": 2580,
-            "value": 42.5
-          },
-          {
-            "t": 2640,
-            "value": 57.5
-          },
-          {
-            "t": 2700,
-            "value": 42.5
-          },
-          {
-            "t": 2760,
-            "value": 57.5
-          },
-          {
-            "t": 2820,
-            "value": 42.5
-          },
-          {
-            "t": 2880,
-            "value": 57.5
-          },
-          {
-            "t": 2940,
-            "value": 42.5
-          },
-          {
-            "t": 3000,
-            "value": 57.5
-          },
-          {
-            "t": 3060,
-            "value": 42.5
-          },
-          {
-            "t": 3120,
-            "value": 57.5
-          },
-          {
-            "t": 3180,
-            "value": 42.5
-          },
-          {
-            "t": 3240,
-            "value": 57.5
-          },
-          {
-            "t": 3300,
-            "value": 42.5
-          },
-          {
-            "t": 3360,
-            "value": 57.5
-          },
-          {
-            "t": 3420,
-            "value": 42.5
-          },
-          {
-            "t": 3480,
-            "value": 57.5
-          },
-          {
-            "t": 3540,
-            "value": 42.5
+            "value": 0.0
           },
           {
             "t": 3600,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 3660,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 3720,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 3780,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 3840,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 3900,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 3960,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 4020,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 4080,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 4140,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 4200,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 4260,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 4320,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 4380,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 4440,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 4500,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 4560,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 4620,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 4680,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 4740,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 4800,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 4860,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 4920,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 4980,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 5040,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 5100,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 5160,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 5220,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 5280,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 5340,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 5400,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 5460,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 5520,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 5580,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 5640,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 5700,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 5760,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 5820,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 5880,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 5940,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 6000,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 6060,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 6120,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 6180,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 6240,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 6300,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 6360,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 6420,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 6480,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 6540,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 6600,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 6660,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 6720,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 6780,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 6840,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 6900,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 6960,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 7020,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 7080,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 7140,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 7200,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 7260,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 7320,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 7380,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 7440,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 7500,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 7560,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 7620,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 7680,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 7740,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 7800,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 7860,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 7920,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 7980,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 8040,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 8100,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 8160,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 8220,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 8280,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 8340,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 8400,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 8460,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 8520,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 8580,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 8640,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 8700,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 8760,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 8820,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 8880,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 8940,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 9000,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 9060,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 9120,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 9180,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 9240,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 9300,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 9360,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 9420,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 9480,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 9540,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 9600,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 9660,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 9720,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 9780,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 9840,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 9900,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 9960,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 10020,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 10080,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 10140,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 10200,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 10260,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 10320,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 10380,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 10440,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 10500,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 10560,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 10620,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 10680,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 10740,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 10800,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 10860,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 10920,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 10980,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 11040,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 11100,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 11160,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 11220,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 11280,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 11340,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 11400,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 11460,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 11520,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 11580,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 11640,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 11700,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 11760,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 11820,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 11880,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 11940,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 12000,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 12060,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 12120,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 12180,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 12240,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 12300,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 12360,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 12420,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 12480,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 12540,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 12600,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 12660,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 12720,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 12780,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 12840,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 12900,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 12960,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 13020,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 13080,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 13140,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 13200,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 13260,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 13320,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 13380,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 13440,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 13500,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 13560,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 13620,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 13680,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 13740,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 13800,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 13860,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 13920,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 13980,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 14040,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 14100,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 14160,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 14220,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 14280,
-            "value": 57.5
+            "value": 45.0
           },
           {
             "t": 14340,
-            "value": 42.5
+            "value": 30.0
           },
           {
             "t": 14400,
-            "value": 57.5
+            "value": 45.0
           }
         ],
         "Leaving_Hot_Water_Temperature_Sensor": [
@@ -8215,7 +7955,7 @@
         },
         {
           "output": "yTemperatureUnstable",
-          "from_s": 3600,
+          "from_s": 0,
           "to_s": 14400,
           "equals": false
         }
@@ -8223,35 +7963,43 @@
     },
     {
       "name": "diagnostic_overlap_shorter_than_persistence",
-      "description": "During host-excluded warm-up, both raw diagnostics are simultaneously true from 1680 through 1740 s, less than the 300-second final persistence. Firing hunting clears at 1800 s, so the candidate resets before maturity and yFault never asserts.",
+      "description": "After an hour at rest, firing swings +/-30 points for 14 minutes. Its seventh crossing, at 4320 s, turns the firing diagnostic on, and it goes off at 5520 s, when only six of its eight crossings are left in the window. Temperature starts to swing at 4860 s; its seventh crossing, at 5280 s, turns the other diagnostic on. They overlap for 240 s, less than the 300 s persistence, so yFault never asserts.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
             "t": 0,
+            "value": 50.0
+          },
+          {
+            "t": 3600,
             "value": 80.0
           },
           {
-            "t": 120,
+            "t": 3720,
             "value": 20.0
           },
           {
-            "t": 240,
+            "t": 3840,
             "value": 80.0
           },
           {
-            "t": 360,
+            "t": 3960,
             "value": 20.0
           },
           {
-            "t": 480,
+            "t": 4080,
             "value": 80.0
           },
           {
-            "t": 600,
+            "t": 4200,
             "value": 20.0
           },
           {
-            "t": 720,
+            "t": 4320,
+            "value": 80.0
+          },
+          {
+            "t": 4440,
             "value": 50.0
           }
         ],
@@ -8261,880 +8009,644 @@
             "value": 60.0
           },
           {
-            "t": 1320,
-            "value": 50.0
-          },
-          {
-            "t": 1380,
-            "value": 70.0
-          },
-          {
-            "t": 1440,
-            "value": 50.0
-          },
-          {
-            "t": 1500,
-            "value": 70.0
-          },
-          {
-            "t": 1560,
-            "value": 50.0
-          },
-          {
-            "t": 1620,
-            "value": 70.0
-          },
-          {
-            "t": 1680,
-            "value": 50.0
-          },
-          {
-            "t": 1740,
-            "value": 70.0
-          },
-          {
-            "t": 1800,
-            "value": 50.0
-          },
-          {
-            "t": 1860,
-            "value": 70.0
-          },
-          {
-            "t": 1920,
-            "value": 50.0
-          },
-          {
-            "t": 1980,
-            "value": 70.0
-          },
-          {
-            "t": 2040,
-            "value": 50.0
-          },
-          {
-            "t": 2100,
-            "value": 70.0
-          },
-          {
-            "t": 2160,
-            "value": 50.0
-          },
-          {
-            "t": 2220,
-            "value": 70.0
-          },
-          {
-            "t": 2280,
-            "value": 50.0
-          },
-          {
-            "t": 2340,
-            "value": 70.0
-          },
-          {
-            "t": 2400,
-            "value": 50.0
-          },
-          {
-            "t": 2460,
-            "value": 70.0
-          },
-          {
-            "t": 2520,
-            "value": 50.0
-          },
-          {
-            "t": 2580,
-            "value": 70.0
-          },
-          {
-            "t": 2640,
-            "value": 50.0
-          },
-          {
-            "t": 2700,
-            "value": 70.0
-          },
-          {
-            "t": 2760,
-            "value": 50.0
-          },
-          {
-            "t": 2820,
-            "value": 70.0
-          },
-          {
-            "t": 2880,
-            "value": 50.0
-          },
-          {
-            "t": 2940,
-            "value": 70.0
-          },
-          {
-            "t": 3000,
-            "value": 50.0
-          },
-          {
-            "t": 3060,
-            "value": 70.0
-          },
-          {
-            "t": 3120,
-            "value": 50.0
-          },
-          {
-            "t": 3180,
-            "value": 70.0
-          },
-          {
-            "t": 3240,
-            "value": 50.0
-          },
-          {
-            "t": 3300,
-            "value": 70.0
-          },
-          {
-            "t": 3360,
-            "value": 50.0
-          },
-          {
-            "t": 3420,
-            "value": 70.0
-          },
-          {
-            "t": 3480,
-            "value": 50.0
-          },
-          {
-            "t": 3540,
-            "value": 70.0
-          },
-          {
-            "t": 3600,
-            "value": 50.0
-          },
-          {
-            "t": 3660,
-            "value": 70.0
-          },
-          {
-            "t": 3720,
-            "value": 50.0
-          },
-          {
-            "t": 3780,
-            "value": 70.0
-          },
-          {
-            "t": 3840,
-            "value": 50.0
-          },
-          {
-            "t": 3900,
-            "value": 70.0
-          },
-          {
-            "t": 3960,
-            "value": 50.0
-          },
-          {
-            "t": 4020,
-            "value": 70.0
-          },
-          {
-            "t": 4080,
-            "value": 50.0
-          },
-          {
-            "t": 4140,
-            "value": 70.0
-          },
-          {
-            "t": 4200,
-            "value": 50.0
-          },
-          {
-            "t": 4260,
-            "value": 70.0
-          },
-          {
-            "t": 4320,
-            "value": 50.0
-          },
-          {
-            "t": 4380,
-            "value": 70.0
-          },
-          {
-            "t": 4440,
-            "value": 50.0
-          },
-          {
-            "t": 4500,
-            "value": 70.0
-          },
-          {
-            "t": 4560,
-            "value": 50.0
-          },
-          {
-            "t": 4620,
-            "value": 70.0
-          },
-          {
-            "t": 4680,
-            "value": 50.0
-          },
-          {
-            "t": 4740,
-            "value": 70.0
-          },
-          {
-            "t": 4800,
-            "value": 50.0
-          },
-          {
             "t": 4860,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 4920,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 4980,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 5040,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 5100,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 5160,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 5220,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 5280,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 5340,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 5400,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 5460,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 5520,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 5580,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 5640,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 5700,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 5760,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 5820,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 5880,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 5940,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 6000,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 6060,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 6120,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 6180,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 6240,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 6300,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 6360,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 6420,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 6480,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 6540,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 6600,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 6660,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 6720,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 6780,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 6840,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 6900,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 6960,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 7020,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 7080,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 7140,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 7200,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 7260,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 7320,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 7380,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 7440,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 7500,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 7560,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 7620,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 7680,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 7740,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 7800,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 7860,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 7920,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 7980,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 8040,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 8100,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 8160,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 8220,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 8280,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 8340,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 8400,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 8460,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 8520,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 8580,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 8640,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 8700,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 8760,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 8820,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 8880,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 8940,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 9000,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 9060,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 9120,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 9180,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 9240,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 9300,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 9360,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 9420,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 9480,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 9540,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 9600,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 9660,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 9720,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 9780,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 9840,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 9900,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 9960,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 10020,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 10080,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 10140,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 10200,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 10260,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 10320,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 10380,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 10440,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 10500,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 10560,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 10620,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 10680,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 10740,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 10800,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 10860,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 10920,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 10980,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 11040,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 11100,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 11160,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 11220,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 11280,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 11340,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 11400,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 11460,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 11520,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 11580,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 11640,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 11700,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 11760,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 11820,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 11880,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 11940,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 12000,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 12060,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 12120,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 12180,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 12240,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 12300,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 12360,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 12420,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 12480,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 12540,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 12600,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 12660,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 12720,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 12780,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 12840,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 12900,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 12960,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 13020,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 13080,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 13140,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 13200,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 13260,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 13320,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 13380,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 13440,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 13500,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 13560,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 13620,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 13680,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 13740,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 13800,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 13860,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 13920,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 13980,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 14040,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 14100,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 14160,
-            "value": 50.0
+            "value": 70.0
           },
           {
             "t": 14220,
-            "value": 70.0
+            "value": 50.0
           },
           {
             "t": 14280,
-            "value": 50.0
-          },
-          {
-            "t": 14340,
             "value": 70.0
           },
           {
-            "t": 14400,
+            "t": 14340,
             "value": 50.0
+          },
+          {
+            "t": 14400,
+            "value": 70.0
           }
         ],
         "Leaving_Hot_Water_Temperature_Setpoint": 60.0
@@ -9148,37 +8660,31 @@
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 1200,
-          "to_s": 1260,
-          "equals": true
-        },
-        {
-          "output": "yFiringRateHunting",
-          "from_s": 1680,
-          "to_s": 1740,
-          "equals": true
-        },
-        {
-          "output": "yFiringRateHunting",
-          "from_s": 1800,
-          "to_s": 1800,
+          "from_s": 0,
+          "to_s": 4200,
           "equals": false
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 1860,
+          "from_s": 4380,
+          "to_s": 5460,
+          "equals": true
+        },
+        {
+          "output": "yFiringRateHunting",
+          "from_s": 5640,
           "to_s": 14400,
           "equals": false
         },
         {
           "output": "yTemperatureUnstable",
-          "from_s": 1680,
-          "to_s": 1740,
-          "equals": true
+          "from_s": 0,
+          "to_s": 5160,
+          "equals": false
         },
         {
           "output": "yTemperatureUnstable",
-          "from_s": 1860,
+          "from_s": 5340,
           "to_s": 14400,
           "equals": true
         }
@@ -9186,7 +8692,7 @@
     },
     {
       "name": "stage_change_discontinuity_is_host_excluded",
-      "description": "Repeated lead/lag stage changes can make an aggregate firing-rate channel and header temperature alternate by construction. After the settled input transition, temperature instability joins firing hunting at 5280 s; yFault is clear at 5520 s, asserts exactly at 5580 s after the 300 s delay, and remains true after it. The raw graph alarms, so stable stage identity is a mandatory host gate.",
+      "description": "Repeated lead/lag stage changes can make an aggregate firing-rate channel and header temperature alternate by construction. They start at 3600 s and both signals fall first, so their first crossing is at 3840 s and the seventh at 5280 s turns both diagnostics on. yFault follows 300 s later, at 5580 s; the windows leave one step on either side. The raw graph alarms, so stable stage identity is a mandatory host gate.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -9579,51 +9085,39 @@
         },
         {
           "output": "yFault",
-          "from_s": 5580,
-          "to_s": 5640,
+          "from_s": 5640,
+          "to_s": 14400,
           "equals": true
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 5280,
-          "to_s": 5280,
+          "from_s": 0,
+          "to_s": 5220,
+          "equals": false
+        },
+        {
+          "output": "yFiringRateHunting",
+          "from_s": 5340,
+          "to_s": 14400,
           "equals": true
         },
         {
           "output": "yTemperatureUnstable",
-          "from_s": 5220,
+          "from_s": 0,
           "to_s": 5220,
           "equals": false
         },
         {
           "output": "yTemperatureUnstable",
-          "from_s": 5280,
-          "to_s": 5280,
-          "equals": true
-        },
-        {
-          "output": "yFiringRateHunting",
-          "from_s": 7200,
-          "to_s": 14400,
-          "equals": true
-        },
-        {
-          "output": "yTemperatureUnstable",
-          "from_s": 7200,
-          "to_s": 14400,
-          "equals": true
-        },
-        {
-          "output": "yFault",
-          "from_s": 7800,
+          "from_s": 5340,
           "to_s": 14400,
           "equals": true
         }
       ]
     },
     {
-      "name": "six_temperature_crossings_stay_above_the_rate_limit_until_the_window_fills",
-      "description": "Six crossings by 1440 s have a raw half-hour pace above six at 1740 s. At the full window the count is exactly six and the strict diagnostic clears. The absolute temperature error is 4 K throughout; the host masks the raw warm-up diagnostic.",
+      "name": "six_early_temperature_crossings_stay_quiet",
+      "description": "Six crossings by 1440 s give a pace above six per half hour until the first window is full, with the absolute temperature error at 4 K throughout. The start-up wait holds the diagnostic false. When it ends at 3600 s all six crossings have left the window, and the steady 4 K offset that remains is not hunting.",
       "inputs": {
         "Firing_Rate_Sensor": 32,
         "Leaving_Hot_Water_Temperature_Setpoint": 56,
@@ -9661,21 +9155,27 @@
       "expect": [
         {
           "output": "yTemperatureUnstable",
-          "from_s": 1500,
-          "to_s": 1740,
-          "equals": true
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
         },
         {
-          "output": "yTemperatureUnstable",
-          "from_s": 1860,
-          "to_s": 2040,
+          "output": "yFiringRateHunting",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
           "equals": false
         }
       ]
     },
     {
       "name": "materiality_persists_while_the_last_sixteen_excursions_remain_in_the_window",
-      "description": "Firing alternates 14 points about 50% and temperature alternates 2.875 K about target, then both settle at 3600 s. At 4380 s the 30-sample windows still contain 16 excursions: firing MAD is about 7.576 points and temperature MAE is 46/30 K. Both diagnostics remain true. When only 15 excursions remain both fall below their materiality limits.",
+      "description": "Firing alternates 14 points about 50% and temperature alternates 2.875 K about target, then both settle at 3600 s. At 4380 s the window still holds 17 minutes of swinging: firing MAD is about 8.0 points and temperature MAE is 17/30 x 2.875 = 1.63 K, and both diagnostics are true. At 4500 s it holds 15 minutes, 7.1 points and 1.44 K. The limits are 7.5 points and 1.5 K.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -10200,7 +9700,7 @@
     },
     {
       "name": "a_sample_equal_to_the_two_period_mean_splits_the_positive_run",
-      "description": "Each 15-minute period contains seven +3 K samples, one target sample inside the positive run and seven -3 K samples. The full half-hour reference is exactly the target. Each equality splits the run, giving eight crossings per half hour, with firing feedback following the same pattern. Both diagnostics and their sustained overlap remain true on the stable ticks after four complete periods.",
+      "description": "Each 15-minute period contains seven +3 K samples, one target sample inside the positive run and seven -3 K samples. The full half-hour reference is exactly the target. Each equality splits the run, giving eight crossings per half hour, with firing feedback following the same pattern. The pattern runs for six complete periods. Both diagnostics are true from the end of the start-up wait at 3600 s, so yFault is true from 3900 s, and all three are still true just after the sixth period.",
       "inputs": {
         "Leaving_Hot_Water_Temperature_Setpoint": 60,
         "Leaving_Hot_Water_Temperature_Sensor": [
@@ -10270,6 +9770,38 @@
           },
           {
             "t": 3600,
+            "value": 63
+          },
+          {
+            "t": 3780,
+            "value": 60
+          },
+          {
+            "t": 3840,
+            "value": 63
+          },
+          {
+            "t": 4080,
+            "value": 57
+          },
+          {
+            "t": 4500,
+            "value": 63
+          },
+          {
+            "t": 4680,
+            "value": 60
+          },
+          {
+            "t": 4740,
+            "value": 63
+          },
+          {
+            "t": 4980,
+            "value": 57
+          },
+          {
+            "t": 5400,
             "value": 63
           }
         ],
@@ -10341,26 +9873,2459 @@
           {
             "t": 3600,
             "value": 80
+          },
+          {
+            "t": 3780,
+            "value": 50
+          },
+          {
+            "t": 3840,
+            "value": 80
+          },
+          {
+            "t": 4080,
+            "value": 20
+          },
+          {
+            "t": 4500,
+            "value": 80
+          },
+          {
+            "t": 4680,
+            "value": 50
+          },
+          {
+            "t": 4740,
+            "value": 80
+          },
+          {
+            "t": 4980,
+            "value": 20
+          },
+          {
+            "t": 5400,
+            "value": 80
           }
         ]
       },
       "expect": [
         {
           "output": "yTemperatureUnstable",
-          "from_s": 3660,
-          "to_s": 3720,
+          "from_s": 5460,
+          "to_s": 5520,
           "equals": true
         },
         {
           "output": "yFiringRateHunting",
-          "from_s": 3660,
-          "to_s": 3720,
+          "from_s": 5460,
+          "to_s": 5520,
           "equals": true
         },
         {
           "output": "yFault",
-          "from_s": 3660,
-          "to_s": 3720,
+          "from_s": 5460,
+          "to_s": 5520,
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "eighteen_small_and_twelve_large_swings_average_below_both_limits",
+      "description": "Both signals change side every minute. Each half hour holds 18 minutes at +/-3 firing points and +/-0.4 K, then 12 minutes at +/-14 points and +/-3.1 K. Every full window averages (18 x 3 + 12 x 14)/30 = 7.4 points and (18 x 0.4 + 12 x 3.1)/30 = 1.48 K, just below the limits of 7.5 points and 1.5 K, so both diagnostics stay clear. A window one minute shorter would drop a small swing and read above both limits.",
+      "inputs": {
+        "Firing_Rate_Sensor": [
+          {
+            "t": 0,
+            "value": 53.0
+          },
+          {
+            "t": 60,
+            "value": 47.0
+          },
+          {
+            "t": 120,
+            "value": 53.0
+          },
+          {
+            "t": 180,
+            "value": 47.0
+          },
+          {
+            "t": 240,
+            "value": 53.0
+          },
+          {
+            "t": 300,
+            "value": 47.0
+          },
+          {
+            "t": 360,
+            "value": 53.0
+          },
+          {
+            "t": 420,
+            "value": 47.0
+          },
+          {
+            "t": 480,
+            "value": 53.0
+          },
+          {
+            "t": 540,
+            "value": 47.0
+          },
+          {
+            "t": 600,
+            "value": 53.0
+          },
+          {
+            "t": 660,
+            "value": 47.0
+          },
+          {
+            "t": 720,
+            "value": 53.0
+          },
+          {
+            "t": 780,
+            "value": 47.0
+          },
+          {
+            "t": 840,
+            "value": 53.0
+          },
+          {
+            "t": 900,
+            "value": 47.0
+          },
+          {
+            "t": 960,
+            "value": 53.0
+          },
+          {
+            "t": 1020,
+            "value": 47.0
+          },
+          {
+            "t": 1080,
+            "value": 64.0
+          },
+          {
+            "t": 1140,
+            "value": 36.0
+          },
+          {
+            "t": 1200,
+            "value": 64.0
+          },
+          {
+            "t": 1260,
+            "value": 36.0
+          },
+          {
+            "t": 1320,
+            "value": 64.0
+          },
+          {
+            "t": 1380,
+            "value": 36.0
+          },
+          {
+            "t": 1440,
+            "value": 64.0
+          },
+          {
+            "t": 1500,
+            "value": 36.0
+          },
+          {
+            "t": 1560,
+            "value": 64.0
+          },
+          {
+            "t": 1620,
+            "value": 36.0
+          },
+          {
+            "t": 1680,
+            "value": 64.0
+          },
+          {
+            "t": 1740,
+            "value": 36.0
+          },
+          {
+            "t": 1800,
+            "value": 53.0
+          },
+          {
+            "t": 1860,
+            "value": 47.0
+          },
+          {
+            "t": 1920,
+            "value": 53.0
+          },
+          {
+            "t": 1980,
+            "value": 47.0
+          },
+          {
+            "t": 2040,
+            "value": 53.0
+          },
+          {
+            "t": 2100,
+            "value": 47.0
+          },
+          {
+            "t": 2160,
+            "value": 53.0
+          },
+          {
+            "t": 2220,
+            "value": 47.0
+          },
+          {
+            "t": 2280,
+            "value": 53.0
+          },
+          {
+            "t": 2340,
+            "value": 47.0
+          },
+          {
+            "t": 2400,
+            "value": 53.0
+          },
+          {
+            "t": 2460,
+            "value": 47.0
+          },
+          {
+            "t": 2520,
+            "value": 53.0
+          },
+          {
+            "t": 2580,
+            "value": 47.0
+          },
+          {
+            "t": 2640,
+            "value": 53.0
+          },
+          {
+            "t": 2700,
+            "value": 47.0
+          },
+          {
+            "t": 2760,
+            "value": 53.0
+          },
+          {
+            "t": 2820,
+            "value": 47.0
+          },
+          {
+            "t": 2880,
+            "value": 64.0
+          },
+          {
+            "t": 2940,
+            "value": 36.0
+          },
+          {
+            "t": 3000,
+            "value": 64.0
+          },
+          {
+            "t": 3060,
+            "value": 36.0
+          },
+          {
+            "t": 3120,
+            "value": 64.0
+          },
+          {
+            "t": 3180,
+            "value": 36.0
+          },
+          {
+            "t": 3240,
+            "value": 64.0
+          },
+          {
+            "t": 3300,
+            "value": 36.0
+          },
+          {
+            "t": 3360,
+            "value": 64.0
+          },
+          {
+            "t": 3420,
+            "value": 36.0
+          },
+          {
+            "t": 3480,
+            "value": 64.0
+          },
+          {
+            "t": 3540,
+            "value": 36.0
+          },
+          {
+            "t": 3600,
+            "value": 53.0
+          },
+          {
+            "t": 3660,
+            "value": 47.0
+          },
+          {
+            "t": 3720,
+            "value": 53.0
+          },
+          {
+            "t": 3780,
+            "value": 47.0
+          },
+          {
+            "t": 3840,
+            "value": 53.0
+          },
+          {
+            "t": 3900,
+            "value": 47.0
+          },
+          {
+            "t": 3960,
+            "value": 53.0
+          },
+          {
+            "t": 4020,
+            "value": 47.0
+          },
+          {
+            "t": 4080,
+            "value": 53.0
+          },
+          {
+            "t": 4140,
+            "value": 47.0
+          },
+          {
+            "t": 4200,
+            "value": 53.0
+          },
+          {
+            "t": 4260,
+            "value": 47.0
+          },
+          {
+            "t": 4320,
+            "value": 53.0
+          },
+          {
+            "t": 4380,
+            "value": 47.0
+          },
+          {
+            "t": 4440,
+            "value": 53.0
+          },
+          {
+            "t": 4500,
+            "value": 47.0
+          },
+          {
+            "t": 4560,
+            "value": 53.0
+          },
+          {
+            "t": 4620,
+            "value": 47.0
+          },
+          {
+            "t": 4680,
+            "value": 64.0
+          },
+          {
+            "t": 4740,
+            "value": 36.0
+          },
+          {
+            "t": 4800,
+            "value": 64.0
+          },
+          {
+            "t": 4860,
+            "value": 36.0
+          },
+          {
+            "t": 4920,
+            "value": 64.0
+          },
+          {
+            "t": 4980,
+            "value": 36.0
+          },
+          {
+            "t": 5040,
+            "value": 64.0
+          },
+          {
+            "t": 5100,
+            "value": 36.0
+          },
+          {
+            "t": 5160,
+            "value": 64.0
+          },
+          {
+            "t": 5220,
+            "value": 36.0
+          },
+          {
+            "t": 5280,
+            "value": 64.0
+          },
+          {
+            "t": 5340,
+            "value": 36.0
+          },
+          {
+            "t": 5400,
+            "value": 53.0
+          },
+          {
+            "t": 5460,
+            "value": 47.0
+          },
+          {
+            "t": 5520,
+            "value": 53.0
+          },
+          {
+            "t": 5580,
+            "value": 47.0
+          },
+          {
+            "t": 5640,
+            "value": 53.0
+          },
+          {
+            "t": 5700,
+            "value": 47.0
+          },
+          {
+            "t": 5760,
+            "value": 53.0
+          },
+          {
+            "t": 5820,
+            "value": 47.0
+          },
+          {
+            "t": 5880,
+            "value": 53.0
+          },
+          {
+            "t": 5940,
+            "value": 47.0
+          },
+          {
+            "t": 6000,
+            "value": 53.0
+          },
+          {
+            "t": 6060,
+            "value": 47.0
+          },
+          {
+            "t": 6120,
+            "value": 53.0
+          },
+          {
+            "t": 6180,
+            "value": 47.0
+          },
+          {
+            "t": 6240,
+            "value": 53.0
+          },
+          {
+            "t": 6300,
+            "value": 47.0
+          },
+          {
+            "t": 6360,
+            "value": 53.0
+          },
+          {
+            "t": 6420,
+            "value": 47.0
+          },
+          {
+            "t": 6480,
+            "value": 64.0
+          },
+          {
+            "t": 6540,
+            "value": 36.0
+          },
+          {
+            "t": 6600,
+            "value": 64.0
+          },
+          {
+            "t": 6660,
+            "value": 36.0
+          },
+          {
+            "t": 6720,
+            "value": 64.0
+          },
+          {
+            "t": 6780,
+            "value": 36.0
+          },
+          {
+            "t": 6840,
+            "value": 64.0
+          },
+          {
+            "t": 6900,
+            "value": 36.0
+          },
+          {
+            "t": 6960,
+            "value": 64.0
+          },
+          {
+            "t": 7020,
+            "value": 36.0
+          },
+          {
+            "t": 7080,
+            "value": 64.0
+          },
+          {
+            "t": 7140,
+            "value": 36.0
+          },
+          {
+            "t": 7200,
+            "value": 53.0
+          },
+          {
+            "t": 7260,
+            "value": 47.0
+          },
+          {
+            "t": 7320,
+            "value": 53.0
+          },
+          {
+            "t": 7380,
+            "value": 47.0
+          },
+          {
+            "t": 7440,
+            "value": 53.0
+          },
+          {
+            "t": 7500,
+            "value": 47.0
+          },
+          {
+            "t": 7560,
+            "value": 53.0
+          },
+          {
+            "t": 7620,
+            "value": 47.0
+          },
+          {
+            "t": 7680,
+            "value": 53.0
+          },
+          {
+            "t": 7740,
+            "value": 47.0
+          },
+          {
+            "t": 7800,
+            "value": 53.0
+          },
+          {
+            "t": 7860,
+            "value": 47.0
+          },
+          {
+            "t": 7920,
+            "value": 53.0
+          },
+          {
+            "t": 7980,
+            "value": 47.0
+          },
+          {
+            "t": 8040,
+            "value": 53.0
+          },
+          {
+            "t": 8100,
+            "value": 47.0
+          },
+          {
+            "t": 8160,
+            "value": 53.0
+          },
+          {
+            "t": 8220,
+            "value": 47.0
+          },
+          {
+            "t": 8280,
+            "value": 64.0
+          },
+          {
+            "t": 8340,
+            "value": 36.0
+          },
+          {
+            "t": 8400,
+            "value": 64.0
+          },
+          {
+            "t": 8460,
+            "value": 36.0
+          },
+          {
+            "t": 8520,
+            "value": 64.0
+          },
+          {
+            "t": 8580,
+            "value": 36.0
+          },
+          {
+            "t": 8640,
+            "value": 64.0
+          },
+          {
+            "t": 8700,
+            "value": 36.0
+          },
+          {
+            "t": 8760,
+            "value": 64.0
+          },
+          {
+            "t": 8820,
+            "value": 36.0
+          },
+          {
+            "t": 8880,
+            "value": 64.0
+          },
+          {
+            "t": 8940,
+            "value": 36.0
+          },
+          {
+            "t": 9000,
+            "value": 53.0
+          },
+          {
+            "t": 9060,
+            "value": 47.0
+          },
+          {
+            "t": 9120,
+            "value": 53.0
+          },
+          {
+            "t": 9180,
+            "value": 47.0
+          },
+          {
+            "t": 9240,
+            "value": 53.0
+          },
+          {
+            "t": 9300,
+            "value": 47.0
+          },
+          {
+            "t": 9360,
+            "value": 53.0
+          },
+          {
+            "t": 9420,
+            "value": 47.0
+          },
+          {
+            "t": 9480,
+            "value": 53.0
+          },
+          {
+            "t": 9540,
+            "value": 47.0
+          },
+          {
+            "t": 9600,
+            "value": 53.0
+          },
+          {
+            "t": 9660,
+            "value": 47.0
+          },
+          {
+            "t": 9720,
+            "value": 53.0
+          },
+          {
+            "t": 9780,
+            "value": 47.0
+          },
+          {
+            "t": 9840,
+            "value": 53.0
+          },
+          {
+            "t": 9900,
+            "value": 47.0
+          },
+          {
+            "t": 9960,
+            "value": 53.0
+          },
+          {
+            "t": 10020,
+            "value": 47.0
+          },
+          {
+            "t": 10080,
+            "value": 64.0
+          },
+          {
+            "t": 10140,
+            "value": 36.0
+          },
+          {
+            "t": 10200,
+            "value": 64.0
+          },
+          {
+            "t": 10260,
+            "value": 36.0
+          },
+          {
+            "t": 10320,
+            "value": 64.0
+          },
+          {
+            "t": 10380,
+            "value": 36.0
+          },
+          {
+            "t": 10440,
+            "value": 64.0
+          },
+          {
+            "t": 10500,
+            "value": 36.0
+          },
+          {
+            "t": 10560,
+            "value": 64.0
+          },
+          {
+            "t": 10620,
+            "value": 36.0
+          },
+          {
+            "t": 10680,
+            "value": 64.0
+          },
+          {
+            "t": 10740,
+            "value": 36.0
+          },
+          {
+            "t": 10800,
+            "value": 53.0
+          },
+          {
+            "t": 10860,
+            "value": 47.0
+          },
+          {
+            "t": 10920,
+            "value": 53.0
+          },
+          {
+            "t": 10980,
+            "value": 47.0
+          },
+          {
+            "t": 11040,
+            "value": 53.0
+          },
+          {
+            "t": 11100,
+            "value": 47.0
+          },
+          {
+            "t": 11160,
+            "value": 53.0
+          },
+          {
+            "t": 11220,
+            "value": 47.0
+          },
+          {
+            "t": 11280,
+            "value": 53.0
+          },
+          {
+            "t": 11340,
+            "value": 47.0
+          },
+          {
+            "t": 11400,
+            "value": 53.0
+          },
+          {
+            "t": 11460,
+            "value": 47.0
+          },
+          {
+            "t": 11520,
+            "value": 53.0
+          },
+          {
+            "t": 11580,
+            "value": 47.0
+          },
+          {
+            "t": 11640,
+            "value": 53.0
+          },
+          {
+            "t": 11700,
+            "value": 47.0
+          },
+          {
+            "t": 11760,
+            "value": 53.0
+          },
+          {
+            "t": 11820,
+            "value": 47.0
+          },
+          {
+            "t": 11880,
+            "value": 64.0
+          },
+          {
+            "t": 11940,
+            "value": 36.0
+          },
+          {
+            "t": 12000,
+            "value": 64.0
+          },
+          {
+            "t": 12060,
+            "value": 36.0
+          },
+          {
+            "t": 12120,
+            "value": 64.0
+          },
+          {
+            "t": 12180,
+            "value": 36.0
+          },
+          {
+            "t": 12240,
+            "value": 64.0
+          },
+          {
+            "t": 12300,
+            "value": 36.0
+          },
+          {
+            "t": 12360,
+            "value": 64.0
+          },
+          {
+            "t": 12420,
+            "value": 36.0
+          },
+          {
+            "t": 12480,
+            "value": 64.0
+          },
+          {
+            "t": 12540,
+            "value": 36.0
+          },
+          {
+            "t": 12600,
+            "value": 53.0
+          },
+          {
+            "t": 12660,
+            "value": 47.0
+          },
+          {
+            "t": 12720,
+            "value": 53.0
+          },
+          {
+            "t": 12780,
+            "value": 47.0
+          },
+          {
+            "t": 12840,
+            "value": 53.0
+          },
+          {
+            "t": 12900,
+            "value": 47.0
+          },
+          {
+            "t": 12960,
+            "value": 53.0
+          },
+          {
+            "t": 13020,
+            "value": 47.0
+          },
+          {
+            "t": 13080,
+            "value": 53.0
+          },
+          {
+            "t": 13140,
+            "value": 47.0
+          },
+          {
+            "t": 13200,
+            "value": 53.0
+          },
+          {
+            "t": 13260,
+            "value": 47.0
+          },
+          {
+            "t": 13320,
+            "value": 53.0
+          },
+          {
+            "t": 13380,
+            "value": 47.0
+          },
+          {
+            "t": 13440,
+            "value": 53.0
+          },
+          {
+            "t": 13500,
+            "value": 47.0
+          },
+          {
+            "t": 13560,
+            "value": 53.0
+          },
+          {
+            "t": 13620,
+            "value": 47.0
+          },
+          {
+            "t": 13680,
+            "value": 64.0
+          },
+          {
+            "t": 13740,
+            "value": 36.0
+          },
+          {
+            "t": 13800,
+            "value": 64.0
+          },
+          {
+            "t": 13860,
+            "value": 36.0
+          },
+          {
+            "t": 13920,
+            "value": 64.0
+          },
+          {
+            "t": 13980,
+            "value": 36.0
+          },
+          {
+            "t": 14040,
+            "value": 64.0
+          },
+          {
+            "t": 14100,
+            "value": 36.0
+          },
+          {
+            "t": 14160,
+            "value": 64.0
+          },
+          {
+            "t": 14220,
+            "value": 36.0
+          },
+          {
+            "t": 14280,
+            "value": 64.0
+          },
+          {
+            "t": 14340,
+            "value": 36.0
+          },
+          {
+            "t": 14400,
+            "value": 53.0
+          }
+        ],
+        "Leaving_Hot_Water_Temperature_Sensor": [
+          {
+            "t": 0,
+            "value": 60.4
+          },
+          {
+            "t": 60,
+            "value": 59.6
+          },
+          {
+            "t": 120,
+            "value": 60.4
+          },
+          {
+            "t": 180,
+            "value": 59.6
+          },
+          {
+            "t": 240,
+            "value": 60.4
+          },
+          {
+            "t": 300,
+            "value": 59.6
+          },
+          {
+            "t": 360,
+            "value": 60.4
+          },
+          {
+            "t": 420,
+            "value": 59.6
+          },
+          {
+            "t": 480,
+            "value": 60.4
+          },
+          {
+            "t": 540,
+            "value": 59.6
+          },
+          {
+            "t": 600,
+            "value": 60.4
+          },
+          {
+            "t": 660,
+            "value": 59.6
+          },
+          {
+            "t": 720,
+            "value": 60.4
+          },
+          {
+            "t": 780,
+            "value": 59.6
+          },
+          {
+            "t": 840,
+            "value": 60.4
+          },
+          {
+            "t": 900,
+            "value": 59.6
+          },
+          {
+            "t": 960,
+            "value": 60.4
+          },
+          {
+            "t": 1020,
+            "value": 59.6
+          },
+          {
+            "t": 1080,
+            "value": 63.1
+          },
+          {
+            "t": 1140,
+            "value": 56.9
+          },
+          {
+            "t": 1200,
+            "value": 63.1
+          },
+          {
+            "t": 1260,
+            "value": 56.9
+          },
+          {
+            "t": 1320,
+            "value": 63.1
+          },
+          {
+            "t": 1380,
+            "value": 56.9
+          },
+          {
+            "t": 1440,
+            "value": 63.1
+          },
+          {
+            "t": 1500,
+            "value": 56.9
+          },
+          {
+            "t": 1560,
+            "value": 63.1
+          },
+          {
+            "t": 1620,
+            "value": 56.9
+          },
+          {
+            "t": 1680,
+            "value": 63.1
+          },
+          {
+            "t": 1740,
+            "value": 56.9
+          },
+          {
+            "t": 1800,
+            "value": 60.4
+          },
+          {
+            "t": 1860,
+            "value": 59.6
+          },
+          {
+            "t": 1920,
+            "value": 60.4
+          },
+          {
+            "t": 1980,
+            "value": 59.6
+          },
+          {
+            "t": 2040,
+            "value": 60.4
+          },
+          {
+            "t": 2100,
+            "value": 59.6
+          },
+          {
+            "t": 2160,
+            "value": 60.4
+          },
+          {
+            "t": 2220,
+            "value": 59.6
+          },
+          {
+            "t": 2280,
+            "value": 60.4
+          },
+          {
+            "t": 2340,
+            "value": 59.6
+          },
+          {
+            "t": 2400,
+            "value": 60.4
+          },
+          {
+            "t": 2460,
+            "value": 59.6
+          },
+          {
+            "t": 2520,
+            "value": 60.4
+          },
+          {
+            "t": 2580,
+            "value": 59.6
+          },
+          {
+            "t": 2640,
+            "value": 60.4
+          },
+          {
+            "t": 2700,
+            "value": 59.6
+          },
+          {
+            "t": 2760,
+            "value": 60.4
+          },
+          {
+            "t": 2820,
+            "value": 59.6
+          },
+          {
+            "t": 2880,
+            "value": 63.1
+          },
+          {
+            "t": 2940,
+            "value": 56.9
+          },
+          {
+            "t": 3000,
+            "value": 63.1
+          },
+          {
+            "t": 3060,
+            "value": 56.9
+          },
+          {
+            "t": 3120,
+            "value": 63.1
+          },
+          {
+            "t": 3180,
+            "value": 56.9
+          },
+          {
+            "t": 3240,
+            "value": 63.1
+          },
+          {
+            "t": 3300,
+            "value": 56.9
+          },
+          {
+            "t": 3360,
+            "value": 63.1
+          },
+          {
+            "t": 3420,
+            "value": 56.9
+          },
+          {
+            "t": 3480,
+            "value": 63.1
+          },
+          {
+            "t": 3540,
+            "value": 56.9
+          },
+          {
+            "t": 3600,
+            "value": 60.4
+          },
+          {
+            "t": 3660,
+            "value": 59.6
+          },
+          {
+            "t": 3720,
+            "value": 60.4
+          },
+          {
+            "t": 3780,
+            "value": 59.6
+          },
+          {
+            "t": 3840,
+            "value": 60.4
+          },
+          {
+            "t": 3900,
+            "value": 59.6
+          },
+          {
+            "t": 3960,
+            "value": 60.4
+          },
+          {
+            "t": 4020,
+            "value": 59.6
+          },
+          {
+            "t": 4080,
+            "value": 60.4
+          },
+          {
+            "t": 4140,
+            "value": 59.6
+          },
+          {
+            "t": 4200,
+            "value": 60.4
+          },
+          {
+            "t": 4260,
+            "value": 59.6
+          },
+          {
+            "t": 4320,
+            "value": 60.4
+          },
+          {
+            "t": 4380,
+            "value": 59.6
+          },
+          {
+            "t": 4440,
+            "value": 60.4
+          },
+          {
+            "t": 4500,
+            "value": 59.6
+          },
+          {
+            "t": 4560,
+            "value": 60.4
+          },
+          {
+            "t": 4620,
+            "value": 59.6
+          },
+          {
+            "t": 4680,
+            "value": 63.1
+          },
+          {
+            "t": 4740,
+            "value": 56.9
+          },
+          {
+            "t": 4800,
+            "value": 63.1
+          },
+          {
+            "t": 4860,
+            "value": 56.9
+          },
+          {
+            "t": 4920,
+            "value": 63.1
+          },
+          {
+            "t": 4980,
+            "value": 56.9
+          },
+          {
+            "t": 5040,
+            "value": 63.1
+          },
+          {
+            "t": 5100,
+            "value": 56.9
+          },
+          {
+            "t": 5160,
+            "value": 63.1
+          },
+          {
+            "t": 5220,
+            "value": 56.9
+          },
+          {
+            "t": 5280,
+            "value": 63.1
+          },
+          {
+            "t": 5340,
+            "value": 56.9
+          },
+          {
+            "t": 5400,
+            "value": 60.4
+          },
+          {
+            "t": 5460,
+            "value": 59.6
+          },
+          {
+            "t": 5520,
+            "value": 60.4
+          },
+          {
+            "t": 5580,
+            "value": 59.6
+          },
+          {
+            "t": 5640,
+            "value": 60.4
+          },
+          {
+            "t": 5700,
+            "value": 59.6
+          },
+          {
+            "t": 5760,
+            "value": 60.4
+          },
+          {
+            "t": 5820,
+            "value": 59.6
+          },
+          {
+            "t": 5880,
+            "value": 60.4
+          },
+          {
+            "t": 5940,
+            "value": 59.6
+          },
+          {
+            "t": 6000,
+            "value": 60.4
+          },
+          {
+            "t": 6060,
+            "value": 59.6
+          },
+          {
+            "t": 6120,
+            "value": 60.4
+          },
+          {
+            "t": 6180,
+            "value": 59.6
+          },
+          {
+            "t": 6240,
+            "value": 60.4
+          },
+          {
+            "t": 6300,
+            "value": 59.6
+          },
+          {
+            "t": 6360,
+            "value": 60.4
+          },
+          {
+            "t": 6420,
+            "value": 59.6
+          },
+          {
+            "t": 6480,
+            "value": 63.1
+          },
+          {
+            "t": 6540,
+            "value": 56.9
+          },
+          {
+            "t": 6600,
+            "value": 63.1
+          },
+          {
+            "t": 6660,
+            "value": 56.9
+          },
+          {
+            "t": 6720,
+            "value": 63.1
+          },
+          {
+            "t": 6780,
+            "value": 56.9
+          },
+          {
+            "t": 6840,
+            "value": 63.1
+          },
+          {
+            "t": 6900,
+            "value": 56.9
+          },
+          {
+            "t": 6960,
+            "value": 63.1
+          },
+          {
+            "t": 7020,
+            "value": 56.9
+          },
+          {
+            "t": 7080,
+            "value": 63.1
+          },
+          {
+            "t": 7140,
+            "value": 56.9
+          },
+          {
+            "t": 7200,
+            "value": 60.4
+          },
+          {
+            "t": 7260,
+            "value": 59.6
+          },
+          {
+            "t": 7320,
+            "value": 60.4
+          },
+          {
+            "t": 7380,
+            "value": 59.6
+          },
+          {
+            "t": 7440,
+            "value": 60.4
+          },
+          {
+            "t": 7500,
+            "value": 59.6
+          },
+          {
+            "t": 7560,
+            "value": 60.4
+          },
+          {
+            "t": 7620,
+            "value": 59.6
+          },
+          {
+            "t": 7680,
+            "value": 60.4
+          },
+          {
+            "t": 7740,
+            "value": 59.6
+          },
+          {
+            "t": 7800,
+            "value": 60.4
+          },
+          {
+            "t": 7860,
+            "value": 59.6
+          },
+          {
+            "t": 7920,
+            "value": 60.4
+          },
+          {
+            "t": 7980,
+            "value": 59.6
+          },
+          {
+            "t": 8040,
+            "value": 60.4
+          },
+          {
+            "t": 8100,
+            "value": 59.6
+          },
+          {
+            "t": 8160,
+            "value": 60.4
+          },
+          {
+            "t": 8220,
+            "value": 59.6
+          },
+          {
+            "t": 8280,
+            "value": 63.1
+          },
+          {
+            "t": 8340,
+            "value": 56.9
+          },
+          {
+            "t": 8400,
+            "value": 63.1
+          },
+          {
+            "t": 8460,
+            "value": 56.9
+          },
+          {
+            "t": 8520,
+            "value": 63.1
+          },
+          {
+            "t": 8580,
+            "value": 56.9
+          },
+          {
+            "t": 8640,
+            "value": 63.1
+          },
+          {
+            "t": 8700,
+            "value": 56.9
+          },
+          {
+            "t": 8760,
+            "value": 63.1
+          },
+          {
+            "t": 8820,
+            "value": 56.9
+          },
+          {
+            "t": 8880,
+            "value": 63.1
+          },
+          {
+            "t": 8940,
+            "value": 56.9
+          },
+          {
+            "t": 9000,
+            "value": 60.4
+          },
+          {
+            "t": 9060,
+            "value": 59.6
+          },
+          {
+            "t": 9120,
+            "value": 60.4
+          },
+          {
+            "t": 9180,
+            "value": 59.6
+          },
+          {
+            "t": 9240,
+            "value": 60.4
+          },
+          {
+            "t": 9300,
+            "value": 59.6
+          },
+          {
+            "t": 9360,
+            "value": 60.4
+          },
+          {
+            "t": 9420,
+            "value": 59.6
+          },
+          {
+            "t": 9480,
+            "value": 60.4
+          },
+          {
+            "t": 9540,
+            "value": 59.6
+          },
+          {
+            "t": 9600,
+            "value": 60.4
+          },
+          {
+            "t": 9660,
+            "value": 59.6
+          },
+          {
+            "t": 9720,
+            "value": 60.4
+          },
+          {
+            "t": 9780,
+            "value": 59.6
+          },
+          {
+            "t": 9840,
+            "value": 60.4
+          },
+          {
+            "t": 9900,
+            "value": 59.6
+          },
+          {
+            "t": 9960,
+            "value": 60.4
+          },
+          {
+            "t": 10020,
+            "value": 59.6
+          },
+          {
+            "t": 10080,
+            "value": 63.1
+          },
+          {
+            "t": 10140,
+            "value": 56.9
+          },
+          {
+            "t": 10200,
+            "value": 63.1
+          },
+          {
+            "t": 10260,
+            "value": 56.9
+          },
+          {
+            "t": 10320,
+            "value": 63.1
+          },
+          {
+            "t": 10380,
+            "value": 56.9
+          },
+          {
+            "t": 10440,
+            "value": 63.1
+          },
+          {
+            "t": 10500,
+            "value": 56.9
+          },
+          {
+            "t": 10560,
+            "value": 63.1
+          },
+          {
+            "t": 10620,
+            "value": 56.9
+          },
+          {
+            "t": 10680,
+            "value": 63.1
+          },
+          {
+            "t": 10740,
+            "value": 56.9
+          },
+          {
+            "t": 10800,
+            "value": 60.4
+          },
+          {
+            "t": 10860,
+            "value": 59.6
+          },
+          {
+            "t": 10920,
+            "value": 60.4
+          },
+          {
+            "t": 10980,
+            "value": 59.6
+          },
+          {
+            "t": 11040,
+            "value": 60.4
+          },
+          {
+            "t": 11100,
+            "value": 59.6
+          },
+          {
+            "t": 11160,
+            "value": 60.4
+          },
+          {
+            "t": 11220,
+            "value": 59.6
+          },
+          {
+            "t": 11280,
+            "value": 60.4
+          },
+          {
+            "t": 11340,
+            "value": 59.6
+          },
+          {
+            "t": 11400,
+            "value": 60.4
+          },
+          {
+            "t": 11460,
+            "value": 59.6
+          },
+          {
+            "t": 11520,
+            "value": 60.4
+          },
+          {
+            "t": 11580,
+            "value": 59.6
+          },
+          {
+            "t": 11640,
+            "value": 60.4
+          },
+          {
+            "t": 11700,
+            "value": 59.6
+          },
+          {
+            "t": 11760,
+            "value": 60.4
+          },
+          {
+            "t": 11820,
+            "value": 59.6
+          },
+          {
+            "t": 11880,
+            "value": 63.1
+          },
+          {
+            "t": 11940,
+            "value": 56.9
+          },
+          {
+            "t": 12000,
+            "value": 63.1
+          },
+          {
+            "t": 12060,
+            "value": 56.9
+          },
+          {
+            "t": 12120,
+            "value": 63.1
+          },
+          {
+            "t": 12180,
+            "value": 56.9
+          },
+          {
+            "t": 12240,
+            "value": 63.1
+          },
+          {
+            "t": 12300,
+            "value": 56.9
+          },
+          {
+            "t": 12360,
+            "value": 63.1
+          },
+          {
+            "t": 12420,
+            "value": 56.9
+          },
+          {
+            "t": 12480,
+            "value": 63.1
+          },
+          {
+            "t": 12540,
+            "value": 56.9
+          },
+          {
+            "t": 12600,
+            "value": 60.4
+          },
+          {
+            "t": 12660,
+            "value": 59.6
+          },
+          {
+            "t": 12720,
+            "value": 60.4
+          },
+          {
+            "t": 12780,
+            "value": 59.6
+          },
+          {
+            "t": 12840,
+            "value": 60.4
+          },
+          {
+            "t": 12900,
+            "value": 59.6
+          },
+          {
+            "t": 12960,
+            "value": 60.4
+          },
+          {
+            "t": 13020,
+            "value": 59.6
+          },
+          {
+            "t": 13080,
+            "value": 60.4
+          },
+          {
+            "t": 13140,
+            "value": 59.6
+          },
+          {
+            "t": 13200,
+            "value": 60.4
+          },
+          {
+            "t": 13260,
+            "value": 59.6
+          },
+          {
+            "t": 13320,
+            "value": 60.4
+          },
+          {
+            "t": 13380,
+            "value": 59.6
+          },
+          {
+            "t": 13440,
+            "value": 60.4
+          },
+          {
+            "t": 13500,
+            "value": 59.6
+          },
+          {
+            "t": 13560,
+            "value": 60.4
+          },
+          {
+            "t": 13620,
+            "value": 59.6
+          },
+          {
+            "t": 13680,
+            "value": 63.1
+          },
+          {
+            "t": 13740,
+            "value": 56.9
+          },
+          {
+            "t": 13800,
+            "value": 63.1
+          },
+          {
+            "t": 13860,
+            "value": 56.9
+          },
+          {
+            "t": 13920,
+            "value": 63.1
+          },
+          {
+            "t": 13980,
+            "value": 56.9
+          },
+          {
+            "t": 14040,
+            "value": 63.1
+          },
+          {
+            "t": 14100,
+            "value": 56.9
+          },
+          {
+            "t": 14160,
+            "value": 63.1
+          },
+          {
+            "t": 14220,
+            "value": 56.9
+          },
+          {
+            "t": 14280,
+            "value": 63.1
+          },
+          {
+            "t": 14340,
+            "value": 56.9
+          },
+          {
+            "t": 14400,
+            "value": 60.4
+          }
+        ],
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yFiringRateHunting",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "the_temperature_mean_includes_all_thirty_minutes",
+      "description": "Firing rests at 50 % and the HWS error repeats +2, +2, +3, +3, +3, +3, +3, -3 K, one value a minute. Its half-hour mean stays between 1.93 and 2.17 K, close to the +2 K readings, and is crossed downwards when the -3 K reading arrives and upwards a minute later. A window holds six, seven or eight crossings. The seventh arrives with the -3 K reading at 3780 s and every 480 s after that, and holds for at least six minutes; each true window begins at that tick. The continuous MAE is 2.73 to 2.80 K and the limit 1.5 K. A mean over one minute less can put the upward crossing at another minute, and then six crossings are read at those ticks.",
+      "inputs": {
+        "Firing_Rate_Sensor": 50.0,
+        "Leaving_Hot_Water_Temperature_Sensor": [
+          {
+            "t": 0,
+            "value": 62.0
+          },
+          {
+            "t": 120,
+            "value": 63.0
+          },
+          {
+            "t": 420,
+            "value": 57.0
+          },
+          {
+            "t": 480,
+            "value": 62.0
+          },
+          {
+            "t": 600,
+            "value": 63.0
+          },
+          {
+            "t": 900,
+            "value": 57.0
+          },
+          {
+            "t": 960,
+            "value": 62.0
+          },
+          {
+            "t": 1080,
+            "value": 63.0
+          },
+          {
+            "t": 1380,
+            "value": 57.0
+          },
+          {
+            "t": 1440,
+            "value": 62.0
+          },
+          {
+            "t": 1560,
+            "value": 63.0
+          },
+          {
+            "t": 1860,
+            "value": 57.0
+          },
+          {
+            "t": 1920,
+            "value": 62.0
+          },
+          {
+            "t": 2040,
+            "value": 63.0
+          },
+          {
+            "t": 2340,
+            "value": 57.0
+          },
+          {
+            "t": 2400,
+            "value": 62.0
+          },
+          {
+            "t": 2520,
+            "value": 63.0
+          },
+          {
+            "t": 2820,
+            "value": 57.0
+          },
+          {
+            "t": 2880,
+            "value": 62.0
+          },
+          {
+            "t": 3000,
+            "value": 63.0
+          },
+          {
+            "t": 3300,
+            "value": 57.0
+          },
+          {
+            "t": 3360,
+            "value": 62.0
+          },
+          {
+            "t": 3480,
+            "value": 63.0
+          },
+          {
+            "t": 3780,
+            "value": 57.0
+          },
+          {
+            "t": 3840,
+            "value": 62.0
+          },
+          {
+            "t": 3960,
+            "value": 63.0
+          },
+          {
+            "t": 4260,
+            "value": 57.0
+          },
+          {
+            "t": 4320,
+            "value": 62.0
+          },
+          {
+            "t": 4440,
+            "value": 63.0
+          },
+          {
+            "t": 4740,
+            "value": 57.0
+          },
+          {
+            "t": 4800,
+            "value": 62.0
+          },
+          {
+            "t": 4920,
+            "value": 63.0
+          },
+          {
+            "t": 5220,
+            "value": 57.0
+          },
+          {
+            "t": 5280,
+            "value": 62.0
+          },
+          {
+            "t": 5400,
+            "value": 63.0
+          },
+          {
+            "t": 5700,
+            "value": 57.0
+          },
+          {
+            "t": 5760,
+            "value": 62.0
+          },
+          {
+            "t": 5880,
+            "value": 63.0
+          },
+          {
+            "t": 6180,
+            "value": 57.0
+          },
+          {
+            "t": 6240,
+            "value": 62.0
+          },
+          {
+            "t": 6360,
+            "value": 63.0
+          },
+          {
+            "t": 6660,
+            "value": 57.0
+          },
+          {
+            "t": 6720,
+            "value": 62.0
+          },
+          {
+            "t": 6840,
+            "value": 63.0
+          },
+          {
+            "t": 7140,
+            "value": 57.0
+          },
+          {
+            "t": 7200,
+            "value": 62.0
+          },
+          {
+            "t": 7320,
+            "value": 63.0
+          },
+          {
+            "t": 7620,
+            "value": 57.0
+          },
+          {
+            "t": 7680,
+            "value": 62.0
+          },
+          {
+            "t": 7800,
+            "value": 63.0
+          },
+          {
+            "t": 8100,
+            "value": 57.0
+          },
+          {
+            "t": 8160,
+            "value": 62.0
+          },
+          {
+            "t": 8280,
+            "value": 63.0
+          },
+          {
+            "t": 8580,
+            "value": 57.0
+          },
+          {
+            "t": 8640,
+            "value": 62.0
+          },
+          {
+            "t": 8760,
+            "value": 63.0
+          },
+          {
+            "t": 9060,
+            "value": 57.0
+          },
+          {
+            "t": 9120,
+            "value": 62.0
+          },
+          {
+            "t": 9240,
+            "value": 63.0
+          },
+          {
+            "t": 9540,
+            "value": 57.0
+          },
+          {
+            "t": 9600,
+            "value": 62.0
+          },
+          {
+            "t": 9720,
+            "value": 63.0
+          },
+          {
+            "t": 10020,
+            "value": 57.0
+          },
+          {
+            "t": 10080,
+            "value": 62.0
+          },
+          {
+            "t": 10200,
+            "value": 63.0
+          },
+          {
+            "t": 10500,
+            "value": 57.0
+          },
+          {
+            "t": 10560,
+            "value": 62.0
+          },
+          {
+            "t": 10680,
+            "value": 63.0
+          },
+          {
+            "t": 10980,
+            "value": 57.0
+          },
+          {
+            "t": 11040,
+            "value": 62.0
+          },
+          {
+            "t": 11160,
+            "value": 63.0
+          },
+          {
+            "t": 11460,
+            "value": 57.0
+          },
+          {
+            "t": 11520,
+            "value": 62.0
+          },
+          {
+            "t": 11640,
+            "value": 63.0
+          },
+          {
+            "t": 11940,
+            "value": 57.0
+          },
+          {
+            "t": 12000,
+            "value": 62.0
+          },
+          {
+            "t": 12120,
+            "value": 63.0
+          },
+          {
+            "t": 12420,
+            "value": 57.0
+          },
+          {
+            "t": 12480,
+            "value": 62.0
+          },
+          {
+            "t": 12600,
+            "value": 63.0
+          },
+          {
+            "t": 12900,
+            "value": 57.0
+          },
+          {
+            "t": 12960,
+            "value": 62.0
+          },
+          {
+            "t": 13080,
+            "value": 63.0
+          },
+          {
+            "t": 13380,
+            "value": 57.0
+          },
+          {
+            "t": 13440,
+            "value": 62.0
+          },
+          {
+            "t": 13560,
+            "value": 63.0
+          },
+          {
+            "t": 13860,
+            "value": 57.0
+          },
+          {
+            "t": 13920,
+            "value": 62.0
+          },
+          {
+            "t": 14040,
+            "value": 63.0
+          },
+          {
+            "t": 14340,
+            "value": 57.0
+          },
+          {
+            "t": 14400,
+            "value": 62.0
+          }
+        ],
+        "Leaving_Hot_Water_Temperature_Setpoint": 60.0
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yFiringRateHunting",
+          "from_s": 0,
+          "to_s": 14400,
+          "equals": false
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 0,
+          "to_s": 3540,
+          "equals": false
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 3780,
+          "to_s": 4140,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 4260,
+          "to_s": 4620,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 4740,
+          "to_s": 5100,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 5220,
+          "to_s": 5580,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 5700,
+          "to_s": 6060,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 6180,
+          "to_s": 6540,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 6660,
+          "to_s": 7020,
+          "equals": true
+        },
+        {
+          "output": "yTemperatureUnstable",
+          "from_s": 7140,
+          "to_s": 7500,
           "equals": true
         }
       ]

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2540 430" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2740 490" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8590"/>
@@ -70,14 +70,29 @@
     <text x="2095" y="204" text-anchor="middle" fill="#24292f" font-weight="bold">both</text>
     <text x="2095" y="222" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
 
-    <rect x="2200" y="182" width="180" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-    <text x="2290" y="204" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
-    <text x="2290" y="222" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 900 s</text>
+    <rect x="2230" y="182" width="130" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="2295" y="204" text-anchor="middle" fill="#24292f" font-weight="bold">settled</text>
+    <text x="2295" y="222" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+
+    <rect x="2400" y="182" width="180" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="2490" y="204" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
+    <text x="2490" y="222" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 900 s</text>
+  </g>
+
+  <!-- start-up wait: two evaluation windows after engine start -->
+  <g>
+    <rect x="1760" y="410" width="130" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1825" y="432" text-anchor="middle" fill="#24292f" font-weight="bold">always</text>
+    <text x="1825" y="450" text-anchor="middle" fill="#57606a" font-size="11">Constant · true</text>
+
+    <rect x="1950" y="410" width="180" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="2040" y="432" text-anchor="middle" fill="#24292f" font-weight="bold">windowsSettled</text>
+    <text x="2040" y="450" text-anchor="middle" fill="#57606a" font-size="11">TrueDelay · 3600 s</text>
   </g>
 
   <!-- boundary output -->
-  <rect x="2420" y="196" width="110" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
-  <text x="2475" y="215" text-anchor="middle" fill="#7f1d1d">yFault</text>
+  <rect x="2620" y="196" width="110" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="2675" y="215" text-anchor="middle" fill="#7f1d1d">yFault</text>
 
   <!-- fan-out junctions: the position feeds three places, the mean two -->
   <circle cx="205" cy="211" r="3" fill="#7d8590"/>
@@ -109,8 +124,11 @@
     <path d="M 1035 359 H 1071"/>
     <path d="M 1290 359 H 2010 V 225 H 2026"/>
 
-    <path d="M 2160 211 H 2196"/>
-    <path d="M 2380 211 H 2416"/>
+    <path d="M 2160 211 H 2185 V 197 H 2226"/>
+    <path d="M 1890 439 H 1946"/>
+    <path d="M 2130 439 H 2200 V 225 H 2226"/>
+    <path d="M 2360 211 H 2396"/>
+    <path d="M 2580 211 H 2616"/>
   </g>
 
   <!-- port hints where operand order matters -->
@@ -121,6 +139,8 @@
     <text x="504" y="378">u2</text>
     <text x="2034" y="195">u1</text>
     <text x="2034" y="230">u2</text>
+    <text x="2234" y="195">u1</text>
+    <text x="2234" y="230">u2</text>
   </g>
 
   <!-- signal type hints -->
