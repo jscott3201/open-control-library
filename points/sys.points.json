@@ -304,12 +304,12 @@
         ],
         "computation": "Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time."
       },
-      "description": "TRUE while current time falls inside the occupied schedule",
+      "description": "TRUE while the space that the fan or the lights serve is meant to be in use",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
       "s223": null,
-      "notes": "The graph has no calendar. Account for time zone, holidays and schedule exceptions."
+      "notes": "The site enters the hours when people are meant to be in the space, cleaning included, in local time with holidays and booked events; the graph has no calendar. Keep them apart from the schedule that drives the fan or the lights, and never copy one into the other: a fan left on a 24-hour schedule is then still seen running outside the hours of use. Of the two ways in `computation` only the second applies, with the hours of use as the configured local schedule: neither a BAS schedule output nor a controller's mode read-back is this value. Warm-up, purge, flush, planned lead and run-on are not use. Hours that were never entered, or are out of date, are unknown: NO_EVAL. The VAV row of the same name is the schedule that sets a zone's mode; never feed one value to both."
     },
     {
       "name": "On_Off_Status__Lighting_Equipment",
@@ -409,7 +409,7 @@
       "unit": "bool",
       "qudt_unit": null,
       "s223": null,
-      "notes": "Demand-specific subtype of Overridden_Status. Host exposes the controller's override/demand flag directly."
+      "notes": "Demand-specific subtype of Overridden_Status. Host exposes the controller's override/demand flag directly, and adds what SYS-0004 lists beyond it: a planned start before the hours of use or a run-on after them belongs here, with a length that the site enters rather than one read from the fan's schedule."
     },
     {
       "name": "Valve_Position_Command__Reheat_Valve",

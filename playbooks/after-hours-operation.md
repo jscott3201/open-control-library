@@ -12,8 +12,13 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159). SYS
 
 ## Step 1 — Verify the fault
 
-1. Pull a 7-day trend of supply fan run status overlaid with the occupancy
-   schedule; confirm the equipment runs during unoccupied periods.
+1. Pull a 7-day trend of the run status and lay two things over it: the schedule
+   that drives the equipment, and the hours when the space is meant to be in use.
+   - Running outside its own schedule: AHU-0018 and AHU-0026 judge by this one.
+     Look for an override, a relay or a second controller.
+   - Running inside its own schedule but outside the hours of use: the schedule is
+     wrong. SYS-0003 and SYS-0004 judge by the hours of use and find it. AHU-0018
+     and AHU-0026 cannot, so make this comparison for the air handler by hand.
 2. Check for legitimate after-hours reasons: morning warmup / night cooldown
    (normal but should be time-limited to 1–2 hours) and tenant override
    requests (should be time-limited, never indefinite).
@@ -30,7 +35,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159). SYS
 
 ## Step 2 — Remote fix
 
-1. Correct the occupancy schedule if it's wrong — the most common fix.
+1. Correct the schedule if it's wrong — the most common fix. Set it to the hours
+   of use plus the planned start before them. Do not change the hours of use to
+   match the schedule.
 2. Remove stuck overrides: check the BACnet priority array on the fan command
    and release any manual override (a top retro-commissioning finding,
    PNNL-27338).
@@ -42,7 +49,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159). SYS
 5. Verify holiday schedules are current — missed holidays are a common source
    of after-hours waste.
 6. Building-wide issues: fix the master schedule and verify all air handlers,
-   exhaust fans, and lighting reference the same schedule.
+   exhaust fans, and lighting reference the same schedule. Keep the hours of use
+   that SYS-0003 and SYS-0004 read out of that link, or a wrong master schedule
+   hides itself.
 7. Enable night setback temperatures: widen the unoccupied deadband to ~13 °C
    heating / ~29 °C cooling (55/85 °F, or site-appropriate values). EEM-16’s
    3–16% is a population estimate for deadband/setback correction across

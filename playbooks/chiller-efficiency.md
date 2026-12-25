@@ -33,7 +33,9 @@ with library-authored command/proof, tracking, and cycling triage.
    branch/header topology before diagnosing the refrigerant circuit.
 3. Confirm `chiller_load`, temperatures, and power/tons belong to the intended
    machine. On parallel plants, do not read a mixed-header value onto each
-   chiller without proving that boundary is the controlled target.
+   chiller without proving that boundary is the controlled target. For CHW-0001
+   the load must come from cooling output (tons ÷ rated tons): one from motor
+   current rises with the degradation and hides it.
 4. Rule out sensor, scaling, timestamp, flow-meter, and power-meter error.
 
 ## Step 3 — Inspect CHWST tracking direction (CHW-0007)
@@ -65,7 +67,9 @@ with library-authored command/proof, tracking, and cycling triage.
 ## Step 5 — Then evaluate efficiency, reset, delta-T, and approach
 
 1. Review CHW-0001 kW/ton against its per-machine fitted baseline and verify the
-   fit period, tons conversion, load domain, and meter boundary.
+   fit period, tons conversion, load source and domain, and meter boundary. The
+   condenser water temperature is the water leaving the condenser. If the source
+   of the load or of this temperature changes, fit all four coefficients again.
 2. CHWST reset (CHW-0002) and loop DP reset (CHW-0003) are plant sequencing
    findings worked in [missing-reset](missing-reset.md); they do not bind this
    guide and they are not CLU-06 members. A flat plant reset is not cleared by

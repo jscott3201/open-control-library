@@ -141,7 +141,7 @@
       },
       "component": null,
       "belonging": null,
-      "description": "Condenser water supply (chiller-leaving) temperature",
+      "description": "Condenser water temperature leaving the condenser (the warm side, on its way to the tower)",
       "kind": "real",
       "unit": "degC",
       "qudt_unit": "DEG_C",
@@ -154,7 +154,7 @@
         "aspects": []
       },
       "provisional": false,
-      "notes": "brick:Leaving_Condenser_Water_Temperature_Sensor is exact in Brick 1.5.0. ASHRAE 223 uses Fluid-Water on the connection point; leaving direction is topology in the pattern, not a nonexistent aspect local name. Baseline regressor input for CHW-0001 (condenser lift proxy). LOOP-SIDE WARNING: this is the WARM side (chiller-leaving, chiller-to-tower). A future cooling-tower approach rule needs the COLD side (tower-leaving, tower-to-chiller = entering condenser water) — a different point; do not wire a tower rule here by name alone (internal deep-read finding, 2026-08-18)."
+      "notes": "brick:Leaving_Condenser_Water_Temperature_Sensor is exact in Brick 1.5.0. ASHRAE 223 uses Fluid-Water on the connection point; leaving direction is topology in the pattern, not a nonexistent aspect local name. Baseline regressor input for CHW-0001 (condenser lift proxy). The label `cwst` keeps the reference's word 'supply' for this leaving water. LOOP-SIDE WARNING: this is the WARM side (chiller-leaving, chiller-to-tower). A future cooling-tower approach rule needs the COLD side (tower-leaving, tower-to-chiller = entering condenser water) — a different point; do not wire a tower rule here by name alone (internal deep-read finding, 2026-08-18)."
     },
     {
       "name": "Leaving_Chilled_Water_Temperature_Sensor",
@@ -213,7 +213,7 @@
       },
       "component": null,
       "belonging": null,
-      "description": "Chiller load (percent of capacity, from the chiller controller)",
+      "description": "Chiller load as a percentage of the machine's rated capacity",
       "kind": "real",
       "unit": "%",
       "qudt_unit": "PERCENT",
@@ -226,7 +226,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "Brick 1.5.0 has no chiller-percent-load class, so use oco:Chiller_Load_Sensor; the 223 pattern is provisional. Typical per-machine sources are the chiller controller's PLR/RLA% or host-derived tons/design_tons. CHW-0001 and CHW-0007 require the same individual machine as their other inputs. CHW-0004 deliberately uses a plant-loaded proxy; CHW-0002 may use an explicitly documented plant range. A fleet maximum is not per-machine load."
+      "notes": "Brick 1.5.0 has no chiller-percent-load class, so use oco:Chiller_Load_Sensor; the 223 pattern is provisional. For CHW-0001 the load comes from cooling output: 100 x this machine's cooling output (`Thermal_Power_Sensor`, tons) / its rated cooling capacity in tons, one fixed number for the fit and at run time. A controller percentage serves there only when it is computed from cooling output. Motor current (%RLA) does not: a degraded machine draws more of it for the same cooling, so the load would rise with the fault and hide it. Without a load from cooling output, CHW-0001 is NO_EVAL. The other rules read the load only as a floor or for its variation, so motor current serves them. CHW-0001 and CHW-0007 require the same individual machine as their other inputs. CHW-0004 deliberately uses a plant-loaded proxy; CHW-0002 may use an explicitly documented plant range. A fleet maximum is not per-machine load."
     },
     {
       "name": "Leaving_Chilled_Water_Temperature_Setpoint",

@@ -24,7 +24,7 @@ suppressed_by: []
 related: [SYS-0004, AHU-0018, SYS-0003]
 playbooks: [exhaust-fan-schedule-misalignment]
 operating_states: "all — the rule judges alignment between the two fans in every hour, and the occupied qualifier applies to condition 2 only"
-preconditions: "One instance per exhaust-fan/AHU pair, and the pairing is a site claim the graph cannot check: sf_status must be the supply fan that pressurizes the space this exhaust fan draws from. A toilet exhaust bound to the wrong air handler on a multi-AHU floor reports misalignment forever, correctly by its own arithmetic and about nothing. Fans that are legitimately independent of any AHU — continuous code-required exhaust, elevator machine rooms, dedicated process exhaust, garage CO-driven fans — are excluded by not instantiating the rule against them, since no conjunct in the graph can exempt them. Both statuses should be proven run status (current switch, differential pressure, VFD run feedback) rather than start commands: diagnosis 5 is a fan running on a VFD fault, which a command point cannot see. occ_scheduled is host-evaluated for the space the pair serves. Where a site runs its exhaust on purpose during unoccupied hours (night flush, a scheduled purge), that intent is invisible here and condition 1 will report it — SYS-0004 carries demand_override_active for exactly that case and this rule has no equivalent input, because the reference gives it none."
+preconditions: "One instance per exhaust-fan/AHU pair, and the pairing is a site claim the graph cannot check: sf_status must be the supply fan that pressurizes the space this exhaust fan draws from. A toilet exhaust bound to the wrong air handler on a multi-AHU floor reports misalignment forever, correctly by its own arithmetic and about nothing. Fans that are legitimately independent of any AHU — continuous code-required exhaust, elevator machine rooms, dedicated process exhaust, garage CO-driven fans — are excluded by not instantiating the rule against them, since no conjunct in the graph can exempt them. Both statuses should be proven run status (current switch, differential pressure, VFD run feedback) rather than start commands: diagnosis 5 is a fan running on a VFD fault, which a command point cannot see. occ_scheduled is TRUE while the space the pair serves is meant to be in use, by hours the site enters (see the point dictionary), not the schedule of either fan; hours that were never entered, or are out of date, are NO_EVAL. Where a site runs its exhaust on purpose during unoccupied hours (night flush, a scheduled purge), that intent is invisible here and condition 1 will report it — SYS-0004 carries demand_override_active for exactly that case and this rule has no equivalent input, because the reference gives it none."
 points:
   - Fan_On_Off_Status__Exhaust_Fan
   - Fan_On_Off_Status__Supply_Fan
@@ -179,11 +179,11 @@ transcribes that assignment rather than splitting it.
   named condition has matured. Hosts that treat every non-`yFault` output as an
   evaluability gate will get this exactly backwards.
 - **`occ_scheduled` replaces the reference's `occ_schedule` schedule object.**
-  The block graph has no clock or calendar, so the host evaluates the schedule
-  and feeds the boolean.
-- **Schedule command and read-back.** AHU-0018 uses `Occupancy_Command`
-  (`occ_schedule`) to drive the unit. Here `Occupied_Mode_Status`
-  (`occ_scheduled`) reports whether the schedule calls for occupancy.
+  The block graph has no clock or calendar, so the host evaluates the hours and
+  feeds the boolean.
+- **`occ_scheduled` is the hours of use, not a fan schedule.** The reference says
+  only "occupancy schedule". With a 24-hour fan schedule here, condition 2 would
+  report every night cycle of the air handler whose exhaust is rightly off.
 - **The asymmetry between the two conditions is the reference's, transcribed.**
   Condition 1 has no occupancy qualifier and condition 2 does, so exhaust running
   with the supply fan off is a fault at 03:00 while the mirror case is not. The

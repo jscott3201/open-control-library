@@ -24,7 +24,7 @@ suppressed_by: []
 related: [AHU-0018, SYS-0003, SYS-0008]
 playbooks: [exhaust-fan-schedule-misalignment, after-hours-operation]
 operating_states: "all — the conjunction is self-gating on unoccupied hours with no override"
-preconditions: "demand_override_active must aggregate EVERY legitimate hold on this fan before the rule is trusted: kitchen hood interlock, restroom or locker-room call, fume-hood or lab makeup, DCV purge, night flush, post-occupancy runout. The graph receives only the aggregate Demand_Override_Status, so it cannot check that the host wired them all in, and each one missed is a nightly false positive with a real reason behind it. Fans that must run continuously by code — general lab exhaust, elevator machine rooms, battery and chemical storage — are not instances of this rule at all, and are excluded by not binding them rather than by anything the graph does. ef_status should be proven run status (current switch, differential pressure, VFD run feedback), not the start command, since diagnosis 3 is a relay that closed without being told to. occ_scheduled is host-evaluated from the schedule that governs THIS fan; where the exhaust fan follows its own schedule rather than the AHU's, that is the one to feed, and unknown or stale schedule provenance is NO_EVAL rather than unoccupied."
+preconditions: "demand_override_active must aggregate EVERY legitimate hold on this fan before the rule is trusted: kitchen hood interlock, restroom or locker-room call, fume-hood or lab makeup, DCV purge, night flush, planned start before use, post-occupancy runout. The graph receives only the aggregate Demand_Override_Status, so it cannot check that the host wired them all in, and each one missed is a nightly false positive with a real reason behind it. Fans that must run continuously by code — general lab exhaust, elevator machine rooms, battery and chemical storage — are not instances of this rule at all, and are excluded by not binding them rather than by anything the graph does. ef_status should be proven run status (current switch, differential pressure, VFD run feedback), not the start command, since diagnosis 3 is a relay that closed without being told to. occ_scheduled is TRUE while the space this fan serves is meant to be in use, by hours the site enters (see the point dictionary). It is not the schedule that drives the fan, nor a copy of it: a wrong fan schedule is diagnosis 1, and a fan on a 24-hour schedule would then never alarm. Hours of use that were never entered, or are out of date, are NO_EVAL rather than unoccupied."
 points:
   - Fan_On_Off_Status__Exhaust_Fan
   - Occupied_Mode_Status
@@ -137,11 +137,12 @@ air is heated by a fuel-fired plant; the reference assigns the whole card Scope
 - **`occ_scheduled` replaces the reference's schedule-evaluation call.** The
   reference writes `NOT in_occupied_schedule(current_time, occ_schedule)`, a
   function over a calendar. The block graph has no clock, so the host evaluates
-  the schedule and feeds the boolean, exactly as AHU-0018 does;
-  `points/sys.points.json` records it as a derived point.
-- **Schedule command and read-back.** AHU-0018 uses `Occupancy_Command`
-  (`occ_schedule`) to drive the unit. Here `Occupied_Mode_Status`
-  (`occ_scheduled`) reports whether the schedule calls for occupancy.
+  the hours and feeds the boolean; `points/sys.points.json` records it as a
+  derived point.
+- **`occ_scheduled` is the hours of use, not the fan's schedule.** The reference
+  says only "occupancy schedule". Judged by the schedule that drives the fan, the
+  rule cannot see that this schedule is wrong. AHU-0018 reads the schedule itself
+  (`occ_schedule`), so one value must not feed both.
 - **`demand_override_active` labels `oco:Demand_Override_Status`.** The class
   describes the aggregate, but only the host can check that every hold is wired.
   That responsibility lands in `preconditions` rather

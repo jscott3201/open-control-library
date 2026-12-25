@@ -13,17 +13,18 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 173–175).
 ## Step 1 — Verify the fault
 
 1. For exhaust running unoccupied (SYS-0004):
-   - Pull a 7-day trend of exhaust fan status overlaid with the building
-     occupancy schedule.
-   - Confirm the exhaust fan is running during unoccupied periods for more
-     than 15 minutes.
+   - Pull a 7-day trend of exhaust fan status overlaid with the hours when the
+     space it serves is meant to be in use, and with the fan's own schedule.
+   - Confirm the exhaust fan is running outside the hours of use for more
+     than 15 minutes. If its schedule calls for that run, the schedule is wrong.
    - Check whether the run is a legitimate demand override (e.g., lab
-     exhaust, parking garage, kitchen hood).
+     exhaust, parking garage, kitchen hood) or a planned start or run-on, which
+     the site reports as an override.
 2. For exhaust/AHU misalignment (SYS-0008):
    - Compare exhaust fan status to supply fan status over 7 days.
    - Condition 1: exhaust ON but supply OFF — this creates negative building
      pressure, pulling in unconditioned air through the envelope.
-   - Condition 2: supply ON but exhaust OFF during occupied hours — this
+   - Condition 2: supply ON but exhaust OFF during the hours of use — this
      creates positive pressure and can cause IAQ issues.
 3. Quantify the waste: exhaust fan energy = fan_rated_kW × (speed/100)³. Add
    the conditioning penalty: for each CFM of exhausted air, the building must
@@ -32,7 +33,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 173–175).
 ## Step 2 — Remote fix
 
 1. Synchronize the exhaust fan schedule with the AHU schedule:
-   - Both should reference the same master occupancy schedule.
+   - Both should reference the same master occupancy schedule. Check that one
+     against the hours of use first: two fans on one wrong schedule still agree.
    - If the exhaust fan is on a separate controller or timer, reprogram it to
      match.
 2. Release any manual overrides on the exhaust fan command.

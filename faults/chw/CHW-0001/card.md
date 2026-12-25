@@ -23,7 +23,7 @@ suppressed_by: []
 related: [CHW-0002, CHW-0004, CHW-0005, CHW-0007, CHW-0009, HP-0001]
 playbooks: [chiller-efficiency]
 operating_states: "chiller running and loaded above min_chiller_load, past the start transient — one rule instance per chiller, each carrying that machine's fitted coefficients"
-preconditions: "The host owns the baseline. It runs the learning_period_days (30 d) Ridge regression of kW/ton against load, CWST and CHWST for THIS machine, confirms the fit is good enough to hold the plant to, and writes the four coefficients in with set_param; until it has, the rule is comparing against the shipped placeholders and means nothing (see Deviations). chiller_tons MUST be bound in refrigeration tons — the point dictionary flags this as its main hazard, because kW/ton and the fitted coefficients go wrong together and silently if the host feeds kW thermal instead. On most plants chiller_tons is a host-computed virtual point (flow × delta-T × cp), so its provenance is part of the baseline precondition rather than separate from it: a tons figure derived from a drifting flow meter moves the quotient and the fit together. The chiller must also have settled after a start or a capacity step before the quotient means anything; a machine still pulling down reads degraded on physics. The regressors must lie inside the range the fit was taken over — the graph extrapolates the plane forever and knows nothing about where the fit stops being physical. Evaluability is signalled in-rule by two outputs: yLoadOk (the reference's min_chiller_load gate) and yTonsOk (the divide guard). When either is false the verdict is NO_EVAL, not healthy."
+preconditions: "The host owns the baseline. It runs the learning_period_days (30 d) Ridge regression of kW/ton against load, the condenser water temperature leaving the condenser and CHWST for THIS machine, confirms the fit is good enough to hold the plant to, and writes the four coefficients in with set_param; until it has, the rule is comparing against the shipped placeholders and means nothing (see Deviations). chiller_load MUST come from cooling output, for the fit and at run time alike: 100 × chiller_tons ÷ this machine's rated cooling capacity in tons, one fixed number. A controller percentage serves only when it is computed from cooling output. Motor current (%RLA) does not: a degraded machine draws more of it for the same cooling, so the load would rise with the fault and raise the allowance that should catch it. Without a load from cooling output the verdict is NO_EVAL. chiller_tons MUST be bound in refrigeration tons — the point dictionary flags this as its main hazard, because kW/ton and the fitted coefficients go wrong together and silently if the host feeds kW thermal instead. On most plants chiller_tons is a host-computed virtual point (flow × delta-T × cp), so its provenance is part of the baseline precondition rather than separate from it: a tons figure derived from a drifting flow meter moves the quotient and the fit together. The chiller must also have settled after a start or a capacity step before the quotient means anything; a machine still pulling down reads degraded on physics. The regressors must lie inside the range the fit was taken over — the graph extrapolates the plane forever and knows nothing about where the fit stops being physical. Evaluability is signalled in-rule by two outputs: yLoadOk (the reference's min_chiller_load gate) and yTonsOk (the divide guard). When either is false the verdict is NO_EVAL, not healthy."
 points:
   - Active_Power_Sensor
   - Thermal_Power_Sensor
@@ -41,12 +41,12 @@ params:
   kw_per_ton_load_coeff:
     default: 0.0025
     unit: "kW/ton per %"
-    description: "Load coefficient of the host-fitted kW/ton baseline. PER-MACHINE SITE CONFIGURATION — the reference supplies a Ridge regression, not a number, and the shipped value is a placeholder describing a generic water-cooled centrifugal machine. Meaningful only together with the other three coefficients."
+    description: "Load coefficient of the host-fitted kW/ton baseline, for a load from cooling output. PER-MACHINE SITE CONFIGURATION — the reference supplies a Ridge regression, not a number, and the shipped value is a placeholder describing a generic water-cooled centrifugal machine. Meaningful only together with the other three coefficients."
     cxf: loadTerm.k
   kw_per_ton_cwst_coeff:
     default: 0.01
     unit: "kW/ton per °C"
-    description: "Condenser water supply temperature coefficient of the same fit — the condenser-lift term, positive because warmer condenser water costs more kW per ton. PER-MACHINE SITE CONFIGURATION on the same terms."
+    description: "Coefficient of the same fit for the condenser water temperature leaving the condenser (cwst) — the condenser-lift term, positive because warmer condenser water costs more kW per ton. PER-MACHINE SITE CONFIGURATION on the same terms."
     cxf: cwstTerm.k
   kw_per_ton_chwst_coeff:
     default: -0.015
@@ -145,7 +145,8 @@ division: at or below the floor `denominator` replaces the tonnage with 1 ton,
 so a zero never reaches `kwPerTon` and a host in Checked execution never has a
 frame refused there; above the floor the tonnage passes through unchanged. With
 positive power the guarded quotient is far above any allowance, so without the
-`tonsOk` gate a dead flow meter would produce a permanent alarm. `tonsOk` and
+`tonsOk` gate a dead flow meter would produce a permanent alarm wherever the
+load comes from the controller and stays up. `tonsOk` and
 `loadOk` each drive a boundary output and
 a gate, so a machine below either floor holds `yFault` down and the host reads
 the silence as "not evaluated". The load floor is about comparability rather than
@@ -249,12 +250,20 @@ dispatched.
   `denominator` substitutes 1 ton for the tonnage while the rule cannot judge;
   above `min_chiller_tons` the divisor passes through and the verdict is the
   unguarded graph's.
-- **The tonnage floor guards zero, not a wrong reading.** A tons signal that has
-  collapsed to a small non-zero value — a flow meter reading 5% of actual, a
-  delta-T using a failed sensor — produces a believable quotient and a false
-  alarm on a healthy machine. Set `min_chiller_tons` from the machine's real
-  minimum output rather than from zero, and read `yFault` beside the plant's own
-  tonnage trend.
+- **`chiller_load` comes from cooling output.** The reference says only "load
+  percentage". At half output, a machine that draws 12% more power reads 50% from
+  output and about 56% from motor current. The second raises the allowance from
+  0.6435 to 0.66 kW/ton, and the 0.655 it measures passes.
+- **`cwst` is the water leaving the condenser.** The reference calls it "supply"
+  and tags it as leaving, and the dictionary maps it to the leaving sensor. The
+  colder water from the tower is another point: fit and run-time reading must
+  both be the leaving side.
+- **The tonnage floor guards zero, not a wrong reading.** A flow meter that reads
+  20% low produces a believable quotient and a false alarm on a healthy machine.
+  A signal near nothing also takes a load computed from it below
+  `min_chiller_load`, so the rule goes quiet instead. Set `min_chiller_tons` from
+  the machine's real minimum output rather than from zero, and read `yFault`
+  beside the plant's own tonnage trend.
 - **The smallest `min_chiller_tons` relies on the load floor.** 1 ton is just over
   30% of a 3-ton machine, a small packaged chiller. The 9% in `range_basis` is the
   error of the water temperature difference at 30% load, where a design difference

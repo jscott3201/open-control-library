@@ -13,30 +13,40 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
 ## Step 1 — Verify the fault
 
 1. For each flagged VAV box, compare the programmed minimum airflow setpoint
-   against the actual ventilation requirement for that zone (zone area and
-   occupancy), and against actual airflow during low-demand periods. ASHRAE
-   62.1 minimum for a typical office: floor area × 0.06 cfm/ft² + occupants ×
-   5 cfm/person. Many boxes are set 2–5× higher than this requirement.
-2. If the minimum airflow setpoint is significantly higher than the
-   ventilation requirement, it is set too high.
+   with the lowest primary airflow the zone needs for ventilation, and with the
+   actual airflow during low-demand periods. Take the need from the site's
+   ventilation calculation. By the simplified procedure of ASHRAE 62.1
+   ([VAV-0001](../faults/vav/VAV-0001/card.md) names the clause and the edition):
+   - outdoor air where people breathe, for a typical office: floor area ×
+     0.06 cfm/ft² + occupants × 5 cfm/person;
+   - zone outdoor airflow: that figure ÷ the zone's air distribution
+     effectiveness;
+   - lowest primary airflow: 1.5 × the zone outdoor airflow, because part of the
+     air the box delivers is recirculated. On an air handler that supplies only
+     outdoor air it is the zone outdoor airflow itself.
+
+   VAV-0001 reads the last figure as `ventilation_requirement`. The reference
+   finds many boxes set 2–5× above the first one.
+2. If the minimum airflow setpoint is significantly higher than that primary
+   airflow (VAV-0001 alarms above 1.5 times), it is set too high.
 3. Check whether the zone is in deadband (satisfied) or heating mode — is the
    reheat valve active?
 4. Count how many boxes are flagged (leave out boxes that only VAV-0003
    flags: cold supply air does not cause that alarm, see step 2.2):
    - More than 50% of boxes flagged → likely an air-handler-level issue
      (supply air temperature set too low, forcing excess reheat). See the
-     [missing-reset](missing-reset.md) playbook. PNNL-27338 AIRCx check: if
-     more than 25% of zones have reheat valves open above 50%, the AHU SAT
-     may be too low. *(Library note: PNNL-27338 §2.2.2–2.2.3's own
-     form is a two-quantity test — zones-with-reheat-open fraction above 25%
-     AND fleet-average valve command above 50%; the single-predicate gloss
-     here is the reference's simplification. See AHU-0019's Deviations.)*
+     [missing-reset](missing-reset.md) playbook. PNNL-27338 AIRCx check
+     (§2.2.2–2.2.3): if more than 25% of zones have their reheat valve above 10%
+     and the average reheat command is above 50%, the AHU SAT may be too low.
+     *(Library note: these are two quantities. The reference runs them together
+     as "25% of zones above 50%". See AHU-0019's Deviations.)*
    - Only 1–3 boxes flagged → a zone-level configuration problem.
 
 ## Step 2 — Remote fix
 
-1. Reduce the minimum airflow setpoint to match the actual ventilation
-   requirement (calculate the zone's required outdoor air per ASHRAE 62.1).
+1. Reduce the minimum airflow setpoint to the lowest primary airflow the zone
+   needs for ventilation (step 1.1). Do not go down to its outdoor air figure when
+   part of the air is recirculated: the zone would get too little outdoor air.
    For dual-maximum VAV boxes, also review the heating maximum flow — it may
    be higher than necessary. G36 recommends a minimum of 20% of design
    airflow or the ventilation minimum, whichever is greater.
@@ -69,7 +79,7 @@ replacement procedures.
 ## Step 4 — Confirm resolution
 
 1. After reducing minimums, verify zone airflow during satisfied/deadband
-   periods sits close to the ventilation requirement, and reheat energy has
+   periods sits close to that primary airflow, not below it, and reheat energy has
    dropped (valve mostly closed when the zone is comfortable).
 2. Faults should clear within 24 hours. VAV-0003 clears on the correction in
    step 2.2, not on a lower minimum.

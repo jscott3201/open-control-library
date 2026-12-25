@@ -384,7 +384,7 @@
         "enumerationkind": "Occupancy-Occupied"
       },
       "provisional": true,
-      "notes": "Provisional (#287): the rules expect the schedule a host evaluates, not the effective occupied command that the Brick class names; resolved by #298. Neither ontology has a schedule concept. Brick three-way choice by point direction: Occupancy_Command (schedule output driving the unit — our reading), Occupied_Mode_Status (mode read-back), Occupancy_Status (physical room occupancy — wrong here). 223P occupancy enumeration verified from the g36:Zone SHACL shape (Occupied-True/Occupied-False)."
+      "notes": "Provisional (#287): the rules expect the schedule a host evaluates, not the effective occupied command that the Brick class names; resolved by #298. This input is the schedule itself, so a schedule that is wrong stays invisible to AHU-0018 and AHU-0026: a unit on a 24-hour schedule reads occupied all night and never alarms. Neither ontology has a schedule concept. Brick three-way choice by point direction: Occupancy_Command (schedule output driving the unit — our reading), Occupied_Mode_Status (mode read-back), Occupancy_Status (physical room occupancy — wrong here). 223P occupancy enumeration verified from the g36:Zone SHACL shape (Occupied-True/Occupied-False)."
     },
     {
       "name": "Max_Zone_Damper_Position",
@@ -507,13 +507,13 @@
         ],
         "computation": null
       },
-      "description": "Fraction of zones served by this AHU with active reheat (host-derived: zones whose reheat valve command exceeds the host's reheat-active threshold, over total zones reporting)",
+      "description": "Fraction of zones served by this AHU that are reheating (host-derived: zones whose reheat valve command is above 10%, over all served zones reporting)",
       "kind": "real",
       "unit": "1",
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": true,
-      "notes": "Provisional (#287): oco:FractionAboveThreshold awaits the reworded derivation functions (ontology #35); resolved by #308. Aggregate point like zone_dmpr_pos_max: the host computes the fraction over per-zone reheat valve commands (reference point rht_vlv_cmd_all, AHU-0019). Value range 0-1. Semantic tags belong on the underlying per-zone points: the VAV dictionary defines rht_vlv_cmd in points/vav.points.json. The reheat-active counting threshold (typically >5%) is host configuration, not part of this dictionary."
+      "notes": "Provisional (#287): oco:FractionAboveThreshold awaits the reworded derivation functions (ontology #35); resolved by #308. Aggregate point like zone_dmpr_pos_max: the host computes the fraction over per-zone reheat valve commands (reference point rht_vlv_cmd_all, AHU-0019). Value range 0-1. Semantic tags belong on the underlying per-zone points: the VAV dictionary defines rht_vlv_cmd in points/vav.points.json. A zone is reheating when its command is strictly above 10% of full travel, for AHU-0019 and AHU-0035 alike: the default of the PNNL-27338 checks that both rules trace to. The divisor is every served zone that reports, boxes without a reheat coil included. Take all commands from one scan; missing, stale or too few commands are NO_EVAL. The average reheat command is another quantity."
     },
     {
       "name": "SoftwareSignal__local_day",

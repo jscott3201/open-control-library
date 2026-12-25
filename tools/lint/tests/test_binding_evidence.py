@@ -138,7 +138,7 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(len(self.requests), 165)
         self.assertEqual(
             digest(self.requests["AHU-0031", "base"]),
-            "1af014599c31b143739611311c0cad63cdfa592b6f44cc795dfcbc688dd4bf9a",
+            "a64a4053976dc53220288d563b317115d5cebed767072ffbfdd8c0a99b7089d0",
         )
         for key, raw in self.requests.items():
             envelope = json.loads(self.envelopes[key])
@@ -196,7 +196,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(encoded(sites)),
-            "9c1e78023509836555da80680f0c406cc70780dc6056dea70ea319ee9ae8d8bb",
+            "e53ab993d4d181abbb79dc241f01b50d132ff5038d91e16489d5156963023b40",
         )
         self.assertEqual(
             digest(encoded(SITE_RESULTS)),
@@ -311,7 +311,7 @@ class BindingEvidence(unittest.TestCase):
     def test_baseline_transcription_locks(self):
         self.assertEqual(
             digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
-            "eb5a2ad34e8db1400cfd4dafce726e2e6d7a977af78ea533c117a691cf8fdae9",
+            "0b0ff3bc45ef614b939423166338adaf58aa468b5e503726c6ec73f75abfa927",
         )
         self.assertEqual(
             digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
@@ -321,7 +321,7 @@ class BindingEvidence(unittest.TestCase):
     def test_pinned_sources(self):
         self.assertEqual(
             digest((ROOT / "registry.json").read_bytes()),
-            "689470b04e15e987b2a717681db65a1700870d806024f189eb53df26ef170bcf",
+            "a8b1459f67c8d6d64336e9ae818373910427a50d1c5551f00f48aa8f9bb6baa2",
         )
         paths = sorted(
             [
@@ -334,7 +334,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(listing.encode()),
-            "6e1f7637a6d1701fe9b54543751123755cf0b645c1f5c4dd16dc383da3078ea0",
+            "621a4256ae156855e6f4e4a3b1955b7a80623e22c11d57569f0625b48bd7a237",
         )
         for b in read_json("registry.json")["bundles"]:
             for f in b["files"]:
