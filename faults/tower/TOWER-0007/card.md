@@ -21,7 +21,7 @@ clusters: []
 suppresses: []
 suppressed_by: []
 related: [TOWER-0008, TOWER-0001, TOWER-0003, TOWER-0005]
-playbooks: [cooling-tower-performance]
+playbooks: [cooling-tower-performance, proof-of-operation]
 operating_states: "all states in which this fan or cell is commanded on, and in which its final command and an independent proof of that same fan are authoritative"
 preconditions: "Bind tower_fan_cmd after cell staging, free-convection logic, minimum on and off times, vibration lockout and the ordinary safeties; the plant's tower enable is not the final command of one fan and raises false alarms. Bind tower_fan_status to an independent electrical, airflow, rotation or auxiliary-contact proof of the same fan, never to an echo of the command or to an OR over all cells. Use one instance per fan or cell with its own command. Reduce a multi-speed fan to booleans only when any commanded stage and any proven stage keep the real transitions. start_proof_time must exceed the VFD or starter acceleration, the pickup of the proof and the longest delay with which the host delivers the status. Both inputs must be fresh and aligned in time. Exclude maintenance, manual operation, exercise tests, vibration and OEM safety actions, and any state in which another controller owns the fan. Where one of these is not met the verdict is NO_EVAL."
 points:
