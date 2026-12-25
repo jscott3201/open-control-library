@@ -148,7 +148,7 @@ that stands still.
 - **No suppression is encoded; the host reports NO_EVAL.** A failed start takes the
   ground from the rules that need the fan. FPB-0003, FPB-0004 and FPB-0006 read the
   proof themselves and stay silent, which must not be read as healthy. While FPB-0008
-  alarms they are NO_EVAL as well.
+  alarms they stay judged.
 - **No false or missed alarm rate is claimed.** The LBNL simulation has not been
   replayed against this rule, and one modelled run signal cannot stand for both inputs.
 - **`delayOnInit = true`** (class default `false`). A rule loaded while a fan is

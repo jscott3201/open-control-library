@@ -60,10 +60,11 @@ verified:
 This rule finds a cooling tower fan that runs although its final command is off. Local
 control, a stuck output or contactor, a second controller, or a command taken ahead of
 the logic that really decides can all do it. The fan uses power for nothing and can
-drive the water below its setpoint. The rule cannot tell such a fan from one that stands
-still under a proof that is stuck on. While this alarm is active, the host therefore
-reports NO_EVAL for TOWER-0001, TOWER-0002 and TOWER-0005, which judge a cell whose fan
-runs. TOWER-0007 reports the other direction, a fan that does not start.
+drive the water below its setpoint, which TOWER-0005 reports. TOWER-0001, TOWER-0002 and
+TOWER-0005 judge a cell whose fan runs, and they stay judged while this alarm is active,
+because the fan usually does run. A proof that is stuck on is the exception: they then
+judge a cell without air. A technician who sees both alarms checks the proof first.
+TOWER-0007 reports the other direction, a fan that does not start.
 
 ## Detection Logic
 
@@ -142,12 +143,11 @@ alarm active and the electricity factor that applies to them.
   an alarm that clears by itself, and the vectors show it with a coast-down of 90 s.
 - **The command comes after the normal tower logic.** Minimum on times and staging can
   rightly keep one fan running after the plant has dropped its request.
-- **No suppression is encoded; the host reports NO_EVAL.** Usually the fan really runs,
-  and the earlier card said that the rules that need it can then stay meaningful. With a
-  proof that is stuck on (cause 4) TOWER-0001, TOWER-0002 and TOWER-0005 judge a cell
-  without air, and two booleans do not tell the two cases apart. A fan left in hand is
-  still reported, by this rule: after 60 s, where TOWER-0005 needs 600 s. While
-  TOWER-0007 alarms they are NO_EVAL as well.
+- **No suppression is encoded, and the rules that need the fan stay judged.** The
+  earlier card treated this direction in the same way: the fan usually runs, and this
+  rule can then name the cause of a TOWER-0005 alarm, so it must not hide it. The price
+  is a proof that is stuck on (cause 4), which two booleans do not show. While
+  TOWER-0007 alarms TOWER-0001, TOWER-0002 and TOWER-0005 are NO_EVAL.
 - **No validation by simulation is claimed.** EnergyPlus gives fan power or airflow,
   which can stand for the status, but no independent final command. A command derived
   from the status would make the proof prove itself.

@@ -59,10 +59,11 @@ verified:
 
 This rule finds an FCU fan that runs although its final command is off. The motor uses
 power for nothing, and the air may carry heating or cooling that the zone did not ask
-for. The rule cannot tell such a fan from one that stands still under a proof that is
-stuck on. While this alarm is active, the host therefore reports NO_EVAL for FCU-0002 to
-FCU-0005, whose temperatures need the airflow. The rule names the mismatch, not its
-cause. FCU-0008 reports the other direction, a fan that does not start.
+for. FCU-0002 to FCU-0005, whose temperatures need the airflow, stay judged while this
+alarm is active, because the fan usually runs. A proof that is stuck on is the
+exception: they then judge still air. A technician who sees both alarms checks the proof
+first. This rule names the mismatch, not its cause. FCU-0008 reports the other
+direction, a fan that does not start.
 
 ## Detection Logic
 
@@ -144,10 +145,10 @@ operating emissions factor that applies to them.
   that clears by itself, and the vectors show it with a coast-down of 90 s.
 - **The command is final and belongs to this fan.** An enable, a demand or a request to
   a group of units can disagree with the status while everything downstream works.
-- **No suppression is encoded; the host reports NO_EVAL.** Usually the air really moves,
-  and the earlier card said that the coil rules can then stay meaningful. With a proof
-  that is stuck on (cause 4) FCU-0002 to FCU-0005 judge still air, and two booleans do
-  not tell the two cases apart. While FCU-0008 alarms they are NO_EVAL as well.
+- **No suppression is encoded, and the coil rules stay judged.** The earlier card
+  treated this direction in the same way: the fan usually runs, and what FCU-0002 to
+  FCU-0005 then see is real. The price is a proof that is stuck on (cause 4), which two
+  booleans do not show. While FCU-0008 alarms those rules are NO_EVAL.
 - **No false or missed alarm rate is claimed.** The simulations at hand do not give both
   an independent final command and a field-like proof for this fan.
 - **`delayOnInit = true` on both timers** (class default `false`). A rule loaded while

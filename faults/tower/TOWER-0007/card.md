@@ -136,8 +136,8 @@ that stands still, and an effect on the chillers needs a model of the condenser 
   minimum times and safeties can all rightly keep one fan off while the plant asks for
   its tower. The vectors pin the false alarm that a plant enable raises.
 - **No suppression is encoded; the host reports NO_EVAL.** A failed start takes the
-  ground from TOWER-0001, TOWER-0002 and TOWER-0005. While TOWER-0008 alarms they are
-  NO_EVAL as well.
+  ground from TOWER-0001, TOWER-0002 and TOWER-0005. While TOWER-0008 alarms they stay
+  judged.
 - **No validation by simulation is claimed.** EnergyPlus gives fan power or airflow,
   which can stand for the status, but no independent final command. A command derived
   from the status would make the proof prove itself.

@@ -138,7 +138,7 @@ that stands still.
 - **The pair proves that the fan runs, not its speed.** A fan at the wrong stage needs
   speed or stage feedback and is outside this graph. The vectors pin the blind spot.
 - **No suppression is encoded; the host reports NO_EVAL.** A failed start takes the
-  ground from FCU-0002 to FCU-0005. While FCU-0009 alarms they are NO_EVAL as well.
+  ground from FCU-0002 to FCU-0005. While FCU-0009 alarms they stay judged.
 - **No false or missed alarm rate is claimed.** The simulations at hand do not give both
   an independent final command and a field-like proof for this fan.
 - **`delayOnInit = true`** (class default `false`). A rule loaded while a fan is

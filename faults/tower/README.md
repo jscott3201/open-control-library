@@ -48,9 +48,8 @@ The ids that are no longer in use, with the rules that replace them, are in
   degradation syndrome; it shares the playbook's control-side steps.
 - **TOWER-0005, TOWER-0007 and TOWER-0008** stay outside CLU-10. Proof
   disagreement and overcooling control waste do not share the cluster's
-  degradation repair contract. While TOWER-0007 or TOWER-0008 alarms, the host
-  reports NO_EVAL for TOWER-0001, TOWER-0002 and TOWER-0005, which judge a cell
-  whose fan runs. No suppression is encoded.
+  degradation repair contract. TOWER-0007 takes away the running-fan premise of
+  TOWER-0005; TOWER-0008 can name its cause. No suppression is encoded.
 - **TOWER-0006** stays independent and synthetic-only. It applies only to a
   wet, filled basin with monitored heater/equivalent protection and configured
   site/OEM limits. A basin heater is not protection for external piping.

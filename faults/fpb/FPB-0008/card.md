@@ -60,12 +60,12 @@ verified:
 
 This rule finds a fan inside a series or parallel fan-powered terminal that runs
 although its final command is off. One terminal fan is small, but a building has many,
-and one that runs all night is seldom noticed from the zone temperature. The rule cannot
-tell such a fan from one that stands still under a proof that is stuck on. While this
-alarm is active, the host therefore reports NO_EVAL for FPB-0003, FPB-0004 and FPB-0006,
-which need a proven fan. The rule judges only whether command and proof agree. It says
-nothing about when a series or a parallel fan should run. FPB-0007 reports the other
-direction, a fan that does not start.
+and one that runs all night is seldom noticed from the zone temperature. FPB-0003,
+FPB-0004 and FPB-0006, which need a proven fan, stay judged while this alarm is active,
+because the fan usually runs. A proof that is stuck on is the exception: they then judge
+still air. A technician who sees both alarms checks the proof first. This rule judges
+only whether command and proof agree. It says nothing about when a series or a parallel
+fan should run. FPB-0007 reports the other direction, a fan that does not start.
 
 ## Detection Logic
 
@@ -155,11 +155,11 @@ electricity factor that applies to them.
 - **The schedule of the subtype stays with the host.** The same graph is right for a
   series fan that runs all day and for a parallel fan that starts now and then, because
   it judges agreement and not when the command should be on.
-- **No suppression is encoded; the host reports NO_EVAL.** Usually the fan really runs,
-  and the earlier card said that the rules that need it can then stay meaningful. With a
-  proof that is stuck on (cause 4) FPB-0003, FPB-0004 and FPB-0006 judge still air, and
-  two booleans do not tell the two cases apart. While FPB-0007 alarms they are NO_EVAL
-  as well.
+- **No suppression is encoded, and the rules that need the fan stay judged.** The
+  earlier card treated this direction in the same way: the fan usually runs, and what
+  FPB-0003, FPB-0004 and FPB-0006 then see is real. The price is a proof that is stuck
+  on (cause 4), which two booleans do not show. While FPB-0007 alarms those rules are
+  NO_EVAL.
 - **No false or missed alarm rate is claimed.** The LBNL simulation has not been
   replayed against this rule, and one modelled run signal cannot stand for both inputs.
 - **`delayOnInit = true` on both timers** (class default `false`). A rule loaded while
