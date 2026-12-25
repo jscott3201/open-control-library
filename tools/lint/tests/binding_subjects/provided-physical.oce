@@ -1,0 +1,7 @@
+sequence syn_provided
+derived_from none
+in x : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Occupied_Mode_Status\",\"derivation\":{\"computation\":\"Occupied state that the host reads from its own schedule. No building point supplies it.\",\"inputs\":[]},\"name\":\"x\",\"provisional\":false,\"sourceUnit\":\"bool\"}")
+out result_x : Boolean
+block use_x = CDL.Logical.Not
+x -> use_x.u
+use_x.y -> result_x

@@ -147,6 +147,30 @@ def check_declarations(data, root, declarations, inventory_rows):
             check_record(token, name, record)
 
 
+def committed_subject(stem, commit, scratch):
+    """Require one graph from a fresh emission, the checkout and the checked-out commit."""
+    subject = SUBJECTS_DIR / (stem + ".cxf.jsonld")
+    emitted = scratch / subject.name
+    subprocess.run(
+        [
+            OCE,
+            "emit",
+            SUBJECTS_DIR / (stem + ".oce"),
+            "--namespace",
+            "urn:open-control-library:bundle:",
+            "-o",
+            emitted,
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    path = subject.relative_to(ROOT).as_posix()
+    raw = subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=ROOT)
+    if raw != emitted.read_bytes() or raw != subject.read_bytes():
+        raise ValueError(f"{path}: commit, checkout and fresh emission disagree")
+    return raw
+
+
 def detached(case, commit, scratch, verified):
     checked(COMMISSION, COMMISSION_SHA256)
     request = synthetic(case)
@@ -164,24 +188,7 @@ def detached(case, commit, scratch, verified):
         if verified[stem].identity != identity:
             raise ValueError(f"{stem}: detached subject identity collision")
     else:
-        source = SUBJECTS_DIR / (stem + ".oce")
-        emitted = scratch / subject.name
-        subprocess.run(
-            [
-                OCE,
-                "emit",
-                source,
-                "--namespace",
-                "urn:open-control-library:bundle:",
-                "-o",
-                emitted,
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
-        raw = subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=ROOT)
-        if raw != emitted.read_bytes() or raw != subject.read_bytes():
-            raise ValueError(f"{path}: commit, checkout and fresh emission disagree")
+        raw = committed_subject(stem, commit, scratch)
         content, inputs = inventory(subject, request)
         check_declarations(raw, request["root"], declarations, inputs)
         verified[stem] = VerifiedSubject(identity, digest(raw), content)

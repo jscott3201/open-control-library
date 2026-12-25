@@ -1,0 +1,7 @@
+sequence syn_provided
+derived_from none
+in x : Boolean @record("OCL-Output","1","text/plain","synthetic")
+out result_x : Boolean
+block use_x = CDL.Logical.Not
+x -> use_x.u
+use_x.y -> result_x

@@ -7,7 +7,7 @@ from pathlib import Path
 from rdflib import Graph, URIRef
 from rdflib.namespace import RDFS
 
-from tools.lint.tests.binding_literals import BRICK, ROOT, digest, encoded
+from tools.lint.tests.binding_literals import BRICK, OCO, ROOT, digest, encoded
 
 PIN_FILE = ROOT / "routines/ontology/ontology-pins.json"
 PIN_HASH = "c2f6afca520ad334649962bad7fd865de6d1b48609d0e3d744f17e0c9e9b564a"
@@ -47,26 +47,53 @@ def equipment(brick_path, upstream_path):
     return pinned_equipment(brick_path)
 
 
-def pinned_equipment(brick_path=ROOT / "target/ontology/Brick.ttl"):
-    """Recheck the two frozen raw files using only the ordinary gate inputs."""
+def index_pairs(pairs):
+    """Keep the pairs below Equipment, and below SoftwareSignal without DerivedSignal's branch.
+
+    A class that stands below DerivedSignal has no pair, even if another chain leads from it to
+    SoftwareSignal. A class that reaches both Equipment and SoftwareSignal is refused, because
+    its equipment pairs would open such a chain.
+    """
+
+    def at_or_below(top):
+        reachable = {top}
+        while new := {c for c, p in pairs if p in reachable} - reachable:
+            reachable.update(new)
+        return reachable
+
+    equipment = at_or_below(BRICK + "Equipment")
+    software = at_or_below(OCO + "SoftwareSignal")
+    derived = at_or_below(OCO + "DerivedSignal")
+    if both := sorted(equipment & software):
+        raise ValueError(f"both equipment and a software signal: {both}")
+    return sorted(
+        (c, p)
+        for c, p in pairs
+        if p in equipment or (p in software and c not in derived)
+    )
+
+
+def ontology_pairs(brick_path=ROOT / "target/ontology/Brick.ttl"):
+    """Read every explicit subclass pair of the two frozen raw files."""
     raw = checked(brick_path, BRICK_SHA256)
     extension = checked(ROOT / "routines/ontology/brick-extension.nt", OCO_SHA256)
     graph = Graph().parse(data=raw, format="turtle")
     graph.parse(data=extension, format="nt")
-    pairs = {
+    return {
         (str(c), str(p))
         for c, pred, p in graph
         if pred == RDFS.subClassOf and isinstance(c, URIRef) and isinstance(p, URIRef)
     }
-    reachable = {BRICK + "Equipment"}
-    while new := {c for c, p in pairs if p in reachable} - reachable:
-        reachable.update(new)
+
+
+def pinned_equipment(brick_path=ROOT / "target/ontology/Brick.ttl"):
+    """Recheck the two frozen raw files using only the ordinary gate inputs."""
     data = encoded(
         {
             "schema": "oce/equipment/v1",
             "brick_sha256": BRICK_SHA256,
             "oco_sha256": OCO_SHA256,
-            "edges": sorted((c, p) for c, p in pairs if p in reachable),
+            "edges": index_pairs(ontology_pairs(brick_path)),
         }
     )
     return verify_index(data)

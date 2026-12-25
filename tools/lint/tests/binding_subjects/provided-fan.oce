@@ -1,0 +1,12 @@
+sequence syn_provided
+derived_from none
+in s : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\",\"component\":\"https://brickschema.org/schema/Brick#Supply_Fan\",\"equipment\":\"https://brickschema.org/schema/Brick#Air_Handling_Unit\",\"name\":\"s\",\"provisional\":false,\"relation\":\"part\",\"sourceUnit\":\"bool\"}")
+in x : Boolean @record("OCE-Point","1","application/json","{\"class\":\"https://w3id.org/open-control/brick#SoftwareSignal\",\"derivation\":{\"computation\":\"Frame continuity that the host computes: true at a frame when the host missed no scheduled frame since the previous one, and false otherwise. No building point supplies it.\",\"inputs\":[]},\"name\":\"x\",\"provisional\":false,\"sourceUnit\":\"bool\"}")
+out result_s : Boolean
+out result_x : Boolean
+block use_s = CDL.Logical.Not
+block use_x = CDL.Logical.Not
+s -> use_s.u
+use_s.y -> result_s
+x -> use_x.u
+use_x.y -> result_x
