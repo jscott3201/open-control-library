@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 980" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" role="img" aria-labelledby="title desc">
   <title id="title">RTU-0002 block graph</title>
-  <desc id="desc">Evaporator fouling detector. split = rat minus sat. expected_split is selected by an exact-integer switch ladder over comp_stage 1 to 4: stage 1 selects base1 8 kelvin, stage 2 selects base2 12 kelvin, stage 3 selects base3 shipped 0 (unmapped), stage 4 selects base4 shipped 0 (unmapped); stage 0 or any code outside 1 to 4 falls through the ladder to unmapped 0. There is no fall-through to another stage baseline. mapped is selected greater than 0 and is published as yStageOk (false means NO_EVAL). denominator is selected when mapped, otherwise a safe 1 kelvin from one. shortfall = expected minus split; ratio = shortfall divided by denominator; ratioHigh = ratio greater than 0.25 (strict). gate = mapped and ratioHigh feeds persist, a TrueDelay of 3600 seconds with delayOnInit true, whose output is yFault.</desc>
+  <desc id="desc">Low cooling capacity detector. split = mat minus sat. expected_split is selected by an exact-integer switch ladder over comp_stage 1 to 4: stage 1 selects base1 8 kelvin, stage 2 selects base2 12 kelvin, stage 3 selects base3 shipped 0 (unmapped), stage 4 selects base4 shipped 0 (unmapped); stage 0 or any code outside 1 to 4 falls through the ladder to unmapped 0. There is no fall-through to another stage baseline. baselineLow is selected less than 1.2 kelvin (strict); mapped is not baselineLow, so 1.2 kelvin counts as mapped, and is published as yStageOk (false means NO_EVAL). denominator is selected when mapped, otherwise a safe 1 kelvin from one. shortfall = expected minus split; ratio = shortfall divided by denominator; ratioHigh = ratio greater than 0.25 (strict). gate = mapped and ratioHigh feeds persist, a TrueDelay of 3600 seconds with delayOnInit true, whose output is yFault.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8590"/>
@@ -10,7 +10,7 @@
   <!-- boundary inputs -->
   <g>
     <rect x="12" y="60" width="120" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
-    <text x="72" y="79" text-anchor="middle" fill="#1e3a8a">rat</text>
+    <text x="72" y="79" text-anchor="middle" fill="#1e3a8a">mat</text>
     <rect x="12" y="120" width="120" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
     <text x="72" y="139" text-anchor="middle" fill="#1e3a8a">sat</text>
     <rect x="12" y="640" width="140" height="30" rx="15" fill="#dbeafe" stroke="#3b82f6"/>
@@ -104,9 +104,13 @@
 
   <!-- evaluability, safe denominator, degradation ratio -->
   <g>
+    <rect x="1030" y="430" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1145" y="450" text-anchor="middle" fill="#24292f" font-weight="bold">baselineLow</text>
+    <text x="1145" y="468" text-anchor="middle" fill="#57606a" font-size="10">Reals.LessThreshold · t = 1.2</text>
+
     <rect x="1030" y="503" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
     <text x="1145" y="523" text-anchor="middle" fill="#24292f" font-weight="bold">mapped</text>
-    <text x="1145" y="541" text-anchor="middle" fill="#57606a" font-size="10">GreaterThreshold · t = 0</text>
+    <text x="1145" y="541" text-anchor="middle" fill="#57606a" font-size="10">Logical.Not</text>
 
     <rect x="735" y="625" width="230" height="48" rx="6" fill="#f6f8fa" stroke="#57606a"/>
     <text x="850" y="645" text-anchor="middle" fill="#24292f" font-weight="bold">one</text>
@@ -174,7 +178,8 @@
     <path d="M 390 594 H 425 V 606 H 466"/>
 
     <path d="M 940 539 H 990 V 192 H 1026"/>
-    <path d="M 990 527 H 1026"/>
+    <path d="M 990 454 H 1026"/>
+    <path d="M 1260 454 H 1280 V 490 H 1010 V 527 H 1026"/>
     <path d="M 990 539 V 572 H 1026"/>
 
     <path d="M 1280 527 V 555 H 1015 V 584 H 1026"/>
@@ -202,7 +207,7 @@
   <circle cx="460" cy="472" r="3" fill="#7d8590"/>
   <circle cx="460" cy="582" r="3" fill="#7d8590"/>
   <circle cx="990" cy="539" r="3" fill="#7d8590"/>
-  <circle cx="990" cy="527" r="3" fill="#7d8590"/>
+  <circle cx="990" cy="454" r="3" fill="#7d8590"/>
   <circle cx="1280" cy="527" r="3" fill="#7d8590"/>
   <circle cx="1295" cy="527" r="3" fill="#7d8590"/>
 
@@ -237,11 +242,11 @@
   <rect x="210" y="730" width="1050" height="180" rx="6" fill="#f6f8fa" stroke="#57606a"/>
   <text x="230" y="758" fill="#24292f" font-weight="bold" font-size="12">Stage table — exact-integer ladder, no fall-through to another stage baseline</text>
   <text x="230" y="782" fill="#24292f" font-size="11">comp_stage = 1 → base1.k = 8 K · 2 → base2.k = 12 K · 3 → base3.k = 0 K (shipped: unmapped) · 4 → base4.k = 0 K (shipped: unmapped)</text>
-  <text x="230" y="804" fill="#24292f" font-size="11">comp_stage = 0 or outside 1–4 → unmapped = 0 K · mapped = selected &gt; 0 (t = 0) ⇒ yStageOk · false ⇒ NO_EVAL, yFault stays false</text>
-  <text x="230" y="826" fill="#24292f" font-size="11">denominator = mapped ? selected : 1.0 K (safe) · ratio = (selected − (rat − sat)) / denominator · ratioHigh: ratio &gt; 0.25 strict</text>
+  <text x="230" y="804" fill="#24292f" font-size="11">comp_stage = 0 or outside 1–4 → unmapped = 0 K · mapped = selected ≥ 1.2 K (not baselineLow) ⇒ yStageOk · false ⇒ NO_EVAL, yFault stays false</text>
+  <text x="230" y="826" fill="#24292f" font-size="11">denominator = mapped ? selected : 1.0 K (safe) · ratio = (selected − (mat − sat)) / denominator · ratioHigh: ratio &gt; 0.25 strict</text>
   <text x="230" y="848" fill="#24292f" font-size="11">gate = mapped ∧ ratioHigh → persist 3600 s, delayOnInit = true → yFault · exactly 25% below baseline is not a fault</text>
   <text x="230" y="870" fill="#24292f" font-size="11">each selectK: u2 ? baseK = u1 : previous rung (u3), select1 u3 = unmapped · stage 3 never reads the stage-1/2 baseline</text>
-  <text x="230" y="895" fill="#57606a" font-size="11">selected = select4.y · split = rat − sat (u1−u2) · shortfall = selected − split · host also requires ≥15 min at stage before trusting split</text>
+  <text x="230" y="895" fill="#57606a" font-size="11">selected = select4.y · split = mat − sat (u1−u2) · shortfall = selected − split · host also requires ≥15 min at stage before trusting split</text>
 
   <text x="1290" y="760" fill="#57606a" font-size="11">yStageOk false ⇒ host reports NO_EVAL</text>
   <text x="1290" y="782" fill="#57606a" font-size="11">yFault false while unmapped carries no meaning</text>

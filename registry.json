@@ -7037,9 +7037,9 @@
       "equipment": "hp",
       "files": [
         {
-          "bytes": 14205,
+          "bytes": 14314,
           "path": "card.md",
-          "sha256": "8ccba9c88dece76754524fd7bbef83b8624a9d77cd949f74518ea4db64012c9e"
+          "sha256": "2c7b626325ef1893841735afa93f6ea7cc8e9ad4a52f364d68177e6588bc4ca9"
         },
         {
           "bytes": 5683,
@@ -9704,9 +9704,9 @@
       "equipment": "rtu",
       "files": [
         {
-          "bytes": 17684,
+          "bytes": 17735,
           "path": "card.md",
-          "sha256": "2ea66fbc6fac4ceec6580a53edaa9929dad19816702da0cee33a56c9b7d25418"
+          "sha256": "4929dd182e878f621c65e52f9517d056469daea76941dba63837f2fae408dab3"
         },
         {
           "bytes": 9423,
@@ -9802,116 +9802,156 @@
       }
     },
     {
-      "content_id": "oce:canon1:711ff6e3117767c55d8c89616acb45386c349c123ea295082128f05e65f18368",
+      "content_id": "oce:canon1:c554ea04094ead971bb35cbd72e861516982d6c0b775132a82f5d8cbd1640a57",
       "derived_from": null,
       "equipment": "rtu",
       "files": [
         {
-          "bytes": 9159,
+          "bytes": 15029,
           "path": "card.md",
-          "sha256": "8ac2f7bd00088e9fca984504369ed92fd6ac57897b792eb46772e35645eba98d"
+          "sha256": "ccff43a0704280dbe78241d3238d6d4a2386a699fda741f0be195b661e25e450"
         },
         {
-          "bytes": 15592,
+          "bytes": 16043,
           "path": "diagram.svg",
-          "sha256": "a388aa8303e1576548d25df8f118e7e365c505c98f61ade2abe3d9fd439c42b5"
+          "sha256": "710062b076e742ac932d3b5411595e1021c224b5abc4487ccc2f8631eb42ee04"
         },
         {
-          "bytes": 38471,
+          "bytes": 39939,
           "path": "graph.cxf.jsonld",
-          "sha256": "412e6c7ee007a24ac142f961c9ca3d45fd81020885f18650f7b967b6ff3232a1"
+          "sha256": "cda6be800abeaf8a4addd4c546a4485dcf20d2a6977f2e276a2503c45418eed3"
         },
         {
-          "bytes": 4514,
+          "bytes": 4619,
           "path": "graph.oce",
-          "sha256": "488d43e8df0ee98a3640b9527aa294c58027adf88486cf6dcaafd6d9c3ad58b0"
+          "sha256": "d0339cc6a3b729a36d0a59a96b7805cb5dfb900a05ff756680515d793e3af9a9"
         },
         {
-          "bytes": 39114,
+          "bytes": 40552,
           "path": "mutants/code_only_eligibility.cxf.jsonld",
-          "sha256": "317fdbc87bcc19624e5ee170225ff221971ddc906d8e2f4b5aea522397f944ea"
+          "sha256": "8d26a9b378b8a03975a299e11a378e47593debc4ce3c8849e9cdb97488e7e74c"
         },
         {
-          "bytes": 2527,
+          "bytes": 2598,
           "path": "mutants/code_only_eligibility.oce",
-          "sha256": "39fc5b04d774fdba1e0c2509f3bd5260b6f72eca99008ac5e091e5f406065d5a"
+          "sha256": "54cb54f59bfbc044e2e6f59df6b40c9904b56a0967c484d34ef82775d053c0c2"
         },
         {
-          "bytes": 36322,
+          "bytes": 37750,
+          "path": "mutants/high_split_also_alarms.cxf.jsonld",
+          "sha256": "306f6647e983e979c9513ef14be8b5d19907e6d694a9d5bd15a886d52a238169"
+        },
+        {
+          "bytes": 2359,
+          "path": "mutants/high_split_also_alarms.oce",
+          "sha256": "71b2814be19d87e227336321d21e0a41bca82734f16aaced0679a16fb459bc6f"
+        },
+        {
+          "bytes": 37760,
           "path": "mutants/inclusive_split_degradation.cxf.jsonld",
-          "sha256": "42f20216fde6d48d008a8b70cca6d5db1d523d5c0274db516af63b721a9ed79f"
+          "sha256": "a066e48f96ed692383c0e28f5019d8322ef2cebeec2cfe6da8bf095683606e60"
         },
         {
-          "bytes": 2290,
+          "bytes": 2361,
           "path": "mutants/inclusive_split_degradation.oce",
-          "sha256": "eb8285f8199b625f0ecb4f4af17511f3664f4c620a4593633306ce0476401564"
+          "sha256": "ebca7e7619c43cbaf5877d9f64c44421b11f25ee98a53649a6987df0adc13cee"
         },
         {
-          "bytes": 36708,
+          "bytes": 38146,
           "path": "mutants/normalize_by_measured_split.cxf.jsonld",
-          "sha256": "9fcb46e817a021429b30d515d8d948632ccde39f773aa8ebe33b9a8f33b5e8fb"
+          "sha256": "de44416cb46398a85163845e7251908b4532800fa2527cecc1f98ad6c5b9ecf5"
         },
         {
-          "bytes": 2320,
+          "bytes": 2391,
           "path": "mutants/normalize_by_measured_split.oce",
-          "sha256": "4cce695baa6f4e024e7d988e9244939d05a416d42d961694b713ba4e72829d1d"
+          "sha256": "0425d1a26998959581205856eaeb321dd35942b3855a7245050599deea5e4858"
         },
         {
-          "bytes": 35360,
-          "path": "mutants/short_fouling_delay.cxf.jsonld",
-          "sha256": "db7286dc54d94a5b3c75c79fdc7da95443576b0faf5b4be665265c805f548883"
+          "bytes": 36798,
+          "path": "mutants/short_alarm_delay.cxf.jsonld",
+          "sha256": "a667b5ba1ac24304e7f974618d5ed7589feda183fc0123c547d560302fa072b9"
         },
         {
-          "bytes": 2244,
-          "path": "mutants/short_fouling_delay.oce",
-          "sha256": "1407791b97005dcdd05329455cd58260d929495f48f81fbbcee99be19a161c94"
+          "bytes": 2315,
+          "path": "mutants/short_alarm_delay.oce",
+          "sha256": "cd9e11412bb4f204d19bd0a8bd007c6aac589b0944a9a6bae1579d9e6c78ce8f"
         },
         {
-          "bytes": 35360,
+          "bytes": 36798,
+          "path": "mutants/shortfall_outside_the_delay.cxf.jsonld",
+          "sha256": "ad6fb83fe36279df9d4eaf09e3ba282d7acacc14870feb516a41610dc7c41925"
+        },
+        {
+          "bytes": 2315,
+          "path": "mutants/shortfall_outside_the_delay.oce",
+          "sha256": "e5d0b63afc11534dcfc19d6027ea0be3e66ff14ccd42ce60e8e1c1af80ce06fc"
+        },
+        {
+          "bytes": 36798,
+          "path": "mutants/stage_ok_outside_the_delay.cxf.jsonld",
+          "sha256": "e20842d1e33c5574913c8b32ffc6f615c26230fa2b220d53dbdc2c178e331f61"
+        },
+        {
+          "bytes": 2315,
+          "path": "mutants/stage_ok_outside_the_delay.oce",
+          "sha256": "80f189429a709f5400d1e4bb3e43d75f2010b531864fec2825bfd6910770e966"
+        },
+        {
+          "bytes": 36798,
           "path": "mutants/stage_two_uses_first_row.cxf.jsonld",
-          "sha256": "3755133d24fa4290b4b1adb73cb094b1edf3b1f3e37ec87df6a38e3bb9e13b64"
+          "sha256": "8ba25eef4629e4d795b84f5b0a529424518a8d5dfd513f693ab57bd270e00242"
         },
         {
-          "bytes": 2244,
+          "bytes": 2315,
           "path": "mutants/stage_two_uses_first_row.oce",
-          "sha256": "b0bda482752ff8e9409c5a173cc104b9e889cea038a67e3d9993f001c2544a8c"
+          "sha256": "ec456b2f21d6a0cec187ddfb190502117733189e35733afe2b02852c7b526fbe"
         },
         {
-          "bytes": 34340,
+          "bytes": 36798,
+          "path": "mutants/temperatures_swapped.cxf.jsonld",
+          "sha256": "c39caf6b643bd8b9b98821ec7cb671237b4b5e32d3058816045b9ac0ac334289"
+        },
+        {
+          "bytes": 2315,
+          "path": "mutants/temperatures_swapped.oce",
+          "sha256": "2130d8206815191fdc0aac5333c37cf716fea6611fc37d51170e1ae61863907d"
+        },
+        {
+          "bytes": 35778,
           "path": "mutants/unmapped_is_stage_one.cxf.jsonld",
-          "sha256": "c6bdf136c28eb1355d138cea7a2168fb7d598ccca2b6d7314b31208a2e090dd0"
+          "sha256": "90bdcba2b0974aaab1cf7030ec44866f339157a1d05b02f614e1cf1fd23c1626"
         },
         {
-          "bytes": 2188,
+          "bytes": 2259,
           "path": "mutants/unmapped_is_stage_one.oce",
-          "sha256": "6255bda0494988fb894a25d6cfaf93533bb5e1889ed4a2c3d4cb5ba198463f66"
+          "sha256": "72c9f667e4606fbdbcd0c56252c7998ff727662738b12718f9cd3fbceb3b1fcb"
         },
         {
-          "bytes": 16768,
+          "bytes": 22601,
           "path": "receipt.json",
-          "sha256": "51cb0da4ca21459bec007dcbb5219876e3dea1acf15f5ad27b49d93ce2c94713"
+          "sha256": "957c13840eef014675f7010582175c76740c3260f14a0e247b4f7dfd60d13049"
         },
         {
-          "bytes": 17174,
+          "bytes": 22516,
           "path": "vectors.json",
-          "sha256": "724038272759378df74bb0f8777ab2788a9c8968feb93ec68a003634b0038838"
+          "sha256": "272474eda98b4cb8ce38b173a742498da66b726a44f1763d993db0e3104d7066"
         }
       ],
       "g36": null,
       "id": "RTU-0002",
       "kind": "fault",
       "method": "statistical",
-      "name": "Evaporator coil fouling — reduced temperature split",
+      "name": "Low cooling capacity",
       "path": "faults/rtu/RTU-0002",
       "status": "verified",
       "verified": {
-        "content_id": "oce:canon1:711ff6e3117767c55d8c89616acb45386c349c123ea295082128f05e65f18368",
+        "content_id": "oce:canon1:c554ea04094ead971bb35cbd72e861516982d6c0b775132a82f5d8cbd1640a57",
         "engine_version": "0.13.0",
         "mutants": {
-          "caught": 6,
-          "total": 6
+          "caught": 10,
+          "total": 10
         },
-        "spec_id": "spec:fnv1a128:58bd92ec6de3c39779a539796a52b866"
+        "spec_id": "spec:fnv1a128:4c1cf1c676ea5cad21aff221ec3faa0e"
       }
     },
     {
@@ -9920,9 +9960,9 @@
       "equipment": "rtu",
       "files": [
         {
-          "bytes": 10145,
+          "bytes": 10193,
           "path": "card.md",
-          "sha256": "8b0e211cbb16c9030d360298cb239af00641d91bc20df01589f6cd992dc15b9a"
+          "sha256": "7ea24453b1c5e37b3dcae2c8c3fde63556b855756520d9535347d0c0b9c2f668"
         },
         {
           "bytes": 7478,
@@ -10302,9 +10342,9 @@
       "equipment": "rtu",
       "files": [
         {
-          "bytes": 23204,
+          "bytes": 23183,
           "path": "card.md",
-          "sha256": "97b1ec9458ffcefaf054712002f77e99dbe090f46135a5d7c999b673498f802f"
+          "sha256": "f3e663f4d0fb58e39bae8a5e0bb19059e1ff7f653ca486dd875c07bf074dc40f"
         },
         {
           "bytes": 7432,
@@ -10538,9 +10578,9 @@
       "equipment": "rtu",
       "files": [
         {
-          "bytes": 19695,
+          "bytes": 19741,
           "path": "card.md",
-          "sha256": "8d9ea49df877c64652bba91277da9c13d344da81662e6d3686ce8cd4a9ad01eb"
+          "sha256": "daedd197253d9d7afd4dbb34be4653275d49dbdf4f4cfb8a91735f7a33e1ebd8"
         },
         {
           "bytes": 2637,

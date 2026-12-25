@@ -134,8 +134,8 @@ def prove(oce: Path, runner: Path) -> None:
         "subjects": 664,
         "tuples": 936,
         "mixed": 9,
-        False: 220,
-        True: 136,
+        False: 219,
+        True: 137,
         None: 308,
     }:
         raise ValueError(f"unexpected coverage: {counts}")
@@ -143,7 +143,7 @@ def prove(oce: Path, runner: Path) -> None:
         "transport: 143 bundles, 664 subjects, 936 tuples through author and loaded export"
     )
     print(
-        "projection: 220 confirmed, 136 provisional, 308 unspecified; 9 mixed controls"
+        "projection: 219 confirmed, 137 provisional, 308 unspecified; 9 mixed controls"
     )
 
 

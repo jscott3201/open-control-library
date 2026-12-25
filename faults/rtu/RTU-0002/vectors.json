@@ -14,7 +14,7 @@
       "description": "Normalizes by measured rather than commissioned split (bounded below by 1 K)."
     },
     {
-      "path": "mutants/short_fouling_delay.cxf.jsonld",
+      "path": "mutants/short_alarm_delay.cxf.jsonld",
       "description": "Shortens the hour to 55 minutes (one sample early)."
     },
     {
@@ -28,14 +28,30 @@
     {
       "path": "mutants/code_only_eligibility.cxf.jsonld",
       "description": "Treats all four stage codes as commissioned without checking their baselines."
+    },
+    {
+      "path": "mutants/temperatures_swapped.cxf.jsonld",
+      "description": "Subtracts mixed air from supply air."
+    },
+    {
+      "path": "mutants/high_split_also_alarms.cxf.jsonld",
+      "description": "Alarms on a split too far from the baseline in either direction."
+    },
+    {
+      "path": "mutants/stage_ok_outside_the_delay.cxf.jsonld",
+      "description": "Tests the mapped stage after the hour, so time with no mapped stage counts toward it."
+    },
+    {
+      "path": "mutants/shortfall_outside_the_delay.cxf.jsonld",
+      "description": "Tests the shortfall after the hour, so healthy running time counts toward it."
     }
   ],
   "scenarios": [
     {
       "name": "stage1_healthy",
-      "description": "Stage 1 at its 8 °C baseline split (rat 24 → sat 16): zero degradation, evaluable",
+      "description": "Stage 1 at its 8 °C baseline split (mat 24 → sat 16): zero degradation, evaluable",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 16.0,
         "Stages_Status__Compressor": 1
       },
@@ -45,10 +61,10 @@
       ]
     },
     {
-      "name": "stage1_fouled",
-      "description": "Stage 1 split collapsed to 5.5 °C (rat 24 → sat 18.5) = 31% below baseline; alarms after alarm_delay",
+      "name": "stage1_low_capacity",
+      "description": "Stage 1 gives a 5.5 °C split (mat 24 → sat 18.5), 31% below baseline, as after a refrigerant loss; alarms after alarm_delay",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 18.5,
         "Stages_Status__Compressor": 1
       },
@@ -60,9 +76,9 @@
     },
     {
       "name": "stage2_healthy",
-      "description": "Stage 2 at its 12 °C baseline split (rat 26 → sat 14): zero degradation",
+      "description": "Stage 2 at its 12 °C baseline split (mat 26 → sat 14): zero degradation",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 26.0,
+        "Mixed_Air_Temperature_Sensor": 26.0,
         "Supply_Air_Temperature_Sensor": 14.0,
         "Stages_Status__Compressor": 2
       },
@@ -75,7 +91,7 @@
       "name": "stage1_split_7_is_healthy",
       "description": "Baseline selection, low side: a 7 °C split at stage 1 is 12.5% below the 8 °C baseline and clears. Against the stage-2 baseline the same split would read 42% degraded, so this pins that stage 1 selects only its own baseline",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 17.0,
         "Stages_Status__Compressor": 1
       },
@@ -84,10 +100,10 @@
       ]
     },
     {
-      "name": "stage2_split_7_is_fouled",
-      "description": "Baseline selection, high side: the identical 7 °C split at stage 2 is 42% below the 12 °C baseline and alarms — two compressors' worth of capacity producing one stage's worth of cooling",
+      "name": "stage2_split_7_is_low_capacity",
+      "description": "Baseline selection, high side: the identical 7 °C split at stage 2 is 42% below the 12 °C baseline and alarms — two stages commanded and about one stage's worth of cooling, as when the second does not run",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 17.0,
         "Stages_Status__Compressor": 2
       },
@@ -99,9 +115,9 @@
     },
     {
       "name": "stage0_not_evaluable",
-      "description": "Compressor off: rat and sat are equal because no coil is running and no stage is selected (the graph divides by a safe 1 K placeholder). yStageOk is false, so yFault stays down and the host reports NO_EVAL rather than healthy",
+      "description": "Compressor off: mat and sat are equal because no coil is running and no stage is selected (the graph divides by a safe 1 K placeholder). yStageOk is false, so yFault stays down and the host reports NO_EVAL rather than healthy",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 24.0,
         "Stages_Status__Compressor": 0
       },
@@ -112,9 +128,9 @@
     },
     {
       "name": "stage3_not_evaluable",
-      "description": "Stage 3 ships unmapped (base3.k = 0). A 4 K split would be degraded against the stage-1 baseline, but no positive row is selected: both outputs stay false.",
+      "description": "Stage 3 ships unmapped (base3.k = 0, under the least baseline of 1.2 K). A 4 K split would be degraded against the stage-1 baseline, but no mapped row is selected: both outputs stay false.",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 20.0,
         "Stages_Status__Compressor": 3
       },
@@ -127,7 +143,7 @@
       "name": "edge_degradation_equals_threshold",
       "description": "Threshold edge: a 6 °C split at stage 1 is exactly 25% below baseline; the comparison is strict, so no fault",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 18.0,
         "Stages_Status__Compressor": 1
       },
@@ -139,7 +155,7 @@
       "name": "edge_degradation_just_over_threshold",
       "description": "Threshold edge: a 5.9 °C split at stage 1 is 26.25% below baseline and clears the strict comparison, alarming after alarm_delay",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 18.1,
         "Stages_Status__Compressor": 1
       },
@@ -150,9 +166,9 @@
     },
     {
       "name": "transient_low_split_never_alarms",
-      "description": "The split dips to 5.5 °C for 1800 s — a brief capacity loss such as a head-pressure control step or a momentary airflow disturbance — and recovers before alarm_delay elapses; the timer resets",
+      "description": "The split dips to 5.5 °C for 1800 s — a brief capacity loss such as a head-pressure control step — and recovers before alarm_delay elapses; the timer resets",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 16.0 },
           { "t": 900, "value": 18.5 },
@@ -168,7 +184,7 @@
       "name": "stage_change_restarts_persistence",
       "description": "A 7 °C split that is healthy on stage 1 begins to exceed the degradation threshold when the unit stages up at t = 1800 s; the full 60 min runs from the stage change, not from the start of the low split",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 17.0,
         "Stages_Status__Compressor": [
           { "t": 0, "value": 1 },
@@ -181,10 +197,10 @@
       ]
     },
     {
-      "name": "fault_clears_after_coil_cleaning",
-      "description": "Stage-1 fouling alarms at 3600 s; the split returns to 8 °C at t = 5400 s (filter changed, coil washed) and the alarm drops on that tick",
+      "name": "fault_clears_after_repair",
+      "description": "A stage-1 shortfall alarms at 3600 s; the split returns to 8 °C at t = 5400 s (leak repaired, charge corrected) and the alarm drops on that tick",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": [
           { "t": 0, "value": 18.5 },
           { "t": 5400, "value": 16.0 }
@@ -201,7 +217,7 @@
       "name": "compressor_stop_forces_no_eval",
       "description": "A matured stage-1 fault is not reported as cleared when the compressor stops: yStageOk goes false at t = 5400 s and yFault drops with it, which is NO_EVAL, not a repair",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 18.5,
         "Stages_Status__Compressor": [
           { "t": 0, "value": 1 },
@@ -220,7 +236,7 @@
       "name": "default_stage4_not_evaluable",
       "description": "Stage 4 ships unmapped (base4.k = 0): a 4 °C split at stage 4 with no commissioned baseline is NO_EVAL (yStageOk false, yFault false), never evaluated against stage 1",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 20.0,
         "Stages_Status__Compressor": 4
       },
@@ -233,7 +249,7 @@
       "name": "stage_negative_not_evaluable",
       "description": "comp_stage = -1 is outside the commissioned 1–4 table: NO_EVAL even at zero split",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 24.0,
         "Stages_Status__Compressor": -1
       },
@@ -246,7 +262,7 @@
       "name": "stage5_out_of_range_not_evaluable",
       "description": "comp_stage = 5 is above the supported 1–4 table: NO_EVAL, no extrapolated baseline",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 20.0,
         "Stages_Status__Compressor": 5
       },
@@ -259,7 +275,7 @@
       "name": "stage99_out_of_range_not_evaluable",
       "description": "comp_stage = 99 is far outside the commissioned 1–4 table: NO_EVAL",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 20.0,
         "Stages_Status__Compressor": 99
       },
@@ -272,7 +288,7 @@
       "name": "mapped_stage_change_keeps_continuous_degradation",
       "description": "A constant 5 K split is degraded against both 8 K and 12 K. Staging up halfway through the hour preserves elapsed time; the fault matures at 3600 s from the first degraded sample.",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 19.0,
         "Stages_Status__Compressor": [
           { "t": 0, "value": 1 },
@@ -289,7 +305,7 @@
       "name": "mapped_stage_change_clears_and_restarts_delay",
       "description": "At a 7 K split the stage-2 fault matures at 3600 s. Stage 1 is still evaluable but no longer degraded, so switching at 4200 s clears it on that tick. Returning to stage 2 at 4500 s requires a new full hour, until 8100 s.",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 17.0,
         "Stages_Status__Compressor": [
           { "t": 0, "value": 2 },
@@ -309,7 +325,7 @@
       "name": "unmapped_stage_interrupts_degradation",
       "description": "A 5 K split stays low throughout. Stage 1 matures at 3600 s; selecting the uncommissioned stage 3 at 4200 s makes both outputs false. Stage 2 at 4500 s is evaluable immediately, but the fault must mature again at 8100 s.",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 19.0,
         "Stages_Status__Compressor": [
           { "t": 0, "value": 1 },
@@ -331,7 +347,7 @@
       "name": "stage1_split_one_sat_ulp_below_boundary",
       "description": "At stage 1, move SAT one binary64 step from its equality value of 18 °C: the measured split is just below the 75% baseline boundary.",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 18.000000000000004,
         "Stages_Status__Compressor": 1
       },
@@ -345,7 +361,7 @@
       "name": "stage1_split_one_sat_ulp_above_boundary",
       "description": "At stage 1, move SAT one binary64 step from its equality value of 18 °C: the measured split is just above the 75% baseline boundary.",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 17.999999999999996,
         "Stages_Status__Compressor": 1
       },
@@ -357,7 +373,7 @@
     {
       "name": "stage2_exact_degradation_threshold",
       "description": "A 9 K split at stage 2 is exactly 25% below 12 K. The row is evaluable and the strict shortfall predicate remains false.",
-      "inputs": { "Return_Air_Temperature_Sensor": 26.0, "Supply_Air_Temperature_Sensor": 17.0, "Stages_Status__Compressor": 2 },
+      "inputs": { "Mixed_Air_Temperature_Sensor": 26.0, "Supply_Air_Temperature_Sensor": 17.0, "Stages_Status__Compressor": 2 },
       "expect": [
         { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
@@ -367,7 +383,7 @@
       "name": "stage2_split_one_sat_ulp_below_boundary",
       "description": "At stage 2, move SAT one binary64 step from its equality value of 17 °C: the measured split is just below the 75% baseline boundary.",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 26.0,
+        "Mixed_Air_Temperature_Sensor": 26.0,
         "Supply_Air_Temperature_Sensor": 17.000000000000004,
         "Stages_Status__Compressor": 2
       },
@@ -381,13 +397,114 @@
       "name": "stage2_split_one_sat_ulp_above_boundary",
       "description": "At stage 2, move SAT one binary64 step from its equality value of 17 °C: the measured split is just above the 75% baseline boundary.",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 26.0,
+        "Mixed_Air_Temperature_Sensor": 26.0,
         "Supply_Air_Temperature_Sensor": 16.999999999999996,
         "Stages_Status__Compressor": 2
       },
       "expect": [
         { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "hot_day_30_percent_outdoor_air_stage2_healthy",
+      "description": "Healthy unit at 38 °C outdoors and 24 °C return with 30% outdoor air: mixed air is 28.2 °C and stage 2 takes out its full 12 K. Return minus supply would read 7.8 K, 35% short",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 28.2,
+        "Supply_Air_Temperature_Sensor": 16.2,
+        "Stages_Status__Compressor": 2
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "hot_day_15_percent_outdoor_air_stage1_healthy",
+      "description": "The same day on stage 1 with 15% outdoor air: mixed air is 26.1 °C and the coil takes out its full 8 K. Return minus supply would read 5.9 K, 26% short",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 26.1,
+        "Supply_Air_Temperature_Sensor": 18.1,
+        "Stages_Status__Compressor": 1
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "weak_coil_while_economizing",
+      "description": "10 °C outdoors, 24 °C return, 60% outdoor air: mixed air is 15.6 °C and stage 2 takes out 5 K of its 12 K, 58% short. Return minus supply would read 13.4 K and hide it",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 15.6,
+        "Supply_Air_Temperature_Sensor": 10.6,
+        "Stages_Status__Compressor": 2
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 9000, "equals": true }
+      ]
+    },
+    {
+      "name": "low_airflow_raises_the_split_stage2",
+      "description": "Low airflow, as from a loaded filter: supply air at 9 °C from 24 °C mixed air is a 15 K split, 25% above the stage-2 baseline. The rule does not detect low airflow and stays silent",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 24.0,
+        "Supply_Air_Temperature_Sensor": 9.0,
+        "Stages_Status__Compressor": 2
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "low_airflow_raises_the_split_stage1",
+      "description": "Low airflow on stage 1: an 11 K split is 37.5% above the 8 K baseline, further from it than the threshold but on the other side. Silent",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 24.0,
+        "Supply_Air_Temperature_Sensor": 13.0,
+        "Stages_Status__Compressor": 1
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "running_stage_gives_no_cooling",
+      "description": "Stage 1 is on and its compressor pumps nothing: supply air leaves 0.5 K warmer than mixed air, from fan heat. The shortfall is over 100% and alarms after alarm_delay",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 24.0,
+        "Supply_Air_Temperature_Sensor": 24.5,
+        "Stages_Status__Compressor": 1
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 9000, "equals": true }
+      ]
+    },
+    {
+      "name": "time_without_a_mapped_stage_does_not_count",
+      "description": "Compressor off for an hour with 1 K of fan heat, which reads as a shortfall against the unmapped row. Stage 1 starts at 3600 s with a 5 K split: the full hour runs from there, not from the start",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 24.0,
+        "Supply_Air_Temperature_Sensor": [
+          { "t": 0, "value": 25.0 },
+          { "t": 3600, "value": 19.0 }
+        ],
+        "Stages_Status__Compressor": [
+          { "t": 0, "value": 0 },
+          { "t": 3600, "value": 1 }
+        ]
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yStageOk", "from_s": 3600, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 6900, "equals": false },
+        { "output": "yFault", "from_s": 7200, "to_s": 9000, "equals": true }
       ]
     }
   ]

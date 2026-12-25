@@ -1,0 +1,22 @@
+--- graph.oce
++++ graph.oce
+@@ -23,8 +23,7 @@
+ block stage4 = CDL.Integers.Equal
+ block base4 = CDL.Reals.Sources.Constant(k = 1.1999999999999997)
+ block select4 = CDL.Reals.Switch
+-block baselineLow = CDL.Reals.LessThreshold(t = 1.2)
+-block mapped = CDL.Logical.Not
++block mapped = CDL.Reals.GreaterThreshold(t = 1.2)
+ block one = CDL.Reals.Sources.Constant(k = 1.0)
+ block denominator = CDL.Reals.Switch
+ block shortfall = CDL.Reals.Subtract
+@@ -54,8 +53,7 @@
+ base4.y -> select4.u1
+ stage4.y -> select4.u2
+ select3.y -> select4.u3
+-select4.y -> baselineLow.u
+-baselineLow.y -> mapped.u
++select4.y -> mapped.u
+ select4.y -> denominator.u1
+ mapped.y -> denominator.u2
+ one.y -> denominator.u3

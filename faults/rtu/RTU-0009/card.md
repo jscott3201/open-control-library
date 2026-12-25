@@ -109,8 +109,8 @@ never fires it: high lift with normal subcooling is RTU-0007's finding.
 1. Charge added on a no-cooling call whose real fault was air-side. The rooftop
    failure path: a loaded filter or a fouled condenser presents as a pressure
    complaint, gauges go on, gas goes in, and the original fault is still there
-   underneath the overcharge. Read RTU-0002 and RTU-0007 over the same period
-   before touching the charge
+   underneath the overcharge. Check the filter and read RTU-0007 over the same
+   period before touching the charge. RTU-0002 does not detect low airflow
 2. Charged by pressure rather than by weight, or topped up for several summers
    with no leak ever found. A factory-charged packaged unit's target is the
    nameplate weight, and with no field line set there is no length adder to

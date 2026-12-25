@@ -130,8 +130,8 @@ delays.
    the low-pressure switch does the cycling
 4. Defective run capacitor: the compressor stalls on start and drops out on
    thermal overload
-5. Iced or fouled evaporator coil starving the suction side (RTU-0002 sees the
-   same coil from the airside)
+5. Iced or fouled evaporator coil starving the suction side. RTU-0002 does not
+   detect a blocked coil: low airflow raises the temperature drop it watches
 6. Control board or contactor fault chattering the compressor output
 
 ## Energy Impact
@@ -273,6 +273,6 @@ playbook — thermostat differential, then charge, then the run capacitor —
 confirming resolution at fewer than 6 starts/hr with a 5-minute minimum on-time
 over 48 hours. The one remote check worth doing before the truck roll is
 diagnosis 1: if the cooling call is satisfied within a minute or two of every
-start, widen the differential. Firing together with RTU-0002 points at the
-coil rather than the controls (diagnosis 5); firing alone points at the
-differential or the charge.
+start, widen the differential. RTU-0002 reports low cooling capacity only after
+an unbroken hour of cooling, so its silence says nothing about a unit whose only
+compressor cycles.

@@ -311,17 +311,17 @@ class BindingEvidence(unittest.TestCase):
     def test_baseline_transcription_locks(self):
         self.assertEqual(
             digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
-            "b58b69289cbb582320888a251fdec06e5693b5f005ea0d6db5608ed4c2fcdf1f",
+            "eb5a2ad34e8db1400cfd4dafce726e2e6d7a977af78ea533c117a691cf8fdae9",
         )
         self.assertEqual(
             digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
-            "a6008de665c7e3f32f6b623773c0e49faca0dcf7fe50196c84a61b0edcd698d2",
+            "0d59583d906cdf7f1b36339679ec1c17e952db969aec99bf89141fc311212b8c",
         )
 
     def test_pinned_sources(self):
         self.assertEqual(
             digest((ROOT / "registry.json").read_bytes()),
-            "9d4e17ad58e9c9103e5097e5b3d6e4e87c53571b2d3ea229a84fbe59f2eec999",
+            "689470b04e15e987b2a717681db65a1700870d806024f189eb53df26ef170bcf",
         )
         paths = sorted(
             [
@@ -334,7 +334,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(listing.encode()),
-            "a11a059fbb0d142ded9623c14e811c2d7d9ec83897af1b6f86e00058e471da2b",
+            "6e1f7637a6d1701fe9b54543751123755cf0b645c1f5c4dd16dc383da3078ea0",
         )
         for b in read_json("registry.json")["bundles"]:
             for f in b["files"]:
@@ -476,7 +476,7 @@ class BindingEvidence(unittest.TestCase):
                             )
                     self.assertEqual(node["S231:isOfDataType"]["@id"], "S231:" + kind)
         self.assertEqual(len(definitions), 179)
-        self.assertEqual(flags, {False: 220, True: 136, None: 19})
+        self.assertEqual(flags, {False: 219, True: 137, None: 19})
         self.assertEqual(
             imports,
             {
@@ -487,8 +487,8 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(
             outcomes,
             {
-                ("fault", "determinate"): 202,
-                ("fault", "insufficient"): 173,
+                ("fault", "determinate"): 201,
+                ("fault", "insufficient"): 174,
                 ("routine", "insufficient"): 9,
             },
         )

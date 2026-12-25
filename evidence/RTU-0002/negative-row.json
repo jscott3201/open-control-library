@@ -7,9 +7,9 @@
   "scenarios": [
     {
       "name": "commissioned_negative_baseline_row_not_evaluable",
-      "description": "A commissioned base3.k = -4 row is nonpositive and therefore unmapped: stage 3 is NO_EVAL with yFault held false; the safe denominator keeps the division finite but gated",
+      "description": "A commissioned base3.k = -4 row is below the least baseline of 1.2 K and therefore unmapped: stage 3 is NO_EVAL with yFault held false; the safe denominator keeps the division finite but gated",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 24.0,
+        "Mixed_Air_Temperature_Sensor": 24.0,
         "Supply_Air_Temperature_Sensor": 20.0,
         "Stages_Status__Compressor": 3
       },

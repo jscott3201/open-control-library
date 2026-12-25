@@ -16,10 +16,10 @@ difference by rerunning a writer.
 
 | Baseline | Bundles | Determinate | Insufficient | Incompatible | Ambiguous | Eligible |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Verified faults | 141 | 202 | 173 | 0 | 0 | 45 |
+| Verified faults | 141 | 201 | 174 | 0 | 0 | 45 |
 | Reference routines | 2 | 0 | 9 | 0 | 0 | 0 |
 
-The 173 include 136 provisional, 19 unspecified and 18 confirmed uses
+The 174 include 137 provisional, 19 unspecified and 18 confirmed uses
 without a cited quantity. Missing recipes are additional diagnostics on 49
 uses, not additional inputs. The plans describe offline selection only.
 
@@ -509,6 +509,18 @@ alone: the cards changed and no CXF did. What the pinned Engine reads moved with
 digest moved with the card bytes it lists; no content ID did. Every other request is byte-identical, and
 so are all 165 answer bodies (the baseline answer digest is still `a6008de6`) and the provided controls.
 
+For #363, which makes RTU-0002 read mixed air instead of return air, the script reproduced every
+committed lock on base `78ad9f4e`. This change also moves one answer, which the
+[next section](#re-freezes) records. On the branch RTU-0002's `base` request moved in `cxf_sha256`,
+in the site facts of the replaced point and in all three sources. The `base` requests of the other
+ten rtu rules moved on `d`, because the `Stages_Status__Compressor` row's `notes` in the rtu
+dictionary name the new limit. RTU-0001, RTU-0003, RTU-0007 and RTU-0009 also moved on `c`, and
+HP-0001 on `c` alone: their cards described RTU-0002 as it was before. The 12 envelopes, the
+registry digest and the dictionary listing digest moved with them. Every other request is
+byte-identical, and so are the other 164 answer bodies and the provided controls. The baseline
+answer digest is now
+`0d59583d`.
+
 ## Re-freezes
 
 A mapping review under
@@ -574,6 +586,14 @@ copy the two rows from AHU-0031, so 28 of their rows move from `T?` to `C+`
 with no change to `private/fan.txt`. The other 8 site answers, the nine routine
 rows and the 88 detached controls are byte-identical.
 
+For #363 the owner's decision on the issue replaced an input of RTU-0002. No mapping was reviewed
+and no form of a use changed, so the table has no row for it. Key 121 (`C+`) left the rule and key
+119 (`T?`) entered. The new row is the one that RTU-0003, RTU-0005 and RTU-0006 already had, copied
+by hand before the binder ran on it. An independent reader then derived it without seeing it and
+[cleared it on the issue](https://github.com/jscott3201/open-control-library/issues/363#issuecomment-8075180417),
+after that run and not before it. The determinate uses go from 202 to 201 and the insufficient
+ones from 173 to 174. No plan changes: RTU-0002 was not eligible before, because of key 127.
+
 ## Reproduce the freeze
 
 In the gate Python environment with the pinned `target/ontology/Brick.ttl`
@@ -591,9 +611,9 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `df638bd3aec4aa7b2b6b82575d41ba70a93cae99be0568f38b904223f154259e` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `d94925922ab42cc0e4150b97f90039695c0f0c6f6d693346429de268d6682f19` |
-| 165 private answer envelopes | `dbbee90fab86ff3b7b8e9c30bee5863de8c3ddfa929c151de56e22fd1d63dd2f` |
+| 165 complete requests, as frozen | `047b6c2651f4294a8680217d85f1719d3c67e7c8770e6ac261f6947190215b84` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `247e0ea9456620691c38729bb31cf7bf5aed9a3a7c9fccbaf092e5a980e2a81b` |
+| 165 private answer envelopes | `371409eadd2e13a8969239432e929bcd718118701f03fb2e0489e44b78954422` |
 | 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
 | Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 

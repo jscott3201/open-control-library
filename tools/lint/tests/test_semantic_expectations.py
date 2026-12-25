@@ -68,7 +68,7 @@ class SemanticSourceTests(unittest.TestCase):
         claims = [json.loads(s.records[0][3]) for s in points]
         self.assertEqual(
             Counter(p.get("provisional") for p in claims),
-            {False: 220, True: 136, None: 19},
+            {False: 219, True: 137, None: 19},
         )
         self.assertEqual(
             Counter(
