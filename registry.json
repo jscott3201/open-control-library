@@ -11526,9 +11526,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 10762,
+          "bytes": 10797,
           "path": "card.md",
-          "sha256": "ed4be38138dc18e698a3995a6edbd22721be0af177cb13af6f264a7edffda754"
+          "sha256": "7217370bfe82d260a278da326925ad20192de4ec3782ae13c5263a5afd294da5"
         },
         {
           "bytes": 3484,
@@ -11609,9 +11609,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 11601,
+          "bytes": 11700,
           "path": "card.md",
-          "sha256": "ac87b86b58e72f588e4e7576906939ae9361a36e2a40a9b74faefb6c3fb155ad"
+          "sha256": "c12163b54b239a242bcc2cec1999a7803270086be18963f00c62775ae4cd0f19"
         },
         {
           "bytes": 3019,
@@ -11697,79 +11697,199 @@
       }
     },
     {
-      "content_id": "oce:canon1:e3190d4acb691ef5d4f03be6d40f113edcc55cb66a33d351974df1a1be5ac416",
+      "content_id": "oce:canon1:398fb6eb0f1376f8a09a59bf2cf52eed0e5742ab101b5fdf5ce3c47735527463",
       "derived_from": null,
       "equipment": "vav",
       "files": [
         {
-          "bytes": 10100,
+          "bytes": 13237,
           "path": "card.md",
-          "sha256": "e6a766607f680ac33879889f83b7c546136cc9cd758ebb69eef9f433a6d579eb"
+          "sha256": "54fc1658f33f22e72b3b2e0d979cec4ef07c20e712d56f3f0f3d9de0ce47490d"
         },
         {
-          "bytes": 4650,
+          "bytes": 4978,
           "path": "diagram.svg",
-          "sha256": "b451076aa49cb4d084cd304f80843da314df6791b9bfa4facdf4a8a428ae0d1f"
+          "sha256": "d960474d8e6861dc650ee9ec1348f5ba784cbdf49048733ac4c25d06c619af95"
         },
         {
-          "bytes": 17174,
+          "bytes": 17187,
           "path": "graph.cxf.jsonld",
-          "sha256": "63b180e9224c4c58a78a279e9952e8f2163974f0d8481e4c9e945cf7aa93bf25"
+          "sha256": "122323181bc0aaa1b913b46d06c1a5e3ee4f003a1721904ee5c22af4127bfb8f"
         },
         {
-          "bytes": 3746,
+          "bytes": 3759,
           "path": "graph.oce",
-          "sha256": "bdff92562ded6fd1429fc7ee75ee64180a3ea7a767cc9beb98641dda132ab716"
+          "sha256": "464bec28586a857e5c33e75e9b4bfe07bce4a33426cf7fccf86fc09c4a026227"
         },
         {
-          "bytes": 14542,
+          "bytes": 17277,
+          "path": "mutants/alarm_held_after_condition_ends.cxf.jsonld",
+          "sha256": "dd3d6b821c66ef74961b6b3debaea9e42fa462ddbc6db148089e7d783b4c5f43"
+        },
+        {
+          "bytes": 1222,
+          "path": "mutants/alarm_held_after_condition_ends.oce",
+          "sha256": "603db2cfd55938e44982589bcf03ffe566767069c87b47c235a6919b6de62eab"
+        },
+        {
+          "bytes": 13494,
+          "path": "mutants/cooling_edge_after_timer.cxf.jsonld",
+          "sha256": "3079a44b164077655edd1a057facfc0673af640153a292d37936bad8d7d390a3"
+        },
+        {
+          "bytes": 999,
+          "path": "mutants/cooling_edge_after_timer.oce",
+          "sha256": "b0a4ff0d04eab5d3ed7b60c49059a1a0c1a2439c5bc0fd1c76f75617e03df335"
+        },
+        {
+          "bytes": 14826,
+          "path": "mutants/cooling_edge_from_middle_of_setpoints.cxf.jsonld",
+          "sha256": "c515abc7b44607a798557ae6026026b3b0be9611a88a9fb1c98a386f06242304"
+        },
+        {
+          "bytes": 1105,
+          "path": "mutants/cooling_edge_from_middle_of_setpoints.oce",
+          "sha256": "a4e390c3feb720465f136b8501f383f8d8e636b0e39b2eadb60b189d216f9e36"
+        },
+        {
+          "bytes": 13880,
+          "path": "mutants/cooling_edge_with_hysteresis.cxf.jsonld",
+          "sha256": "75a36df0f76917f044b9540da3eb69f97a98334d1912c2cc5f6e68de24ae0300"
+        },
+        {
+          "bytes": 1009,
+          "path": "mutants/cooling_edge_with_hysteresis.oce",
+          "sha256": "c0ec9e384f75fa4e64dd9205d5446d83dfffde9fdd98c64b2e032f39bec028ba"
+        },
+        {
+          "bytes": 13494,
+          "path": "mutants/heating_edge_after_timer.cxf.jsonld",
+          "sha256": "6bffdf69228d13fb372abf0441de8325bf781bb30a6194d2b0eeceaa3342d2cd"
+        },
+        {
+          "bytes": 999,
+          "path": "mutants/heating_edge_after_timer.oce",
+          "sha256": "303fdc7292d6e7d8fc4afd69b0e6f318eb87a2a46ae6b29ef39f0d8ac4d046bf"
+        },
+        {
+          "bytes": 13494,
+          "path": "mutants/heating_edge_at_setpoint.cxf.jsonld",
+          "sha256": "e5e547d0fa42dc849dc18aaf5448e8d6bf065ef03811c4b2ae0a1a9b1396264a"
+        },
+        {
+          "bytes": 999,
+          "path": "mutants/heating_edge_at_setpoint.oce",
+          "sha256": "b9a7072cc0df83807978e515ddfb5fc59fd5585cac0b5d1a4f3e8bdebd48c96c"
+        },
+        {
+          "bytes": 13495,
+          "path": "mutants/heating_edge_below_setpoint.cxf.jsonld",
+          "sha256": "2368e893590b043f41a5c54dddd5065e5ea62fe78bcd364a57d3821b8927231a"
+        },
+        {
+          "bytes": 1000,
+          "path": "mutants/heating_edge_below_setpoint.oce",
+          "sha256": "c0e4328c31149209553d5569395eee94627671b3e41f1e1c5f785ce6ddb8ceaf"
+        },
+        {
+          "bytes": 14827,
+          "path": "mutants/heating_edge_from_middle_of_setpoints.cxf.jsonld",
+          "sha256": "cfab3d67a08602e2cbeb6b963ae0c8e59c87c88c5a6dd92e0190134633596f9d"
+        },
+        {
+          "bytes": 1106,
+          "path": "mutants/heating_edge_from_middle_of_setpoints.oce",
+          "sha256": "50d6ab27444d607b2159d69e27e03c1bcfbe34f0419e09c292264e76e82f674d"
+        },
+        {
+          "bytes": 13880,
+          "path": "mutants/heating_edge_with_hysteresis.cxf.jsonld",
+          "sha256": "456a5c28b6d075580fe80c5daa4d0db817d196a57a1069fbfd343dc70da7d501"
+        },
+        {
+          "bytes": 1009,
+          "path": "mutants/heating_edge_with_hysteresis.oce",
+          "sha256": "fb7eb2f9e5922137cc863a25df69d2d37cd867077cb6778e2ef76ae5385f01c1"
+        },
+        {
+          "bytes": 14545,
           "path": "mutants/inclusive_cooling_band.cxf.jsonld",
-          "sha256": "479795b28d1b7467fafe482c87be91cf4b650ad428c4c8f8603d9c15a8b8a463"
+          "sha256": "0838a519c41be548ef8955d48307fbbef4a6b409201b916c5f6ab66d1a63188c"
         },
         {
-          "bytes": 1075,
+          "bytes": 1078,
           "path": "mutants/inclusive_cooling_band.oce",
-          "sha256": "f924392e47f6ddb6782168ee8c400222c3f5f7d174ab30029ade275db7a2a846"
+          "sha256": "9d3235e703a53a817ea0c57231f099f417a4ecc718f665bf375e60c518b3bd51"
         },
         {
-          "bytes": 14542,
+          "bytes": 14557,
           "path": "mutants/inclusive_heating_band.cxf.jsonld",
-          "sha256": "1a035dbe40def3d100145fa451e456ff1b556efe50fcaab66684424a0e737907"
+          "sha256": "da38cb0963609707a98c4ae86d251b0210a5a6bbc2d9bd7e3e17812c8a62f3ec"
         },
         {
-          "bytes": 1075,
+          "bytes": 1078,
           "path": "mutants/inclusive_heating_band.oce",
-          "sha256": "bbbda33a2026c08566c0dbfa851e1f8d613e6751eaa49cb1751f743d6a3cc608"
+          "sha256": "056cfe0d1e967b46b8a598b0fb039a81998a4003b33209c857636da602aecbc7"
         },
         {
-          "bytes": 13491,
+          "bytes": 13494,
+          "path": "mutants/long_satisfied_reheat_delay.cxf.jsonld",
+          "sha256": "ea3ca1349cce82afdaeca219ab61bae9e2941102f3d6fdd5a0f4e1f991402801"
+        },
+        {
+          "bytes": 999,
+          "path": "mutants/long_satisfied_reheat_delay.oce",
+          "sha256": "9fef8e7ea5674b9f2f9d914316384b42711c52f2f77d498d8e18cef4ebea8654"
+        },
+        {
+          "bytes": 13494,
           "path": "mutants/reheat_after_satisfied_dwell.cxf.jsonld",
-          "sha256": "f95a409399988d5b6ab0bc97118ac541c596a30d4658659ce4ecb432bff4828c"
+          "sha256": "f853b4a878afc131375961f54b297365d7373c882560e799417e8cb422b297e8"
         },
         {
-          "bytes": 996,
+          "bytes": 999,
           "path": "mutants/reheat_after_satisfied_dwell.oce",
-          "sha256": "04bba1fbfd31b0a4543d1cb14389201691eaf0ea6c323a16daa82034bd134dd4"
+          "sha256": "c02f394c3651683093242458c81af4998c64d2a3c0660940ec37fd3d14af2e25"
         },
         {
-          "bytes": 13491,
+          "bytes": 13873,
+          "path": "mutants/reheat_limit_with_hysteresis.cxf.jsonld",
+          "sha256": "da99660b0e1196fb5d157827c561846cb814dcead6563a62c92d66a211673990"
+        },
+        {
+          "bytes": 1008,
+          "path": "mutants/reheat_limit_with_hysteresis.oce",
+          "sha256": "9da91672d893c035415cd3d1e13e4d47ea951e8721b30717b22efb9315e4f3d8"
+        },
+        {
+          "bytes": 16088,
+          "path": "mutants/separate_periods_added_up.cxf.jsonld",
+          "sha256": "6c133cceafd38100ea7823eaef30cfaec68781c1267747fd5e29e72b2e0e36d4"
+        },
+        {
+          "bytes": 1132,
+          "path": "mutants/separate_periods_added_up.oce",
+          "sha256": "448a7c2f48a0608999805db4a6f241f3a918270c969da8334941268707683842"
+        },
+        {
+          "bytes": 13494,
           "path": "mutants/short_satisfied_reheat_delay.cxf.jsonld",
-          "sha256": "bb4e47b36832fedcdd7662aea1812f100a04c192aaf8c726030af81ab7aa58a2"
+          "sha256": "f8c4c178ba4ea339b350bce8c32d02f5ed5946867d5114e5d2e705b9b3783738"
         },
         {
-          "bytes": 996,
+          "bytes": 999,
           "path": "mutants/short_satisfied_reheat_delay.oce",
-          "sha256": "64881bdc33beeeacd67def7cfcc9e3a23f92b299aca3df403ed0a952664abeb8"
+          "sha256": "4cbec3ad82ea2330a7f41548eb89a39f17ceaaaef1339335485332a745b2389b"
         },
         {
-          "bytes": 9788,
+          "bytes": 20910,
           "path": "receipt.json",
-          "sha256": "4aa2f8a9b927b04d134de0068a55a6dd5a944d2afca77a1212136328843e6cd1"
+          "sha256": "65b076bd10e21fcbf67d7d0101a3a9db49ec3806b79837ed0d3c36223a0adcd6"
         },
         {
-          "bytes": 9538,
+          "bytes": 24380,
           "path": "vectors.json",
-          "sha256": "7e6ff5147a07e0740688596e072711f4d6ade189ec4a614fbfb8b5d9a48a232e"
+          "sha256": "b472ed0116c41b1ff5ccb9d24f1f52ea48c5a611df9488d9dae6426c0d1a140e"
         }
       ],
       "g36": null,
@@ -11780,13 +11900,13 @@
       "path": "faults/vav/VAV-0003",
       "status": "verified",
       "verified": {
-        "content_id": "oce:canon1:e3190d4acb691ef5d4f03be6d40f113edcc55cb66a33d351974df1a1be5ac416",
+        "content_id": "oce:canon1:398fb6eb0f1376f8a09a59bf2cf52eed0e5742ab101b5fdf5ce3c47735527463",
         "engine_version": "0.13.0",
         "mutants": {
-          "caught": 4,
-          "total": 4
+          "caught": 16,
+          "total": 16
         },
-        "spec_id": "spec:fnv1a128:45340b510bcc8213009dd0025f8af5fe"
+        "spec_id": "spec:fnv1a128:a1023f0ce2c23d367ab201fc6ceeb301"
       }
     },
     {
@@ -12021,9 +12141,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 10558,
+          "bytes": 10546,
           "path": "card.md",
-          "sha256": "905a7fb0f9d70ec0d8eaf44bc075ded58a0d7a480b9b8eee4a5c045a94efcb11"
+          "sha256": "26abc5afbf1bbfe33d0456945e0edae0ec9c1fa10282a8b0dac59dcca400e5d9"
         },
         {
           "bytes": 3873,
@@ -12207,9 +12327,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 23356,
+          "bytes": 23416,
           "path": "card.md",
-          "sha256": "8858b030c46285c5db74c545cc411a0068b082026cd1f2f28eeec0dc6c586db0"
+          "sha256": "c8e26c64d3de883fa5ddc0f8ca01550ee5669ce3f7e8997ed7778905c6193b62"
         },
         {
           "bytes": 12755,
@@ -12300,9 +12420,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 17865,
+          "bytes": 18133,
           "path": "card.md",
-          "sha256": "ad3947b92380fbfc85446de54e4f000c40625e32c81c80ccbf6e1f40c867ffe8"
+          "sha256": "8bd26377931c2508bd9a5065e93ddc300ebf35f29afc7cb26e524dc93c7148c0"
         },
         {
           "bytes": 11268,
@@ -12413,9 +12533,9 @@
       "equipment": "vav",
       "files": [
         {
-          "bytes": 13695,
+          "bytes": 13754,
           "path": "card.md",
-          "sha256": "876cc40fe055002c2a57c64d19d3b52208fcb02ded60fadda296cb16cebf61b0"
+          "sha256": "659828790ff8df01e71dac5d8af69dd2899b149e7589660ebbc724b5a4e429d9"
         },
         {
           "bytes": 4256,

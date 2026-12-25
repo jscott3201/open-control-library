@@ -84,7 +84,7 @@ demand, and any finding there sits at the air handler. Reheat with the damper
 parked at minimum is a configuration defect that persists every occupied hour
 until someone changes a setpoint. The season term keeps the rule from arguing
 with winter. This rule is the trigger of CLU-05 (Zone Heating & Cooling
-Conflict); VAV-0003 and SYS-0007 are members that should clear behind it.
+Conflict); SYS-0007 is its member and should clear behind it.
 
 ## Detection Logic
 

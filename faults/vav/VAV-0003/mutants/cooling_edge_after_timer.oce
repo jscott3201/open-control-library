@@ -1,0 +1,28 @@
+sequence vav_0003
+derived_from none
+in Valve_Position_Command__Reheat_Valve : Real
+in Zone_Air_Temperature_Sensor : Real
+in Heating_Zone_Air_Temperature_Setpoint : Real
+in Cooling_Zone_Air_Temperature_Setpoint : Real
+out yFault : Boolean
+block gapH = CDL.Reals.Subtract
+block aboveHtg = CDL.Reals.GreaterThreshold(t = 0.5)
+block gapC = CDL.Reals.Subtract
+block belowClg = CDL.Reals.LessThreshold(t = 0.5)
+block rhtOn = CDL.Reals.GreaterThreshold(t = 15.0)
+block satisfied = CDL.Logical.And
+block both = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+gapH.y -> aboveHtg.u
+aboveHtg.y -> satisfied.u1
+gapC.y -> belowClg.u
+rhtOn.y -> satisfied.u2
+satisfied.y -> persist.u
+persist.y -> both.u1
+belowClg.y -> both.u2
+both.y -> yFault
+Valve_Position_Command__Reheat_Valve -> rhtOn.u
+Zone_Air_Temperature_Sensor -> gapH.u1
+Zone_Air_Temperature_Sensor -> gapC.u1
+Heating_Zone_Air_Temperature_Setpoint -> gapH.u2
+Cooling_Zone_Air_Temperature_Setpoint -> gapC.u2

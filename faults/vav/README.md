@@ -42,7 +42,12 @@ remain per-box commissioning values on every card.
 
 - **VAV-0001 / VAV-0003 / VAV-0006** are the zone-level reheat-waste family — the
   terminal-unit end of CLU-02's "74% problem" (AHU-0019/AHU-0023 see the same
-  defect from the air handler's side via `zone_reheat_fraction`).
+  defect from the air handler's side via `zone_reheat_fraction`). VAV-0003 covers
+  one part of it: reheat commanded in a zone more than `zone_deadband` above its
+  heating setpoint. Reheat that holds a zone at that setpoint is below its band.
+  VAV-0001 reports it in any weather where the configured minimum airflow is
+  oversized, and VAV-0006 and SYS-0007 report it in warm weather. In cold weather no
+  other zone rule does.
 - **VAV-0002** is the zone-side cause of the reset failures AHU-0023/AHU-0024
   detect at the AHU: one rogue zone holds the reset down for everyone.
 - **VAV-0004/VAV-0005** are the box-mechanics pair (tracking and stability);

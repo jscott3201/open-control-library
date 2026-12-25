@@ -29,7 +29,7 @@ suppressed_by: []
 related: [VAV-0003, VAV-0007, VAV-0008, FCU-0002, FPB-0003]
 playbooks: [vav-min-flow-reheat]
 operating_states: "occupied with the reheat coil commanded off, both gated in-graph. While the schedule is unoccupied, for exclusion_time after it goes occupied, or while rht_vlv_cmd is at/above reheat_closed_threshold, the accumulators are forced to zero. yOccupiedOk and yReheatOk publish the two gates separately."
-preconditions: "Five host obligations. (1) This is the one VPACC channel that needs a discharge-air sensor: many-but-not-all boxes have one (points/vav.points.json vav_dat), and a box without it runs the source's reduced two-channel VPACC (VAV-0007/VAV-0008) rather than a substitute signal. (2) `sat` is the serving AHU's supply-air temperature broadcast to the box, standing in for entering-air per §5.1.4's own workaround — bind the loop actually serving this box; the committed harness method measured the approximation bias below 0.005 °C in simulation, but a long or leaky duct run raises the healthy baseline, which is what error_mean absorbs and why it is commissioned per box. (3) rht_vlv_cmd is the COMMAND, not position feedback — a leak with the valve commanded open is invisible here by construction and belongs to VAV-0003. (4) Tick on the sample_period grid; both unit delays advance on that clock. (5) error_mean, error_sigma, slack_k and alarm_limit_h are per-box-type commissioning values (§5.1.5); the shipped set is one simulated medium-office box plus the source's Iowa campaign. yOccupiedOk and yReheatOk are evaluability flags: either false means NO_EVAL, not healthy."
+preconditions: "Five host obligations. (1) This is the one VPACC channel that needs a discharge-air sensor: many-but-not-all boxes have one (points/vav.points.json vav_dat), and a box without it runs the source's reduced two-channel VPACC (VAV-0007/VAV-0008) rather than a substitute signal. (2) `sat` is the serving AHU's supply-air temperature broadcast to the box, standing in for entering-air per §5.1.4's own workaround — bind the loop actually serving this box; the committed harness method measured the approximation bias below 0.005 °C in simulation, but a long or leaky duct run raises the healthy baseline, which is what error_mean absorbs and why it is commissioned per box. (3) rht_vlv_cmd is the COMMAND, not position feedback — a leak with the valve commanded open is invisible here by construction, and to VAV-0003, which reads the same command. (4) Tick on the sample_period grid; both unit delays advance on that clock. (5) error_mean, error_sigma, slack_k and alarm_limit_h are per-box-type commissioning values (§5.1.5); the shipped set is one simulated medium-office box plus the source's Iowa campaign. yOccupiedOk and yReheatOk are evaluability flags: either false means NO_EVAL, not healthy."
 points:
   - Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box
   - Supply_Air_Temperature_Sensor__Air_Handling_Unit
@@ -189,9 +189,10 @@ which is why it ranks above its comfort impact — the zone usually feels fine.
   computes dTerror only while the coil is off and says nothing about what the
   sums do meanwhile. Holding would carry a stale sum across a multi-hour
   heating call and alarm on the first armed tick after it; clearing costs the
-  case where a slow leak is interleaved with regular legitimate reheat — but a
-  coil regularly commanded open is VAV-0003's jurisdiction, not a coil
-  passing unseen. The vectors pin the choice (`reheat_command_resets_accumulator`).
+  case where a slow leak is interleaved with regular legitimate reheat.
+  VAV-0003 does not cover that case: it judges only the command, and only in a
+  zone above its heating setpoint. The vectors pin the choice
+  (`reheat_command_resets_accumulator`).
 - **One `Logical.And` gates both charts through the shared reset switches,**
   collapsing the source's occupied-only rule and reheat-off rule into a single
   arm condition. The two evaluability flags stay separate outputs precisely
@@ -247,5 +248,8 @@ other two as the source's reduced VPACC and loses only this coil's coverage.
 
 VAV-0003 and this card meet at the same valve from opposite sides: VAV-0003
 convicts a valve *commanded* open while the zone is satisfied, this card a
-valve *passing* while commanded shut. Neither suppresses the other — a failed
-actuator can produce both in one afternoon, and seeing both is the diagnosis.
+valve *passing* while commanded shut. Neither suppresses the other. A leak alone
+does not raise VAV-0003. Where VAV-0003 and this card's `yHigh` have both fired on
+one box, look for two faults: something that holds the command open, and a coil that
+heats when it is commanded shut. A `yLow` beside VAV-0003 says nothing about the
+valve; it is an instrumentation finding (diagnosis 4).

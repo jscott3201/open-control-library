@@ -163,8 +163,9 @@ temperature sensor faults (§5.1.3); the direction flags split them.
    anything else.
 2. **Reheat valve fault** — `yLow` where the valve cannot open (failed
    actuator, no hot water, air-bound coil) and the zone never reaches its
-   heating setpoint; `yHigh` where it leaks or is driven open, which is
-   VAV-0003's fault seen from the temperature side rather than the valve side.
+   heating setpoint; `yHigh` where it leaks or is driven open. VAV-0003 reads the
+   valve command, so it can see only the second, and only up to 0.5 °C above the
+   cooling setpoint; VAV-0009 looks for the leak.
 3. **Zone temperature sensor drift or bad placement** — the sensor is wrong and
    the box is fine. A sensor in a supply-air stream, above a copier, or on a
    sunlit wall produces a permanent one-sided error that no repair to the box
@@ -184,7 +185,7 @@ that cost, because the cost depends entirely on which of the five diagnoses is
 true. A starved zone wastes almost nothing directly and delivers the discomfort
 the whole system exists to prevent; a zone held above its cooling setpoint by a
 leaking reheat coil is burning heat and then paying to remove it, which is
-VAV-0003's accounting. Confidence is MEDIUM rather than LOW because the method
+VAV-0009's finding. Confidence is MEDIUM rather than LOW because the method
 is not speculative — the source validated VPACC against physically injected
 faults on instrumented boxes at the Iowa Energy Center (§5.2) — and not HIGH
 because the shipped slack and alarm limits are an illustration, so the

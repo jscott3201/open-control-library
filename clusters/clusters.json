@@ -62,9 +62,9 @@
     {
       "id": "CLU-05",
       "name": "Zone Heating & Cooling Conflict",
+      "description": "An oversized minimum airflow or too cold supply air makes zones reheat while the building is cooled. VAV-0006 and SYS-0007 both report that, and repairing the cause should clear both.",
       "trigger": "VAV-0006",
       "members": [
-        "VAV-0003",
         "SYS-0007"
       ],
       "playbook": "vav-min-flow-reheat",

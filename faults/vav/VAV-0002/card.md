@@ -137,8 +137,9 @@ Scope 2, PROXY_EMISSIONS, MEDIUM confidence; typically 100–800 kg CO₂e/yr fo
 the AHU-level penalty one zone imposes. Scope 2 because the penalty is dominated
 by fan and chiller electricity; a site whose reheat is gas or steam moves the
 reheat share of the consequential waste into scope 1, which this card leaves to
-VAV-0003 and VAV-0006 to account for. Avoided-emissions basis: marginal
-operating emissions rate (MOER).
+VAV-0006 to account for. VAV-0003 does not count it: reheat that holds a sibling
+zone at its heating setpoint is below that rule's band. Avoided-emissions basis:
+marginal operating emissions rate (MOER).
 
 ## Deviations
 
