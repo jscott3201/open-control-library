@@ -26,7 +26,7 @@ PROSE = unique(
     .read_text(encoding="utf8")
     .splitlines()
 )
-ANSWERS_SHA256 = "5aedd3b6a468e725dc7de4854c95a0570e70d3a4e36029b7d803cef3a58300f7"
+ANSWERS_SHA256 = "1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528"
 SOFTWARE = OCO + "SoftwareSignal"
 OCCUPIED = BRICK + "Occupied_Mode_Status"
 
@@ -76,14 +76,17 @@ CLAIMS = {
 }
 LOCATED = {
     "equipment": [BRICK + "Air_Handling_Unit", {"kind": "scope", "value": "site"}],
-    "tentative-role": [
-        None,
-        {
-            "kind": "component",
-            "component": BRICK + "Supply_Fan",
-            "relation": "part",
-        },
-    ],
+    **dict.fromkeys(
+        ("tentative-role", "unflagged-role"),
+        [
+            None,
+            {
+                "kind": "component",
+                "component": BRICK + "Supply_Fan",
+                "relation": "part",
+            },
+        ],
+    ),
 }
 # Keys whose claims are those of the continuity flag, but for a flag, a place or a second record.
 SAME_FLAG = (
@@ -93,6 +96,7 @@ SAME_FLAG = (
     "dissent",
     "equipment",
     "tentative-role",
+    "unflagged-role",
 )
 
 
@@ -109,9 +113,10 @@ def provided_claims(key):
         result[0][3].append([1, 1, flag, {"kind": "text", "value": OCCUPIED}])
         if key == "conflict":
             result[0][1:3] = [None, None]
-    if key == "tentative-role":
+    if key in ("tentative-role", "unflagged-role"):
+        flag = True if key == "tentative-role" else None
         role = {"kind": "role", "name": "sample_gate", "binds": PROSE["pairing"]}
-        result[2][3].append([1, 1, True, role])
+        result[2][3].append([1, 1, flag, role])
     return result
 
 

@@ -6,6 +6,7 @@ class-dissent yes x:dissent:-:provided:provided=px:host-declared,tentative-disse
 equipment-claim yes x:equipment:-:provided:provided=px:host-declared:px,ux
 role no x:19:-:incompatible:-:has-role:A,px,tn,ux
 tentative-role no x:tentative-role:-:incompatible:-:has-role,tentative-dissent:px,ux
+unflagged-role no x:unflagged-role:-:incompatible:-:has-role,tentative-dissent:px,ux
 physical-class no x:occupied:-:incompatible:-:wrong-class:px,ux
 parent-class no x:point:-:incompatible:-:wrong-class:px,ux
 derived-class no x:derived:-:incompatible:-:wrong-class:px,ux
@@ -23,6 +24,7 @@ class-absent no x:opaque:-:insufficient:-:no-confirmed-mapping:px,ux
 derivation-absent no x:underived:-:insufficient:-:missing-claim:px,ux
 quantity-uncited no x:share:-:insufficient:-:missing-quantity-requirement:px,ux
 class-and-quantity no x:measured:-:insufficient:-:missing-quantity-requirement:px,ux
+derivation-and-quantity no x:share:-:insufficient:-:missing-quantity-requirement:px,ux
 scale-uncited no x:share:-:insufficient:-:missing-scale-requirement:px,ux
 scale-conflict no x:continuity:-:insufficient:-:fact-conflict:px,ux
 # case refused, then the detail of `invalid-request`

@@ -221,9 +221,9 @@ outputs declare site nodes; a type object's class IRI does not.
 
 ## Provided controls
 
-**40 more controls** have a row in the
+**42 more controls** have a row in the
 [`provided`](../../../../../docs/design/binding-exchange.md#inputs-that-the-host-provides) table:
-26 results (27 decisions: 5 provided, 1 determinate, 10 insufficient, 11 incompatible; 5 eligible
+28 results (29 decisions: 5 provided, 1 determinate, 11 insufficient, 12 incompatible; 5 eligible
 plans) and 14 requests that the reader refuses. They are **not yet qualified on an Engine**, so
 no count above includes them. The exchange lists
 [each case and its answer](../../../../../docs/design/binding-exchange.md#provided-controls).
@@ -235,7 +235,7 @@ the root `urn:open-control-library:bundle:syn_provided`, and the row in question
   row's text and each use as `id:fields:quantity:scale:unit:scopes` (fields as in `models.txt`;
   context, anchor and served as in `binding_requests.LOCATIONS`). A `case` line names its subject
   and edits. `binding_provided.py` spells out each edit. No case depends on another.
-* `binding_subjects/provided-*`: 19 more test-only graphs, all with that root. The qualification
+* `binding_subjects/provided-*`: 20 more test-only graphs, all with that root. The qualification
   checks each one's fresh emission, committed bytes and required inputs with the pinned `oce`.
 * `provided-commissioning.txt`: the exact computation texts, cited as `fixture`. It is separate
   from `commissioning.txt`, whose digest the detached controls cite.
@@ -263,7 +263,7 @@ before a request goes to the Engine, **only when it is empty**, and refuses any 
 | `binding_sites.REQUESTS_SHA256` | The 165 **frozen** requests, with the empty table | `requests` in `binding_locks.py` |
 | `binding_projection.ENGINE_READS_SHA256` | The same requests **as the pinned Engine reads them**, without the table | `engine_reads` |
 | `binding_private_sites.ENVELOPES_SHA256` | The 165 answer envelopes; each `request_sha256` is of the **frozen** request | `envelopes` |
-| `binding_provided.REQUESTS_SHA256` | The 40 frozen provided controls. No Engine has decided them. | `provided_requests` |
+| `binding_provided.REQUESTS_SHA256` | The 42 frozen provided controls. No Engine has decided them. | `provided_requests` |
 | `binding_private_provided.ANSWERS_SHA256` | Their answers | `provided_answers` |
 
 `test_independent_locks` holds both digests of the 88 detached controls in the same way. The
@@ -271,7 +271,7 @@ report of the qualification, which the gate prints with its totals, names the fr
 the digest that the Engine read, and says how many controls are not yet qualified.
 
 `binding_qualification.check_table_unread` sends the pinned Engine the frozen AHU-0031 request
-and all 40 controls as they are. Each must come back as `invalid-request`, `unknown`. Any other
+and all 42 controls as they are. Each must come back as `invalid-request`, `unknown`. Any other
 answer fails the gate, so nothing here outlives the pin advance. The pull request that advances
 `ENGINE_PIN` to a reader that knows the table then does this:
 
@@ -500,7 +500,7 @@ envelopes moved with them, in `request_sha256` alone. The 88 detached controls g
 empty table. All 165 answer bodies and the 88 detached answers are byte-identical (the baseline
 answer digest is still `a6008de6`), and so is the registry. What the pinned Engine reads did not
 move: the digest of the requests without the table is `16e5f414`, which was the digest of the
-frozen requests on the base. The 40 provided controls are new, and so are four files here.
+frozen requests on the base. The 42 provided controls are new, and so are four files here.
 
 ## Re-freezes
 
@@ -587,8 +587,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | 165 complete requests, as frozen | `27c6e91c247d68100ead73997c65aedbde97f5857bb131557a5f9a7419d5515f` |
 | The same 165 as the pinned Engine reads them, without the empty `provided` table | `16e5f41421cbe895f086ef85fd4d49f0d7ddb517676d6d6ebca03f08a9eb56e4` |
 | 165 private answer envelopes | `90f2c0944a31aa019b37200f49fcbd2b5f59492512ad0e095a70433a7a98c911` |
-| 40 provided controls, not yet qualified on an Engine | `c946c6f4fc456c9056fdbeba399ec9a0b467b72c471e76c8cf7dd3df5f031565` |
-| Their 40 answers | `5aedd3b6a468e725dc7de4854c95a0570e70d3a4e36029b7d803cef3a58300f7` |
+| 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
+| Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

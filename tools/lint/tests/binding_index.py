@@ -51,7 +51,8 @@ def index_pairs(pairs):
     """Keep the pairs below Equipment, and below SoftwareSignal without DerivedSignal's branch.
 
     A class that stands below DerivedSignal has no pair, even if another chain leads from it to
-    SoftwareSignal.
+    SoftwareSignal. A class that reaches both Equipment and SoftwareSignal is refused, because
+    its equipment pairs would open such a chain.
     """
 
     def at_or_below(top):
@@ -63,6 +64,8 @@ def index_pairs(pairs):
     equipment = at_or_below(BRICK + "Equipment")
     software = at_or_below(OCO + "SoftwareSignal")
     derived = at_or_below(OCO + "DerivedSignal")
+    if both := sorted(equipment & software):
+        raise ValueError(f"both equipment and a software signal: {both}")
     return sorted(
         (c, p)
         for c, p in pairs

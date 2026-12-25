@@ -77,7 +77,7 @@ class ProvidedControls(unittest.TestCase):
 
     def test_every_answer_agrees_with_the_review(self):
         self.assertEqual(CASES.keys(), PRIVATE.keys())
-        self.assertEqual((len(DECISIONS), len(REFUSALS)), (26, 14))
+        self.assertEqual((len(DECISIONS), len(REFUSALS)), (28, 14))
         for case in REFUSALS:
             with self.subTest(case=case):
                 subject = subject_file(case).read_bytes()
@@ -100,7 +100,7 @@ class ProvidedControls(unittest.TestCase):
                     eligible.append(case)
         self.assertEqual(
             counts,
-            {"provided": 5, "determinate": 1, "incompatible": 11, "insufficient": 10},
+            {"provided": 5, "determinate": 1, "incompatible": 12, "insufficient": 11},
         )
         self.assertEqual(
             eligible,
@@ -275,6 +275,21 @@ class SoftwareClasses(unittest.TestCase):
         self.assertEqual(index_pairs(set(pairs)), [(b, self.SOFTWARE)])
         self.assertEqual(self.chain(a, *pairs), (False, []))
         self.assertEqual(self.chain(b, *pairs), (True, ["index:0"]))
+
+    def test_a_class_that_is_equipment_and_a_software_signal_is_refused(self):
+        a, both = OCO + "A", OCO + "Both"
+        equipment = (both, BRICK + "Equipment")
+        software = (both, self.SOFTWARE)
+        for pairs in (
+            [equipment, software],
+            # The equipment pair of a derived class would open a chain by `both`.
+            [equipment, software, (a, both), (a, self.DERIVED)],
+            [equipment, (a, both), (a, self.DERIVED), (self.DERIVED, self.SOFTWARE)],
+        ):
+            with self.assertRaisesRegex(ValueError, "both equipment and a software"):
+                index_pairs(set(pairs))
+        for pair in (equipment, software):
+            self.assertEqual(index_pairs({pair, (a, both)}), [(a, both), pair])
 
     def test_a_class_that_does_not_pass_cites_what_it_reached(self):
         fan, part = BRICK + "Supply_Fan", BRICK + "Fan"

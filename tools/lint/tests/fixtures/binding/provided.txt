@@ -17,6 +17,7 @@ subject measured share x:cuqd:-:1:UNITLESS:---
 subject unflagged continuity x:cud:-:bool:-:---
 subject point continuity x:cud:-:bool:-:---
 subject tentative-role continuity x:csud:-:bool:-:---
+subject unflagged-role continuity x:csud:-:bool:-:---
 subject derived continuity x:cud:-:bool:-:---
 subject zone-fraction share x:cuqd:dimensionless:1:UNITLESS:---
 # case, subject, request edits (or -)
@@ -26,6 +27,7 @@ case site-hits continuity hits
 case equipment-claim equipment -
 case role role -
 case tentative-role tentative-role -
+case unflagged-role unflagged-role -
 case physical-class physical -
 case parent-class point -
 case derived-class derived -
@@ -44,6 +46,7 @@ case class-absent opaque -
 case derivation-absent underived -
 case quantity-uncited real -
 case class-and-quantity measured -
+case derivation-and-quantity real text:other
 case scale-uncited real quantity:dimensionless scale:-
 case scale-conflict continuity scale:%
 case undeclared-input continuity undeclared

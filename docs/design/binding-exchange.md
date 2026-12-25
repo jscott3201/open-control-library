@@ -75,7 +75,7 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 20 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`a0007bc8409fb6c8f9a64bc2b6aadcc89c46cb6974a40eddb5ee2aea158b6f13`).
+`650451a985b93c6e31cc3cc3f7efa4937f7af994b1ed3d2b442b8b43f0f571ee`).
 It sends only subject, public request ([without its empty `provided` table](#the-provided-table-is-ahead-of-the-pin))
 and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 250
@@ -123,7 +123,7 @@ pin reaches that change:
   before the table existed.
 * **There are two digests.** The frozen requests and the projected ones have a lock each, and the
   report of the consumer names both. An answer envelope binds the frozen request.
-* **A table with rows is never projected.** The 40 [provided controls](#provided-controls) are
+* **A table with rows is never projected.** The 42 [provided controls](#provided-controls) are
   **not yet qualified on an Engine**. Only this document stands behind their answers. A
   [separate check](../../tools/lint/tests/binding_provided_review.py) works each answer out
   again from the frozen request and the raw records of its subject.
@@ -175,8 +175,10 @@ From their union keep each explicit IRI `rdfs:subClassOf` pair `[child,parent]`
 once iff `parent` reaches Brick `Equipment` in zero or more such steps. Keep a pair
 too if `parent` reaches `oco:SoftwareSignal` in the same way, unless `child` is
 `oco:DerivedSignal` or reaches it by any path. The pinned files have no such pair: all 26
-classes below `oco:SoftwareSignal` are `oco:DerivedSignal` or stand below it. No
-closure edges. Sort by child then parent in decoded UTF-8 byte order. Encode
+classes below `oco:SoftwareSignal` are `oco:DerivedSignal` or stand below it. Refuse to
+build an index if a class reaches both `Equipment` and `oco:SoftwareSignal`, because the
+equipment pair of a derived signal could then lead to `oco:SoftwareSignal`; no pinned class
+does. No closure edges. Sort by child then parent in decoded UTF-8 byte order. Encode
 keys `brick_sha256,edges,oco_sha256,schema` in that order, compact UTF-8 JSON
 without BOM, literal Unicode, no optional escapes, one final LF.
 Independent regeneration agreed on **49,390 bytes, 442 edges, 369 distinct
@@ -394,7 +396,8 @@ Every reason targets null.
 | 5. | None of these. | `host-declared` | `provided`, selected `{"provided":id}` |
 
 So a row whose class passes can be `wrong-derivation` and `has-role` at once. `tentative-dissent`
-stays a diagnostic: it stops nothing, changes no decision and stands beside the other reasons.
+stays a diagnostic: it stops nothing, changes no decision and stands beside the other reasons. A
+record without a flag dissents as a tentative one does.
 
 The reader refuses these requests whole, as `invalid-request`, with the usual priority of the
 [details](#cli-and-hard-stops):
@@ -442,7 +445,7 @@ with one row `px`; `beside-point` adds the fan proof of the qualified `fan-proof
 | `class-dissent` | A tentative record names another class | `provided`, `host-declared` and `tentative-dissent`; eligible |
 | `equipment-claim` | The input claims an air handling unit and `site`, and its use has no scopes | As `continuity`; `claims` cites both |
 | `role` | `local_day`, which carries a role | `incompatible`, `has-role` |
-| `tentative-role` | A confirmed component, and a role in a tentative record | `incompatible`, `has-role` and `tentative-dissent` |
+| `tentative-role`, `unflagged-role` | A confirmed component, and a role in a tentative record; in a record without a flag | `incompatible`, `has-role` and `tentative-dissent` |
 | `physical-class`, `parent-class` | A Brick status class; `brick:Point`, the parent of `oco:SoftwareSignal` | `incompatible`, `wrong-class` |
 | `derived-class`, `derived-subclass` | `oco:DerivedSignal`; a class below it, on a Real with every requirement | `incompatible`, `wrong-class` |
 | `function`, `input-classes`, `other-text` | A function; input classes; another text in the row | `incompatible`, `wrong-derivation` |
@@ -453,7 +456,7 @@ with one row `px`; `beside-point` adds the fan proof of the qualified `fan-proof
 | `unspecified` | A record without the `provisional` flag | `insufficient`, `unspecified` |
 | `derivation-absent` | No derivation claim, and the use does not list it | `insufficient`, `missing-claim` |
 | `quantity-uncited`, `scale-uncited` | A Real with no quantity in its use; one with no scale | `insufficient`, `missing-quantity-requirement`; `missing-scale-requirement` |
-| `class-and-quantity` | `quantity-uncited` with a Brick class | `insufficient`, `missing-quantity-requirement` only |
+| `class-and-quantity`, `derivation-and-quantity` | `quantity-uncited` with a Brick class; with another text in the row | `insufficient`, `missing-quantity-requirement` only |
 | `scale-conflict` | The use requires `%` and the claim says `bool` | `insufficient`, `fact-conflict` |
 | `empty-text`, `uncited-row`, `in-pair`, `in-role`, `in-distinct` | The read-time conditions one by one | `malformed` |
 | `uncited-and-proposed` | Two defects | `malformed`, before `duplicate` |
