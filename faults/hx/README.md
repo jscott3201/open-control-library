@@ -36,13 +36,13 @@ secondary gains it; cooling normally has the opposite sign. Both rules work with
 either sign. HX-0003 reads the magnitude alone. HX-0001 also needs the heat to
 flow from the side with the warmer inlet to the side with the cooler one: the
 host checks that before it takes the magnitude, and publishes no effectiveness
-if the direction is wrong or cannot be told.
+if the direction is wrong or cannot be told, or if the result is above 1.
 
 Common-header/fleet flow, duplicated side sensors, unaligned timestamps, a
 baseline fitted on the scored interval, or missing glycol properties make the
 thermal rules NO_EVAL. The CXF graphs do not calculate effectiveness: the host
 must validate every denominator, side energy balance and direction of heat flow
-before publishing the derived point.
+before publishing the derived point, and publish no effectiveness above 1.
 
 ## Source and validation posture
 

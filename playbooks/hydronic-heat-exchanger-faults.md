@@ -34,8 +34,10 @@
    rates before blaming the exchanger: they must agree, and both must run from
    the side with the warmer inlet to the side with the cooler one. If HX-0001
    stays NO_EVAL because the direction is wrong, look for swapped or biased
-   sensors first. If the direction cannot be told, check whether any heat moves
-   at all: a blocked or bypassed exchanger looks like that.
+   sensors first. An effectiveness above 1 is physically impossible: check whether
+   the entering and leaving sensors are swapped on both sides. If the direction
+   cannot be told, check whether any heat moves at all: a blocked or bypassed
+   exchanger looks like that.
    Inlets close to each other leave nothing to judge.
 3. For HX-0003, confirm the named valve is intended to isolate the whole path
    and its final command is closed. Allow commissioned transport/thermal soak,

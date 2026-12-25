@@ -1,6 +1,7 @@
 ---
 section: Fixed
 ---
-- **Dictionary:** hx `Heat_Exchanger_Effectiveness` is no longer called sign-independent. Check that
-  heat flows from the warmer inlet to the cooler one before taking the magnitude, and give no value
-  if it does not, if the direction is unknown, or if the inlets are equal (#192).
+- **Dictionary:** hx `Heat_Exchanger_Effectiveness` is no longer called sign-independent. Before
+  you take the magnitude, check the direction. Give no value if heat does not flow from the warmer
+  inlet to the cooler one, or if the inlets are equal, or closer than the commissioned separation
+  (#192).
