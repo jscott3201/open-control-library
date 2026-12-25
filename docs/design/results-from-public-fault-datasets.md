@@ -120,7 +120,8 @@ words. None of them fails the lint, and no tool deletes a record.
 | differs | any | earlier revision |
 | the record has none | any | revision not stated |
 
-"Earlier revision" does not say that the verdicts differ. A new input name changes a content id too.
+"Earlier revision" does not say that the verdicts differ. A new input name changes a content id too. A record of AHU-0014
+from v0.3.1 would read "earlier revision" too, and there the verdicts do differ, as section 9 shows.
 
 **Both kinds on one card.** The 36 simulation records of today, on 29 cards, name no content id. They read "revision not
 stated", and their `notes` say what is known. jscott3201/open-control-library#401 repeats the ones whose graph has
@@ -249,26 +250,24 @@ One pull request each. jscott3201/open-control-library#394 is done, and all step
 ## 9. A worked record: AHU-0014 on the measured single zone sets
 
 **The rule** looks for cooling by a coil that is commanded off: mixed air more than 2.1623 °C above supply air for 30
-minutes. It was chosen before any replay. The set has its two inputs and names faults of the cooling coil valve, and the
-card has a simulation record of an earlier threshold.
+minutes. It was chosen before any replay: the set has its two inputs, and faults of the cooling coil valve.
 
 **The data.** `SZCAV.csv` and `SZVAV.csv` of [DOI 10.25984/1824861](https://doi.org/10.25984/1824861) by Lin and Mitchell.
 The [publisher's page](https://data.openei.org/submissions/910) names the licence [CC BY
-4.0](https://creativecommons.org/licenses/by/4.0/), in its text and in its machine-readable part. The DOI's own metadata
-gives no licence and no version. The digests equal those in jscott3201/open-control-library#396. Both files are one air
-handler in a test facility: with a constant fan at 50 % in March 2017, and with a variable fan of 10 to 50 % in September
-2017. On all 26 days the fault column agrees with tables 3-3 and 3-4 of the source's inventory.
+4.0](https://creativecommons.org/licenses/by/4.0/); the DOI's metadata gives no licence and no version. The digests equal
+those in jscott3201/open-control-library#396. Both files are one air handler in a test facility: with a constant fan at
+50 % in March 2017, and with a variable fan of 10 to 50 % in September 2017. On all 26 days the fault column agrees with
+tables 3-3 and 3-4 of the source's inventory.
 
-**The run.** A one-off script converted °F to °C, applied the gate, cut the trace and called the pinned `oce replay` on
-the bundle's own graph. It follows section 5 of the lab note, one case for each day, and is not kept. The program of
-steps 2 to 4 repeats the run, and its record replaces this example. A second calculation from the card's equation agrees
-on every frame. Cells with `#VALUE!` and the missing last row of 2017-09-24 are missing readings.
+**The run.** A one-off script, not kept, converted °F to °C, applied the gate and called the pinned `oce replay` on the
+bundle's own graph, by section 5 of the lab note, one case for each day. The program of steps 2 to 4 repeats it, and its
+record replaces this example. A second calculation from the card's equation agrees on every frame. Cells with `#VALUE!`
+and the missing last row of 2017-09-24 are missing readings.
 
-**The gate**, read from the card's `preconditions`. Every entry has `for_s: 1800`.
+**The gate** is this note's reading of the card's `preconditions`. Every entry has `for_s: 1800`.
 
 ```json
-[{"point": "Fan_On_Off_Status__Supply_Fan", "test": "equals", "value": true},
- {"point": "Occupancy_Command", "test": "unchanged"},
+[{"point": "Fan_On_Off_Status__Supply_Fan", "test": "equals", "value": true}, {"point": "Occupancy_Command", "test": "unchanged"},
  {"point": "Valve_Position_Command__Cooling_Valve", "test": "equals", "value": 0, "unit": "%"},
  {"any_of": [{"point": "Valve_Position_Command__Heating_Valve", "test": "above", "value": 0, "unit": "%"},
              {"point": "Damper_Position_Command__Outside_Damper", "test": "above", "value": {"fact": "damper_minimum"}}]},
@@ -281,8 +280,7 @@ on every frame. Cells with `#VALUE!` and the missing last row of 2017-09-24 are 
 gives 10 to 15 %, by fan speed. The entries were written before the first replay, except the one on occupancy, which was
 forgotten and then added because the card asks for it. It changed no day's outcome.
 
-**The record**, shortened: `…` stands for the rest of a digest, `faults` shows two of 21 rows, and `made_by`, `gate` and
-`silenced_by` are left out.
+**The record**, without `made_by`, `gate` and `silenced_by`, with two of 21 `faults` rows, and with digests cut at `…`.
 
 ```json
 {"schema": "ocl/dataset-record/v1", "kind": "dataset", "date": "2026-12-25",
@@ -290,23 +288,18 @@ forgotten and then added because the card asks for it. It changed no day's outco
  "dataset": {"name": "Data Sets for Evaluation of Building Fault Detection and Diagnostics Algorithms",
    "doi": "10.25984/1824861", "version": "published 2019-02-26, retrieved 2026-12-25", "licence": "CC BY 4.0", "measured": true,
    "files": [{"names": ["SZCAV.csv"], "sha256": "6bb116a7…"}, {"names": ["SZVAV.csv"], "sha256": "51299215…"}]},
- "day_set": "development", "on_gate_loss": "restart",
- "groups": [
+ "day_set": "development", "on_gate_loss": "restart", "groups": [
   {"name": "constant fan", "units": 1, "facts": {"damper_minimum": {"value": 15.5, "unit": "%"}}, "site_values": [], "first_answer_s": 1800},
   {"name": "variable fan", "units": 1, "facts": {"damper_minimum": {"value": 15.5, "unit": "%"}}, "site_values": [], "first_answer_s": 1800}],
- "eligible_hours": 163.8,
- "fault_free": [
+ "eligible_hours": 163.8, "unlabelled": [], "fault_free": [
   {"group": "constant fan", "basis": "dataset", "days": 1, "days_with_alarm": 0, "days_not_judged": 0, "minutes_judged": 71, "minutes_in_alarm": 0},
-  {"group": "variable fan", "basis": "dataset", "days": 4, "days_with_alarm": 4, "days_not_judged": 0, "minutes_judged": 1979, "minutes_in_alarm": 248}],
- "faults": [
+  {"group": "variable fan", "basis": "dataset", "days": 4, "days_with_alarm": 4, "days_not_judged": 0, "minutes_judged": 1979, "minutes_in_alarm": 248}], "faults": [
   {"group": "constant fan", "part": "Cooling_Valve", "acts_on": "actuator", "kind": "leaking", "stated_as": "leaking, 5% of max coil valve flow",
    "months": "mar-may", "basis": "dataset", "symptom": "not_stated", "days": 1, "days_caught": 0, "days_alarm_before": 0, "days_silent": 1,
    "days_not_judged": 0, "minutes_judged": 169, "minutes_in_alarm": 0},
   {"group": "constant fan", "part": "Cooling_Valve", "acts_on": "actuator", "kind": "stuck", "size": {"value": 0, "unit": "%"},
    "months": "mar-may", "basis": "dataset", "symptom": "not_stated", "days": 0, "days_not_judged": 1, "minutes_judged": 0}],
- "unlabelled": [],
- "not_judged": {
-  "fault_free": {"days": 0, "minutes": {"gate_closed": 4684, "waiting_for_first_answer": 450, "missing_input": 16}},
+ "not_judged": {"fault_free": {"days": 0, "minutes": {"gate_closed": 4684, "waiting_for_first_answer": 450, "missing_input": 16}},
   "faults": {"days": 6, "minutes": {"gate_closed": 21171, "waiting_for_first_answer": 1215, "missing_input": 75}}},
  "left_out": [{"what": "MZVAV-2-1", "days": 15, "reason": "no_gate",
    "says": "It has a return fan. The card then goes by the return air damper, and no point dictionary row holds that command."}],
@@ -321,45 +314,52 @@ forgotten and then added because the card asks for it. It changed no day's outco
 | **none imposed** | 1 day, no alarm, 0 / 71 | **4 days, 4 with an alarm, 248 / 1,979** |
 | cooling valve stuck at 100 % | caught, 400 / 1,142 | caught, 507 / 1,163 |
 | cooling valve leaking, 50 % of flow | caught, 120 / 1,055 | caught, 499 / 499 |
-| cooling valve stuck at 50 % | **silent**, 0 / 154 | not in the set |
-| cooling valve leaking, 5 % of flow | **silent**, 0 / 169 | not in the set |
-| cooling valve stuck at 0 % | not judged | not in the set |
+| cooling valve stuck at 0 %; 50 %; leaking, 5 % | not judged; **silent**, 0 / 154; **silent**, 0 / 169 | not in the set |
 | outdoor damper stuck at 100 % | silent, 0 / 426 | **caught**, 110 / 471 |
-| outdoor damper stuck at 50 % | silent, 0 / 639 | not in the set |
 | outdoor damper stuck at minimum | not in the set | **caught**, 70 / 241 |
-| outdoor damper leaking, 20 %; 50 % | silent, 0 / 660; silent, 0 / 175 | not in the set |
-| heating valve stuck at 0 % | silent, 0 / 602 | not in the set |
-| heating valve stuck at 50 %; 100 % | not judged; silent, 0 / 354 | not judged; not judged |
+| outdoor damper stuck at 50 %; leaking, 20 %; 50 % | silent, 0 / 639; 0 / 660; 0 / 175 | not in the set |
+| heating valve stuck at 0 %; 50 %; 100 % | silent, 0 / 602; not judged; silent, 0 / 354 | not in the set; not judged; not judged |
 | heating valve leaking, 5 %; 40 % | silent, 0 / 29; not judged | not in the set; not judged |
 
-**The bad result.** With the variable fan the rule alarmed on every day called unfaulted, for 46, 93, 90 and 19 minutes.
-All of it was in the evening, after the occupied hours, with the fan at its lowest speed of 10 %. **The cause is not
-confirmed.** Two things were measured:
+**The bad result.** With the variable fan the rule alarmed on every day called unfaulted, always in the evening after the
+occupied hours. **The cause is not confirmed.** Two things were measured on these four days:
 
-- Mixed air read warmer than both outdoor and return air, which mixing cannot do, in 221 of the 248 alarm minutes. It did
-  so in 1,695 of the 1,731 quiet minutes of these days too. The mixed air reading is therefore doubtful in the whole set
-  and makes the rule louder, but it does not tell an alarm from silence.
-- Supply air was more than 2.1623 °C below return air in 120 of the 248 alarm minutes, and in 48 of the quiet ones. In
-  those minutes the drop would have been too large even if mixed air had read the same as return air. Leftover cooling
-  and heat lost from the duct at low flow would both look like this.
+- Mixed air read warmer than both outdoor and return air, which mixing cannot do, in 221 of the 248 alarm minutes, but
+  also in 1,695 of the 1,731 quiet ones. The reading is doubtful in the whole set and does not tell an alarm from silence.
+- Supply air was more than 2.1623 °C below return air in 120 of the alarm minutes and in 48 of the quiet ones. There the
+  drop would be too large even if mixed air read the same as return air. Leftover cooling and heat lost from the duct at
+  low flow would both look like this.
 
 The card already warns of low fan speed, of a mixed air reading that is too high and of duct loss, so this points to no
 defect of the graph. AHU-0028, which would silence this rule, stayed silent on all ten days with an alarm.
 
-**A caught day proves little there.** The two damper faults were "caught" by an evening alarm at 10 % fan speed, as on the
-four days without a fault. Only the minutes and the group's fault-free row show it (P2 and P3).
+**The same days at the limit of v0.3.1.** That graph differs from today's only in its limit. It ran with the same tool and
+gate, so the judged minutes are the same. The table has the minutes in alarm.
 
-**The cooling valve stuck at 50 %** gave a mean drop of 4 to 5 °C in each hour from 11:00 to 16:00. The heating command
-kept going to zero and back, each change closed the gate again, and only 154 minutes were judged.
+| Day | Judged | v0.3.1, 4.1623 °C | Now, 2.1623 °C |
+| --- | --- | --- | --- |
+| called unfaulted, variable fan, 4 days | 1,979 | 0, 4, 0, 0: **1 day** | 46, 93, 90, 19: **4 days** |
+| cooling valve leaking, 50 %: constant; variable fan | 1,055; 499 | **0**; 8 | **120**; 499 |
+| cooling valve stuck at 100 %: constant; variable fan | 1,142; 1,163 | 282; 507 | 400; 507 |
+| cooling valve leaking, 5 %; stuck at 50 % | 169; 154 | 0; 0 | 0; 0 |
+
+With the constant fan the new limit catches the 50 % leak, on which the old one stayed silent. With the variable fan it
+alarms on more healthy days. It does **not** follow that it is too sharp in general: every judged minute of those four
+days is at 10 % fan speed, so the set cannot tell a limit that is too sharp from one that fails only at very low airflow.
+A condition on fan speed would remove these alarms, and also every judged minute of the 50 % leak on that unit.
+
+**A caught day proves little there.** The two damper days alarmed in the evening at 10 % fan speed, as the healthy days
+did, and were silent at the old limit. Only the minutes and the group's fault-free row show it (P2 and P3).
+
+**The cooling valve stuck at 50 %** gave a mean drop of 4 to 5 °C in each hour from 11:00 to 16:00, but the heating
+command kept going to zero and back. Each change closed the gate again, and only 154 minutes were judged.
 
 **What the run does not show**
 
 - How often the rule alarms falsely in buildings. This is one machine in one test facility, on 26 days of 2017.
-- That the rule is quiet with a constant fan. The one fault-free day has 71 judged minutes.
-- That the five days are free of faults. The dataset says so, and nobody here has reviewed them.
+- That the rule is quiet with a constant fan (71 judged fault-free minutes), or that the five days called unfaulted are
+  free of faults. The dataset says so, and nobody here has reviewed them.
 - A miss. No symptom was named before the data was read, so nine judged days are "silent", not "missed".
-- The rule with the unit's own threshold. The card gives 2.6623 °C for a single zone unit, whose fan adds less heat. The
-  run used the default, and no other value was tried.
-- What a host would show after silencing, or a reviewed gate. The gate above is this note's reading of the card.
-- A sealed result. All 26 days are development days now.
-- Local time. Each file day has 24 hours, also 2017-03-12, when the clocks changed. The source does not state a zone.
+- The rule with the unit's own limit, 2.6623 °C on the card. This run used the defaults of two shipped revisions only.
+- What a host would show after silencing, a reviewed gate, or a sealed result. All 26 days are development days now.
+- Local time. The source states no zone, and 2017-03-12 has 24 hours although the clocks changed.
