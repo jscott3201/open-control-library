@@ -22,6 +22,368 @@ Entries for the next release are fragments in [`changelog.d/`](changelog.d/).
 See the [fragment format](changelog.d/README.md) or run
 `python3 scripts/changelog.py preview` to read the pending changes.
 
+## [0.4.0] - 2026-12-25
+
+### Release highlights
+
+Corrected rules at the same engine pin (`00ee4ddd`, engine 0.13.0). 125 of the 139 bundles in v0.3.1
+keep their content id. The
+[content id table](https://github.com/jscott3201/open-control-library/blob/v0.4.0/docs/releases/v0.4.0-content-ids.md)
+maps the others.
+
+- **Ten rules change logic:** AHU-0014, AHU-0017, AHU-0022, AHU-0029, AHU-0034, HW-0011, RTU-0007,
+  VAV-0003, VAV-0005 and VFD-0004. AHU-0017 and AHU-0034 judge only when outdoor and return air
+  differ enough, and a new output says so.
+- **AHU-0014 finds smaller leaks, and its alarms need a second look.** On one measured unit it also
+  alarmed on 4 of 4 days called unfaulted, all judged at 10 % fan speed. The card gives the figures.
+- **Fan proof is split by direction.** Eight new rules replace AHU-0039, FCU-0006, FPB-0001 and
+  TOWER-0004: a fan that does not start is severity 1, a fan that runs without a command is severity 3.
+- **`retired-ids.json` is new.** It names each retired rule and the rules that replace it.
+- **Cards state limits.** A parameter that keeps a divisor safe has a smallest value, which a host
+  checks before it sets a site value.
+- **Three cards change when a rule may judge** without a new content id: RTU-0004, VAV-0009 and
+  HX-0001.
+- **The binding exchange gains a `provided` table** for inputs that the host computes. Engine 0.13.0
+  does not read it yet, so do not send it to that version.
+
+Read the migration notes before you load the changed rules.
+
+### Migration notes
+
+- **AHU-0029:** load the new graph ([ids](https://github.com/jscott3201/open-control-library/blob/main/registry.json)).
+  A host that still sends 3 for mechanical cooling at minimum outdoor air gets silence, not an error:
+  send 4, or set `kMech.k` to 3 and never send 3 for economizing with mechanical cooling. A host
+  already sending 4 is newly judged there: first set `dmprEcon.t` above each unit's minimum damper.
+  Report NO_EVAL for economizing with mechanical cooling. A code you set stays. Points and outputs
+  are the same (#206). ([c5a4b7d](https://github.com/jscott3201/open-control-library/commit/c5a4b7d711c710a7fda158b76f6843ef63261da9))
+
+- **AHU-0014:** load the new graph; points and outputs are the same, and the ID is in
+  [`registry.json`](https://github.com/jscott3201/open-control-library/blob/main/registry.json). A
+  site's own `coil_drop_threshold` becomes the root sum of squares of its two sensor errors minus its
+  smallest fan rise; without a fan between the two sensors, leave the fan rise out. A site that took
+  the old card's retune of 2.1623 already has it. Expect new alarms and check MAT and SAT first
+  (#208). ([321e603](https://github.com/jscott3201/open-control-library/commit/321e60350ad28d44e7d00c5cddd715ccbd123362))
+
+- **Fan proof rules:** bind both successors to the same two points. The old `yFault` was true for
+  either direction, so read `yFault` of both new rules: AHU-0040, FCU-0008 or FPB-0007 for
+  `yFailToStart`, and AHU-0041, FCU-0009 or FPB-0008 for `yUnexpectedRun`. As before, the rules that
+  need a running fan are NO_EVAL while either AHU rule, FCU-0008 or FPB-0007 alarms, and stay judged
+  while FCU-0009 or FPB-0008 alarms. IDs:
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json)
+  (#209). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- **Times and severity of the fan proof rules:** a failed start alarmed after 15 s (AHU), 60 s (FCU,
+  FPB) or 120 s (TOWER), and now after 15 s at severity 1. Set `start_proof_time` above the slowest
+  healthy start. A stop took the same times, and now 60 s at severity 3. Set `command_off_time`
+  above the slowest healthy stop. Add the interval at which the host refreshes the status to both
+  (#209, #241). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- **Alarms and settings under AHU-0039, FCU-0006, FPB-0001 or TOWER-0004:** close an open alarm; the
+  new rule raises it again if the mismatch lasts. Copy a suppression to the rule of the direction it
+  was meant for, or to both. Copy only times that the site chose, not old defaults:
+  `start_proof_time` to the start rule's `start_proof_time`, `stop_proof_time` to the stop rule's
+  `command_off_time`. Leave `stop_mismatch_time` at 15 s (#209, #241). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- **Tower fan proof:** bind TOWER-0007 and TOWER-0008 to the two points of TOWER-0004. The old
+  `yFault` was true for either direction, so read `yFault` of both new rules: TOWER-0007 for
+  `yFailToStart` and TOWER-0008 for `yUnexpectedRun`. As before, the rules that need a running fan
+  are NO_EVAL while TOWER-0007 alarms, and stay judged while TOWER-0008 alarms. IDs:
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json)
+  (#241). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- **AHU-0017, AHU-0034:** new output `yTempDeltaOk`, new parameter `delta_min` (`deltaOk.t`, 6.0 °C)
+  and new IDs in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json).
+  Inputs are the same. Move a commissioned site value of your own difference gate into `delta_min`,
+  then drop that gate and keep feeding samples. Report NO_EVAL while `yTempDeltaOk` is false;
+  `yFault` is then false. Lower `delta_min` only above the two sensors' combined error (#323). ([ce1247e](https://github.com/jscott3201/open-control-library/commit/ce1247eaca7c4db3b09c72ffd8927f56c18367ed))
+
+- **VAV-0003:** new ID in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json); points
+  and parameter paths are the same. If you bind one setpoint to both inputs, the rule now never
+  alarms: bind the effective heating and cooling setpoints. If you changed `zone_deadband`, up or
+  down, the band now starts that far above the heating setpoint, not below; a negative value now
+  brings the old alarms back. If you set `aboveHtg.t` alone, reverse its sign to keep your edge.
+  Otherwise set nothing (#324). ([da0781f](https://github.com/jscott3201/open-control-library/commit/da0781fd73c0ef0fec8dc7df7899f90a20739dec))
+
+- **AHU-0022:** new ID in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json).
+  Drop `long_window` and `k`, add `smoothing_window` (`smooth.delta`), and set `window` at
+  `mu.delta`, `mad.delta` and `drift.delta`. Send a frame every 30 s or faster (60 s supported).
+  While the rule may not judge, drop its state. Report NO_EVAL for 62 min after every fresh start
+  (`smoothing_window` + 2 × `window` + `alarm_delay`). Expect new alarms on units that always
+  hunt (#327). ([7dc89eb](https://github.com/jscott3201/open-control-library/commit/7dc89eb1adbca950a732f5a4bd443544f16aee9e))
+
+- **RTU-0007:** new output `yBaselineInvalid`, new parameter `min_baseline` and new IDs in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json).
+  Every baseline below 0.1 K now alarms once the compressor has run long enough: 0.05 K
+  with no split was silent. No real fit is that small. Publish at least 0.1 K. When `yFault` and `yBaselineInvalid` are both true, fix the
+  baseline, not the coil; the flag alone is no alarm. At 0.1 K and above verdicts are
+  unchanged (#329). ([f2190f4](https://github.com/jscott3201/open-control-library/commit/f2190f462d0a1dc955ad58972bf7528a124ee1c3))
+
+- **Binding requests:** a reader of `oce/bind/v1` must require the array `host.provided` and accept the
+  decision `provided`, the selection `{"provided": id}` and the reasons `host-declared` and `has-role`.
+  The host fills that slot of the plan itself. It writes the array, empty if unused, only once its
+  engine reads it: 0.13.0 refuses it as `unknown`. See the
+  [exchange](https://github.com/jscott3201/open-control-library/blob/main/docs/design/binding-exchange.md) (#345). ([0843963](https://github.com/jscott3201/open-control-library/commit/084396372c15530871d23556949ee09ed79869c2))
+
+- HW-0011, VAV-0005 and VFD-0004: load the new graphs; points and outputs are the same, and the
+  ids are in [`registry.json`](https://github.com/jscott3201/open-control-library/blob/main/registry.json).
+  The new parameter `startup_wait` is twice the averaging window: re-set it with the window. Report
+  NO_EVAL for two windows, not one, after every return to a valid state. The graph covers engine start
+  only (#412). ([e1f82e0](https://github.com/jscott3201/open-control-library/commit/e1f82e004245390b165b93b24c13ea554f1751ce))
+
+### Added
+
+- `retired-ids.json` lists each fault ID that is no longer in use, the release that retired it and
+  the rules that replace it. The data package has it as `RETIRED_IDS`. The lint keeps an ID from
+  being reused and refuses a gap in a family's numbers (#209). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- Record the [event counters v2 design](https://github.com/jscott3201/open-control-library/blob/development/docs/design/event-counters-v2.md): a ring of age timers, a host continuity input and the longest gap each rule accepts, with measurements and a build plan (#285). ([78ed5fe](https://github.com/jscott3201/open-control-library/commit/78ed5feb49eaec9c5fee1f21941624e1db5a0d0e))
+
+- The gate replays one scenario for each rule whose card states a `min`, with the parameter at that
+  value, in Checked execution. It also shows that the engine refuses the same scenario at 0 and that
+  a larger value gives other outputs. The scenarios are in `evidence/parameter-limits.json` (#330). ([98473a7](https://github.com/jscott3201/open-control-library/commit/98473a7e8f1ab1e88fa4d4ee316ccf0ec0519aab))
+
+- A card parameter can state `min`, `max` and `range_basis`: the smallest and largest value a host may
+  set, and why. They are in the front matter of `card.md` and on each rule's book page. The engine
+  does not read them, so a host checks its site values itself (#330). ([98473a7](https://github.com/jscott3201/open-control-library/commit/98473a7e8f1ab1e88fa4d4ee316ccf0ec0519aab))
+
+- RTU-0007: one scenario shows that a baseline at the 0.1 K floor is itself the divisor, and two
+  mutants that divide by something larger there are caught. The verdicts do not change (#330). ([98473a7](https://github.com/jscott3201/open-control-library/commit/98473a7e8f1ab1e88fa4d4ee316ccf0ec0519aab))
+
+- The gate replays every scenario of every fault rule in Checked execution, the default on a host,
+  and fails on a refused frame. `oce verify` replays in Reference execution, so a rule that divides
+  by zero could pass it (#331). ([940fe44](https://github.com/jscott3201/open-control-library/commit/940fe4434ff45d8b9cf682f0210519d17813cec4))
+
+- Freeze 42 binding controls for the `provided` table, not yet qualified on an engine, and re-freeze all
+  165 requests with the empty table. No answer moves. The gate names the digest of what is frozen and of
+  what the pinned engine reads, and fails when the pinned engine reads the table (#345). ([0843963](https://github.com/jscott3201/open-control-library/commit/084396372c15530871d23556949ee09ed79869c2))
+
+- Add a [design note](https://github.com/jscott3201/open-control-library/blob/development/docs/design/fault-lab-cases-labels-and-scores.md)
+  for the fault rule lab: the test case and label files, the score report and how it fills a
+  dataset record, sealed days, and five worked cases with their figures (#394). ([86b8191](https://github.com/jscott3201/open-control-library/commit/86b8191e17b58a3f15e6befe76f421802dfe1509))
+
+### Changed
+
+- Re-pin the binding evidence of the hx family to the new dictionary text, and of 22 rules to their
+  new cards. All 161 answers and all content ids are unchanged (#173, #192, #205). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- **Rule behaviour:** If a unit also locks free cooling out on enthalpy or on the difference to return
+  air, RTU-0004 is NO_EVAL while that applies (or if you cannot tell) and outdoor air is not above
+  `econ_relock_temp`; start it fresh after that. Above it, an open damper is still a fault (#205). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- **Rule behaviour:** Report NO_EVAL for RTU-0004 until the site has entered the unit's own fixed
+  dry-bulb limit in `econ_lockout_temp` and that value plus 1 °C in `econ_relock_temp`. The defaults
+  never count as entered: they alarm on healthy units. The rule does not apply without such a limit (#205). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- Re-pin the binding evidence of the ahu family to the new dictionary text, and of AHU-0029 to its
+  new graph and card. All 161 answers are unchanged (#206). ([c5a4b7d](https://github.com/jscott3201/open-control-library/commit/c5a4b7d711c710a7fda158b76f6843ef63261da9))
+
+- AHU-0029's card: set `econ_damper_threshold` for each unit, above its highest minimum position. A
+  healthy unit in heating with a 35% minimum alarms at the default of 30%. The rule reads commands,
+  so an alarm can point at a loop that makes up for a stuck or leaking valve (#206). ([c5a4b7d](https://github.com/jscott3201/open-control-library/commit/c5a4b7d711c710a7fda158b76f6843ef63261da9))
+
+- **Dictionary:** ahu `Expected_Operating_Mode` uses the state numbers of Guideline 36, 5.16.14: 1
+  heating, 2 economizer, 4 mechanical cooling at minimum outdoor air (was 3). Never derive the point
+  from the valve and damper commands (#206). ([c5a4b7d](https://github.com/jscott3201/open-control-library/commit/c5a4b7d711c710a7fda158b76f6843ef63261da9))
+
+- Re-pin the binding evidence of AHU-0014 to its new card and CXF, and of AHU-0015 and FCU-0004 to
+  cards that no longer describe its old threshold. All 161 answers are unchanged (#208). ([321e603](https://github.com/jscott3201/open-control-library/commit/321e60350ad28d44e7d00c5cddd715ccbd123362))
+
+- The AHU-0014 card states its first result on measured data. On one test unit the rule alarmed on 4
+  of 4 days called unfaulted. The fan was at 10 % speed in every judged minute, so the data cannot
+  show whether that is the cause. Look at the sensor trends before anyone is sent (#208). ([04c0016](https://github.com/jscott3201/open-control-library/commit/04c0016b13284581d9ac2601c21ebd875bebdca2))
+
+- Re-pin the binding evidence of AHU-0014, TOWER-0007 and TOWER-0008 to their new cards. All 165
+  answers and all content ids are unchanged (#208, #429). ([04c0016](https://github.com/jscott3201/open-control-library/commit/04c0016b13284581d9ac2601c21ebd875bebdca2))
+
+- The binding evidence holds the eight new fan rules in place of the four retired ones: 165 answers.
+  Re-pin the ahu and tower families to their new dictionary notes, and 15 rules to their new cards.
+  The answers of all other rules are unchanged (#209, #241). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- The dataset harness judges FPB-0002 to FPB-0008. A manifest that names FPB-0001 is refused: name
+  FPB-0007 and FPB-0008, and give both the `occupied`, `enabled` and `point_valid` gates (#209). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- **Breaking (identity):** AHU-0039, FCU-0006 and FPB-0001 retire. AHU-0040, FCU-0008 and FPB-0007
+  report a fan that does not start, after 15 s, severity 1. AHU-0041, FCU-0009 and FPB-0008 report
+  one that runs without a command, severity 3: 60 s after a stop, or 15 s after it starts by itself
+  (#209). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- **Breaking (identity):** TOWER-0004 retires. TOWER-0007 reports a tower fan that does not start,
+  after 15 s, at severity 1. TOWER-0008 reports a tower fan that runs without a command, at severity
+  3: 60 s after a stop, or 15 s after it starts by itself (#241). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- Re-pin the binding evidence of AHU-0017, AHU-0034 and AHU-0037 to their new graphs and cards.
+  All 161 answers are unchanged (#323). ([ce1247e](https://github.com/jscott3201/open-control-library/commit/ce1247eaca7c4db3b09c72ffd8927f56c18367ed))
+
+- **Breaking (identity):** AHU-0017 and AHU-0034 judge only while outdoor and return air are more
+  than 6.0 °C apart, and publish that as `yTempDeltaOk`. Both alarmed at 1.5 °C, which the error of
+  two sensors can make alone. The alarm delay starts over when the difference returns (#323). ([ce1247e](https://github.com/jscott3201/open-control-library/commit/ce1247eaca7c4db3b09c72ffd8927f56c18367ed))
+
+- Re-pin the binding evidence of VAV-0001, VAV-0002, VAV-0003, VAV-0006, VAV-0008, VAV-0009 and
+  VAV-0010 to their new cards, and of VAV-0003 to its new graph. All 161 answers are unchanged (#324). ([da0781f](https://github.com/jscott3201/open-control-library/commit/da0781fd73c0ef0fec8dc7df7899f90a20739dec))
+
+- VAV-0003 leaves cluster CLU-05, and `clusters` on its card is empty. An oversized minimum airflow or
+  too cold supply air no longer causes its alarm, so do not expect it to clear, or hide it, behind
+  VAV-0006. It keeps the `vav-min-flow-reheat` playbook (#324). ([da0781f](https://github.com/jscott3201/open-control-library/commit/da0781fd73c0ef0fec8dc7df7899f90a20739dec))
+
+- **Breaking (identity):** VAV-0003 counts a zone as satisfied from its heating setpoint plus
+  `zone_deadband` (21.5 °C at a setpoint of 21 °C), not minus. It no longer alarms on a zone that a
+  working loop holds at its heating setpoint, during warm-up or for hours in cold weather (#324). ([da0781f](https://github.com/jscott3201/open-control-library/commit/da0781fd73c0ef0fec8dc7df7899f90a20739dec))
+
+- **Breaking (identity):** AHU-0022 goes on reporting hunting while it lasts, also when it was
+  there from the start. It no longer uses the unit's own 2 h baseline. A 120 s average keeps out
+  noise, and only swings both ways start the alarm. The card gives the limits for a setpoint that
+  moves (#327). ([7dc89eb](https://github.com/jscott3201/open-control-library/commit/7dc89eb1adbca950a732f5a4bd443544f16aee9e))
+
+- Re-pin the binding evidence of AHU-0022 to its new card and CXF, and of AHU-0033, SYS-0006,
+  VAV-0005 and VFD-0004 to cards that no longer describe its old baseline test. All 161 answers
+  are unchanged (#327). ([7dc89eb](https://github.com/jscott3201/open-control-library/commit/7dc89eb1adbca950a732f5a4bd443544f16aee9e))
+
+- Re-pin the binding evidence of the eleven rtu rules to the new dictionary bytes, and
+  RTU-0007's to its new card and CXF; all 161 answers are unchanged (#329). ([f2190f4](https://github.com/jscott3201/open-control-library/commit/f2190f462d0a1dc955ad58972bf7528a124ee1c3))
+
+- **Dictionary:** The rtu `cond_split_baseline` note asks the host for a value at or above
+  RTU-0007's `min_baseline` instead of a strictly positive one. Name, class and unit are
+  unchanged (#329). ([f2190f4](https://github.com/jscott3201/open-control-library/commit/f2190f462d0a1dc955ad58972bf7528a124ee1c3))
+
+- **Breaking (identity):** RTU-0007 guards its baseline before the division, so no finite
+  baseline makes Checked execution refuse a frame. One below the new `min_baseline` (0.1 K)
+  raises `yFault` on purpose, and the new output `yBaselineInvalid` is true (#329). ([f2190f4](https://github.com/jscott3201/open-control-library/commit/f2190f462d0a1dc955ad58972bf7528a124ee1c3))
+
+- `SCHEMA.md` states that an output that explains a true `yFault` never ends in `Ok`, the
+  suffix of evaluability flags. All 44 outputs that end in `Ok` already comply (#329). ([f2190f4](https://github.com/jscott3201/open-control-library/commit/f2190f462d0a1dc955ad58972bf7528a124ee1c3))
+
+- Binding evidence: re-pin the requests of the 14 rules with a divisor limit, and of RTU-0002, to
+  their new cards. All 161 answers are byte-identical (#330). ([98473a7](https://github.com/jscott3201/open-control-library/commit/98473a7e8f1ab1e88fa4d4ee316ccf0ec0519aab))
+
+- **Rule behaviour:** a host may no longer set a divisor below the `min` on the card of AHU-0006,
+  AHU-0021, AHU-0030, CHW-0001, ERV-0001, HP-0001, HW-0002, RTU-0005, RTU-0006, RTU-0007, VAV-0004,
+  VAV-0007, VAV-0008 and VAV-0009. Defaults, graphs and content ids are unchanged (#330). ([98473a7](https://github.com/jscott3201/open-control-library/commit/98473a7e8f1ab1e88fa4d4ee316ccf0ec0519aab))
+
+- **Breaking (format):** The binding exchange `oce/bind/v1` gains the host table `provided`, with the
+  decision `provided`, for an input that the host computes and that has no building point. It holds only
+  `oco:SoftwareSignal` and its named subclasses outside `oco:DerivedSignal`, without a role (#345). ([0843963](https://github.com/jscott3201/open-control-library/commit/084396372c15530871d23556949ee09ed79869c2))
+
+- Re-pin the binding evidence of RTU-0003, RTU-0004, VAV-0003, VAV-0008, VAV-0010, VFD-0001 and
+  VFD-0005 to their new card bytes; all 161 answers are unchanged (#359). ([41f2d91](https://github.com/jscott3201/open-control-library/commit/41f2d910558b570f9ea3c6aa6b4dd738864e13ec))
+
+- `SCHEMA.md` says that an `ambiguous` verdict marks a rule that cannot say which sensor drifted,
+  or whether one did, and that its card says what a host does with the rules that read the
+  points (#359). ([41f2d91](https://github.com/jscott3201/open-control-library/commit/41f2d910558b570f9ea3c6aa6b4dd738864e13ec))
+
+- Re-pin the binding evidence of AHU-0002, AHU-0003, AHU-0028, AHU-0032, SYS-0005 and SYS-0010 to
+  their new card bytes; all 161 answers are unchanged (#360). ([edb58f3](https://github.com/jscott3201/open-control-library/commit/edb58f3347f1d844a2c9c47f89ac6121085a01a6))
+
+- **Rule behaviour:** VAV-0009 is NO_EVAL without airflow, when a warming box read as a leak. Go by box
+  airflow and proven air handler fan; with the fan alone, a closed damper is not seen. Start fresh when
+  air returns: the one-hour wait begins again, so a box that often stops is rarely judged (#371). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- Binding evidence: re-pin the requests of HW-0011, VAV-0005 and VFD-0004 to their new graphs and
+  cards. All 161 answers are byte-identical (#412). ([e1f82e0](https://github.com/jscott3201/open-control-library/commit/e1f82e004245390b165b93b24c13ea554f1751ce))
+
+- `SCHEMA.md`, V-9: an expectation of a rule that averages sampled readings is the verdict of the
+  continuous signal, and a scenario near a limit states its continuous value and the limit (#412). ([e1f82e0](https://github.com/jscott3201/open-control-library/commit/e1f82e004245390b165b93b24c13ea554f1751ce))
+
+- TOWER-0007 and TOWER-0008 also name the `proof-of-operation` playbook, which now lists them (#429). ([04c0016](https://github.com/jscott3201/open-control-library/commit/04c0016b13284581d9ac2601c21ebd875bebdca2))
+
+### Fixed
+
+- **Rule behaviour:** Clean the status that HP-0002, TOWER-0003 and FCU-0001 read: each dropout that
+  lands on a frame counts as an event, and a slower frame only samples fewer of them. The 57 s lower
+  limit on the tick, which two of the cards mentioned, does not exist. IDs are unchanged (#173). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- **Rule behaviour:** Give VFD-0004 one frame every 60 s, and from faster data take one reading a
+  minute, not an average. A slower tick misses fast hunting; at a few seconds sensor noise counts as
+  crossings. The 14.3 s limit on the card and in the pump playbook was wrong. IDs are unchanged (#173). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- **Rule behaviour:** Publish no hx effectiveness above 1: it is impossible, and read as healthy. Exactly
+  1 is still judged. Above 1, HX-0001 is NO_EVAL; if that lasts, show a sensor or data problem and
+  check for entering and leaving sensors swapped on both sides. IDs are unchanged (#192). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- **Dictionary:** hx `Heat_Exchanger_Effectiveness` is no longer called sign-independent. Check
+  the direction before you use the magnitude: give no value if heat does not clearly flow from the
+  warmer inlet to the cooler one, or if the inlets are equal or closer than the commissioned
+  separation (#192). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- **Rule behaviour:** HX-0001 is NO_EVAL, not healthy, while heat seems to flow from the cooler
+  inlet to the warmer one or its direction is unknown. An exchanger that moves no measurable heat
+  is NO_EVAL too: show that state. IDs are unchanged (#192). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- AHU-0017, RTU-0004 and the economizer playbook no longer give high limits by climate zone; the
+  values were the wrong way round. If you entered a limit from that table, check it again: the energy
+  code and edition that apply to the site say what the unit's limit should be (#205). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- AHU-0006 and AHU-0008 to AHU-0015 cite addendum p to Guideline 36-2021 and name its table of
+  operating states for each damper arrangement. On a unit with a return fan the return air damper
+  decides, not the outdoor air damper: check how you tell the states apart. No limit changes (#205). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- The missing-reset playbook gives Guideline 36's present starting values: both resets step every 2
+  minutes, the SAT responds 0.3 °F per request (was 0.5), and duct pressure trims 0.05 in. w.g. (was
+  0.03) down to 0.1 (was 0.2). Respond need no longer exceed trim (#205). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- AHU-0023 and AHU-0024 say when a working reset still gives a flat day: a supply air setpoint at its
+  lowest on a hot day or at its highest on a cold one, or a duct pressure setpoint resting at one end.
+  Compare the day's weather and requests with the reset's limits before you change it (#205). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- FPB-0003 and VAV-0009 say how they differ from Guideline 36's leaking-valve alarm. PMP-0003 and
+  HW-0009 cite the addenda that were read. PMP-0003 reports a pump switched on by hand after 60 s,
+  where the guideline takes 15 s (#205). ([1b0bd34](https://github.com/jscott3201/open-control-library/commit/1b0bd34401c1378e6c5aed9f69ddef070a795eae))
+
+- **Breaking (identity):** AHU-0029 tests state 4, mechanical cooling at minimum outdoor air. It
+  tested 3, which Guideline 36 gives to economizing with mechanical cooling. A host that sends those
+  numbers had an alarm on a healthy unit in state 3 and none on an open damper in state 4 (#206). ([c5a4b7d](https://github.com/jscott3201/open-control-library/commit/c5a4b7d711c710a7fda158b76f6843ef63261da9))
+
+- **Breaking (identity):** AHU-0014 subtracts the fan heat from its threshold, which is now 2.1623 °C
+  and not 4.1623 °C, as Addendum p to Guideline 36-2021 does. It reports cooling valve leaks it
+  missed before. Sensor errors within the guideline's allowances can now raise it on a healthy unit
+  (#208). ([321e603](https://github.com/jscott3201/open-control-library/commit/321e60350ad28d44e7d00c5cddd715ccbd123362))
+
+- The fan proof cards cite the clauses that publish their times: Guideline 36-2021 addendum u for air
+  handlers, terminal units and fan coil units, 36-2018 addendum x for tower fans. The FCU, FPB and
+  tower cards had said that no source gives them (#209, #241). ([124dd78](https://github.com/jscott3201/open-control-library/commit/124dd78f6bb22654352bcd4ff5b4922469937a15))
+
+- **Rule behaviour:** Bind AHU-0017 only where the economizer compares outdoor with return air, and
+  set its damper limit for each unit. AHU-0034's card had the sensor error the wrong way round: an
+  outdoor sensor that reads high makes the alarm, one that reads low hides it (#323). ([ce1247e](https://github.com/jscott3201/open-control-library/commit/ce1247eaca7c4db3b09c72ffd8927f56c18367ed))
+
+- The cards of AHU-0034 and AHU-0037 no longer list a freeze-protection or low-limit loop as a
+  cause. Such a loop closes the outdoor air damper, so it hides both faults while it acts (#323). ([ce1247e](https://github.com/jscott3201/open-control-library/commit/ce1247eaca7c4db3b09c72ffd8927f56c18367ed))
+
+- VAV-0003's card puts the control sequence first and no longer lists a leaking, stuck or
+  miscalibrated valve as a cause: the rule reads the valve command. The cards of VAV-0008 and
+  VAV-0009 and the reheat playbook follow, and send a leaking valve to VAV-0009 (#324). ([da0781f](https://github.com/jscott3201/open-control-library/commit/da0781fd73c0ef0fec8dc7df7899f90a20739dec))
+
+- The cards of VAV-0001, VAV-0002, VAV-0006 and VAV-0010 describe VAV-0003 with its new band. In cold
+  weather, the only zone rule that still reports reheat holding a zone at its heating setpoint is
+  VAV-0001, on a box with an oversized minimum airflow (#324). ([da0781f](https://github.com/jscott3201/open-control-library/commit/da0781fd73c0ef0fec8dc7df7899f90a20739dec))
+
+- **Rule behaviour:** RTU-0003 no longer suppresses RTU-0004, which reads neither supply nor
+  mixed air, so a drifting mixed air sensor cannot hide a valid economizer alarm. No rtu rule
+  checks the outdoor air sensor that RTU-0004 reads. IDs are unchanged (#359). ([41f2d91](https://github.com/jscott3201/open-control-library/commit/41f2d910558b570f9ea3c6aa6b4dd738864e13ec))
+
+- RTU-0004 diagnosis 4 had the outdoor air sensor the wrong way round. A wrong reading that the
+  unit controller shares keeps the rule silent; only one that the rule alone reads raises a false
+  alarm. The card also names what cover other families give (#359). ([41f2d91](https://github.com/jscott3201/open-control-library/commit/41f2d910558b570f9ea3c6aa6b4dd738864e13ec))
+
+- **Rule behaviour:** VAV-0010 marks the zone temperature `ambiguous`, not `invalid_while_active`.
+  Keep evaluating VAV-0003 and VAV-0008 meanwhile: a zone kept at another setpoint than its neighbors,
+  or a box out of capacity, trips it as easily as a drifting sensor. IDs are unchanged (#359). ([41f2d91](https://github.com/jscott3201/open-control-library/commit/41f2d910558b570f9ea3c6aa6b4dd738864e13ec))
+
+- **Rule behaviour:** VFD-0005 also suppresses VFD-0001 on the same drive: in bypass or local
+  control a drive does not follow its command. Start VFD-0001 fresh when the drive returns, or its
+  held `yFault` outlasts VFD-0005 until the speed catches up. IDs are unchanged (#359). ([41f2d91](https://github.com/jscott3201/open-control-library/commit/41f2d910558b570f9ea3c6aa6b4dd738864e13ec))
+
+- **Rule behaviour:** AHU-0028 no longer suppresses AHU-0002 and AHU-0003, so the side of the
+  outdoor and return envelope that failed can be shown. Show them beside AHU-0028: the three
+  describe one event and a host may group them. IDs are unchanged (#360). ([edb58f3](https://github.com/jscott3201/open-control-library/commit/edb58f3347f1d844a2c9c47f89ac6121085a01a6))
+
+- **Breaking (identity):** HW-0011, VAV-0005 and VFD-0004 stay silent for two averaging windows
+  after engine start: half-full averages no longer report hunting. The earliest alarm comes after
+  65, 75 and 35 min. The cards say when a load or setpoint step ends an alarm although the hunt
+  goes on (#412). ([e1f82e0](https://github.com/jscott3201/open-control-library/commit/e1f82e004245390b165b93b24c13ea554f1751ce))
+
 ## [0.3.1] - 2026-12-20
 
 ### Release highlights
@@ -1151,7 +1513,8 @@ they differ.
   by a single `CI OK` status. The Forgejo workflow is removed; GitHub is the
   primary forge.
 
-[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/jscott3201/open-control-library/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/jscott3201/open-control-library/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/jscott3201/open-control-library/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jscott3201/open-control-library/releases/tag/v0.2.0
