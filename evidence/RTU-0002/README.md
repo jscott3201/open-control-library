@@ -8,7 +8,12 @@ distinct test values, −4 K tests an invalid row, and 0, 0.5, 1.199999999999999
 and 1.2 K stand on both sides of the least baseline of 1.2 K, the third one binary64
 step below it. No fixture sets scenario parameters. Rebinding a constant
 and re-emitting changes the subject's content ID; no replay here contributes to
-the bundle stamp, and no gate runs them.
+the bundle stamp.
+
+**The least baseline of 1.2 K rests on `least-baseline.json` alone.** The shipped
+rows of 8, 12, 0 and 0 K give the same results with any limit above 0 and up to
+8 K, so no bundle vector or mutant can hold the value. No gate runs these replays: run them by
+hand after any change to `baselineLow`, `mapped` or the rows.
 
 From the repository root, using the `oce` installed by the pinned gate:
 

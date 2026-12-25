@@ -39,7 +39,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    own: 8 °C (14 °F) at stage 1, 12 °C (22 °F) at stage 2. A stage evaluates
    only where its baseline is at least 1.2 °C (2.2 °F); otherwise — and
    whenever the compressor is off — RTU-0002 reports NO_EVAL for that stage,
-   not a healthy unit. A unit that cycles is not judged either. The host's
+   not a healthy unit. A unit that cycles, or that has no mixed air sensor, is
+   not judged either. The host's
    15-minute settling mask after a start or stage change hides the verdict
    during pull-down without pausing the rule's persistence timer. A split
    **above** the baseline is a different fault: it points at low airflow
@@ -94,14 +95,26 @@ approaching belts, capacitors, contactors, fans, or compressors.
 2. **Low cooling capacity (RTU-0002) — check in this order:**
    1. Sensors: compare the mixed and supply air sensors with a reference
       thermometer. Take the mixed air reading at several points across the duct.
-   2. Stages: confirm that every compressor whose stage is on also runs — check
+      A mixed air sensor that reads cold fakes a shortfall. One that reads warm
+      hides one.
+   2. Reheat: confirm that no hot gas reheat or heating section runs while the unit
+      cools. It warms the supply air after the coil.
+   3. Stages: confirm that every compressor whose stage is on also runs — check
       contactor, overload, safeties and running current.
-   3. Condenser: rule out restricted airflow (item 3), which lowers the split too.
-   4. Refrigerant charge: measure superheat and subcooling (Step 1 item 6). Find
+   4. Supply fan speed: compare it with the speed at which the baseline was
+      measured. More air makes the split smaller with no capacity lost. Look for a
+      failed speed control, a drive in bypass and a changed sheave or speed tap.
+      Correct the speed. If the new speed is intended, measure the baseline again.
+   5. Ice on the coil: it indicates low refrigerant charge or low airflow (item 4).
+      Let it melt before you measure anything. Ice that blocks the air makes the
+      split larger, not smaller.
+   6. Condenser: rule out restricted airflow (Step 3 item 3), which lowers the
+      split too.
+   7. Refrigerant charge: measure superheat and subcooling (Step 1 item 6). Find
       and repair the leak before charging by weight.
-   5. Liquid line: check for a temperature drop across the filter-drier, a kinked
+   8. Liquid line: check for a temperature drop across the filter-drier, a kinked
       line or a clogged metering device.
-   6. Compressor: compare suction and discharge pressures with the manufacturer's
+   9. Compressor: compare suction and discharge pressures with the manufacturer's
       data — a leaking valve narrows the difference.
 3. **Condenser fouling (RTU-0007):**
    1. Inspect the condenser coil from outside the unit — cottonwood seeds,
@@ -118,8 +131,6 @@ approaching belts, capacitors, contactors, fans, or compressors.
       water ($200–$500).
    3. Check the evaporator fan motor — degraded motors reduce airflow across
       the coil, mimicking fouling.
-   4. Check for ice on the coil — icing indicates low refrigerant charge or
-      a failed defrost cycle.
 
 ## Step 4 — Confirm resolution
 
@@ -138,5 +149,9 @@ approaching belts, capacitors, contactors, fans, or compressors.
 5. **SAT tracking:** after the causal repair, trend final active setpoint, SAT,
    fan proof, and conditioning proof across normal heating/cooling cycles. The
    error should remain inside the commissioned band once settled.
-6. Schedule preventive maintenance: quarterly filter changes, annual coil
+6. **Low airflow across the evaporator:** recalculate the temperature split
+   MAT − SAT at the same stage and fan speed — it should come down to within 15%
+   of baseline. No rule here alarms on a split above the baseline, so nothing
+   clears to confirm the repair.
+7. Schedule preventive maintenance: quarterly filter changes, annual coil
    cleaning. For multi-RTU sites, service all units in the same visit.

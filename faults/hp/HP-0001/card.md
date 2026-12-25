@@ -131,8 +131,9 @@ requires a fresh full window after a controller restart.
    check subcooling and superheat at the service ports first
 2. Refrigerant overcharge, which degrades COP the same way and is less common
 3. Condenser or evaporator coil fouling — rule it out with a filter change and a
-   look at both coils before opening anything up. RTU-0002 is no guide here: a
-   fouled evaporator raises the temperature drop that rule watches
+   look at both coils before opening anything up. A fouled evaporator raises the
+   temperature drop across it, so RTU-0002, which alarms on a small one, does not
+   detect that half
 4. Compressor degradation — worn valves or bearings raise amp draw against
    nameplate for the same delivered capacity
 5. Non-condensable gases in the refrigerant circuit, usually from a service

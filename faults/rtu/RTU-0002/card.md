@@ -23,7 +23,7 @@ suppressed_by: [RTU-0003]
 related: [RTU-0003, RTU-0007, RTU-0008, RTU-0010, RTU-0011]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor stage 1-4 with a commissioned baseline of at least 1.2 K for that stage"
-preconditions: "Measure each baseline on this unit with the same mixed and supply air sensors that the rule reads, at design airflow. The mixed air sensor must read the air that enters the cooling coil, after outdoor and return air have mixed. A mixed or supply air sensor that is biased or badly placed can mimic a reduced split. Drive the graph during pull-down. For 15 min after a start or stage change the host masks the outward verdict as NO_EVAL without pausing or resetting graph persistence. Suppress the result while sensor integrity rule RTU-0003 is active."
+preconditions: "Measure each baseline on this unit with the same mixed and supply air sensors that the rule reads, at the airflow at which that stage really runs, on a day with ordinary humidity for the site. Where a stage runs at more than one fan speed, each speed needs a baseline of its own; the rule holds one per stage, so the host reports NO_EVAL at any other speed. The mixed air sensor must measure the air that enters the cooling coil, after outdoor and return air have mixed. A unit without that sensor is not judged: do not map return air or a computed value in its place. A mixed or supply air sensor that drifts or is badly placed can hide a reduced split or mimic one. The supply air sensor also sees anything after the cooling coil: while hot gas reheat or a heating section runs together with cooling, the host reports NO_EVAL. Drive the graph during pull-down. For 15 min after a start, a change of stage or fan speed, or the end of reheat or heating, the host masks the outward verdict as NO_EVAL without pausing or resetting graph persistence. Suppress the result while sensor integrity rule RTU-0003 is active."
 points:
   - Mixed_Air_Temperature_Sensor
   - Supply_Air_Temperature_Sensor
@@ -42,22 +42,22 @@ params:
   baseline_split_stage_1:
     default: 8.0
     unit: "°C"
-    description: Expected mat − sat with one compressor stage running on a healthy unit at design airflow
+    description: Expected mat − sat with one compressor stage running on a healthy unit, measured at the airflow at which that stage really runs
     cxf: base1.k
   baseline_split_stage_2:
     default: 12.0
     unit: "°C"
-    description: Expected mat − sat with two compressor stages running on a healthy unit at design airflow
+    description: Expected mat − sat with two compressor stages running on a healthy unit, measured at the airflow at which that stage really runs
     cxf: base2.k
   baseline_split_stage_3:
     default: 0.0
     unit: "°C"
-    description: Expected mat − sat with three compressor stages running on a healthy unit at design airflow. Shipped 0 means stage 3 is unmapped (NO_EVAL), as is every value below 1.2; commission a baseline for a three-stage unit
+    description: Expected mat − sat with three compressor stages running on a healthy unit, measured at the airflow at which that stage really runs. Shipped 0 means stage 3 is unmapped (NO_EVAL), as is every value below 1.2; commission a baseline for a three-stage unit
     cxf: base3.k
   baseline_split_stage_4:
     default: 0.0
     unit: "°C"
-    description: Expected mat − sat with four compressor stages running on a healthy unit at design airflow. Shipped 0 means stage 4 is unmapped (NO_EVAL), as is every value below 1.2; commission a baseline for a four-stage unit
+    description: Expected mat − sat with four compressor stages running on a healthy unit, measured at the airflow at which that stage really runs. Shipped 0 means stage 4 is unmapped (NO_EVAL), as is every value below 1.2; commission a baseline for a four-stage unit
     cxf: base4.k
   alarm_delay:
     default: 3600.0
@@ -68,7 +68,7 @@ energy_impact:
   affected_subsystem: RTU compressors — longer running time for the same cooling
   savings_range: "No generic savings range claimed for this finding. The figures this card carried before (Catrini & Piacentino 2023) are for a fouled evaporator coil, which this rule does not detect."
   climate_sensitivity: cooling-dominant
-  runtime_estimation: "waste_kw = (expected_split − actual_split) / expected_split × rtu_kw"
+  runtime_estimation: "waste_kw = (expected_split − actual_split) / expected_split × rtu_kw, at most rtu_kw"
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
@@ -86,10 +86,13 @@ that crosses its coil. This rule compares the temperature drop from mixed to
 supply air with the baseline for the running stage, and alarms when the drop has
 stayed more than 25% short for an hour. That is low cooling capacity: lost
 refrigerant, a weak compressor, a restricted liquid line, or a stage that is on
-and does not run. The coil sees mixed air, so the amount of outdoor air does not
-disturb the comparison. Low airflow has the opposite effect: less air across the
-coil leaves it colder and the drop grows. A fouled coil, a loaded filter or a
-weak fan is therefore **not detected here**.
+and does not run. The rule measures where the air enters the coil, so the amount
+of outdoor air does not shift the measuring point. Its humidity still counts: the
+more water the coil condenses, the smaller the drop.
+
+Airflow moves the drop too, in both directions. Less air than at commissioning
+raises it, so a fouled coil, a loaded filter or a weak fan is **not detected
+here**. More air lowers it and can raise this alarm with **no capacity lost**.
 
 ## Detection Logic
 
@@ -118,12 +121,12 @@ below 1 K and no baseline makes the division fail.
 
 **The hour must be unbroken.** Every compressor stop starts it again, so a unit
 that cycles, and never runs 60 minutes without a stop, is not judged. Its silence
-does not mean that it is healthy. On a stage-change tick the new row determines whether persistence
-continues. A 5 K split is degraded on **both** shipped rows and accrues one
-continuous hour across a switch. A 7 K split is degraded on stage 2 but clears
-immediately on stage 1; returning to stage 2 starts a fresh hour. The same hour
-is required at initialization (`delayOnInit = true`). The vectors assert the tick
-at which the hour ends, which catches a delay one step too long or too short.
+does not mean that it is healthy. On a stage-change tick the new row determines
+whether persistence continues. A 5 K split is degraded on **both** shipped rows and
+accrues one continuous hour across a switch. A 7 K split is degraded on stage 2 but
+clears immediately on stage 1; returning to stage 2 starts a fresh hour. The same
+hour is required at initialization (`delayOnInit = true`). The vectors assert the
+tick at which the hour ends, which catches a delay one step too long or too short.
 
 ## Possible Diagnoses
 
@@ -135,12 +138,18 @@ at which the hour ends, which catches a delay one step too long or too short.
 4. A stage that is on and does not run: a failed contactor or capacitor, an open
    safety, or a stage status that only repeats the command
 5. Restricted condenser airflow, which also lowers the drop. RTU-0007 looks for it
-6. No fault in the unit: a mixed air sensor in a badly mixed spot, a biased
-   sensor, or a baseline measured under other conditions. Humid air can do the
-   same, because the coil then spends more of its capacity on condensing water
+6. More supply airflow than when the baseline was measured: a speed control fault,
+   a drive in bypass, a changed sheave or speed tap. **The capacity is not lost.**
+   The same heat taken out of 1.45 times the air turns 8 K into 5.5 K, 31% short. A
+   real coil takes out somewhat more heat then, so it needs a larger rise to alarm
+7. A sensor: the mixed air sensor reads cold or the supply air sensor reads warm.
+   The mixed air sensor may have drifted or sit in a badly mixed spot
+8. A baseline measured under other conditions, above all in drier air. In humid air
+   the coil spends more of its capacity on condensing water
 
-A fouled or iced coil, a loaded filter and a weak or slipping fan are not on this
-list. They raise the drop and leave the rule silent.
+A fouled coil, a loaded filter and a weak or slipping fan are not on this list.
+They raise the drop and leave the rule silent. Ice can show either way: ice that
+blocks the air raises the drop, and a coil iced by low charge can lower it.
 
 ## Energy Impact
 
@@ -148,8 +157,11 @@ EFFICIENCY_LOSS, MEDIUM confidence, BASELINE_COMPARISON. The degradation
 fraction the rule already computes is the estimator:
 `waste_kw = (expected_split − actual_split) / expected_split × rtu_kw`, treating
 the capacity shortfall as proportional extra runtime at the unit's rated draw.
-No generic savings range is claimed: the figures this card carried before are for
-a fouled coil (see Deviations).
+The fraction passes 1 when supply air is warmer than mixed air. Count `rtu_kw` at
+most, because the unit draws no more than that. Do not use the estimate when the
+cause is too much airflow (diagnosis 6): the capacity is then still there. No
+generic savings range is claimed: the figures this card carried before are for a
+fouled coil (see Deviations).
 
 ## Emissions Impact
 
@@ -176,16 +188,19 @@ runs longest and the grid is often dirtiest.
 - The reference supplies baselines for stages 1 and 2 only, as return minus
   supply air. They ship unchanged and are placeholders until the site measures
   its own. The library reserves codes 3 and 4 without extrapolating a baseline.
-  Commission each higher stage at design airflow, set its `base3.k` or `base4.k`,
-  then emit and verify the site graph. Changing a row changes the subject's content
-  ID. The [commissioning replays](../../../evidence/RTU-0002/README.md) use
-  distinct test subjects; the bundle receipt covers only the shipped rows.
-- **A stage counts as mapped from a baseline of 1.2 K, 1.2 K included.** Two
-  sensors good to ±0.2 K differ by up to about 0.28 K (root sum of squares), and
-  25% of 1.2 K is 0.30 K. Below that, sensor error alone can decide. The value
-  belongs to the 25% threshold: a lower threshold needs a larger baseline, about
-  0.28 K divided by the threshold. Mixed air needs more in practice, because it is
-  seldom even across the duct. Use the split measured on the unit, several kelvins.
+  Commission each higher stage at the airflow at which it really runs, set its
+  `base3.k` or `base4.k`, then emit and verify the site graph. Changing a row
+  changes the subject's content ID. The
+  [commissioning replays](../../../evidence/RTU-0002/README.md) use distinct test
+  subjects; the bundle receipt covers only the shipped rows.
+- **A stage counts as mapped from a baseline of 1.2 K, 1.2 K included.** For two
+  sensors good to ±0.2 K, the error of the split is about 0.28 K as the root sum of
+  squares and 0.4 K at worst, when both are off in opposite directions. The limit
+  rests on the first: 25% of 1.2 K is 0.30 K. The worst case would need 1.6 K. The
+  value belongs to the 25% threshold: a lower threshold needs a larger baseline,
+  about 0.28 K divided by the threshold. Mixed air needs more in practice, because
+  it is seldom even across the duct. Use the split measured on the unit, several
+  kelvins.
 - **The 1.2 K is fixed in the graph (`baselineLow.t`) and is not a card
   parameter.** The four baselines state no `min` either, because zero is a setting
   here: it leaves a stage unmapped, and stages 3 and 4 ship with it. Before, every
@@ -203,10 +218,20 @@ runs longest and the grid is often dirtiest.
 
 ## Notes
 
-Check the two sensors first, then that every stage that reports on also runs.
-Only then put gauges on the unit: charge, compressor and liquid line separate by
-superheat, subcooling and pressures at the service ports, and none of these is
-visible from the points this rule reads.
+Check the two sensors first, then that every stage that reports on also runs, then
+that the supply fan turns at the speed the baseline was measured at. Only then put
+gauges on the unit: charge, compressor and liquid line separate by superheat,
+subcooling and pressures at the service ports, and none of these is visible from
+the points this rule reads. Nor is the airflow.
+
+A sensor error works in both directions. A mixed air sensor that reads warm, or a
+supply air sensor that reads cold, makes the drop look larger and can **hide** a
+shortfall. The reverse fakes one. A constant error largely cancels, because the
+baseline carries it too; a later drift does not, and nor does a single probe whose
+spot sees more outdoor air when the damper moves. An averaging element across the
+duct reduces that. A unit with no mixed air sensor is not judged at all. Return air
+in its place brings back the hot-day alarms, and a computed value carries the error
+of the outdoor air share it assumes.
 
 RTU-0003 checks the same two sensors and suppresses this rule while it is active,
 because the split is then not evidence. Two limits follow. RTU-0003 tolerates a
