@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | FCU-0001 (cycling), FCU-0002 (SAT low heating), FCU-0003 (SAT high cooling), FCU-0004 (cooling leak), FCU-0005 (heating leak), FCU-0006 (fan proof), FCU-0007 (simultaneous commands) |
+| **Applies to** | FCU-0001 (cycling), FCU-0002 (SAT low heating), FCU-0003 (SAT high cooling), FCU-0004 (cooling leak), FCU-0005 (heating leak), FCU-0007 (simultaneous commands), FCU-0008 (fan fails to start), FCU-0009 (fan runs without a command) |
 | **Fix complexity** | Remote fix (cycling/leak detection) · On-site (valve replacement) |
 | **Typical time** | 15 min remote / 1–2 h on-site per unit |
 | **Typical cost** | $0 remote / $150–$600 per valve replacement |
@@ -12,10 +12,12 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 171–172).
 
 ## Step 1 — Verify the fault
 
-1. **Fan proof (FCU-0006):** confirm this is an active fan coil, then compare
-   the final fan command with independent current, airflow, speed, rotation, or
-   auxiliary proof. Check occupancy/mode ownership, condensate and freeze
-   interlocks, service state, and local hand control before condemning the fan.
+1. **Fan proof (FCU-0008/FCU-0009):** confirm this is an active fan coil, then
+   compare the final fan command with independent current, airflow, speed,
+   rotation, or auxiliary proof. For a fan that does not start (FCU-0008), check
+   condensate and freeze interlocks, the service state, the overload and the
+   disconnect. For a fan that runs without a command (FCU-0009), check local hand
+   control, occupancy/mode ownership, a second controller and the output relay.
 2. **Simultaneous commands (FCU-0007):** trend both physical valve commands
    from the same FCU. Verify the deployed thresholds/duration, then exclude
    intentional dehumidification/reheat, freeze protection, valve exercise, and

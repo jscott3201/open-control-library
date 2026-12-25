@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0022, VAV-0004]
 playbooks: []
 operating_states: "all (fan running)"
-preconditions: "Supply fan running — a damper in a dead air stream does not oscillate, and a box parked at a fixed position during unoccupied hours produces no crossings either way. Damper position feedback (or, failing that, the position command) available as a live analog signal; a point that only updates on change-of-value with a wide deadband will hide the oscillation entirely. The host must report NO_EVAL for the first eval_window (30 min) after engine start: while the three moving averages fill, each divides by elapsed time rather than by the window, so the crossing count reads as an extrapolated pace and the amplitude as a partial average. This gate is load-bearing, not a formality — alarm_delay (15 min) is half of eval_window, so delayOnInit cannot cover the warm-up and a short burst at startup can reach a verdict (`warmup_burst_asserts` pins it). Host tick interval must be short enough to observe more than ten crossings in 1800 s (dt < 180 s) with count_scale set to match; 60 s is recommended (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running — a damper in a dead air stream does not oscillate, and a box parked at a fixed position during unoccupied hours produces no crossings either way. Damper position feedback (or, failing that, the position command) available as a live analog signal; a point that only updates on change-of-value with a wide deadband will hide the oscillation entirely. The host must report NO_EVAL for the first two evaluation windows (60 min) after engine start and after every return to a valid state: the deviation is averaged around an average, so it rests on real readings only when both windows are full. The graph keeps yFault false for startup_wait after engine start only. It cannot see the fan come back or a signal return, so that wait is the host's, and it is needed: alarm_delay (15 min) is too short to cover averages that are still filling, and a short burst after a return can reach a verdict. Host tick interval must be short enough to observe more than ten crossings in 1800 s (dt < 180 s) with count_scale set to match; 60 s is recommended (see Deviations). When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Damper_Position_Sensor__Damper
 outputs:
@@ -38,8 +38,13 @@ params:
   eval_window:
     default: 1800.0
     unit: s
-    description: Rolling window the crossings are counted over and the amplitude averaged over (30 min). It drives three moving-average stages — the mean, the crossing rate, and the deviation average — and a host must move all three paths together; count_scale must be retuned with it
+    description: Rolling window the crossings are counted over and the amplitude averaged over (30 min). It drives three moving-average stages — the mean, the crossing rate, and the deviation average — and a host must move all three paths together; count_scale and startup_wait must be retuned with it
     cxf: [muS.delta, xRate.delta, mad.delta]
+  startup_wait:
+    default: 3600.0
+    unit: s
+    description: "DERIVED as 2 × eval_window. Keeps yFault false after engine start, until the averages rest on full windows. Re-set it whenever eval_window changes; it is not a tunable of its own."
+    cxf: windowsSettled.delayTime
   max_reversals_per_window:
     default: 10.0
     unit: "1"
@@ -69,10 +74,10 @@ emissions:
   scope: "2"
   method: QUALITATIVE_EMISSIONS
 verified:
-  content_id: "oce:canon1:eab4dfba64a3184830643047c047c8a15b69817bb9695788fb6830d759d97bf2"
+  content_id: "oce:canon1:97aa83c254990e8eb0e3950679b75cccd88e2019b85edd2fe20926601db89581"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:1fa6c402058c6b1c8f6b30a01efb5b1d"
-  mutants: { caught: 6, total: 6 }
+  spec_id: "spec:fnv1a128:1fabe0905ea6a49b3df9cb8bbdf801a4"
+  mutants: { caught: 7, total: 7 }
 ---
 
 ## Description
@@ -100,6 +105,7 @@ mad    = MovingAverage(|zone_dmpr_pos − muS|, eval_window)     amplitude, in M
 
 yFault = (count > max_reversals_per_window)
      AND (mad   > min_oscillation_amplitude)
+     AND engine started at least startup_wait ago
          sustained continuously for alarm_delay
 ```
 
@@ -117,11 +123,43 @@ signal; a large deviation with few crossings is a box following a load.
 height 1.0 encloses one tick interval of area and `count_scale = eval_window/dt`
 converts the pulse average back into a crossing count. That couples this rule to
 the host's tick harder than any other in the library: read the Nyquist band and
-`count_scale` deviations before deploying, and honour the warm-up NO_EVAL
+`count_scale` deviations before deploying, and honour the NO_EVAL
 precondition. Both comparisons are strict — exactly ten crossings reads clear,
 eleven qualifies the count — and `persist` requires 15 continuous minutes of both conditions,
 three or four more cycles at the reference's severe rate. `delayOnInit = true`
 requires a fresh dwell when starting from initial state.
+
+`windowsSettled` is a delay on a constant that is always true. It holds the two
+tests back for two evaluation windows after engine start, because averages over
+windows that are not yet full can look like hunting. The earliest alarm is therefore
+75 minutes after engine start; `severe_hunting` asserts that expiry tick, 4500 s. If a
+site makes `eval_window` longer and leaves `startup_wait` as it is, the alarm can come
+on while the averages are still part full, and a short burst can be reported as hunting;
+nothing in this repository ties the two values together.
+
+In replays of swings of ±10 to ±14 %, hunting with a period of 2.5 to 5.4 minutes that
+was there from the start was reported at minute 75. Slower swings do not hold eleven
+crossings in every window, and from 5.5 minutes on none was reported. Hunting that
+began within the first hour was reported at most 75 minutes after it began, and hunting
+that began later at most 45 minutes after, both for periods of 2.5 to 5 minutes.
+
+**An alarm can end while the hunt goes on.** After a load step the rolling mean
+needs up to a window to reach the damper's new level. Until then the positions stay
+on one side of it, few crossings are counted, and the alarm can end. In replays of
+single steps during alarms on swings of ±10 to ±15 % with periods of 150 s to 5
+minutes, a step of up to 8 points ended fewer than 1 % of the alarms, a step of 10
+points 5 %, 12 points 16 %, 15 points 43 %, 20 points 78 % and 30 points every one,
+for up to 68 minutes. These are the worst of several step speeds and of two engine
+versions. The alarm came back by itself in every replay.
+
+An alarm can also end with no step at all. At one reading per minute, a swing with a
+period near 4 minutes is read at almost the same four points for a long time, and `mad`
+can read low. In replay, steady sine swings below about ±10 %, with a period within 5
+seconds of 4 minutes, lost the alarm for more than 2 hours at a time, and at exactly 4
+minutes some were never reported. Swings within 10 % of the limit can do so at other
+periods too.
+
+So an alarm that ends does not mean that the loop is repaired.
 
 ## Possible Diagnoses
 
@@ -190,9 +228,9 @@ N/A.
   `count_scale` and `eval_window` must move together with the Nyquist band above.
 - **`eval_window` binds three CXF parameter paths** — `muS.delta`, `xRate.delta`,
   `mad.delta` — and a host must set all three together and recompute
-  `count_scale` with them. Splitting them changes what the statistic means: a
-  mean over one window compared against deviations averaged over another is not a
-  MAD of anything. AHU-0022 bound two paths per window for the same reason.
+  `count_scale` and `startup_wait` with them. Splitting them changes what
+  the statistic means: a mean over one window compared against deviations averaged
+  over another is not a MAD of anything. AHU-0022's `window` binds three paths for the same reason.
 - **Rolling count built from a moving average, because the block set has no
   windowed counter.** `Integers.OnCounter` counts monotonically from a reset, so
   a trailing-window count would need a host-driven reset — a tumbling count whose
@@ -204,12 +242,18 @@ N/A.
   60 s grid a mature 1800 s window weights thirty samples equally. The
   expected settled MAD in `the_amplitude_window_includes_all_thirty_minutes`
   follows directly from those weights.
-- **Warm-up NO_EVAL is load-bearing, and a warm-up transient can assert.** While
-  `t < eval_window` all three averages divide by elapsed time, so eight crossings
-  in the first ten minutes read as a count of 24. `alarm_delay` (900 s) is half
-  of `eval_window`, so `delayOnInit` cannot cover the gap as it does in
-  AHU-0004 and a startup burst can reach a verdict (`warmup_burst_asserts` pins
-  it). The host precondition is not optional here (RTU-0001 precedent).
+- **The graph waits after its own start, the host after every other return.** While
+  the averages fill they divide by elapsed time, so eight crossings in the first ten
+  minutes read as a count of 24, and `alarm_delay` is too short to cover that. The
+  graph stays quiet for two windows after engine start (`warmup_burst_stays_quiet`).
+  It sees only engine start, so after every return to a valid state the host still
+  reports NO_EVAL for 60 minutes.
+- **A settled average can still be off.** The averages rest on one reading per frame, so
+  `mad` can differ from that of the continuous signal: at 60 s frames by up to 6 % of
+  the swing's amplitude for periods of 4¼ to 6 minutes, and by up to 16 % for periods of
+  2.5 to 4¼ minutes. The figures were measured on sine and square swings; faster swings
+  can be further off. Within that distance of the limit the verdict depends on the
+  period, the phase and the engine version.
 - **Startup artifact: a spurious first-tick pulse, which costs nothing.** On the
   first tick `muS` outputs 0.0, so any positive damper position makes `above`
   true and `Logical.Change` emits a pulse at t = 0. It encloses no area (`dt` is
@@ -231,9 +275,9 @@ N/A.
   and swing percentages), not tick traces, so each is re-expressed as a damper
   trajectory producing the stated statistics, following AHU-0022's treatment of
   the same problem; the remaining scenarios are authored here.
-- **`playbooks: []`.** Nothing in `playbooks/` covers control-loop tuning — the
-  gap AHU-0022 recorded when it landed. A loop-tuning playbook can adopt both
-  faults when it is written.
+- **`playbooks: []`.** No playbook covers the flow loop of a VAV box. Step 2 of
+  [sat-tracking-tuning](../../../playbooks/sat-tracking-tuning.md), written for
+  AHU-0033, covers a supply air loop that hunts around its setpoint, not this one.
 - **`related` adds VAV-0004.** The reference lists AHU-0022 only, which this
   card keeps as the same instability one level up. VAV-0004 is the box-mechanics
   pair: VAV-0004 asks whether the flow loop reaches its setpoint, this one whether
@@ -247,8 +291,8 @@ N/A.
   applicable in every state with the fan running, and the graph has nothing to
   exclude.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
-  standing choice: an oscillation already in progress at load waits out the full
-  15 minutes instead of alarming on the first tick after a restart.
+  standing choice: a restart always waits out the full 15 minutes, here on top of
+  `startup_wait`, instead of alarming as soon as the windows are full.
 
 ## Notes
 

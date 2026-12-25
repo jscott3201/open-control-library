@@ -16,6 +16,34 @@
     {
       "path": "mutants/time_excess_after_warmup.cxf.jsonld",
       "description": "Adds a second fifteen-minute wait for fouling after the compressor is already qualified."
+    },
+    {
+      "path": "mutants/baseline_guard_removed.cxf.jsonld",
+      "description": "Divides by the published baseline whatever it is and raises no alarm for one below the floor; only yBaselineInvalid still reports it."
+    },
+    {
+      "path": "mutants/broken_baseline_alarm_dropped.cxf.jsonld",
+      "description": "Keeps the safe divisor for a baseline below the floor but does not raise the alarm that reports it."
+    },
+    {
+      "path": "mutants/broken_baseline_alarm_from_small_divisor.cxf.jsonld",
+      "description": "Leaves the alarm for a baseline below the floor to a tiny divisor, 0.001 K, instead of raising it, so a zero or negative split stays silent."
+    },
+    {
+      "path": "mutants/denominator_branches_swapped.cxf.jsonld",
+      "description": "Divides by 1 K while the baseline is at or above the floor and by the baseline while it is below."
+    },
+    {
+      "path": "mutants/exclusive_baseline_floor.cxf.jsonld",
+      "description": "Treats a baseline exactly at the floor as breaking the contract."
+    },
+    {
+      "path": "mutants/divisor_at_least_one_kelvin.cxf.jsonld",
+      "description": "Divides by the larger of the baseline and 1 K, so a baseline between the floor and 1 K is not the divisor."
+    },
+    {
+      "path": "mutants/divisor_switched_at_two_tenths.cxf.jsonld",
+      "description": "Switches to the safe divisor below 0.2 K while the alarm and yBaselineInvalid keep the floor of 0.1 K."
     }
   ],
   "scenarios": [
@@ -31,7 +59,8 @@
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
         { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
-        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true }
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
     {
@@ -47,7 +76,8 @@
         { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
         { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
         { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
-        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true }
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
     {
@@ -76,7 +106,8 @@
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
         { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
-        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true }
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
     {
@@ -91,7 +122,8 @@
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
         { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
-        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true }
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
     {
@@ -105,7 +137,8 @@
       },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
-        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true }
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
     {
@@ -201,7 +234,8 @@
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1800, "to_s": 3600, "equals": true },
-        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true }
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
     {
@@ -245,7 +279,7 @@
     },
     {
       "name": "zero_baseline_violates_the_point_contract_and_alarms",
-      "description": "Contract violation, pinned so the failure direction is on the record: a host publishes cond_split_baseline = 0 — an unfitted instance, or a default that leaked — against a real 20 K split. The graph has no divide guard, the quotient goes non-finite, and the strict comparison passes, so the rule alarms permanently instead of going quiet. Loud is the survivable direction for a misconfiguration, but the point dictionary requires a strictly positive baseline and this is what happens when that is not honoured.",
+      "description": "Contract violation, pinned so the failure direction is on the record: a host publishes cond_split_baseline = 0 — an unfitted instance, or a default that leaked — against a real 20 K split. The graph divides by 1 K instead of 0, so a host in Checked execution has no frame refused, and raises the alarm on purpose as soon as the runtime gate arms, for as long as the baseline stays broken. Loud is the survivable direction for a misconfiguration, and yBaselineInvalid, true from the first tick, tells the host that the alarm is about the baseline and not about the coil.",
       "inputs": {
         "Condenser_Leaving_Air_Temperature_Sensor": 55.0,
         "Outside_Air_Temperature_Sensor": 35.0,
@@ -255,7 +289,198 @@
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
         { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
-        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true }
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "negative_baseline_alarms",
+      "description": "Contract violation: the clean unit's 15 K split against a published baseline of −14 K, a sign error in the host's fit. Divided by −14 the excess of 29 K reads −2.07 and the rule would call the coil clean for ever. The graph raises the alarm on the runtime edge instead, and yBaselineInvalid is true from the first tick.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 50.0,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": -14.0,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "baseline_just_below_the_floor_alarms",
+      "description": "Floor, from below: the largest double under min_baseline (0.1 K) against a split of exactly 0.125 K. The excess is 25% of the baseline and 0.025 K after the safe divisor, both under the 30% line, so only the deliberate alarm can raise yFault here. It does, on the runtime edge, with yBaselineInvalid true.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 35.125,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.09999999999999999,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "baseline_exactly_at_the_floor_is_judged",
+      "description": "Floor, bit-exact: a baseline of 0.1 K is the same double as min_baseline. Reals.LessThreshold is strict, so a baseline exactly at the floor keeps the contract: the rule divides by it, 25% excess stays silent and yBaselineInvalid is false.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 35.125,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.1,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "baseline_just_above_the_floor_is_judged",
+      "description": "Floor, from above: the smallest double over 0.1 K gives the same verdict as the floor itself, silent at 25% excess with yBaselineInvalid false.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 35.125,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.10000000000000002,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "small_split_over_a_baseline_at_the_floor_alarms",
+      "description": "Divisor at the floor: a split of 0.14 K over a baseline of 0.1 K is 40% excess and alarms on the runtime edge with yBaselineInvalid false. Any divisor of 0.14 K or more leaves the 0.04 K excess under the 30% line, so the alarm shows that the baseline itself is the divisor here.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 35.14,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.1,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "small_baseline_above_the_floor_alarms_without_the_flag",
+      "description": "Blind spot, pinned: 0.5 K is no working condenser's split, but it is above the floor, so the rule divides by it and the clean unit's 15 K split reads 29 times over. yBaselineInvalid stays false. The floor marks a baseline the arithmetic cannot use, not one that is wrong for the unit.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 50.0,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.5,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "baseline_drops_out_and_returns",
+      "description": "Recovery: a clean unit whose host publishes 0 K from 1800 s and the 14 K fit again from 2700 s. With the runtime gate already armed, yFault and yBaselineInvalid both move on the tick the baseline does, in both directions.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 50.0,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": [
+          { "t": 0, "value": 14.0 },
+          { "t": 1800, "value": 0.0 },
+          { "t": 2700, "value": 14.0 }
+        ],
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
+        { "output": "yFault", "from_s": 1800, "to_s": 2640, "equals": true },
+        { "output": "yFault", "from_s": 2700, "to_s": 3600, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 1740, "equals": false },
+        { "output": "yBaselineInvalid", "from_s": 1800, "to_s": 2640, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 2700, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "zero_baseline_with_a_zero_split_alarms",
+      "description": "Contract violation with nothing for the quotient to see: both air temperatures read 35 °C, so the excess over a 0 K baseline is 0 and no divisor, however small, can raise the alarm. The deliberate alarm does not look at the split and raises yFault on the runtime edge.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 35.0,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.0,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "zero_baseline_with_a_negative_split_alarms",
+      "description": "Contract violation with the split on the wrong side: 30 °C leaving against 35 °C outdoor air is −5 K, so the excess is negative whatever it is divided by. yFault still rises on the runtime edge, because a broken baseline alarms for every split.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 30.0,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.0,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "broken_baseline_on_an_idle_unit_is_flagged_without_an_alarm",
+      "description": "The flag does not wait for the compressor: an idle unit whose host publishes a 0 K fit while nothing runs. yBaselineInvalid is true from the first tick and yFault never rises. The flag is not an alarm by itself, and this needs no action.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 35.0,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.0,
+        "On_Off_Status__Compressor": false
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 3600, "equals": false },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "small_positive_baseline_with_a_zero_split_alarms",
+      "description": "Behaviour change, pinned: a published baseline of 0.05 K with no split at all. The plain quotient is −1, so the rule used to stay silent. A baseline that small cannot be a real fitted split, so yFault now rises on the runtime edge, with yBaselineInvalid true, to ask for the published value to be fixed.",
+      "inputs": {
+        "Condenser_Leaving_Air_Temperature_Sensor": 35.0,
+        "Outside_Air_Temperature_Sensor": 35.0,
+        "Condenser_Air_Temperature_Split_Baseline": 0.05,
+        "On_Off_Status__Compressor": true
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yFault", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yRuntimeOk", "from_s": 0, "to_s": 840, "equals": false },
+        { "output": "yRuntimeOk", "from_s": 900, "to_s": 3600, "equals": true },
+        { "output": "yBaselineInvalid", "from_s": 0, "to_s": 3600, "equals": true }
       ]
     }
   ]

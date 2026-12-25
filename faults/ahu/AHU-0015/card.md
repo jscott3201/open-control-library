@@ -14,7 +14,7 @@ confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#15 (text per Addendum u public review)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#15. The card was first written from the public review of addendum u to 36-2018; the equation, the operating states and the default values are the same in addendum p"
   - "NISTIR 7365 (defaults provenance)"
   - "PNNL EEM-03 (leaking coil valves; the §5.8.1 index row's EEM mapping)"
 g36: "§5.16.14 FC#15"
@@ -24,7 +24,7 @@ suppressed_by: [AHU-0028]
 related: [AHU-0016, AHU-0020, AHU-0014, AHU-0012, AHU-0028]
 playbooks: [stuck-actuator]
 operating_states: "OS#2-#4 (heating coil commanded off) — host-gated"
-preconditions: "Supply fan running, and the unit in one of the three states where G36 requires the heating coil to be off (Table 5.16.14.2): OS#2 free cooling (HC = 0, CC = 0, minimum < OA damper < 100%), OS#3 mechanical plus economizer cooling (HC = 0, CC > 0, OA damper = 100%), or OS#4 mechanical cooling on minimum OA (HC = 0, CC > 0, OA damper at minimum). In OS#1 the coil is commanded to heat and a rise across it is the intended result, not a fault. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, and whenever the AHU is not operating (G36 §5.16.14.11) — a coil coasting down still shows its rise, and a preheat coil in freeze protection shows one on purpose. This binding reads the coil through MAT and SAT, so a unit with no MAT sensor cannot run the rule as shipped: install dedicated coil sensors and rebind, or omit. Silence the rule while AHU-0028 is active: a MAT outside the OAT/RAT envelope is not a coil entering temperature. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running, and the unit in one of the three states where G36 requires the heating coil to be off (Table 5.16.14.4, for one common outdoor air damper; a unit with a return fan uses Table 5.16.14.2, whatever its outdoor air dampers, which goes by the return air damper and not by the outdoor air damper; one with relief dampers or relief fans and a separate minimum outdoor air damper uses Table 5.16.14.3): OS#2 free cooling (HC = 0, CC = 0, minimum < OA damper < 100%), OS#3 mechanical plus economizer cooling (HC = 0, CC > 0, OA damper = 100%), or OS#4 mechanical cooling on minimum OA (HC = 0, CC > 0, OA damper at minimum). In OS#1 the coil is commanded to heat and a rise across it is the intended result, not a fault. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, and whenever the AHU is not operating (G36 §5.16.14.10) — a coil coasting down still shows its rise, and a preheat coil in freeze protection shows one on purpose. This binding reads the coil through MAT and SAT, so a unit with no MAT sensor cannot run the rule as shipped: install dedicated coil sensors and rebind, or omit. Silence the rule while AHU-0028 is active: a MAT outside the OAT/RAT envelope is not a coil entering temperature. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Supply_Air_Temperature_Sensor
   - Mixed_Air_Temperature_Sensor
@@ -35,7 +35,7 @@ params:
   coil_rise_threshold:
     default: 4.1623
     unit: "°C"
-    description: "Temperature rise across the heating coil that stops being fan heat and sensor noise and starts being heat. Composed from the G36 §5.16.14 internal variables as sqrt(eHCET² + eHCLT²) + dTSF = sqrt(3² + 1²) + 1 ≈ 4.1623, using the proxied epsilons Table 5.16.14.5 prescribes when the coil is read through MAT and SAT (eHCET = eMAT = 3 °C, eHCLT = eSAT = 1 °C) and the fan-heat term dTSF = 1 °C, which belongs here because the supply fan sits between the two sensors and its rise would otherwise be charged to the coil. Retunes: dedicated sensors bracketing the coil with the fan outside the pair drop the dTSF term and their own epsilons, giving sqrt(2)·1 ≈ 1.41 for a matched ±1 °C pair or 3.1623 if the entering sensor keeps a 3 °C band; a site that measures a fan rise other than 1 °C substitutes it directly"
+    description: "Temperature rise across the heating coil that stops being fan heat and sensor noise and starts being heat. Composed from the G36 §5.16.14 internal variables as sqrt(eHCET² + eHCLT²) + dTSF = sqrt(3² + 1²) + 1 ≈ 4.1623, using the proxied epsilons Table 5.16.14.6 prescribes when the coil is read through MAT and SAT (eHCET = eMAT = 3 °C, eHCLT = eSAT = 1 °C) and the fan-heat term dTSF = 1 °C, which belongs here because the supply fan sits between the two sensors and its rise would otherwise be charged to the coil. Retunes: dedicated sensors bracketing the coil with the fan outside the pair drop the dTSF term and their own epsilons, giving sqrt(2)·1 ≈ 1.41 for a matched ±1 °C pair or 3.1623 if the entering sensor keeps a 3 °C band; a site that measures a fan rise other than 1 °C substitutes it directly"
     cxf: riseBig.t
   alarm_delay:
     default: 1800.0
@@ -122,8 +122,8 @@ Transcribed from G36 §5.16.14 FC#15:
 2. HCLT sensor error
 3. Heating coil valve stuck open or leaking
 
-The single-zone version of the same row (§5.18.14, the SZVAV table in Addendum
-u) adds "gas or electric heat stuck on", which applies to any unit with a
+The single-zone version of the same row (§5.18.13, Table 5.18.13.5 in addendum
+p) adds "gas or electric heat stuck on", which applies to any unit with a
 non-hydronic heat source even though the VAV row omits it.
 
 Under this library's binding, diagnoses 1 and 2 read as MAT and SAT sensor
@@ -164,12 +164,13 @@ cause is a sensor error there is nothing to attribute.
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0015 only as a §5.8.1 index row — no equation,
   internal variables, vectors, severity, diagnoses, or preconditions. Detection
-  logic and the diagnosis list are transcribed from ASHRAE Guideline 36
-  §5.16.14 FC#15 as it appears in Addendum u to Guideline 36-2018 (First Public
-  Review, 2021); the fourth diagnosis comes from the addendum's single-zone
-  table (§5.18.14) and is marked as such.
+  logic and the diagnosis list come from ASHRAE Guideline 36 §5.16.14 FC#15,
+  first read in the public review of addendum u to 36-2018. Addendum p to 36-2021
+  keeps them and renumbers the clauses and tables; this card uses its numbers. The
+  fourth diagnosis comes from the single-zone table (Table 5.18.13.5) and is marked
+  as such.
 - **HCET and HCLT are bound to MAT and SAT.** G36 leaves the instrumentation
-  open (§5.16.14.5) and Table 5.16.14.5 supplies the proxied epsilons. The
+  open (§5.16.14.5) and Table 5.16.14.6 supplies the proxied epsilons. The
   consequence is that the rule sees the whole air path from the mixing box to
   the supply sensor: the fan is inside the measurement (handled by dTSF) and so
   is any duct heat gain between coil and sensor (not handled — on this fault it
@@ -181,10 +182,9 @@ cause is a sensor error there is nothing to attribute.
 - **The fan-heat term is included, and here it is what keeps healthy units
   quiet.** Fan heat and coil heat both raise SAT, so the measured rise is the
   true coil rise *plus* one dTSF and the threshold must discount the fan's own
-  contribution before charging anything to the coil. Unlike its cooling-side
-  twin this rule is not additionally desensitized by the binding, so there is no
-  sharper retune of the same kind to offer; sites with a measured fan rise other
-  than 1 °C substitute it in the sum directly.
+  contribution before charging anything to the coil. On the cooling side the
+  fan works the other way and AHU-0014 subtracts the term. Sites with a measured
+  fan rise other than 1 °C substitute it in the sum directly.
 - **G36's `≥` becomes a strict `>`.** CDL `Reals` offers only strict
   comparisons, so a rise of exactly 4.1623 °C reads healthy where G36 reports
   the fault. Measure zero on a real temperature signal, and it errs toward

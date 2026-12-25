@@ -3,9 +3,9 @@
 The root `Cargo.toml` makes this repository a Cargo package that carries the fault bundles as
 data (SCHEMA.md, "The data package"). `src/bundles.rs` is generated: one row per fault bundle
 that `registry.json` lists, embedding the bundle's graph, vectors and card with
-`include_bytes!`, plus the engine pin, dictionaries and ontology files. File names are written here,
-one name per role for each layout, and in the `include` list of `Cargo.toml`; a change of
-layout changes both and writes the table again.
+`include_bytes!`, plus the engine pin, the list of retired ids, dictionaries and ontology
+files. File names are written here, one name per role for each layout, and in the `include`
+list of `Cargo.toml`; a change of layout changes both and writes the table again.
 
     python3 tools/lint/package.py           # check; exits 1 with one line per finding
     python3 tools/lint/package.py --write   # write src/bundles.rs, then check
@@ -65,6 +65,7 @@ SHIPPED = (
     "LICENSE-APACHE",
     "LICENSE-MIT",
     "registry.json",
+    "retired-ids.json",
 )
 # A suffix the package never ships.
 EXCLUDED_SUFFIXES = (".svg",)
@@ -93,6 +94,9 @@ pub(crate) const ENGINE_PIN: &str = "{pin}";
 
 /// The bundle index, `registry.json`, as tracked.
 pub(crate) const REGISTRY: &[u8] = include_bytes!("../registry.json");
+
+/// The list of retired ids, `retired-ids.json`, as tracked.
+pub(crate) const RETIRED_IDS: &[u8] = include_bytes!("../retired-ids.json");
 
 macro_rules! fault {{
     ($family:literal, $id:literal) => {{

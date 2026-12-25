@@ -105,6 +105,18 @@
           "@id": "urn:open-control-library:bundle:vfd_0004.processBoth"
         },
         {
+          "@id": "urn:open-control-library:bundle:vfd_0004.always"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.processSettled"
+        },
+        {
           "@id": "urn:open-control-library:bundle:vfd_0004.candidate"
         },
         {
@@ -681,10 +693,7 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:vfd_0004.candidate.u1"
-        },
-        {
-          "@id": "urn:open-control-library:bundle:vfd_0004.ySpeedHunting"
+          "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled.u1"
         }
       ]
     },
@@ -1219,6 +1228,192 @@
     },
     {
       "@id": "urn:open-control-library:bundle:vfd_0004.processBoth.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.processSettled.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.always",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.always.k"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.always.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.always.k",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.always.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "1800.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.windowsSettled.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled.u2"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.processSettled.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.speedSettled.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.candidate.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.ySpeedHunting"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.processSettled",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.processSettled.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.processSettled.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:vfd_0004.processSettled.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.processSettled.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.processSettled.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:vfd_0004.processSettled.y",
       "@type": "S231:BooleanOutput",
       "S231:isOfDataType": {
         "@id": "S231:Boolean"

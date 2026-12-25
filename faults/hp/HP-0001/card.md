@@ -52,6 +52,8 @@ params:
   elec_power_min:
     default: 0.5
     unit: kW
+    min: 0.2
+    range_basis: "A rule of thumb from manufacturers' figures: a crankcase heater draws roughly 40 to 150 W with the compressor stopped, which would read as a COP of zero, so 0.2 kW is just above what a unit draws with no heat to show for it."
     description: Minimum compressor draw for evaluation. At or below the floor the graph suppresses the verdict and divides by 1 kW instead of the draw, so a stopped compressor never reaches the division; zero heat at a positive standby draw would read as COP zero. Retune to the smallest real compressor draw the unit produces at minimum capacity.
     cxf: pwrOk.t
   alarm_delay:
@@ -179,7 +181,10 @@ more than the annual average kWh figure suggests.
   the graph cannot see, and per SCHEMA.md a test computable from the rule's own
   inputs belongs in the graph as a boundary output. The 0.5 kW default suits a
   small commercial packaged unit — raise it for a large compressor, lower it for
-  a variable-speed unit that genuinely modulates below it.
+  a variable-speed unit that genuinely modulates below it. It goes no lower than
+  0.2 kW, where a crankcase heater could pass for a running compressor. A small
+  inverter unit can draw less than that at its lowest speed, and is then not
+  judged.
 - **The divisor is guarded before the division, on `yPowerOk`.** Checked
   execution, the engine's host default, checks every active block equation and
   refuses a frame whose quotient is non-finite, so gating after the division

@@ -13,7 +13,7 @@ exact `FanPoweredTerminal`. Series/parallel identity is deployment topology.
 | Fan location | In the primary/discharge path, generally continuous when occupied | Parallel plenum-air branch, often heating/low-flow operation |
 | Primary airflow | Through primary damper | Through primary damper |
 | Reheat coil | Typically downstream of fan | In fan/reheat branch before mixing, per actual unit topology |
-| Fan proof rule | Applicable when commanded | Applicable when commanded |
+| Fan proof rules | Applicable | Applicable |
 | Airflow tracking | Primary airflow only | Primary airflow only; does not prove fan-branch airflow |
 | Reheat delta-T binding | Direct coil inlet/outlet | Must remain branch-local or use a validated derived point |
 
@@ -25,19 +25,22 @@ and electric-reheat-only units for the hydronic valve rule.
 
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
-| FPB-0001 | Terminal fan proof-of-operation failure | 2 | rule | **verified** |
 | FPB-0002 | Primary airflow tracking failure | 3 | rule | **verified** |
 | FPB-0003 | Reheat valve closed with unintended temperature rise | 3 | rule | **verified** |
 | FPB-0004 | Terminal fan airflow degradation | 3 | statistical | **verified** |
 | FPB-0005 | Primary airflow sensor disagreement | 3 | meta | **verified** |
 | FPB-0006 | Reheat-coil heat-transfer degradation | 3 | statistical | **verified** |
+| FPB-0007 | Terminal fan fails to start | 1 | rule | **verified** |
+| FPB-0008 | Terminal fan runs without a command | 3 | rule | **verified** |
 
+The ids that are no longer in use, with the rules that replace them, are in
+[`retired-ids.json`](../../retired-ids.json).
 
 ## Minimum telemetry tiers
 
 | Tier | Points | Supported rules |
 |---|---|---|
-| Basic | fan command/status, primary flow/setpoint | FPB-0001..0002 |
+| Basic | fan command/status, primary flow/setpoint | FPB-0002, FPB-0007, FPB-0008 |
 | Reheat | + valve and coil inlet/outlet temperatures | + FPB-0003 |
 | Performance | + fan airflow/expected airflow and expected coil delta-T | + FPB-0004, FPB-0006 |
 | Sensor redundancy | + independent primary airflow reference | + FPB-0005 |
@@ -57,10 +60,10 @@ the library-authored thresholds in this slice; the adapter is deferred to PR11.
 
 ## Relationships
 
-- FPB-0001 supplies direction-sensitive fan-proof context; no whole-rule
-  suppression is safe for FPB-0002/0003.
+- FPB-0007 (commanded, not proven) and FPB-0008 (running without a command) supply
+  fan-proof context. Neither suppresses FPB-0002 or FPB-0003.
 - FPB-0002 is the primary-stream sibling of VAV-0004 and relates upstream AHU
   static/reset signatures without claiming their causes.
 - FPB-0003 is the coil-local leakage sibling of FCU-0005/VAV-0009; FPB-0006 asks the opposite full-command performance question. Neither joins CLU-01.
-- FPB-0004 separates proven operation from delivered fan-path airflow. FPB-0001 remains direction-sensitive context, not a whole-rule suppressor.
+- FPB-0004 separates proven operation from delivered fan-path airflow. FPB-0007 takes away its premise; FPB-0008 does not. Neither suppresses it.
 - FPB-0005's ambiguous adjudication reports disagreement without automatically choosing the physical sensor or host reference as the failed member.

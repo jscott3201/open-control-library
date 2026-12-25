@@ -3,10 +3,6 @@
   "clock": { "step_s": 60, "horizon_s": 3600 },
   "mutants": [
     {
-      "path": "mutants/inclusive_differential_changeover.cxf.jsonld",
-      "description": "Includes equality at the differential changeover limit (1.0)."
-    },
-    {
       "path": "mutants/inclusive_cooling_command.cxf.jsonld",
       "description": "Includes equality at the cooling command limit (10.0)."
     },
@@ -21,6 +17,34 @@
     {
       "path": "mutants/damper_after_timer.cxf.jsonld",
       "description": "Times past-changeover cooling before checking the damper command."
+    },
+    {
+      "path": "mutants/inclusive_temperature_separation.cxf.jsonld",
+      "description": "Accepts equality at the temperature separation limit of 6.0, so the rule judges at exactly delta_min."
+    },
+    {
+      "path": "mutants/temperature_separation_with_hysteresis.cxf.jsonld",
+      "description": "Gives the temperature separation limit a hysteresis of 0.5, so once the rule judges it goes on judging, and holds an alarm, down to 5.5."
+    },
+    {
+      "path": "mutants/temperature_separation_after_timer.cxf.jsonld",
+      "description": "Checks the temperature separation after the timer, so time at a difference too small to judge still counts toward the alarm delay."
+    },
+    {
+      "path": "mutants/temperature_separation_not_gated.cxf.jsonld",
+      "description": "Publishes yTempDeltaOk but leaves it out of the fault condition, so the rule alarms at a difference that sensor error can make."
+    },
+    {
+      "path": "mutants/signed_temperature_separation.cxf.jsonld",
+      "description": "Compares the signed difference (outdoor minus return) with 6.0 instead of its size, so yTempDeltaOk is false whenever outdoor air is the cooler."
+    },
+    {
+      "path": "mutants/evaluability_from_direction_test.cxf.jsonld",
+      "description": "Takes yTempDeltaOk from the direction test (the 1.0 temp_deadband comparison) instead of the separation test."
+    },
+    {
+      "path": "mutants/outdoor_and_return_swapped.cxf.jsonld",
+      "description": "Wires outdoor and return air the wrong way round, so the rule looks for outdoor air cooler than return air."
     }
   ],
   "scenarios": [
@@ -29,6 +53,7 @@
       "description": "Healthy changeover: OAT 30 °C against RAT 22 °C with mechanical cooling at 40% — the unit has handed back to minimum outdoor air (damper 15%), which is the correct response",
       "inputs": { "Outside_Air_Temperature_Sensor": 30.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 15.0 },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
@@ -37,6 +62,7 @@
       "description": "The fault: OAT 30 °C is 8 °C hotter than return air, mechanical cooling is running, and the OA damper is still at 95% — the high damper command persists; actual position and airflow are not measured; alarms after alarm_delay (1800 s)",
       "inputs": { "Outside_Air_Temperature_Sensor": 30.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 95.0 },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1860, "to_s": 3600, "equals": true }
       ]
@@ -46,6 +72,7 @@
       "description": "Temperature conjunct blocking alone: OAT 10 °C is well below the 22 °C return air, so a wide-open damper with cooling running is free cooling doing its job",
       "inputs": { "Outside_Air_Temperature_Sensor": 10.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 95.0 },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
@@ -54,6 +81,7 @@
       "description": "Cooling conjunct blocking alone: hot outdoor air and a wide-open damper, but the cooling valve is shut — the cooling-command gate is false, so this rule cannot report a changeover fault",
       "inputs": { "Outside_Air_Temperature_Sensor": 30.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 0.0, "Damper_Position_Command__Outside_Damper": 95.0 },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
@@ -62,6 +90,7 @@
       "description": "Edge case: damper parked exactly at econ_damper_high_threshold (75%) past changeover with cooling running — the strict `>` keeps it out of the alarm",
       "inputs": { "Outside_Air_Temperature_Sensor": 30.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 75.0 },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
@@ -70,6 +99,7 @@
       "description": "Edge case, other side: damper at 75.1% clears the threshold by a tenth of a point and the alarm follows at 1800 s",
       "inputs": { "Outside_Air_Temperature_Sensor": 30.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 75.1 },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1860, "to_s": 3600, "equals": true }
       ]
@@ -79,6 +109,7 @@
       "description": "Edge case: cooling valve exactly at cooling_enabled_threshold (10%) with the damper wide open past changeover — the strict `>` means the coil does not count as cooling",
       "inputs": { "Outside_Air_Temperature_Sensor": 30.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 10.0, "Damper_Position_Command__Outside_Damper": 95.0 },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
@@ -87,25 +118,74 @@
       "description": "Edge case, other side: cooling valve at 10.1% counts as mechanical cooling and the alarm follows at 1800 s",
       "inputs": { "Outside_Air_Temperature_Sensor": 30.0, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 10.1, "Damper_Position_Command__Outside_Damper": 95.0 },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
         { "output": "yFault", "from_s": 1860, "to_s": 3600, "equals": true }
       ]
     },
     {
-      "name": "deadband_edge_then_past_changeover",
-      "description": "Edge case: oat − rat sits exactly on temp_deadband (1.0 °C) — no alarm; at t=1200 the outdoor air rises to 23.5 °C, opening the gap to 1.5 °C, and the alarm follows 1800 s later",
+      "name": "delta_min_edge_then_past_changeover",
+      "description": "Edge case: outdoor air at 28.0 °C and return air at 22.0 °C are exactly delta_min (6.0 °C) apart, a difference that is exact in binary — the strict `>` leaves yTempDeltaOk false and no alarm; at t=1200 the return air falls to 21.5 °C, the 6.5 °C difference can be judged, and the alarm follows 1800 s later. Only the return air moves, so a rule that compared outdoor air with a fixed 22 °C would stay silent",
       "inputs": {
-        "Return_Air_Temperature_Sensor": 22.0,
-        "Outside_Air_Temperature_Sensor": [
-          { "t": 0, "value": 23.0 },
-          { "t": 1200, "value": 23.5 }
+        "Outside_Air_Temperature_Sensor": 28.0,
+        "Return_Air_Temperature_Sensor": [
+          { "t": 0, "value": 22.0 },
+          { "t": 1200, "value": 21.5 }
         ],
         "Valve_Position_Command__Cooling_Valve": 40.0,
         "Damper_Position_Command__Outside_Damper": 95.0
       },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 1140, "equals": false },
+        { "output": "yTempDeltaOk", "from_s": 1200, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 2940, "equals": false },
         { "output": "yFault", "from_s": 3060, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "just_below_then_just_above_delta_min",
+      "description": "Edge case, a tenth of a degree on each side: a 5.9 °C difference cannot be judged; at t=1200 the outdoor air rises to 28.1 °C, the 6.1 °C difference can, and the alarm follows 1800 s later",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": [
+          { "t": 0, "value": 27.9 },
+          { "t": 1200, "value": 28.1 }
+        ],
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Valve_Position_Command__Cooling_Valve": 40.0,
+        "Damper_Position_Command__Outside_Damper": 95.0
+      },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 1140, "equals": false },
+        { "output": "yTempDeltaOk", "from_s": 1200, "to_s": 3600, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 2940, "equals": false },
+        { "output": "yFault", "from_s": 3060, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "small_difference_is_not_judged",
+      "description": "A difference of 1.5 °C with the damper wide open and cooling at 40%: it clears temp_deadband, but the error of two sensors can make it alone. yTempDeltaOk is false and yFault stays false for the whole hour; false here means unknown, not healthy",
+      "inputs": { "Outside_Air_Temperature_Sensor": 23.5, "Return_Air_Temperature_Sensor": 22.0, "Valve_Position_Command__Cooling_Valve": 40.0, "Damper_Position_Command__Outside_Damper": 95.0 },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "outdoor_cooler_edge",
+      "description": "The same limit with outdoor air the cooler: 16.0 °C against 22.0 °C is exactly delta_min and cannot be judged, 15.5 °C from t=1200 can. yTempDeltaOk follows the size of the difference, and yFault stays false because outdoor air this cool is worth importing",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": [
+          { "t": 0, "value": 16.0 },
+          { "t": 1200, "value": 15.5 }
+        ],
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Valve_Position_Command__Cooling_Valve": 40.0,
+        "Damper_Position_Command__Outside_Damper": 95.0
+      },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 1140, "equals": false },
+        { "output": "yTempDeltaOk", "from_s": 1200, "to_s": 3600, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
     {
@@ -121,6 +201,7 @@
         ]
       },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
       ]
     },
@@ -138,8 +219,68 @@
         ]
       },
       "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 3600, "equals": true },
         { "output": "yFault", "from_s": 0, "to_s": 2940, "equals": false },
         { "output": "yFault", "from_s": 3060, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "difference_falls_before_delay",
+      "description": "Transient, and the limit from above: 1200 s into an 8 °C difference the outdoor air cools to 28 °C, which leaves exactly delta_min. The limit is the same in both directions, so yTempDeltaOk falls on that tick and the timer never matures; a limit with hysteresis would go on judging and alarm at 1800 s",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": [
+          { "t": 0, "value": 30.0 },
+          { "t": 1200, "value": 28.0 }
+        ],
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Valve_Position_Command__Cooling_Valve": 40.0,
+        "Damper_Position_Command__Outside_Damper": 95.0
+      },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 1140, "equals": true },
+        { "output": "yTempDeltaOk", "from_s": 1200, "to_s": 3600, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 3600, "equals": false }
+      ]
+    },
+    {
+      "name": "difference_returns_and_delay_restarts",
+      "description": "Transient: the difference falls from 8 °C to 4 °C at t=900 and returns at t=1200. The timer starts over at 1200 s, so the alarm lands at 3000 s; a timer that ran through would alarm at 1800 s, and one that only paused at 2100 s",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": [
+          { "t": 0, "value": 30.0 },
+          { "t": 900, "value": 26.0 },
+          { "t": 1200, "value": 30.0 }
+        ],
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Valve_Position_Command__Cooling_Valve": 40.0,
+        "Damper_Position_Command__Outside_Damper": 95.0
+      },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 840, "equals": true },
+        { "output": "yTempDeltaOk", "from_s": 900, "to_s": 1140, "equals": false },
+        { "output": "yTempDeltaOk", "from_s": 1200, "to_s": 3600, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 2940, "equals": false },
+        { "output": "yFault", "from_s": 3060, "to_s": 3600, "equals": true }
+      ]
+    },
+    {
+      "name": "alarm_ends_when_difference_falls",
+      "description": "Transient: the alarm is on when the difference falls to exactly delta_min at t=2400. yFault and yTempDeltaOk turn false on the same tick, so the alarm never stands beside a difference that cannot be judged; a limit with hysteresis would hold it",
+      "inputs": {
+        "Outside_Air_Temperature_Sensor": [
+          { "t": 0, "value": 30.0 },
+          { "t": 2400, "value": 28.0 }
+        ],
+        "Return_Air_Temperature_Sensor": 22.0,
+        "Valve_Position_Command__Cooling_Valve": 40.0,
+        "Damper_Position_Command__Outside_Damper": 95.0
+      },
+      "expect": [
+        { "output": "yTempDeltaOk", "from_s": 0, "to_s": 2340, "equals": true },
+        { "output": "yTempDeltaOk", "from_s": 2400, "to_s": 3600, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 1740, "equals": false },
+        { "output": "yFault", "from_s": 1860, "to_s": 2340, "equals": true },
+        { "output": "yFault", "from_s": 2400, "to_s": 3600, "equals": false }
       ]
     }
   ]

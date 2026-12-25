@@ -15,12 +15,13 @@ estimation_method: PROXY_ESTIMATION
 source:
   - "Library leak-mechanism precedents FCU-0005 and VAV-0009 — air temperature rise across reheat while the hydronic valve is commanded shut"
   - "LBNL FDD simulated FPU dataset, DOI 10.25984/1881324 — documented PFPU fan/reheat branch and SFPU downstream-fan reheat topology; future validation source only"
-  - "Library-authored instantaneous coil-local adaptation; no cited source publishes 5%, 3 K, or 600 s as portable FPB limits"
+  - "Library-authored instantaneous coil-local adaptation; its limits of 5%, 3 K and 600 s are the library's own"
+  - "For comparison, not encoded: ASHRAE Guideline 36-2021 addendum m, §§5.7.6.6, 5.8.6.6, 5.9.6.6 and 5.10.6.6, the leaking-valve alarm of a fan-powered box"
 g36: null
 clusters: []
 suppresses: []
 suppressed_by: []
-related: [FPB-0001, FPB-0002, FPB-0006, FCU-0005, VAV-0009]
+related: [FPB-0007, FPB-0008, FPB-0002, FPB-0006, FCU-0005, VAV-0009]
 playbooks: [fan-powered-terminal-faults]
 operating_states: "hydronic-reheat FPB states with proven airflow through the reheat coil and no legitimate reheat request"
 preconditions: "Apply only to hydronic reheat with available hot water at meaningful temperature and pressure. fan_status must prove airflow through the evaluated coil path. Bind physical coil-local temperatures: SFPU downstream of the series fan/immediately upstream of the coil and immediately at coil outlet; PFPU immediately around the fan/reheat branch before primary/branch mixing. A mixed zone-discharge proxy is invalid unless the host supplies a validated derived coil-leaving estimate. Exclude freeze/exercise/commissioning, intentional minimum valve position, sensor faults, and warm-soak after a prior heating call. Inputs must be fresh and aligned; unmet obligations are NO_EVAL, not healthy."
@@ -106,6 +107,11 @@ airflow, rise, runtime, and source-specific factors before quantifying savings.
 ## Deviations
 
 - **All three defaults are adopted.** The brief labeled 600 s as library precedent, but no existing 600 s leakage rule supports that claim; it is recorded as `ADOPTED_TUNABLE` instead.
+- **Guideline 36's leaking-valve alarm is another method and is not encoded.** In
+  addendum m to 36-2021 it needs, for 15 minutes, the valve at 0%, discharge air 3 °C
+  above both the AHU's supply air and the room, and proof that air moves through the
+  box. It suits a box without sensors at the coil. This rule measures the rise across
+  the coil itself, so its 3 K is the same number with another meaning.
 - **The rule is hydronic-only.** Electric reheat needs proof/status logic and safety treatment rather than a fictitious valve command.
 - **Temperatures are coil-local.** This is stricter than common VAV/FCU proxies and prevents PFPU branch mixing from erasing the signature.
 - **Fan proof is in-graph, but other gates remain host-side.** Hot-water availability, warm-soak, freeze/exercise, and point quality still determine evaluability.

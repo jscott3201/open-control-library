@@ -15,7 +15,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 1. Wait for favorable conditions (outdoor air cooler than return air and above
    the low-limit cutoff). Is the OA damper stuck at minimum? Is mechanical
    cooling active (cooling valve open or compressor running)? Both true =
-   confirmed waste.
+   confirmed waste. AHU-0017 needs outdoor air more than 6 °C (10.8 °F) below
+   return air, the default `delta_min`. AHU-0034 looks for the opposite, a damper
+   left open in hot weather: it needs outdoor air more than 6 °C above return air.
+   Closer than that neither rule judges: `yTempDeltaOk` and `yFault` are false.
 2. Compare the OAT sensor to a nearby weather station — a sensor reading high
    can lock out the economizer. PNNL-27338 AIRCx computes outdoor air fraction
    OAF = (MAT − RAT)/(OAT − RAT), reliable only when |OAT − RAT| > 5 °F.
@@ -26,10 +29,13 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 ## Step 2 — Remote fix
 
 1. Check the economizer enable/disable flag in the BAS; enable if off.
-2. Check the high-limit setpoint. Fixed dry-bulb: ASHRAE 90.1 high-limit by
-   climate — 75 °F zones 1A–3A, 70 °F zones 4A–5A, 65 °F zones 5B–8.
+2. Check the high-limit setpoint. Fixed dry-bulb: compare the unit's limit with
+   the one that the site's energy code, in the edition that applies, gives for this
+   site, and correct the unit if they differ. RTU-0004 needs the limit the unit
+   really uses: after a change, enter the new limit in `econ_lockout_temp` and that
+   value plus 1 °C in `econ_relock_temp`. If the unit also locks out on enthalpy or
+   on the difference to return air, follow the gate in RTU-0004's preconditions.
    Differential: free cooling should enable whenever OA is cooler than RA.
-   Raise a too-low setpoint.
 3. Remove seasonal lockouts blocking free cooling during mild weather.
 4. If the OAT sensor has drifted, apply a calibration offset as a temporary
    fix.
@@ -56,6 +62,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 1. Wait for the next favorable free-cooling period.
 2. Verify the OA damper modulates between minimum and 100% as conditions
    change, and mechanical cooling drops during favorable periods.
-3. The fault should clear within 24 hours.
+3. The fault should clear within 24 hours. For AHU-0017 and AHU-0034, count a
+   clear result only after `yTempDeltaOk` has been true for the whole
+   `alarm_delay` (30 min) in the weather that rule needs (step 1): a false
+   `yFault` at a small temperature difference says nothing about the repair.
 4. Multi-RTU sites: survey sibling units on the same roof; no proportion of
    affected siblings is assumed.

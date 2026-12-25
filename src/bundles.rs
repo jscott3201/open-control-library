@@ -10,6 +10,9 @@ pub(crate) const ENGINE_PIN: &str = "00ee4dddc2a5a134dfdea72c27b4d3cee0a43239";
 /// The bundle index, `registry.json`, as tracked.
 pub(crate) const REGISTRY: &[u8] = include_bytes!("../registry.json");
 
+/// The list of retired ids, `retired-ids.json`, as tracked.
+pub(crate) const RETIRED_IDS: &[u8] = include_bytes!("../retired-ids.json");
+
 macro_rules! fault {
     ($family:literal, $id:literal) => {
         fault!($family, $id, "rule.cxf.jsonld")
@@ -26,7 +29,7 @@ macro_rules! fault {
 }
 
 /// Every fault bundle the registry lists, in ascending order of id.
-pub(crate) static BUNDLES: [Bundle; 137] = [
+pub(crate) static BUNDLES: [Bundle; 141] = [
     fault!("ahu", "AHU-0001", "graph.cxf.jsonld"),
     fault!("ahu", "AHU-0002", "graph.cxf.jsonld"),
     fault!("ahu", "AHU-0003", "graph.cxf.jsonld"),
@@ -65,7 +68,8 @@ pub(crate) static BUNDLES: [Bundle; 137] = [
     fault!("ahu", "AHU-0036", "graph.cxf.jsonld"),
     fault!("ahu", "AHU-0037", "graph.cxf.jsonld"),
     fault!("ahu", "AHU-0038", "graph.cxf.jsonld"),
-    fault!("ahu", "AHU-0039", "graph.cxf.jsonld"),
+    fault!("ahu", "AHU-0040", "graph.cxf.jsonld"),
+    fault!("ahu", "AHU-0041", "graph.cxf.jsonld"),
     fault!("chw", "CHW-0001", "graph.cxf.jsonld"),
     fault!("chw", "CHW-0002", "graph.cxf.jsonld"),
     fault!("chw", "CHW-0003", "graph.cxf.jsonld"),
@@ -85,14 +89,16 @@ pub(crate) static BUNDLES: [Bundle; 137] = [
     fault!("fcu", "FCU-0003", "graph.cxf.jsonld"),
     fault!("fcu", "FCU-0004", "graph.cxf.jsonld"),
     fault!("fcu", "FCU-0005", "graph.cxf.jsonld"),
-    fault!("fcu", "FCU-0006", "graph.cxf.jsonld"),
     fault!("fcu", "FCU-0007", "graph.cxf.jsonld"),
-    fault!("fpb", "FPB-0001", "graph.cxf.jsonld"),
+    fault!("fcu", "FCU-0008", "graph.cxf.jsonld"),
+    fault!("fcu", "FCU-0009", "graph.cxf.jsonld"),
     fault!("fpb", "FPB-0002", "graph.cxf.jsonld"),
     fault!("fpb", "FPB-0003", "graph.cxf.jsonld"),
     fault!("fpb", "FPB-0004", "graph.cxf.jsonld"),
     fault!("fpb", "FPB-0005", "graph.cxf.jsonld"),
     fault!("fpb", "FPB-0006", "graph.cxf.jsonld"),
+    fault!("fpb", "FPB-0007", "graph.cxf.jsonld"),
+    fault!("fpb", "FPB-0008", "graph.cxf.jsonld"),
     fault!("hp", "HP-0001", "graph.cxf.jsonld"),
     fault!("hp", "HP-0002", "graph.cxf.jsonld"),
     fault!("hp", "HP-0003", "graph.cxf.jsonld"),
@@ -146,9 +152,10 @@ pub(crate) static BUNDLES: [Bundle; 137] = [
     fault!("tower", "TOWER-0001", "graph.cxf.jsonld"),
     fault!("tower", "TOWER-0002", "graph.cxf.jsonld"),
     fault!("tower", "TOWER-0003", "graph.cxf.jsonld"),
-    fault!("tower", "TOWER-0004", "graph.cxf.jsonld"),
     fault!("tower", "TOWER-0005", "graph.cxf.jsonld"),
     fault!("tower", "TOWER-0006", "graph.cxf.jsonld"),
+    fault!("tower", "TOWER-0007", "graph.cxf.jsonld"),
+    fault!("tower", "TOWER-0008", "graph.cxf.jsonld"),
     fault!("vav", "VAV-0001", "graph.cxf.jsonld"),
     fault!("vav", "VAV-0002", "graph.cxf.jsonld"),
     fault!("vav", "VAV-0003", "graph.cxf.jsonld"),

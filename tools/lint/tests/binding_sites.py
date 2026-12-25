@@ -15,7 +15,9 @@ from tools.lint.tests.binding_literals import (
 )
 from tools.lint.tests.binding_requests import REQUESTS, domain, request
 
-REQUESTS_SHA256 = "7b5c0252f2f0fc64500be2f7da9a4968f3bb65d1202b67486923dc33a43e9ec5"
+# The frozen bytes, with their empty `provided` table. The pinned Engine reads a projection,
+# whose digest is `binding_projection.ENGINE_READS_SHA256`.
+REQUESTS_SHA256 = "df638bd3aec4aa7b2b6b82575d41ba70a93cae99be0568f38b904223f154259e"
 
 
 def check_requests(requests):
@@ -158,7 +160,7 @@ def other_sites():
             req["host"]["service"][0][3] = service
         yield req
     for case, proof in (("denied", False), ("uncommissioned", None)):
-        req = request("AHU-0039")
+        req = request("AHU-0040")
         req["scenario"] = case
         if proof is None:
             req["host"]["pairings"].clear()

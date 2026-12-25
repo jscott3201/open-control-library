@@ -9,8 +9,9 @@
 # so a skipped job is a failure, and so is a cancelled one.
 #
 # What it runs: the workflow rules and their fixtures, the tracked-file scan, the lints and unit
-# tests, pinned oce verification and the evidence witnesses, supplemental routine matrices, G36
-# source inventory, the data package and the book build. That is the whole gate today, in about five minutes. A check that outgrows that budget moves to
+# tests, pinned oce verification, every fault scenario replayed in Checked execution, the evidence
+# witnesses, supplemental routine matrices, G36 source inventory, the data package and the book
+# build. That is the whole gate today, in about five minutes. A check that outgrows that budget moves to
 # release-gate.yml by editing both files and .agents/gate.sh together.
 #
 # `bash .agents/gate.sh` is the local mirror of this file: the same commands in the same form.
@@ -214,6 +215,16 @@ jobs:
 
       - name: Verify every registered bundle with pinned oce
         run: python3 tools/lint/verification_coverage.py
+
+      # `oce verify` replays in Reference execution and a host runs Checked, which refuses a frame
+      # with a result that is not finite. This step and the next go away in the pull request that
+      # advances ENGINE_PIN to an engine whose `oce verify` replays in Checked execution too
+      # (jscott3201/open-control-engine#1279).
+      - name: Replay every fault scenario in Checked execution with pinned oce
+        run: python3 tools/lint/checked_replay.py
+
+      - name: Show with pinned oce that the Checked replay catches a division by zero
+        run: python3 -m unittest tools.lint.tests.pinned_checked_replay -v
 
       - name: Run every evidence witness with pinned oce
         run: python3 tools/lint/witnesses.py --oce target/gate/oce-tools/bin/oce

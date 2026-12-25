@@ -282,9 +282,16 @@ class SyntheticBinding(unittest.TestCase):
                         self.assertEqual(obj["function"], OCO + function)
 
     def test_independent_locks(self):
-        data = [DECLARATIONS, SUBJECTS, POLICY, [synthetic(c) for c in CASES]]
+        requests = [synthetic(c) for c in CASES]
         self.assertEqual(
-            digest(encoded(data)),
+            digest(encoded([DECLARATIONS, SUBJECTS, POLICY, requests])),
+            "ce44ba7196e6ba0d776edf65de20a60e127673f620a4c147a73f993178c6dd4e",
+        )
+        # The same without the empty `provided` tables, which is what the pinned Engine reads.
+        for request in requests:
+            self.assertEqual(request["host"].pop("provided"), [])
+        self.assertEqual(
+            digest(encoded([DECLARATIONS, SUBJECTS, POLICY, requests])),
             "9b526ee5c7f079e57acbad7f646a136a8663c9cce9022c3910406c2af85edce5",
         )
         self.assertEqual(

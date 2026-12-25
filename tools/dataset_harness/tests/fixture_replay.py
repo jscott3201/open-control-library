@@ -20,7 +20,7 @@ class FixtureReplay(unittest.TestCase):
                     "--dataset",
                     "tools/dataset_harness/tests/fixtures/lbl_fpu_tiny",
                     "--rules",
-                    "FPB-0001,FPB-0002,FPB-0003,FPB-0004,FPB-0005,FPB-0006",
+                    "FPB-0002,FPB-0003,FPB-0004,FPB-0005,FPB-0006,FPB-0007,FPB-0008",
                     "--output",
                     str(output),
                 ]
@@ -35,9 +35,9 @@ class FixtureReplay(unittest.TestCase):
         self.assertEqual(execution["engine_source_revisions"], [harness.ENGINE_PIN])
         self.assertEqual(execution["verifier"]["mode"], "pinned")
         summary = document["summary"]
-        self.assertEqual(summary["results"], 12)
-        self.assertEqual(summary["evaluable_samples"], 132)
-        self.assertEqual(summary["fault_free_evaluable_samples"], 24)
+        self.assertEqual(summary["results"], 14)
+        self.assertEqual(summary["evaluable_samples"], 154)
+        self.assertEqual(summary["fault_free_evaluable_samples"], 28)
         self.assertEqual(summary["fault_free_alarm_samples"], 0)
         self.assertEqual(summary["target_declared_rule_case_pairs"], 1)
         self.assertEqual(summary["target_evaluable_rule_case_pairs"], 1)

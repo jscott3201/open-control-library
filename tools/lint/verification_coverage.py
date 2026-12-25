@@ -1,4 +1,7 @@
-"""Verify every registered bundle with pinned oce, without updating its evidence."""
+"""Verify every registered bundle with pinned oce, without updating its evidence.
+
+Then replay each rule whose card states a smallest value for a divisor (parameter_limits.py).
+"""
 
 import json
 import subprocess
@@ -20,6 +23,7 @@ from tools.lint.fault_bundle import (
     read_graph,
     same_value,
 )
+from tools.lint.parameter_limits import verify_limits
 from tools.lint.registry import read_rows
 
 OCE = Path("target/gate/oce-tools/bin/oce")
@@ -176,15 +180,20 @@ def verify(root: Path) -> None:
             findings.append(f"{path}: {detail}")
         except (KeyError, ValueError, TypeError, yaml.YAMLError) as error:
             findings.append(f"{path}: {error}")
+    if not findings:
+        # A card and a graph that agree, and a stamp that holds, are what this check stands on.
+        limits, findings = verify_limits(
+            root, root / OCE, [Path(row["path"]) for row in faults]
+        )
     if findings:
         raise ValueError("\n".join(findings))
     result = (
         f"oce verify: {len(faults)} registered faults, {len(routines)} reference routines; "
         f"{scenarios} scenarios passed, {mutants} mutants caught"
     )
-    print(result)
+    print("\n".join([*limits, result]))
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(result + "\n")
+    report.write_text("\n".join([result, *limits[-1:]]) + "\n")
 
 
 if __name__ == "__main__":

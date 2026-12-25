@@ -1,0 +1,36 @@
+sequence ahu_0017
+derived_from none
+in Outside_Air_Temperature_Sensor : Real
+in Return_Air_Temperature_Sensor : Real
+in Valve_Position_Command__Cooling_Valve : Real
+in Damper_Position_Command__Outside_Damper : Real
+out yFault : Boolean
+out yTempDeltaOk : Boolean
+block ddbGap = CDL.Reals.Subtract
+block ddbFav = CDL.Reals.GreaterThreshold(t = 1.0)
+block absDelta = CDL.Reals.Abs
+block deltaOkBelowLimit = CDL.Reals.LessThreshold(t = 6.0)
+block deltaOk = CDL.Logical.Not
+block clgOn = CDL.Reals.GreaterThreshold(t = 10.0)
+block dmprLow = CDL.Reals.LessThreshold(t = 25.0)
+block econMiss = CDL.Logical.And
+block econMiss2 = CDL.Logical.And
+block gate = CDL.Logical.And
+block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
+ddbGap.y -> ddbFav.u
+ddbGap.y -> absDelta.u
+absDelta.y -> deltaOkBelowLimit.u
+deltaOkBelowLimit.y -> deltaOk.u
+ddbFav.y -> econMiss.u1
+clgOn.y -> econMiss.u2
+dmprLow.y -> econMiss2.u2
+econMiss.y -> econMiss2.u1
+econMiss2.y -> gate.u1
+deltaOk.y -> gate.u2
+deltaOk.y -> yTempDeltaOk
+gate.y -> persist.u
+persist.y -> yFault
+Outside_Air_Temperature_Sensor -> ddbGap.u2
+Return_Air_Temperature_Sensor -> ddbGap.u1
+Valve_Position_Command__Cooling_Valve -> clgOn.u
+Damper_Position_Command__Outside_Damper -> dmprLow.u

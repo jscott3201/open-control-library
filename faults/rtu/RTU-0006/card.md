@@ -50,6 +50,8 @@ params:
   min_delta:
     default: 6.0
     unit: "°C"
+    min: 5.3
+    range_basis: "A rule of thumb from sensor accuracy: at 5.3 K, sensors good to ±0.2 K leave the fraction known to about ±0.05 by root sum of squares, before stratification in the mixing box, which is all of this rule's 0.05 margin; PNNL-27338 (3.6) uses that margin from only 4 to 5 °F (2.2 to 2.8 K), where such sensors give about ±0.10 (see Deviations)."
     description: Minimum |oat − rat| for the fraction to be meaningful; below it the rule is not evaluable
     cxf: deltaOk.t
   alarm_delay:
@@ -157,8 +159,18 @@ carry. No avoided-emissions basis applies, and none is claimed.
   fraction is computed only when `|OAT − RAT| > min_delta` but omits the
   parameter from its tunables table. This card adopts 6.0 °C, the value
   RTU-0005, AHU-0021 and AHU-0030 use, so every rule running this quotient
-  agrees on when it is meaningful (PNNL-27338 uses 5 °F for the same
-  computation). A site that retunes one should retune all of them.
+  agrees on when it is meaningful (PNNL-27338 asks for at least 4 to
+  5 °F for the same computation). A site that retunes one should retune all of them, but this rule
+  goes no lower than 5.3 °C.
+- **The smallest `min_delta` is higher here than in the other rules on this
+  quotient.** At the smallest value the sensor error should be no larger than the
+  rule's margin. The other rules meet that at 2.7 °C with margins of 0.10 or more,
+  this one with its 0.05 only from 5.3 °C. The ±0.05 in `range_basis` adds
+  independent errors of ±0.2 K in the three sensors as a root sum of squares, for
+  a fraction near 0.15. With all three wrong in the worst direction it is ±0.08 at
+  5.3 K, and sensor placement and stratification in the mixing box come on top. If
+  [#370](https://github.com/jscott3201/open-control-library/issues/370) changes the
+  margin, the 5.3 °C is worked out again there.
 - **The deficit is computed as a positive gap.** The reference writes
   `oa_fraction < (design_min_oa_fraction − oa_deficit_margin)`, which
   implemented literally folds the two tunables into one threshold and stops a
@@ -233,7 +245,7 @@ schedule staleness; suppressor states; biased mat in both orderings.
 
 **Evidence.** Commissioned design fraction (deficit reverses with oat/rat
 order, so MAT bias matters both ways); occ_schedule provenance/freshness and
-independent sf_status proof as on AHU-0018/0039.
+independent sf_status proof as on AHU-0018, AHU-0040 and AHU-0041.
 
 **State.** Eligibility loss (gate, invalid/stale samples, suppression)
 withholds the verdict and discards persistence; the full delay re-runs on

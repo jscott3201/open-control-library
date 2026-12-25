@@ -25,6 +25,10 @@
     {
       "path": "mutants/omit_mechanical_damper.cxf.jsonld",
       "description": "Omits the mechanical damper violation from its mode."
+    },
+    {
+      "path": "mutants/mechanical_cooling_state_three.cxf.jsonld",
+      "description": "Tests state 3, economizing together with mechanical cooling, instead of state 4."
     }
   ],
   "scenarios": [
@@ -65,10 +69,45 @@
     {
       "name": "mech_cooling_heating_valve_open",
       "description": "MECHANICAL_COOLING_MIN_OA with the cooling valve at 60% (legitimate) but the heating valve at 30% — classic simultaneous heating and cooling seen from the mode side. Damper at its 10% minimum is correct for this mode.",
-      "inputs": { "Expected_Operating_Mode": 3, "Valve_Position_Command__Heating_Valve": 30.0, "Valve_Position_Command__Cooling_Valve": 60.0, "Damper_Position_Command__Outside_Damper": 10.0 },
+      "inputs": { "Expected_Operating_Mode": 4, "Valve_Position_Command__Heating_Valve": 30.0, "Valve_Position_Command__Cooling_Valve": 60.0, "Damper_Position_Command__Outside_Damper": 10.0 },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 5400, "equals": true }
+      ]
+    },
+    {
+      "name": "mechanical_cooling_damper_above_limit",
+      "description": "MECHANICAL_COOLING_MIN_OA, state 4, with the OA damper at 40%, above the 30% limit, while the heating valve is shut. The damper alone contradicts the mode from t=0, so the alarm lands at 1800 s, asserted on that tick.",
+      "inputs": { "Expected_Operating_Mode": 4, "Valve_Position_Command__Heating_Valve": 0.0, "Valve_Position_Command__Cooling_Valve": 60.0, "Damper_Position_Command__Outside_Damper": 40.0 },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
+        { "output": "yFault", "from_s": 1800, "to_s": 5400, "equals": true }
+      ]
+    },
+    {
+      "name": "mechanical_cooling_damper_back_at_limit_clears",
+      "description": "State 4 with the OA damper at 40% alarms at 1800 s. At t=3000 s the damper returns to exactly 30%, which is not above the limit, and yFault drops on that tick.",
+      "inputs": {
+        "Expected_Operating_Mode": 4,
+        "Valve_Position_Command__Heating_Valve": 0.0,
+        "Valve_Position_Command__Cooling_Valve": 60.0,
+        "Damper_Position_Command__Outside_Damper": [
+          { "t": 0, "value": 40.0 },
+          { "t": 3000, "value": 30.0 }
+        ]
+      },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
+        { "output": "yFault", "from_s": 2100, "to_s": 2700, "equals": true },
+        { "output": "yFault", "from_s": 3000, "to_s": 5400, "equals": false }
+      ]
+    },
+    {
+      "name": "economizing_with_mechanical_cooling_stays_silent",
+      "description": "State 3, economizing together with mechanical cooling: OA damper at 100% and cooling valve at 60%, a healthy unit. No code matches 3, so nothing is judged and yFault stays false; the host reports NO_EVAL.",
+      "inputs": { "Expected_Operating_Mode": 3, "Valve_Position_Command__Heating_Valve": 0.0, "Valve_Position_Command__Cooling_Valve": 60.0, "Damper_Position_Command__Outside_Damper": 100.0 },
+      "expect": [
+        { "output": "yFault", "from_s": 0, "to_s": 5400, "equals": false }
       ]
     },
     {
@@ -111,7 +150,7 @@
       "inputs": {
         "Expected_Operating_Mode": [
           { "t": 0, "value": 1 },
-          { "t": 1200, "value": 3 }
+          { "t": 1200, "value": 4 }
         ],
         "Valve_Position_Command__Heating_Valve": 0.0,
         "Valve_Position_Command__Cooling_Valve": 60.0,
@@ -182,7 +221,7 @@
       "name": "mechanical_mode_excludes_heating_equality_and_times_oa_dmpr_cmd",
       "description": "In mechanical mode the heating command at 5% is permitted. The oa_dmpr_cmd step at 2400 s starts an independent mismatch that must persist for 1800 s.",
       "inputs": {
-        "Expected_Operating_Mode": 3,
+        "Expected_Operating_Mode": 4,
         "Valve_Position_Command__Heating_Valve": 5,
         "Valve_Position_Command__Cooling_Valve": 0,
         "Damper_Position_Command__Outside_Damper": [

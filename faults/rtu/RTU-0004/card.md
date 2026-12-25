@@ -21,11 +21,11 @@ source:
 g36: null
 clusters: [CLU-03]
 suppresses: []
-suppressed_by: [RTU-0003]
+suppressed_by: []
 related: [AHU-0017, RTU-0003, RTU-0005, RTU-0010, RTU-0011]
 playbooks: [economizer-failure]
 operating_states: "cooling call active"
-preconditions: "comp_status gates both branches inside the graph, so the rule is already silent with no mechanical cooling running; a false yFault under a stopped compressor is no verdict, not a healthy economizer. Everything above that stays host-side: mode transitions, morning warm-up, and any period when the damper is under manual override or a commissioning test. The OAT sensor must be trustworthy — a sensor reading high produces branch 1's signature with the economizer control working exactly as designed (diagnosis 4), which is why RTU-0003 (PNNL's AFDD0 sensor-consistency check) suppresses this rule while it is active. Damper position is taken from the command, not a feedback signal: a unit whose actuator ignores the command reports the command's story here and is caught by RTU-0003 or by the playbook's step 3. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Until the site has entered its own economizer limit, the host reports NO_EVAL for this rule, not healthy. The defaults of econ_lockout_temp and econ_relock_temp are placeholders and never count as entered: a site whose own limit is 21 °C still has to enter it. The limit to enter is the fixed dry-bulb high limit that the unit's own controller uses: that value as econ_lockout_temp and that value plus 1 °C as econ_relock_temp, always both, and again when the controller's limit changes. A unit that changes over only on enthalpy or on the difference to return air has no fixed dry-bulb limit, and the rule does not apply to it. A unit that has one can also lock free cooling out on such a second condition. With outdoor air at or below econ_relock_temp, the rule is then NO_EVAL while the second lockout is active, or if the host cannot read it. With outdoor air above econ_relock_temp the rule is judged as usual, whatever the second lockout says, because above the unit's own dry-bulb limit free cooling is off anyway and an open damper is a fault. When the rule can be judged again, the host starts it from its initial state. comp_status gates both branches inside the graph, so the rule is already silent with no mechanical cooling running; a false yFault under a stopped compressor is no verdict, not a healthy economizer. Everything above that stays host-side: mode transitions, morning warm-up, and any period when the damper is under manual override or a commissioning test. The OAT sensor must be trustworthy, and no rule in this family checks it: RTU-0003 (PNNL's AFDD0 sensor-consistency check) reads supply and mixed air, not outdoor air. A wrong reading that the unit controller shares can hide real waste, and one that only this rule reads can raise a false alarm with the economizer working as designed (diagnosis 4). Damper position is taken from the command, not a feedback signal: a unit whose actuator ignores the command reports the command's story here and is caught by the playbook's step 3. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Damper_Position_Command__Outside_Damper
@@ -37,12 +37,12 @@ params:
   econ_lockout_temp:
     default: 21.0
     unit: "°C"
-    description: Outdoor temperature below which the economizer is expected to be modulating open; branch 1 arms below it
+    description: "Outdoor temperature below which the economizer is expected to be modulating open; branch 1 arms below it. NO_PORTABLE_DEFAULT: 21 °C is an adoption-blocking placeholder from the library's reference, not a code value. Enter the fixed dry-bulb high limit that the unit's own controller uses, also when it is 21 °C"
     cxf: oatLow.t
   econ_relock_temp:
     default: 22.0
     unit: "°C"
-    description: Outdoor temperature above which the economizer is expected to be at minimum position; branch 2 arms above it. Equals econ_lockout_temp + the reference's lockout_deadband (1 °C) — a host moving the lockout must move this parameter with it
+    description: "Outdoor temperature above which the economizer is expected to be at minimum position; branch 2 arms above it. NO_PORTABLE_DEFAULT: 22 °C is a placeholder like econ_lockout_temp. Always enter econ_lockout_temp + 1 °C, the reference's lockout_deadband, together with it"
     cxf: oatHigh.t
   min_oa_margin:
     default: 25.0
@@ -116,11 +116,19 @@ its own loop settles; `delayOnInit = true` requires a fresh 30 minutes if the vi
 2. OA damper stuck open — spring return failed, actuator jammed off its seat
    (branch 2)
 3. Economizer controller disabled or misconfigured in the unit controller
-4. OAT sensor reading erroneously high, which locks out changeover while the
-   control sequence works correctly (branch 1's most common false positive, and
-   the reason RTU-0003 suppresses this rule)
-5. Economizer high-limit setpoint set too low for the climate zone, so the unit
-   locks out during weather it should be economizing in
+4. A wrong outdoor air reading. If the unit controller uses the same sensor and
+   the same high limit as this rule, a wrong reading moves both together and this
+   rule stays silent about it: a sensor that reads high locks the economizer out
+   and also keeps branch 1 from arming. A wrong reading raises a false alarm only
+   where the two differ: a rule-side sensor that reads low raises branch 1, and
+   one that reads high raises branch 2, with the economizer working as designed.
+   If only the controller's sensor is wrong, the alarm is right and that sensor
+   is its cause
+5. The rule's limit is not the unit's own, for example because the unit's limit
+   was changed after the site entered it. The economizer then works as designed:
+   enter the new limit in both parameters. A limit in the unit that differs from
+   the one the site's energy code gives is a separate finding. This rule does not
+   see it, because it judges the damper against the unit's own limit
 
 ## Energy Impact
 
@@ -145,6 +153,11 @@ swing.
 
 ## Deviations
 
+- **The two limits are placeholders, because a wrong limit alarms on a healthy
+  unit.** Replayed at 21 and 22 °C with the compressor running: a unit whose own
+  limit is 18 °C, correctly at 10 % in 19.5 °C air, alarms at 1800 s, and so does
+  one whose limit is 24 °C, correctly economizing at 80 % in 23 °C air. With the
+  unit's own limit entered in both parameters, both units are silent.
 - **`min_oa_margin`'s default is adopted, not transcribed.** The reference
   states both branches in terms of it but omits it from the tunables table. This
   card adopts 25.0%, chapter 9's value for a damper parked at minimum
@@ -154,10 +167,22 @@ swing.
 - **The reference's `lockout_deadband` is folded into a second absolute
   threshold.** Branch 2 is written `oat > econ_lockout_temp + lockout_deadband`,
   but the shipped graph uses an independent absolute threshold for branch 2: `econ_relock_temp` = 22.0 °C
-  = 21.0 + 1.0. Moving the lockout means retuning **both**; setting
-  `econ_relock_temp` below `econ_lockout_temp` overlaps the temperature tests only between the two setpoints. In that interval,
-  with the compressor running, every damper command except the margin violates one branch.
-  Combined-parameter precedent AHU-0005.
+  = 21.0 + 1.0. Combined-parameter precedent AHU-0005.
+- **Changing only one of the two gives a wrong band.** Replayed with the lockout at
+  24 and the relock still at 22 °C, 23 °C air alarms with the damper at 10 % and at
+  80 %: between the two, every command except the margin violates one branch. With
+  18 and 22 °C, a damper stuck open at 80 % in 21 °C air is missed.
+- **The rule knows no second lockout condition, so the host gates branch 1.** A unit can
+  combine a fixed dry-bulb limit with a condition on enthalpy or on the difference to
+  return air. While only that second condition forbids free cooling, the unit rightly
+  stays at minimum, and branch 1 alarms: replayed at 10 % in 19 °C air, at 1800 s.
+  `alarm_delay` has then run out, so a rule that keeps its state still alarms after the
+  lockout ends, until the damper has passed `min_oa_margin`. A fresh start avoids that.
+  Branch 2 stays right, so the gate stops at `econ_relock_temp`: replayed at 80 % in
+  30 °C air during such a lockout, the rule alarms at 1800 s, as it should. The second
+  condition often forbids free cooling on just such days, and a wider gate would hide a
+  damper that is stuck open. A unit whose second lockout the host cannot read still gets
+  that alarm in warm weather.
 - **`min_oa_margin` is one card parameter bound to two CXF paths**
   (`dmprLow.t`, `dmprHigh.t`), matching the reference's single margin. Hosts
   must set both together: split them and a band of damper positions is either
@@ -166,7 +191,7 @@ swing.
 - **All four comparisons are strict** (`<`, `>`, `<`, `>`). The reference does
   not specify boundary behavior and the graph leaves equality clear. The deviation is measure-zero and it
   errs toward silence.
-- **The changeover band is a blind spot, by construction.** Between 21 and 22 °C
+- **The changeover band is a blind spot, by construction.** Between the two limits
   neither branch can fire whatever the damper is doing, so an economizer that
   fails while the weather sits in that 1 °C band reports nothing until the
   weather moves. Reporting inside the band would alarm on every normal
@@ -174,17 +199,26 @@ swing.
 - **`comp_status` is in-graph; everything else about mode is not.** The
   reference lists "cooling call active" as the operating state and
   `comp_status` as a term of both equations. The term is implemented; broader
-  gating (unit mode, occupancy, manual override, RTU-0003's sensor check)
+  gating (unit mode, occupancy, manual override, a trusted outdoor air sensor)
   stays host-side, as in AHU-0017.
 - **Damper command, not damper feedback.** The RTU dictionary carries no damper
   position feedback point, so an actuator reporting 80% while the blades sit
-  closed is invisible here. That failure belongs to the mixed-air checks
-  (RTU-0003) and to step 3 of the playbook — which is why the two rules are
-  linked by suppression rather than by a shared input.
-- Severity 3 (warning), phase 2, method `rule`, and the tunable defaults are the
-  reference's chapter 11 card; its §5.8.3 index corroborates and carries no
-  severity column. `g36: null` — PNNL/Title 24-derived, not a G36 §5.16.14
-  clause.
+  closed is invisible here. That failure belongs to step 3 of the playbook.
+  RTU-0003 reads no damper point and cannot see it either; RTU-0005 and RTU-0006
+  see it only when it moves the outdoor air fraction past their limits.
+- **RTU-0003 does not suppress this rule, although the reference has it do so.** It
+  compares supply and mixed air, and this rule reads neither, so a drifting mixed
+  air sensor would hide a valid economizer alarm.
+- **No rule in this family checks the outdoor air sensor, and cover from outside
+  it is partial.** SYS-0009 finds a frozen reading and SYS-0010 a spike; neither
+  sees a steady offset (diagnosis 4). SYS-0005 compares values, but needs a second
+  outdoor reading. SYS-0006 sees a steady offset, but needs a model value of the
+  outdoor temperature. AHU-0028, where a host binds it to this unit, sees an offset
+  only when mixed air falls outside the outdoor and return air envelope.
+- Severity 3 (warning), phase 2, method `rule`, `alarm_delay` and the two
+  placeholder limits are the reference's chapter 11 card; its §5.8.3 index
+  corroborates and carries no severity column. `g36: null` — PNNL/Title 24-derived,
+  not a G36 §5.16.14 clause.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load waits out the full 30
   minutes instead of alarming on the first tick after a restart.
@@ -196,12 +230,12 @@ compressor contactor and a fixed dry-bulb high limit where the AHU has a
 modulating valve and a differential changeover — so both sit in CLU-03 with
 AHU-0017 as trigger and this card as member.
 
-Retune `econ_lockout_temp` for the climate zone before trusting the default:
-21 °C is near ASHRAE 90.1's 70 °F fixed high limit for zones 4A–5A, while zones
-1A–3A allow 75 °F (23.9 °C) and zones 5B–8 use 65 °F (18.3 °C). A limit set for
-the wrong zone produces branch 1's signature with nothing mechanically wrong
-(diagnosis 5, a remote fix). Verify order within CLU-03 is RTU-0003 first,
-then this rule, then RTU-0005, whose excess outdoor air is often branch 2 seen
-from the airflow side; the [economizer-failure](../../../playbooks/economizer-failure.md)
-playbook carries the climate-zone table and puts the odds of a sibling unit on
-the same roof having the same problem at 30–50%.
+The high limit is a value that each site enters, unit by unit. What the limit
+should be is for the site's energy code and its edition to say; what the rule
+needs is the limit the unit's controller really uses. If the two differ, report
+that on its own and not as an RTU-0004 fault.
+
+Verify the outdoor air sensor first (step 1 of the
+[economizer-failure](../../../playbooks/economizer-failure.md) playbook), then this
+rule, then RTU-0005, whose excess outdoor air is often branch 2 seen from the
+airflow side.

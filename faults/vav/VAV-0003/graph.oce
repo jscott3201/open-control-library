@@ -4,9 +4,9 @@ in Valve_Position_Command__Reheat_Valve : Real @record("OCE-Point","1","applicat
 in Zone_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{\"belonging\":\"space\",\"class\":\"https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor\",\"label\":\"zone_temp\",\"name\":\"Zone_Air_Temperature_Sensor\",\"provisional\":false,\"s223\":{\"aspects\":[],\"medium\":\"Fluid-Air\",\"pattern\":\"Sensor observes QuantifiableObservableProperty on the Zone (DomainSpace) via hasProperty\",\"property_class\":\"QuantifiableObservableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
 in Heating_Zone_Air_Temperature_Setpoint : Real @record("OCE-Point","1","application/json","{\"belonging\":\"space\",\"class\":\"https://brickschema.org/schema/Brick#Heating_Zone_Air_Temperature_Setpoint\",\"label\":\"zone_temp_sp_htg\",\"name\":\"Heating_Zone_Air_Temperature_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Fluid-Air\",\"pattern\":\"QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
 in Cooling_Zone_Air_Temperature_Setpoint : Real @record("OCE-Point","1","application/json","{\"belonging\":\"space\",\"class\":\"https://brickschema.org/schema/Brick#Cooling_Zone_Air_Temperature_Setpoint\",\"label\":\"zone_temp_sp_clg\",\"name\":\"Cooling_Zone_Air_Temperature_Setpoint\",\"provisional\":false,\"s223\":{\"aspects\":[\"Aspect-Setpoint\"],\"medium\":\"Fluid-Air\",\"pattern\":\"QuantifiableActuatableProperty (setpoint) on the Zone via hasProperty\",\"property_class\":\"QuantifiableActuatableProperty\",\"quantitykind\":\"Temperature\",\"unit\":\"DEG_C\"},\"sourceUnit\":\"°C\",\"unit\":\"http://qudt.org/vocab/unit/DEG_C\"}")
-out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the reheat valve is open past its threshold with the zone inside the satisfied band, continuously for at least alarm_delay")
+out yFault : Boolean @record("OCE-Point","1","application/json","{\"name\":\"yFault\"}") @record("OCL-Output","1","text/plain","True while the reheat valve is commanded open past its threshold with the zone inside the satisfied band, continuously for at least alarm_delay")
 block gapH = CDL.Reals.Subtract
-block aboveHtg = CDL.Reals.LessThreshold(t = 0.5)
+block aboveHtg = CDL.Reals.GreaterThreshold(t = 0.5)
 block gapC = CDL.Reals.Subtract
 block belowClg = CDL.Reals.LessThreshold(t = 0.5)
 block rhtOn = CDL.Reals.GreaterThreshold(t = 15.0)
@@ -22,7 +22,7 @@ satisfied.y -> both.u2
 both.y -> persist.u
 persist.y -> yFault
 Valve_Position_Command__Reheat_Valve -> rhtOn.u
-Zone_Air_Temperature_Sensor -> gapH.u2
+Zone_Air_Temperature_Sensor -> gapH.u1
 Zone_Air_Temperature_Sensor -> gapC.u1
-Heating_Zone_Air_Temperature_Setpoint -> gapH.u1
+Heating_Zone_Air_Temperature_Setpoint -> gapH.u2
 Cooling_Zone_Air_Temperature_Setpoint -> gapC.u2

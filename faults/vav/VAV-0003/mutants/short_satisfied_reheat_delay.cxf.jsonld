@@ -99,7 +99,7 @@
     },
     {
       "@id": "urn:open-control-library:bundle:vav_0003.aboveHtg",
-      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.LessThreshold",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
       "S231:hasParameter": [
         {
           "@id": "urn:open-control-library:bundle:vav_0003.aboveHtg.t"
@@ -453,7 +453,7 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.gapH.u2"
+          "@id": "urn:open-control-library:bundle:vav_0003.gapH.u1"
         },
         {
           "@id": "urn:open-control-library:bundle:vav_0003.gapC.u1"
@@ -468,7 +468,7 @@
       },
       "S231:isConnectedTo": [
         {
-          "@id": "urn:open-control-library:bundle:vav_0003.gapH.u1"
+          "@id": "urn:open-control-library:bundle:vav_0003.gapH.u2"
         }
       ]
     },

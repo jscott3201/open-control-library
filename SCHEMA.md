@@ -40,7 +40,7 @@ shape is added. The point resolver requires the single dictionary shape.
 
 | Check entry | Meaning |
 |---|---|
-| a script or tool name | The gate runs the check. `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` check the library contract, and `tools/lint/verification_coverage.py` runs pinned `oce`, as `tools/lint/witnesses.py --oce` does for the [witnesses](#witnesses). |
+| a script or tool name | The gate runs the check. `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` check the library contract, and `tools/lint/verification_coverage.py` runs pinned `oce`, as `tools/lint/witnesses.py --oce` does for the [witnesses](#witnesses) and `tools/lint/checked_replay.py` for X-5. |
 | `not yet checked (L<n>)` | No tool enforces the rule yet. The library-track step named adds the check, and what follows the colon is the check it adds. L2 is issue #107 (five bundles), L3 is #108 (every bundle), L4 is #109 (the library's own lints), L5 is #110 (the index). Until that step merges, the rule is also not yet true of every file in the tree: the corpus is brought to this contract once, in L2 and L3. |
 | `reader` | No tool can enforce the rule. A reviewer does. |
 
@@ -80,7 +80,9 @@ Every identifier is at revision 1.
 | `ocl/card/v1` | `card.md` front matter, in every bundle |
 | `ocl/points/v1` | `points/<family>.points.json` |
 | `oce/registry/v1` | `registry.json` |
+| `ocl/retired-ids/v1` | `retired-ids.json` |
 | `ocl/clusters/v1` | `clusters/clusters.json` |
+| `ocl/parameter-limits/v1` | `evidence/parameter-limits.json` |
 | `ocl/generated-routine-registry/v1` | `routines/generated-registry.json` |
 | `ocl/routine-class-manifest/v1` | `class-manifest.json` in a routine bundle |
 | `ocl/routine-interface/v1` | `interface.json` in a routine bundle |
@@ -118,10 +120,12 @@ open-control-library/
 ├── ENGINE_PIN                        # the one engine commit the oce tool is built from
 ├── Cargo.toml, build.rs, src/        # the data package: the fault bundles for a Cargo host
 ├── registry.json                     # one generated row per fault or routine bundle
+├── retired-ids.json                  # fault ids no longer in use, and the rules that replace them
 ├── faults/<family>/README.md         # chapter index for one equipment family
 ├── faults/<family>/<ID>/             # one bundle of kind fault
 ├── evidence/<ID>/witnesses/          # a fault rule's witnesses and the mutants they kill
 ├── evidence/witness-deferrals.json   # rules whose witnesses an issue owes
+├── evidence/parameter-limits.json    # a scenario per rule whose card states a `min`
 ├── routines/generated-registry.json  # deployment inventory, empty
 ├── routines/g36/<directory>/         # one bundle of kind routine
 ├── routines/g36/                     # source pins, source inventory, scope, coverage
@@ -275,9 +279,9 @@ the tool built from it (V-4).
 
 | # | Rule | Check |
 |---|---|---|
-| I-1 | A fault id matches `{FAMILY}-{NNNN}`, equals its folder name and its card's `id`, its family is the directory the folder is in, and the numbers of a family are contiguous from `0001`. | `tools/lint/registry.py` checks the format, the folder name, the card's `id`, the contiguous numbers, and that the registry row's `equipment` is the id's prefix in lower case. It also checks the family directory. |
+| I-1 | A fault id matches `{FAMILY}-{NNNN}`, equals its folder name and its card's `id`, its family is the directory the folder is in, and the numbers of a family, those of its rules and those of its [retired ids](#retired-ids) together, are contiguous from `0001`. | `tools/lint/registry.py` checks the format, the folder name, the card's `id`, the contiguous numbers across live and retired ids, and that the registry row's `equipment` is the id's prefix in lower case. It also checks the family directory. |
 | I-2 | A routine id matches the routine grammar of [Kinds](#kinds), is unique, and equals its card's `id`. | `tools/routines/reference.py` |
-| I-3 | A bundle id is never reused, and a bundle is not renamed without an issue that says so. | reader |
+| I-3 | A bundle id is never reused, and a bundle is not renamed without an issue that says so. A fault id that leaves the library gets an entry in `retired-ids.json` in the same pull request. Every fault id in a release's content id table is live or retired. A retired id is never live again, each entry names at least one live rule of its own family as a successor, and no card relation names a retired id. | `tools/lint/registry.py` for the list; reader for the issue |
 | I-4 | The `sequence` statement of `graph.oce` names the bundle id in lower case with hyphens as underscores. | the bundle lint reads the root `@id` of `graph.cxf.jsonld`, which is the namespace followed by that name |
 | I-5 | `graph.cxf.jsonld` and every mutant's CXF are emitted under `urn:open-control-library:bundle:`. | G-3 and M-3 emit with that namespace and compare bytes |
 | I-6 | Each authored name is at most 128 bytes. Each qualified identity, including namespace, root prefix, sequence, separators, local name and any port or parameter suffix, is at most 512 bytes. | `oce validate` and `oce emit` with the bundle namespace, `invalid-name` |
@@ -330,7 +334,7 @@ bundle's own files. The claim is exactly this:
 | V-6 | The stamp equals the receipt fields it copies, and `oce id graph.cxf.jsonld` prints the stamp's `content_id`. | the bundle lint and `oce id` |
 | V-7 | The `oce` binary is built from the engine checkout at the commit in `ENGINE_PIN`, with no tracked file of that checkout modified, and with the Rust toolchain that checkout names. | `bash .github/scripts/pinned-sources.sh check` and the pinned-source `oce` build in the gate |
 | V-8 | A status of `verified` or `reference` requires a stamp, and a status of `draft` forbids one. A bundle is never stamped on the strength of scenarios alone: a set that lists no mutant produces no mutant score to copy. | the bundle lint (inherited fault cards use the earlier stamp shape) |
-| V-9 | No expectation, vector or mutant is edited to make a failing run pass. A failing scenario is a finding and is reported. A new scenario may be added and is named in the pull request. | reader |
+| V-9 | No expectation, vector or mutant is edited to make a failing run pass. A failing scenario is a finding and is reported. A new scenario may be added and is named in the pull request. Where a rule averages sampled readings, an expectation is the verdict of the continuous signal, and a scenario closer to a limit than the averaging error on its card states its continuous value and the limit in its description. | reader |
 
 A warning-only `oce validate` can exit 0. In particular, `stage-zero-hold` is advisory at the
 pin; `oce emit` can still write the graph. V-5 enforces zero **load** warnings in the receipt.
@@ -430,7 +434,7 @@ description of each output states:
 - **An evaluability flag** (`y…Ok`). When the reference semantics include a test that can be
   computed from the rule's own inputs and that decides whether the rule can be evaluated at all,
   the graph exposes it as an output. False means the rule cannot be evaluated, and the host
-  consults it before it reads `yFault`.
+  consults it before it reads `yFault`. An output that explains a true `yFault` never ends in `Ok`.
 - **A sub-condition or direction flag.** Diagnostic detail only. False never means the rule cannot
   be evaluated.
 
@@ -544,7 +548,7 @@ first needs it.
 | `preconditions` | string | ✓ | The gate a host enforces before it evaluates the rule, in prose |
 | `points` | list | ✓ | The bare names of the points the rule consumes |
 | `outputs` | list | ✓ | `{name, description}` for each boundary output |
-| `params` | map | ✓ | name → `{default, unit, description, cxf}` |
+| `params` | map | ✓ | name → `{default, unit, description, cxf}`, and optionally `min`, `max` and `range_basis` |
 | `energy_impact` | map | ✓ | `{affected_subsystem, savings_range, climate_sensitivity, runtime_estimation}` |
 | `emissions` | map | ✓ | `{scope, method}` |
 | `clusters` | list | | Ids of the clusters the rule belongs to |
@@ -564,12 +568,26 @@ first needs it.
   (`persist.delayTime`). A host retunes a loaded rule by setting that path. It is a list of paths
   when one card parameter sets several block parameters, and a host then sets every path in the
   list together. `default` is the value `graph.oce` assigns at that path.
+- **`params.<name>.min`** and **`params.<name>.max`** are the smallest and the largest value a host
+  may set. Both are optional, both are finite numbers in the parameter's `unit`, and both ends are
+  allowed values. `range_basis` is one sentence that names the source or the rule of thumb behind
+  them, and it is required when either is present. This is the one shape for every parameter limit.
+  A host that sets a site value reads them from `card.md` and refuses a value outside them. The
+  engine does not read the card, so nothing else checks them. A parameter without a limit has none
+  stated: that is not a statement that every value is safe.
+- A parameter that the graph divides by, or that guards a divisor, states a `min` above zero. It is a
+  value at which the result still means something, not the smallest number that avoids a refused
+  frame. The parameter's `default` may equal it. There are two exceptions. RTU-0002's four stage
+  baselines state none, because zero is a setting there, which leaves the stage unmapped. A window or
+  a sample period (`MovingAverage.delta`, `Sampler.samplePeriod`, `UnitDelay.samplePeriod`) needs
+  none, because the engine refuses zero there when it loads the graph.
 - **`g36`** is set on a fault only when the rule implements a fault condition that Guideline 36
   itself numbers. A rule that draws on the guideline in another way cites it in `source` and has
   `g36: null`.
 - **`adjudicates`** names the canonical points whose validity a sensor-health rule judges. With
   `invalid_while_active`, a host treats each point as invalid for every consumer while the fault
-  asserts. `ambiguous` marks a redundancy-pair rule that cannot say which member drifted. A host
+  asserts. `ambiguous` marks a rule that cannot say which sensor drifted, or whether one did; its
+  card says what a host does with the rules that read the points. A host
   derives the set of affected rules from the `points` lists of the other cards, so the set stays
   complete as rules are added.
 - **`validation`** is a list of records of empirical runs against the rule. Each entry has `kind`
@@ -610,6 +628,8 @@ symbols to them explicitly.
 | C-10 | Kind `routine`: `deployment` is the exact string above, `g36` names the included clauses, and `standard` names their edition. | the bundle lint checks nonempty clause text and the two references' 2018 baseline; the citation against `source.md` is `reader` |
 | C-11 | Kind `routine`: each key of `integer_codes` names an Integer input of the graph, and its codes are consecutive from 1. Each pair of `ordered_inputs` names two Real inputs of the graph that declare one unit. | the bundle lint |
 | C-12 | The name, the method and the status in the bundle's registry row equal the card's. | `tools/lint/registry.py` (faults); `tools/routines/reference.py` (routines: id, name and status) |
+| C-13 | `params.<name>` holds no key but the seven the table names. Where it has a `min` or a `max`, each is a finite number, `default` is a finite number, `min <= default <= max`, and `range_basis` is a string that is not empty. Without either limit there is no `range_basis`. | `tools/lint/fault_bundle.py`; that `range_basis` is one sentence and names a source: `reader` |
+| C-14 | A parameter that sets or guards a divisor of the graph states a `min` above zero, with the two exceptions named above. | X-4 for each `min` a card states; that no divisor is missed: `reader` |
 
 ### Prose
 
@@ -807,17 +827,22 @@ checks host input selection against the prose.
 literal abbreviations used here. Baselines count inputs once per bundle,
 including unlisted inputs; controls count separately. The private answers
 are never producer inputs. The [frozen byte locks](https://github.com/jscott3201/open-control-library/blob/development/tools/lint/tests/fixtures/binding/README.md#reproduce-the-freeze)
-cover the independently reproduced equipment index, 139 baseline and 22
-site requests and all 161 private envelopes, each bound by `request_sha256`
-to its exact request. `tools/lint/tests/test_binding_evidence.py` checks
+cover the independently reproduced equipment index, 143 baseline and 22
+site requests and all 165 private envelopes, each bound by `request_sha256`
+to its exact request. Every request has the exchange's `provided` table, for
+inputs that the host computes and that have no building point. `tools/lint/tests/test_binding_evidence.py` checks
 these hashes, source identity, coverage, claim transcriptions, witness
 references, counts and sensitivity. `tools/lint/tests/test_binding_synthetic.py` checks
 the detached synthetic declaration and decision fixtures. Independent review covers
 quantity citations, site facts, each decision and joint eligibility.
 
-`tools/lint/tests/binding_qualification.py` compares all 249 results (565 inputs)
-and plans to the frozen answers. It checks 246 CLI cases including permutations,
+`tools/lint/tests/binding_qualification.py` compares all 253 results (573 inputs)
+and plans to the frozen answers. It checks 250 CLI cases including permutations,
 plus three native Enum cases through the pinned Engine's private test seam.
+The pinned Engine does not read the `provided` table: it gets each request without the
+empty table, and the check fails as soon as it reads one. The 42 controls whose table has rows
+are not yet qualified on an Engine.
+`tools/lint/tests/test_binding_provided.py` checks their answers against the exchange.
 `tools/lint/tests/binding_inputs.py` checks required paths and the 23 test-only
 subjects against their public declarations, fresh Engine emission and committed
 bytes. See [qualification and counts](https://github.com/jscott3201/open-control-library/blob/development/docs/design/binding-exchange.md#qualification-against-the-pinned-engine).
@@ -843,6 +868,30 @@ A family chapter, `faults/<family>/README.md`, is authored prose with an index t
 family's bundles: id, name, severity, method and status. That the table agrees with the cards is
 `not yet checked (L3)`: `tools/lint/registry.py`.
 
+### Retired ids
+
+`retired-ids.json` (`ocl/retired-ids/v1`) lists every fault id that a release published and that is
+no longer in use. It is authored, and it is the one place that maps an old id to the rules that
+replace it. The root keys are `schema` and `retired`. Each entry of `retired`, in ascending order of
+id, holds exactly:
+
+| Field | What it is |
+|---|---|
+| `id` | The retired fault id. |
+| `retired_in` | The first release without the rule, as `X.Y.Z`. |
+| `successors` | One or more ids of live rules of the same family that together replace the retired one. |
+
+When a successor is itself retired, the entries that name it change to its successors in the same
+pull request, so a host never follows a chain. The list is separate from `registry.json` because
+the engine owns that file's closed schema, in which each row is a bundle with files. A host that
+finds a stored id that the index does not hold looks for it here. The migration note of the release
+says what a host does with alarms, suppressions and settings under the old id.
+
+The lint reads which ids were published from the tables `docs/releases/vX.Y.Z-content-ids.md`. An id
+in one of them can leave the registry only for this list, and an id in none of them cannot enter it.
+A release that publishes a new fault id therefore needs such a table; without it, the highest number
+of a family can leave without an entry, which the check for gaps does not see.
+
 `routines/generated-registry.json` (`ocl/generated-routine-registry/v1`) is an object with exactly
 `schema` and `deployments`. `deployments` is an empty list. It is the only inventory that may ever
 drive routine execution, and an entry in any other file is not a deployment and grants no
@@ -854,6 +903,7 @@ permission to deploy. An empty inventory means that no deployment scenario was t
 | R-2 | The index satisfies the pinned schema and regenerates byte for byte, including every stamp and manifest. | `tools/generate_registry.py --check`; X-1 checks the stamps against pinned `oce` |
 | R-3 | Each routine row identifies a complete reference bundle. | `tools/routines/reference.py` |
 | R-4 | `routines/generated-registry.json` has the shape above and `deployments` is empty. | `tools/lint/routines.py` |
+| R-5 | `retired-ids.json` has the shape above: closed keys, valid ids and release numbers with the digits 0 to 9, each id once and in ascending order, and each successor once. | `tools/lint/registry.py`; I-1 and I-3 hold the rest |
 
 ## Routine catalog
 
@@ -1224,7 +1274,7 @@ replays, compiles and compares no graph (X-3 holds for it). Nothing is published
 | `Cargo.toml` | Authored. | The manifest: the licence, no `publish = false`, no dependencies, and the `include` list. |
 | `Cargo.lock` | Generated by cargo. | Lists the package alone. |
 | `src/lib.rs` | Authored. | The public API. |
-| `src/bundles.rs` | Generated. | `python3 tools/lint/package.py --write` writes the fault and dictionary tables and the pin, registry and vocabulary constants. |
+| `src/bundles.rs` | Generated. | `python3 tools/lint/package.py --write` writes the fault and dictionary tables and the pin, registry, retired id and vocabulary constants. |
 | `build.rs` | Authored. | Finds the commit the package is built from. It reads `.cargo_vcs_info.json` or else the checkout's `.git`, runs no program and reads no bundle. It asks cargo to watch only files that exist, so a copy with neither is not rebuilt on every run. |
 
 What a consumer may rely on, at one commit of this repository:
@@ -1246,6 +1296,7 @@ What a consumer may rely on, at one commit of this repository:
   for a vendored copy (`cargo vendor`), which keeps neither. A host may require it to equal the
   commit it pinned when it is present, and must not require it to be present.
   `REGISTRY` holds the complete root `registry.json`, including routine metadata.
+- `RETIRED_IDS` holds the complete root `retired-ids.json`. `bundle(id)` does not find a retired id.
 - Nothing is stable from one commit to the next: the bytes, the content ids and the pin are those
   of the commit. A replay result obtained through the package is a result about that commit, and
   is obtained again after the conversion (L2, L3) and after every advance of `ENGINE_PIN`.
@@ -1255,11 +1306,11 @@ The pull request that first needs one of them adds it here.
 
 | # | Rule | Check |
 |---|---|---|
-| K-1 | `src/bundles.rs` is exactly what the generator writes: every fault row of `registry.json` in id order, every `points/*.points.json` in family order, the ontology pins and both vocabularies, the registry and the engine pin. | `tools/lint/package.py` |
+| K-1 | `src/bundles.rs` is exactly what the generator writes: every fault row of `registry.json` in id order, every `points/*.points.json` in family order, the ontology pins and both vocabularies, the registry, the list of retired ids and the engine pin. | `tools/lint/package.py` |
 | K-2 | Every fault has its three files and a family dictionary, both vocabularies and their pin record exist, and no directory under `faults/<family>/` holds a card without a registry row. | `tools/lint/package.py` |
 | K-3 | The manifest has a `license`, is not marked unpublished and has no dependencies of any kind. | `tools/lint/package.py` |
-| K-4 | The `include` list ships root `registry.json` and covers every embedded file and every file of the package, and matches no `.svg` anywhere in the tree. Cargo reads the patterns as gitignore patterns, so a pattern that matches a directory takes every file under it. Each pattern is anchored and has no `**` and no negation, and holds only the characters `A-Z a-z 0-9 . _ / * -`, so that no bracket, brace, escape, `?` or whitespace is read differently by the check than by cargo. `cargo package --list` names exactly the files of the package, the embedded files and the files cargo writes itself (`Cargo.lock`, `Cargo.toml.orig` and, in a git checkout, `.cargo_vcs_info.json`). | `tools/lint/package.py`; `python3 tools/lint/package.py --cargo`, a gate step, for the listing |
-| K-5 | The package builds with no sibling checkout: the listed ids equal the index's fault ids, each bundle is found by id and its dictionary by family, `ENGINE_PIN` equals the file, and every dictionary, the pin record and both vocabularies match the tracked bytes. | `cargo test --locked`, a gate step |
+| K-4 | The `include` list ships root `registry.json` and `retired-ids.json` and covers every embedded file and every file of the package, and matches no `.svg` anywhere in the tree. Cargo reads the patterns as gitignore patterns, so a pattern that matches a directory takes every file under it. Each pattern is anchored and has no `**` and no negation, and holds only the characters `A-Z a-z 0-9 . _ / * -`, so that no bracket, brace, escape, `?` or whitespace is read differently by the check than by cargo. `cargo package --list` names exactly the files of the package, the embedded files and the files cargo writes itself (`Cargo.lock`, `Cargo.toml.orig` and, in a git checkout, `.cargo_vcs_info.json`). | `tools/lint/package.py`; `python3 tools/lint/package.py --cargo`, a gate step, for the listing |
+| K-5 | The package builds with no sibling checkout: the listed ids equal the index's fault ids, each bundle is found by id and its dictionary by family, `ENGINE_PIN` and `RETIRED_IDS` equal their files, no retired id is found, and every dictionary, the pin record and both vocabularies match the tracked bytes. | `cargo test --locked`, a gate step |
 | K-6 | The package embeds data through `include_bytes!` and `include_str!`, parses none of it and follows no imports. Hosts look up each imported dictionary by its filename stem using the same family lookup and apply P-5. | reader |
 | K-7 | A change of bundle layout changes the file names in `tools/lint/package.py` and in the `include` list of `Cargo.toml`, and writes the table again, in the pull request that moves the files. The public functions keep their names. The generator selects `graph.cxf.jsonld` for a converted fault and `rule.cxf.jsonld` for an inherited fault. L3 brings the faults back to one layout. A host tells the two vector forms apart by the vector file's own `schema` value. | reader; K-1 fails until the table is written again, and K-2 and K-4 fail while a name or a pattern is missing |
 
@@ -1282,6 +1333,49 @@ its card says.
 | X-1 | The gate replays every bundle a registry lists, whatever its status. On every one it runs V-1, V-2 and `oce verify`, which must exit 0. On every bundle whose status is `verified` or `reference` it runs `oce verify` with `--require-mutants-caught` and applies V-4 to V-6. | the gate loop, and a lint that fails unless every registry row is covered |
 | X-2 | A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate. | V-3 |
 | X-3 | No tool in this repository loads, replays or compares a graph. | `tools/lint/package.py`: no `Cargo.toml`, `Cargo.lock` or `.rs` file is allowed, except the files of [the data package](#the-data-package): the root `Cargo.toml` and `Cargo.lock`, `build.rs`, `src/lib.rs` and `src/bundles.rs`. Graph-handling code in other languages: `reader`. |
+| X-4 | Every rule whose card states a `min` has one entry in `evidence/parameter-limits.json`, and the pinned `oce` replays that entry's scenario in Checked execution as the next section says. | `tools/lint/parameter_limits.py`, run by the coverage check |
+| X-5 | In Checked execution, the default on a host, the engine refuses no frame of any scenario of a registered fault. `oce verify` does not show this: it replays in Reference execution, which carries on a result that is not finite. The rule is no part of the stamp, and it covers no routine, mutant or witness. | `tools/lint/checked_replay.py`, until the pin brings an `oce verify` that replays in Checked execution too (jscott3201/open-control-engine#1279) |
+
+### Divisors at their smallest value
+
+The gate replays one scenario for each rule whose card states a `min`, with the parameter at that
+value. `oce verify` uses Reference execution, which carries a result that is not finite, and a host
+uses Checked execution, which refuses the frame; so this check uses `oce replay`, in Checked. X-5
+covers the shipped values, and this check the smallest ones. The replay takes no parameter values
+at the pin. The tool therefore writes a scratch copy of the rule's
+`graph.cxf.jsonld` outside the tree, with the values of those parameters replaced and nothing else
+(`AGENTS.md`, standing rule 5). A copy is another graph. Its content id appears nowhere, and what
+the gate prints about it gives the content id of the original and the values that were replaced.
+
+One scenario shows that the value does not break the arithmetic. It does not show that the rule still
+judges well there: that is what `range_basis` answers. The scenario must reach the division, or the
+check shows nothing. The check enforces that with two controls on the same frames:
+
+1. With each parameter in turn at its `min`, and the others at their defaults, the engine executes
+   every frame. In a rule with more than one, it does so again with all of them at their `min`. With
+   all at their `min`, every output equals `expect`.
+2. Control: with one parameter at 0 and the others at their `min`, the engine executes every frame
+   before the time in `refused_at_zero` and refuses that frame, because a result is not finite. The
+   scenario's numbers therefore reach the division, and only the `min` keeps them from breaking it.
+3. Control: with one parameter raised to its default and the others at their `min`, the engine
+   executes every frame and at least one output differs from `expect`. The frames therefore lie where
+   only the smaller value lets the rule judge, or judge that way. Where the default equals the `min`,
+   the parameter is raised to twice its `min` instead.
+
+`evidence/parameter-limits.json` is authored and holds
+`{"schema": "ocl/parameter-limits/v1", "rules": [...]}`, in id order. An entry has exactly these keys:
+
+| Key | Meaning |
+|---|---|
+| `id` | The rule |
+| `description` | What the frames show, in words: where the divisor stands, and which quotient decides |
+| `inputs` | The rule's `points`, in the order of the columns of `frames` |
+| `frames` | One row per frame: the time in seconds, then one value per input. Times increase from 0 |
+| `expect` | Output name → its value at each frame, for every output of the card. Worked out from the card's equation by hand, never read from the copy |
+| `refused_at_zero` | Parameter name → the time of the frame the engine refuses when that parameter is 0. Its keys are the card's parameters with a `min` |
+
+Every `min` a card states today belongs to a divisor. The pull request that first states a `min` for
+another parameter says here how this file treats it.
 
 ## Witnesses
 
@@ -1562,7 +1656,8 @@ scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CX
 no contract here relies on an unpinned engine branch. The routines were written by hand,
 without importing `hasInstance`. Port spelling follows the pinned catalog (G-5).
 `oce verify` selects Reference execution for both the subject and its mutants, and so does
-`oce verify --commission` for the reference it replays. The host default is Checked execution.
+`oce verify --commission` for the reference it replays. The host default is Checked execution, in
+which X-5 replays the fault scenarios.
 
 | Dependency | Library boundary |
 |---|---|

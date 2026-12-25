@@ -53,6 +53,8 @@ params:
   fuel_power_min:
     default: 5.0
     unit: kW
+    min: 1.0
+    range_basis: "A rule of thumb: a standing pilot burns about 0.2 to 0.5 kW, and a small condensing boiler fires as low as 1.8 kW of natural gas (net basis, the maker's datasheet for the Viessmann Vitodens 300-W, type B3HG), so 1 kW lies between the two with room on both sides."
     description: "At or below this fuel input, yFuelOk is false and the graph divides by 1 kW instead of the fuel input, so a stopped burner never reaches the division. A pilot burning fuel with no useful heat gives zero efficiency. PER-BOILER SITE CONFIGURATION: set it above the pilot and purge flow and below the smallest genuine firing input"
     cxf: fuelOk.t
   alarm_delay:
@@ -208,7 +210,9 @@ arithmetic times a constant.
   in the graph as a boundary output rather than as prose. `yFuelOk` is not an
   echo of `fuel_power` — it is the comparison the division needs. The 5.0 kW
   default sits above a standing pilot on a small commercial boiler and is
-  arbitrary on a 3 MW firetube, where minimum fire alone is hundreds of kW.
+  arbitrary on a 3 MW firetube, where minimum fire alone is hundreds of kW. A small
+  condensing boiler can fire below 5 kW, so lower the floor there, or `yFuelOk`
+  stays false at minimum fire.
 - **The divisor is guarded before the division, on `yFuelOk`.** Checked
   execution, the engine's host default, checks every active block equation and
   refuses a frame whose quotient is non-finite, so gating after the division

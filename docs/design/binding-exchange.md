@@ -54,11 +54,15 @@ layout ([Engine #1234](https://github.com/jscott3201/open-control-engine/issues/
 Re-emitting 139 graphs and 522 mutants and replaying all 1,912 scenarios moved
 every content id and changed no verdict, output, scenario, mutant score or
 warning. All 161 requests moved, every answer body is byte-identical, and the
-counts below are unchanged.
+counts did not change.
+
+#209 and #241 replaced four fan rules with eight that read the same points. The table
+holds the counts since then: four more fault cases, eight more inputs, all determinate,
+and four more eligible plans.
 
 | Group | Cases | Inputs | Determinate | Insufficient | Incompatible | Ambiguous | Eligible plans |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Verified faults | 137 | 367 | 194 | 173 | 0 | 0 | 41 |
+| Verified faults | 141 | 375 | 202 | 173 | 0 | 0 | 45 |
 | Reference routines | 2 | 9 | 0 | 9 | 0 | 0 | 0 |
 | Registered-subject controls | 22 | 74 | 39 | 26 | 7 | 2 | 2 |
 | Detached controls | 88 | 115 | 27 | 41 | 47 | 0 | 20 |
@@ -70,10 +74,11 @@ and 54 insufficient decisions. The fixture's
 each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
-16 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`126354030be5e9a8ca1b5f083a7b55487cfd7f82e0fe85137cba77241a46e2f2`).
-It sends only subject, public request and pinned index to `oce bind`. It
-compares the exact result, ordered refusal findings and exit twice for 246
+20 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
+`cb6afa5ef6b0edd2b4218853d23b9d05116ec8bb5bdb833601a2be31e60f6b1d`).
+It sends only subject, public request ([without its empty `provided` table](#the-provided-table-is-ahead-of-the-pin))
+and pinned index to `oce bind`. It
+compares the exact result, ordered refusal findings and exit twice for 250
 cases: original, then reversed triples, host rows and proposal rows. It rejects
 missing, extra, duplicate, reassigned or altered decisions, witnesses and plans.
 An untrusted index even with a matching request hash, stale subject digest,
@@ -103,6 +108,30 @@ test. No synthetic hierarchy enters the public index.
 Eligibility here proves neither installed wiring
 nor permission to run a controller.
 
+### The `provided` table is ahead of the pin
+
+Every frozen request has the [`provided`](#inputs-that-the-host-provides) table
+([#345](https://github.com/jscott3201/open-control-library/issues/345)). The reader at
+`ENGINE_PIN` (0.13.0) does not know it and refuses the whole request with `unknown`.
+[Engine #1273](https://github.com/jscott3201/open-control-engine/issues/1273) adds it. Until the
+pin reaches that change:
+
+* **The Engine reads a projection.** One function,
+  [`engine_request`](../../tools/lint/tests/binding_projection.py), removes the table from a
+  frozen request, and only when the table is empty. The Engine's 250 answers are evidence about
+  these projections. The 165 projected requests are byte for byte the requests that were frozen
+  before the table existed.
+* **There are two digests.** The frozen requests and the projected ones have a lock each, and the
+  report of the consumer names both. An answer envelope binds the frozen request.
+* **A table with rows is never projected.** The 42 [provided controls](#provided-controls) are
+  **not yet qualified on an Engine**. Only this document stands behind their answers. A
+  [separate check](../../tools/lint/tests/binding_provided_review.py) works each answer out
+  again from the frozen request and the raw records of its subject.
+* **Neither can outlive the pin.** The consumer also sends the pinned Engine one frozen request
+  as it is, and every provided control. It fails unless the Engine answers each with exactly
+  `invalid-request`, `unknown`. The [fixture key](../../tools/lint/tests/fixtures/binding/README.md#the-provided-table-and-the-pinned-engine)
+  says what to do then.
+
 ## Three inputs to the producer
 
 Supply one emitted CXF file, one UTF-8 JSON request and one verified index. No
@@ -130,7 +159,8 @@ literals in triples, imports, inference or general RDF reader in Engine.
    (owner → part) and `feeds` (server → served). No inverse or transitive inference.
    Instance endpoints declare site nodes; type objects are class IRIs. Proposals
    are `[input,[point,…]]`, at most one list per required input; absent means
-   discover, present means evaluate exactly that list, even `[]`.
+   discover, present means evaluate exactly that list, even `[]`. An input with a
+   `provided` row has no list and is not discovered.
 3. Index `{schema:"oce/equipment/v1",brick_sha256,oco_sha256,edges}`. Outside
    Engine, verify [the pins](https://github.com/jscott3201/open-control-library/blob/5ce3e70e/routines/ontology/ontology-pins.json)
    including Brick 1.5.0, [OCO 3fcde558 upstream manifest](https://github.com/jscott3201/open-control-ontology/blob/3fcde558/pins/upstream.json)
@@ -142,8 +172,13 @@ literals in triples, imports, inference or general RDF reader in Engine.
 | `oco_sha256` | OCO `dist/brick-extension.nt` = Library `routines/ontology/brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 
 From their union keep each explicit IRI `rdfs:subClassOf` pair `[child,parent]`
-once iff `parent` reaches Brick `Equipment` in zero or more such steps. No
-closure edges. Sort by child then parent in decoded UTF-8 byte order. Encode
+once iff `parent` reaches Brick `Equipment` in zero or more such steps. Keep a pair
+too if `parent` reaches `oco:SoftwareSignal` in the same way, unless `child` is
+`oco:DerivedSignal` or reaches it by any path. The pinned files have no such pair: all 26
+classes below `oco:SoftwareSignal` are `oco:DerivedSignal` or stand below it. Refuse to
+build an index if a class reaches both `Equipment` and `oco:SoftwareSignal`, because the
+equipment pair of a derived signal could then lead to `oco:SoftwareSignal`; no pinned class
+does. No closure edges. Sort by child then parent in decoded UTF-8 byte order. Encode
 keys `brick_sha256,edges,oco_sha256,schema` in that order, compact UTF-8 JSON
 without BOM, literal Unicode, no optional escapes, one final LF.
 Independent regeneration agreed on **49,390 bytes, 442 edges, 369 distinct
@@ -159,7 +194,9 @@ private traversal unit test, never either public entry point.
 
 ### Host facts, separate from triples
 
-`host` has exactly these arrays, empty when unused. IDs are nonempty strings
+`host` has exactly these arrays, empty when unused; a missing one is `malformed`.
+The canonical bytes sort the keys, so `provided` stands between `populations` and
+`scope`. IDs are nonempty strings
 unique across sources, triples and host rows; reserve the prefix `index:`.
 Input means expanded required subject. A derivation row declares its output
 IRI as a site node; it still needs explicit type and domain. References to
@@ -177,6 +214,7 @@ scope rows use their IDs. `yes` below is a JSON Boolean, never a default.
 | `feedback` | `[id,population_id,member,yes]` says whether feedback is installed for that member. |
 | `methods` | `[id,input,method,aggregate,alternatives,source_ids]` — at most one per input; method `["function",IRI]` or `["computation",text]`; Boolean `aggregate`; alternatives `[branch,fallback,classes]` unique by branch. |
 | `derivations` | `[id,output,scope_id,method_id,population_id,groups,source_ids]` — one commissioned recipe per output, nullable population; groups `[member_or_null,branch,fallback,points]`. |
+| `provided` | `[id,input,["computation",text],source_ids]` — at most one per input: the host computes it, and no building point stands behind it. See [below](#inputs-that-the-host-provides). |
 
 `source_ids` cite the CXF, card and defining dictionary or interface on each use.
 Constraints, methods and recipes cite their own obligations, including the
@@ -302,14 +340,140 @@ reached stage. For scalars and aggregates alike, target the **output IRI**.
 | No source owner / only owners outside the allowed set (scalar: anchor or explicit parts; aggregate: that member, not another member or a nonmember) | `missing-ownership` / `wrong-ownership` | insufficient / incompatible |
 | Required feedback fact absent / true / contradictory | `missing-feedback` / `wrong-feedback` / `fact-conflict` | insufficient / incompatible / insufficient |
 
+### Inputs that the host provides
+
+Some inputs have no building point behind them, because the host computes them. A frame
+continuity flag is one: it says whether the host missed a frame. A `provided` row binds such an
+input explicitly.
+
+The table is narrow, by [owner decision](https://github.com/jscott3201/open-control-engine/issues/1273#issuecomment-8042600364).
+It is for `oco:SoftwareSignal` and [its named subclasses](#which-classes-pass), and only when all three hold:
+
+* the input's derivation claim is a computation with no input classes;
+* no record of the input names a role, confirmed or not;
+* no `pair`, `role` or `distinct` constraint names it.
+
+Every other input keeps the recipe path of [Derived outputs](#derived-outputs), even if the host
+computes it. `local_day` does, because it carries a role.
+
+A number that belongs to one unit, such as a design airflow, keeps the recipe path too, so that the
+report says which unit it belongs to. The table cannot tell such a number from another computed
+value. Its class keeps it out: the class of a design value must not stand below
+`oco:SoftwareSignal`. [Ontology #72](https://github.com/jscott3201/open-control-ontology/issues/72)
+decides those classes. An equipment claim is no reason to refuse a row, because continuity and gate
+inputs carry one as well.
+
+```json
+"uses": [["ux", "urn:open-control-library:bundle:syn_provided.x", null, null, null,
+          ["class", "sourceUnit", "derivation"], [null, "bool", null, null],
+          ["fixture", "g"], [], ["fixture"]]],
+"provided": [["px", "urn:open-control-library:bundle:syn_provided.x",
+              ["computation", "<the claim's exact text>"], ["fixture", "g"]]]
+```
+
+**What the row does.** The `uses` row stays, so the claims and requirements are read, checked and
+cited as for any other input. The `provided` row replaces discovery and all that depends on a
+point. Candidates and leads are both empty, whatever the site holds. No type, domain, owner,
+delivery, recipe or assignment is tested. An equipment claim, or a selector that is not a role,
+is cited in `claims` and not tested, because it is about a point or its owner.
+
+**What the row does not prove.** It records that the host declares the input as its own and names
+the claim's computation. It proves nothing about how the host computes the value, or that the
+value is right. The decision is therefore `provided` and never `determinate`. It counts as
+resolved for `eligible`. The selection `{"provided":id}` tells the host which input to fill
+from its own computation.
+
+Decide in this order. Report every reason of a step, and stop at the first step that gives one.
+Every reason targets null.
+
+| Step | Condition | Reason | Decision |
+| --- | --- | --- | --- |
+| 1. Claims | As for any input: class absent, conflicting or unconfirmed claims, a required field missing. Here `derivation` is required, whether or not the use lists it. | `no-confirmed-mapping`, `claim-conflict`, `provisional`, `unspecified`, `missing-claim` | `insufficient` |
+| 2. Requirements | As for any input: a Real without a cited quantity or scale, contradictory requirements. | `missing-quantity-requirement`, `missing-scale-requirement`, `fact-conflict` | `insufficient` |
+| 3. Class | The confirmed class is not one that [passes](#which-classes-pass). | `wrong-class` | `incompatible` |
+| 4. Derivation | The claim is a function, or has input classes, or its text is not exactly the row's. | `wrong-derivation` | `incompatible` |
+| 4. Role | Any record of the input names a role: confirmed, tentative or without a flag, and even if the confirmed selector is another one. | `has-role` | `incompatible` |
+| 5. | None of these. | `host-declared` | `provided`, selected `{"provided":id}` |
+
+So a row whose class passes can be `wrong-derivation` and `has-role` at once. `tentative-dissent`
+stays a diagnostic: it stops nothing, changes no decision and stands beside the other reasons. A
+record without a flag dissents as a tentative one does.
+
+The reader refuses these requests whole, as `invalid-request`, with the usual priority of the
+[details](#cli-and-hard-stops):
+
+| Condition | Detail |
+| --- | --- |
+| The computation text is empty, the row cites no source, or a constraint of any relation names the input | `malformed` |
+| Two rows name one input, or the input also has a proposal or a method. A recipe for the input needs that method, so it is refused too. | `duplicate` |
+| As for any row: its ID is also the ID of another row, triple or source, or it cites a source twice | `duplicate` |
+| The operation's tag is not `computation` | `unknown` |
+| The input has no `uses` row | `dangling` |
+
+A role-bearing input can thus be refused in two ways. With the role constraint that its claim asks
+for, the request is `malformed`. Without the constraint, the row is `has-role`.
+
+#### Which classes pass
+
+`oco:SoftwareSignal` passes. So does a class from which a chain of
+[reviewed index pairs](#three-inputs-to-the-producer) leads to it, however long the chain is. The
+chain neither starts at `oco:DerivedSignal` nor passes it. A derived signal applies a function to
+input values, so it keeps the recipe path. `SCHEMA.md` draws the
+[same line](../../SCHEMA.md#derivation-manifests-oclroutine-derivation-manifestv1) for software
+signals. The index makes sure of it: a class below `oco:DerivedSignal` has no pair there, even if
+another chain leads from it to `oco:SoftwareSignal`.
+
+A row that reaches step 3 cites index pairs as `equipment` does: the shortest chain, none for
+`oco:SoftwareSignal` itself, and every pair reached if the class does not pass.
+
+The pinned Ontology release has no named subclass outside `oco:DerivedSignal`, so only
+`oco:SoftwareSignal` passes today. It has no class for frame continuity either, so the controls
+below use `oco:SoftwareSignal`. A later release that adds a named subclass moves the index, and
+needs a control whose class passes by a chain.
+
+#### Provided controls
+
+Synthetic, written by hand from this section and
+[not yet qualified on an Engine](#the-provided-table-is-ahead-of-the-pin). Each has one input `x`
+with one row `px`; `beside-point` adds the fan proof of the qualified `fan-proof` control.
+
+| Case | What it changes | Answer |
+| --- | --- | --- |
+| `continuity` | A frame continuity input | `provided`, `host-declared`; eligible |
+| `beside-point` | The same beside a fan proof | `provided` and `determinate`; eligible |
+| `site-hits` | The site has a typed, owned and delivered point of the class | As `continuity`; the point is neither candidate nor fact |
+| `class-dissent` | A tentative record names another class | `provided`, `host-declared` and `tentative-dissent`; eligible |
+| `equipment-claim` | The input claims an air handling unit and `site`, and its use has no scopes | As `continuity`; `claims` cites both |
+| `role` | `local_day`, which carries a role | `incompatible`, `has-role` |
+| `tentative-role`, `unflagged-role` | A confirmed component, and a role in a tentative record; in a record without a flag | `incompatible`, `has-role` and `tentative-dissent` |
+| `physical-class`, `parent-class` | A Brick status class; `brick:Point`, the parent of `oco:SoftwareSignal` | `incompatible`, `wrong-class` |
+| `derived-class`, `derived-subclass` | `oco:DerivedSignal`; a class below it, on a Real with every requirement | `incompatible`, `wrong-class` |
+| `function`, `input-classes`, `other-text` | A function; input classes; another text in the row | `incompatible`, `wrong-derivation` |
+| `role-and-text` | `role` with another text | `incompatible`, `has-role` and `wrong-derivation` |
+| `class-and-text` | `physical-class` with another text | `incompatible`, `wrong-class` only |
+| `class-absent`, `class-conflict` | No class; two confirmed classes | `insufficient`, `no-confirmed-mapping`; `claim-conflict` |
+| `provisional`, `provisional-and-text` | A tentative record; the same with another text | `insufficient`, `provisional` only |
+| `unspecified` | A record without the `provisional` flag | `insufficient`, `unspecified` |
+| `derivation-absent` | No derivation claim, and the use does not list it | `insufficient`, `missing-claim` |
+| `quantity-uncited`, `scale-uncited` | A Real with no quantity in its use; one with no scale | `insufficient`, `missing-quantity-requirement`; `missing-scale-requirement` |
+| `class-and-quantity`, `derivation-and-quantity` | `quantity-uncited` with a Brick class; with another text in the row | `insufficient`, `missing-quantity-requirement` only |
+| `scale-conflict` | The use requires `%` and the claim says `bool` | `insufficient`, `fact-conflict` |
+| `empty-text`, `uncited-row`, `in-pair`, `in-role`, `in-distinct` | The read-time conditions one by one | `malformed` |
+| `uncited-and-proposed` | Two defects | `malformed`, before `duplicate` |
+| `also-proposed`, `also-method`, `also-recipe`, `second-row` | The input is bound twice | `duplicate` |
+| `shared-id`, `source-twice` | The row has the ID of the use; it cites `g` twice | `duplicate` |
+| `function-row` | The row's tag is `function` | `unknown` |
+| `undeclared-input` | The row names an input with no use | `dangling` |
+
 ## Decisions and the private answer
 
 The Library-only file is `{schema:"ocl/binding-answers/v1",request_sha256,result}`.
 `result` is also the complete producer payload: `{scenario,bundle,root,direction:"in",
 rows,eligible}`. Each row is `{input,candidates,leads,decision,selected,reasons,
 claims,facts,sources}`. Candidates and review leads are disjoint IRI sets before
-site/domain filtering. Selection is null except for a determinate row:
-`{"point":IRI}` or `{"derivation":fact_id}`. Reasons are `[code,point_or_null]`
+site/domain filtering. Selection is null except for a determinate row,
+`{"point":IRI}` or `{"derivation":fact_id}`, and a `provided` row,
+`{"provided":fact_id}`. Reasons are `[code,point_or_null]`
 (null for the use); facts and sources are the IDs supporting the row, including
 rejections. Cite traversed index edges by zero-based sorted edge position as
 `index:N` (reserved). Sort rows by input and sets by UTF-8 tuple order, null first;
@@ -365,6 +529,7 @@ report missing delivery or `no-candidate` for that use.
 | Otherwise viable use in a blocked component | `missing-assignment` | null | unknown |
 | Locally possible but all combinations rejected in an unblocked component | `no-assignment` | x | reject |
 | Final decision ambiguous / determinate only | `multiple` / `unique` | null / winner | final |
+| An input with a `provided` row, after claims and requirements | [`wrong-class`, `wrong-derivation`, `has-role` / `host-declared`](#inputs-that-the-host-provides) | null | reject / final |
 
 X is `class`, `equipment` (including component), `scope`, `ownership`, `service`,
 `pair`, `role`, `distinct`, `kind`, `bounds`, `enum`, `quantity`, `scale`,
@@ -415,8 +580,10 @@ diagnostics even when another tuple proves the choice.
 | One proven choice (even with dissent or rejected alternatives) | `determinate` |
 | Nonempty set, all rejected | `incompatible` |
 
-`eligible` requires all required rows determinate in one consistent assignment.
-An unrelated refusal cannot erase a local match.
+No constraint names an input with a `provided` row. It is in no component and costs
+no extension, and [its own steps](#inputs-that-the-host-provides) decide it.
+`eligible` requires every required row to be `provided`, or determinate in one
+consistent assignment. An unrelated refusal cannot erase a local match.
 
 ### Witnesses
 
@@ -433,6 +600,9 @@ An unrelated refusal cannot erase a local match.
   and ownership IDs, including linking part edges. For equipment include the shortest proof per matching
   asserted type (tie: smallest IRI sequence); equality needs no edge. On failure
   include all reachable edge IDs. Retain all direct witnesses, not a first hit.
+* For an input with a `provided` row: the use, its referenced scopes, the types
+  of its context and the row, on every decision, and the
+  [index pairs of its class](#which-classes-pass). No point facts.
 * Every row, even in a blocked component, gets the union of local facts
   plus constraint IDs and the scope IDs referenced by uses and constraints.
   Do not transitively include a scope just because a population names it.
@@ -620,7 +790,8 @@ oce bind base.json --json
 1. Exit 0: `ok:true`, `findings:[]`, `errors:[]`, fan row only, `eligible:true`.
 2. Exit 1: `ok:false`, `errors:[]`, complete result, one finding per refused input
    in row order: `{"code":"binding-refused","detail":"insufficient","origin":"engine","severity":"error","span":null,"subject":IRI}`
-   (detail is the decision; subject is the expanded input string).
+   (detail is the decision; subject is the expanded input string). A `provided`
+   row is not refused and gives no finding.
 3. Exit 2, duplicate member: `ok:false`, `findings:[]`,
    `errors:[{"code":"invalid-request","detail":"duplicate","span":null}]`.
 4. Exit 2, request one byte over: same envelope,
@@ -646,7 +817,7 @@ charges, witnesses and outcomes. Test untrusted index replacement even with
 a matching request digest.
 
 After raw bounds, check JSON and structural limits before matching. Reject
-malformed JSON/shape, duplicate keys, IDs, triples, use/proposal/method keys,
+malformed JSON/shape, duplicate keys, IDs, triples, use/proposal/method/`provided` keys,
 recipe outputs, alternative branches,
 edges or set entries, unknown fields/tags/predicates, dangling references,
 then identity/index mismatch before matching. Use `invalid-request` with detail

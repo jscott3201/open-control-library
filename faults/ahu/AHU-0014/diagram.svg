@@ -21,7 +21,7 @@
 
     <rect x="463" y="36" width="264" height="58" rx="6" fill="#f6f8fa" stroke="#57606a"/>
     <text x="595" y="58" text-anchor="middle" fill="#24292f" font-weight="bold">dropBig</text>
-    <text x="595" y="76" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 4.1623 °C</text>
+    <text x="595" y="76" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 2.1623 °C</text>
   </g>
 
   <!-- persistence -->

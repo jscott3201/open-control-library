@@ -21,10 +21,10 @@ g36: "§5.22.6 FC#4"
 clusters: []
 suppresses: []
 suppressed_by: []
-related: [FCU-0005, FCU-0002, FCU-0006, FCU-0007]
+related: [FCU-0005, FCU-0002, FCU-0007, FCU-0008, FCU-0009]
 playbooks: [fcu-faults]
 operating_states: "OS#2 (no active coils) — host-gated"
-preconditions: "The fan must be running. `rat` and `sat` are a coil entering and leaving temperature only while air is crossing the coil; on a cycling-fan FCU the discharge sensor sits in stagnant air over a coil full of chilled water between cycles and reads several degrees cold, which is this fault's exact signature and none of its meaning. This graph does not consume the dictionary's canonical `fan_cmd` or `fan_status`, so the host must gate it on trusted fan proof; an FCU-0006 fail-to-start makes this verdict NO_EVAL (`fan_off_standing_water_reads_as_a_leak` pins the consequence). Suspend evaluation for a settling window after the cooling valve closes — a coil surrendering the chilled water standing in it shows the same drop for several minutes. The heating coil should also be off: a heating call warms the discharge and can only hide this fault, never fabricate it, so the masking is a miss rather than a false alarm, but a host that wants OS#2 as the reference scopes it should gate on `htg_vlv_cmd` too, which this rule does not read. Both sensors must be in the airstream and trustworthy: a `rat` bound to a wall-mounted space sensor, a discharge sensor in a plenum shared with another unit, or a cabinet drawing ducted outdoor air upstream of the coil all break the binding with no other symptom, and the outdoor-air case biases this rule toward false alarms in winter. Nothing in this rule cross-checks either sensor. When any gate is unmet the verdict is NO_EVAL, not healthy — as it is whenever the in-rule output yCmdOk reads false."
+preconditions: "The fan must be running. `rat` and `sat` are a coil entering and leaving temperature only while air is crossing the coil; on a cycling-fan FCU the discharge sensor sits in stagnant air over a coil full of chilled water between cycles and reads several degrees cold, which is this fault's exact signature and none of its meaning. This graph does not consume the dictionary's canonical `fan_cmd` or `fan_status`, so the host must gate it on trusted fan proof; an FCU-0008 alarm makes this verdict NO_EVAL (`fan_off_standing_water_reads_as_a_leak` pins the consequence). Suspend evaluation for a settling window after the cooling valve closes — a coil surrendering the chilled water standing in it shows the same drop for several minutes. The heating coil should also be off: a heating call warms the discharge and can only hide this fault, never fabricate it, so the masking is a miss rather than a false alarm, but a host that wants OS#2 as the reference scopes it should gate on `htg_vlv_cmd` too, which this rule does not read. Both sensors must be in the airstream and trustworthy: a `rat` bound to a wall-mounted space sensor, a discharge sensor in a plenum shared with another unit, or a cabinet drawing ducted outdoor air upstream of the coil all break the binding with no other symptom, and the outdoor-air case biases this rule toward false alarms in winter. Nothing in this rule cross-checks either sensor. When any gate is unmet the verdict is NO_EVAL, not healthy — as it is whenever the in-rule output yCmdOk reads false."
 points:
   - Valve_Position_Command__Cooling_Valve
   - Supply_Air_Temperature_Sensor
@@ -61,7 +61,7 @@ emissions:
 verified:
   content_id: "oce:canon1:a8eddff8dbd9e20026492b0346a78ffd26687a8235f6b898d5fefc75dc2a3ed8"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:54335b715f6880fbb8babfa4cca66db6"
+  spec_id: "spec:fnv1a128:23d11a92e11f2b7127f4cd41aa665a2d"
   mutants: { caught: 3, total: 3 }
 ---
 
@@ -155,11 +155,10 @@ fan there is nothing to attribute at all.
 ## Deviations
 
 - **`inactive_coil_threshold` is adopted, not transcribed.** The reference names
-  the parameter and publishes no tunables line for this card. 3.0 °C is G36's
-  composition for the same fault on an air handler — `sqrt(εSAT² + εRAT²) + ΔTSF`,
-  the form Addendum u §5.17.4.5 FC#3 uses on the same sensor pair — which gives
-  2.41 at that clause's 1 °C values and 2.98 with the ±1.4 °C-class sensors an FCU
-  typically carries. It is also the value FCU-0005 ships, because the reference
+  the parameter and publishes no tunables line for this card. 3.0 °C follows
+  `sqrt(εSAT² + εRAT²) + ΔTSF`, the form Addendum u §5.17.4.5 FC#3 uses on the same
+  sensor pair, which gives 2.41 at that clause's 1 °C values and 2.98 with the
+  ±1.4 °C-class sensors an FCU typically carries. It is also the value FCU-0005 ships, because the reference
   names one parameter for both equations. (Only FC#3's right-hand side is
   borrowed; its operands read as a drop under a description that says rise, so
   this card's sign comes from the reference's `entering_temp − leaving_temp`.)
@@ -168,9 +167,11 @@ fan there is nothing to attribute at all.
   G36's ΔTSF via AHU-0014. The fan raises the discharge and the leaking coil
   lowers it, so `rat − sat` under-reports the true coil drop by one fan rise:
   3.0 °C measured is about 4 °C of coil work, making this rule about half as
-  sensitive in coil terms as its twin. The asymmetry is real, not an authoring
-  slip; a host wanting matched sensitivity lowers this threshold by one fan-heat
-  term.
+  sensitive in coil terms as its twin. The fan makes the two directions differ,
+  and adding its term to a drop makes the difference larger; a host wanting matched
+  sensitivity lowers this threshold by one fan-heat term. AHU-0014 subtracts the
+  term, as Addendum p to Guideline 36-2021 does for the same fault on an air handler
+  (GitHub #208). This card still adds it; its value is an open question in GitHub #242.
 - **`clg_vlv_cmd = 0%` becomes `< 1.0%`.** CDL `Reals` has no equality block, and
   equality on a float from a BAS would be the wrong test anyway — controllers
   write 0.0001% and round-tripped analog values land near but not on zero. 1.0%
@@ -200,10 +201,11 @@ fan there is nothing to attribute at all.
   outdoor air upstream of the coil presents a mixture colder than the return
   sensor reads, so `rat − sat` shows a winter drop with no leak at all.
 - **The fan-running gate remains host-side.** The dictionary now defines
-  `fan_cmd` and `fan_status` for FCU-0006, but this graph does not consume them.
+  `fan_cmd` and `fan_status` for FCU-0008 and FCU-0009, but this graph does not
+  consume them.
   A cycling-fan FCU evaluated between cycles is the realistic way to get a false
   alarm out of this rule (`fan_off_standing_water_reads_as_a_leak` pins it).
-  Gate on trusted fan proof and treat FCU-0006 fail-to-start as NO_EVAL here.
+  Gate on trusted fan proof and treat an FCU-0008 alarm as NO_EVAL here.
 - **`yCmdOk` is the library's, not the reference's.** Exposing the command
   conjunct as a boundary output adds no logic and changes no verdict; it lets the
   host distinguish "the coil is shut and quiet" from "the coil is cooling, ask me

@@ -1,0 +1,40 @@
+sequence rtu_0007
+derived_from none
+in Condenser_Leaving_Air_Temperature_Sensor : Real
+in Outside_Air_Temperature_Sensor : Real
+in Condenser_Air_Temperature_Split_Baseline : Real
+in On_Off_Status__Compressor : Boolean
+out yFault : Boolean
+out yRuntimeOk : Boolean
+out yBaselineInvalid : Boolean
+block split = CDL.Reals.Subtract
+block excess = CDL.Reals.Subtract
+block aboveFloor = CDL.Reals.GreaterThreshold(t = 0.1)
+block baselineLow = CDL.Logical.Not
+block one = CDL.Reals.Sources.Constant(k = 1.0)
+block denominator = CDL.Reals.Switch
+block ratio = CDL.Reals.Divide
+block excessHigh = CDL.Reals.GreaterThreshold(t = 0.3)
+block runtimeOk = CDL.Logical.TrueDelay(delayTime = 900.0, delayOnInit = true)
+block alarm = CDL.Logical.Or
+block gate = CDL.Logical.And
+split.y -> excess.u1
+aboveFloor.y -> baselineLow.u
+baselineLow.y -> denominator.u2
+one.y -> denominator.u1
+excess.y -> ratio.u1
+denominator.y -> ratio.u2
+ratio.y -> excessHigh.u
+excessHigh.y -> alarm.u1
+baselineLow.y -> alarm.u2
+alarm.y -> gate.u1
+baselineLow.y -> yBaselineInvalid
+runtimeOk.y -> gate.u2
+runtimeOk.y -> yRuntimeOk
+gate.y -> yFault
+Condenser_Leaving_Air_Temperature_Sensor -> split.u1
+Outside_Air_Temperature_Sensor -> split.u2
+Condenser_Air_Temperature_Split_Baseline -> excess.u2
+Condenser_Air_Temperature_Split_Baseline -> aboveFloor.u
+Condenser_Air_Temperature_Split_Baseline -> denominator.u3
+On_Off_Status__Compressor -> runtimeOk.u

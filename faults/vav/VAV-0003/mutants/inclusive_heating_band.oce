@@ -6,7 +6,7 @@ in Heating_Zone_Air_Temperature_Setpoint : Real
 in Cooling_Zone_Air_Temperature_Setpoint : Real
 out yFault : Boolean
 block gapH = CDL.Reals.Subtract
-block outsideHeating = CDL.Reals.GreaterThreshold(t = 0.5)
+block belowHeatingEdge = CDL.Reals.LessThreshold(t = 0.5)
 block aboveHtg = CDL.Logical.Not
 block gapC = CDL.Reals.Subtract
 block belowClg = CDL.Reals.LessThreshold(t = 0.5)
@@ -14,8 +14,8 @@ block rhtOn = CDL.Reals.GreaterThreshold(t = 15.0)
 block satisfied = CDL.Logical.And
 block both = CDL.Logical.And
 block persist = CDL.Logical.TrueDelay(delayTime = 1800.0, delayOnInit = true)
-gapH.y -> outsideHeating.u
-outsideHeating.y -> aboveHtg.u
+gapH.y -> belowHeatingEdge.u
+belowHeatingEdge.y -> aboveHtg.u
 aboveHtg.y -> satisfied.u1
 gapC.y -> belowClg.u
 belowClg.y -> satisfied.u2
@@ -24,7 +24,7 @@ satisfied.y -> both.u2
 both.y -> persist.u
 persist.y -> yFault
 Valve_Position_Command__Reheat_Valve -> rhtOn.u
-Zone_Air_Temperature_Sensor -> gapH.u2
+Zone_Air_Temperature_Sensor -> gapH.u1
 Zone_Air_Temperature_Sensor -> gapC.u1
-Heating_Zone_Air_Temperature_Setpoint -> gapH.u1
+Heating_Zone_Air_Temperature_Setpoint -> gapH.u2
 Cooling_Zone_Air_Temperature_Setpoint -> gapC.u2

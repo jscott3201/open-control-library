@@ -6,7 +6,7 @@ from tools.lint.tests.binding_literals import SITE, TERMS, digest, encoded, rows
 from tools.lint.tests.binding_private import ANSWERS, result
 from tools.lint.tests.binding_sites import check_requests
 
-ENVELOPES_SHA256 = "70e2dee63cb3e7f80f0cdacffb1d3cb231517d6df43e6e9e201a4c651c35e1e5"
+ENVELOPES_SHA256 = "dbbee90fab86ff3b7b8e9c30bee5863de8c3ddfa929c151de56e22fd1d63dd2f"
 
 
 def replacement(report, key, candidates, decision, winner, reasons, facts):
@@ -95,7 +95,7 @@ def site_results():
         report.update(scenario=case, eligible=False)
         replacement(report, "88", "88", decision, "-", reasons, witnesses)
         yield case, report
-    report = result("AHU-0039")
+    report = result("AHU-0040")
     report.update(scenario="denied", eligible=False)
     paired = "A,af,d27,d9,f27,f9,r,t27,t9,ta,tf,u27,u9,yes1"
     replacement(
@@ -111,7 +111,7 @@ def site_results():
         report, "9", "9", "incompatible", "-", "no-assignment:9,wrong-pair:9", paired
     )
     yield "denied", report
-    report = result("AHU-0039")
+    report = result("AHU-0040")
     report.update(scenario="uncommissioned", eligible=False)
     unpaired = "A,af,d27,d9,f27,f9,r,t27,t9,ta,tf,u27,u9"
     replacement(report, "27", "27", "insufficient", "-", "missing-pair:27", unpaired)

@@ -1,0 +1,207 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007",
+      "@type": "S231:Block",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.Start_Stop_Command__Fan"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.Fan_On_Off_Status__Fan"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.yFault"
+        }
+      ],
+      "S231:containsBlock": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.notStatus"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startProof"
+        }
+      ],
+      "S231:translationSoftware": "open-control-engine",
+      "S231:translationSoftwareVersion": "0.13.0"
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.notStatus",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.Not",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.notStatus.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.notStatus.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.notStatus.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.notStatus.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch.u2"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch.u1"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch.u2"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch.u1",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch.u2",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startProof.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.startProof",
+      "@type": "http://example.org#Buildings.Controls.OBC.CDL.Logical.TrueDelay",
+      "S231:hasParameter": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startProof.delayTime"
+        },
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startProof.delayOnInit"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startProof.u"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startProof.y"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.startProof.delayTime",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:value": {
+        "@value": "15.0",
+        "@type": "http://www.w3.org/2001/XMLSchema#double"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.startProof.delayOnInit",
+      "@type": "S231:Parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:value": true
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.startProof.u",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      }
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.startProof.y",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.yFault"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.Start_Stop_Command__Fan",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Start_Stop_Command\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Fan\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"fan_cmd\\\",\\\"name\\\":\\\"Start_Stop_Command__Fan\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedActuatableProperty with Binary-OnOff on the Fan contained by the FanPoweredTerminal via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedActuatableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.startMismatch.u1"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.Fan_On_Off_Status__Fan",
+      "@type": "S231:BooleanInput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"class\\\":\\\"https://brickschema.org/schema/Brick#Fan_On_Off_Status\\\",\\\"component\\\":\\\"https://brickschema.org/schema/Brick#Fan\\\",\\\"equipment\\\":\\\"https://brickschema.org/schema/Brick#Terminal_Unit\\\",\\\"label\\\":\\\"fan_status\\\",\\\"name\\\":\\\"Fan_On_Off_Status__Fan\\\",\\\"provisional\\\":false,\\\"relation\\\":\\\"part\\\",\\\"s223\\\":{\\\"aspects\\\":[],\\\"enumerationkind\\\":\\\"Binary-OnOff\\\",\\\"medium\\\":null,\\\"pattern\\\":\\\"EnumeratedObservableProperty with Binary-OnOff on the same Fan contained by the FanPoweredTerminal via hasProperty\\\",\\\"property_class\\\":\\\"EnumeratedObservableProperty\\\",\\\"quantitykind\\\":null,\\\"unit\\\":null},\\\"sourceUnit\\\":\\\"bool\\\"}\"}]",
+      "S231:isConnectedTo": [
+        {
+          "@id": "urn:open-control-library:bundle:fpb_0007.notStatus.u"
+        }
+      ]
+    },
+    {
+      "@id": "urn:open-control-library:bundle:fpb_0007.yFault",
+      "@type": "S231:BooleanOutput",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "urn:oce:semantic-records": "[{\"language\":\"OCE-Point\",\"version\":\"1\",\"format\":\"application/json\",\"payload\":\"{\\\"name\\\":\\\"yFault\\\"}\"},{\"language\":\"OCL-Output\",\"version\":\"1\",\"format\":\"text/plain\",\"payload\":\"True while the terminal fan has been commanded on without proof that it runs for start_proof_time without a break\"}]"
+    }
+  ]
+}

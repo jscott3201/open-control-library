@@ -32,7 +32,10 @@ QUANTITIES = {
     "V": "VolumeFlowRate",
     "X": "PressureDifference",
 }
-ARRAYS = "scope uses domains constraints pairings service populations feedback methods derivations"
+ARRAYS = (
+    "scope uses domains constraints pairings service populations feedback methods "
+    "derivations provided"
+)
 SCOPES = {
     "A": "unit",
     "L": "loop",

@@ -13,10 +13,10 @@ category: PROTECTIVE
 confidence: MEDIUM
 estimation_method: QUALITATIVE_ONLY
 source:
-  - "ASHRAE Guideline 36-2021 §5.1.6 — the definition of *proven*: the equipment's DI status point matches the state its DO command point was set to. This rule is that comparison, held in both directions"
-  - "ASHRAE Guideline 36-2021 §5.21.10.5 — the hot water plant's pump command/status alarm: commanded on with status off is Level 2 after 15 s, commanded off with status on is Level 4 after 60 s. Two directions, two windows, two severities — the shape this family instantiates per equipment"
-  - "ASHRAE Guideline 36-2021 §5.1.15.5.b.1 — faulted equipment. Fans and pumps are faulted by status not matching command; a chiller by status still off five minutes after the start command, and only at the first start, 'because status will come and go if [it] cycles on low load'; a BOILER by its own safety-shutdown alarm contact and by leaving-water temperature, never by a status proof. Both halves of that clause shape this card (see Deviations)"
-  - "ASHRAE Guideline 36-2021 §5.21.3 — boiler staging: wait five minutes for a newly enabled boiler to prove it is operating correctly. The published number behind start_proof_time"
+  - "ASHRAE Guideline 36-2018 §5.1.6 — the definition of *proven*: the equipment's DI status point matches the state its DO command point was set to. This rule is that comparison, held in both directions"
+  - "ASHRAE Guideline 36-2018 addendum y, §5.21.10.5 — the hot water plant's pump command/status alarm: commanded on with status off is Level 2 after 15 s, commanded off with status on is Level 4 after 60 s. For pumps, not boilers: this card takes the shape and not the times. Two directions, two windows, two severities — the shape this family instantiates per equipment"
+  - "ASHRAE Guideline 36-2018 addendum r, §5.1.15.5.b.1 — faulted equipment. Fans and pumps are faulted by status not matching command; a chiller by status still off five minutes after the start command, and only at the first start, since a chiller at low load cycles; a BOILER by its own safety-shutdown alarm contact and by leaving-water temperature, never by a status proof. Both halves of that clause shape this card (see Deviations)"
+  - "ASHRAE Guideline 36-2018 addendum y, §5.21.3.10 and §5.21.3.11 — boiler staging: at a change between a smaller and a larger boiler, the new one has five minutes to show that it is not faulted before the old one is shut off. The published number behind start_proof_time"
   - "HVAC FDD Reference v1.0 ch.14 specifies no boiler proof-of-operation rule — its three cards are HW-0001/HW-0002/HW-0003. Name, severity 2 and category PROTECTIVE are argued here by analogy to PMP-0001, the reference's own command-versus-proof card"
   - "points/hw.points.json boiler_cmd (the enable the BAS writes to this boiler, not a lead/lag sequencer's internal stage command) and boiler_status (the FIRING status, per HW-0001's contract)"
   - "Burner-management sequence timing — prepurge, pilot trial for ignition, main-flame establishing — comes from the burner control's listing and the boiler safety codes governing the vessel (in North America, ASME CSD-1 for smaller automatically fired boilers and NFPA 85 for larger combustion systems). No clause of either is cited here: the intervals are per-burner and published in the manufacturer's sequence of operation"
@@ -42,7 +42,7 @@ params:
   start_proof_time:
     default: 300.0
     unit: s
-    description: "How long an enabled boiler may go without proving flame before the rule calls it a failure to start (5 min). G36 gives a newly enabled boiler five minutes to prove correct operation during a stage change (§5.21.3) and gives a chiller the same five minutes from its start command; a boiler needs every second of it, because the path from enable to flame crosses prepurge, pilot trial and main-flame establishing. COMMISSIONING VALUE against the burner's published sequence: a long prepurge or a listed recycle attempt pushes it toward 600 s"
+    description: "How long an enabled boiler may go without proving flame before the rule calls it a failure to start (5 min). G36 gives a newly enabled boiler five minutes to prove correct operation during a stage change (§5.21.3.10, §5.21.3.11) and gives a chiller the same five minutes from its start command; a boiler needs every second of it, because the path from enable to flame crosses prepurge, pilot trial and main-flame establishing. COMMISSIONING VALUE against the burner's published sequence: a long prepurge or a listed recycle attempt pushes it toward 600 s"
     cxf: startProof.delayTime
   stop_proof_time:
     default: 120.0
@@ -177,9 +177,9 @@ and electric backup heat usually carries it badly.
   None of that is a defect — it is the block designed for fans and pumps, whose
   status follows the command in seconds.
 - **`start_proof_time` 300 s.** G36 gives a newly enabled boiler five minutes to
-  prove correct operation at a stage change (§5.21.3) and a chiller five minutes
-  from its start command (§5.1.15.5.b.1.ii); a pump gets 15 s, and the spread is
-  the burner sequence. Still a commissioning value on the HP-0001 convention:
+  prove correct operation at a stage change (§5.21.3.10, §5.21.3.11) and a chiller
+  five minutes from its start command (§5.1.15.5.b.1.ii); a pump gets 15 s, and the
+  spread is the burner sequence. Still a commissioning value on the HP-0001 convention:
   prepurge, trial for ignition, flame establishing and any listed recycle
   attempt live in the burner manufacturer's sequence of operation, and no
   portable number covers both a fire-tube with a 90-second purge and a
@@ -205,8 +205,7 @@ and electric backup heat usually carries it badly.
   rather than beside them.
 - **The satisfied-boiler gate is host-side and the rule is wrong without it.**
   G36 solves the same problem for chillers by evaluating status only at the
-  first start, on the stated grounds that status comes and goes when equipment
-  cycles on low load. Reproducing that needs edge and latch state the family
+  first start, since a chiller at low load cycles. Reproducing that needs edge and latch state the family
   template does not carry, and it would put an operating-state decision inside a
   graph the design stance keeps status-blind. The precondition names it instead,
   where the host can meet it with the setpoint it already has.

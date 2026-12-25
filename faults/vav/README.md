@@ -26,8 +26,8 @@ Point dictionary: [`points/vav.points.json`](../../points/vav.points.json).
 
 Severity and method per the reference's ch.10 cards (its §5.8.2 index carries
 no severity column). VAV-0010 is the neighbor-median drift rule the CUSUM
-batch reserved: it adjudicates `zone_temp` (verdict: invalid_while_active),
-informing VAV-0003 and the VPACC temperature channel, VAV-0008, which use that point.
+batch reserved: it adjudicates `zone_temp` (verdict: ambiguous). VAV-0003 and the
+VPACC temperature channel, VAV-0008, use that point and keep their verdicts beside it.
 
 VAV-0007/VAV-0008/VAV-0009 are the VPACC trio (NIST/CEC PIER Project 2.3 §5.1):
 two-sided CUSUM charts over the three per-box error signals, the library's
@@ -42,7 +42,12 @@ remain per-box commissioning values on every card.
 
 - **VAV-0001 / VAV-0003 / VAV-0006** are the zone-level reheat-waste family — the
   terminal-unit end of CLU-02's "74% problem" (AHU-0019/AHU-0023 see the same
-  defect from the air handler's side via `zone_reheat_fraction`).
+  defect from the air handler's side via `zone_reheat_fraction`). VAV-0003 covers
+  one part of it: reheat commanded in a zone more than `zone_deadband` above its
+  heating setpoint. Reheat that holds a zone at that setpoint is below its band.
+  VAV-0001 reports it in any weather where the configured minimum airflow is
+  oversized, and VAV-0006 and SYS-0007 report it in warm weather. In cold weather no
+  other zone rule does.
 - **VAV-0002** is the zone-side cause of the reset failures AHU-0023/AHU-0024
   detect at the AHU: one rogue zone holds the reset down for everyone.
 - **VAV-0004/VAV-0005** are the box-mechanics pair (tracking and stability);

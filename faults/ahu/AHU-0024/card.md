@@ -140,6 +140,15 @@ the reset, and converts to no emissions figure here.
 
 - Use Fig. 2.2's main-process minimum of ten accepted samples; §2.8.2 permits
   five. There is no additional coverage fraction.
+- **The 0.25 in. w.g. range and the ten samples are PNNL-27338's, not Guideline
+  36's.** The guideline describes the reset (36-2021 §5.16.1.2, as in addendum s) and
+  numbers no fault condition for a missing one. The 300 s slots and the conversion to
+  pascals are the library's.
+- **A working reset can give a flat day.** The setpoint of that reset rests at its
+  minimum while few zones ask for pressure and at its maximum while many do. A day
+  spent at one end is reported although nothing is wrong, and so is every day where
+  the two ends are less than 0.25 in. w.g. apart. Check the requests and both ends
+  before changing the sequence.
 - Use §2.8.2's strict daily limit, stored as 0.25 × 249.08891 = 62.2722275 Pa.
   Equality is not flat. The three-day reference, low-damper-demand gate and
   additional 24-hour alarm delay are removed; damper trends remain useful

@@ -1,0 +1,13 @@
+sequence tower_0007
+derived_from none
+in Start_Stop_Command__Cooling_Tower_Fan : Boolean
+in Fan_On_Off_Status__Cooling_Tower_Fan : Boolean
+out yFault : Boolean
+block notStatus = CDL.Logical.Not
+block startMismatch = CDL.Logical.And
+block startProof = CDL.Logical.TrueDelay(delayTime = 14.0, delayOnInit = true)
+notStatus.y -> startMismatch.u2
+startMismatch.y -> startProof.u
+startProof.y -> yFault
+Start_Stop_Command__Cooling_Tower_Fan -> startMismatch.u1
+Fan_On_Off_Status__Cooling_Tower_Fan -> notStatus.u

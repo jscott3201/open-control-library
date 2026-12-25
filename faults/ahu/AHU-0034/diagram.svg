@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 320" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 400" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" role="img" aria-labelledby="title desc">
   <title id="title">AHU-0034 block graph</title>
-  <desc id="desc">Differential dry-bulb rule: ddbGap computes oat minus rat (u1 minus u2) and ddbPast is true when the gap exceeds 1 degree C. econLate combines ddbPast (u1) with clg_vlv_cmd above 10 percent (u2). econLate2 combines econLate (u1) with oa_dmpr_cmd above 75 percent (u2). persist holds the result for 1800 seconds with delayOnInit true before yFault asserts.</desc>
+  <desc id="desc">Differential dry-bulb rule: ddbGap computes oat minus rat (u1 minus u2) and ddbPast is true when the gap exceeds 1 degree C. econLate combines ddbPast (u1) with clg_vlv_cmd above 10 percent (u2). econLate2 combines econLate (u1) with oa_dmpr_cmd above 75 percent (u2). absDelta takes the size of the gap and deltaOk is true when it exceeds 6 degrees C; deltaOk drives the output yTempDeltaOk. gate combines econLate2 (u1) with deltaOk (u2). persist holds the result for 1800 seconds with delayOnInit true before yFault asserts.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8590"/>
@@ -50,14 +50,32 @@
     <text x="975" y="220" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
   </g>
 
-  <!-- persistence -->
-  <rect x="1100" y="180" width="340" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
-  <text x="1270" y="202" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
-  <text x="1270" y="220" text-anchor="middle" fill="#57606a" font-size="11">Logical.TrueDelay · 1800 s · delayOnInit = true</text>
+  <!-- evaluability: size of the temperature gap -->
+  <g>
+    <rect x="400" y="328" width="110" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="455" y="350" text-anchor="middle" fill="#24292f" font-weight="bold">absDelta</text>
+    <text x="455" y="368" text-anchor="middle" fill="#57606a" font-size="11">Reals.Abs</text>
 
-  <!-- boundary output -->
-  <rect x="1480" y="192" width="70" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
-  <text x="1515" y="211" text-anchor="middle" fill="#7f1d1d">yFault</text>
+    <rect x="590" y="328" width="260" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="720" y="350" text-anchor="middle" fill="#24292f" font-weight="bold">deltaOk</text>
+    <text x="720" y="368" text-anchor="middle" fill="#57606a" font-size="11">Reals.GreaterThreshold · t = 6 °C</text>
+
+    <rect x="1110" y="193" width="110" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+    <text x="1165" y="215" text-anchor="middle" fill="#24292f" font-weight="bold">gate</text>
+    <text x="1165" y="233" text-anchor="middle" fill="#57606a" font-size="11">Logical.And</text>
+  </g>
+
+  <!-- persistence -->
+  <rect x="1270" y="193" width="340" height="54" rx="6" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="1440" y="215" text-anchor="middle" fill="#24292f" font-weight="bold">persist</text>
+  <text x="1440" y="233" text-anchor="middle" fill="#57606a" font-size="11">Logical.TrueDelay · 1800 s · delayOnInit = true</text>
+
+  <!-- boundary outputs -->
+  <rect x="1650" y="205" width="70" height="30" rx="15" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="1685" y="224" text-anchor="middle" fill="#7f1d1d">yFault</text>
+  <rect x="1110" y="340" width="130" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
+  <text x="1175" y="359" text-anchor="middle" fill="#78350f">yTempDeltaOk</text>
+  <text x="1252" y="359" fill="#7d8590" font-size="11">false ⇒ NO_EVAL</text>
 
   <!-- wires -->
   <g stroke="#7d8590" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
@@ -73,9 +91,17 @@
     <path d="M 850 142 H 880 V 194 H 906"/>
     <path d="M 660 275 H 880 V 220 H 906"/>
 
-    <path d="M 1040 207 H 1096"/>
-    <path d="M 1440 207 H 1476"/>
+    <path d="M 370 72 V 355 H 396"/>
+    <path d="M 510 355 H 586"/>
+    <path d="M 850 355 H 1106"/>
+    <path d="M 1070 355 V 233 H 1106"/>
+
+    <path d="M 1040 207 H 1106"/>
+    <path d="M 1220 220 H 1266"/>
+    <path d="M 1610 220 H 1646"/>
   </g>
+  <circle cx="370" cy="72" r="3" fill="#7d8590"/>
+  <circle cx="1070" cy="355" r="3" fill="#7d8590"/>
 
   <!-- port labels -->
   <g fill="#7d8590" font-size="10">
@@ -85,9 +111,11 @@
     <text x="716" y="158" text-anchor="end">u2</text>
     <text x="906" y="197" text-anchor="end">u1</text>
     <text x="906" y="223" text-anchor="end">u2</text>
+    <text x="1106" y="203" text-anchor="end">u1</text>
+    <text x="1106" y="229" text-anchor="end">u2</text>
   </g>
 
   <!-- signal type hints -->
-  <text x="348" y="64" fill="#7d8590" font-size="10">Real</text>
+  <text x="345" y="64" fill="#7d8590" font-size="10">Real</text>
   <text x="668" y="64" fill="#7d8590" font-size="10">Bool</text>
 </svg>

@@ -111,7 +111,8 @@ bias in both directions — +3: AHU-0028 (3/3), 002 (3/3), 068 (3/3,
 ~2.3 h); -3: 051 (3/3, ~40 min), 003 (2/3), 062 (2/3) — while a dozen
 non-OAT rules stay correctly silent. Empirical demonstration of the CLU-09
 biased-OAT cascade; recorded as `simulation_tpr` validation blocks
-(failures = missed detections).
+(failures = missed detections). AHU-0017 and AHU-0034 ran with their earlier
+graphs in this campaign; see the note at the end of the FaultModel section.
 
 ## Tower groundwork (condenser-loop stats)
 
@@ -143,6 +144,12 @@ entire envelope family stay correctly silent, since every replayed sensor
 is physically consistent. Where FDD and the controller share a sensor,
 real deployments see BOTH signatures — the input-bias envelope detections
 and the behavioral detections — which is what the cluster grouping is for.
+
+Both campaigns ran AHU-0017 and AHU-0034 before they judged only above
+`delta_min` (6.0 °C between outdoor and return air,
+[#323](https://github.com/jscott3201/open-control-library/issues/323)). The gate
+can only remove alarms, so their healthy-run results stand. Their detections do
+not carry over: the campaigns have to run again on the present graphs.
 
 The OS gating map is now parsed from each card's `operating_states`
 frontmatter (`parse_operating_states`; ranges, comma lists, "all");

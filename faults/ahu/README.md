@@ -3,7 +3,7 @@
 Air handling unit fault detection rules (`AHU-*`). Source grounding: HVAC
 FDD Reference v1.0 ch.9 (adapted authority — see each card's Deviations
 section) and ASHRAE Guideline 36-2021 §5.16.14 for the 001-range.
-AHU-0032–0039 are **library-authored extensions**. AHU-0032–0034 draw on the original APAR rule set (Bushby, Castro, Schein & House); AHU-0034 also cites PNNL-27338 §3.4. The subsequent cards identify their own sources. The reference's 31 AHU entries correspond to AHU-0001–0031 in the current index.
+AHU-0032–0041 are **library-authored extensions**. AHU-0032–0034 draw on the original APAR rule set (Bushby, Castro, Schein & House); AHU-0034 also cites PNNL-27338 §3.4. The subsequent cards identify their own sources. The reference's 31 AHU entries correspond to AHU-0001–0031 in the current index.
 
 Point dictionary: [`points/ahu.points.json`](../../points/ahu.points.json).
 
@@ -49,7 +49,8 @@ Point dictionary: [`points/ahu.points.json`](../../points/ahu.points.json).
 | AHU-0036 | Duct static pressure too low for the zone population | 3 | rule | **verified** |
 | AHU-0037 | Economizing when it should not (damper position) | 3 | rule | **verified** |
 | AHU-0038 | Cooling coil valve-position creep (fouling / authority loss) | 3 | statistical | **verified** |
-| AHU-0039 | Supply fan proof-of-operation failure | 2 | rule | **verified** |
+| AHU-0040 | Supply fan fails to start | 1 | rule | **verified** |
+| AHU-0041 | Supply fan runs without a command | 3 | rule | **verified** |
 
 Reference note: the FDD Reference's index (§5.8.1) lists 31 AHU codes while its
 ch.9 header claims "20 fully specified" — some 0xx cards in the reference are
@@ -67,6 +68,9 @@ are the reference's and may be adjusted per card (recorded under Deviations).
 Catalog notes: AHU-0007/AHU-0013 bind `playbooks/coil-capacity.md`,
 AHU-0033 binds `playbooks/sat-tracking-tuning.md`, and AHU-0038 binds
 `playbooks/coil-valve-baseline-maintenance.md` alongside
-`playbooks/low-delta-t.md`. AHU-0039 has no cluster; it is indexed through
-`playbooks/proof-of-operation.md` (and the VFD/pump guide), which bind it
-directly.
+`playbooks/low-delta-t.md`. AHU-0040 and AHU-0041 have no cluster; they are
+indexed through `playbooks/proof-of-operation.md` (and the VFD/pump guide),
+which bind them directly.
+
+The ids that are no longer in use, with the rules that replace them, are in
+[`retired-ids.json`](../../retired-ids.json).

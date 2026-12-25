@@ -135,10 +135,10 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(len(self.index), 49390)
         self.assertEqual(len(document["edges"]), 442)
         self.assertEqual(len({c for c, _ in document["edges"]}), 369)
-        self.assertEqual(len(self.requests), 161)
+        self.assertEqual(len(self.requests), 165)
         self.assertEqual(
             digest(self.requests["AHU-0031", "base"]),
-            "cd02bcb845252a597cdbce0cfa8f8db30a259234e0cd8796058247a14839b5b0",
+            "1af014599c31b143739611311c0cad63cdfa592b6f44cc795dfcbc688dd4bf9a",
         )
         for key, raw in self.requests.items():
             envelope = json.loads(self.envelopes[key])
@@ -196,11 +196,11 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(encoded(sites)),
-            "3a3369061d95f0cdd4660f3fd6a9678bdf4ec096b3d71888ec3dec4f3cda7dc2",
+            "9c1e78023509836555da80680f0c406cc70780dc6056dea70ea319ee9ae8d8bb",
         )
         self.assertEqual(
             digest(encoded(SITE_RESULTS)),
-            "1edf1616896b1e87477e12e97d892102f1834f80dfd6d1949352fda905ca1a3f",
+            "40c4e17e836adc29dde0d04a764bbd22080877b27a069ef98841a46b677584d4",
         )
         counts = Counter()
         for site in sites:
@@ -311,17 +311,17 @@ class BindingEvidence(unittest.TestCase):
     def test_baseline_transcription_locks(self):
         self.assertEqual(
             digest(b"".join(encoded(request(b)) for b in sorted(REQUESTS))),
-            "bcbcca6229f26595b022539c6dc760510f7bf2240d91f688f82abe1c2e06a23e",
+            "b58b69289cbb582320888a251fdec06e5693b5f005ea0d6db5608ed4c2fcdf1f",
         )
         self.assertEqual(
             digest(b"".join(encoded(result(b)) for b in sorted(ANSWERS))),
-            "6c699bc2aa103e31efd3fd717021cc26163a996d224376d1cb6ca5a03041e0fb",
+            "a6008de665c7e3f32f6b623773c0e49faca0dcf7fe50196c84a61b0edcd698d2",
         )
 
     def test_pinned_sources(self):
         self.assertEqual(
             digest((ROOT / "registry.json").read_bytes()),
-            "d198ab2e2cbbc6b0a5fd2735e7346af088a94c143b8677d434eeed7c3428d827",
+            "9d4e17ad58e9c9103e5097e5b3d6e4e87c53571b2d3ea229a84fbe59f2eec999",
         )
         paths = sorted(
             [
@@ -334,7 +334,7 @@ class BindingEvidence(unittest.TestCase):
         )
         self.assertEqual(
             digest(listing.encode()),
-            "3480bcb619d20c0dedf85f4ae21fe66aa685a4d3f592ce17e9eeec59d9ecee95",
+            "a11a059fbb0d142ded9623c14e811c2d7d9ec83897af1b6f86e00058e471da2b",
         )
         for b in read_json("registry.json")["bundles"]:
             for f in b["files"]:
@@ -476,7 +476,7 @@ class BindingEvidence(unittest.TestCase):
                             )
                     self.assertEqual(node["S231:isOfDataType"]["@id"], "S231:" + kind)
         self.assertEqual(len(definitions), 179)
-        self.assertEqual(flags, {False: 212, True: 136, None: 19})
+        self.assertEqual(flags, {False: 220, True: 136, None: 19})
         self.assertEqual(
             imports,
             {
@@ -487,13 +487,13 @@ class BindingEvidence(unittest.TestCase):
         self.assertEqual(
             outcomes,
             {
-                ("fault", "determinate"): 194,
+                ("fault", "determinate"): 202,
                 ("fault", "insufficient"): 173,
                 ("routine", "insufficient"): 9,
             },
         )
         self.assertEqual(
-            plans, {("fault", True): 41, ("fault", False): 96, ("routine", False): 2}
+            plans, {("fault", True): 45, ("fault", False): 96, ("routine", False): 2}
         )
 
     def test_exact_result_comparator(self):

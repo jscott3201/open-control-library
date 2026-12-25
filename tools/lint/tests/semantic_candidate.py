@@ -130,20 +130,20 @@ def prove(oce: Path, runner: Path) -> None:
             counts["tuples"] += len(row.records)
             counts[decode(row.records[0][3]).get("provisional")] += 1
     if counts != {
-        "bundles": 139,
-        "subjects": 657,
-        "tuples": 930,
+        "bundles": 143,
+        "subjects": 664,
+        "tuples": 936,
         "mixed": 9,
-        False: 212,
+        False: 220,
         True: 136,
-        None: 309,
+        None: 308,
     }:
         raise ValueError(f"unexpected coverage: {counts}")
     print(
-        "transport: 139 bundles, 657 subjects, 930 tuples through author and loaded export"
+        "transport: 143 bundles, 664 subjects, 936 tuples through author and loaded export"
     )
     print(
-        "projection: 212 confirmed, 136 provisional, 309 unspecified; 9 mixed controls"
+        "projection: 220 confirmed, 136 provisional, 308 unspecified; 9 mixed controls"
     )
 
 

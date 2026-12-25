@@ -14,7 +14,7 @@ confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#13 (text per Addendum u public review)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#13. The card was first written from the public review of addendum u to 36-2018; the equation, the operating states and the default values are the same in addendum p"
   - "NISTIR 7365 (defaults provenance)"
 g36: "§5.16.14 FC#13"
 clusters: []
@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0012, AHU-0007, AHU-0023, AHU-0032, AHU-0033]
 playbooks: [coil-capacity]
 operating_states: "OS#3-#4 (mechanical cooling) — host-gated"
-preconditions: "Supply fan running, and the unit in one of the two mechanical-cooling operating states G36 defines by actuator signature: OS#3 (HC = 0, CC > 0, OA damper = 100%) or OS#4 (HC = 0, CC > 0, OA damper at minimum). Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, while actuators are still stroking and the coil has not caught up. `clg_vlv_cmd` must be the command the AHU controller is issuing, not a position feedback: this rule asks whether the loop has run out of capacity to ask for, and a feedback that disagrees with its command is a stuck-actuator finding (AHU-0020), not this one. `sat_sp` must be the active setpoint, including any reset — comparing against a design value the sequence is no longer holding produces a fault every mild afternoon. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running, and the unit in one of the two mechanical-cooling operating states G36 defines by actuator signature: OS#3 (HC = 0, CC > 0, OA damper = 100%) or OS#4 (HC = 0, CC > 0, OA damper at minimum). These are the states of G36 Table 5.16.14.4, for one common outdoor air damper; a unit with a return fan uses Table 5.16.14.2, whatever its outdoor air dampers, which goes by the return air damper and not by the outdoor air damper; one with relief dampers or relief fans and a separate minimum outdoor air damper uses Table 5.16.14.3. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, while actuators are still stroking and the coil has not caught up. `clg_vlv_cmd` must be the command the AHU controller is issuing, not a position feedback: this rule asks whether the loop has run out of capacity to ask for, and a feedback that disagrees with its command is a stuck-actuator finding (AHU-0020), not this one. `sat_sp` must be the active setpoint, including any reset — comparing against a design value the sequence is no longer holding produces a fault every mild afternoon. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Supply_Air_Temperature_Sensor
   - Supply_Air_Temperature_Setpoint
@@ -156,9 +156,9 @@ only to the fighting-heat-source branch.
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0013 only as a §5.8.1 index row — no equation,
   internal variables, vectors, severity, diagnoses, or preconditions. Detection
-  logic and the diagnosis list are transcribed from ASHRAE Guideline 36
-  §5.16.14 FC#13 as it appears in Addendum u to Guideline 36-2018 (First Public
-  Review, 2021).
+  logic and the diagnosis list come from ASHRAE Guideline 36 §5.16.14 FC#13,
+  first read in the public review of addendum u to 36-2018. Addendum p to 36-2021
+  keeps them and renumbers the clauses and tables; this card uses its numbers.
 - **Setpoint comparison rewritten as gap comparison.** Subtracting first and
   testing `sat − sat_sp > eSAT` keeps the allowance the positive number G36
   publishes at one CXF path, instead of an offset added to the setpoint ahead

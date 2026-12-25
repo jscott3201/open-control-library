@@ -8,14 +8,15 @@ checks pin the registry (including card and CXF hashes) and the sorted
 or prior subject table supplies answers. Two reviewers cleared the independently
 authored decisions at `376f320` before the index and envelope freeze. A bundle
 change that an issue calls for, and that leaves every answer body
-byte-identical, re-pins by the steps under [Re-pins](#re-pins). A mapping
+byte-identical, re-pins by the steps under [Re-pins](#re-pins). So does a change
+of the request format (#345). A mapping
 review that moves an answer body on purpose re-freezes it by hand, under an
 independent clearance ([Re-freezes](#re-freezes)). Never bless any other
 difference by rerunning a writer.
 
 | Baseline | Bundles | Determinate | Insufficient | Incompatible | Ambiguous | Eligible |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Verified faults | 137 | 194 | 173 | 0 | 0 | 41 |
+| Verified faults | 141 | 202 | 173 | 0 | 0 | 45 |
 | Reference routines | 2 | 0 | 9 | 0 | 0 | 0 |
 
 The 173 include 136 provisional, 19 unspecified and 18 confirmed uses
@@ -218,6 +219,73 @@ The two control sets total **110 scenarios, 189 decisions** (66 determinate,
 scope, site and host references. Instance endpoints, scope nodes and recipe
 outputs declare site nodes; a type object's class IRI does not.
 
+## Provided controls
+
+**42 more controls** have a row in the
+[`provided`](../../../../../docs/design/binding-exchange.md#inputs-that-the-host-provides) table:
+28 results (29 decisions: 5 provided, 1 determinate, 11 insufficient, 12 incompatible; 5 eligible
+plans) and 14 requests that the reader refuses. They are **not yet qualified on an Engine**, so
+no count above includes them. The exchange lists
+[each case and its answer](../../../../../docs/design/binding-exchange.md#provided-controls).
+
+They are complete frozen requests, unlike the detached controls. The bundle is `SYN-PROVIDED`,
+the root `urn:open-control-library:bundle:syn_provided`, and the row in question is `px`, about input `x`.
+
+* `provided.txt`: a `subject` line names `binding_subjects/provided-<subject>`, the handle of the
+  row's text and each use as `id:fields:quantity:scale:unit:scopes` (fields as in `models.txt`;
+  context, anchor and served as in `binding_requests.LOCATIONS`). A `case` line names its subject
+  and edits. `binding_provided.py` spells out each edit. No case depends on another.
+* `binding_subjects/provided-*`: 20 more test-only graphs, all with that root. The qualification
+  checks each one's fresh emission, committed bytes and required inputs with the pinned `oce`.
+* `provided-commissioning.txt`: the exact computation texts, cited as `fixture`. It is separate
+  from `commissioning.txt`, whose digest the detached controls cite.
+* `private/provided.txt`: `eligible`, then per input
+  `id:claims:candidates:decision:selected:reasons:facts`, each fact spelled out; or `refused` and
+  the detail of `invalid-request`. `private/provided-prose.txt` holds the texts of the claims.
+  Claims `9` and `19` are phrasebook entries. `binding_private_provided.py` has the others.
+
+**What checks an answer while no Engine does.** `binding_provided_review.py` reads the frozen
+request, the raw records of the committed subject and the edges of the index, applies the section
+of the exchange and imports no answer. `test_binding_provided.py` compares it with every answer, shows that a change
+to any field of an answer fails, and repairs the defect of each refused request to show that
+nothing else in it is refused. The fan row of `beside-point`, and its site facts, are those of
+the qualified `fan-proof`. This is one reading of the exchange checked against another by the
+same author. It is not a second implementation, and it does not replace the Engine.
+
+## The `provided` table and the pinned Engine
+
+Each frozen request has the table, empty in all but the provided controls. The pinned reader
+(0.13.0) refuses a request that has it. So `binding_projection.engine_request` removes the table
+before a request goes to the Engine, **only when it is empty**, and refuses any other request.
+
+| Digest | Of what | Where |
+| --- | --- | --- |
+| `binding_sites.REQUESTS_SHA256` | The 165 **frozen** requests, with the empty table | `requests` in `binding_locks.py` |
+| `binding_projection.ENGINE_READS_SHA256` | The same requests **as the pinned Engine reads them**, without the table | `engine_reads` |
+| `binding_private_sites.ENVELOPES_SHA256` | The 165 answer envelopes; each `request_sha256` is of the **frozen** request | `envelopes` |
+| `binding_provided.REQUESTS_SHA256` | The 42 frozen provided controls. No Engine has decided them. | `provided_requests` |
+| `binding_private_provided.ANSWERS_SHA256` | Their answers | `provided_answers` |
+
+`test_independent_locks` holds both digests of the 88 detached controls in the same way. The
+report of the qualification, which the gate prints with its totals, names the frozen digest and
+the digest that the Engine read, and says how many controls are not yet qualified.
+
+`binding_qualification.check_table_unread` sends the pinned Engine the frozen AHU-0031 request
+and all 42 controls as they are. Each must come back as `invalid-request`, `unknown`. Any other
+answer fails the gate, so nothing here outlives the pin advance. The pull request that advances
+`ENGINE_PIN` to a reader that knows the table then does this:
+
+1. Send the frozen bytes: delete `binding_projection.py`, its tests, its lock and
+   `check_table_unread`, and the second digest in `test_independent_locks`.
+2. Add the provided controls to the cases that `binding_qualification.py` compares. `check_cli`
+   already takes both kinds of answer. A difference is a finding, not a reason to edit the answer.
+3. Delete `binding_provided_review.py` and the sentences "not yet qualified" here, in the exchange
+   and in `SCHEMA.md`.
+4. Nothing for the index: the pinned ontology has no named subclass of `oco:SoftwareSignal`
+   outside `oco:DerivedSignal`. An ontology release that adds one moves `index_sha256` in every
+   request: re-freeze them then, and add a control whose class passes by a chain.
+5. Add a request without the table to the refused ones: it is `malformed`.
+
 ## Re-pins
 
 A bundle or dictionary change that an issue calls for moves the requests
@@ -227,14 +295,19 @@ three steps:
 
 1. Measure an export of the base commit and the branch with
    `python3 tools/lint/tests/binding_locks.py BASE_ROOT BRANCH_ROOT`. On the
-   base it must reproduce every committed lock.
-2. Show all 161 answer bodies byte-identical. A change that moves an answer
-   is not a re-pin; it needs a new decision on its issue. The answer bodies
+   base it must reproduce every committed lock. `requests` and `engine_reads`
+   are [two digests of the same requests](#the-provided-table-and-the-pinned-engine).
+2. Show all 165 answer bodies byte-identical, and the provided answers too. A change that moves an answer
+   is not a re-pin; it needs a new decision on its issue. When rules leave or
+   enter the library, show it for every rule in both trees, and say in the entry
+   where the answers of the new rules come from. The answer bodies
    never read bundle bytes, so this step shows only that no answer was
    edited. The evidence that the Engine's behaviour is unchanged is CI's
    comparison with the pinned `oce bind` (`binding_qualification.py`).
 3. In the same change, update every lock that moved: the two aggregates
-   below, also in `binding_sites.py` and `binding_private_sites.py`; the
+   below, also in `binding_sites.py` and `binding_private_sites.py`, and
+   `ENGINE_READS_SHA256` in `binding_projection.py`; the provided controls'
+   digests if one of their files moved; the
    baseline request, AHU-0031 request, site request and `registry.json`
    digests in `test_binding_evidence.py`; and, because this file changes, the
    fixture listing digest in `binding_qualification.py` and the exchange note.
@@ -304,6 +377,138 @@ re-emitted CXF. Every `d`, `z`, `i` and `stroke` digest is unchanged. The
 registry digest moved with the new content IDs. All 161 answer bodies are
 byte-identical (the baseline answer digest is still `6c699bc2`).
 
+For #329, which guarded RTU-0007's divisor and reworded the
+`cond_split_baseline` row's `notes` in the rtu dictionary, the script
+reproduced all six committed locks on base `90ddb78b`. On the branch all 11
+rtu `base` requests and their envelopes moved, because each cites the rtu
+dictionary (`d`). RTU-0007 also moved `cxf_sha256`, `c` and `g`. The registry
+digest and the dictionary listing digest moved with them. Every other request
+is byte-identical, and so are all 161 answer bodies (the baseline answer
+digest is still `6c699bc2`).
+
+For #359, which corrected three fault relations, the script reproduced all
+six committed locks on base `f2190f46`. On the branch only the `base` requests
+of RTU-0003, RTU-0004, VAV-0003, VAV-0008, VAV-0010, VFD-0001 and VFD-0005 and
+their envelopes moved, on the `c` source alone: the cards changed and no CXF
+did. The registry digest moved with the card bytes it lists; no content ID did.
+Every other request is byte-identical, and so are all 161 answer bodies (the
+baseline answer digest is still `6c699bc2`).
+
+For #360, which let AHU-0002 and AHU-0003 report beside AHU-0028, the script
+reproduced all six committed locks on base `41f2d910`. On the branch only the
+`base` requests of AHU-0002, AHU-0003, AHU-0028, AHU-0032, SYS-0005 and SYS-0010
+and their envelopes moved, on the `c` source alone: the cards changed and no CXF
+did. The registry digest moved with the card bytes it lists; no content ID did.
+Every other request is byte-identical, and so are all 161 answer bodies (the
+baseline answer digest is still `6c699bc2`).
+
+For #327, which took the 2 h baseline out of AHU-0022, the
+script reproduced all six committed locks on base `86b8191e`. On the branch
+AHU-0022's `base` request moved in `cxf_sha256` and the `c` and `g` sources. The
+`base` requests of AHU-0033, SYS-0006, VAV-0005 and VFD-0004 moved on `c` alone,
+because their cards described AHU-0022 as it was before, and so did VAV-0005's
+`fan-damper` and `zone-damper` site requests. The seven envelopes and the registry
+digest moved with them. Every other request is byte-identical, and so are all 161
+answer bodies (the baseline answer digest is still `6c699bc2`).
+
+For #412, which made HW-0011, VAV-0005 and VFD-0004 wait for full averages after a
+start, the script reproduced all six committed locks on base `7dc89eb1`. On the
+branch the `base` requests of these three and VAV-0005's `fan-damper` and
+`zone-damper` site requests moved in `cxf_sha256` and the `c` and `g` sources. Their
+envelopes and the registry digest moved with them. Every other request is
+byte-identical, and so are all 161 answer bodies (the baseline answer digest is
+still `6c699bc2`).
+
+For #206, which moved AHU-0029's mechanical cooling code from 3 to 4 and reworded
+the `Expected_Operating_Mode` row's `description` and `notes` in the ahu dictionary,
+the script reproduced all six committed locks on base `940fe443`. On the branch the
+same 55 ahu requests as for #304 and their envelopes moved, because each cites the
+ahu dictionary (`d`). AHU-0029's `base` request also moved in `cxf_sha256` and the
+`c` and `g` sources. The registry digest and the dictionary listing digest moved with
+them. Every request of another family is byte-identical, and so are all 161 answer
+bodies (the baseline answer digest is still `6c699bc2`).
+
+For #208, which subtracts the fan heat from AHU-0014's threshold, the script
+reproduced all six committed locks on base `c5a4b7d7`. On the branch AHU-0014's
+`base` request moved in `cxf_sha256` and the `c` and `g` sources. The `base`
+requests of AHU-0015 and FCU-0004 moved on `c` alone, because their cards described
+the old threshold. The three envelopes and the registry digest moved with them. Every
+other request is byte-identical, and so are all 161 answer bodies (the baseline
+answer digest is still `6c699bc2`).
+
+For #330, which gave 14 rules' cards a smallest value for their divisor, gave RTU-0002's
+card the reason it states none, and gave RTU-0007 one scenario and two mutants, the script
+reproduced all six committed locks on base `321e6035`. On the branch only the `base` requests of
+AHU-0006, AHU-0021, AHU-0030, CHW-0001, ERV-0001, HP-0001, HW-0002, RTU-0002, RTU-0005,
+RTU-0006, RTU-0007, VAV-0004, VAV-0007, VAV-0008 and VAV-0009 and their envelopes moved, on
+the `c` source alone: the cards changed and no CXF did. The registry digest moved with the
+card, vector, receipt and mutant bytes it lists; no content ID did. Every other request is
+byte-identical, and so are all 161 answer bodies (the baseline answer digest is still
+`6c699bc2`).
+
+For #323, which made AHU-0017 and AHU-0034 judge only above a temperature difference
+and publish that as an output, the script reproduced all six committed locks on base
+`98473a7e`. On the branch the `base` requests of these two moved in `cxf_sha256` and the
+`c` and `g` sources. AHU-0037's `base` request moved on `c` alone, because its card
+compares it with both and no longer lists a freeze loop as a cause. The three
+envelopes and the registry digest moved with them. Every other request is
+byte-identical, and so are all 161 answer bodies (the baseline answer digest is still
+`6c699bc2`).
+
+For #324, which starts VAV-0003's band above the heating setpoint and corrects the cards
+that describe it, the script reproduced all six committed locks on base `ce1247ea`. On the
+branch VAV-0003's `base` request moved in `cxf_sha256` and the `c` and `g` sources. The `base`
+requests of VAV-0001, VAV-0002, VAV-0006, VAV-0008, VAV-0009 and VAV-0010 moved on `c` alone.
+The seven envelopes and the registry digest moved with them. Every other request is
+byte-identical, and so are all 161 answer bodies (the baseline answer digest is still
+`6c699bc2`).
+
+For #192, #173 and #205, which correct texts on 22 cards (VAV-0009's airflow gate is
+from #371) and the `Heat_Exchanger_Effectiveness` row's `description` and `notes` in the
+hx dictionary, the script reproduced all six committed locks on base `da0781fd`. On the
+branch the three hx `base` requests moved, because each cites the hx dictionary (`d`);
+HX-0001's moved on `c` too. The `base` requests of AHU-0006, AHU-0008 to AHU-0015, AHU-0017, AHU-0023, AHU-0024,
+FCU-0001, FPB-0003, HP-0002, HW-0009, PMP-0003, RTU-0004, TOWER-0003, VAV-0009 and
+VFD-0004 moved on `c` alone: the cards changed and no CXF did. The 24 envelopes, the
+registry digest and the dictionary listing digest moved with them; no content ID did.
+Every other request is byte-identical, and so are all 161 answer bodies (the baseline
+answer digest is still `6c699bc2`).
+
+For #209 and #241, which replaced AHU-0039, FCU-0006, FPB-0001 and TOWER-0004 with a
+start rule and a stop rule each, the script reproduced all six committed locks on base
+`1b0bd344`. The set of requests changed. The four `base` requests left, those of
+AHU-0040, AHU-0041, FCU-0008, FCU-0009, FPB-0007, FPB-0008, TOWER-0007 and TOWER-0008
+entered, and the two site requests of AHU-0039 are now AHU-0040's. No mapping was
+reviewed: a new rule reads the same two confirmed points as the rule it replaces and needs
+the same proof that both belong to one fan. Its lines in `requests.txt` and
+`private/answers.txt` are the old lines with the new id, and its answer body is the old
+body with the new id, as are those of the two site requests. So the determinate uses
+go from 194 to 202 and the eligible plans from 41 to 45.
+
+Of the requests in both trees 69 moved, in `sources` alone. The ahu and tower dictionaries
+(`d`) name the new rules in their notes, which moves 38 ahu and 5 tower `base` requests
+and the 14 fan scenarios on AHU-0031. The cards (`c`) of 15 rules name them: ERV-0004,
+FCU-0001 to FCU-0005, FPB-0002 to FPB-0004, HP-0007, RTU-0006, RTU-0010, TOWER-0001,
+TOWER-0003 and TOWER-0005. The registry digest and the dictionary listing digest moved with them. Every
+other request is byte-identical, and so are the 155 answer bodies in both trees. The
+baseline answer digest is now `a6008de6`, because the set of rules changed.
+
+For #345, which adds the [`provided`](../../../../../docs/design/binding-exchange.md#inputs-that-the-host-provides)
+table to the exchange, the script reproduced all six committed locks on base `124dd78f`. On the
+branch all 165 requests moved in `host` alone: each gained `"provided":[]` and nothing else. Their
+envelopes moved with them, in `request_sha256` alone. The 88 detached controls gained the same
+empty table. All 165 answer bodies and the 88 detached answers are byte-identical (the baseline
+answer digest is still `a6008de6`), and so is the registry. What the pinned Engine reads did not
+move: the digest of the requests without the table is `16e5f414`, which was the digest of the
+frozen requests on the base. The 42 provided controls are new, and so are four files here.
+
+For #208, whose card gained its first measured result, and #429, which bound the tower fan proof rules
+to a second playbook, the script reproduced every committed lock on base `08439637`. On the branch only
+the `base` requests of AHU-0014, TOWER-0007 and TOWER-0008 and their envelopes moved, on the `c` source
+alone: the cards changed and no CXF did. What the pinned Engine reads moved with them. The registry
+digest moved with the card bytes it lists; no content ID did. Every other request is byte-identical, and
+so are all 165 answer bodies (the baseline answer digest is still `a6008de6`) and the provided controls.
+
 ## Re-freezes
 
 A mapping review under
@@ -313,7 +518,7 @@ from the worksheet and the exchange contract, and runs nothing that binds. An
 independent reviewer clears the worksheet and the answers, and records their
 digests on the issue, before anyone runs the binder on them. The requests move
 too, and are recorded under [Re-pins](#re-pins). The table has one row per use
-whose form changed.
+whose form changed. #345 re-froze every request and moved no answer, so it has no row here.
 
 | Issue | Pull request | Bundle | Key | Old form | New form |
 | --- | --- | --- | ---: | --- | --- |
@@ -386,8 +591,11 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `7b5c0252f2f0fc64500be2f7da9a4968f3bb65d1202b67486923dc33a43e9ec5` |
-| 161 private answer envelopes | `70e2dee63cb3e7f80f0cdacffb1d3cb231517d6df43e6e9e201a4c651c35e1e5` |
+| 165 complete requests, as frozen | `df638bd3aec4aa7b2b6b82575d41ba70a93cae99be0568f38b904223f154259e` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `d94925922ab42cc0e4150b97f90039695c0f0c6f6d693346429de268d6682f19` |
+| 165 private answer envelopes | `dbbee90fab86ff3b7b8e9c30bee5863de8c3ddfa929c151de56e22fd1d63dd2f` |
+| 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
+| Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 
 Inspect the two byte sets separately in the gate Python environment:
 
@@ -408,10 +616,12 @@ private = answers["AHU-0031", "base"]
 Each object uses `encoded`: compact recursively sorted-key UTF-8 JSON,
 literal Unicode, no BOM, exactly one final LF. Each `request_sha256`
 hashes that single original request including its LF. For each aggregate,
-sort the 139 baseline and 22 site keys together by `(bundle, scenario)`
+sort the 143 baseline and 22 site keys together by `(bundle, scenario)`
 in UTF-8 order. Concatenate the corresponding encoded objects without
 another delimiter or array wrapper, then SHA-256 the whole stream. The
 answer stream includes schema, request digest and complete reviewed result.
+The provided controls are concatenated in case order; the answer to a refused
+request holds its digest and the detail.
 The 88 detached controls retain their own locks. Permutations compare the
 same result without replacing the original request bytes or digest.
 

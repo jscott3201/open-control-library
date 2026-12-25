@@ -19,11 +19,11 @@ source:
 g36: null
 clusters: []
 suppresses: [VFD-0002, VFD-0003, VFD-0004]
-suppressed_by: []
+suppressed_by: [VFD-0005]
 related: [VFD-0002, VFD-0003, VFD-0004, VFD-0005, PMP-0006]
 playbooks: [vfd-pump-faults]
 operating_states: "drive commanded to run above its minimum speed"
-preconditions: "vfd_speed_cmd and vfd_speed must be the same drive's command and feedback, both scaled 0-100% of rated speed. The rule does no unit conversion: a site trending feedback in Hz against a percent command reads as a permanent 40-point deviation on a 60 Hz drive. Both points must be fresh — a stale feedback value held at its last reading is a communication fault (diagnosis 4), which this rule reports as a drive fault, the right alarm for the wrong reason. Where the site trends both a drive-reported speed and a tachometer, prefer the drive-reported value, since diagnosis 5 is the tachometer itself. Command evaluability is signalled in-rule by yCmdOk: when it is false the verdict is NO_EVAL, not healthy, and in particular a drive commanded off is not evaluated at all."
+preconditions: "vfd_speed_cmd and vfd_speed must be the same drive's command and feedback, both scaled 0-100% of rated speed. The rule does no unit conversion: a site trending feedback in Hz against a percent command reads as a permanent 40-point deviation on a 60 Hz drive. Both points must be fresh — a stale feedback value held at its last reading is a communication fault (diagnosis 4), which this rule reports as a drive fault, the right alarm for the wrong reason. The drive must be accepting remote automatic control: in bypass or local control it does not follow vfd_speed_cmd, and this rule is NO_EVAL. VFD-0005 suppresses this rule only while it is active itself. In an approved bypass VFD-0005 is NO_EVAL and suppresses nothing, so this precondition is what keeps the rule quiet. Where the site trends both a drive-reported speed and a tachometer, prefer the drive-reported value, since diagnosis 5 is the tachometer itself. Command evaluability is signalled in-rule by yCmdOk: when it is false the verdict is NO_EVAL, not healthy, and in particular a drive commanded off is not evaluated at all."
 points:
   - Speed_Setpoint
   - Motor_Speed_Sensor
@@ -186,6 +186,15 @@ the drive serves, neither of which this rule measures.
   same `vfd_speed` feedback; a drive not tracking its command cannot support
   those premises. Each card carries the matching `suppressed_by`. Suppression
   must be instance-scoped to the same physical drive.
+- **`suppressed_by: [VFD-0005]` is authored** too. The two rules share no input.
+  This one takes for granted that the drive follows `vfd_speed_cmd`, and VFD-0005
+  reads whether it does: in bypass or local control the deviation is expected and
+  says nothing about the drive.
+- **Suppression does not reset this rule's timers.** When the drive returns from
+  bypass, a `yFault` that rose there stays true until the speed is within
+  `speed_error_threshold` of the command, and VFD-0005 has already cleared. A host
+  that starts this rule fresh at the return avoids that false drive fault: a
+  deviation then has to last the full ten minutes again.
 - **Both points are percent of rated speed and the rule converts nothing.** The
   point dictionary declares `%` for both; a drive trended in Hz must be scaled
   before binding. Stated in the preconditions because the failure mode is a

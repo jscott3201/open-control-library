@@ -49,7 +49,9 @@ params:
   min_delta_for_eval:
     default: 5.0
     unit: "°C"
-    description: Minimum |exhaust − entering| for the effectiveness ratio to be meaningful; below it the rule is not evaluable and the division is not trustworthy
+    min: 2.0
+    range_basis: "A rule of thumb from sensor accuracy: at 2 K, sensors good to ±0.2 K leave the effectiveness known to about ±0.13 by root sum of squares, just inside this rule's 0.15 margin, and not far below it sensor error alone decides the verdict (see Deviations)."
+    description: Minimum |exhaust − entering| for the effectiveness ratio to be meaningful; at or below it the rule is not evaluable. The smaller the difference, the larger the share of sensor error in the ratio
     cxf: deltaOk.t
   alarm_delay:
     default: 1800.0
@@ -171,6 +173,12 @@ scope 2. Avoided-emissions basis: marginal operating emissions rate (MOER).
   and the playbook would not; hosts preferring the playbook set `deltaOk.t =
   5.56`. The playbook's |OAT − RAT| is this rule's |exhaust − entering| — exhaust
   air entering the ERV *is* return air measured at the device.
+- **The smallest `min_delta_for_eval` counts the sensors' own errors only.** The
+  ±0.13 in `range_basis` adds independent errors of ±0.2 K in the three sensors
+  as a root sum of squares, at the 0.75 baseline. With all three wrong in the
+  worst direction it is ±0.20 at 2 K, more than the 0.15 margin, and an uneven
+  temperature across the leaving duct comes on top. So go near 2 °C only with
+  sensors better than ±0.2 K or with a wider margin.
 - **The evaluability gate is also the divide guard, deliberately.** SCHEMA.md
   requires exposing an in-rule evaluability test as a boolean output, which is
   `yTempDeltaOk`; the same signal switches `denominator` to 1 K before the

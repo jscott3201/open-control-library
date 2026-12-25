@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | FPB-0001, FPB-0002, FPB-0003, FPB-0004, FPB-0005, FPB-0006 |
+| **Applies to** | FPB-0002, FPB-0003, FPB-0004, FPB-0005, FPB-0006, FPB-0007, FPB-0008 |
 | **Fix complexity** | Remote (45%) · On-site (55%) |
 | **Typical time** | 10–30 min remote; 30 min–3 h on-site |
 | **Typical cost** | $0 remote to site-specific fan, controller, damper, sensor, actuator, or valve repair |
@@ -18,7 +18,8 @@ current fault episode or let a sensor reference consume the sensor it judges.
 
 | Finding | First distinction |
 |---|---|
-| FPB-0001 fan proof | final command versus same-fan independent proof |
+| FPB-0007 fan does not start | final command is on, same-fan independent proof is off |
+| FPB-0008 fan runs without a command | same-fan independent proof is on, final command is off |
 | FPB-0002 primary tracking | AHU-fed primary flow versus active primary setpoint |
 | FPB-0004 fan-path degradation | proven fan but actual same-path flow below known-good expectation |
 | FPB-0005 sensor disagreement | measurement versus independent same-stream reference; neither member is automatically guilty |
@@ -31,7 +32,7 @@ current fault episode or let a sensor reference consume the sensor it judges.
    not infer subtype from a point name.
 2. Confirm schedule, mode, final active airflow setpoint, AHU fan/static
    availability, overrides, freeze/condensate/smoke states, and maintenance.
-3. For FPB-0001 compare the final same-fan command with independent proof. A
+3. For FPB-0007 and FPB-0008 compare the final same-fan command with independent proof. A
    series fan may run continuously occupied; a parallel fan may be off normally.
 4. For FPB-0002 confirm the flow point is AHU-fed primary inlet flow, not total
    discharge or induced branch flow; verify units and K-factor.

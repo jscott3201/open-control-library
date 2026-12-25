@@ -275,7 +275,7 @@ Avoided-emissions basis: N/A.
   ends. `suppresses` is empty for a different reason — the fan-out of an
   adjudicated point is derived by the host from other cards' `points` lists, not
   hand-written here, which is the entire argument for keying the field to the
-  point. AHU-0028's thirteen-entry `suppresses` list is the counter-example:
+  point. AHU-0028's hand-written `suppresses` list is the counter-example:
   correct today, silently incomplete the first time someone authors an AHU rule
   that reads `mat`.
 - **Severity 3 and COMFORT_ENERGY follow AHU-0028 and RTU-0003 rather than

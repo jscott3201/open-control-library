@@ -29,7 +29,7 @@ suppressed_by: []
 related: [VAV-0003, VAV-0007, VAV-0009]
 playbooks: [vav-min-flow-reheat]
 operating_states: "occupied, gated in-graph rather than host-side. While occ_scheduled is false — and for exclusion_time after it goes true — both accumulators are forced to zero, which is what CUSUM semantics require and what the source specifies. yArmedOk publishes that state."
-preconditions: "Four host obligations, then the commissioning one. (1) Bind the ACTIVE occupied-mode setpoints the zone loop is tracking, not schedule defaults, and guarantee zone_temp_sp_htg <= zone_temp_sp_clg — crossed setpoints turn the piecewise into nonsense rather than into a wider band (see Deviations). (2) The AHU serving this box must be delivering air at its setpoint; a failed air handler puts every zone on the trunk out of band at once and this rule will blame each box in turn. Suppress while the AHU is down or off schedule. (3) The zone temperature sensor must be trustworthy — a sensor drifting 1 °C produces exactly this signature with the box in perfect health, which is what VAV-0010 (neighbor-comparison drift) is for. (4) Tick on the sample_period grid: both unit delays advance on that clock, and a host ticking faster publishes an un-advanced preview of the accumulator between sample instants. Finally, slack_k, alarm_limit_h and error_sigma are commissioning values, not portable constants — §5.1.5 says so in as many words, and until a site has set them from its own data the verdict means only what the shipped illustrative pair means. yArmedOk is the in-rule evaluability output: false means NO_EVAL, not healthy."
+preconditions: "Four host obligations, then the commissioning one. (1) Bind the ACTIVE occupied-mode setpoints the zone loop is tracking, not schedule defaults, and guarantee zone_temp_sp_htg <= zone_temp_sp_clg — crossed setpoints turn the piecewise into nonsense rather than into a wider band (see Deviations). (2) The AHU serving this box must be delivering air at its setpoint; a failed air handler puts every zone on the trunk out of band at once and this rule will blame each box in turn. Suppress while the AHU is down or off schedule. (3) The zone temperature sensor must be trustworthy. A working loop holds the reading in the band and hides a drift from this rule, but where the box cannot hold it, an offset raises this alarm with the box in good order. VAV-0010 (neighbor-comparison drift) can point at the sensor but does not gate this rule: the host keeps evaluating it and shows both findings side by side. (4) Tick on the sample_period grid: both unit delays advance on that clock, and a host ticking faster publishes an un-advanced preview of the accumulator between sample instants. Finally, slack_k, alarm_limit_h and error_sigma are commissioning values, not portable constants — §5.1.5 says so in as many words, and until a site has set them from its own data the verdict means only what the shipped illustrative pair means. yArmedOk is the in-rule evaluability output: false means NO_EVAL, not healthy."
 points:
   - Zone_Air_Temperature_Sensor
   - Heating_Zone_Air_Temperature_Setpoint
@@ -58,7 +58,9 @@ params:
   error_sigma:
     default: 0.5
     unit: "°C"
-    description: "Normalization denominator, eq. 1's sigma-hat. NOT a measured healthy standard deviation and it cannot be one — measured healthy Temperror is identically zero (see Deviations) and division by zero is undefined. It is a FLOOR: the smallest sustained deviation the site is willing to treat as noise, in degrees. With slack_k it sets the detection floor, since nothing below slack_k × error_sigma (0.25 °C at the defaults) ever accumulates."
+    min: 0.05
+    range_basis: "A tenth of the default, just under the 0.1 °F (0.056 K) that the NIST/CEC report measured for this error (5.2.2, Table 4), so that a site can set the report's own figure."
+    description: "Normalization denominator, eq. 1's sigma-hat. The shipped value is NOT a measured healthy standard deviation: in the library's simulated zones the healthy Temperror is identically zero (see Deviations), and division by zero is undefined. It is a FLOOR: the smallest sustained deviation the site is willing to treat as noise, in degrees. With slack_k it sets the detection floor, since nothing below slack_k × error_sigma (0.25 °C at the defaults) ever accumulates. Lower it only to the scatter measured on this box without a fault, never just to make the rule more sensitive."
     cxf: sigmaK.k
   error_mean:
     default: 0.0
@@ -161,8 +163,9 @@ temperature sensor faults (§5.1.3); the direction flags split them.
    anything else.
 2. **Reheat valve fault** — `yLow` where the valve cannot open (failed
    actuator, no hot water, air-bound coil) and the zone never reaches its
-   heating setpoint; `yHigh` where it leaks or is driven open, which is
-   VAV-0003's fault seen from the temperature side rather than the valve side.
+   heating setpoint; `yHigh` where it leaks or is driven open. VAV-0003 reads the
+   valve command, so it can see only the second, and only up to 0.5 °C above the
+   cooling setpoint; VAV-0009 looks for the leak.
 3. **Zone temperature sensor drift or bad placement** — the sensor is wrong and
    the box is fine. A sensor in a supply-air stream, above a copier, or on a
    sunlit wall produces a permanent one-sided error that no repair to the box
@@ -182,7 +185,7 @@ that cost, because the cost depends entirely on which of the five diagnoses is
 true. A starved zone wastes almost nothing directly and delivers the discomfort
 the whole system exists to prevent; a zone held above its cooling setpoint by a
 leaking reheat coil is burning heat and then paying to remove it, which is
-VAV-0003's accounting. Confidence is MEDIUM rather than LOW because the method
+VAV-0009's finding. Confidence is MEDIUM rather than LOW because the method
 is not speculative — the source validated VPACC against physically injected
 faults on instrumented boxes at the Iowa Energy Center (§5.2) — and not HIGH
 because the shipped slack and alarm limits are an illustration, so the
@@ -222,8 +225,10 @@ that decides it is one of the two things the rule actually knows.
   zones, one July and one January week, healthy Temperror came back identically
   zero in both seasons. That is a fact about a well-controlled simulated
   thermostat as much as about the piecewise, and simulation noise (order 0.01-
-  0.03 °C) is cleaner than any real sensor — but it does establish that there is
-  no healthy standard deviation to divide by. So sigma ships as a documented
+  0.03 °C) is cleaner than any real sensor — but it does establish that a
+  simulation gives no healthy standard deviation to divide by. The report's four
+  real boxes gave 0.1 °F (0.056 K; §5.2.2, Table 4), which is what the smallest
+  `error_sigma` leaves room for. So sigma ships as a documented
   floor in degrees, and the consequence is stated plainly: any sustained
   deviation above `slack_k × error_sigma` accumulates without limit.
 - **`slack_k = 0.5` and `alarm_limit_h = 5` are Figure 9's illustrative pair.**
@@ -304,10 +309,10 @@ is worth recording because it was the open question for the whole family:
 DAG never sees a cycle and the block-level emit-before sort skips the cut input
 entirely. Nothing about the loop needed working around.
 
-`VAV-0010` tests for zone temperature sensor drift by neighbour comparison.
-Both rules can alarm on the same zone. VAV-0010 is omitted from `related`
-here because its role is to adjudicate the `zone_temp` input used by this
-rule (diagnosis 3).
+`VAV-0010` compares the zone with its neighbours and can point at the
+`zone_temp` sensor this rule reads (diagnosis 3). It does not gate this rule.
+When both alarm, the host shows both findings side by side, and a reference
+reading at the thermostat settles whether the sensor or the box is at fault.
 
 The family splits by error signal, not by fault: VAV-0007 accumulates airflow
 error, this card zone temperature error, VAV-0009 the reheat-coil temperature

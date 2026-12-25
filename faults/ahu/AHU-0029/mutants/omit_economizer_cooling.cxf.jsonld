@@ -169,7 +169,7 @@
       "S231:isOfDataType": {
         "@id": "S231:Integer"
       },
-      "S231:value": 3
+      "S231:value": 4
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0029.kMech.y",

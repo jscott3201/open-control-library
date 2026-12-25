@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Applies to** | AHU-0039 (supply fan proof-of-operation), PMP-0001, PMP-0002, PMP-0003, PMP-0004, PMP-0005, PMP-0006, VFD-0001, VFD-0002, VFD-0003, VFD-0004, VFD-0005 |
+| **Applies to** | AHU-0040 (supply fan fails to start), AHU-0041 (supply fan runs without a command), PMP-0001, PMP-0002, PMP-0003, PMP-0004, PMP-0005, PMP-0006, VFD-0001, VFD-0002, VFD-0003, VFD-0004, VFD-0005 |
 | **Fix complexity** | On-site service required |
 | **Typical time** | 2–4 h |
 | **Typical cost** | $200–$2,000 |
@@ -70,10 +70,15 @@ approved operating and electrical-safety procedure.
 
 ## Step 4 — Inspect hunting (VFD-0004)
 
-1. Acquire speed, process value, and setpoint together at 60 seconds or faster;
-   resample faster acquisition to the rule's legal fixed evaluator interval
-   (14.3–150 seconds at the defaults, 60 seconds recommended). Change-of-value
-   logs can hide crossings.
+1. Acquire speed, process value, and setpoint together at 60 seconds or faster, and
+   give the rule one frame every 60 seconds with `count_scale` at 15. From faster data
+   take one reading a minute, not the average of the minute. At a longer interval the
+   rule misses fast hunting: a swing of 130 seconds at a 90-second interval, and
+   everything up to 200 seconds at a 120-second one. At an interval of a few seconds
+   sensor noise counts as crossings, and a slow swing can alarm. If the site
+   cannot give 60 seconds, set `count_scale` to 900 divided by its fixed interval in
+   seconds, and check the trend by eye before you trust the verdict either way.
+   Change-of-value logs can hide crossings.
 2. If only speed hunts, inspect command, feedback, drive limits, and mechanical
    backlash. If only the process hunts, inspect its sensor and external load.
 3. If both hunt, compare phase before retuning: process movement leading speed
