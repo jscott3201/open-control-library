@@ -684,7 +684,7 @@ field that is missing has the pointer it would have.
 | --- | --- |
 | each file; nesting | 1 MiB; 8 levels |
 | `equipment`, `faults`; `serves`, `facts` of one item; rows of a fact's table, `labelled_by`; `readings.changes`; `context`, `judgements`; label intervals | 64 each; 64 each; 64 each; 256; 1,000 each; 4,096 |
-| ids, names and roles; sentences; any other string | 64; 500; 200 characters |
+| ids, names, keys and roles; sentences; any other string | 64; 500; 200 characters |
 | `duration_s`, `warmup_s`; `step_s`; frames in a case | 366 days; 1 to 3,600 s; 600,000 |
 | a trace and its replay report | those of `oce replay` at the pin; a report above 32 MiB is `report-too-large` and fails the run |
 | context times, `until_s` and `ends_s`; each `seed`; any other number | within 3,650 days of the start; 0 to 4,294,967,295; finite, at most 10⁹ in size |
@@ -692,12 +692,12 @@ field that is missing has the pointer it would have.
 
 | Error | A test proves that this is refused |
 | --- | --- |
-| `cannot-read`, `file-too-large`, `too-many`, `not-json` | a path with no file; 1 MiB and one byte, before parsing; 65 faults, 600,001 frames; broken text, a key given twice, `NaN`, nine levels |
-| `wrong-schema`, `unknown-field`, `missing-field` | another `schema`; `expected_alarms`; a context line without `known_from_s`, a recorded fault with neither `size` nor `stated_as` |
+| `cannot-read`, `file-too-large`, `too-many`, `not-json` | a path with no file, a pipe, which is not waited for; 1 MiB and one byte, before parsing; 65 faults, 600,001 frames; broken text, a key given twice, `NaN`, nine levels |
+| `wrong-schema`, `unknown-field`, `missing-field` | another `schema`; `expected_alarms`, a key of 65 characters, with the pointer of the object that holds it; a context line without `known_from_s`, a recorded fault with neither `size` nor `stated_as` |
 | `not-allowed` | a known field in the wrong place: `readings`, `source.seed` or `warmup_s` in a recorded case, `stated_as` in a simulated one, a `size` on `frozen`, `form` on `stuck`, `area` on a note, `occupied` on a booking, `unit` on a fact that is a point |
 | `plant-identity` | a simulated case with both `plant_digest` and `plant_version`, and one with neither |
 | `label-in-case` | `fault`, `state`, `basis`, `symptom` or `judgements` as a key anywhere in a case file |
-| `names-a-rule`, `names-a-person` | a rule id such as `AHU-0021` in any string of a case; `by: jane_doe`, and any other role that is not in the list |
+| `names-a-rule`, `names-a-person` | a rule id such as `AHU-0021` in any string of a case, also with a space, an underscore or another hyphen; `by: jane_doe`, and any other role that is not in the list |
 | `no-place-to-act` | a fault without `part` or `acts_on`, a simulated sensor fault without `seen_by`, `bias` on an actuator, `wrong_state` on a temperature, equipment that is not listed |
 | `overlapping-faults` | two faults on one part of one equipment item at the same time, also a dropout of `all_points` and a fault on one of the sensors |
 | `missing-unit`, `unknown-unit` | a size, fact, reading change or fix without `unit`; `parsec`, `degC`, `varies` |

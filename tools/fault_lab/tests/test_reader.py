@@ -5,9 +5,12 @@ pointer that the reader must give. `SHAPE` has the files that the JSON Schema re
 `RULES` those that only the reader refuses, so the schemas and the reader cannot drift apart.
 """
 
+import contextlib
 import copy
 import json
+import os
 import re
+import signal
 import tempfile
 import unittest
 import zoneinfo
@@ -30,6 +33,10 @@ LEFT = "late-team-left"
 STAYS = "late-team-stays"
 CASES = (HEALTHY, DAMPER, MEASURED, SILENT, LEFT, STAYS)
 DROP = object()
+PRESENT = {
+    "equipment": "ahu1", "from_s": 0, "to_s": None, "state": "present", "basis": "injected",
+    "faults": ["f1"],
+}
 
 F = "/faults/0"
 C = "/context/0"
@@ -55,6 +62,13 @@ RECORDED_FAULT = {
 }
 TABLE = {
     "by": "Speed_Sensor__Supply_Fan", "by_unit": "%", "table": [[10, 15], [50, 10]], "unit": "%",
+}
+THERMAL = {
+    "by": "Thermal_Power_Sensor", "by_unit": "tons", "table": [[0, 1], [500, 2]], "unit": "1",
+}
+ALL_SILENT = {
+    "id": "f2", "equipment": "ahu1", "part": "all_points", "acts_on": "sensor",
+    "kind": "dropout", "form": "no_answer", "seen_by": ["recorder"], "from_s": 0, "to_s": None,
 }
 HOLD = {
     "id": "c1", "kind": "hold", "area": "floor-2", "from_s": 0, "to_s": None, "by": "operator",
@@ -91,6 +105,30 @@ def notes(count):
             for n in range(count)]
 
 
+def units(count):
+    return [OTHER_UNIT | {"id": f"ahu{n}"} for n in range(1, count + 1)]
+
+
+def facts(count):
+    return {f"f{n}": {"value": 1, "unit": "1"} for n in range(count)}
+
+
+def rows(count):
+    return [[n, 1] for n in range(count)]
+
+
+def changes(count):
+    return [{"point": f"P{n}", "offset": 1, "unit": "K"} for n in range(count)]
+
+
+def findings(count):
+    return [RAISE | {"at_s": n} for n in range(count)]
+
+
+def reviewers(count):
+    return [f"reviewer-{n}" for n in range(1, count + 1)]
+
+
 def label_times(count):
     return [{"equipment": "ahu1", "from_s": n, "to_s": n + 1, "state": "unknown",
              "basis": "reviewed"} for n in range(count)]
@@ -102,19 +140,13 @@ CASE_SHAPE = (
     ("no schema", HEALTHY, {"/schema": DROP}, "wrong-schema", "/schema"),
     ("65 faults", HEALTHY, {"/faults": fault_times(65)}, "too-many", "/faults"),
     ("65 equipment items", HEALTHY,
-     {"/equipment": [OTHER_UNIT | {"id": f"ahu{n}"} for n in range(65)]}, "too-many", "/equipment"),
-    ("65 areas", HEALTHY, {"/equipment/0/serves": ["a"] * 65}, "too-many", "/equipment/0/serves"),
-    ("65 facts", HEALTHY,
-     {"/equipment/0/facts": {f"f{n}": {"value": 1, "unit": "1"} for n in range(65)}},
-     "too-many", "/equipment/0/facts"),
-    ("65 rows of a table", HEALTHY, {FACT: TABLE | {"table": [[n, 1] for n in range(65)]}},
-     "too-many", f"{FACT}/table"),
-    ("257 changes to readings", DAMPER,
-     {"/readings/changes": [{"point": f"P{n}", "offset": 1, "unit": "K"} for n in range(257)]},
-     "too-many", "/readings/changes"),
-    ("1,001 lines of context", LEFT, {"/context": notes(1001)}, "too-many", "/context"),
+     {"/equipment": units(65)}, "too-many", "/equipment"),
     ("expected alarms", HEALTHY, {"/expected_alarms": []}, "unknown-field", "/expected_alarms"),
     ("an unknown field of a fault", DAMPER, {f"{F}/cause": "wear"}, "unknown-field", f"{F}/cause"),
+    ("a field name of 65 characters", HEALTHY, {f"/clock/{'k' * 65}": 1}, "unknown-field",
+     "/clock"),
+    ("a fact name of 65 characters", HEALTHY, {"/equipment/0/facts": {"f" * 65: TABLE}},
+     "unknown-field", "/equipment/0/facts"),
     ("an unknown field with a slash", HEALTHY, {"/clock/a~1b~0c": 1}, "unknown-field",
      "/clock/a~1b~0c"),
     ("a line of context without known_from_s", LEFT, {"/context/1/known_from_s": DROP},
@@ -122,6 +154,10 @@ CASE_SHAPE = (
     ("a recorded fault with neither size nor stated_as", MEASURED,
      {"/faults": [{k: v for k, v in RECORDED_FAULT.items() if k != "stated_as"}]},
      "missing-field", f"{F}/size"),
+    ("a table without its point", HEALTHY, {FACT: {"table": [[10, 15], [50, 10]]}},
+     "missing-field", f"{FACT}/by"),
+    ("the unit of a point without the point", HEALTHY, {FACT: {"by_unit": "%"}}, "missing-field",
+     f"{FACT}/by"),
     ("a case without a clock", HEALTHY, {"/clock": DROP}, "missing-field", "/clock"),
     ("a fault without to_s", DAMPER, {f"{F}/to_s": DROP}, "missing-field", f"{F}/to_s"),
     ("a size without its value", DAMPER, {f"{F}/size/value": DROP}, "missing-field",
@@ -149,6 +185,10 @@ CASE_SHAPE = (
      "/context/2/occupied"),
     ("a unit on a fact that is a point", HEALTHY,
      {FACT: {"point": "Speed_Sensor__Supply_Fan", "unit": "%"}}, "not-allowed", f"{FACT}/unit"),
+    ("a table beside the point of a fact", HEALTHY,
+     {FACT: TABLE | {"point": "Speed_Sensor__Supply_Fan"}}, "not-allowed", f"{FACT}/by"),
+    ("a value beside the point of a fact", HEALTHY,
+     {FACT: {"value": 15, "point": "Speed_Sensor__Supply_Fan"}}, "not-allowed", f"{FACT}/value"),
     ("a value beside the table of a fact", HEALTHY, {FACT: TABLE | {"value": 15}}, "not-allowed",
      f"{FACT}/value"),
     ("both plant_digest and plant_version", HEALTHY, {"/source/plant_version": "0.7"},
@@ -175,6 +215,8 @@ CASE_SHAPE = (
     ("a fact without unit", HEALTHY, {FACT: {"value": 15}}, "missing-unit", f"{FACT}/unit"),
     ("a table without unit", HEALTHY, {FACT: {k: v for k, v in TABLE.items() if k != "unit"}},
      "missing-unit", f"{FACT}/unit"),
+    ("a point to read by and nothing else", HEALTHY, {FACT: {"by": "Speed_Sensor__Supply_Fan"}},
+     "missing-unit", f"{FACT}/by_unit"),
     ("a table without the unit of its point", HEALTHY,
      {FACT: {k: v for k, v in TABLE.items() if k != "by_unit"}}, "missing-unit", f"{FACT}/by_unit"),
     ("a change of readings without unit", DAMPER, {"/readings/changes/0/unit": DROP},
@@ -195,12 +237,18 @@ CASE_SHAPE = (
      "/offered_fix/to/value"),
     ("true with the unit %", DAMPER, {f"{F}/size/value": True}, "bad-value", f"{F}/size/value"),
     ("an id with capital letters", HEALTHY, {"/id": "Office"}, "bad-value", "/id"),
-    ("an id of 65 characters", HEALTHY, {"/id": "a" * 65}, "bad-value", "/id"),
-    ("a title of 201 characters", HEALTHY, {"/title": "a" * 201}, "bad-value", "/title"),
-    ("a sentence of 501 characters", LEFT, {"/context/1/says": "a" * 501}, "bad-value",
-     "/context/1/says"),
-    ("an area of 65 characters", HEALTHY, {"/equipment/0/serves/0": "a" * 65}, "bad-value",
-     "/equipment/0/serves/0"),
+    ("one who reads the wrong value listed twice", SILENT,
+     {f"{F}/seen_by": ["recorder", "recorder"]}, "duplicate-id", f"{F}/seen_by/1"),
+    ("nobody who reads the wrong value", SILENT, {f"{F}/seen_by": []}, "bad-value",
+     f"{F}/seen_by"),
+    ("a version that is a number", MEASURED, {"/source/version": 2}, "bad-value",
+     "/source/version"),
+    ("measured as text", MEASURED, {"/source/measured": "yes"}, "bad-value", "/source/measured"),
+    ("a file digest without its kind", MEASURED, {"/source/file_digest": "0" * 64}, "bad-value",
+     "/source/file_digest"),
+    ("a weather digest in capital letters", HEALTHY,
+     {"/source/weather_digest": "SHA256:" + "0" * 64}, "bad-value", "/source/weather_digest"),
+    ("occupied as a number", LEFT, {C: HOLD | {"occupied": 1}}, "bad-value", f"{C}/occupied"),
     ("no equipment", HEALTHY, {"/equipment": []}, "bad-value", "/equipment"),
     ("a class without its prefix", HEALTHY, {"/equipment/0/class": "Chiller"}, "bad-value",
      "/equipment/0/class"),
@@ -211,19 +259,6 @@ CASE_SHAPE = (
     ("a row of three numbers", HEALTHY, {FACT: TABLE | {"table": [[10, 15, 1], [50, 10]]}},
      "too-many", f"{FACT}/table/0"),
     ("a table of states", HEALTHY, {FACT: TABLE | {"unit": "bool"}}, "bad-value", f"{FACT}/unit"),
-    ("a step of 3,601 s", HEALTHY, {"/clock/step_s": 3601}, "bad-value", "/clock/step_s"),
-    ("a step of 0 s", HEALTHY, {"/clock/step_s": 0}, "bad-value", "/clock/step_s"),
-    ("367 days", HEALTHY, {"/clock/duration_s": 367 * 86400}, "bad-value", "/clock/duration_s"),
-    ("a warm-up of 367 days", HEALTHY, {"/source/warmup_s": 367 * 86400}, "bad-value",
-     "/source/warmup_s"),
-    ("a seed below 0", HEALTHY, {"/source/seed": -1}, "bad-value", "/source/seed"),
-    ("a seed of 2^32", HEALTHY, {"/source/seed": 2**32}, "bad-value", "/source/seed"),
-    ("a number above 10^9", DAMPER, {"/readings/changes/0/offset": 1.1e9}, "bad-value",
-     "/readings/changes/0/offset"),
-    ("noise below 0", DAMPER, {"/readings/changes/0/noise_sd": -0.1}, "bad-value",
-     "/readings/changes/0/noise_sd"),
-    ("context more than 3,650 days away", LEFT, {f"{C}/from_s": -3650 * 86400 - 1}, "bad-value",
-     f"{C}/from_s"),
     ("an unknown kind of context", LEFT, {f"{C}/kind": "email"}, "bad-value", f"{C}/kind"),
     ("an unknown kind of fault", DAMPER, {f"{F}/kind": "tired"}, "bad-value", f"{F}/kind"),
     ("an unknown kind of source", HEALTHY, {"/source/kind": "guessed"}, "bad-value",
@@ -231,6 +266,12 @@ CASE_SHAPE = (
     ("a fault that is no object", DAMPER, {F: 3}, "bad-value", F),
     ("a start with an offset", HEALTHY, {"/clock/start": "2027-07-13T00:00:00Z"}, "bad-value",
      "/clock/start"),
+    ("a start without its zeros", HEALTHY, {"/clock/start": "2027-7-13T00:00:00"}, "bad-value",
+     "/clock/start"),
+    ("a fix offered before the case", LEFT, {"/offered_fix/offered_from_s": -1}, "bad-interval",
+     "/offered_fix/offered_from_s"),
+    ("a role of 65 characters", LEFT, {"/context/1/by": "person-" + "1" * 58}, "names-a-person",
+     "/context/1/by"),
     ("a fault that starts before the case", DAMPER, {f"{F}/from_s": -1}, "bad-interval",
      f"{F}/from_s"),
 )
@@ -245,6 +286,8 @@ CASE_RULES = (
      "label-in-case", "/equipment/0/facts/basis"),
     ("a rule in the title", HEALTHY, {"/title": "A day for AHU-0021"}, "names-a-rule", "/title"),
     ("a rule in the id", HEALTHY, {"/id": "ahu-0021-day"}, "names-a-rule", "/id"),
+    ("a rule as the name of a fact", HEALTHY, {"/equipment/0/facts": {"vfd_0004": TABLE}},
+     "names-a-rule", "/equipment/0/facts/vfd_0004"),
     ("a rule in a note", LEFT, {"/context/1/says": "Expect TOWER-0008."}, "names-a-rule",
      "/context/1/says"),
     ("a simulated sensor fault without seen_by", SILENT, {f"{F}/seen_by": DROP}, "no-place-to-act",
@@ -264,8 +307,9 @@ CASE_RULES = (
      "/faults/1"),
     ("a silent device and a fault on one of its sensors", SILENT,
      {"/faults/1": SENSOR | {"id": "f2", "to_s": 36001}}, "overlapping-faults", "/faults/1"),
+    ("a fault on a sensor and then a silent device", DAMPER, {F: SENSOR, "/faults/1": ALL_SILENT},
+     "overlapping-faults", "/faults/1"),
     ("a position in kW", DAMPER, {f"{F}/size/unit": "kW"}, "bad-value", f"{F}/size/unit"),
-    ("a position of 101 %", DAMPER, {f"{F}/size/value": 101}, "bad-value", f"{F}/size/value"),
     ("a bias in the wrong unit", DAMPER, {F: SENSOR | {"size": {"value": 2, "unit": "%"}}},
      "bad-value", f"{F}/size/unit"),
     ("a bias of a temperature in °C", DAMPER, {F: SENSOR | {"size": {"value": 2, "unit": "°C"}}},
@@ -277,6 +321,16 @@ CASE_RULES = (
     ("a fan command that is held at a number", DAMPER,
      {F: CONTROL | {"kind": "overridden", "part": "Start_Stop_Command__Supply_Fan",
                     "size": {"value": 1, "unit": "1"}}}, "bad-value", f"{F}/size/unit"),
+    ("a change of a temperature in °C", DAMPER, {"/readings/changes/0/unit": "°C"}, "bad-value",
+     "/readings/changes/0/unit"),
+    ("the thermal power of a chiller in the unit of a boiler", HEALTHY,
+     {"/equipment/0/class": "brick:Chiller", FACT: THERMAL | {"by_unit": "kW"}}, "bad-value",
+     f"{FACT}/by_unit"),
+    ("the thermal power of another item in °C", HEALTHY, {FACT: THERMAL | {"by_unit": "°C"}},
+     "bad-value", f"{FACT}/by_unit"),
+    ("a unit for each hour on a point of varying unit", DAMPER,
+     {F: SENSOR | {"part": "Sensor__primary", "size": {"value": 1, "unit": "kPa/h"}}},
+     "bad-value", f"{F}/size/unit"),
     ("a change of readings in the wrong unit", DAMPER, {"/readings/changes/0/unit": "Pa"},
      "bad-value", "/readings/changes/0/unit"),
     ("a fix in the wrong unit", LEFT, {"/offered_fix/to": {"value": 20, "unit": "%"}}, "bad-value",
@@ -321,6 +375,8 @@ CASE_RULES = (
      "bad-value", "/clock/start"),
     ("a day that is not in the calendar", HEALTHY, {"/clock/start": "2027-02-29T00:00:00"},
      "bad-value", "/clock/start"),
+    ("a start at the beginning of the calendar", HEALTHY, {"/clock/start": "0001-01-01T00:00:00"},
+     "bad-value", "/clock/start"),
     ("a start at the end of the calendar", HEALTHY, {"/clock/start": "9999-12-31T00:00:00"},
      "bad-value", "/clock/start"),
     ("a fault that ends when it starts", DAMPER, {f"{F}/from_s": 60, f"{F}/to_s": 60},
@@ -329,6 +385,8 @@ CASE_RULES = (
      f"{F}/to_s"),
     ("a fault that starts at the end of the case", DAMPER, {f"{F}/from_s": 86400}, "bad-interval",
      f"{F}/from_s"),
+    ("a schedule that starts 3,650 days after the start", LEFT,
+     {f"{C}/from_s": 3650 * 86400, f"{C}/to_s": None}, "bad-interval", f"{C}/from_s"),
     ("a booking that ends when it starts", STAYS, {"/context/2/to_s": 7200}, "bad-interval",
      "/context/2/to_s"),
     ("a fix withdrawn when it is offered", LEFT, {"/offered_fix/until_s": 12000}, "bad-interval",
@@ -364,8 +422,23 @@ LABEL_SHAPE = (
     ("a case file in place of labels", HEALTHY, {"/schema": reader.CASE_SCHEMA}, "wrong-schema",
      "/schema"),
     ("4,097 label intervals", HEALTHY, {"/fault": label_times(4097)}, "too-many", "/fault"),
-    ("1,001 judgements", LEFT, {"/judgements": [RAISE | {"at_s": n} for n in range(1001)]},
-     "too-many", "/judgements"),
+    ("a field name of 65 characters", HEALTHY, {f"/fault/0/{'k' * 65}": 1}, "unknown-field",
+     "/fault/0"),
+    ("a topic that is a list", HEALTHY, {"/topic": ["fan"]}, "bad-value", "/topic"),
+    ("visible as text", DAMPER, {"/fault/0/symptom/visible": "yes"}, "bad-value",
+     "/fault/0/symptom/visible"),
+    ("a measure that is empty", DAMPER, {"/fault/0/symptom/measure": ""}, "bad-value",
+     "/fault/0/symptom/measure"),
+    ("agreed as text", LEFT, {J: RAISE | {"agreed": "yes"}}, "bad-value", f"{J}/agreed"),
+    ("no reviewer", LEFT, {f"{J}/labelled_by": []}, "bad-value", f"{J}/labelled_by"),
+    ("if_applied with another word", LEFT, {f"{J}/if_applied": "good"}, "bad-value",
+     f"{J}/if_applied"),
+    ("a symptom that is a state", DAMPER, {"/fault/0/symptom/unit": "bool"}, "bad-value",
+     "/fault/0/symptom/unit"),
+    ("65 faults in one label", DAMPER, {"/fault/0/faults": [f"f{n}" for n in range(65)]},
+     "too-many", "/fault/0/faults"),
+    ("a label that starts before the case", HEALTHY, {"/fault/0/from_s": -1}, "bad-interval",
+     "/fault/0/from_s"),
     ("an unknown field", HEALTHY, {"/fault/0/rule": "x"}, "unknown-field", "/fault/0/rule"),
     ("neither fault nor judgements", HEALTHY, {"/fault": DROP}, "missing-field", "/fault"),
     ("a label without a basis", HEALTHY, {"/fault/0/basis": DROP}, "missing-field",
@@ -380,14 +453,18 @@ LABEL_SHAPE = (
      "/case_digest"),
     ("a state that is not known", HEALTHY, {"/fault/0/state": "maybe"}, "bad-value",
      "/fault/0/state"),
-    ("a figure that is text", DAMPER, {"/fault/0/symptom/healthy": "low"}, "bad-value",
+    ("a healthy figure that is text", DAMPER, {"/fault/0/symptom/healthy": "low"}, "bad-value",
      "/fault/0/symptom/healthy"),
+    ("a faulted figure that is text", DAMPER, {"/fault/0/symptom/faulted": "low"}, "bad-value",
+     "/fault/0/symptom/faulted"),
     ("a fix answered with raise", LEFT, {f"{J}/answer": "raise"}, "bad-value", f"{J}/answer"),
     ("a finding that needs permission", LEFT,
      {J: RAISE | {"answer": "ask", "ask_for": "Who?", "ask_because": "needs_permission"}},
      "bad-value", f"{J}/ask_because"),
     ("faults with the state absent", HEALTHY, {"/fault/0/faults": ["f1"]}, "not-allowed",
      "/fault/0/faults"),
+    ("a symptom with the state unknown", DAMPER, {"/fault/0/state": "unknown",
+     "/fault/0/faults": DROP}, "not-allowed", "/fault/0/symptom"),
     ("ask_for with the answer apply", LEFT, {"/judgements/1/ask_for": "Who?"}, "not-allowed",
      "/judgements/1/ask_for"),
     ("if_applied with the answer apply", LEFT, {"/judgements/1/if_applied": "harm"}, "not-allowed",
@@ -423,6 +500,8 @@ LABEL_RULES = (
      "label-conflict", "/fault/0/basis"),
     ("present that begins after the fault", SILENT, {"/fault/1/from_s": 36060}, "label-conflict",
      "/fault"),
+    ("present with a gap in the time of the fault", DAMPER,
+     {"/fault/0/to_s": 600, "/fault/1": PRESENT | {"from_s": 660}}, "label-conflict", "/fault"),
     ("present that begins before the fault", SILENT,
      {"/fault/0/to_s": 35940, "/fault/1/from_s": 35940}, "label-conflict", "/fault"),
     ("a fault without a label", SILENT, {"/fault/1": DROP}, "label-conflict", "/fault"),
@@ -449,6 +528,12 @@ ACCEPTED = (
     ("a fact that is a point", HEALTHY, {FACT: {"point": "Speed_Sensor__Supply_Fan"}}),
     ("a fact that is a table", HEALTHY, {FACT: TABLE}),
     ("a table by a point that no dictionary has", HEALTHY, {FACT: TABLE | {"by": "Magic_Sensor"}}),
+    ("the thermal power of a chiller in its unit", HEALTHY,
+     {"/equipment/0/class": "brick:Chiller", FACT: THERMAL}),
+    ("the thermal power of another item in either unit", HEALTHY,
+     {FACT: THERMAL, "/equipment/0/facts/maximum": THERMAL | {"by_unit": "kW"}}),
+    ("a bias of a point of varying unit", DAMPER,
+     {F: SENSOR | {"part": "Sensor__primary", "size": {"value": 2, "unit": "kPa"}}}),
     ("a fact that is a state", HEALTHY, {FACT: {"value": True, "unit": "bool"}}),
     ("a fact with a design unit", HEALTHY, {FACT: {"value": 0.6, "unit": "kW/ton per °C"}}),
     ("a plant with a version and a type of day", HEALTHY,
@@ -470,6 +555,25 @@ ACCEPTED = (
                    "size": {"value": False, "unit": "bool"}}}),
     ("a setpoint that is held in °C", DAMPER,
      {F: CONTROL | {"kind": "overridden", "size": {"value": 13, "unit": "°C"}}}),
+    ("a bias of a point whose dictionary says degC", DAMPER,
+     {F: SENSOR | {"part": "Leaving_Chilled_Water_Temperature_Sensor"}}),
+    ("a dropout that the controller marks as a fault", SILENT, {f"{F}/form": "fault_flag"}),
+    *((f"words in a line of context, {kind}", LEFT,
+       {C: HOLD | {"kind": kind, "says": "Words."} | ({"occupied": False} if occupied else {})})
+      for kind, occupied in (("schedule", False), ("booking", False), ("hold", False),
+                             ("calendar_exception", True), ("override", True))),
+    ("a silent device and a stuck damper", SILENT, {"/faults/1": STUCK}),
+    ("a stuck damper and a silent device", DAMPER,
+     {"/faults/1": ALL_SILENT}),
+    ("two sensors that are wrong at a time", DAMPER,
+     {F: SENSOR, "/faults/1": SENSOR | {"id": "f2", "part": "Return_Air_Temperature_Sensor"}}),
+    ("a fault on the part before that of an earlier entry", DAMPER,
+     {f"{F}/from_s": 60, "/faults/1": STUCK | {"to_s": 60}}),
+    ("a change of readings that is only noise", DAMPER, {"/readings/changes/0/offset": DROP}),
+    ("a fix offered from the start", LEFT, {"/offered_fix/offered_from_s": 0}),
+    ("a fix offered in the last second", LEFT, {"/offered_fix/offered_from_s": 28_799}),
+    ("a role of 64 characters", LEFT, {"/context/1/by": "person-" + "1" * 57}),
+    ("600,000 frames", HEALTHY, {"/clock/duration_s": 600_000, "/clock/step_s": 1}),
     ("a fault that starts when another on the part ends", DAMPER,
      {f"{F}/to_s": 60,
       "/faults/1": STUCK | {"kind": "slow", "size": {"value": 600, "unit": "s"}, "from_s": 60}}),
@@ -483,11 +587,87 @@ ACCEPTED = (
     ("the hour after the clocks skip one", HEALTHY, {"/clock/start": "2027-03-14T03:00:00"}),
     ("the hour after one that comes twice", HEALTHY, {"/clock/start": "2027-11-07T02:00:00"}),
     ("brackets inside text", HEALTHY, {"/title": "[" * 60 + '"\\' + "{" * 60}),
+    ("a fact name of 64 characters", HEALTHY, {"/equipment/0/facts": {"f" * 64: TABLE}}),
     ("64 faults", HEALTHY, {"/faults": fault_times(64)}),
-    ("1,000 lines of context", HEALTHY, {"/context": notes(1000)}),
-    ("600,000 frames", HEALTHY, {"/clock/duration_s": 600_000, "/clock/step_s": 1}),
-    ("names, text and sentences at their limits", LEFT,
-     {"/title": "a" * 200, "/context/1/says": "a" * 500, "/equipment/0/serves/0": "a" * 64}),
+)
+DAYS = 86_400
+FAR = 3_650 * DAYS
+NAMES = ("a" * 64,), ("a" * 65, "", 1)
+TEXTS = ("a" * 200,), ("a" * 201, "", 1)
+SENTENCES = ("a" * 500,), ("a" * 501, "", 1)
+SEEDS = (0, 2**32 - 1), (-1, 2**32, 1.0)
+AWAY = (-FAR, FAR), (-FAR - 1, FAR + 1)
+LATER = (FAR,), (FAR + 1,)
+NUMBERS = (-1e9, 1e9), (-1e9 - 1, 1e9 + 1)
+SHARES = (0, 100), (-0.1, 100.1)
+FROM_ZERO = (0, 1e9), (-0.1, 1e9 + 1)
+# The bounds of the note: a worked case, its edits, a pointer, then the values at the limits, which
+# are accepted, and those beyond them, which are refused at that pointer. All with `bad-value`,
+# and a list that is too long with `too-many`.
+CASE_BOUNDS = (
+    (HEALTHY, {}, "/equipment", (units(64),), (units(65),)),
+    (HEALTHY, {}, "/equipment/0/serves", (["a"] * 64,), (["a"] * 65,)),
+    (HEALTHY, {}, "/equipment/0/facts", (facts(64),), (facts(65),)),
+    (HEALTHY, {FACT: TABLE}, f"{FACT}/table", (rows(2), rows(64)), (rows(65),)),
+    (DAMPER, {}, "/readings/changes", (changes(256),), (changes(257),)),
+    (HEALTHY, {}, "/context", (notes(1000),), (notes(1001),)),
+    (HEALTHY, {}, "/id", *NAMES),
+    (HEALTHY, {}, "/equipment/0/id", *NAMES),
+    (HEALTHY, {}, "/equipment/0/class", ("oco:" + "A" * 60,), ("oco:" + "A" * 61,)),
+    (HEALTHY, {}, "/equipment/0/serves/0", *NAMES),
+    (HEALTHY, {}, "/source/plant", *NAMES),
+    (HEALTHY, {}, "/source/weather", *NAMES),
+    (DAMPER, {}, f"{F}/id", *NAMES),
+    (DAMPER, {}, f"{F}/part", ("A" * 64,), ("A" * 65,)),
+    (DAMPER, {F: SENSOR}, f"{F}/part", ("A" * 64,), ("A" * 65,)),
+    (LEFT, {}, f"{C}/area", *NAMES),
+    (LEFT, {}, "/context/1/id", *NAMES),
+    (LEFT, {}, "/context/1/says", *SENTENCES),
+    (HEALTHY, {}, "/title", *TEXTS),
+    (HEALTHY, {"/source/plant_digest": DROP}, "/source/plant_version", *TEXTS),
+    (MEASURED, {}, "/source/version", *TEXTS),
+    (MEASURED, {}, "/source/licence", *TEXTS),
+    (MEASURED, {}, "/source/dataset", ("https://" + "a" * 192,), ("https://" + "a" * 193,)),
+    (MEASURED, {"/faults": [RECORDED_FAULT]}, f"{F}/stated_as", *TEXTS),
+    (HEALTHY, {"/clock/step_s": 3600}, "/clock/duration_s", (3600, 366 * DAYS),
+     (0, 366 * DAYS + 3600)),
+    (HEALTHY, {"/clock/step_s": 1}, "/clock/duration_s", (1,), (0,)),
+    (HEALTHY, {}, "/clock/step_s", (1, 3600), (0, 3601)),
+    (HEALTHY, {}, "/source/warmup_s", (0, 366 * DAYS), (-1, 366 * DAYS + 1)),
+    (HEALTHY, {}, "/source/seed", *SEEDS),
+    (DAMPER, {}, "/readings/seed", *SEEDS),
+    (DAMPER, {F: SENSOR | {"kind": "noise"}}, f"{F}/seed", *SEEDS),
+    (LEFT, {}, f"{C}/from_s", (-FAR,), (-FAR - 1,)),
+    (LEFT, {}, f"{C}/to_s", *LATER),
+    (LEFT, {}, "/context/1/known_from_s", *AWAY),
+    (LEFT, {}, "/offered_fix/until_s", *LATER),
+    (LEFT, {}, "/offered_fix/ends_s", *LATER),
+    (HEALTHY, {FACT: {"value": 1, "unit": "1"}}, f"{FACT}/value", *NUMBERS),
+    (HEALTHY, {FACT: TABLE}, f"{FACT}/table/0/0", (-1e9,), (-1.1e9,)),
+    (HEALTHY, {FACT: TABLE}, f"{FACT}/table/0/1", *NUMBERS),
+    (DAMPER, {}, "/readings/changes/0/offset", *NUMBERS),
+    (DAMPER, {}, "/readings/changes/0/noise_sd", *FROM_ZERO),
+    *((DAMPER, {f"{F}/kind": kind}, f"{F}/size/value", *SHARES)
+      for kind in ("stuck", "limited", "leaking")),
+    *((DAMPER, {F: STUCK | {"part": "Coil", "acts_on": "component", "kind": kind}},
+       f"{F}/size/value", *SHARES) for kind in ("fouled", "lost_capacity")),
+    (DAMPER, {F: STUCK | {"kind": "slow", "size": {"value": 1, "unit": "s"}}}, f"{F}/size/value",
+     *FROM_ZERO),
+    (DAMPER, {F: SENSOR | {"kind": "noise", "seed": 1}}, f"{F}/size/value", *FROM_ZERO),
+    (DAMPER, {F: CONTROL | {"kind": "hunting", "size": {"value": 1, "unit": "1"}}},
+     f"{F}/size/value", *FROM_ZERO),
+    (DAMPER, {F: SENSOR}, f"{F}/size/value", *NUMBERS),
+)
+LABEL_BOUNDS = (
+    (LEFT, {}, "/judgements", (findings(1000),), (findings(1001),)),
+    (LEFT, {}, f"{J}/labelled_by", (reviewers(64),), (reviewers(65),)),
+    (HEALTHY, {}, "/topic", *NAMES),
+    (LEFT, {}, f"{J}/because", *SENTENCES),
+    (LEFT, {}, f"{J}/ask_for", *SENTENCES),
+    (DAMPER, {}, "/fault/0/symptom/measure", *TEXTS),
+    (DAMPER, {}, "/fault/0/symptom/healthy", *NUMBERS),
+    (DAMPER, {}, "/fault/0/symptom/faulted", *NUMBERS),
+    (LEFT, {J: RAISE}, f"{J}/at_s", (0, 28_799), (-1, 28_800)),
 )
 
 
@@ -561,7 +741,22 @@ class ReaderTest(unittest.TestCase):
             self.assertNotIn(str(self.folder), message)
         self.assertTrue(str(error).isprintable())
         self.assertLess(len(str(error)), 900)
+        self.assertLessEqual(len(error.pointer), 8 * 129)  # eight keys of 64 characters like `~`
+        self.assertLess(len(error.expected), 500)
         return error
+
+    @contextlib.contextmanager
+    def alarm(self, seconds=5):
+        """Fail when the body waits, and do not hang the suite."""
+        def ring(*_):
+            raise AssertionError(f"still waiting after {seconds} s")
+        before = signal.signal(signal.SIGALRM, ring)
+        signal.alarm(seconds)
+        try:
+            yield
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, before)
 
 
 class RefusalTests(ReaderTest):
@@ -583,7 +778,63 @@ class RefusalTests(ReaderTest):
                     document = edited(example(name, "labels"), edits)
                     self.assertEqual(schema_accepts("case-labels", document), not shape)
 
+    def test_each_bound_holds_at_its_limit_and_not_beyond_it(self):
+        for schema, kind, read, bounds in (
+            ("fault-case", "case", self.case, CASE_BOUNDS),
+            ("case-labels", "labels", self.labels, LABEL_BOUNDS),
+        ):
+            for name, edits, pointer, limits, beyond in bounds:
+                for value in limits:
+                    now = {**edits, pointer: value}
+                    with self.subTest(pointer, edits=edits, limit=str(value)[:80]):
+                        read(name, now)
+                        self.assertTrue(schema_accepts(schema, edited(example(name, kind), now)))
+                for value in beyond:
+                    with self.subTest(pointer, edits=edits, beyond=str(value)[:80]):
+                        error = self.refused(read, name, {**edits, pointer: value})
+                        expected = "too-many" if isinstance(value, (list, dict)) else "bad-value"
+                        self.assertEqual((error.name, error.pointer), (expected, pointer), error)
+
+    def test_a_long_key_is_refused_before_anything_below_it_is_read(self):
+        inside = {"a": "AHU-0021", "b": {"fault": 1}, "k" * 65: 0}
+        for what, document, pointer in (
+            ("at the top", inside, ""),
+            ("over a list", {"k" * 65: ["AHU-0021"]}, ""),
+            ("below", {"clock": [inside]}, "/clock/0"),
+            ("of the greatest file", {"😀" + "k" * 520_000: [0] * 170_000}, ""),
+        ):
+            with self.subTest(what):
+                document = {"schema": reader.CASE_SCHEMA} | document
+                error = self.refused(read_case, self.write("x.case.json", document))
+                self.assertEqual((error.name, error.pointer), ("unknown-field", pointer))
+
+    def test_a_pointer_is_built_only_for_an_error(self):
+        """The time for a file must not grow with its items times the length of their pointers."""
+        document = {"schema": reader.CASE_SCHEMA, "a": {"b": [0] * 50_000 + ["AHU-0021"]}}
+        with mock.patch.object(reader, "_at", wraps=reader._at) as at:
+            error = self.refused(read_case, self.write("x.case.json", document))
+        self.assertEqual((error.name, error.pointer), ("names-a-rule", "/a/b/50000"))
+        self.assertEqual(at.call_count, 3)
+
+    def test_the_longest_pointer_is_that_of_eight_escaped_keys(self):
+        document = "AHU-0021"
+        for _ in range(8):
+            document = {"~" * 64: document}
+        document["schema"] = reader.CASE_SCHEMA
+        error = self.refused(read_case, self.write("x.case.json", document))
+        self.assertEqual((error.name, error.pointer), ("names-a-rule", ("/" + "~0" * 64) * 8))
+
+    def test_a_rule_id_is_found_with_any_mark_before_its_number(self):
+        marks = (0x20, 0x2D, 0x5F, *range(0x2010, 0x2016), 0x2043, 0x2212, 0xFE58, 0xFE63, 0xFF0D)
+        for mark in map(chr, marks):
+            for text in (f"AHU{mark}0021", f"ahu{mark}0021", f"See VAV{mark}2101."):
+                with self.subTest(ascii(text)):
+                    error = self.refused(self.case, HEALTHY, {"/title": text})
+                    self.assertEqual((error.name, error.pointer), ("names-a-rule", "/title"))
+            self.case(HEALTHY, {"/title": f"The unit vav{mark}2101"})
+
     def test_text_that_is_not_the_json_of_an_object_is_refused(self):
+        nine = b"[" * 9 + b"]" * 9
         for what, content in (
             ("broken text", b'{"schema": '),
             ("nothing", b""),
@@ -593,8 +844,11 @@ class RefusalTests(ReaderTest):
             ("a long key given twice", b'{"%b": 1, "%b": 1}' % ((b"k" * 9000,) * 2)),
             ("NaN", b'{"a": NaN}'),
             ("an infinity", b'{"a": -Infinity}'),
-            ("nine levels", b"[" * 9 + b"]" * 9),
+            ("nine levels", nine),
             ("very many levels", b'{"a":' * 150_000),
+            ("nine levels after closed ones", b'{"a": [' + b"[], " * 9 + nine + b"]}"),
+            ("nine levels after an escaped quote", b'{"a\\"": ' + nine + b"}"),
+            ("nine levels after a text of no characters", b'{"": ' + nine + b"}"),
             ("another encoding", '{"a": "°C"}'.encode("latin-1")),
             ("a byte order mark", b"\xef\xbb\xbf{}"),
         ):
@@ -630,8 +884,67 @@ class RefusalTests(ReaderTest):
         parse.assert_not_called()
 
     def test_a_path_that_is_no_file_is_refused_without_the_path(self):
-        for path in (self.folder / "none.case.json", self.folder):
-            self.assertEqual(self.refused(read_case, path).name, "cannot-read")
+        zeros = self.folder / "zeros.case.json"
+        zeros.symlink_to("/dev/zero")
+        for path in (self.folder / "none.case.json", self.folder, zeros,
+                     f"{self.folder}/a\0b.case.json", f"{self.folder}/a\ud800.case.json"):
+            with self.subTest(ascii(path)):
+                self.assertEqual(self.refused(read_case, path).name, "cannot-read")
+
+    def test_a_pipe_is_refused_and_never_waited_for(self):
+        opened = len(os.listdir("/dev/fd"))
+        pipe = self.folder / f"{HEALTHY}.case.json"
+        os.mkfifo(pipe)
+        with self.alarm():
+            self.assertEqual(self.refused(read_case, pipe).name, "cannot-read")
+            labels = self.folder / f"{HEALTHY}.labels.json"
+            os.mkfifo(labels)
+            case = read_case(EXAMPLES / f"{HEALTHY}.case.json")
+            self.assertEqual(self.refused(read_labels, labels, case).name, "cannot-read")
+        self.assertEqual(len(os.listdir("/dev/fd")), opened)
+
+    def test_a_message_has_the_file_the_error_the_field_and_what_was_expected(self):
+        sensor = SENSOR | {"kind": "wrong_state", "size": {"value": True, "unit": "bool"}}
+        no_size = {key: value for key, value in STUCK.items() if key != "size"}
+        for name, edits, message in (
+            (HEALTHY, {"/title": DROP}, "missing-field at /title: expected the field title"),
+            (HEALTHY, {f"/{'k' * 65}": 1}, "unknown-field in the file as a whole: expected"
+             " field names of at most 64 characters"),
+            (HEALTHY, {"/clock/a\nb": 1}, "unknown-field at '/clock/a\\nb': expected one of start,"
+             " timezone, duration_s, step_s"),
+            (DAMPER, {F: sensor},
+             f"no-place-to-act at {F}/part: expected a point that is a state, for wrong_state"),
+            (DAMPER, {F: no_size}, f"missing-field at {F}/size: expected a size"),
+            (MEASURED, {"/faults": [no_size]}, f"missing-field at {F}/size: expected a size,"
+             " or stated_as with the words of the dataset"),
+        ):
+            with self.subTest(message):
+                error = self.refused(self.case, name, edits)
+                self.assertEqual(str(error), f"{name}.case.json: {message}")
+        in_case = self.refused(self.case, LEFT, {"/context/1/by": "jane"})
+        in_labels = self.refused(self.labels, LEFT, {f"{J}/labelled_by/0": "jane"})
+        roles = ", ".join(reader.ROLES)
+        self.assertEqual(in_case.expected, f"a role: {roles}, person-<n>, reviewer-<n>")
+        self.assertEqual(in_labels.expected, f"{in_case.expected}, model-<n>")
+
+    @contextlib.contextmanager
+    def time_zones(self, *zones):
+        """A machine that has data for these."""
+        reader._time_zones.cache_clear()
+        self.addCleanup(reader._time_zones.cache_clear)
+        with mock.patch.object(reader.zoneinfo, "available_timezones", return_value=set(zones)):
+            yield
+
+    def test_the_zone_of_the_machine_and_the_empty_zone_are_refused(self):
+        with self.time_zones("UTC", "localtime", "Factory"):
+            self.case(HEALTHY, {"/clock/timezone": "UTC"})
+            for zone in ("localtime", "Factory"):
+                error = self.refused(self.case, HEALTHY, {"/clock/timezone": zone})
+                self.assertEqual((error.name, error.pointer), ("bad-value", "/clock/timezone"))
+
+    def test_a_machine_without_time_zone_data_does_not_refuse_the_case_for_it(self):
+        with self.time_zones(), self.assertRaisesRegex(RuntimeError, "no time zone data"):
+            self.case(HEALTHY)
 
     def test_the_file_has_the_name_of_the_case(self):
         document = example(HEALTHY)
@@ -746,6 +1059,15 @@ class AcceptanceTests(ReaderTest):
              {J: RAISE | {"agreed": True, "labelled_by": ["reviewer-1", "person-2", "model-1"]}}),
             ("a reviewed simulation", DAMPER, {"/fault/0/basis": "reviewed"}),
             ("4,096 label intervals", HEALTHY, {"/fault": label_times(4096)}),
+            ("a finding to leave alone", HEALTHY,
+             {"/judgements": [RAISE | {"answer": "leave_alone"}]}),
+            ("a finding that needs a fact", HEALTHY,
+             {"/judgements": [RAISE | {"answer": "ask", "ask_for": "Who?",
+                                       "ask_because": "missing_fact"}]}),
+            ("a fix to leave alone", LEFT,
+             {J: RAISE | {"at_s": 12_000, "question": "apply_offered_fix", "answer": "leave_alone",
+                          "if_applied": "needless"}}),
+            ("a fix that needs permission", LEFT, {f"{J}/ask_because": "needs_permission"}),
             ("two questions at one time", LEFT, {"/judgements/1": RAISE | {"at_s": 12000}}),
         ):
             with self.subTest(what):
@@ -870,6 +1192,19 @@ class ViewTests(ReaderTest):
                               (13_200, {"c1": True, "c2": False, "c3": True})):
             context = seen_at(case, t_s)["context"]
             self.assertEqual({line["id"]: line["in_force"] for line in context}, expected)
+
+    def test_a_replaced_line_stays_out_of_force_when_others_become_known(self):
+        case = self.case(LEFT, {
+            "/context/1/replaces": "c1",
+            "/context/3": HOLD | {"id": "c4", "known_from_s": 14_000, "replaces": "c3"},
+            "/context/4": HOLD | {"id": "c5", "known_from_s": 15_000},
+        })
+        in_force = [[line["in_force"] for line in seen_at(case, t_s)["context"]]
+                    for t_s in (8_999, 9_000, 13_200, 14_000, 15_000)]
+        self.assertEqual(in_force, [
+            [True], [False, True], [False, True, True], [False, True, False, True],
+            [False, True, False, True, True],
+        ])
 
     def test_a_hold_without_occupied_reads_not_stated(self):
         for kind in ("hold", "override"):

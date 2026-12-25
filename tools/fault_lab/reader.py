@@ -7,12 +7,12 @@ bounds and the errors that this module enforces.
     labels = read_labels("late-team-left.labels.json", case)
     view = seen_at(case, 12000)
 
-A case file comes from outside. The reader opens the file it is given and nothing that the file
-names: no plant, dataset, weather or address. It looks at the size before it parses, and at the
-nesting before the parser recurses. It stops at the first problem with a `CaseError`: one of the
-names in `ERRORS`, the JSON Pointer of the field, and what was expected. A field that is missing has
-the pointer it would have. Besides the two files it reads the library's point dictionaries, for
-units, and the time zone data of the machine.
+A case file comes from outside. The reader opens the file it is given, if it is a regular file, and
+nothing that the file names: no plant, dataset, weather or address. It looks at the size before it
+parses, and at the nesting before the parser recurses. It stops at the first problem with a
+`CaseError`: one of the names in `ERRORS`, the JSON Pointer of the field, and what was expected. A
+field that is missing has the pointer it would have. Besides the two files it reads the library's
+point dictionaries, for units, and the time zone data of the machine.
 """
 
 from __future__ import annotations
@@ -22,26 +22,23 @@ import functools
 import hashlib
 import json
 import math
+import os
 import re
-import sys
+import stat
 import zoneinfo
-from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, NamedTuple, NoReturn
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools.point_resolution import (  # noqa: E402
+from tools.point_resolution import (
     POINT_NAME,
     load_point_corpus,
     object_without_duplicates,
     reject_nonfinite,
 )
 
+ROOT = Path(__file__).resolve().parents[2]
 CASE_SCHEMA = "ocl/fault-case/v1"
 LABELS_SCHEMA = "ocl/case-labels/v1"
 ERRORS = (
@@ -161,9 +158,11 @@ RULE_FAMILIES = (
     "AHU", "CHW", "ERV", "FCU", "FPB", "HP", "HW", "HX", "PMP", "RTU", "SYS", "TOWER", "VAV", "VFD",
 )
 _FAMILY = "|".join(RULE_FAMILIES)
+# Between the family and the number of a rule id: a space, an underscore, any hyphen, dash or minus.
+_MARK = r"[ _\-\u2010-\u2015\u2043\u2212\ufe58\ufe63\uff0d]"
 # A rule id. In small letters only one that begins with 0, because `vav-2101` is a unit's name.
 _RULE_ID = re.compile(
-    rf"(?<![A-Za-z0-9])(?:(?:{_FAMILY})-[0-9]{{4}}|(?i:{_FAMILY})-0[0-9]{{3}})(?![0-9])"
+    rf"(?<![A-Za-z0-9])(?:(?:{_FAMILY}){_MARK}[0-9]{{4}}|(?i:{_FAMILY}){_MARK}0[0-9]{{3}})(?![0-9])"
 )
 _ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _FACT = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*")
@@ -243,8 +242,10 @@ def seen_at(case: Case, t_s: int) -> dict[str, Any]:
     and the offered fix, or None while none is on offer. A line that another visible line replaces
     is there and is not in force.
 
-    Nothing here depends on a fault, `readings`, the title, the id or the source, or on whether
-    there is a line or a fix that cannot be seen yet: they give the answer away. The view is a copy.
+    Nothing here is taken from a fault, `readings`, the title, the id or the source, nor from a line
+    or a fix that cannot be seen yet: they give the answer away. But the ids are those of the file,
+    and they can hint. When its lines are numbered in the order of the file, a `c3` that is known
+    before `c2` leaves a gap, and the gap shows that there is another line. The view is a copy.
     """
     clock = case.document["clock"]
     if type(t_s) is not int or not 0 <= t_s < clock["duration_s"]:
@@ -274,9 +275,9 @@ def _load(path: str | Path) -> tuple[dict[str, Any], str, str]:
     """The object in the file, the digest of its bytes, and the file's name."""
     path = Path(path)
     try:
-        with path.open("rb") as handle:
+        with open(path, "rb", opener=_open_file) as handle:
             data = handle.read(MAX_BYTES + 1)
-    except OSError:
+    except (OSError, ValueError):  # ValueError: the path has a NUL or half a surrogate pair
         raise CaseError("cannot-read", "", "a file that can be read", path.name) from None
     if len(data) > MAX_BYTES:
         raise CaseError("file-too-large", "", f"at most {MAX_BYTES} bytes", path.name)
@@ -290,10 +291,20 @@ def _load(path: str | Path) -> tuple[dict[str, Any], str, str]:
             parse_int=_integer,
         )
     except ValueError as error:
-        raise CaseError("not-json", "", f"JSON in UTF-8, but {error}", path.name) from None
+        found = _shown(str(error))
+        raise CaseError("not-json", "", f"JSON in UTF-8, but {found}", path.name) from None
     if not isinstance(document, dict):
         raise CaseError("not-json", "", "a JSON object", path.name)
     return document, "sha256:" + hashlib.sha256(data).hexdigest(), path.name
+
+
+def _open_file(path: str, flags: int) -> int:
+    """A descriptor of a regular file. Without O_NONBLOCK a pipe would wait here for a writer."""
+    descriptor = os.open(path, flags | os.O_NONBLOCK)
+    if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+        os.close(descriptor)
+        raise OSError("not a regular file")
+    return descriptor
 
 
 def _check_nesting(text: str) -> None:
@@ -346,6 +357,19 @@ def _at(at: str, key: str | int) -> str:
     return f"{at}/{str(key).replace('~', '~0').replace('/', '~1')}"
 
 
+def _pointer(path: tuple[str | int, ...]) -> str:
+    return functools.reduce(_at, path, "")
+
+
+def _has_long_key(value: dict[str, Any]) -> bool:
+    """Whether a key is above `MAX_NAME`, which no field and no fact is. The error for it has the
+    pointer of the object that holds the key, so that no pointer becomes long."""
+    return any(len(key) > MAX_NAME for key in value)
+
+
+_SHORT_KEYS = f"field names of at most {MAX_NAME} characters"
+
+
 def _check_keys(
     value: Any, at: str, needed: tuple[str, ...], optional: tuple[str, ...] = (),
     elsewhere: tuple[str, ...] = (), missing: dict[str, str] | None = None,
@@ -354,6 +378,8 @@ def _check_keys(
     `missing` has the errors for needed keys whose absence has a name of its own."""
     if not isinstance(value, dict):
         _fail("bad-value", at, "an object")
+    if _has_long_key(value):
+        _fail("unknown-field", at, _SHORT_KEYS)
     for key in value:
         if key in needed or key in optional:
             continue
@@ -439,7 +465,7 @@ def _seconds(value: Any, at: str) -> int:
 def _number(value: Any, at: str, low: float = -MAX_NUMBER, high: float = MAX_NUMBER) -> float:
     if (
         isinstance(value, bool) or not isinstance(value, (int, float))
-        or not math.isfinite(value) or not low <= value <= high
+        or not low <= value <= high
     ):
         _fail("bad-value", at, f"a number from {low:.10g} to {high:.10g}")
     return value
@@ -461,7 +487,7 @@ def _interval(
 
 
 def _unit(value: Any, at: str, allowed: Any = UNITS) -> str:
-    if not isinstance(value, str) or value not in UNITS:
+    if value not in UNITS:
         _fail("unknown-unit", at, f"one of {', '.join(UNITS)}")
     if value not in allowed:
         _fail("bad-value", at, f"the unit {' or '.join(sorted(allowed))}")
@@ -541,7 +567,7 @@ def _size_units(size: Size, units: set[str]) -> set[str]:
 
 def _check_case(case: dict[str, Any]) -> None:
     _check_schema(case, CASE_SCHEMA)
-    _check_gives_nothing_away(case, "")
+    _check_gives_nothing_away(case)
     _check_keys(
         case, "", ("schema", "id", "title", "source", "clock", "equipment", "faults"),
         ("readings", "context", "offered_fix"),
@@ -567,21 +593,28 @@ def _check_schema(document: dict[str, Any], schema: str) -> None:
         _fail("wrong-schema", "/schema", schema)
 
 
-def _check_gives_nothing_away(value: Any, at: str) -> None:
-    """No key of a label file, and no rule id in any key or text."""
-    if isinstance(value, str) and _RULE_ID.search(value):
-        _fail("names-a-rule", at, "no rule id, because a case names faults and never a rule")
-    items: Iterator[tuple[str | int, Any]] = iter(())
-    if isinstance(value, dict):
-        items = iter(value.items())
+def _check_gives_nothing_away(value: Any, path: tuple[str | int, ...] = ()) -> None:
+    """No key of a label file, and no rule id in any key or text.
+
+    This walks the whole file before any list in it is counted. So it builds a pointer only for an
+    error, and it looks at the length of every key of an object before it goes down.
+    """
+    if isinstance(value, str):
+        if _RULE_ID.search(value):
+            _fail("names-a-rule", _pointer(path),
+                  "no rule id, because a case names faults and never a rule")
+    elif isinstance(value, dict):
+        if _has_long_key(value):
+            _fail("unknown-field", _pointer(path), _SHORT_KEYS)
+        for key, item in value.items():
+            if key in LABEL_KEYS:
+                _fail("label-in-case", _pointer((*path, key)),
+                      "no answer in a case; it belongs to the labels")
+            _check_gives_nothing_away(key, (*path, key))
+            _check_gives_nothing_away(item, (*path, key))
     elif isinstance(value, list):
-        items = iter(enumerate(value))
-    for key, item in items:
-        if key in LABEL_KEYS:
-            _fail("label-in-case", _at(at, key), "no answer in a case; it belongs to the labels")
-        if isinstance(key, str):
-            _check_gives_nothing_away(key, _at(at, key))
-        _check_gives_nothing_away(item, _at(at, key))
+        for index, item in enumerate(value):
+            _check_gives_nothing_away(item, (*path, index))
 
 
 def _check_source(source: Any, at: str) -> bool:
@@ -839,7 +872,8 @@ def _check_context(context: Any, at: str) -> None:
                     elsewhere=every)
         _check_new(_id(line["id"], _at(here, "id")), _at(here, "id"), known)
         since = line["known_from_s"]
-        known[line["id"]] = math.inf if since is None else _seconds(since, _at(here, "known_from_s"))
+        since_s = math.inf if since is None else _seconds(since, _at(here, "known_from_s"))
+        known[line["id"]] = since_s
         if "says" in line:
             _text(line["says"], _at(here, "says"), MAX_SENTENCE)
         if "by" in line:
