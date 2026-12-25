@@ -44,29 +44,41 @@ the end.
   a command is severity 3 and is now `EXCESS_CONSUMPTION`. `retired-ids.json` is new and names the
   successors.
 
-**What a host changes for other rules**
+**What else a host changes**
 
-- **Check economizer high limits again** if you took one from the card of AHU-0017 or RTU-0004 or from
-  the economizer playbook. Their values by climate zone were the wrong way round.
-- **When to judge.** RTU-0004 waits until the site has entered the unit's own limit. VAV-0009 needs
-  air moving through the box. HX-0001 needs heat that flows the right way and a result of at most 1.
-  VFD-0001 is NO_EVAL while the drive is in bypass or local control. AHU-0017 applies only where the
-  economizer compares outdoor with return air. On a unit with a return fan, AHU-0006 and AHU-0008 to
-  AHU-0015 go by the return air damper.
-- **Suppression.** AHU-0028 no longer silences AHU-0002 and AHU-0003, RTU-0003 no longer silences
-  RTU-0004, and VAV-0010 no longer stops VAV-0003 and VAV-0008. VFD-0005 now also silences VFD-0001.
-- **Inputs and settings.** Clean short dropouts from the status that HP-0002, TOWER-0003 and FCU-0001
-  read. Give VFD-0004 one frame every 60 s. Set the damper limit of AHU-0017 and AHU-0029 for each
-  unit.
-- **Limits.** Most parameters that keep a divisor safe now state a smallest value. Check your site
-  values against it, the stored ones too.
+- **Economizer high limits: check them again** if you took one from the card of AHU-0017 or RTU-0004
+  or from the economizer playbook. Their values by climate zone were the wrong way round.
+- **When to judge:**
+  - RTU-0004 is NO_EVAL until the site has entered the unit's own economizer high limit. At or below
+    `econ_relock_temp` it is also NO_EVAL while a second lockout is active or cannot be read.
+  - VAV-0009 needs air moving through the box.
+  - HX-0001 needs heat that flows the right way and an effectiveness of at most 1.
+  - VFD-0001 is NO_EVAL while the drive is in bypass or local control.
+  - AHU-0017 applies only where the economizer compares outdoor with return air.
+  - On a unit with a return fan, AHU-0006 and AHU-0008 to AHU-0015 go by the return air damper, not by
+    the outdoor air damper.
+- **Fresh start:** start RTU-0004, VAV-0009 and VFD-0001 from their initial state when they can be
+  judged again. Otherwise a held `yFault` can stay after its cause has gone, on VAV-0009 for hours.
+- **Suppression:** AHU-0028 no longer silences AHU-0002 and AHU-0003, RTU-0003 no longer silences
+  RTU-0004, and VAV-0010 no longer stops VAV-0003 and VAV-0008. Do not hide VAV-0003 behind VAV-0006.
+  VFD-0005 now also silences VFD-0001.
+- **Inputs:** clean short dropouts from the status that HP-0002 and TOWER-0003 read and from the mode
+  that FCU-0001 reads. Give VFD-0004 one reading every 60 s, not an average of faster ones. Never
+  derive the expected operating mode of AHU-0029 from the valve and damper commands.
+- **Site values:** set `econ_damper_threshold` of AHU-0017 and AHU-0029 above each unit's highest
+  minimum damper position. Set `zone_deadband` of VAV-0003 to at least one step of the reading: 0.6 °C
+  for whole °F, 1.0 °C for whole °C.
+- **Smallest values:** most parameters that keep a divisor safe now state one. Check your site values
+  against it, the stored ones too. RTU-0002's stage baselines state none: keep each mapped baseline at
+  1.2 K or more.
 
 **Binding exchange**
 
 - A reader of `oce/bind/v1` must accept a new table, `provided`, for inputs that the host computes.
   Engine 0.13.0 does not read it yet, so do not send it to that version.
 
-Read the migration notes and the entries marked **Rule behaviour** before you load the rules.
+Read the migration notes and the entries marked **Rule behaviour** or **Dictionary** before you load
+the rules.
 
 ### Migration notes
 
@@ -124,7 +136,8 @@ Read the migration notes and the entries marked **Rule behaviour** before you lo
   alarms: bind the effective heating and cooling setpoints. If you changed `zone_deadband`, up or
   down, the band now starts that far above the heating setpoint, not below; a negative value now
   brings the old alarms back. If you set `aboveHtg.t` alone, reverse its sign to keep your edge.
-  Otherwise set nothing (#324). ([da0781f](https://github.com/jscott3201/open-control-library/commit/da0781fd73c0ef0fec8dc7df7899f90a20739dec))
+  Otherwise set nothing, unless the reading comes in whole degrees: `zone_deadband` must then be at
+  least one step, 0.6 °C for whole °F and 1.0 °C for whole °C (#324). ([da0781f](https://github.com/jscott3201/open-control-library/commit/da0781fd73c0ef0fec8dc7df7899f90a20739dec))
 
 - **AHU-0022:** new ID in
   [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json).
