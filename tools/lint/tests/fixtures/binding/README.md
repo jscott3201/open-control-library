@@ -390,11 +390,11 @@ The seven envelopes and the registry digest moved with them. Every other request
 byte-identical, and so are all 161 answer bodies (the baseline answer digest is still
 `6c699bc2`).
 
-For #192, #173 and #205, which correct texts on 22 cards and the
-`Heat_Exchanger_Effectiveness` row's `description` and `notes` in the hx dictionary, the
-script reproduced all six committed locks on base `da0781fd`. On the branch the three hx
-`base` requests moved, because each cites the hx dictionary (`d`); HX-0001's moved on `c`
-too. The `base` requests of AHU-0006, AHU-0008 to AHU-0015, AHU-0017, AHU-0023, AHU-0024,
+For #192, #173 and #205, which correct texts on 22 cards (VAV-0009's airflow gate is
+from #371) and the `Heat_Exchanger_Effectiveness` row's `description` and `notes` in the
+hx dictionary, the script reproduced all six committed locks on base `da0781fd`. On the
+branch the three hx `base` requests moved, because each cites the hx dictionary (`d`);
+HX-0001's moved on `c` too. The `base` requests of AHU-0006, AHU-0008 to AHU-0015, AHU-0017, AHU-0023, AHU-0024,
 FCU-0001, FPB-0003, HP-0002, HW-0009, PMP-0003, RTU-0004, TOWER-0003, VAV-0009 and
 VFD-0004 moved on `c` alone: the cards changed and no CXF did. The 24 envelopes, the
 registry digest and the dictionary listing digest moved with them; no content ID did.
@@ -483,8 +483,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `332f0286f83f201b0b360717cdcc641d7290a9124c281a4f9e80623a1a983b92` |
-| 161 private answer envelopes | `ee3c4d6d492a2738fe508637d6ac6a4abe85b9c295ef355eb153bb172a3ceae7` |
+| 161 complete requests | `55f4e8b7621a1c6babb0bc03fae0924951c7382ff53f8cf19c92b0679e28930d` |
+| 161 private answer envelopes | `460ea65224517f3d14365e5c1c02d46086041f46a31e6485697b39b40e6f47a3` |
 
 Inspect the two byte sets separately in the gate Python environment:
 
