@@ -77,7 +77,7 @@ emissions:
 verified:
   content_id: "oce:canon1:c28c5541d384da60d941199e32209089870deae93a20e18d917137c73d475f16"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:a03ed8bbc76393df0ec21d6ed0b953b1"
+  spec_id: "spec:fnv1a128:fc5f217d835ac2c72dd9e1b795eb908c"
   mutants: { caught: 7, total: 7 }
 ---
 
@@ -142,6 +142,9 @@ that silence is NO_EVAL territory, not a health claim (see Deviations).
    actuators are both fine and the derived expected mode is the thing that is
    wrong
 5. Manual override left on a valve or damper command (BACnet priority array)
+6. A loop making up for a stuck or leaking valve or damper that the rule cannot
+   see: in ECONOMIZER a leaking heating valve warms the supply air, the loop
+   opens the cooling valve, and the rule alarms on that command
 
 ## Energy Impact
 
@@ -183,8 +186,9 @@ marginal operating emissions rate (MOER).
   never show. Gating the rule on that state hides one in the same way.
 - State 3, economizing together with mechanical cooling, is deliberately not
   judged. An open damper and an open cooling valve are both right there, and a
-  heating valve open beside the cooling valve is AHU-0016's finding. The host
-  reports NO_EVAL in state 3.
+  heating valve open beside the cooling valve is AHU-0016's finding. A heating
+  valve open while the cooling valve is shut is judged by neither rule in state 3.
+  The host reports NO_EVAL there.
 - An `expected_mode` outside the three codes leaves the rule structurally
   silent: all three gates go false and both coils can be wide open with no fault
   raised. Warmup, cooldown, setback, and unoccupied operation are states this
@@ -216,10 +220,12 @@ marginal operating emissions rate (MOER).
 ## Notes
 
 The rule tests only for actuators commanded open when the mode says they should
-be shut. It reads commands, so it cannot see a valve or damper that is stuck,
-leaks or has lost its signal: the command stays right and `yFault` stays false.
-A coil valve that is stuck open or leaks can show in AHU-0014 and AHU-0015, and
-an actuator with position feedback in AHU-0020. The converse — a damper kept at
+be shut. It reads commands, so it cannot see the valve or damper that is stuck,
+leaks or has lost its signal: that actuator's own command can stay right. A loop
+that makes up for it can command another actuator against the mode, and `yFault`
+then points at the second one (diagnosis 6). A coil valve that is stuck open or
+leaks can show in AHU-0014 and AHU-0015, and an actuator with position feedback
+in AHU-0020. The converse — a damper kept at
 minimum in ECONOMIZER, a cooling valve kept shut under mechanical cooling — is a
 failure to deliver, not to sequence, and belongs to AHU-0017 and the
 temperature-control rules. A clear `yFault` means no command contradicts the

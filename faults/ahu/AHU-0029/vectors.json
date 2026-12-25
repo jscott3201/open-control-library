@@ -99,7 +99,7 @@
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },
         { "output": "yFault", "from_s": 2100, "to_s": 2700, "equals": true },
-        { "output": "yFault", "from_s": 3300, "to_s": 5400, "equals": false }
+        { "output": "yFault", "from_s": 3000, "to_s": 5400, "equals": false }
       ]
     },
     {

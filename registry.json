@@ -2640,9 +2640,9 @@
       "equipment": "ahu",
       "files": [
         {
-          "bytes": 14074,
+          "bytes": 14512,
           "path": "card.md",
-          "sha256": "ca9e998350511922b91db2a4040573caddcf3222bd215c1e507902ccfa00e4c6"
+          "sha256": "0019764b23e04df70039d325beb7d50a09997b66b305f9d65550d979554f9794"
         },
         {
           "bytes": 8845,
@@ -2732,12 +2732,12 @@
         {
           "bytes": 13228,
           "path": "receipt.json",
-          "sha256": "7380e754c8ab05de613a29c31793c0e7896439ab54b4143a1e712445ed956111"
+          "sha256": "ba39ee0c76500155ede0b081d6430824a1c33858240c55a042b299ac56b04744"
         },
         {
           "bytes": 12655,
           "path": "vectors.json",
-          "sha256": "454eddaed3c22d219ae05e6ecb2663b6bc8c3c3b828f72ba1f9b63825cd883ff"
+          "sha256": "50234a1eb01ca848bf928c46a4e30fb5986a20fd81c664c304f4aa500058d82f"
         }
       ],
       "g36": null,
@@ -2754,7 +2754,7 @@
           "caught": 7,
           "total": 7
         },
-        "spec_id": "spec:fnv1a128:a03ed8bbc76393df0ec21d6ed0b953b1"
+        "spec_id": "spec:fnv1a128:fc5f217d835ac2c72dd9e1b795eb908c"
       }
     },
     {
