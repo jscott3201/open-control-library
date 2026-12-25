@@ -591,9 +591,9 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `3bc9b08662f8444126d6d9653b6ae4e59457eeb0cd779dc6896a7ac9970d44fb` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `a4c26a8869cbd556d08560c81484a140a37c762dc4d7e9506550fa632827e1fa` |
-| 165 private answer envelopes | `9d505362150ee764745fb5be47c4c6b5f5d52dfe0d34377f639d7bf5acf7011b` |
+| 165 complete requests, as frozen | `df638bd3aec4aa7b2b6b82575d41ba70a93cae99be0568f38b904223f154259e` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `d94925922ab42cc0e4150b97f90039695c0f0c6f6d693346429de268d6682f19` |
+| 165 private answer envelopes | `dbbee90fab86ff3b7b8e9c30bee5863de8c3ddfa929c151de56e22fd1d63dd2f` |
 | 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
 | Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 
