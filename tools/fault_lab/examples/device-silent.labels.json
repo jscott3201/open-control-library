@@ -1,0 +1,24 @@
+{
+  "schema": "ocl/case-labels/v1",
+  "case": "device-silent",
+  "case_digest": "sha256:1dbb3f53f74bc14519f6393a1b2372e29d8e45c0d6054ed020a2fc549c2c71dd",
+  "fault": [
+    {
+      "equipment": "ahu1",
+      "from_s": 0,
+      "to_s": 36000,
+      "state": "absent",
+      "basis": "injected"
+    },
+    {
+      "equipment": "ahu1",
+      "from_s": 36000,
+      "to_s": null,
+      "state": "present",
+      "basis": "injected",
+      "faults": [
+        "f1"
+      ]
+    }
+  ]
+}

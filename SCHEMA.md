@@ -93,6 +93,8 @@ Every identifier is at revision 1.
 | `ocl/g36-source-inventory/v1` | `routines/g36/source-inventory.json` |
 | `ocl/g36-scope/v1` | `routines/g36/scope.json` |
 | `ocl/g36-coverage/v1` | `routines/g36/coverage.json` |
+| `ocl/fault-case/v1` | `<id>.case.json`, a test day of the fault rule lab |
+| `ocl/case-labels/v1` | `<id>.labels.json`, the answers to that day |
 
 The engine defines three more that appear in a bundle, and this repository never defines a second
 form of any of them: `oce/vectors/v1` (`vectors.json`), `oce/receipt/v1` (`receipt.json`) and the
@@ -101,6 +103,13 @@ content id tag `oce:canon1:`.
 The offline dataset harness defines its result in `tools/dataset_harness/result.schema.json`.
 Its `pinned` verifier mode records the gate build's source revision and binary digest.
 An `explicit-untrusted` producer supplies no engine revision; `not-run` means no evaluable segment.
+
+The [fault rule lab](https://github.com/jscott3201/open-control-library/blob/development/docs/design/fault-lab-cases-labels-and-scores.md)
+defines its case and label files. Their shapes are `fault-case.schema.json` and `case-labels.schema.json` in
+`tools/fault_lab/`, and `tools/fault_lab/reader.py` enforces them, with the rules between fields and
+between the two files. `tools/fault_lab/examples/` holds the worked cases of that note. They hold no
+source data. Every digest of a plant or a source file in them is made up, as 64 zeros, and so is the
+date of the recorded case.
 
 Both bundle lints require `ocl/card/v1`. For formats still awaiting conversion, use the
 identifier the lint accepts today. Some routine files still carry `cxf-library/` in place of

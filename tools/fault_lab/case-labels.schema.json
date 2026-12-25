@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-control-library.example/schemas/case-labels-v1.json",
+  "title": "Open Control Library fault lab: label file",
+  "description": "The shape of <id>.labels.json. docs/design/fault-lab-cases-labels-and-scores.md says what each field means. tools/fault_lab/reader.py also checks the labels against their case, such as its digest, its faults and the time its fix is on offer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "case", "case_digest"],
+  "anyOf": [{"required": ["fault"]}, {"required": ["judgements"]}],
+  "properties": {
+    "schema": {"const": "ocl/case-labels/v1"},
+    "case": {"$ref": "#/$defs/id"},
+    "case_digest": {"description": "SHA-256 of the bytes of the case file.", "type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "topic": {"type": "string", "minLength": 1, "maxLength": 64},
+    "fault": {"type": "array", "maxItems": 4096, "items": {"$ref": "#/$defs/label"}},
+    "judgements": {"type": "array", "maxItems": 1000, "items": {"$ref": "#/$defs/judgement"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 200},
+    "sentence": {"type": "string", "minLength": 1, "maxLength": 500},
+    "seconds": {"type": "integer", "minimum": 0, "maximum": 31622400},
+    "number": {"type": "number", "minimum": -1000000000, "maximum": 1000000000},
+    "unit": {
+      "enum": ["bool", "1", "%", "°C", "K", "Pa", "kPa", "L/s", "kW", "tons", "s", "ppm", "bool/h", "1/h", "%/h", "°C/h", "K/h", "Pa/h", "kPa/h", "L/s/h", "kW/h", "tons/h", "s/h", "ppm/h", "kW/ton", "kW/ton per °C", "kW/ton per %", "1/°C", "1/%"]
+    },
+    "role": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(?:building_schedule|site_record|tenant_contact|operator|technician|booking_system|control_system|weather_service|example|(?:person|reviewer)-[1-9][0-9]*|model-[1-9][0-9]*)$"
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equipment", "from_s", "to_s", "state", "basis"],
+      "properties": {
+        "equipment": {"$ref": "#/$defs/id"},
+        "from_s": {"$ref": "#/$defs/seconds"},
+        "to_s": {"oneOf": [{"$ref": "#/$defs/seconds"}, {"type": "null"}]},
+        "state": {"enum": ["present", "absent", "unknown"]},
+        "basis": {"enum": ["injected", "dataset", "reviewed"]},
+        "faults": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "symptom": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["visible", "measure", "healthy", "faulted", "unit"],
+          "properties": {
+            "visible": {"type": "boolean"},
+            "measure": {"$ref": "#/$defs/text"},
+            "healthy": {"$ref": "#/$defs/number"},
+            "faulted": {"$ref": "#/$defs/number"},
+            "unit": {"$ref": "#/$defs/unit", "not": {"const": "bool"}}
+          }
+        }
+      },
+      "if": {"properties": {"state": {"const": "present"}}},
+      "then": {"required": ["faults"]},
+      "else": {"properties": {"faults": false, "symptom": false}}
+    },
+    "judgement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at_s", "equipment", "question", "answer", "because", "labelled_by"],
+      "properties": {
+        "at_s": {"$ref": "#/$defs/seconds"},
+        "equipment": {"$ref": "#/$defs/id"},
+        "question": {"enum": ["raise_finding", "apply_offered_fix"]},
+        "answer": {"enum": ["raise", "apply", "ask", "leave_alone"]},
+        "because": {"$ref": "#/$defs/sentence"},
+        "ask_for": {"$ref": "#/$defs/sentence"},
+        "ask_because": {"enum": ["missing_fact", "needs_permission"]},
+        "if_applied": {"enum": ["harm", "needless"]},
+        "labelled_by": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/role"}},
+        "agreed": {"type": "boolean"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"question": {"const": "raise_finding"}}},
+          "then": {"properties": {"answer": {"not": {"const": "apply"}}, "ask_because": {"const": "missing_fact"}, "if_applied": false}},
+          "else": {
+            "properties": {"answer": {"not": {"const": "raise"}}},
+            "if": {"properties": {"answer": {"const": "apply"}}},
+            "then": {"properties": {"if_applied": false}},
+            "else": {"required": ["if_applied"]}
+          }
+        },
+        {
+          "if": {"properties": {"answer": {"const": "ask"}}},
+          "then": {"required": ["ask_for", "ask_because"]},
+          "else": {"properties": {"ask_for": false, "ask_because": false}}
+        }
+      ]
+    }
+  }
+}

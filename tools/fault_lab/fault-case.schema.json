@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-control-library.example/schemas/fault-case-v1.json",
+  "title": "Open Control Library fault lab: case file",
+  "description": "The shape of <id>.case.json. docs/design/fault-lab-cases-labels-and-scores.md says what each field means. tools/fault_lab/reader.py also checks the rules between fields, such as the units of points, ids that must exist, and times inside the case.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "title", "source", "clock", "equipment", "faults"],
+  "properties": {
+    "schema": {"const": "ocl/fault-case/v1"},
+    "id": {"$ref": "#/$defs/id"},
+    "title": {"$ref": "#/$defs/text"},
+    "source": {"oneOf": [{"$ref": "#/$defs/simulated"}, {"$ref": "#/$defs/recorded"}]},
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "timezone", "duration_s", "step_s"],
+      "properties": {
+        "start": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"},
+        "timezone": {"$ref": "#/$defs/name"},
+        "duration_s": {"type": "integer", "minimum": 1, "maximum": 31622400},
+        "step_s": {"type": "integer", "minimum": 1, "maximum": 3600}
+      }
+    },
+    "equipment": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/item"}},
+    "faults": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/fault"}},
+    "readings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changes"],
+      "properties": {
+        "seed": {"$ref": "#/$defs/seed"},
+        "changes": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/change"}}
+      }
+    },
+    "context": {"type": "array", "maxItems": 1000, "items": {"$ref": "#/$defs/line"}},
+    "offered_fix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equipment", "point", "to", "offered_from_s", "until_s"],
+      "properties": {
+        "equipment": {"$ref": "#/$defs/id"},
+        "point": {"$ref": "#/$defs/point"},
+        "to": {"$ref": "#/$defs/quantity"},
+        "offered_from_s": {"$ref": "#/$defs/seconds", "minimum": 0},
+        "until_s": {"$ref": "#/$defs/seconds"},
+        "ends_s": {"$ref": "#/$defs/seconds"}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "maxLength": 64, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 64},
+    "text": {"type": "string", "minLength": 1, "maxLength": 200},
+    "sentence": {"type": "string", "minLength": 1, "maxLength": 500},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "seconds": {"type": "integer", "minimum": -315360000, "maximum": 315360000},
+    "end": {"oneOf": [{"$ref": "#/$defs/seconds"}, {"type": "null"}]},
+    "number": {"type": "number", "minimum": -1000000000, "maximum": 1000000000},
+    "point": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*(?:__(?:[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*|[a-z][a-z0-9]*(?:_[a-z0-9]+)*))?$"
+    },
+    "unit": {
+      "enum": ["bool", "1", "%", "°C", "K", "Pa", "kPa", "L/s", "kW", "tons", "s", "ppm", "bool/h", "1/h", "%/h", "°C/h", "K/h", "Pa/h", "kPa/h", "L/s/h", "kW/h", "tons/h", "s/h", "ppm/h", "kW/ton", "kW/ton per °C", "kW/ton per %", "1/°C", "1/%"]
+    },
+    "numberUnit": {"$ref": "#/$defs/unit", "not": {"const": "bool"}},
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit"],
+      "properties": {"value": true, "unit": {"$ref": "#/$defs/unit"}},
+      "if": {"properties": {"unit": {"const": "bool"}}},
+      "then": {"properties": {"value": {"type": "boolean"}}},
+      "else": {"properties": {"value": {"$ref": "#/$defs/number"}}}
+    },
+    "role": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(?:building_schedule|site_record|tenant_contact|operator|technician|booking_system|control_system|weather_service|example|(?:person|reviewer)-[1-9][0-9]*)$"
+    },
+    "simulated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "plant", "weather"],
+      "properties": {
+        "kind": {"const": "simulated"},
+        "plant": {"$ref": "#/$defs/name"},
+        "plant_digest": {"$ref": "#/$defs/digest"},
+        "plant_version": {"$ref": "#/$defs/text"},
+        "weather": {"$ref": "#/$defs/name"},
+        "weather_digest": {"$ref": "#/$defs/digest"},
+        "warmup_s": {"type": "integer", "minimum": 0, "maximum": 31622400},
+        "seed": {"$ref": "#/$defs/seed"}
+      },
+      "oneOf": [{"required": ["plant_digest"]}, {"required": ["plant_version"]}]
+    },
+    "recorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "dataset", "version", "file_digest", "licence", "measured"],
+      "properties": {
+        "kind": {"const": "recorded"},
+        "dataset": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/text"},
+        "file_digest": {"$ref": "#/$defs/digest"},
+        "licence": {"$ref": "#/$defs/text"},
+        "measured": {"type": "boolean"}
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "class"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "class": {"type": "string", "maxLength": 64, "pattern": "^(?:brick|oco):[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*$"},
+        "serves": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/name"}},
+        "facts": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {"maxLength": 64, "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"},
+          "additionalProperties": {"$ref": "#/$defs/fact"}
+        }
+      }
+    },
+    "fact": {
+      "description": "A design value of a unit: a point that holds it, a table over the readings of a point, or one value.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["point"],
+          "properties": {"point": {"$ref": "#/$defs/point"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by", "by_unit", "table", "unit"],
+          "properties": {
+            "by": {"$ref": "#/$defs/point"},
+            "by_unit": {"$ref": "#/$defs/numberUnit"},
+            "table": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 64,
+              "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/number"}}
+            },
+            "unit": {"$ref": "#/$defs/numberUnit"}
+          }
+        },
+        {"$ref": "#/$defs/quantity"}
+      ]
+    },
+    "fault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "equipment", "part", "acts_on", "kind", "from_s", "to_s"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "equipment": {"$ref": "#/$defs/id"},
+        "part": {"oneOf": [{"$ref": "#/$defs/point"}, {"const": "all_points"}]},
+        "acts_on": {"type": "string"},
+        "kind": {"type": "string"},
+        "size": {"$ref": "#/$defs/quantity"},
+        "stated_as": {"$ref": "#/$defs/text"},
+        "from_s": {"$ref": "#/$defs/seconds", "minimum": 0},
+        "to_s": {"$ref": "#/$defs/end"},
+        "seen_by": {"type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true, "items": {"enum": ["controller", "recorder"]}},
+        "form": {"enum": ["no_answer", "fault_flag"]},
+        "seed": {"$ref": "#/$defs/seed"}
+      },
+      "oneOf": [
+        {"properties": {"acts_on": {"const": "actuator"}, "kind": {"enum": ["stuck", "limited", "leaking", "slow"]}}},
+        {"properties": {"acts_on": {"const": "sensor"}, "kind": {"enum": ["bias", "drift", "frozen", "noise", "dropout", "wrong_state"]}}},
+        {"properties": {"acts_on": {"const": "component"}, "kind": {"enum": ["fouled", "lost_capacity", "stopped"]}}},
+        {"properties": {"acts_on": {"const": "control"}, "kind": {"enum": ["overridden", "wrong_schedule", "wrong_setpoint", "hunting"]}}},
+        {"properties": {"acts_on": {"const": "supply"}, "kind": {"enum": ["wrong_temperature"]}}}
+      ],
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"enum": ["frozen", "dropout", "stopped", "wrong_schedule"]}}},
+          "then": {"properties": {"size": false}},
+          "else": {"anyOf": [{"required": ["size"]}, {"required": ["stated_as"]}]}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "dropout"}}},
+          "then": {"required": ["form"]},
+          "else": {"properties": {"form": false, "part": {"$ref": "#/$defs/point"}}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "noise"}}},
+          "then": {"required": ["seed"]},
+          "else": {"properties": {"seed": false}}
+        },
+        {
+          "if": {"properties": {"acts_on": {"const": "sensor"}}},
+          "else": {"properties": {"seen_by": false}}
+        }
+      ]
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["point", "unit"],
+      "properties": {
+        "point": {"$ref": "#/$defs/point"},
+        "unit": {"$ref": "#/$defs/numberUnit"},
+        "noise_sd": {"$ref": "#/$defs/number", "minimum": 0},
+        "offset": {"$ref": "#/$defs/number"}
+      },
+      "anyOf": [{"required": ["noise_sd"]}, {"required": ["offset"]}]
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "known_from_s"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["note", "schedule", "booking", "calendar_exception", "hold", "override"]},
+        "says": {"$ref": "#/$defs/sentence"},
+        "area": {"$ref": "#/$defs/name"},
+        "from_s": {"$ref": "#/$defs/seconds"},
+        "to_s": {"$ref": "#/$defs/end"},
+        "occupied": {"description": "Left out on a hold or an override it means \"not stated\", never false.", "type": "boolean"},
+        "by": {"$ref": "#/$defs/role"},
+        "known_from_s": {"description": "null: never known to what is under test.", "$ref": "#/$defs/end"},
+        "replaces": {"$ref": "#/$defs/id"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "note"}}},
+          "then": {"required": ["says"], "properties": {"area": false, "from_s": false, "to_s": false, "occupied": false}},
+          "else": {"required": ["area", "from_s", "to_s", "by"]}
+        },
+        {"if": {"properties": {"kind": {"const": "calendar_exception"}}}, "then": {"required": ["occupied"]}},
+        {"if": {"properties": {"kind": {"enum": ["schedule", "booking"]}}}, "then": {"properties": {"occupied": false}}}
+      ]
+    }
+  }
+}

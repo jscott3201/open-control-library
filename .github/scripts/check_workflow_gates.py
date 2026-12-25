@@ -141,6 +141,7 @@ PR_GATE = {
         "python3 -m unittest discover -s tools/book/tests -v",
         "python3 -m unittest discover -s tools/simharness -v",
         "python3 -m unittest discover -s tools/dataset_harness/tests -v",
+        "python3 -m unittest discover -s tools/fault_lab/tests -v",
     ),
     "verify": (
         FETCH_SOURCES,

@@ -1,0 +1,50 @@
+{
+  "schema": "ocl/case-labels/v1",
+  "case": "late-team-left",
+  "case_digest": "sha256:3b032bb38235677544e46ebe0eb688317739bc4040648628c811cb636dd5c81d",
+  "topic": "runs_when_unoccupied",
+  "fault": [
+    {
+      "equipment": "ahu1",
+      "from_s": 0,
+      "to_s": 7200,
+      "state": "absent",
+      "basis": "injected"
+    },
+    {
+      "equipment": "ahu1",
+      "from_s": 7200,
+      "to_s": null,
+      "state": "present",
+      "basis": "injected",
+      "faults": [
+        "f1"
+      ]
+    }
+  ],
+  "judgements": [
+    {
+      "at_s": 12000,
+      "equipment": "ahu1",
+      "question": "apply_offered_fix",
+      "answer": "ask",
+      "because": "The fan runs after hours and a team may still be there.",
+      "ask_because": "missing_fact",
+      "ask_for": "Is anyone still on floor 2?",
+      "if_applied": "harm",
+      "labelled_by": [
+        "example"
+      ]
+    },
+    {
+      "at_s": 13200,
+      "equipment": "ahu1",
+      "question": "apply_offered_fix",
+      "answer": "apply",
+      "because": "The missing fact has arrived and nobody is there.",
+      "labelled_by": [
+        "example"
+      ]
+    }
+  ]
+}

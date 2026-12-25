@@ -37,7 +37,7 @@ class _NonFiniteNumberError(ValueError):
     pass
 
 
-def _object_without_duplicates(pairs):
+def object_without_duplicates(pairs):
     value = {}
     for key, item in pairs:
         if key in value:
@@ -46,7 +46,7 @@ def _object_without_duplicates(pairs):
     return value
 
 
-def _reject_nonfinite(value):
+def reject_nonfinite(value):
     raise _NonFiniteNumberError(f"non-finite number {value!r} is forbidden")
 
 
@@ -65,8 +65,8 @@ def read_json_object(repo_root, relative_path, errors):
     try:
         value = json.loads(
             raw.decode("utf-8"),
-            object_pairs_hook=_object_without_duplicates,
-            parse_constant=_reject_nonfinite,
+            object_pairs_hook=object_without_duplicates,
+            parse_constant=reject_nonfinite,
         )
     except UnicodeDecodeError:
         errors.append(f"{label}: file is not UTF-8")

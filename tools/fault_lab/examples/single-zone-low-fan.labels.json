@@ -1,0 +1,14 @@
+{
+  "schema": "ocl/case-labels/v1",
+  "case": "single-zone-low-fan",
+  "case_digest": "sha256:902eff2a43bcb6ee47e3f6b6904a5ebf585113be142753373a7b96215a036efb",
+  "fault": [
+    {
+      "equipment": "ahu1",
+      "from_s": 0,
+      "to_s": null,
+      "state": "absent",
+      "basis": "dataset"
+    }
+  ]
+}

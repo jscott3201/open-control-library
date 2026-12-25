@@ -151,6 +151,7 @@ step 'reference routine tests' python3 -m unittest discover -s tools/routines/te
 step 'book generator tests' python3 -m unittest discover -s tools/book/tests -v
 step 'simulation harness tests' python3 -m unittest discover -s tools/simharness -v
 step 'dataset harness tests' python3 -m unittest discover -s tools/dataset_harness/tests -v
+step 'fault lab reader tests' python3 -m unittest discover -s tools/fault_lab/tests -v
 
 # ── pr-gate.yml job `verify` ─────────────────────────────────────────────────
 select_engine_toolchain() {
