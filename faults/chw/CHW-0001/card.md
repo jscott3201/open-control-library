@@ -265,10 +265,10 @@ dispatched.
   the machine's real minimum output rather than from zero, and read `yFault`
   beside the plant's own tonnage trend.
 - **Small sensor errors use up the 10% margin.** Take the shipped plane at half load,
-  with 2.8 K across the evaporator and tons computed from flow and that difference. A
-  flow meter that reads 5% high hides up to 16% of extra power per ton. A chilled
-  water supply sensor that reads 0.3 K low hides up to 25%; one that reads 0.3 K high
-  alarms on a healthy machine. The fit takes in most of an error that it already saw.
+  30 °C condenser water, 6 °C chilled water and 2.8 K across the evaporator, with tons
+  from flow and that difference. A flow meter 5% high hides up to 16.7% of extra power
+  per ton, a chilled water supply sensor 0.3 K low up to 25.5%. One 0.3 K high alarms
+  on a healthy machine. The fit takes in most of an error that it already saw.
 - **The smallest `min_chiller_tons` relies on the load floor.** 1 ton is just over
   30% of a 3-ton machine, a small packaged chiller. The 9% in `range_basis` is the
   error of the water temperature difference at 30% load, where a design difference

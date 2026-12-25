@@ -615,10 +615,10 @@ the same name, is the schedule that sets a zone's mode. It keeps the method `sch
 `Occupancy_Command`, and VAV-0007, VAV-0008 and VAV-0009 keep their answers. The author had run the
 pinned binder on a scratch copy before the decision, to measure what moves. The rows were then
 written by hand from the corrected dictionary row, not from that output, and the pinned binder
-agreed with all 165 answers after that. An independent reader works the three rows out without
-seeing them, and the clearance goes
-[on the issue](https://github.com/jscott3201/open-control-library/issues/364). No decision, reason,
-lead, count or plan changes.
+agreed with all 165 answers after that. An independent reader then derived the three rows without
+seeing them and
+[cleared them on the issue](https://github.com/jscott3201/open-control-library/issues/364#issuecomment-8077552526),
+after those runs and not before them. No decision, reason, lead, count or plan changes.
 
 ## Reproduce the freeze
 
@@ -637,9 +637,9 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `ab37fa3f0058a17421f2cc32caa7c1d9dd7e94208adaf257c19bbaa30dbd631b` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `f033b4506ad1b8bad473c1a2584b7c1f0f060819fd40174f4754b7dae77052ce` |
-| 165 private answer envelopes | `87eb41ce59978e288ba1de2181fefde3929ff25b4cb3e336080f23e183d855a6` |
+| 165 complete requests, as frozen | `07f2408cc04cf79a5877dd6bd6ffce282f6991ef31155c4504ef953931ba24fe` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `c64ff53594b34f5771251531673431e971063a951bb2b9e8b25e6aa470889e4d` |
+| 165 private answer envelopes | `bde5102049eff7607ce951159027c39e30f0ccef46b07e3f70b06c3296ba0fa4` |
 | 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
 | Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 

@@ -77,7 +77,7 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 20 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`1d04ef99e985d292e69bfabfd7f15f31dca322127467a0bb29637f3f08e70849`).
+`1ce043c5e6835aa5eba99fe436a8b84a2ab16acd760f286f4a5db7892d919ba5`).
 It sends only subject, public request ([without its empty `provided` table](#the-provided-table-is-ahead-of-the-pin))
 and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 250
@@ -741,7 +741,7 @@ Add `fs2,ts2` without `ds2`: insufficient, only `missing-kind(s2)`, no
 
 * HW-0003: the pump serves the commissioned plant loop, not necessarily a boiler.
   SYS-0008: exhaust fan owns its proof; pair the supply fan's AHU to the exhausted
-  space and its schedule. Reject a different space; correct pairing still leaves
+  space and that space's hours of use. Reject a different space; correct pairing still leaves
   three unspecified mappings. AHU-0020 needs one actuator; VFD-0002 one process
   loop and matching units. Test valid, crossed, missing and disjoint assignments.
   Illustrative tuples: `["r","role","actuator",[cmd,pos],["c"]]` with

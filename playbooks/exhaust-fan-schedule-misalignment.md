@@ -29,6 +29,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 173–175).
      pressure, pulling in unconditioned air through the envelope.
    - Condition 2: supply ON but exhaust OFF during the hours of use — this
      creates positive pressure and can cause IAQ issues.
+   - SYS-0008 has no override input. It alarms when the exhaust fan runs alone for
+     more than 45 minutes, also in a planned start, a run-on or a purge. A run-on
+     that outlasts the supply fan by more than that is reported every day.
 3. Quantify the waste: exhaust fan energy = fan_rated_kW × (speed/100)³. Add
    the conditioning penalty: for each CFM of exhausted air, the building must
    condition the same volume of makeup air.
@@ -45,7 +48,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 173–175).
    integrated into the BAS):
    - Reprogram the timer to match the building schedule.
    - Better: connect the exhaust fan to the BAS via an interlock relay so it
-     follows the supply fan status automatically.
+     follows the supply fan status automatically. Where the space needs a run-on,
+     use a relay with an off-delay, no longer than the time that the site enters.
 4. Verify that holiday schedules are synchronized between the AHU and exhaust
    systems.
 5. For demand-controlled exhaust (e.g., garage CO sensors, kitchen hoods):
@@ -67,9 +71,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 173–175).
 1. Monitor exhaust fan status vs. supply fan status for 3 consecutive
    occupied/unoccupied cycles.
 2. Exhaust fans should start within 5 minutes of the supply fan and stop
-   within 5 minutes of it shutting down.
-3. During unoccupied hours, exhaust fans should remain off unless a
-   legitimate demand override is active.
+   within 5 minutes of it shutting down. A planned start or a run-on may go
+   beyond that within the longest times that the site enters, and so may a purge.
+3. Outside the hours of use, exhaust fans should remain off unless a legitimate
+   demand override, a purge, a planned start or a run-on is active.
 4. The fault should clear within 24–48 hours.
 
 ## Related guides

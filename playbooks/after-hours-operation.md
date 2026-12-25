@@ -26,7 +26,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159). SYS
      the air handler by hand.
 2. Check for legitimate after-hours reasons: morning warmup / night cooldown
    (normal but should be time-limited to 1–2 hours) and tenant override
-   requests (should be time-limited, never indefinite).
+   requests (should be time-limited, never indefinite). A timed tenant override
+   counts as hours of use until it ends, because the space is in use. One without
+   an end is a manual hold: it counts neither as hours of use nor as an override.
 3. PNNL-27338 checks: unoccupied fan runtime > 30% of total unoccupied hours,
    or duct static pressure > 0.2 in. w.g. during unoccupied hours.
 4. Check the BAS time zone setting — daylight saving mismatches are a common
