@@ -11,9 +11,9 @@
 **Library-authored playbook** for the proof-of-operation family: command
 versus status, both directions (`yFailToStart` — commanded on, not proven;
 `yUnexpectedRun` — proven on, not commanded). Grounded in ASHRAE Guideline
-36-2021's proof definition (§5.1.6) and its alarm instances (§5.16.13.2
-fans, §5.21.10.5 / §5.20.17.6 pumps and tower fans, §5.21.3 boiler prove),
-paraphrased.
+36's proof definition (36-2018 §5.1.6) and its alarm instances, paraphrased:
+fans in 36-2021 addendum u (§5.16.13.2), pumps and tower fans in 36-2018
+addenda x (§5.20.17.6) and y (§5.21.10.5), boiler prove in addendum y (§5.21.3).
 
 ## Step 1 — Verify the fault
 

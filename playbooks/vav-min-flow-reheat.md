@@ -50,7 +50,7 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    the discharge air stays clearly warmer, the valve is physically stuck or
    leaking — see the [stuck-actuator](stuck-actuator.md) playbook. VAV-0009
    finds a leaking valve on its own, on boxes with a discharge air temperature
-   sensor.
+   sensor and only while air moves through the box (see its preconditions).
 3. Enable a summer reheat lockout if not already active: when outdoor air is
    above 21 °C (70 °F) and the zone is satisfied, disable the reheat valve
    entirely. SYS-0007 specifically detects zone reheat active during warm

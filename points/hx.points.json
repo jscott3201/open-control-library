@@ -305,7 +305,7 @@
         ],
         "computation": null
       },
-      "description": "Actual sign-independent thermal effectiveness of this HX after denominator and side-energy-balance validation",
+      "description": "Actual thermal effectiveness of this HX, never above 1, given only while heat flows from the side with the warmer inlet to the side with the cooler inlet and the side heat rates and the denominator are valid",
       "kind": "real",
       "unit": "1",
       "qudt_unit": "UNITLESS",
@@ -318,7 +318,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "HOST-DERIVED. Compute abs(reconciled heat transfer)/(min(rho*cp*flow on both sides)*abs(primary entering-secondary entering)). Publish only with positive finite capacity rates and denominator, sufficient inlet separation, aligned valid inputs, configured fluid properties, and side heat-rate balance within uncertainty. The CXF graph deliberately performs no Divide. Record every source point, fluid-property basis, uncertainty test, and readiness/domain state."
+      "notes": "HOST-DERIVED. Compute abs(reconciled heat transfer)/(min(rho*cp*flow on both sides)*abs(primary entering-secondary entering)). Check the direction before taking the magnitude: the magnitude hides reversed heat flow. Calculate each side's signed heat rate from its own entering and leaving temperatures and its flow, as heat_transfer_rate defines them (positive from primary to secondary). The two rates must agree within commissioned uncertainty, and the reconciled rate must be positive while primary entering is warmer than secondary entering, and negative while it is cooler. Publish no value if the signs do not match, if the reconciled rate is inside its uncertainty so that its direction is unknown, or if the inlets are equal or closer than the commissioned separation: then there is no direction and the denominator is at or near zero. Publish no value if the result is above 1 either, with no tolerance: that is physically impossible, and entering and leaving sensors swapped on both sides give only such results once the other checks pass. Exactly 1 is still published. If results above 1 last, show them as a sensor or data problem, not only as NO_EVAL. Publish only with positive finite capacity rates and denominator, aligned valid inputs, and configured fluid properties. Without a value HX-0001 is NO_EVAL, not healthy. The CXF graph deliberately performs no Divide. Record every source point, fluid-property basis, uncertainty test, and readiness/domain state."
     },
     {
       "name": "Expected_Heat_Exchanger_Effectiveness",

@@ -390,6 +390,17 @@ The seven envelopes and the registry digest moved with them. Every other request
 byte-identical, and so are all 161 answer bodies (the baseline answer digest is still
 `6c699bc2`).
 
+For #192, #173 and #205, which correct texts on 22 cards (VAV-0009's airflow gate is
+from #371) and the `Heat_Exchanger_Effectiveness` row's `description` and `notes` in the
+hx dictionary, the script reproduced all six committed locks on base `da0781fd`. On the
+branch the three hx `base` requests moved, because each cites the hx dictionary (`d`);
+HX-0001's moved on `c` too. The `base` requests of AHU-0006, AHU-0008 to AHU-0015, AHU-0017, AHU-0023, AHU-0024,
+FCU-0001, FPB-0003, HP-0002, HW-0009, PMP-0003, RTU-0004, TOWER-0003, VAV-0009 and
+VFD-0004 moved on `c` alone: the cards changed and no CXF did. The 24 envelopes, the
+registry digest and the dictionary listing digest moved with them; no content ID did.
+Every other request is byte-identical, and so are all 161 answer bodies (the baseline
+answer digest is still `6c699bc2`).
+
 ## Re-freezes
 
 A mapping review under
@@ -472,8 +483,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `aad68a40d517657e272bf158c17bda518e27f670c7a9e326faa9aa500dae8a84` |
-| 161 private answer envelopes | `f29b40a913b340a418f4daa07ee444a6d82d2c29670cfecece3bbd7bc7b32f79` |
+| 161 complete requests | `c69a86d052774a992723736d469950ac8e2d4febdcbcc08bd3f6591ae042f3ed` |
+| 161 private answer envelopes | `6eb29da1ddd17f752be2d2d8edaefd999c28b2b2838f7bad58bcc0552a438eb4` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

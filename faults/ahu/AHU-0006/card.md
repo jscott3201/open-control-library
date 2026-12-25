@@ -14,7 +14,7 @@ confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#6 (text per Addendum u public review)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#6. The card was first written from the public review of addendum u to 36-2018; the equation, the operating states and the default values are the same in addendum p"
   - "NISTIR 7365 (defaults provenance)"
   - "PNNL-25985 EEM-06 (OA damper faults), PNNL EEM-17 (demand control ventilation)"
 g36: "§5.16.14 FC#6"
@@ -24,7 +24,7 @@ suppressed_by: [AHU-0028]
 related: [AHU-0021, AHU-0030, AHU-0017, AHU-0028]
 playbooks: [economizer-failure]
 operating_states: "OS#1 and OS#4 (minimum outdoor air states) — host-gated"
-preconditions: "Supply fan running, and the unit in one of the two minimum-OA operating states G36 defines by actuator signature: OS#1 (HC > 0, CC = 0, OA damper at minimum) or OS#4 (HC = 0, CC > 0, OA damper at minimum). The rule must not be evaluated in OS#2 or OS#3, where the outdoor-air fraction is supposed to exceed the minimum — economizing looks identical to a stuck damper from these three temperatures — nor in OS#5, where no damper position is defined at all. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, while the dampers are still stroking and the mixing box has not settled. Silence the rule while AHU-0028 is active: the fraction is a ratio of temperature differences, so a MAT outside the OAT/RAT envelope moves it directly. `min_oa_fraction` must be retuned to track the active minimum-OA setpoint whenever the ventilation reset moves it (see Deviations). The temperature-difference conjunct is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy, and the same is true whenever any of the gates above is unmet. Additionally suspend evaluation (NO_EVAL) while demand-controlled ventilation or a ventilation-demand override holds outdoor-air flow above the minimum-OA state — at VAV turndown a constant ventilation flow becomes a large OA fraction and this rule fires on healthy operation (fleet-validated FP mechanism; see the validation block)."
+preconditions: "Supply fan running, and the unit in one of the two minimum-OA operating states G36 defines by actuator signature: OS#1 (HC > 0, CC = 0, OA damper at minimum) or OS#4 (HC = 0, CC > 0, OA damper at minimum). These are the states of G36 Table 5.16.14.4, for one common outdoor air damper; a unit with a return fan uses Table 5.16.14.2, whatever its outdoor air dampers, which goes by the return air damper and not by the outdoor air damper; one with relief dampers or relief fans and a separate minimum outdoor air damper uses Table 5.16.14.3. The rule must not be evaluated in OS#2 or OS#3, where the outdoor-air fraction is supposed to exceed the minimum — economizing looks identical to a stuck damper from these three temperatures — nor in OS#5, where no damper position is defined at all. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, while the dampers are still stroking and the mixing box has not settled. Silence the rule while AHU-0028 is active: the fraction is a ratio of temperature differences, so a MAT outside the OAT/RAT envelope moves it directly. `min_oa_fraction` must be retuned to track the active minimum-OA setpoint whenever the ventilation reset moves it (see Deviations). The temperature-difference conjunct is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy, and the same is true whenever any of the gates above is unmet. Additionally suspend evaluation (NO_EVAL) while demand-controlled ventilation or a ventilation-demand override holds outdoor-air flow above the minimum-OA state — at VAV turndown a constant ventilation flow becomes a large OA fraction and this rule fires on healthy operation (fleet-validated FP mechanism; see the validation block)."
 points:
   - Mixed_Air_Temperature_Sensor
   - Return_Air_Temperature_Sensor
@@ -43,7 +43,7 @@ params:
   oa_fraction_tolerance:
     default: 0.30
     unit: "1"
-    description: "How far the fraction may sit from min_oa_fraction in either direction before it counts as a fault. Default 0.30 is G36's eF (airflow error threshold, 30%), a NISTIR 7365 value the addendum notes is intentionally biased toward minimizing false alarms"
+    description: "How far the fraction may sit from min_oa_fraction in either direction before it counts as a fault. Default 0.30 is G36's eF (airflow error threshold, 30%), a NISTIR 7365 value that the guideline chose to keep false alarms rare"
     cxf: devBig.t
   delta_min:
     default: 6.0
@@ -182,8 +182,12 @@ to attribute. Convert only the host-estimated kWh/fuel change above.
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0006 only as a §5.8.1 index row — a name and an
   energy profile. Detection logic, internal-variable defaults, and the
-  diagnosis list are transcribed from ASHRAE Guideline 36 §5.16.14 FC#6 as it
-  appears in Addendum u to Guideline 36-2018 (First Public Review, 2021).
+  diagnosis list come from ASHRAE Guideline 36 §5.16.14 FC#6, first read in the
+  public review of addendum u to 36-2018; addendum p to 36-2021 keeps them.
+- **An outdoor airflow station is not used.** For a unit that has one, addendum p to
+  36-2021 (§5.16.14.5.c) also allows the outdoor air fraction to be the measured
+  outdoor airflow over the total airflow. That needs no temperature difference. This
+  rule encodes only the temperature method.
 - **`%OAmin` is a static parameter, not the active setpoint.** G36 defines it
   as the *active* minimum-OA setpoint divided by *actual* total airflow, which
   a VAV system recomputes continuously; binding it as a constant (as AHU-0021

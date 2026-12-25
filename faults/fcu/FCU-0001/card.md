@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0004, FCU-0006]
 playbooks: [fcu-faults]
 operating_states: "OS 1–4 (all)"
-preconditions: "The host must deliver a frame at every 180 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7380 s); it is false for the first hour after a start at t = 0, and for 7560 s after a start at any other time without a snapshot. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every unit whose state moved, across the whole building at once. Operator activity is not a fault: commissioning, manual mode forcing, and scheduled occupancy testing must be excluded host-side, since a deliberate mode change counts the same as an oscillation — this matters more on an FCU than on an AHU, because a guest or tenant at a wall thermostat produces exactly that signal. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 180 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. Clean operating_state before the rule reads it: every change that a frame shows counts, so a mode that drops back for a moment adds two changes. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7380 s); it is false for the first hour after a start at t = 0, and for 7560 s after a start at any other time without a snapshot. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every unit whose state moved, across the whole building at once. Operator activity is not a fault: commissioning, manual mode forcing, and scheduled occupancy testing must be excluded host-side, since a deliberate mode change counts the same as an oscillation — this matters more on an FCU than on an AHU, because a guest or tenant at a wall thermostat produces exactly that signal. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Operating_Mode_Status
 outputs:
@@ -174,8 +174,14 @@ basis: N/A.
 - **The clock condition replaces `count_scale` and its tick band.** The host
   must deliver a frame at every 180 s sample instant or more often
   (preconditions). A faster host keeps the 180 s resolution and needs no
-  setting, so the silent failure of a `count_scale` copied from AHU-0004 is
-  gone. A slower host or a dropped frame skips a sample instant, and the count
+  setting, so the silent failure of a `count_scale` that did not match the tick
+  is gone. The counter reads every frame, though, so a host that frames every
+  few seconds also counts a flickering mode. Replayed with four mode changes an
+  hour and a mode that drops back for 10 s after every second one: at 5 s frames
+  it always alarms. At 30 s and 60 s frames it alarms when the dropout lands on a
+  frame, as 120 s after the change, and not when it falls between two. So clean
+  such a mode before the rule reads it.
+  A slower host or a dropped frame skips a sample instant, and the count
   over-counts until the gap has left the register, so a clear verdict stays
   trustworthy and an alarm does not. The guard reads the skip, withholds the
   alarm and reports NO_EVAL for 7380 s. The witnesses under

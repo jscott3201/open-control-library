@@ -137,6 +137,17 @@ the rule itself reads no energy.
 
 - Use Fig. 2.2's main-process minimum of ten accepted samples; §2.4.2 says
   *more than* ten. There is no additional coverage fraction.
+- **The 2 °F range and the ten samples are PNNL-27338's, not Guideline 36's.** The
+  guideline describes the reset (36-2021 §5.16.2.2, as in addenda s and z) and numbers
+  no fault condition for a missing one. The 300 s slots and the conversion of 2 °F to
+  10/9 K are the library's.
+- **A working reset can give a flat day, in hot and in cold weather.** While outdoor
+  air is at or above the site's upper outdoor limit, that reset holds the setpoint at
+  its lowest value. While it is at or below the lower outdoor limit, only cooling
+  requests move the setpoint, and without them it stays at its highest value. A day
+  spent wholly in either state is reported although nothing is wrong. Compare the
+  day's outdoor temperatures with both limits, and on a cold day check for cooling
+  requests, before changing the sequence.
 - Use the completed day's full 2 °F range from §2.4.2. The weekly reference,
   outdoor-temperature variation gate and additional 24-hour alarm delay are
   removed. The [playbook's](../../../playbooks/missing-reset.md) seven-day

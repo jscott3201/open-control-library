@@ -23,7 +23,7 @@ suppressed_by: []
 related: [HX-0002, HX-0003]
 playbooks: [hydronic-heat-exchanger-faults]
 operating_states: "One indirect liquid-to-liquid HX exchanging heat in a settled heating or cooling state, with both branch flows established and a frozen clean/design expected-effectiveness model ready and in domain"
-preconditions: "All six physical derivation inputs must describe the same HX: primary/secondary entering/leaving temperatures plus individual branch flows, aligned in time and correctly scaled. The host computes effectiveness only after proving positive finite thermal capacity rates, sufficient entering-temperature separation, configured density/cp for each fluid (including glycol concentration), and agreement of independently calculated side heat rates within commissioned uncertainty. The expected model must be frozen, independently fitted/commissioned, ready, fresh, and in domain for the current flow-capacity ratio, entering temperatures, direction, and control state. Suspend and re-warm after starts, direction/setpoint/pump/valve/stage changes. A common-header flow, duplicated side point, same-window fitted target, imbalance, or invalid denominator means NO_EVAL, not healthy. Steam/phase-change, air/refrigerant, potable, direct-contact, and aggregate-bank service are excluded."
+preconditions: "All six physical derivation inputs must describe the same HX: primary/secondary entering/leaving temperatures plus individual branch flows, aligned in time and correctly scaled. The host computes effectiveness only after proving positive finite thermal capacity rates, sufficient entering-temperature separation, configured density/cp for each fluid (including glycol concentration), and agreement of independently calculated side heat rates within commissioned uncertainty. It then checks the direction, before it takes the magnitude: heat must flow from the side with the warmer entering temperature to the side with the cooler one. Heat that runs the other way, a heat rate too small for its sign to be known, and entering temperatures that are equal or closer than the commissioned separation all mean no value. A result above 1 is physically impossible and means no value either, with no tolerance; exactly 1 is still judged. If results above 1 last, the host shows them as a sensor or data problem, not only as NO_EVAL. Check the sensor locations then, because entering and leaving sensors swapped on both sides give such results. The expected model must be frozen, independently fitted/commissioned, ready, fresh, and in domain for the current flow-capacity ratio, entering temperatures, direction, and control state. Suspend and re-warm after starts, direction/setpoint/pump/valve/stage changes. A common-header flow, duplicated side point, same-window fitted target, imbalance, wrong or unknown direction, result above 1, or invalid denominator means NO_EVAL, not healthy. Steam/phase-change, air/refrigerant, potable, direct-contact, and aggregate-bank service are excluded."
 points:
   - Heat_Exchanger_Effectiveness
   - Expected_Heat_Exchanger_Effectiveness
@@ -69,8 +69,9 @@ cause and not a raw "approach" temperature.
 
 The four-port point identity matters as much as the arithmetic. Primary and
 secondary are fixed topology labels; heating usually makes signed transfer
-positive and cooling negative. The host converts both directions to a positive
-effectiveness before the graph sees them.
+positive and cooling negative. Either is valid as long as the heat flows from the
+warmer inlet to the cooler one. The host checks that first and only then takes the
+magnitude, so the graph sees a positive effectiveness or no value at all.
 
 ## Detection Logic
 
@@ -83,10 +84,26 @@ yFault = yEffectivenessLow continuously for alarm_delay
 ![HX-0001 block graph](diagram.svg)
 
 The graph has no `Divide`. The host publishes `effectiveness` only after safe
-denominator, fluid-property, timestamp, and side-energy-balance checks. A
-denominator guard downstream of a division would not prevent that division
-from evaluating; moving the validated thermodynamic derivation to the host
-also supports water/glycol properties the CXF graph does not carry.
+denominator, fluid-property, timestamp, side-energy-balance, and direction
+checks, and only if the result is not above 1. A denominator guard downstream
+of a division would not prevent that division from evaluating; moving the
+validated thermodynamic derivation to the host also supports water/glycol
+properties the CXF graph does not carry.
+
+The direction check compares two signs. The first is that of
+`primary_entering_temp - secondary_entering_temp`. The second is that of the
+reconciled heat rate, positive from primary to secondary, from each side's own
+entering and leaving temperatures and flow. They must be the same. Without the
+check, a reading that is physically impossible becomes a plausible positive
+effectiveness, and the exchanger looks healthy.
+
+The limit of 1 comes last and finds what the other checks cannot. With entering and
+leaving sensors swapped on both sides, the two heat rates still agree, and the
+direction can still look right. But every reading that passes those checks is then
+above 1. Calculated for equal capacity rates, an exchanger at 0.6, 0.7 or 0.9 reads
+3.0, 1.75 or 1.125, and the graph calls each of them healthy. Exactly 1 is
+still judged. If values above 1 last, the host shows them as a sensor or data problem,
+not only as NO_EVAL.
 
 Both comparisons use finite dimensionless scalars and the threshold is strict.
 `yEffectivenessLow` is immediate diagnostic evidence; only `yFault` is delayed.
@@ -97,7 +114,12 @@ Both comparisons use finite dimensionless scalars and the threshold is strict.
 2. Internal gasket/bypass leakage or incorrect HX piping.
 3. Insufficient or maldistributed flow not caught by the commissioned floors.
 4. Degraded or misconfigured glycol concentration/fluid properties.
-5. Temperature/flow sensor bias, time misalignment, or swapped side/location.
+5. Temperature/flow sensor bias, time misalignment, or swapped side/location. The
+   host's checks catch some of these as NO_EVAL instead: entering and leaving
+   sensors swapped on one side give the two heat rates opposite signs. Swapped on
+   both sides they fail the direction check or give a result above 1. A bias large
+   enough to turn the direction around fails the direction check. The checks do not
+   catch every wrong reading.
 6. Expected model drift, wrong domain, or baseline trained on abnormal data.
 
 ## Energy Impact
@@ -128,9 +150,14 @@ infer fuel/electric split from transfer direction alone.
   Verda use a calibrated fouling workflow under variable district-heating
   conditions. This card keeps the baseline/error-domain obligation but does not
   claim to reproduce their full method.
-- **No in-graph readiness flag.** Baseline/domain, denominator, and balance
-  validity depend on provenance and configuration beyond two boundary points;
-  they are mandatory host NO_EVAL gates.
+- **No in-graph readiness flag.** Baseline/domain, denominator, balance, and
+  direction validity depend on provenance and configuration beyond two boundary
+  points; they are mandatory host NO_EVAL gates. So is the limit of 1, because the
+  graph takes a value above 1 for a very good exchanger.
+- **An exchanger that moves no measurable heat is NO_EVAL here, not a fault.** With
+  flow on both sides and the inlets far enough apart, the direction of a heat rate
+  inside its uncertainty is unknown, so there is no value to judge. A host shows
+  that state: it can be a blocked or bypassed exchanger, or a wrong sensor.
 - **No suppression.** HX-0002 may explain why HX-0001 is unevaluable, but rule
   IDs are not equipment-instance scoped. A host gates the same instance rather
   than globally suppressing every HX-0001 when any HX-0002 is active.

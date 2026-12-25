@@ -223,10 +223,11 @@ average factor.
 
 Only differential dry-bulb changeover is supported: the graph carries the
 single `ddbFav` comparator on `rat - oat`, and verification covers that
-comparison. The reference's fixed high-limit branch — 21 °C by default, near
-ASHRAE 90.1's 70 °F high limit for climate zones 4A–5A (75 °F in zones 1A–3A,
-65 °F in zones 5B–8) — is a source limitation, not encoded here; a unit whose
-economizer changes over on a fixed limit is out of scope for this rule.
+comparison. The reference's fixed high-limit branch is not encoded here: a unit
+whose economizer changes over on a fixed limit is out of scope for this rule. Such a
+limit is a value that each site enters from its own controller. The site's energy
+code and edition say what it should be; Guideline 36 points there too (36-2018
+§5.1.17.1).
 
 ### Host requirements
 

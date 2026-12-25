@@ -13,9 +13,8 @@ category: PROTECTIVE
 confidence: HIGH
 estimation_method: PROXY_ESTIMATION
 source:
-  - "ASHRAE Guideline 36-2021 §5.20.17.6 (chilled water plant pumps and tower fans) and §5.21.10.5 (hot water plant pumps) — the pump command/status alarm this card instantiates: commanded on with status off is Level 2 after 15 s, commanded off with status on is Level 4 after a separate 60 s window. Two directions, two windows, two severities; both proof-time defaults are the standard's own numbers"
-  - "ASHRAE Guideline 36-2021 §5.1.6 — the definition of *proven*: the equipment's DI status point matches the state its DO command point was set to. This rule is that comparison, held in both directions"
-  - "Clause numbers verified against the G36-2021 text by the HW-0009 agent, batch 23, and recorded in _research/local/engine-block-inventory-fdd-candidates.md — which also corrects the §5.1.5 attribution this batch's brief carried (that clause is outdoor-air sensor selection)"
+  - "ASHRAE Guideline 36-2018 addendum x, §5.20.17.6 (chilled water plant pumps and tower fans), and addendum y, §5.21.10.5 (hot water plant pumps) — the pump command/status alarm this card instantiates: commanded on with status off is Level 2 after 15 s; commanded off with status on is Level 4, not evaluated until the command has been off for 60 s. Both proof-time defaults are the guideline's own numbers"
+  - "ASHRAE Guideline 36-2018 §5.1.6 — the definition of *proven*: the equipment's DI status point matches the state its DO command point was set to. This rule is that comparison, held in both directions"
   - "Before this proof rule was added, two cards described the gap: PMP-0001's Deviations — 'the command/status mismatch is NO_EVAL here and is nobody's fault rule today' — and VFD-0001's Deviations — 'a run-status-versus-command comparison at equipment level, which this library has no drive rule for'"
   - "Buildings.Controls.OBC.CDL.Logical.Proof (Hu & Wetter, March 2023), read at engine pin e2ff2f8 from third_party/modelica-buildings-cdl/Buildings/Controls/OBC/CDL/Logical/Proof.mo — the standardized command-vs-status idiom, and the vocabulary this card's two directions inherit (yLocFal / yLocTru). The block is exported at the pin and is deliberately NOT used; see Deviations"
   - "HVAC FDD Reference v1.0 ch.15 'Pumps' carries no command-versus-status card — its two are PMP-0001 and PMP-0002 — so name, severity and category are argued here against G36's alarm levels rather than transcribed"
@@ -188,13 +187,13 @@ this rule reads no meter and no flow.
   table in one fewer block, and draws without a wire crossing. The composed form
   is kept because batch 23 instantiates one template per equipment, and a family
   whose graphs read the same is worth more than a block.
-- **Both proof times are transcribed from G36, not authored.** §5.20.17.6 and
-  §5.21.10.5 publish 15 s for the commanded-on direction and a separate 60 s
-  window for the commanded-off direction on exactly this equipment, so this card
-  ships the standard's pair rather than the 60 s / 120 s it originally argued
-  from VFD ramps and BAS poll cycles. The asymmetry survived the correction and
-  its direction was right; only the magnitudes and the ratio changed, from 2x to
-  the standard's 4x.
+- **Both proof times are transcribed from G36, not authored.** Addenda x
+  (§5.20.17.6) and y (§5.21.10.5) to 36-2018 publish 15 s for the commanded-on
+  direction and 60 s for the commanded-off direction on exactly this equipment.
+- **The commanded-off side is slower than the clause in one case.** The clause asks
+  for 15 s of mismatch and waits until the command has been off for 60 s. This rule
+  has one 60 s timer there, so a pump switched on by hand long after its stop is
+  reported after 60 s, not 15 s. A normal stop is judged alike.
 - **The shipped 15 s will alarm on a healthy start behind a slow ramp or a slow
   poll, and the vectors pin that rather than hide it.** G36's number assumes a
   controller reading a hardwired DI every scan; this library's rules read
@@ -238,16 +237,11 @@ this rule reads no meter and no flow.
   sibling pair's DIRECT ratings.** They read a flow meter; this rule reads two
   booleans. The run hours are exact — the rule measures them itself — and the
   kilowatts are a nameplate the host supplies, which is what a proxy is.
-- **`g36: null` even though this card names two verified clauses, and the field
-  is the reason rather than the provenance.** SCHEMA.md scopes `g36` to
-  "001-range rules" — the cards transcribing the reference's G36-numbered fault
-  conditions — and every populated value in the library today is a
-  §5.16.14 FC#n or §5.22.6 FC#n. Widening it to a directly-instantiated sequence
-  clause is a schema question for that field's owner, not a decision to take
-  inside one card, so §5.20.17.6 and §5.21.10.5 are carried in `source` instead.
-  Batch sibling HW-0009 reaches the same null by the opposite route: G36
-  §5.1.15.5.b.1 forbids proving a boiler by status at all, so its card departs
-  from the standard where this one instantiates it.
+- **`g36: null` even though this card follows two clauses.** `SCHEMA.md` sets the
+  field only for a fault condition that Guideline 36 itself numbers (FC#n). The pump
+  alarm is not one, so §5.20.17.6 and §5.21.10.5 are in `source`. HW-0009 has the
+  same null for another reason: the guideline does not judge a boiler by its status,
+  so that card departs from it where this one follows it.
 - **Two playbooks are bound and only one names this rule.**
   `proof-of-operation` is batch 23's purpose-built procedure and lists PMP-0003
   in its Applies-To row; `vfd-pump-faults` is the pump family's service playbook

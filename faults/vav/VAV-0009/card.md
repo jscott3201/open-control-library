@@ -19,6 +19,7 @@ source:
   - "Bushby, Castro, Schein, House (2001), NIST/CEC PIER Project 2.3, §5.1.5 — slack from normal-operation data, alarm limits from fault-injection data, collected per VAV box type"
   - "Bushby, Castro, Schein, House (2001), NIST/CEC PIER Project 2.3, §5.2 — Iowa Energy Center validation: the stuck/leaking-valve studies measured discharge rises of 3.7-11.9 °F, and Table 5 reports k = 3 with the campaign's alarm-limit ranges"
   - "Harness calibration (committed method): tools/simharness/harness.py `vavcal` mode and tools/simharness/README.md — healthy reheat-off dTerror measured across the B2B OfficeMedium-4004 zones, and the supply-broadcast approximation bias validated below 0.005 °C"
+  - "For comparison, not encoded: ASHRAE Guideline 36-2021 addendum m, §5.6.6.5, the leaking-valve alarm of a VAV box with reheat"
   - "Library-authored: the HVAC FDD Reference v1.0 publishes no CUSUM card, so name, severity, category and the shipped defaults are argued on this card"
   - "Sibling precedent: VAV-0007/VAV-0008 (this batch's recursion and reset topology), SYS-0006 (sub-condition flags), VAV-0003 (the valve seen from the command side)"
   - "Engine pin e2ff2f8: crates/oce-blocks/src/discrete.rs (UnitDelay sample grid, loop-cut contract), crates/oce-graph/src/topo.rs (the emit-before sort that admits the feedback path)"
@@ -28,8 +29,8 @@ suppresses: []
 suppressed_by: []
 related: [VAV-0003, VAV-0007, VAV-0008, FCU-0002, FPB-0003]
 playbooks: [vav-min-flow-reheat]
-operating_states: "occupied with the reheat coil commanded off, both gated in-graph. While the schedule is unoccupied, for exclusion_time after it goes occupied, or while rht_vlv_cmd is at/above reheat_closed_threshold, the accumulators are forced to zero. yOccupiedOk and yReheatOk publish the two gates separately."
-preconditions: "Five host obligations. (1) This is the one VPACC channel that needs a discharge-air sensor: many-but-not-all boxes have one (points/vav.points.json vav_dat), and a box without it runs the source's reduced two-channel VPACC (VAV-0007/VAV-0008) rather than a substitute signal. (2) `sat` is the serving AHU's supply-air temperature broadcast to the box, standing in for entering-air per §5.1.4's own workaround — bind the loop actually serving this box; the committed harness method measured the approximation bias below 0.005 °C in simulation, but a long or leaky duct run raises the healthy baseline, which is what error_mean absorbs and why it is commissioned per box. (3) rht_vlv_cmd is the COMMAND, not position feedback — a leak with the valve commanded open is invisible here by construction, and to VAV-0003, which reads the same command. (4) Tick on the sample_period grid; both unit delays advance on that clock. (5) error_mean, error_sigma, slack_k and alarm_limit_h are per-box-type commissioning values (§5.1.5); the shipped set is one simulated medium-office box plus the source's Iowa campaign. yOccupiedOk and yReheatOk are evaluability flags: either false means NO_EVAL, not healthy."
+operating_states: "occupied with the reheat coil commanded off, both gated in-graph, and with air moving through the box, which the host gates. While the schedule is unoccupied, for exclusion_time after it goes occupied, or while rht_vlv_cmd is at/above reheat_closed_threshold, the accumulators are forced to zero. yOccupiedOk and yReheatOk publish the two gates separately."
+preconditions: "Six host obligations. (1) This is the one VPACC channel that needs a discharge-air sensor: many-but-not-all boxes have one (points/vav.points.json vav_dat), and a box without it runs the source's reduced two-channel VPACC (VAV-0007/VAV-0008) rather than a substitute signal. (2) `sat` is the serving AHU's supply-air temperature broadcast to the box, standing in for entering-air per §5.1.4's own workaround — bind the loop actually serving this box; the committed harness method measured the approximation bias below 0.005 °C in simulation, but a long or leaky duct run raises the healthy baseline, which is what error_mean absorbs and why it is commissioned per box. (3) rht_vlv_cmd is the COMMAND, not position feedback — a leak with the valve commanded open is invisible here by construction, and to VAV-0003, which reads the same command. (4) Tick on the sample_period grid; both unit delays advance on that clock. (5) error_mean, error_sigma, slack_k and alarm_limit_h are per-box-type commissioning values (§5.1.5); the shipped set is one simulated medium-office box plus the source's Iowa campaign. (6) Air must move through the box: the verdict is NO_EVAL while the box has no airflow, that is, while the air handler's fan is not proven on or the box airflow is below the site's floor. A box without an airflow reading uses the air handler's proven fan instead; a closed box damper is then not seen, and a box that warms up behind it can read as a leak. With neither reading the rule is NO_EVAL. When air returns, the host starts the rule again from its initial state. That also begins the full exclusion_time again, one hour at the default, so a box whose airflow stops often is rarely judged. A gate that only covers the time without air is not enough, because the accumulated sum holds yFault true for hours after air returns. Waiting until yFault clears is wrong too: on a box that really leaks it stays true until a heating call or the end of occupancy clears the sum, and the leak would stay hidden. yOccupiedOk and yReheatOk are evaluability flags: either false means NO_EVAL, not healthy."
 points:
   - Supply_Air_Temperature_Sensor__Variable_Air_Volume_Box
   - Supply_Air_Temperature_Sensor__Air_Handling_Unit
@@ -193,6 +194,20 @@ which is why it ranks above its comfort impact — the zone usually feels fine.
   VAV-0003 does not cover that case: it judges only the command, and only in a
   zone above its heating setpoint. The vectors pin the choice
   (`reheat_command_resets_accumulator`).
+- **Guideline 36's leaking-valve alarm is another method and is not encoded.** In
+  addendum m to 36-2021 (§5.6.6.5) it needs, for 15 minutes, the valve at 0%,
+  discharge air 3 °C above the AHU's supply air, the damper open and the supply fan
+  proven on. This rule instead adds up a smaller rise over time.
+- **The host gates airflow, because the graph reads neither damper nor fan.** A box
+  without air warms up, and that looks like a leak. Replayed with supply air at 13 °C,
+  the valve shut and a discharge reading of 22 °C from the moment the air stops:
+  `yFault` after 5 minutes, or after 17 when the reading climbs there with a time
+  constant of 15 minutes. If air returns to a healthy box after 30 minutes and the rule
+  keeps its state, `yFault` stays true for another 2.6 hours, or 1 hour with the slow
+  climb. Started again when air returns, the rule is silent on the healthy box, and
+  reports a 5 K leak 70 minutes later. Those 70 minutes hold the full hour of
+  `exclusion_time`, which every fresh start begins again, whatever the time of day. So a
+  box that never has air for more than an hour at a time gets no verdict.
 - **One `Logical.And` gates both charts through the shared reset switches,**
   collapsing the source's occupied-only rule and reheat-off rule into a single
   arm condition. The two evaluability flags stay separate outputs precisely
