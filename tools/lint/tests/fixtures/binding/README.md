@@ -502,6 +502,13 @@ answer digest is still `a6008de6`), and so is the registry. What the pinned Engi
 move: the digest of the requests without the table is `16e5f414`, which was the digest of the
 frozen requests on the base. The 42 provided controls are new, and so are four files here.
 
+For #208, whose card gained its first measured result, and #429, which bound the tower fan proof rules
+to a second playbook, the script reproduced every committed lock on base `08439637`. On the branch only
+the `base` requests of AHU-0014, TOWER-0007 and TOWER-0008 and their envelopes moved, on the `c` source
+alone: the cards changed and no CXF did. What the pinned Engine reads moved with them. The registry
+digest moved with the card bytes it lists; no content ID did. Every other request is byte-identical, and
+so are all 165 answer bodies (the baseline answer digest is still `a6008de6`) and the provided controls.
+
 ## Re-freezes
 
 A mapping review under
@@ -584,9 +591,9 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `27c6e91c247d68100ead73997c65aedbde97f5857bb131557a5f9a7419d5515f` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `16e5f41421cbe895f086ef85fd4d49f0d7ddb517676d6d6ebca03f08a9eb56e4` |
-| 165 private answer envelopes | `90f2c0944a31aa019b37200f49fcbd2b5f59492512ad0e095a70433a7a98c911` |
+| 165 complete requests, as frozen | `df638bd3aec4aa7b2b6b82575d41ba70a93cae99be0568f38b904223f154259e` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `d94925922ab42cc0e4150b97f90039695c0f0c6f6d693346429de268d6682f19` |
+| 165 private answer envelopes | `dbbee90fab86ff3b7b8e9c30bee5863de8c3ddfa929c151de56e22fd1d63dd2f` |
 | 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
 | Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 

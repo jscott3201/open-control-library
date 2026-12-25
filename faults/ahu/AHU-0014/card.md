@@ -252,6 +252,16 @@ suppressing the rule. Stratified mixed air does the same without a bad sensor: i
 OS#1 at minimum outdoor air a MAT 5 °C above the true mixture, with 1 °C of heating
 and 1 °C of fan rise, reads a drop of 3.0 °C.
 
+**Measured once.** On a test unit with a variable fan ([dataset](https://doi.org/10.25984/1824861)),
+the rule alarmed on all 4 days that the dataset calls unfaulted, outside occupied hours. The fan
+was at 10 % speed in every minute that the rule judged on those days, so the data cannot show
+whether the low speed is the cause. Look at the sensor trends before anyone is sent for such an
+alarm. The dataset's 50 % cooling valve leak on this unit was also judged only at 10 % fan speed,
+and the rule alarmed in all 499 minutes. So an alarm at the lowest speed is a reason to check, not
+a reason to dismiss it. A higher limit does not solve this. Even at 3.1623 °C, which assumes no fan
+heat at all, 2 of the 4 days still alarm (35 minutes), while the leak falls from 499 to 44 minutes
+in alarm.
+
 To tell a sensor error from a leak, shut the cooling coil off at its isolation valve
 (or lock out the DX circuit) and let it warm up. If the drop goes away, the coil was
 cooling: the stuck-actuator playbook separates a failed actuator from an eroded seat.
