@@ -72,7 +72,7 @@ params:
     default: 10.0
     unit: tons
     min: 1.0
-    range_basis: "A rule of thumb: 1 ton is just over 30% of a 3-ton machine, a small packaged chiller, and while min_chiller_load stays at 30%, two water sensors good to ±0.1 K give a design difference of 5.6 K at that load to within 9% by root sum of squares, before the flow meter's error, just inside this rule's 10% margin (see Deviations)."
+    range_basis: "A rule of thumb: 1 ton is just over 30% of a 3-ton machine, a small packaged chiller, and while min_chiller_load stays at 30%, two water sensors good to ±0.1 K give the water temperature difference there (1.7 K of a design 5.6 K) to within 9% by root sum of squares, before the flow meter's error, just inside this rule's 10% margin (see Deviations)."
     description: "Cooling output at or below which the efficiency verdict is suppressed and the graph divides by 1 ton instead, so zero tons never reaches the division. PER-MACHINE SITE CONFIGURATION: set it from the machine's real minimum output, not from zero (see Deviations). The shipped 10 tons suits a mid-size machine and is arbitrary on a 3,000-ton one."
     cxf: tonsOk.t
   alarm_delay:

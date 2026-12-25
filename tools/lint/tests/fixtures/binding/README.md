@@ -363,6 +363,16 @@ the old threshold. The three envelopes and the registry digest moved with them. 
 other request is byte-identical, and so are all 161 answer bodies (the baseline
 answer digest is still `6c699bc2`).
 
+For #330, which gave 14 rules' cards a smallest value for their divisor, gave RTU-0002's
+card the reason it states none, and gave RTU-0007 one scenario and two mutants, the script
+reproduced all six committed locks on base `321e6035`. On the branch only the `base` requests of
+AHU-0006, AHU-0021, AHU-0030, CHW-0001, ERV-0001, HP-0001, HW-0002, RTU-0002, RTU-0005,
+RTU-0006, RTU-0007, VAV-0004, VAV-0007, VAV-0008 and VAV-0009 and their envelopes moved, on
+the `c` source alone: the cards changed and no CXF did. The registry digest moved with the
+card, vector, receipt and mutant bytes it lists; no content ID did. Every other request is
+byte-identical, and so are all 161 answer bodies (the baseline answer digest is still
+`6c699bc2`).
+
 ## Re-freezes
 
 A mapping review under
@@ -445,8 +455,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 161 complete requests | `87e91c9698148364e97996df25816a595889e9d4221698ffa07458cb6db99026` |
-| 161 private answer envelopes | `3f1ad97f5c77bc14e3df69ed8436d0b315e5123b04717259b0d8146964df603d` |
+| 161 complete requests | `e332dfc103d629173ecb5e0191ab1e13ec20796997311d6bfd5f4436e35bd048` |
+| 161 private answer envelopes | `8f53b9a6b4b39cc5f2bb225ed0cbbde2506121e3b52bca7f85d8fcdbfd49458c` |
 
 Inspect the two byte sets separately in the gate Python environment:
 
