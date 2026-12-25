@@ -14,7 +14,7 @@ confidence: LOW
 estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#10 (text per Addendum u public review)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#10. The card was first written from the public review of addendum u to 36-2018; the equation, the operating states and the default values are the same in addendum p"
   - "NISTIR 7365 (defaults provenance)"
   - "PNNL-25985 (EEM-01, sensor recalibration)"
 g36: "§5.16.14 FC#10"
@@ -24,7 +24,7 @@ suppressed_by: [AHU-0028]
 related: [AHU-0002, AHU-0003, AHU-0008, AHU-0021, AHU-0028]
 playbooks: [sensor-drift]
 operating_states: "OS#3 (mechanical + economizer cooling, damper at 100%) — host-gated"
-preconditions: "The unit must have a MAT sensor; G36 omits FC#10 where there is none. Evaluate only in OS#3, which G36 Table 5.16.14.2 defines by actuator signature: heating coil = 0, cooling coil > 0, OA damper at 100%. At any smaller damper position return air is supposed to be in the mixture and the equation is simply false. Supply fan running, since neither temperature describes a stream that is not moving. Per §5.16.14.11 the host suspends evaluation while the AHU is off and for ModeDelay (30 min) after a mode change in any zone group the AHU serves — a damper still stroking toward 100% leaves return air in the plenum that no fault caused. Silence this rule while AHU-0028 is active: MAT is an input here and FC-062 is its integrity gate. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The unit must have a MAT sensor; G36 omits FC#10 where there is none. Evaluate only in OS#3, which G36 Table 5.16.14.4 defines by actuator signature: heating coil = 0, cooling coil > 0, OA damper at 100% (the table for one common outdoor air damper; a unit with a return fan uses Table 5.16.14.2, one with a separate minimum outdoor air damper Table 5.16.14.3). At any smaller damper position return air is supposed to be in the mixture and the equation is simply false. Supply fan running, since neither temperature describes a stream that is not moving. Per §5.16.14.10 the host suspends evaluation while the AHU is off and for ModeDelay (30 min) after a mode change in any zone group the AHU serves — a damper still stroking toward 100% leaves return air in the plenum that no fault caused. Silence this rule while AHU-0028 is active: MAT is an input here and FC-062 is its integrity gate. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Mixed_Air_Temperature_Sensor
   - Outside_Air_Temperature_Sensor
@@ -35,7 +35,7 @@ params:
   combined_error:
     default: 3.1623
     unit: "°C"
-    description: "Largest disagreement between mixed and outdoor air that sensor accuracy alone can explain, composed as the root-sum-square of the two error bands: sqrt(eMAT² + eOAT²) = sqrt(3² + 1²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. The eOAT default is location-dependent — 1 °C for a sensor at the unit, 3 °C for a shared or global one — so a site reading campus or weather-service outdoor air recomputes sqrt(9 + 9) ≈ 4.2426 °C."
+    description: "Largest disagreement between mixed and outdoor air that sensor accuracy alone can explain, composed as the root-sum-square of the two error bands: sqrt(eMAT² + eOAT²) = sqrt(3² + 1²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.6 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. The eOAT default is location-dependent — 1 °C for a sensor at the unit, 3 °C for a shared or global one — so a site reading campus or weather-service outdoor air recomputes sqrt(9 + 9) ≈ 4.2426 °C."
     cxf: devBig.t
   alarm_delay:
     default: 1800.0
@@ -89,7 +89,7 @@ G36 §5.16.14 FC#10, applies to OS#3 (omitted if the unit has no MAT sensor):
 
     | MAT_AVG − OAT_AVG | > sqrt(eMAT² + eOAT²)
 
-with the Table 5.16.14.5 defaults and a local OAT sensor:
+with the Table 5.16.14.6 defaults and a local OAT sensor:
 
     | mat − oat | > sqrt(3² + 1²) ≈ 3.1623 °C
 
@@ -116,7 +116,7 @@ reads clear; the unrounded root-sum-square limit is slightly lower. `persist` re
 
 ## Possible Diagnoses
 
-Per G36 §5.16.14 Table 5.16.14.8, FC#10:
+Per G36 §5.16.14 Table 5.16.14.7, FC#10:
 
 1. MAT sensor error — out of calibration, or reading a stratified slice of the
    plenum rather than the stream (AHU-0028 catches the gross version)
@@ -152,10 +152,11 @@ cannot tell which coil is leaking. Avoided-emissions basis: N/A.
 - **The reference card is an index row, so this card is built from G36.**
   §5.8.1 gives the code, the name, and the energy grades, with no equation,
   vectors, or severity. The equation, OS#3 applicability, three diagnoses, and
-  internal-variable defaults are transcribed from ASHRAE Guideline 36 §5.16.14
-  as it appears in Addendum u to Guideline 36-2018 (first public review, 2021).
+  internal-variable defaults come from ASHRAE Guideline 36 §5.16.14, first read in
+  the public review of addendum u to 36-2018. Addendum p to 36-2021 keeps them and
+  renumbers the clauses and tables; the numbers on this card are addendum p's.
 - **Severity 3 is library-assigned.** The index has no severity column, and
-  G36's Level 3 alarm grading (§5.16.14.16) is a reporting priority rather than
+  G36's Level 3 alarm grading (§5.16.14.14) is a reporting priority rather than
   a ranking. The value matches every other G36 001-range card here.
 - **Energy profile follows the §5.8.1 index row** (COMFORT_ENERGY / LOW /
   QUAL, EEM-01, savings "sensor-dependent"); the emissions block is
@@ -184,8 +185,8 @@ cannot tell which coil is leaking. Avoided-emissions basis: N/A.
   silences this rule while active; the engine is status-blind, so the
   relationship lives in `suppressed_by` for the host to enforce.
 - **Operating-state gating and NO_EVAL are frontmatter, not graph.** G36 scopes
-  FC#10 to OS#3 (§5.16.14.9c), suspends evaluation for ModeDelay after a mode
-  change, and suspends it entirely when the AHU is off (§5.16.14.11). A host
+  FC#10 to OS#3 (§5.16.14.7.b, Table 5.16.14.7), suspends evaluation for ModeDelay after a mode
+  change, and suspends it entirely when the AHU is off (§5.16.14.10). A host
   that evaluates at minimum outdoor air will see this rule assert on every cold
   morning, correctly by the equation and meaninglessly in fact, because mixing
   return air is what the damper is for.

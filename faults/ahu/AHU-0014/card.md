@@ -14,8 +14,8 @@ confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#14 (text per Addendum u public review)"
-  - "Addendum p to G36-2021, §5.16.14 FC#14 (the fan heat term is subtracted)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#14 (the fan heat term is subtracted)"
+  - "ASHRAE Guideline 36-2018 addendum u, public review, §5.16.14 FC#14: the first source of this card; it added the fan heat term"
   - "NISTIR 7365 (defaults provenance)"
   - "PNNL EEM-03 (leaking coil valves; the §5.8.1 index row's EEM mapping)"
 g36: "§5.16.14 FC#14"
@@ -25,7 +25,7 @@ suppressed_by: [AHU-0028]
 related: [AHU-0016, AHU-0020, AHU-0015, AHU-0005, AHU-0028]
 playbooks: [stuck-actuator]
 operating_states: "OS#1-#2 (cooling coil commanded off) — host-gated"
-preconditions: "Supply fan running, and the unit in one of the two states where G36 requires the cooling coil to be off: OS#1 heating (Table 5.16.14.2: HC > 0, CC = 0, OA damper at minimum) or OS#2 free cooling (HC = 0, CC = 0, minimum < OA damper < 100%). In OS#3 and OS#4 the coil is commanded to cool and a drop across it is the intended result, not a fault. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, and whenever the AHU is not operating (G36 §5.16.14.11) — a coil coasting down still shows its drop. This binding reads the coil through MAT and SAT, so a unit with no MAT sensor cannot run the rule as shipped: install dedicated coil sensors and rebind, or omit. Silence the rule while AHU-0028 is active: a MAT outside the OAT/RAT envelope is not a coil entering temperature. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running, and the unit in one of the two states where G36 requires the cooling coil to be off: OS#1 heating (Table 5.16.14.4: HC > 0, CC = 0, OA damper at minimum) or OS#2 free cooling (HC = 0, CC = 0, minimum < OA damper < 100%); that is the table for one common outdoor air damper, a unit with a return fan uses Table 5.16.14.2 and one with a separate minimum outdoor air damper Table 5.16.14.3. In OS#3 and OS#4 the coil is commanded to cool and a drop across it is the intended result, not a fault. Suspend evaluation for ModeDelay (30 min) after any mode or operating-state change in a zone group the AHU serves, and whenever the AHU is not operating (G36 §5.16.14.10) — a coil coasting down still shows its drop. This binding reads the coil through MAT and SAT, so a unit with no MAT sensor cannot run the rule as shipped: install dedicated coil sensors and rebind, or omit. Silence the rule while AHU-0028 is active: a MAT outside the OAT/RAT envelope is not a coil entering temperature. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Mixed_Air_Temperature_Sensor
   - Supply_Air_Temperature_Sensor
@@ -36,7 +36,7 @@ params:
   coil_drop_threshold:
     default: 2.1623
     unit: "°C"
-    description: "Measured drop mat − sat above which the coil's own drop is beyond the root-sum-square allowance for the two sensors' errors. Composed from the G36 §5.16.14 internal variables as sqrt(eCCET² + eCCLT²) − dTSF = sqrt(3² + 1²) − 1 ≈ 2.1623, using the proxied epsilons Table 5.16.14.5 prescribes when the coil is read through MAT and SAT (eCCET = eMAT = 3 °C, eCCLT = eSAT = 1 °C) and a fan rise dTSF of 1 °C. The term is subtracted because the supply fan sits between the two sensors and warms the air the coil cools, so mat − sat is the coil's drop minus the fan's rise. Retunes: a fan rise other than 1 °C goes into the sum, for a variable-speed fan the smallest one it runs at (2.6623 at 0.5 °C, the default of Addendum p to G36-2021 §5.18.13 for a single-zone unit); where the fan is not between the two sensors the term goes and the sensors' own errors remain, 3.1623 for a 3 °C entering and a 1 °C leaving sensor, or sqrt(2)·1 ≈ 1.41 for a matched ±1 °C pair at the coil"
+    description: "Measured drop mat − sat above which the coil's own drop is beyond the root-sum-square allowance for the two sensors' errors. Composed from the G36 §5.16.14 internal variables as sqrt(eCCET² + eCCLT²) − dTSF = sqrt(3² + 1²) − 1 ≈ 2.1623, using the proxied epsilons Table 5.16.14.6 prescribes when the coil is read through MAT and SAT (eCCET = eMAT = 3 °C, eCCLT = eSAT = 1 °C) and a fan rise dTSF of 1 °C. The term is subtracted because the supply fan sits between the two sensors and warms the air the coil cools, so mat − sat is the coil's drop minus the fan's rise. Retunes: a fan rise other than 1 °C goes into the sum, for a variable-speed fan the smallest one it runs at (2.6623 at 0.5 °C, the default of Addendum p to G36-2021 §5.18.13 for a single-zone unit); where the fan is not between the two sensors the term goes and the sensors' own errors remain, 3.1623 for a 3 °C entering and a 1 °C leaving sensor, or sqrt(2)·1 ≈ 1.41 for a matched ±1 °C pair at the coil"
     cxf: dropBig.t
   alarm_delay:
     default: 1800.0
@@ -168,12 +168,12 @@ Convert only the host-estimated energy change above.
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0014 only as a §5.8.1 index row — no equation,
   internal variables, vectors, severity, diagnoses, or preconditions. Detection
-  logic and the diagnosis list are transcribed from ASHRAE Guideline 36
-  §5.16.14 FC#14 as it appears in Addendum u to Guideline 36-2018 (First Public
-  Review, 2021), except the sign of the fan-heat term, which follows Addendum p to
-  Guideline 36-2021.
+  logic and the diagnosis list come from ASHRAE Guideline 36 §5.16.14 FC#14,
+  first read in the public review of addendum u to 36-2018. Addendum p to 36-2021
+  corrects the sign of the fan-heat term, which this card follows, and renumbers the
+  clauses and tables; this card uses its numbers.
 - **CCET and CCLT are bound to MAT and SAT.** G36 leaves the instrumentation
-  open (§5.16.14.5) and Table 5.16.14.5 supplies the proxied epsilons. The
+  open (§5.16.14.5) and Table 5.16.14.6 supplies the proxied epsilons. The
   consequence is that the rule sees the whole air path from the mixing box to
   the supply sensor: the fan is inside the measurement (handled by dTSF) and so
   is any duct heat gain between coil and sensor (not handled — it biases the

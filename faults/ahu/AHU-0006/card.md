@@ -14,7 +14,7 @@ confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#6 (text per Addendum u public review)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#6. The card was first written from the public review of addendum u to 36-2018; the equation, the operating states and the default values are the same in addendum p"
   - "NISTIR 7365 (defaults provenance)"
   - "PNNL-25985 EEM-06 (OA damper faults), PNNL EEM-17 (demand control ventilation)"
 g36: "§5.16.14 FC#6"
@@ -43,7 +43,7 @@ params:
   oa_fraction_tolerance:
     default: 0.30
     unit: "1"
-    description: "How far the fraction may sit from min_oa_fraction in either direction before it counts as a fault. Default 0.30 is G36's eF (airflow error threshold, 30%), a NISTIR 7365 value the addendum notes is intentionally biased toward minimizing false alarms"
+    description: "How far the fraction may sit from min_oa_fraction in either direction before it counts as a fault. Default 0.30 is G36's eF (airflow error threshold, 30%), a NISTIR 7365 value that the guideline chose to keep false alarms rare"
     cxf: devBig.t
   delta_min:
     default: 6.0
@@ -182,8 +182,12 @@ to attribute. Convert only the host-estimated kWh/fuel change above.
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0006 only as a §5.8.1 index row — a name and an
   energy profile. Detection logic, internal-variable defaults, and the
-  diagnosis list are transcribed from ASHRAE Guideline 36 §5.16.14 FC#6 as it
-  appears in Addendum u to Guideline 36-2018 (First Public Review, 2021).
+  diagnosis list come from ASHRAE Guideline 36 §5.16.14 FC#6, first read in the
+  public review of addendum u to 36-2018; addendum p to 36-2021 keeps them.
+- **An outdoor airflow station is not used.** For a unit that has one, addendum p to
+  36-2021 (§5.16.14.5.c) also allows the outdoor air fraction to be the measured
+  outdoor airflow over the total airflow. That needs no temperature difference. This
+  rule encodes only the temperature method.
 - **`%OAmin` is a static parameter, not the active setpoint.** G36 defines it
   as the *active* minimum-OA setpoint divided by *actual* total airflow, which
   a VAV system recomputes continuously; binding it as a constant (as AHU-0021

@@ -44,15 +44,26 @@ only AHU-0035 is a member of CLU-02.
 
 1. If the reset sequence exists but is disabled: re-enable it; verify all VAV
    boxes send requests to the correct air handler.
-2. If no SAT reset exists, program trim-and-respond per G36 §5.16.2: start
-   18 °C (65 °F); trim up +0.2 °F per interval when zones satisfied; respond
-   down −0.5 °F per zone cooling request; range 13–18 °C (55–65 °F).
-3. If no DSP reset exists, program trim-and-respond per G36 §5.16.1: start
-   0.5 in. w.g.; trim −0.03 in. per interval when dampers not maxed; respond
-   +0.06 in. per zone airflow request; max = design static, min 0.2 in. w.g.
-4. If trim-and-respond is active but ineffective: check trim interval (~2 min
-   SAT, ~1 min DSP); ensure respond magnitude exceeds trim magnitude; check
-   request thresholds at the VAV boxes.
+2. If no SAT reset exists, program the one in ASHRAE Guideline 36-2021 §5.16.2.2
+   (as in addenda s and z). Two things move the setpoint. Outdoor air: it is the
+   lowest cooling SAT in hot weather and rises to an upper limit in cool weather.
+   Demand: trim-and-respond moves that upper limit. Start it at the highest cooling
+   SAT; every 2 minutes, raise it 0.1 °C (0.2 °F), or lower it 0.2 °C (0.3 °F) for
+   each cooling request above the ignored ones, at most 0.6 °C (1.0 °F) at a time.
+   The site sets the lowest and the highest cooling SAT (36-2018 §3.1.4.1): the
+   lowest no lower than the coil's design leaving temperature, the highest typically
+   18 °C (65 °F), or 16 °C (60 °F) and less in humid climates.
+3. If no DSP reset exists, program trim-and-respond as in Guideline 36-2021
+   §5.16.1.2 (as in addendum s): start at 120 Pa (0.5 in. w.g.); every 2 minutes,
+   lower it 12 Pa (0.05 in.), or raise it 15 Pa (0.06 in.) for each static pressure
+   request above the ignored ones, at most 32 Pa (0.13 in.) at a time. Keep it
+   between 25 Pa (0.1 in.) and the duct's design maximum static pressure.
+4. If trim-and-respond is active but ineffective, check the 2-minute step, the
+   request thresholds at the VAV boxes and the number of ignored requests. Addendum
+   s starts that number at 10% of the zones served, and at zero for critical zones.
+   All these values are the guideline's starting points, to be tuned on site. The
+   respond step need not be larger than the trim step: since addendum b to 36-2018,
+   a step does one or the other, never both.
 5. High-SAT heuristics (PNNL-27338): >60% of zone dampers above 90% open → SAT
    too high, lower it; >25% of zones with reheat valves above 50% → SAT too
    low.

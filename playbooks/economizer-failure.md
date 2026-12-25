@@ -29,10 +29,12 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 156–157).
 ## Step 2 — Remote fix
 
 1. Check the economizer enable/disable flag in the BAS; enable if off.
-2. Check the high-limit setpoint. Fixed dry-bulb: ASHRAE 90.1 high-limit by
-   climate — 75 °F zones 1A–3A, 70 °F zones 4A–5A, 65 °F zones 5B–8.
-   Differential: free cooling should enable whenever OA is cooler than RA.
-   Raise a too-low setpoint.
+2. Check the high-limit setpoint. Fixed dry-bulb: compare the unit's limit with
+   the one that the site's energy code, in the edition that applies, gives for this
+   site, and correct the unit if they differ. RTU-0004 needs the limit the unit
+   really uses: after a change, enter the new limit in `econ_lockout_temp` and that
+   value plus 1 °C in `econ_relock_temp`. Differential: free cooling should enable
+   whenever OA is cooler than RA.
 3. Remove seasonal lockouts blocking free cooling during mild weather.
 4. If the OAT sensor has drifted, apply a calibration offset as a temporary
    fix.

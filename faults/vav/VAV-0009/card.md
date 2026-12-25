@@ -19,6 +19,7 @@ source:
   - "Bushby, Castro, Schein, House (2001), NIST/CEC PIER Project 2.3, §5.1.5 — slack from normal-operation data, alarm limits from fault-injection data, collected per VAV box type"
   - "Bushby, Castro, Schein, House (2001), NIST/CEC PIER Project 2.3, §5.2 — Iowa Energy Center validation: the stuck/leaking-valve studies measured discharge rises of 3.7-11.9 °F, and Table 5 reports k = 3 with the campaign's alarm-limit ranges"
   - "Harness calibration (committed method): tools/simharness/harness.py `vavcal` mode and tools/simharness/README.md — healthy reheat-off dTerror measured across the B2B OfficeMedium-4004 zones, and the supply-broadcast approximation bias validated below 0.005 °C"
+  - "For comparison, not encoded: ASHRAE Guideline 36-2021 addendum m, §5.6.6.5, the leaking-valve alarm of a VAV box with reheat"
   - "Library-authored: the HVAC FDD Reference v1.0 publishes no CUSUM card, so name, severity, category and the shipped defaults are argued on this card"
   - "Sibling precedent: VAV-0007/VAV-0008 (this batch's recursion and reset topology), SYS-0006 (sub-condition flags), VAV-0003 (the valve seen from the command side)"
   - "Engine pin e2ff2f8: crates/oce-blocks/src/discrete.rs (UnitDelay sample grid, loop-cut contract), crates/oce-graph/src/topo.rs (the emit-before sort that admits the feedback path)"
@@ -193,6 +194,11 @@ which is why it ranks above its comfort impact — the zone usually feels fine.
   VAV-0003 does not cover that case: it judges only the command, and only in a
   zone above its heating setpoint. The vectors pin the choice
   (`reheat_command_resets_accumulator`).
+- **Guideline 36's leaking-valve alarm is another method and is not encoded.** In
+  addendum m to 36-2021 (§5.6.6.5) it needs, for 15 minutes, the valve at 0%,
+  discharge air 3 °C above the AHU's supply air, the damper open and the supply fan
+  proven on. This rule instead adds up a smaller rise over time. It reads neither
+  damper nor fan, so a box without airflow that warms up looks like a leak to it.
 - **One `Logical.And` gates both charts through the shared reset switches,**
   collapsing the source's occupied-only rule and reheat-off rule into a single
   arm condition. The two evaluability flags stay separate outputs precisely

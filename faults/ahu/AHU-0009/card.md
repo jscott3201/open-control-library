@@ -14,7 +14,7 @@ confidence: LOW
 estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#9 (text per Addendum u public review)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#9. The card was first written from the public review of addendum u to 36-2018; the equation, the operating states and the default values are the same in addendum p"
   - "NISTIR 7365 (defaults provenance)"
 g36: "§5.16.14 FC#9"
 clusters: [CLU-03]
@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0017, AHU-0011]
 playbooks: [economizer-failure]
 operating_states: "OS#2 (free cooling, modulating OA) — host-gated"
-preconditions: "Evaluate only in G36 OS#2, which Table 5.16.14.2 defines by actuator signature: heating coil = 0, cooling coil = 0, minimum OA position < OA damper < 100%. Per §5.16.14.11 the host suspends evaluation while the AHU is not operating and for ModeDelay (30 min) after a mode change in any zone group the AHU serves; per §5.16.14.12 fault conditions not applicable to the current OS are not evaluated at all. Verdicts outside OS#2, and verdicts inside a transition window, are NO_EVAL — never healthy. `sat_sp` must be the setpoint the economizer is controlling to (G36's SATsp for heating-coil and economizer control), not the cooling-coil setpoint SATsp-C. The 1.0 °C default threshold assumes a local OAT sensor at the unit; a site on a global OAT sensor must retune it before trusting the verdict."
+preconditions: "Evaluate only in G36 OS#2, which Table 5.16.14.4 defines by actuator signature: heating coil = 0, cooling coil = 0, minimum OA position < OA damper < 100% (the table for one common outdoor air damper; a unit with a return fan uses Table 5.16.14.2, one with a separate minimum outdoor air damper Table 5.16.14.3). Per §5.16.14.10 the host suspends evaluation while the AHU is not operating and for ModeDelay (30 min) after a mode change in any zone group the AHU serves; per §5.16.14.11 fault conditions not applicable to the current OS are not evaluated at all. Verdicts outside OS#2, and verdicts inside a transition window, are NO_EVAL — never healthy. `sat_sp` must be the setpoint the economizer is controlling to (G36's SATsp for heating-coil and economizer control), not the cooling-coil setpoint SATsp-C. The 1.0 °C default threshold assumes a local OAT sensor at the unit; a site on a global OAT sensor must retune it before trusting the verdict."
 points:
   - Outside_Air_Temperature_Sensor
   - Supply_Air_Temperature_Setpoint
@@ -114,7 +114,7 @@ crosses the same line a warming afternoon does.
 
 ## Possible Diagnoses
 
-Per G36 §5.16.14 Table 5.16.14.8, FC#9:
+Per G36 §5.16.14 Table 5.16.14.7, FC#9:
 
 1. SAT sensor error — the SAT loop chases a reading that is not the supply air
    and holds the unit in economizer mode at a setpoint outdoor air cannot reach
@@ -150,11 +150,12 @@ FC#15's finding, not this one's. Avoided-emissions basis: N/A.
 - **The reference card is an index row, so this card is built from G36.**
   §5.8.1 gives the code and the name and nothing else. The equation, OS#2
   applicability, three diagnoses, and internal-variable defaults are
-  transcribed from ASHRAE Guideline 36 §5.16.14 as it appears in Addendum u to
-  Guideline 36-2018 (first public review, 2021).
+  from ASHRAE Guideline 36 §5.16.14, first read in the public review of addendum u
+  to 36-2018. Addendum p to 36-2021 keeps them and renumbers the clauses and tables;
+  the numbers on this card are addendum p's.
 - **Severity 3 is library-assigned.** The reference publishes none; the value
   matches this chapter's scaffold row and every other G36 001-range card here.
-  G36's own Level 3 alarm grading (§5.16.14.16) is a reporting priority rather
+  G36's own Level 3 alarm grading (§5.16.14.14) is a reporting priority rather
   than a ranking, but it points the same direction.
 - **Energy profile matches the §5.8.1 index row** (COMFORT_ENERGY / LOW / QUAL,
   EEM-06, savings "sensor-dependent"), mirroring AHU-0002 and AHU-0003; the
@@ -173,7 +174,7 @@ FC#15's finding, not this one's. Avoided-emissions basis: N/A.
   `oat_excess_threshold` to 3.0 °C (3 + 1 − 1); leaving it at 1.0 makes the
   rule fire on sensor disagreement G36 considers within tolerance.
 - **No boundary deviation for this fault.** FC#9's comparison is already strict
-  (`>`), unlike the `≥`/`≤` forms elsewhere in Table 5.16.14.8 (FC#5, FC#12,
+  (`>`), unlike the `≥`/`≤` forms elsewhere in Table 5.16.14.7 (FC#5, FC#12,
   FC#14, FC#15), so no measure-zero rewrite is involved.
 - **Instantaneous samples instead of averaged signals.** G36 compares 5-minute
   rolling averages sampled at 1-minute intervals; this rule compares raw
@@ -182,8 +183,8 @@ FC#15's finding, not this one's. Avoided-emissions basis: N/A.
   indefinitely, while the steady offset this rule is for reads the same either
   way. (Honesty note carried from AHU-0002.)
 - **Operating-state gating and NO_EVAL are frontmatter, not graph.** G36 scopes
-  FC#9 to OS#2 (§5.16.14.9b), suspends evaluation for ModeDelay after a mode
-  change, and suspends it entirely when the AHU is off (§5.16.14.11). The
+  FC#9 to OS#2 (§5.16.14.7.b, Table 5.16.14.7), suspends evaluation for ModeDelay after a mode
+  change, and suspends it entirely when the AHU is off (§5.16.14.10). The
   engine is status-blind and the graph computes fault-given-valid-data only
   (precedent AHU-0029). A host that evaluates in OS#3 will see this rule
   assert on every warm afternoon, correctly by the equation and meaninglessly

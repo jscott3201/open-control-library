@@ -14,7 +14,7 @@ confidence: LOW
 estimation_method: QUALITATIVE_ONLY
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#8 (text per Addendum u public review)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#8. The card was first written from the public review of addendum u to 36-2018; the equation, the operating states and the default values are the same in addendum p"
   - "NISTIR 7365 (defaults provenance)"
   - "PNNL-25985 (EEM-01, sensor recalibration)"
 g36: "§5.16.14 FC#8"
@@ -24,7 +24,7 @@ suppressed_by: [AHU-0028]
 related: [AHU-0002, AHU-0003, AHU-0010, AHU-0028]
 playbooks: [sensor-drift]
 operating_states: "OS#2 (free cooling, modulating OA) — host-gated"
-preconditions: "The unit must have a MAT sensor; G36 omits FC#8 where there is none. Evaluate only in OS#2, which G36 Table 5.16.14.2 defines by actuator signature: heating coil = 0, cooling coil = 0, minimum OA position < OA damper < 100%. Outside that state a coil is legitimately working and SAT is supposed to differ from MAT, so the equation means nothing. Supply fan running, since neither temperature describes a stream that is not moving. Per §5.16.14.11 the host suspends evaluation while the AHU is off and for ModeDelay (30 min) after a mode change in any zone group the AHU serves, while the coils and damper are still stroking. Silence this rule while AHU-0028 is active: MAT is an input here and FC-062 is its integrity gate. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The unit must have a MAT sensor; G36 omits FC#8 where there is none. Evaluate only in OS#2, which G36 Table 5.16.14.4 defines by actuator signature: heating coil = 0, cooling coil = 0, minimum OA position < OA damper < 100% (the table for one common outdoor air damper; a unit with a return fan uses Table 5.16.14.2, one with a separate minimum outdoor air damper Table 5.16.14.3). Outside that state a coil is legitimately working and SAT is supposed to differ from MAT, so the equation means nothing. Supply fan running, since neither temperature describes a stream that is not moving. Per §5.16.14.10 the host suspends evaluation while the AHU is off and for ModeDelay (30 min) after a mode change in any zone group the AHU serves, while the coils and damper are still stroking. Silence this rule while AHU-0028 is active: MAT is an input here and FC-062 is its integrity gate. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Supply_Air_Temperature_Sensor
   - Mixed_Air_Temperature_Sensor
@@ -40,7 +40,7 @@ params:
   combined_error:
     default: 3.1623
     unit: "°C"
-    description: "Half-width of the band the fan-heat-corrected difference may occupy, composed as the root-sum-square of the two sensor error bands: sqrt(eSAT² + eMAT²) = sqrt(1² + 3²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.5 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. A site with a different MAT accuracy recomputes the root-sum-square: eMAT = 4 °C gives sqrt(1 + 16) = sqrt(17) ≈ 4.1231 °C."
+    description: "Half-width of the band the fan-heat-corrected difference may occupy, composed as the root-sum-square of the two sensor error bands: sqrt(eSAT² + eMAT²) = sqrt(1² + 3²) = sqrt(10) ≈ 3.1623 °C with the G36 Table 5.16.14.6 defaults. Errors add in quadrature rather than linearly because two independent sensors are unlikely to be wrong in the same direction at once. A site with a different MAT accuracy recomputes the root-sum-square: eMAT = 4 °C gives sqrt(1 + 16) = sqrt(17) ≈ 4.1231 °C."
     cxf: devBig.t
   alarm_delay:
     default: 1800.0
@@ -93,7 +93,7 @@ G36 §5.16.14 FC#8, applies to OS#2 (omitted if the unit has no MAT sensor):
 
     | SAT_AVG − dTSF − MAT_AVG | > sqrt(eSAT² + eMAT²)
 
-with the Table 5.16.14.5 defaults:
+with the Table 5.16.14.6 defaults:
 
     | sat − 1.0 − mat | > sqrt(1² + 3²) ≈ 3.1623 °C
 
@@ -119,7 +119,7 @@ reads clear; the unrounded root-sum-square limit is slightly lower. `persist` re
 
 ## Possible Diagnoses
 
-Per G36 §5.16.14 Table 5.16.14.8, FC#8:
+Per G36 §5.16.14 Table 5.16.14.7, FC#8:
 
 1. SAT sensor error — cheapest to rule out with a hand-held reference in the
    supply duct
@@ -158,10 +158,11 @@ emissions. Avoided-emissions basis: N/A — no quantity is estimated.
 - **The reference card is an index row, so this card is built from G36.**
   §5.8.1 gives the code, the name, and the energy grades, with no equation,
   vectors, or severity. The equation, OS#2 applicability, four diagnoses, and
-  internal-variable defaults are transcribed from ASHRAE Guideline 36 §5.16.14
-  as it appears in Addendum u to Guideline 36-2018 (first public review, 2021).
+  internal-variable defaults come from ASHRAE Guideline 36 §5.16.14, first read in
+  the public review of addendum u to 36-2018. Addendum p to 36-2021 keeps them and
+  renumbers the clauses and tables; the numbers on this card are addendum p's.
 - **Severity 3 is library-assigned.** The index has no severity column, and
-  G36's Level 3 alarm grading (§5.16.14.16) is a reporting priority rather than
+  G36's Level 3 alarm grading (§5.16.14.14) is a reporting priority rather than
   a ranking. The value matches every other G36 001-range card here.
 - **Energy profile follows the §5.8.1 index row** (COMFORT_ENERGY / LOW /
   QUAL, EEM-01, savings "sensor-dependent"); the emissions block is
@@ -188,8 +189,8 @@ emissions. Avoided-emissions basis: N/A — no quantity is estimated.
   silences this rule while active; the engine is status-blind, so the
   relationship lives in `suppressed_by` for the host to enforce.
 - **Operating-state gating and NO_EVAL are frontmatter, not graph.** G36 scopes
-  FC#8 to OS#2 (§5.16.14.9b), suspends evaluation for ModeDelay after a mode
-  change, and suspends it entirely when the AHU is off (§5.16.14.11). A host
+  FC#8 to OS#2 (§5.16.14.7.b, Table 5.16.14.7), suspends evaluation for ModeDelay after a mode
+  change, and suspends it entirely when the AHU is off (§5.16.14.10). A host
   that evaluates in OS#1 or OS#4 will see this rule assert continuously —
   correctly by the equation and meaninglessly in fact, because a working coil
   is exactly what the difference is measuring.

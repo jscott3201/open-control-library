@@ -14,7 +14,7 @@ confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#12 (text per Addendum u public review)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#12. The card was first written from the public review of addendum u to 36-2018; the equation, the operating states and the default values are the same in addendum p"
   - "NISTIR 7365 (defaults provenance)"
 g36: "§5.16.14 FC#12"
 clusters: [CLU-01]
@@ -164,16 +164,15 @@ rate (MOER) for the electric half, static combustion factor for the fuel half.
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0012 only as a §5.8.1 index row — no equation,
   internal variables, vectors, severity, diagnoses, or preconditions. Detection
-  logic and the diagnosis list are transcribed from ASHRAE Guideline 36
-  §5.16.14 FC#12 as it appears in Addendum u to Guideline 36-2018 (First Public
-  Review, 2021).
+  logic and the diagnosis list come from ASHRAE Guideline 36 §5.16.14 FC#12,
+  first read in the public review of addendum u to 36-2018. Addendum p to 36-2021
+  keeps them and renumbers the clauses and tables; this card uses its numbers.
 - **Combined threshold instead of three separate allowances.** eSAT = 1 °C,
-  eMAT = 3 °C, and ΔTSF = 1 °C (NISTIR 7365 defaults the addendum notes are
-  "intentionally biased toward minimizing false alarms") compose into one
-  positive 5.0 °C threshold on one CXF path, so a host retunes one number
-  instead of three. Recompute as `eSAT + eMAT + ΔTSF`: a local calibrated MAT
-  sensor at eMAT = 1 °C gives 3.0, a measured 2 °C fan rise gives 6.0. Same
-  rearrangement as AHU-0028 and AHU-0001.
+  eMAT = 3 °C, and ΔTSF = 1 °C (NISTIR 7365 defaults, chosen to keep false
+  alarms rare) compose into one positive 5.0 °C threshold on one CXF path, so a
+  host retunes one number instead of three. Recompute as `eSAT + eMAT + ΔTSF`: a
+  local calibrated MAT sensor at eMAT = 1 °C gives 3.0, a measured 2 °C fan rise
+  gives 6.0. Same rearrangement as AHU-0028 and AHU-0001.
 - **G36's `≥` becomes a strict `>`.** CDL `Reals` offers only strict
   comparisons, so a gap of exactly 5.000 °C reads healthy where G36 reports the
   fault. Measure zero on a real temperature signal, and it errs toward silence.
@@ -192,11 +191,10 @@ rate (MOER) for the electric half, static combustion factor for the fuel half.
   None of it is in the graph, per the library's stance (precedent AHU-0029).
   G36's `omit if no MAT sensor` qualifier is a deployment decision of the same
   kind and lives in `preconditions` too.
-- **OS#2 is included on the addendum's own authority.** The published FC#12 row
-  applies to OS#3–#4; Addendum u shows the applicability edited to OS#2–#4,
-  which is what is transcribed here — free cooling with a modulating damper is a
-  cooling-side state like the other two. A host running the unedited 2018 text
-  gates OS#3–#4 only; the graph is identical either way.
+- **OS#2 belongs to this rule since addendum u to 36-2018.** The 2018 edition itself
+  applies FC#12 to OS#3–#4; addendum u adds OS#2, and addendum p to 36-2021 lists
+  OS#2–#4. A host whose sequence follows the 2018 edition without addendum u gates
+  OS#3–#4 only; the graph is identical either way.
 - **Severity 3 is the library's.** No chapter card states one and the §5.8.1
   index carries no severity column. G36's Level 3 alarm grading is a reporting
   priority rather than this library's 1–4 scale, so it corroborates without
@@ -235,7 +233,7 @@ edition/profile eligibility; inferred vs measured MAT; suppressor states.
 
 **Evidence.** Cooling-side OS#2–OS#4 from the actuator signature. Commissioning
 records the G36 edition/addendum profile the site sequence implements (this
-card transcribes Addendum u to G36-2018) and its OS mapping; no recorded
+card follows addendum p to 36-2021) and its OS mapping; no recorded
 profile → NO_EVAL. A model-inferred MAT is circular and not commissionable.
 
 **State.** Eligibility loss (gate, invalid/stale samples, suppression)

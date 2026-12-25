@@ -14,7 +14,7 @@ confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §5.8.1 (index; card abbreviated)"
-  - "G36 §5.16.14 FC#13 (text per Addendum u public review)"
+  - "ASHRAE Guideline 36-2021 addendum p, §5.16.14, Table 5.16.14.7, FC#13. The card was first written from the public review of addendum u to 36-2018; the equation, the operating states and the default values are the same in addendum p"
   - "NISTIR 7365 (defaults provenance)"
 g36: "§5.16.14 FC#13"
 clusters: []
@@ -156,9 +156,9 @@ only to the fighting-heat-source branch.
 - **The reference card is abbreviated; G36 is the normative text.** The HVAC
   FDD Reference carries AHU-0013 only as a §5.8.1 index row — no equation,
   internal variables, vectors, severity, diagnoses, or preconditions. Detection
-  logic and the diagnosis list are transcribed from ASHRAE Guideline 36
-  §5.16.14 FC#13 as it appears in Addendum u to Guideline 36-2018 (First Public
-  Review, 2021).
+  logic and the diagnosis list come from ASHRAE Guideline 36 §5.16.14 FC#13,
+  first read in the public review of addendum u to 36-2018. Addendum p to 36-2021
+  keeps them and renumbers the clauses and tables; this card uses its numbers.
 - **Setpoint comparison rewritten as gap comparison.** Subtracting first and
   testing `sat − sat_sp > eSAT` keeps the allowance the positive number G36
   publishes at one CXF path, instead of an offset added to the setpoint ahead
