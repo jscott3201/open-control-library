@@ -34,7 +34,7 @@ params:
   stop_mismatch_time:
     default: 15.0
     unit: s
-    description: "How long the terminal fan may be proven running against an off command. TRANSCRIBED from 36-2021 addendum u §5.7.6.3 and its siblings (15 s). It decides when a fan starts by itself long after its stop; after an ordinary stop command_off_time is the longer one. Raise it when the status chatters or arrives late."
+    description: "How long the terminal fan may be proven running against an off command. TRANSCRIBED from 36-2021 addendum u §5.7.6.3 and its siblings (15 s). It decides when a fan starts by itself long after its stop; after an ordinary stop command_off_time is the longer one. Raise it when the status chatters or arrives late; above command_off_time it alone decides, after an ordinary stop as well."
     cxf: mismatchHeld.delayTime
   command_off_time:
     default: 60.0
@@ -52,7 +52,7 @@ emissions:
 verified:
   content_id: "oce:canon1:68d31d0bbda3f39e719bdfb6927f1e6626f45a7c23589a71384251c60d4e0db7"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:a72ea2a3bd0ad0c0ddadb709dd675d86"
+  spec_id: "spec:fnv1a128:721af0ee0bbd1667ad2a3612a789b747"
   mutants: { caught: 12, total: 12 }
 ---
 
@@ -60,9 +60,12 @@ verified:
 
 This rule finds a fan inside a series or parallel fan-powered terminal that runs
 although its final command is off. One terminal fan is small, but a building has many,
-and one that runs all night is seldom noticed from the zone temperature. The rule judges
-only whether command and proof agree. It says nothing about when a series or a parallel
-fan should run. FPB-0007 reports the other direction, a fan that does not start.
+and one that runs all night is seldom noticed from the zone temperature. The rule cannot
+tell such a fan from one that stands still under a proof that is stuck on. While this
+alarm is active, the host therefore reports NO_EVAL for FPB-0003, FPB-0004 and FPB-0006,
+which need a proven fan. The rule judges only whether command and proof agree. It says
+nothing about when a series or a parallel fan should run. FPB-0007 reports the other
+direction, a fan that does not start.
 
 ## Detection Logic
 
@@ -89,7 +92,9 @@ until `command_off_time` is above it.
 15 s, reports a fan that starts by itself at the next poll that still shows it. With a
 60 s poll both cases come after 60 s. A status that is refreshed more slowly than the
 rule is evaluated lingers for up to one refresh, which `command_off_time` has to cover
-as well.
+as well. With a fan that stops in 5 s, a healthy stop alarms in 4 of 60 phases of a 60 s
+refresh and in none at 30 s. The vectors show two healthy stops at a 60 s refresh, one
+with an alarm and one without.
 
 The vectors assert the ticks on which the 15 s and the 60 s end, so a delay one second
 too short or too long fails.
@@ -125,7 +130,14 @@ electricity factor that applies to them.
   `retired-ids.json` maps the old id.
 - **The clauses fit directly.** The guideline has a section for each of the four kinds
   of fan-powered terminal, parallel or series, constant or variable volume, and all four
-  give the same alarm. Nothing here is a reading by analogy.
+  give the same alarm levels and waiting times. Nothing here is a reading by analogy.
+- **Two of the four clauses tie the 15 s to a change of the command, and the rule does
+  not.** Addendum u strikes the words that do so for the terminals with a constant
+  volume fan (§5.7.6.3, §5.9.6.3) and leaves them for those with a variable volume fan
+  (§5.8.6.3, §5.10.6.3). The strike-out shows on the page and not in extracted text.
+  This rule follows the first two, so it also reports a fan that starts by itself long
+  after its stop. The clauses for air handlers and fan coil units read like the first
+  two.
 - **Two timers side by side, not one and not a chain.** The clause asks for 15 s of
   mismatch and judges only after 60 s of off command. One 60 s timer would report a fan
   that starts by itself 45 s too late. A chain would report an ordinary stop after 75 s,
@@ -143,8 +155,11 @@ electricity factor that applies to them.
 - **The schedule of the subtype stays with the host.** The same graph is right for a
   series fan that runs all day and for a parallel fan that starts now and then, because
   it judges agreement and not when the command should be on.
-- **No suppression is encoded.** The fan really runs, so FPB-0003 and FPB-0004 keep
-  their physical meaning while this alarm is active.
+- **No suppression is encoded; the host reports NO_EVAL.** Usually the fan really runs,
+  and the earlier card said that the rules that need it can then stay meaningful. With a
+  proof that is stuck on (cause 4) FPB-0003, FPB-0004 and FPB-0006 judge still air, and
+  two booleans do not tell the two cases apart. While FPB-0007 alarms they are NO_EVAL
+  as well.
 - **No false or missed alarm rate is claimed.** The LBNL simulation has not been
   replayed against this rule, and one modelled run signal cannot stand for both inputs.
 - **`delayOnInit = true` on both timers** (class default `false`). A rule loaded while

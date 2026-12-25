@@ -23,17 +23,17 @@ class FaultAliasTests(unittest.TestCase):
 
 class RetiredIdTests(unittest.TestCase):
     def test_a_retired_id_keeps_a_page_that_links_its_successors(self):
-        entry = {"id": "AHU-0002", "retired_in": "0.4.0", "successors": ["AHU-0001", "SYS-0001"]}
+        entry = {"id": "AHU-0002", "retired_in": "0.4.0", "successors": ["AHU-0001", "AHU-0003"]}
         with tempfile.TemporaryDirectory() as td:
             source = Path(td)
             (source / "faults/ahu").mkdir(parents=True)
             table = generate.build_retired([entry], source)
             page = (source / "faults/ahu/AHU-0002.html").read_text()
         self.assertIn('<a href="../ahu/AHU-0001.html">AHU-0001</a>', page)
-        self.assertIn('<a href="../sys/SYS-0001.html">SYS-0001</a>', page)
+        self.assertIn('<a href="../ahu/AHU-0003.html">AHU-0003</a>', page)
         self.assertEqual(
             table[-1],
-            "| AHU-0002 | 0.4.0 | [AHU-0001](faults/ahu/AHU-0001.md), [SYS-0001](faults/sys/SYS-0001.md) |",
+            "| AHU-0002 | 0.4.0 | [AHU-0001](faults/ahu/AHU-0001.md), [AHU-0003](faults/ahu/AHU-0003.md) |",
         )
 
 

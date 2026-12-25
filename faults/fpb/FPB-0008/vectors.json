@@ -987,6 +987,68 @@
       ]
     },
     {
+      "name": "status_in_60_s_steps_can_alarm_on_a_healthy_stop",
+      "description": "The host refreshes the status every 60 s, and the terminal fan stops 5 s after each off command. Commanded off at 118 s, the stop of 123 s is read at 180 s: a healthy stop that alarms at 178 s and 179 s. Commanded off again at 505 s, the stop of 510 s is read at 540 s: no alarm.",
+      "inputs": {
+        "Start_Stop_Command__Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 118,
+            "value": false
+          },
+          {
+            "t": 300,
+            "value": true
+          },
+          {
+            "t": 505,
+            "value": false
+          }
+        ],
+        "Fan_On_Off_Status__Fan": [
+          {
+            "t": 0,
+            "value": true
+          },
+          {
+            "t": 180,
+            "value": false
+          },
+          {
+            "t": 360,
+            "value": true
+          },
+          {
+            "t": 540,
+            "value": false
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 177,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 178,
+          "to_s": 179,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 180,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
       "name": "hand_operation_alarms_unless_the_host_excludes_it",
       "description": "Service runs the fan by hand from 300 s to 800 s while the command is off. The rule reports it from 315 s; during approved hand operation the host does not evaluate the rule.",
       "inputs": {

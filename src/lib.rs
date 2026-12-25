@@ -255,10 +255,15 @@ mod tests {
     fn retired_ids_are_the_tracked_file_and_are_not_found() {
         assert_eq!(RETIRED_IDS, std::fs::read("retired-ids.json").unwrap());
         let text = core::str::from_utf8(RETIRED_IDS).expect("the list is UTF-8");
-        for line in text.lines() {
-            if let Some(id) = line.trim().strip_prefix(r#""id": ""#) {
-                assert!(bundle(id.trim_end_matches([',', '"'])).is_none(), "{line}");
-            }
+        let ids: Vec<&str> = text
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix(r#""id": ""#)?.strip_suffix(r#"","#))
+            .collect();
+        assert!(!ids.is_empty(), "no id was read from the list");
+        // Every entry has one retired_in, so a layout this reader does not know fails here.
+        assert_eq!(ids.len(), text.matches(r#""retired_in""#).count());
+        for id in ids {
+            assert!(bundle(id).is_none(), "{id} is retired and also in the registry");
         }
     }
 

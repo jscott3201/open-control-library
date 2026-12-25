@@ -7,8 +7,10 @@ Checks, per the general-namespace contract:
   - per family, live and retired numbers together are contiguous from 0001
     (IDs are never reused, so a gap means a rule that left without an entry
     in retired-ids.json)
-  - each retired id has left the registry and names live rules as successors,
-    and no card relation names a retired id
+  - every id in a release's table of content ids is live or retired, so that
+    the highest number of a family cannot leave and become free again
+  - each retired id was published, has left the registry and names live rules
+    of its own family as successors, and no card relation names a retired id
   - name/method/status in the registry match the card frontmatter
   - each registered card agrees with the CXF, vectors and point dictionary
 """
@@ -26,8 +28,10 @@ if str(REPO) not in sys.path:
 from tools.lint.fault_bundle import lint_fault
 from tools.point_resolution import load_point_corpus, read_json_object
 
-ID_RE = re.compile(r"^([A-Z]+)-(\d{4})$")
-RELEASE_RE = re.compile(r"(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}")
+ID_RE = re.compile(r"^([A-Z]+)-([0-9]{4})$")
+RELEASE_RE = re.compile(r"(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}")
+PUBLISHED_TABLES = "docs/releases/v*-content-ids.md"
+PUBLISHED_ROW_RE = re.compile(r"^\| `([A-Z]+-[0-9]{4})` \|", re.MULTILINE)
 RETIRED_PATH = "retired-ids.json"
 RETIRED_SCHEMA = "ocl/retired-ids/v1"
 
@@ -80,10 +84,34 @@ def read_retired(repo: Path) -> list[dict]:
     return entries
 
 
-def validate_retired(entries: list[dict], live: set[str]) -> list[str]:
-    failures = []
+def read_published(repo: Path) -> set[str]:
+    """The fault ids in the tables of content ids that past releases published."""
+    tables = sorted(repo.glob(PUBLISHED_TABLES))
+    if not tables:
+        raise ValueError(f"{PUBLISHED_TABLES}: no table of published ids")
+    published = set()
+    for table in tables:
+        ids = PUBLISHED_ROW_RE.findall(table.read_text(encoding="utf-8"))
+        if not ids:
+            raise ValueError(f"{table.relative_to(repo)}: no row with a fault id")
+        published.update(ids)
+    return published
+
+
+def validate_retired(
+    entries: list[dict], live: set[str], published: set[str]
+) -> list[str]:
+    failures = [
+        f"registry: {fid} was published and is neither live nor in {RETIRED_PATH}"
+        for fid in sorted(published - live - {entry["id"] for entry in entries})
+    ]
     for entry in entries:
         old, successors = entry["id"], entry["successors"]
+        family = old.partition("-")[0]
+        if old not in published:
+            failures.append(
+                f"{RETIRED_PATH}: {old} is in no table of published ids"
+            )
         if old in live:
             failures.append(f"{RETIRED_PATH}: {old} is retired and also a live rule")
         if not successors:
@@ -94,6 +122,11 @@ def validate_retired(entries: list[dict], live: set[str]) -> list[str]:
             f"{RETIRED_PATH}: {old} names successor {successor}, which is not a live rule"
             for successor in sorted(set(successors) - live)
         )
+        failures.extend(
+            f"{RETIRED_PATH}: {old} names successor {successor} of another family"
+            for successor in sorted(set(successors))
+            if successor.partition("-")[0] != family
+        )
     return failures
 
 
@@ -101,13 +134,14 @@ def validate(repo: Path) -> list[str]:
     try:
         rules = [row for row in read_rows(repo) if row["kind"] == "fault"]
         retired = read_retired(repo)
+        published = read_published(repo)
     except (TypeError, ValueError) as error:
         return [str(error)]
     failures = []
     rows = {row["id"]: row for row in rules}
     if len(rows) != len(rules):
         failures.append("registry: duplicate ids")
-    failures.extend(validate_retired(retired, set(rows)))
+    failures.extend(validate_retired(retired, set(rows), published))
     retired_ids = {entry["id"] for entry in retired}
 
     dirs = {}

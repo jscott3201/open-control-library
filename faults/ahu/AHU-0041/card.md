@@ -36,7 +36,7 @@ params:
   stop_mismatch_time:
     default: 15.0
     unit: s
-    description: "How long the fan may be proven running against an off command. TRANSCRIBED from 36-2021 addendum u §5.16.13.2 (15 s). It decides when a fan starts by itself long after its stop; after an ordinary stop command_off_time is the longer one. Raise it when the status chatters or arrives late."
+    description: "How long the fan may be proven running against an off command. TRANSCRIBED from 36-2021 addendum u §5.16.13.2 (15 s). It decides when a fan starts by itself long after its stop; after an ordinary stop command_off_time is the longer one. Raise it when the status chatters or arrives late; above command_off_time it alone decides, after an ordinary stop as well."
     cxf: mismatchHeld.delayTime
   command_off_time:
     default: 60.0
@@ -54,7 +54,7 @@ emissions:
 verified:
   content_id: "oce:canon1:a0c14a9a09cce3c4eb2eaaa5d70f32de31be531deab279c8a655081e1af68c0a"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:aaa35d8abf46c25b9a69b18e7e8e4494"
+  spec_id: "spec:fnv1a128:19ec74cc109d17a8751d69eb8624d612"
   mutants: { caught: 12, total: 12 }
 ---
 
@@ -64,8 +64,10 @@ This rule finds a supply fan that runs although nobody asked for it: the status 
 the fan on while the BAS commands it off. The usual causes are a switch left in HAND, a
 welded contactor or a miswired output. The building pays for the fan and for the air it
 moves, mostly at night and at weekends, and a fan that cannot be stopped from the BAS is
-a safety finding as well. The status is usually the honest half here, so rules that read
-`sf_status` may go on. AHU-0040 reports the other direction, a fan that does not start.
+a safety finding as well. The rule cannot tell such a fan from one that stands still
+under a status device that is stuck on. While this alarm is active, the host therefore
+reports NO_EVAL for every rule that needs a running fan, as it does under AHU-0040,
+which reports the other direction, a fan that does not start.
 
 ## Detection Logic
 
@@ -92,7 +94,9 @@ until `command_off_time` is above it.
 15 s, reports a fan that starts by itself at the next poll that still shows it. With a
 60 s poll both cases come after 60 s. A status that is refreshed more slowly than the
 rule is evaluated lingers for up to one refresh, which `command_off_time` has to cover
-as well.
+as well. With a fan that stops in 5 s, a healthy stop alarms in 4 of 60 phases of a 60 s
+refresh and in none at 30 s. The vectors show two healthy stops at a 60 s refresh, one
+with an alarm and one without.
 
 The vectors assert the ticks on which the 15 s and the 60 s end, so a delay one second
 too short or too long fails.
@@ -155,9 +159,11 @@ is published: it depends on the size of the fan and on how long nobody read the 
   clause gives this one a time of its own. Tried at e2ff2f8, it also raises both outputs
   on a chattering status and holds them until 60 s after command and status agree again.
 - **No `adjudicates` and no `suppresses`.** The status is usually right and the command
-  is the half that does not hold. Marking `sf_status` invalid would tell AHU-0026 and
-  SYS-0008 to discard a correct reading when it matters most. After hours AHU-0018
-  reports the same event with its own numbers.
+  is the half that does not hold, so the point is not marked invalid: that would also
+  silence AHU-0018 and SYS-0008, which judge the run itself. But the status can be the
+  half that fails (cause 5), and two booleans do not say which it is. So the host gives
+  NO_EVAL to the rules that need a running fan, in this direction as in the other. After
+  hours AHU-0018 reports the same event with its own numbers.
 - **`delayOnInit = true` on both timers** (class default `false`). A rule loaded while
   the fan runs without a command does not know how long the command has been off, so it
   counts from its first tick and reports the fan after 60 s.
@@ -174,7 +180,8 @@ is published: it depends on the size of the fan and on how long nobody read the 
 
 ## Notes
 
-The [proof-of-operation playbook](../../../playbooks/proof-of-operation.md) has the field
+Read this rule before trusting any fan-gated verdict on the same air handler. The
+[proof-of-operation playbook](../../../playbooks/proof-of-operation.md) has the field
 checks: the HOA switch, the contactor and the question of which switch proves the fan.
 
 ### Host requirements

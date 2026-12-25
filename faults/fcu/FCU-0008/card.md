@@ -46,7 +46,7 @@ emissions:
 verified:
   content_id: "oce:canon1:0b7b85e7f01ecbf7cf0095a441c69ab90fe7e76a83eb9888bfe00cb4e61027f8"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:ea0b5baa61c119051fe37d81c160171b"
+  spec_id: "spec:fnv1a128:95361cb429a5d088b504db6d5ecb2e6a"
   mutants: { caught: 7, total: 7 }
 ---
 
@@ -78,9 +78,12 @@ slower fan alarms at every healthy start until `start_proof_time` is above it.
 
 **What a slow host sees.** A host that evaluates only when it polls, slower than every
 15 s, reports a failed start at the next poll that still shows it (60 s poll: after
-60 s). A host that evaluates faster than it refreshes the status reads an old "off"
-after the start, and most healthy starts alarm: `start_proof_time` must then exceed the
-refresh interval and the start together.
+60 s). A host that evaluates every second but refreshes the status more slowly reads an
+old "off" after the start. With a fan that proves in 5 s, a healthy start then alarms in
+4 of 15 phases of a 15 s refresh, in 19 of 30 at 30 s and in about 82% at 60 s, and in
+none while refresh and proof together stay under 15 s. `start_proof_time` must exceed
+the two together. The vectors show two healthy starts at a 60 s refresh, one with an
+alarm and one without.
 
 The vectors assert the tick on which the 15 s end, so a delay one second too short or
 too long fails.
@@ -134,8 +137,8 @@ that stands still.
   was shown.
 - **The pair proves that the fan runs, not its speed.** A fan at the wrong stage needs
   speed or stage feedback and is outside this graph. The vectors pin the blind spot.
-- **No suppression is encoded.** A failed start takes the ground from the coil rules.
-  The host gives them NO_EVAL.
+- **No suppression is encoded; the host reports NO_EVAL.** A failed start takes the
+  ground from FCU-0002 to FCU-0005. While FCU-0009 alarms they are NO_EVAL as well.
 - **No false or missed alarm rate is claimed.** The simulations at hand do not give both
   an independent final command and a field-like proof for this fan.
 - **`delayOnInit = true`** (class default `false`). A rule loaded while a fan is

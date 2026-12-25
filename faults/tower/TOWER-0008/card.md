@@ -33,7 +33,7 @@ params:
   stop_mismatch_time:
     default: 15.0
     unit: s
-    description: "How long the fan may be proven running against an off command. TRANSCRIBED from 36-2018 addendum x §5.20.17.6 (15 s). It decides when a fan starts by itself long after its stop; after an ordinary stop command_off_time is the longer one. Raise it when the status chatters or arrives late."
+    description: "How long the fan may be proven running against an off command. TRANSCRIBED from 36-2018 addendum x §5.20.17.6 (15 s). It decides when a fan starts by itself long after its stop; after an ordinary stop command_off_time is the longer one. Raise it when the status chatters or arrives late; above command_off_time it alone decides, after an ordinary stop as well."
     cxf: mismatchHeld.delayTime
   command_off_time:
     default: 60.0
@@ -51,7 +51,7 @@ emissions:
 verified:
   content_id: "oce:canon1:298320f116225d8e9deddf41f46e41677cd2c214a94716796d3c751925ee8195"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:1fe8c4646818dfa2dfd0db4782d7b60c"
+  spec_id: "spec:fnv1a128:eda0af0f3bb83d33a29afccd8b51e810"
   mutants: { caught: 12, total: 12 }
 ---
 
@@ -60,8 +60,10 @@ verified:
 This rule finds a cooling tower fan that runs although its final command is off. Local
 control, a stuck output or contactor, a second controller, or a command taken ahead of
 the logic that really decides can all do it. The fan uses power for nothing and can
-drive the water below its setpoint, which TOWER-0005 reports. TOWER-0007 reports the
-other direction, a fan that does not start.
+drive the water below its setpoint. The rule cannot tell such a fan from one that stands
+still under a proof that is stuck on. While this alarm is active, the host therefore
+reports NO_EVAL for TOWER-0001, TOWER-0002 and TOWER-0005, which judge a cell whose fan
+runs. TOWER-0007 reports the other direction, a fan that does not start.
 
 ## Detection Logic
 
@@ -88,7 +90,9 @@ until `command_off_time` is above it.
 15 s, reports a fan that starts by itself at the next poll that still shows it. With a
 60 s poll both cases come after 60 s. A status that is refreshed more slowly than the
 rule is evaluated lingers for up to one refresh, which `command_off_time` has to cover
-as well.
+as well. With a fan that stops in 5 s, a healthy stop alarms in 4 of 60 phases of a 60 s
+refresh and in none at 30 s. The vectors show two healthy stops at a 60 s refresh, one
+with an alarm and one without.
 
 The vectors assert the ticks on which the 15 s and the 60 s end, so a delay one second
 too short or too long fails.
@@ -138,9 +142,12 @@ alarm active and the electricity factor that applies to them.
   an alarm that clears by itself, and the vectors show it with a coast-down of 90 s.
 - **The command comes after the normal tower logic.** Minimum on times and staging can
   rightly keep one fan running after the plant has dropped its request.
-- **No suppression is encoded.** The fan really runs, so the approach that TOWER-0001
-  judges keeps its physical meaning, and this rule may name the cause of a TOWER-0005
-  alarm.
+- **No suppression is encoded; the host reports NO_EVAL.** Usually the fan really runs,
+  and the earlier card said that the rules that need it can then stay meaningful. With a
+  proof that is stuck on (cause 4) TOWER-0001, TOWER-0002 and TOWER-0005 judge a cell
+  without air, and two booleans do not tell the two cases apart. A fan left in hand is
+  still reported, by this rule: after 60 s, where TOWER-0005 needs 600 s. While
+  TOWER-0007 alarms they are NO_EVAL as well.
 - **No validation by simulation is claimed.** EnergyPlus gives fan power or airflow,
   which can stand for the status, but no independent final command. A command derived
   from the status would make the proof prove itself.

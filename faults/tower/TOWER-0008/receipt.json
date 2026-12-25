@@ -651,6 +651,27 @@
           "masked": 0,
           "passed": 901
         },
+        "name": "status_in_60_s_steps_can_alarm_on_a_healthy_stop",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
         "name": "hand_operation_alarms_unless_the_host_excludes_it",
         "params": [],
         "status": "pass",
@@ -662,21 +683,21 @@
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 19822,
+        "executed": 20723,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 19822,
+        "checked": 20723,
         "failed": 0,
         "masked": 0,
-        "passed": 19822
+        "passed": 20723
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 22,
-        "total": 22
+        "pass": 23,
+        "total": 23
       },
       "warnings": 0
     }
@@ -688,9 +709,9 @@
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:a71230d18fcd53d281350dae564a0a0e",
+  "receipt_id": "receipt:fnv1a128:9243512f371ca9fd79b1d3b24927214f",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:1fe8c4646818dfa2dfd0db4782d7b60c",
+  "spec_id": "spec:fnv1a128:eda0af0f3bb83d33a29afccd8b51e810",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

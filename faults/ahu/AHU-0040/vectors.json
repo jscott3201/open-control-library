@@ -751,6 +751,68 @@
       ]
     },
     {
+      "name": "status_in_60_s_steps_alarms_on_a_healthy_start",
+      "description": "The host refreshes the status every 60 s, and the supply fan proves 5 s after each command. Commanded on at 125 s, the proof of 130 s is read at 180 s: a healthy start that alarms from 140 s to 179 s. Commanded on again at 470 s, the proof of 475 s is read at 480 s: no alarm.",
+      "inputs": {
+        "Start_Stop_Command__Supply_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 125,
+            "value": true
+          },
+          {
+            "t": 400,
+            "value": false
+          },
+          {
+            "t": 470,
+            "value": true
+          }
+        ],
+        "Fan_On_Off_Status__Supply_Fan": [
+          {
+            "t": 0,
+            "value": false
+          },
+          {
+            "t": 180,
+            "value": true
+          },
+          {
+            "t": 420,
+            "value": false
+          },
+          {
+            "t": 480,
+            "value": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "output": "yFault",
+          "from_s": 0,
+          "to_s": 139,
+          "equals": false
+        },
+        {
+          "output": "yFault",
+          "from_s": 140,
+          "to_s": 179,
+          "equals": true
+        },
+        {
+          "output": "yFault",
+          "from_s": 180,
+          "to_s": 900,
+          "equals": false
+        }
+      ]
+    },
+    {
       "name": "command_echo_hides_a_failed_start",
       "description": "The status input is an echo of the command and the supply fan never turns. The pair agrees, so nothing is reported: the status has to be an independent proof.",
       "inputs": {

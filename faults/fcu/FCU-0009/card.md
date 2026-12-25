@@ -33,7 +33,7 @@ params:
   stop_mismatch_time:
     default: 15.0
     unit: s
-    description: "How long the fan may be proven running against an off command. TRANSCRIBED from 36-2021 addendum u §5.22.5.2 (15 s). It decides when a fan starts by itself long after its stop; after an ordinary stop command_off_time is the longer one. Raise it when the status chatters or arrives late."
+    description: "How long the fan may be proven running against an off command. TRANSCRIBED from 36-2021 addendum u §5.22.5.2 (15 s). It decides when a fan starts by itself long after its stop; after an ordinary stop command_off_time is the longer one. Raise it when the status chatters or arrives late; above command_off_time it alone decides, after an ordinary stop as well."
     cxf: mismatchHeld.delayTime
   command_off_time:
     default: 60.0
@@ -51,7 +51,7 @@ emissions:
 verified:
   content_id: "oce:canon1:0605134a355310ad40bffec69aee4477d37fc6c6e438883eb1f70cea77caff7d"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:6846f8f3fc77e2fec2e0158ac7fb4a34"
+  spec_id: "spec:fnv1a128:bed49b2485f89349e1992acebb2958a1"
   mutants: { caught: 12, total: 12 }
 ---
 
@@ -59,9 +59,10 @@ verified:
 
 This rule finds an FCU fan that runs although its final command is off. The motor uses
 power for nothing, and the air may carry heating or cooling that the zone did not ask
-for. The fan really runs, so the temperature signatures of FCU-0002 to FCU-0005 keep
-their physical meaning. The rule names the mismatch, not its cause. FCU-0008 reports the
-other direction, a fan that does not start.
+for. The rule cannot tell such a fan from one that stands still under a proof that is
+stuck on. While this alarm is active, the host therefore reports NO_EVAL for FCU-0002 to
+FCU-0005, whose temperatures need the airflow. The rule names the mismatch, not its
+cause. FCU-0008 reports the other direction, a fan that does not start.
 
 ## Detection Logic
 
@@ -88,7 +89,9 @@ until `command_off_time` is above it.
 15 s, reports a fan that starts by itself at the next poll that still shows it. With a
 60 s poll both cases come after 60 s. A status that is refreshed more slowly than the
 rule is evaluated lingers for up to one refresh, which `command_off_time` has to cover
-as well.
+as well. With a fan that stops in 5 s, a healthy stop alarms in 4 of 60 phases of a 60 s
+refresh and in none at 30 s. The vectors show two healthy stops at a 60 s refresh, one
+with an alarm and one without.
 
 The vectors assert the ticks on which the 15 s and the 60 s end, so a delay one second
 too short or too long fails.
@@ -141,8 +144,10 @@ operating emissions factor that applies to them.
   that clears by itself, and the vectors show it with a coast-down of 90 s.
 - **The command is final and belongs to this fan.** An enable, a demand or a request to
   a group of units can disagree with the status while everything downstream works.
-- **No suppression is encoded.** The air really moves, so the temperature signatures of
-  the coil rules stay meaningful while this alarm is active.
+- **No suppression is encoded; the host reports NO_EVAL.** Usually the air really moves,
+  and the earlier card said that the coil rules can then stay meaningful. With a proof
+  that is stuck on (cause 4) FCU-0002 to FCU-0005 judge still air, and two booleans do
+  not tell the two cases apart. While FCU-0008 alarms they are NO_EVAL as well.
 - **No false or missed alarm rate is claimed.** The simulations at hand do not give both
   an independent final command and a field-like proof for this fan.
 - **`delayOnInit = true` on both timers** (class default `false`). A rule loaded while

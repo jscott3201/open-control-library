@@ -105,5 +105,5 @@ Scope 2 qualitative through fan and compensating HVAC electricity.
 - **No Divide block is used.** Cross-multiplication is equivalent in the positive expected-flow domain and structurally safe at zero.
 - **The expected point is site-fitted, not a universal fan curve.** Readiness, training, features, path scope, and domain checks remain host obligations.
 - **All defaults require commissioning.** 50 L/s is adoption-blocking; 20% and 900 s are adopted tunables.
-- **Proof remains related rather than a suppressor.** An FPB-0007 alarm (commanded, not proven) invalidates the premise. Under an FPB-0008 alarm (running without a command) this degradation signature can stay meaningful.
+- **Proof remains related rather than a suppressor.** An FPB-0007 alarm (commanded, not proven) invalidates the premise. Under an FPB-0008 alarm (running without a command) the proof itself may be stuck on. The host reports NO_EVAL here in both cases.
 - **No empirical FPR/TPR is claimed.** LBNL mapping/replay is deferred to PR11.

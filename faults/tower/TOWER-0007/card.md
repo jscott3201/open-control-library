@@ -47,7 +47,7 @@ emissions:
 verified:
   content_id: "oce:canon1:78c7edc6a261fa3aa144e4adb90356dc0b92c768a9f0b517217c9ad8a64215a8"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:d32d5ec1dbb650823e2c56cbec197064"
+  spec_id: "spec:fnv1a128:15abc9bd18394962aaed136dfc917e96"
   mutants: { caught: 7, total: 7 }
 ---
 
@@ -56,9 +56,10 @@ verified:
 This rule finds a cooling tower fan that was told to run and does not. The final command
 of the fan is on and no independent proof comes, or the proof is lost during a run. A
 drive, a starter, a belt, a motor, an interlock or the proof itself may have failed. The
-cell then rejects less heat than the plant counts on. TOWER-0001 and TOWER-0005 judge a
-cell whose fan runs, so they have nothing to judge while this alarm is active.
-TOWER-0008 reports the other direction, a fan that runs without a command.
+cell then rejects less heat than the plant counts on. TOWER-0001, TOWER-0002 and
+TOWER-0005 judge a cell whose fan runs, so the host reports NO_EVAL for them while this
+alarm is active. TOWER-0008 reports the other direction, a fan that runs without a
+command.
 
 ## Detection Logic
 
@@ -79,9 +80,12 @@ slower fan alarms at every healthy start until `start_proof_time` is above it.
 
 **What a slow host sees.** A host that evaluates only when it polls, slower than every
 15 s, reports a failed start at the next poll that still shows it (60 s poll: after
-60 s). A host that evaluates faster than it refreshes the status reads an old "off"
-after the start, and most healthy starts alarm: `start_proof_time` must then exceed the
-refresh interval and the start together.
+60 s). A host that evaluates every second but refreshes the status more slowly reads an
+old "off" after the start. With a fan that proves in 5 s, a healthy start then alarms in
+4 of 15 phases of a 15 s refresh, in 19 of 30 at 30 s and in about 82% at 60 s, and in
+none while refresh and proof together stay under 15 s. `start_proof_time` must exceed
+the two together. The vectors show two healthy starts at a 60 s refresh, one with an
+alarm and one without.
 
 The vectors assert the tick on which the 15 s end, so a delay one second too short or
 too long fails.
@@ -131,8 +135,9 @@ that stands still, and an effect on the chillers needs a model of the condenser 
 - **The command comes after the normal tower logic.** Free convection, cell staging,
   minimum times and safeties can all rightly keep one fan off while the plant asks for
   its tower. The vectors pin the false alarm that a plant enable raises.
-- **No suppression is encoded.** A failed start takes the ground from TOWER-0001, and
-  the host gives it NO_EVAL. TOWER-0005 reads the proof of the fan itself.
+- **No suppression is encoded; the host reports NO_EVAL.** A failed start takes the
+  ground from TOWER-0001, TOWER-0002 and TOWER-0005. While TOWER-0008 alarms they are
+  NO_EVAL as well.
 - **No validation by simulation is claimed.** EnergyPlus gives fan power or airflow,
   which can stand for the status, but no independent final command. A command derived
   from the status would make the proof prove itself.

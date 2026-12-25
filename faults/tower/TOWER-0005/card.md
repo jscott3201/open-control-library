@@ -145,9 +145,10 @@ emissions rate. No portable savings or emissions fraction is claimed.
   else. The host must label that binding and avoid near-threshold conclusions.
 - **This rule stays outside CLU-10.** It is a control/energy finding, not the
   condenser-side degradation syndrome triggered by TOWER-0001.
-- **No suppression is encoded.** The premise is a fan that runs. When TOWER-0007
-  alarms, that premise is gone and the host reports NO_EVAL. TOWER-0008 can name
-  the cause of this exact fault, so it must not hide it.
+- **No suppression is encoded.** The premise is a fan that runs. While TOWER-0007
+  or TOWER-0008 alarms, that premise is gone or in doubt and the host reports
+  NO_EVAL here. A fan left in hand can cause this exact fault; TOWER-0008 then
+  reports it.
 - **Simulation validates healthy FPR only, not causal TPR.** The recorded Denver
   July campaign uses native per-object outlet temperature, fan power, and
   airflow ratio at 60 s. Airflow ratio is an effective-airflow proxy rather

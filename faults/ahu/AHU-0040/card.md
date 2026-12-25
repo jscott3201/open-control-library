@@ -48,7 +48,7 @@ emissions:
 verified:
   content_id: "oce:canon1:76ad47cc8e202f342e79e217b2e36251bca16e96e63240afb3e7a3ccb76528a2"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:8f25a9f654c8f6ca96d6f4edeb6b49c0"
+  spec_id: "spec:fnv1a128:6ef847fbf7c4f7c0c5edbd160807a6b4"
   mutants: { caught: 7, total: 7 }
 ---
 
@@ -82,9 +82,12 @@ slower fan alarms at every healthy start until `start_proof_time` is above it.
 
 **What a slow host sees.** A host that evaluates only when it polls, slower than every
 15 s, reports a failed start at the next poll that still shows it (60 s poll: after
-60 s). A host that evaluates faster than it refreshes the status reads an old "off"
-after the start, and most healthy starts alarm: `start_proof_time` must then exceed the
-refresh interval and the start together.
+60 s). A host that evaluates every second but refreshes the status more slowly reads an
+old "off" after the start. With a fan that proves in 5 s, a healthy start then alarms in
+4 of 15 phases of a 15 s refresh, in 19 of 30 at 30 s and in about 82% at 60 s, and in
+none while refresh and proof together stay under 15 s. `start_proof_time` must exceed
+the two together. The vectors show two healthy starts at a 60 s refresh, one with an
+alarm and one without.
 
 The vectors assert the tick on which the 15 s end, so a delay one second too short or
 too long fails.
@@ -149,8 +152,8 @@ that stands still.
   a chattering status and holds them until 60 s after the two agree again.
 - **No `adjudicates` and no `suppresses`.** The status usually tells the truth here: the
   fan really stands still, so the point is not invalid. This rule names the cause of
-  what a fan-gated rule sees, and the host gives those rules NO_EVAL. Only one of the
-  causes above accuses the status device.
+  what a fan-gated rule sees, and the host gives those rules NO_EVAL, as it does while
+  AHU-0041 alarms. Only one of the causes above accuses the status device.
 - **`delayOnInit = true`** (class default `false`). A rule loaded while a fan is
   starting serves the whole time instead of alarming on its first tick, and restarts and
   fan starts come together in the morning.

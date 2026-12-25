@@ -37,9 +37,10 @@ inactive-coil signatures with rat/sat as the entering/leaving proxies.
 
 - Every FCU rule uses the fcu-faults playbook.
 - FCU-0008 and FCU-0009 compare the final fan command with independent proof.
-  FCU-0008 (commanded, not proven) contests the airflow premise of FCU-0002..005.
-  Under FCU-0009 (running without a command) those temperature signatures can stay
-  meaningful. No suppression is encoded for either.
+  FCU-0008 (commanded, not proven) takes away the airflow premise of FCU-0002..005.
+  Under FCU-0009 (running without a command) the proof itself may be stuck on. While
+  either one alarms, the host reports NO_EVAL for those four rules. No suppression is
+  encoded for either.
 - Passive/convection terminal units instantiate neither FCU-0008 nor FCU-0009.
 - FCU-0007 detects a control-command conflict; FCU-0004/0005 detect thermal
   evidence while the corresponding command is closed. They are related and do

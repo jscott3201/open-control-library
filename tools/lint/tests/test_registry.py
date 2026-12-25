@@ -29,7 +29,15 @@ class RegistryTests(unittest.TestCase):
     def write_row(self, **changes):
         self.path.write_text(json.dumps({"bundles": [dict(self.row, **changes)]}))
 
+    def write_published(self, *ids, release="v0.3.1"):
+        table = self.repo / f"docs/releases/{release}-content-ids.md"
+        table.parent.mkdir(parents=True, exist_ok=True)
+        rows = [f"| `{fid}` | `oce:canon1:0` |\n" for fid in ids]
+        table.write_text("".join(["| Bundle | Content id |\n", "| --- | --- |\n", *rows]))
+
     def write_retired(self, *entries, **document):
+        """Write the list, and a table that publishes the live rule and each entry."""
+        self.write_published("AHU-0001", *(entry[0] for entry in entries))
         entries = [
             dict(zip(("id", "retired_in", "successors"), entry)) for entry in entries
         ]
@@ -63,9 +71,67 @@ class RegistryTests(unittest.TestCase):
 
     def test_a_retired_id_with_a_live_successor_passes(self):
         self.write_retired(
-            ("AHU-0002", "0.4.0", ["AHU-0001"]), ("ZZZ-0001", "1.0.0", ["AHU-0001"])
+            ("AHU-0002", "0.4.0", ["AHU-0001"]), ("AHU-0003", "1.0.0", ["AHU-0001"])
         )
         self.assertEqual(registry.validate(self.repo), [])
+
+    def test_a_published_id_that_left_without_an_entry_is_refused(self):
+        # AHU-0002 was the family's highest number, so the numbers have no gap.
+        self.write_published("AHU-0001", "AHU-0002")
+        error = (
+            "registry: AHU-0002 was published and is neither live nor in"
+            " retired-ids.json"
+        )
+        self.assertEqual(registry.validate(self.repo), [error])
+        # A later release's table counts as well.
+        self.write_published("AHU-0001")
+        self.write_published("AHU-0001", "AHU-0002", release="v0.4.0")
+        self.assertEqual(registry.validate(self.repo), [error])
+
+    def test_a_retired_id_that_was_never_published_is_refused(self):
+        self.write_retired(("AHU-0002", "0.4.0", ["AHU-0001"]))
+        self.write_published("AHU-0001")
+        self.assertEqual(
+            registry.validate(self.repo),
+            ["retired-ids.json: AHU-0002 is in no table of published ids"],
+        )
+
+    def test_a_successor_from_another_family_is_refused(self):
+        self.write_retired(("VAV-0001", "0.4.0", ["AHU-0001"]))
+        self.assertEqual(
+            registry.validate(self.repo),
+            ["retired-ids.json: VAV-0001 names successor AHU-0001 of another family"],
+        )
+
+    def test_published_ids_that_cannot_be_read_are_refused(self):
+        self.write_published("G36-05-03-ZONE-STATE")
+        errors = registry.validate(self.repo)
+        self.assertEqual(
+            errors,
+            ["docs/releases/v0.3.1-content-ids.md: no row with a fault id"],
+        )
+        (self.repo / "docs/releases/v0.3.1-content-ids.md").unlink()
+        errors = registry.validate(self.repo)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("no table of published ids", errors[0])
+
+    def test_only_the_digits_0_to_9_are_accepted(self):
+        digits = "\N{ARABIC-INDIC DIGIT ZERO}" * 3 + "\N{ARABIC-INDIC DIGIT TWO}"
+        for entry, message in (
+            ((f"AHU-{digits}", "0.4.0", ["AHU-0001"]), "does not match"),
+            (("AHU-0002", "0.1\N{FULLWIDTH DIGIT FOUR}.0", ["AHU-0001"]), "not a release"),
+        ):
+            with self.subTest(message=message):
+                self.write_retired(entry)
+                errors = registry.validate(self.repo)
+                self.assertEqual(len(errors), 1)
+                self.assertIn(message, errors[0])
+        self.write_retired()
+        self.write_row(id=f"AHU-{digits}")
+        self.assertIn(
+            f"registry: AHU-{digits} does not match {{EQUIP}}-{{NNNN}}",
+            registry.validate(self.repo),
+        )
 
     def test_a_gap_across_live_and_retired_is_refused(self):
         self.write_retired(("AHU-0003", "0.4.0", ["AHU-0001"]))

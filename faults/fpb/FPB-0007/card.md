@@ -47,7 +47,7 @@ emissions:
 verified:
   content_id: "oce:canon1:544918817ef334c453515786d4819bf25e4730078051ea4da57bda915832ee19"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:3b65d555c7c3ea7f1ef1cece87b0c331"
+  spec_id: "spec:fnv1a128:ef553a330bbbe52994cdbb91fc6cfc3c"
   mutants: { caught: 7, total: 7 }
 ---
 
@@ -57,9 +57,9 @@ This rule finds a fan inside a series or parallel fan-powered terminal that was 
 run and does not. The final command is on and no independent proof comes, or the proof
 is lost during a run. The zone then gets less air or less heat than its controller
 believes, and FPB-0003, FPB-0004 and FPB-0006, which need a proven fan, have nothing to
-judge. The rule judges only whether command and proof agree. It says nothing about when
-a series or a parallel fan should run. FPB-0008 reports the other direction, a fan that
-runs without a command.
+judge: the host reports NO_EVAL for them while this alarm is active. The rule judges
+only whether command and proof agree. It says nothing about when a series or a parallel
+fan should run. FPB-0008 reports the other direction, a fan that runs without a command.
 
 ## Detection Logic
 
@@ -80,9 +80,12 @@ slower fan alarms at every healthy start until `start_proof_time` is above it.
 
 **What a slow host sees.** A host that evaluates only when it polls, slower than every
 15 s, reports a failed start at the next poll that still shows it (60 s poll: after
-60 s). A host that evaluates faster than it refreshes the status reads an old "off"
-after the start, and most healthy starts alarm: `start_proof_time` must then exceed the
-refresh interval and the start together.
+60 s). A host that evaluates every second but refreshes the status more slowly reads an
+old "off" after the start. With a fan that proves in 5 s, a healthy start then alarms in
+4 of 15 phases of a 15 s refresh, in 19 of 30 at 30 s and in about 82% at 60 s, and in
+none while refresh and proof together stay under 15 s. `start_proof_time` must exceed
+the two together. The vectors show two healthy starts at a 60 s refresh, one with an
+alarm and one without.
 
 The vectors assert the tick on which the 15 s end, so a delay one second too short or
 too long fails.
@@ -118,7 +121,13 @@ that stands still.
   `retired-ids.json` maps the old id.
 - **The clauses fit directly.** The guideline has a section for each of the four kinds
   of fan-powered terminal, parallel or series, constant or variable volume, and all four
-  give the same alarm. Nothing here is a reading by analogy.
+  give the same alarm levels and waiting times. Nothing here is a reading by analogy.
+- **Two of the four clauses tie the 15 s to a change of the command, and the rule does
+  not.** Addendum u strikes the words that do so for the terminals with a constant
+  volume fan (§5.7.6.3, §5.9.6.3) and leaves them for those with a variable volume fan
+  (§5.8.6.3, §5.10.6.3). The strike-out shows on the page and not in extracted text.
+  This rule follows the first two, so it also reports a proof that is lost long after
+  the start. The clauses for air handlers and fan coil units read like the first two.
 - **One timer does the work of two.** The clause asks for a status that differs from the
   command for 15 s, and does not judge before the fan has been commanded on for 15 s. A
   mismatch of 15 s already contains 15 s of on command, so a second timer would never
@@ -136,8 +145,10 @@ that stands still.
 - **A final command and an independent proof are required.** An enable ahead of the
   sequence raises false alarms, and an echo of the command hides every failed start. The
   vectors pin both.
-- **No suppression is encoded.** A failed start takes the ground from the rules that
-  need the fan. FPB-0003, FPB-0004 and FPB-0006 read the proof themselves.
+- **No suppression is encoded; the host reports NO_EVAL.** A failed start takes the
+  ground from the rules that need the fan. FPB-0003, FPB-0004 and FPB-0006 read the
+  proof themselves and stay silent, which must not be read as healthy. While FPB-0008
+  alarms they are NO_EVAL as well.
 - **No false or missed alarm rate is claimed.** The LBNL simulation has not been
   replayed against this rule, and one modelled run signal cannot stand for both inputs.
 - **`delayOnInit = true`** (class default `false`). A rule loaded while a fan is

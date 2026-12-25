@@ -281,7 +281,7 @@ the tool built from it (V-4).
 |---|---|---|
 | I-1 | A fault id matches `{FAMILY}-{NNNN}`, equals its folder name and its card's `id`, its family is the directory the folder is in, and the numbers of a family, those of its rules and those of its [retired ids](#retired-ids) together, are contiguous from `0001`. | `tools/lint/registry.py` checks the format, the folder name, the card's `id`, the contiguous numbers across live and retired ids, and that the registry row's `equipment` is the id's prefix in lower case. It also checks the family directory. |
 | I-2 | A routine id matches the routine grammar of [Kinds](#kinds), is unique, and equals its card's `id`. | `tools/routines/reference.py` |
-| I-3 | A bundle id is never reused, and a bundle is not renamed without an issue that says so. A fault id that leaves the library gets an entry in `retired-ids.json` in the same pull request. A retired id is never live again, each entry names at least one live rule as a successor, and no card relation names a retired id. | `tools/lint/registry.py` for the list; reader for the issue, and for an entry that must not disappear |
+| I-3 | A bundle id is never reused, and a bundle is not renamed without an issue that says so. A fault id that leaves the library gets an entry in `retired-ids.json` in the same pull request. Every fault id in a release's content id table is live or retired. A retired id is never live again, each entry names at least one live rule of its own family as a successor, and no card relation names a retired id. | `tools/lint/registry.py` for the list; reader for the issue |
 | I-4 | The `sequence` statement of `graph.oce` names the bundle id in lower case with hyphens as underscores. | the bundle lint reads the root `@id` of `graph.cxf.jsonld`, which is the namespace followed by that name |
 | I-5 | `graph.cxf.jsonld` and every mutant's CXF are emitted under `urn:open-control-library:bundle:`. | G-3 and M-3 emit with that namespace and compare bytes |
 | I-6 | Each authored name is at most 128 bytes. Each qualified identity, including namespace, root prefix, sequence, separators, local name and any port or parameter suffix, is at most 512 bytes. | `oce validate` and `oce emit` with the bundle namespace, `invalid-name` |
@@ -874,13 +874,18 @@ id, holds exactly:
 |---|---|
 | `id` | The retired fault id. |
 | `retired_in` | The first release without the rule, as `X.Y.Z`. |
-| `successors` | One or more ids of live rules that together replace the retired one. |
+| `successors` | One or more ids of live rules of the same family that together replace the retired one. |
 
 When a successor is itself retired, the entries that name it change to its successors in the same
 pull request, so a host never follows a chain. The list is separate from `registry.json` because
 the engine owns that file's closed schema, in which each row is a bundle with files. A host that
 finds a stored id that the index does not hold looks for it here. The migration note of the release
 says what a host does with alarms, suppressions and settings under the old id.
+
+The lint reads which ids were published from the tables `docs/releases/vX.Y.Z-content-ids.md`. An id
+in one of them can leave the registry only for this list, and an id in none of them cannot enter it.
+A release that publishes a new fault id therefore needs such a table; without it, the highest number
+of a family can leave without an entry, which the check for gaps does not see.
 
 `routines/generated-registry.json` (`ocl/generated-routine-registry/v1`) is an object with exactly
 `schema` and `deployments`. `deployments` is an empty list. It is the only inventory that may ever
@@ -893,7 +898,7 @@ permission to deploy. An empty inventory means that no deployment scenario was t
 | R-2 | The index satisfies the pinned schema and regenerates byte for byte, including every stamp and manifest. | `tools/generate_registry.py --check`; X-1 checks the stamps against pinned `oce` |
 | R-3 | Each routine row identifies a complete reference bundle. | `tools/routines/reference.py` |
 | R-4 | `routines/generated-registry.json` has the shape above and `deployments` is empty. | `tools/lint/routines.py` |
-| R-5 | `retired-ids.json` has the shape above: closed keys, valid ids and release numbers, each id once and in ascending order, and each successor once. | `tools/lint/registry.py`; I-1 and I-3 hold the rest |
+| R-5 | `retired-ids.json` has the shape above: closed keys, valid ids and release numbers with the digits 0 to 9, each id once and in ascending order, and each successor once. | `tools/lint/registry.py`; I-1 and I-3 hold the rest |
 
 ## Routine catalog
 

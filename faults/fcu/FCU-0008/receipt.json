@@ -436,6 +436,27 @@
         "warnings_total": 0
       },
       {
+        "expectations": 3,
+        "failures": [],
+        "failures_total": 0,
+        "frames": {
+          "executed": 901,
+          "refused": 0,
+          "substituted": 0
+        },
+        "instants": {
+          "checked": 901,
+          "failed": 0,
+          "masked": 0,
+          "passed": 901
+        },
+        "name": "status_in_60_s_steps_alarms_on_a_healthy_start",
+        "params": [],
+        "status": "pass",
+        "warnings": [],
+        "warnings_total": 0
+      },
+      {
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -503,21 +524,21 @@
     "totals": {
       "failures": 0,
       "frames": {
-        "executed": 16218,
+        "executed": 17119,
         "refused": 0,
         "substituted": 0
       },
       "instants": {
-        "checked": 16218,
+        "checked": 17119,
         "failed": 0,
         "masked": 0,
-        "passed": 16218
+        "passed": 17119
       },
       "scenarios": {
         "fail": 0,
         "no_data": 0,
-        "pass": 18,
-        "total": 18
+        "pass": 19,
+        "total": 19
       },
       "warnings": 0
     }
@@ -529,9 +550,9 @@
   "engine_version": "0.13.0",
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:8a1407cbc90e65f89fbb631fba6f7bf9",
+  "receipt_id": "receipt:fnv1a128:776a4234e164821121ab6949c8ce8010",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:ea0b5baa61c119051fe37d81c160171b",
+  "spec_id": "spec:fnv1a128:95361cb429a5d088b504db6d5ecb2e6a",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

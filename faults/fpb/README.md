@@ -61,9 +61,10 @@ the library-authored thresholds in this slice; the adapter is deferred to PR11.
 ## Relationships
 
 - FPB-0007 (commanded, not proven) and FPB-0008 (running without a command) supply
-  fan-proof context. Neither suppresses FPB-0002 or FPB-0003.
+  fan-proof context. While either one alarms, the host reports NO_EVAL for FPB-0003,
+  FPB-0004 and FPB-0006, which need a proven fan. Neither suppresses another rule.
 - FPB-0002 is the primary-stream sibling of VAV-0004 and relates upstream AHU
   static/reset signatures without claiming their causes.
 - FPB-0003 is the coil-local leakage sibling of FCU-0005/VAV-0009; FPB-0006 asks the opposite full-command performance question. Neither joins CLU-01.
-- FPB-0004 separates proven operation from delivered fan-path airflow. FPB-0007 takes away its premise; FPB-0008 does not. Neither suppresses it.
+- FPB-0004 separates proven operation from delivered fan-path airflow.
 - FPB-0005's ambiguous adjudication reports disagreement without automatically choosing the physical sensor or host reference as the failed member.
