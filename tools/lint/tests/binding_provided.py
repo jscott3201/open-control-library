@@ -25,6 +25,10 @@ from tools.lint.tests.binding_synthetic import delivery, engineering
 
 SUBJECTS_DIR = ROOT / "tools/lint/tests/binding_subjects"
 TEXTS_FILE = DATA / "provided-commissioning.txt"
+# Frozen: a person enters it under the fixture README's "Re-freezes". No command writes it.
+PROVIDED_COMMISSIONING_SHA256 = (
+    "f4d688eae996bd6f73823bba8b90cb251b6a2373e8ae82da5f1a37ce7f42496f"
+)
 TEXTS = unique(
     line.split(" ", 1) for line in TEXTS_FILE.read_text(encoding="utf8").splitlines()
 )
@@ -164,7 +168,9 @@ def change(edit, request):
 
 
 def frozen_provided():
-    """Return the exact public bytes of every case, under their own lock."""
+    """Return the exact public bytes of every case, under their own lock and that of the text."""
+    if digest(TEXTS_FILE.read_bytes()) != PROVIDED_COMMISSIONING_SHA256:
+        raise ValueError("provided commissioning text digest mismatch")
     requests = {case: encoded(provided_request(case)) for case in CASES}
     if digest(b"".join(requests[k] for k in sorted(requests))) != REQUESTS_SHA256:
         raise ValueError(

@@ -265,7 +265,8 @@ vectors, by which engine version, and how many mutants the vectors caught. Every
 from `receipt.json`, and the names of the receipt fields are those of `docs/design/vectors.md`,
 "The receipt". `python3 tools/update_digests.py --write` emits every graph and mutant, verifies
 every bundle, writes the receipts, copies the stamps and brings every digest below up to date. It
-stops when a content id is not the one of the last commit, unless an option names the bundle.
+stops when it would write another content id than the last commit states (or, where that states
+none, the merge base with `origin/development`), unless an option names the bundle.
 
 ```yaml
 verified:

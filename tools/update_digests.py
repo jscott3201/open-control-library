@@ -7,18 +7,26 @@ Run it in the gate's Python environment, after a gate run has built `oce` at `EN
 no network, and works from any folder. It does these steps, in this order:
 
   1. emit each CXF document that has an authoring text beside it (`oce emit`);
-  2. compare the content id of every bundle with the last commit;
+  2. compare the content id of every bundle with the last commit and with the merge base;
   3. verify every stamped bundle, keep the receipt and copy its fields into the card (`oce verify`);
   4. write `registry.json` (generate_registry.py) and `src/bundles.rs` (lint/package.py);
   5. write the digests of the binding fixture that lint/tests/binding_locks.py measures.
 
-It works on a copy of the tree under `target/`. The files that differ then replace those of the
-tree, all of them or none: a step that fails leaves the tree as it was.
+It works on a copy of the tree under `target/`, one run at a time. The files that differ then replace
+those of the tree, all of them or none: a step or a write that fails leaves the tree as it was. A run
+that is killed while it replaces the files can leave some of them new. The old ones are then in
+`target/backup-digests-*`, which this command never removes, and the next run finishes the work.
 
-**A content id that moves needs `--allow-content-id-change ID ...`** and is compared with the last
-commit, not with the stamp in the working tree. The option names each bundle whose id moves. A
-bundle that lost its id, because it was removed or became a draft, is named too. A new bundle is
-only reported.
+**What it compares with.** The report lists what moved since the merge base with
+`origin/development`, so it covers the whole branch. Without a merge base (a shallow clone, no
+remote) it covers what moved since the last commit only, and says so.
+
+**A content id that moves needs `--allow-content-id-change ID ...`**, which names the bundle. It is
+compared with commits, not with the stamp in the working tree: the option is needed when this run
+would write another id than the last commit states or, where that one states none, than the merge
+base states. A bundle that lost the id of the last commit, because it was removed or became a draft,
+is named too. A move that is committed already does not need the option again, but the report lists
+it. A new bundle is only reported.
 
 **An answer of the binding fixture that moved is never frozen again here.** The digests that hold
 the answers alone, and the texts that a reviewer cleared, are compared and never written (`FROZEN`).
@@ -31,10 +39,12 @@ replaced. The gate stays the judge of the result.
 
 Exit codes: 0 every digest is up to date, or was written; 1 `--check` found stale digests; 2 the
 command could not finish; 3 it needs a decision, because a content id or an answer moved. With 1, 2
-and 3 it wrote nothing.
+and 3 it wrote nothing, except when the message of a 2 names files that it could not put back.
 """
 
 import argparse
+import contextlib
+import fcntl
 import hashlib
 import io
 import json
@@ -70,6 +80,7 @@ except ModuleNotFoundError as missing:
     sys.exit(2)
 
 OPTION = "--allow-content-id-change"
+UPSTREAM = "origin/development"
 WORKERS = 4
 TESTS = "tools/lint/tests/"
 FIXTURE = TESTS + "fixtures/binding/"
@@ -79,11 +90,31 @@ EVIDENCE = TESTS + "test_binding_evidence.py"
 AUTHORED = ("faults/", "routines/", "evidence/", TESTS + "binding_subjects/")
 # Records of what was true then: an old value in them is right.
 RECORDS = ("CHANGELOG.md", "docs/releases/")
+# What this command reads or writes, and so must be able to read.
+INPUTS = (
+    "ENGINE_PIN",
+    "docs/design/binding-exchange.md",
+    "evidence/",
+    "faults/",
+    "points/",
+    "registry.json",
+    "retired-ids.json",
+    "routines/",
+    "src/bundles.rs",
+    TESTS + "binding_",
+    TESTS + "test_binding_",
+    FIXTURE,
+)
+CONFLICT = re.compile(rb"^(?:<{7}|>{7})(?: |$)", re.MULTILINE)
 TOKEN = re.compile(r"(?:[a-z0-9]+:)*\b[0-9a-f]{64}\b|(?:[a-z0-9]+:)+[0-9a-f]{32}\b")
 
 
 class Refused(Exception):
     """The edit needs a decision that this command does not take."""
+
+
+class NotPutBack(Exception):
+    """A write failed, and so did the way back."""
 
 
 class Place(NamedTuple):
@@ -102,7 +133,8 @@ def table_row(label: str) -> Place:
     return Place(README, rf"^\| {label} \| `([0-9a-f]{{64}})` \|$")
 
 
-# The locks of binding_locks.py that move with a card, a graph or a dictionary.
+# The locks of binding_locks.py that move with a card, a graph or a dictionary. The two of the provided
+# controls do not: those cite only their own text and the test subjects, and move with these.
 WRITTEN = {
     "requests": (
         constant(TESTS + "binding_sites.py", "REQUESTS_SHA256"),
@@ -157,11 +189,26 @@ FROZEN = {
         constant(EVIDENCE, "DAMPER_COMMISSIONING_SHA256"),
         FIXTURE + "damper-commissioning.txt",
     ),
+    "provided_commissioning": (
+        constant(TESTS + "binding_provided.py", "PROVIDED_COMMISSIONING_SHA256"),
+        FIXTURE + "provided-commissioning.txt",
+    ),
 }
 ANSWERS = ("answer", "provided_answer", "detached_answer")
 
 
-# ── The two trees ────────────────────────────────────────────────────────────
+# ── The trees ────────────────────────────────────────────────────────────────
+
+
+@contextlib.contextmanager
+def reading(name: str):
+    """Name the file that cannot be read, whatever is wrong with it."""
+    try:
+        yield
+    except Exception as error:
+        raise ValueError(
+            f"{name} cannot be read ({type(error).__name__}: {error})"
+        ) from error
 
 
 def git(root: Path, *arguments: str) -> bytes:
@@ -186,6 +233,76 @@ def snapshot(root: Path) -> dict[str, bytes]:
         for name, path in paths
         if path.is_file() and not path.is_symlink()
     }
+
+
+def check_readable(files: dict[str, bytes]) -> None:
+    for name, data in files.items():
+        if not name.startswith(INPUTS):
+            continue
+        if CONFLICT.search(data):
+            raise ValueError(
+                f"{name} has the conflict markers of a merge; resolve it first"
+            )
+        if b"\r\n" in data:
+            raise ValueError(
+                f"{name} has CRLF line ends, and every digest is of a file with LF; convert it"
+            )
+
+
+def check_unchanged(root: Path, files: dict[str, bytes], commit: str) -> None:
+    """The result of a run is that of the tree it read, so nobody may have edited it since."""
+    now = snapshot(root)
+    edited = [
+        n for n in sorted(files.keys() | now.keys()) if files.get(n) != now.get(n)
+    ]
+    if head(root) != commit:
+        edited.append("the last commit")
+    if edited:
+        raise ValueError(
+            f"changed while this command ran: {', '.join(edited[:5])}; run it again"
+        )
+
+
+def head(root: Path) -> str:
+    return git(root, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+
+
+class Bases(NamedTuple):
+    """The commits that a run compares the tree with."""
+
+    last: str
+    # The merge base with UPSTREAM, or None in a clone that has none.
+    fork: str | None
+
+    @property
+    def report(self) -> str:
+        """The commit that the report starts from."""
+        return self.fork or self.last
+
+    @property
+    def since(self) -> str:
+        if self.fork:
+            return f"since the merge base, `{self.fork[:8]}`"
+        return f"since the last commit only, `{self.last[:8]}`"
+
+    @property
+    def text(self) -> str:
+        if self.fork:
+            also = ", which is also the last commit" if self.fork == self.last else ""
+            return f"Compared with the merge base with `{UPSTREAM}`, `{self.fork[:8]}`{also}."
+        return (
+            f"Compared since the last commit only, `{self.last[:8]}`: this clone has no merge base"
+            f" with `{UPSTREAM}`. What earlier commits of the branch moved is NOT listed."
+        )
+
+
+def find_bases(root: Path) -> Bases:
+    last = head(root)
+    try:
+        fork = git(root, "merge-base", last, f"refs/remotes/{UPSTREAM}")
+    except ValueError:
+        return Bases(last, None)
+    return Bases(last, fork.decode().strip())
 
 
 def unpack(files: dict[str, bytes], target: Path) -> None:
@@ -254,8 +371,9 @@ def content_ids(tree: Path, oce: Path) -> dict[str, str | None]:
     """The content id of every bundle's graph, or None for a draft, which claims none."""
 
     def identify(directory: Path) -> tuple[str, str | None]:
-        card, _ = read_card(directory)
         name = directory.relative_to(tree).as_posix()
+        with reading(f"{name}/card.md"):
+            card, _ = read_card(directory)
         if not (directory / "graph.oce").is_file():
             raise ValueError(f"{name}: a card without graph.oce")
         if card["status"] == "draft":
@@ -267,55 +385,71 @@ def content_ids(tree: Path, oce: Path) -> dict[str, str | None]:
     return dict(each(identify, bundles(tree)))
 
 
-def claimed_ids(tree: Path) -> dict[str, set[str]]:
-    """Every content id that a tree states for a bundle: stamp, receipt and registry row."""
+def claimed_ids(tree: Path, commit: str) -> dict[str, set[str]]:
+    """Every content id that a commit states for a bundle: stamp, receipt and registry row."""
     claims = defaultdict(set)
-    for row in json.loads((tree / "registry.json").read_bytes())["bundles"]:
-        claims[row["id"]].add(row["content_id"])
+    where = f"of commit {commit[:8]}"
+    with reading(f"registry.json {where}"):
+        for row in json.loads((tree / "registry.json").read_bytes())["bundles"]:
+            claims[row["id"]].add(row["content_id"])
     for directory in bundles(tree):
-        card, _ = read_card(directory)
-        claims[card["id"]].add((card.get("verified") or {}).get("content_id"))
-        receipt = directory / "receipt.json"
-        if receipt.is_file():
-            claims[card["id"]].add(json.loads(receipt.read_bytes())["content_id"])
+        with reading(f"{directory.relative_to(tree).as_posix()} {where}"):
+            card, _ = read_card(directory)
+            claims[card["id"]].add((card.get("verified") or {}).get("content_id"))
+            receipt = directory / "receipt.json"
+            if receipt.is_file():
+                claims[card["id"]].add(json.loads(receipt.read_bytes())["content_id"])
     return {bundle: ids - {None} for bundle, ids in claims.items()}
 
 
 class Move(NamedTuple):
-    """The content id of one bundle in the last commit and now."""
+    """The content ids of one bundle that is new or whose id is not the same everywhere."""
 
     bundle: str
-    old: str
-    new: str
+    fork: set[str]
+    last: set[str]
+    now: str | None
+    # The run would write another id than the commits state, so the option must name the bundle.
+    asks: bool
+    gone: str
 
 
-def compare_ids(before: dict[str, set[str]], after: dict[str, str | None]):
-    """The bundles whose id moved or left, and the bundles that have their first one."""
-    moved, added = [], []
-    for bundle in sorted(before.keys() | after.keys()):
-        old, new = before.get(bundle, set()), after.get(bundle)
-        if not old and new:
-            added.append(Move(bundle, "none (new)", new))
-        elif old and old != {new}:
-            gone = "none (now a draft)" if bundle in after else "none (removed)"
-            moved.append(Move(bundle, ", ".join(sorted(old)), new or gone))
-    return moved, added
+def compare_ids(
+    fork: dict[str, set[str]], last: dict[str, set[str]], now: dict[str, str | None]
+) -> list[Move]:
+    """Compare the ids of the merge base, of the last commit and of this run."""
+    moves = []
+    for bundle in sorted(fork.keys() | last.keys() | now.keys()):
+        before, stated, new = (
+            fork.get(bundle, set()),
+            last.get(bundle, set()),
+            now.get(bundle),
+        )
+        written = {new} if new else set()
+        if before == stated == written:
+            continue
+        asks = (
+            stated != written if stated else bool(new and before and before != written)
+        )
+        gone = "none (now a draft)" if bundle in now else "none (removed)"
+        moves.append(Move(bundle, before, stated, new, asks, gone))
+    return moves
 
 
-def check_ids(moved: list[Move], added: list[Move], allowed: set[str]) -> None:
-    still = sorted(allowed - {move.bundle for move in [*moved, *added]})
-    if still:
+def check_ids(moves: list[Move], bases: Bases, allowed: set[str]) -> None:
+    if still := sorted(allowed - {move.bundle for move in moves}):
         raise ValueError(
             f"{OPTION} names {', '.join(still)}, whose content id does not move"
         )
-    refused = [move for move in moved if move.bundle not in allowed]
-    if refused:
+    asks = [move for move in moves if move.asks]
+    if refused := [move for move in asks if move.bundle not in allowed]:
         raise Refused(
-            "The content id of these bundles is not the one of the last commit:\n\n"
-            + id_table(refused)
+            "This run would write another content id for these bundles than the last commit"
+            " states\nor, where that one states none, than the merge base states:\n\n"
+            + id_table(refused, bases)
             + "\n\nA content id that changes is a rule change (AGENTS.md, rule 2). When the issue"
             " calls for it,\nname every one of them:\n\n"
-            f"    {OPTION} {' '.join(move.bundle for move in moved)}\n"
+            f"    {OPTION} {' '.join(move.bundle for move in asks)}\n"
         )
 
 
@@ -397,10 +531,16 @@ def measure(tree: Path) -> dict | str:
     try:
         return binding_locks.run(str(tree))
     except subprocess.CalledProcessError as error:
-        return (error.stderr.strip().splitlines() or ["no output"])[-1]
+        why = (error.stderr.strip().splitlines() or ["no output"])[-1]
+        inside = re.findall(
+            rf'File "{re.escape(str(tree.resolve()))}/(.+?)", line (\d+)', error.stderr
+        )
+        return f"{inside[-1][0]}, line {inside[-1][1]}: {why}" if inside else why
 
 
-def update_locks(tree: Path, base: Path) -> tuple[dict | None, dict, list[str]]:
+def update_locks(
+    tree: Path, base: Path, bases: Bases
+) -> tuple[dict | None, dict, list[str]]:
     """Write every lock but the frozen ones, which must hold already."""
     notes = check_handwritten_rows(tree)
     before, after = each(measure, (base, tree))
@@ -408,11 +548,11 @@ def update_locks(tree: Path, base: Path) -> tuple[dict | None, dict, list[str]]:
         raise ValueError(f"the binding fixture cannot be measured: {after}")
     if isinstance(before, str):
         notes.append(
-            f"The binding fixture of the last commit cannot be measured ({before}), so this report"
-            " cannot name what moved in it."
+            f"The binding fixture of `{bases.report[:8]}` cannot be measured ({before}), so this"
+            " report cannot name what moved in it."
         )
         before = None
-    check_frozen(tree, before, after)
+    check_frozen(tree, before, after, bases)
     for lock, places in WRITTEN.items():
         for place in places:
             put(tree, place, after[lock])
@@ -424,7 +564,7 @@ def update_locks(tree: Path, base: Path) -> tuple[dict | None, dict, list[str]]:
 
 
 def moved_answers(before: dict | None, after: dict) -> list[str]:
-    """The answers that differ from the last commit, or that it does not have."""
+    """The answers that differ from the base of the report, or that it does not have."""
     names = []
     for part in ANSWERS:
         old = (before or {}).get(part)
@@ -441,7 +581,7 @@ def moved_answers(before: dict | None, after: dict) -> list[str]:
     return names
 
 
-def check_frozen(tree: Path, before: dict | None, after: dict) -> None:
+def check_frozen(tree: Path, before: dict | None, after: dict, bases: Bases) -> None:
     stale = [
         (lock, place, held)
         for lock, (place, held) in FROZEN.items()
@@ -451,11 +591,14 @@ def check_frozen(tree: Path, before: dict | None, after: dict) -> None:
         return
     lines = []
     if any(held in ANSWERS for _, _, held in stale):
-        lines += ["These answers of the binding fixture are not the frozen ones:", ""]
+        lines += [
+            f"The answers of the binding fixture are not the frozen ones. Moved {bases.since}:",
+            "",
+        ]
         lines += [f"- {name}" for name in moved_answers(before, after)] or [
             (
-                "- none that differs from the last commit: it already holds the moved answer."
-                " Compare with\n  the base of the branch (tools/lint/tests/binding_locks.py)."
+                "- none: that commit already holds the moved answer. Compare with an older one"
+                " (tools/lint/tests/binding_locks.py)."
             )
         ]
         lines.append("")
@@ -501,7 +644,9 @@ def digests_in(name: str, data: bytes) -> dict[str, str]:
         return {}
     text = data.decode()
     if name.endswith(".json"):
-        found = [(k, v) for k, v in flatten(json.loads(text)) if TOKEN.fullmatch(v)]
+        with reading(name):
+            document = json.loads(text)
+        found = [(k, v) for k, v in flatten(document) if TOKEN.fullmatch(v)]
     else:
         found, above = [], ""
         for number, line in enumerate(text.splitlines(), start=1):
@@ -574,28 +719,56 @@ def replace(
 ) -> None:
     """Move the changed files of the copy into the tree: all of them, or none."""
     names = list(changed)
-    kept = tree.parent / "kept"
+    scratch = tree.parent
+    (scratch / "kept").mkdir()
     for name in names:
         path = root / name
-        current = path.read_bytes() if path.is_file() else None
-        if current != files.get(name):
-            raise ValueError(f"{name} was edited while this command ran; run it again")
-        if current is not None:
-            (kept / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, kept / name)
+        if name in files:
+            (scratch / "kept" / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, scratch / "kept" / name)
             shutil.copymode(path, tree / name)
+        elif path.exists():
+            raise ValueError(f"{name} exists, but git ignores it; remove it first")
+    # From here on a kill leaves the old files in a folder that no later run removes.
+    backup = scratch.with_name("backup-" + scratch.name)
+    (scratch / "kept").rename(backup)
     done = []
     try:
         for name in names:
             done.append(name)
             os.replace(tree / name, root / name)
-    except BaseException:
-        for name in done:
+    except BaseException as error:
+        put_back(root, files, done, backup, error)
+        raise
+    shutil.rmtree(backup, ignore_errors=True)
+
+
+def put_back(
+    root: Path,
+    files: dict[str, bytes],
+    names: list[str],
+    backup: Path,
+    cause: BaseException,
+) -> None:
+    """Undo the first writes of `replace`. What cannot be undone keeps its backup and is named."""
+    left = []
+    for name in names:
+        try:
             if name in files:
-                os.replace(kept / name, root / name)
+                os.replace(backup / name, root / name)
             else:
                 (root / name).unlink(missing_ok=True)
-        raise
+        except BaseException:  # noqa: BLE001 - put back every other file first
+            left.append(name if name in files else f"{name} (new: delete it)")
+    if left:
+        raise NotPutBack(
+            f"{type(cause).__name__}: {cause}\n"
+            "The write failed, and these files could not be put back. They may be new or old:\n"
+            + "".join(f"  {name}\n" for name in left)
+            + f"Their old bytes are in {backup.relative_to(root).as_posix()}."
+            " Every other file is as it was."
+        ) from cause
+    shutil.rmtree(backup, ignore_errors=True)
 
 
 # ── The report ───────────────────────────────────────────────────────────────
@@ -611,11 +784,21 @@ def code(value: str) -> str:
     return value if value.startswith("none") else f"`{value}`"
 
 
-def id_table(moves: Iterable[Move]) -> str:
-    return table(
-        "Bundle | Content id in the last commit | Content id now",
-        [(f"`{m.bundle}`", code(m.old), code(m.new)) for m in moves],
-    )
+def id_table(moves: Iterable[Move], bases: Bases) -> str:
+    """The id of each bundle in the merge base, if it is not the last commit, there and now."""
+
+    def stated(ids: set[str]) -> str:
+        return code(", ".join(sorted(ids)) or "none")
+
+    header = f"Bundle | In the last commit, `{bases.last[:8]}` | Now"
+    if two := bases.report != bases.last:
+        header = header.replace("|", f"| In the merge base, `{bases.report[:8]}` |", 1)
+    rows = []
+    for move in moves:
+        first = [stated(move.fork)] if two else []
+        last = stated(move.last) if move.fork or move.last else "none (new)"
+        rows.append((f"`{move.bundle}`", *first, last, code(move.now or move.gone)))
+    return table(header, rows)
 
 
 def requests_moved(before: dict, after: dict) -> list[str]:
@@ -655,13 +838,10 @@ def readme_note(base: Path, tree: Path) -> list[str]:
     return [text, ""]
 
 
-def answers_note(before: dict, after: dict, moved: bool) -> list[str]:
+def answers_note(before: dict, after: dict, moved: bool, bases: Bases) -> list[str]:
     """What this command knows about the answers, which is never that they are right."""
     if names := moved_answers(before, after):
-        head = (
-            "**These answers differ from the last commit, and this command did NOT check"
-            " them:**"
-        )
+        head = f"**These answers moved {bases.since}, and this command did NOT check them:**"
         text = (
             "Their digest was entered by hand. The independent check that the fixture README"
             ' describes under "Re-freezes" must be recorded on the issue.'
@@ -671,14 +851,14 @@ def answers_note(before: dict, after: dict, moved: bool) -> list[str]:
         return []
     total = sum(len(after[part]) for part in ANSWERS)
     text = (
-        f"The {total} answers have the bytes of the last commit. That compares bytes. It is"
-        " not the independent check of an answer, and the binder did not run."
+        f"None of the {total} answers moved {bases.since}. That compares bytes. It is not the"
+        " independent check of an answer, and the binder did not run."
     )
     return [text, ""]
 
 
 def fixture_edits(base: Path, tree: Path) -> list[str]:
-    """The frozen files of the binding fixture that differ from the last commit."""
+    """The frozen files of the binding fixture that differ from the base of the report."""
     old, new = (
         {
             p.relative_to(t).as_posix(): p.read_bytes()
@@ -693,24 +873,33 @@ def fixture_edits(base: Path, tree: Path) -> list[str]:
     )
 
 
-def evidence_report(before: dict, after: dict, base: Path, tree: Path) -> list[str]:
-    """What moved in the binding fixture since the last commit, for the entry in its README."""
+def evidence_report(
+    before: dict, after: dict, base: Path, tree: Path, bases: Bases
+) -> list[str]:
+    """What moved in the binding fixture, for the entry in its README."""
     lines = []
     if moved := requests_moved(before, after):
-        head = "Requests of the binding fixture that moved, by what moved in them:"
-        lines += [head, "", *moved, "", *readme_note(base, tree)]
-    lines += answers_note(before, after, bool(moved))
+        title = f"Requests of the binding fixture that moved {bases.since}, by what moved in them:"
+        lines += [title, "", *moved, "", *readme_note(base, tree)]
+    lines += answers_note(before, after, bool(moved), bases)
     if edited := fixture_edits(base, tree):
-        head = (
-            "Files of the binding fixture that a person changed since the last commit:"
-        )
-        lines += [head, "", *(f"- `{name}`" for name in edited), ""]
+        title = f"Files of the binding fixture that a person changed {bases.since}:"
+        lines += [title, "", *(f"- `{name}`" for name in edited), ""]
     return lines
+
+
+def ids_report(moves: list[Move], bases: Bases, count: int) -> list[str]:
+    if moves:
+        title = f"Content ids that moved {bases.since}, that this run moves, or that are new:"
+        return [title, "", id_table(moves, bases), ""]
+    if bases.fork:
+        return [f"No content id moved {bases.since}: {count} bundles compared.", ""]
+    return [f"{count} bundles have the content id of `{bases.last[:8]}`.", ""]
 
 
 def report(
     write: bool,
-    commit: str,
+    bases: Bases,
     count: int,
     moves: list[Move],
     rows: list[Change],
@@ -718,27 +907,16 @@ def report(
 ) -> str:
     files = len({row.path for row in rows})
     if not rows:
-        head = "Nothing to do: every digest that this command writes is up to date. No file changed."
+        first = "Nothing to do: every digest that this command writes is up to date. No file changed."
     elif write:
-        head = f"Written: {len(rows)} digests in {files} files."
+        first = f"Written: {len(rows)} digests in {files} files."
     else:
-        head = f"Stale: {len(rows)} digests in {files} files. Nothing was written (--check)."
-    lines = [head, ""]
-    if moves:
-        lines += [
-            f"Content ids against the last commit, `{commit[:8]}`:",
-            "",
-            id_table(moves),
-            "",
-        ]
-    else:
-        lines += [
-            f"No content id moved: {count} bundles compared with the last commit, `{commit[:8]}`.",
-            "",
-        ]
+        first = f"Stale: {len(rows)} digests in {files} files. Nothing was written (--check)."
+    lines = [first, "", bases.text, "", *ids_report(moves, bases, count)]
     if rows:
         cells = [(f"`{r.path}`", r.what, code(r.old), code(r.new)) for r in rows]
-        lines += [table("File | Digest | Old | New", cells), ""]
+        title = "Digests in the tree before this run and after it:"
+        lines += [title, "", table("File | Digest | Old | New", cells), ""]
     return "\n".join([*lines, *rest]).rstrip() + "\n"
 
 
@@ -755,42 +933,75 @@ def update(
 ) -> tuple[int, str]:
     """Run every step on a copy of `root`, and with `write` replace the files that differ.
 
-    Returns the exit code and the report. An exception means that `root` is as it was.
+    Returns the exit code and the report. An exception other than `NotPutBack` means that `root` is
+    as it was.
     """
-    commit = git(root, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
-    (root / "target").mkdir(exist_ok=True)
-    with TemporaryDirectory(
-        dir=root / "target", prefix="digests-", ignore_cleanup_errors=True
-    ) as scratch:
-        tree, base = Path(scratch) / "tree", Path(scratch) / "base"
+    with only_run(root) as scratch:
+        bases = find_bases(root)
         files = snapshot(root)
+        check_readable(files)
+        tree, last, base = scratch / "tree", scratch / "last", scratch / "base"
         unpack(files, tree)
-        export(root, commit, base)
+        export(root, bases.last, last)
+        if bases.report == bases.last:
+            base = last
+        else:
+            export(root, bases.report, base)
         emit_graphs(tree, oce)
         ids = content_ids(tree, oce)
-        moved, added = compare_ids(claimed_ids(base), ids)
-        check_ids(moved, added, set(allowed))
+        stated = claimed_ids(last, bases.last)
+        moves = compare_ids(
+            stated if base == last else claimed_ids(base, bases.report), stated, ids
+        )
+        check_ids(moves, bases, set(allowed))
         stamp_bundles(tree, oce, ids)
         _, index = index_bytes(tree, *contract)
         (tree / "registry.json").write_bytes(index)
         package.write(tree)
-        before, after, notes = update_locks(tree, base)
+        before, after, notes = update_locks(tree, base, bases)
 
         changed = changed_files(files, tree)
         rows = changes(files, changed)
-        rest = evidence_report(before, after, base, tree) if before else []
-        old = {row.old for row in rows} | {move.old for move in moved}
-        if quoted := still_quoted(tree, files, old - {row.new for row in rows}):
+        rest = evidence_report(before, after, base, tree, bases) if before else []
+        old = {row.old for row in rows}
+        old |= {value for move in moves for value in move.fork | move.last}
+        old -= {row.new for row in rows} | set(ids.values())
+        if quoted := still_quoted(tree, files, old):
             rest += [
                 "Texts that still quote a replaced value. Their author updates them:",
                 "",
             ]
             rest += [*(f"- {line}" for line in quoted), ""]
         rest += [line for note in notes for line in (note, "")]
+        check_unchanged(root, files, bases.last)
         if write:
             replace(root, files, changed, tree)
-    text = report(write, commit, len(ids), [*moved, *added], rows, rest)
+    text = report(write, bases, len(ids), moves, rows, rest)
     return (1 if rows and not write else 0), text
+
+
+@contextlib.contextmanager
+def only_run(root: Path):
+    """A scratch folder under `target/`, for one run at a time.
+
+    The system drops the lock of a run that was killed. So with the lock held, every scratch folder
+    that is there belongs to such a run and can go.
+    """
+    target = root / "target"
+    target.mkdir(exist_ok=True)
+    with (target / "digests.lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError(
+                "another run of this command is going in this tree; wait for its end"
+            ) from None
+        for old in target.glob("digests-*"):
+            shutil.rmtree(old, ignore_errors=True)
+        with TemporaryDirectory(
+            dir=target, prefix="digests-", ignore_cleanup_errors=True
+        ) as scratch:
+            yield Path(scratch)
 
 
 def pinned_oce(root: Path) -> Path:
@@ -835,6 +1046,9 @@ def main(arguments: list[str] | None = None) -> int:
     except Refused as refusal:
         print(f"REFUSED. Nothing was written.\n\n{refusal}", end="", file=sys.stderr)
         return 3
+    except NotPutBack as failure:
+        print(f"update_digests: {failure}", file=sys.stderr)
+        return 2
     except Exception as error:  # noqa: BLE001 - a crash must not read as "stale", which is 1
         kind = "" if isinstance(error, ValueError) else f"{type(error).__name__}: "
         print(f"update_digests: {kind}{error}\nNothing was written.", file=sys.stderr)

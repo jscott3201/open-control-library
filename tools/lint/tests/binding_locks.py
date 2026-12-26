@@ -34,6 +34,7 @@ LOCKS = (
     "detached_answers",
     "commissioning",
     "damper_commissioning",
+    "provided_commissioning",
     "registry",
     "dictionary_listing",
     "fixture_listing",
@@ -66,7 +67,7 @@ def dictionary_files(root: Path) -> list[Path]:
 
 def provided_locks(root: Path) -> dict:
     """Measure the locks of the `provided` controls, in a tree that has their module."""
-    from tools.lint.tests.binding_literals import digest, encoded
+    from tools.lint.tests.binding_literals import DATA, digest, encoded
 
     def joined(values):
         return digest(b"".join(values[k] for k in sorted(values)))
@@ -92,6 +93,9 @@ def provided_locks(root: Path) -> dict:
         locks["provided_answer"] = {
             case: digest(encoded(answer)) for case, answer in answers.items()
         }
+        locks["provided_commissioning"] = digest(
+            (DATA / "provided-commissioning.txt").read_bytes()
+        )
     return locks
 
 

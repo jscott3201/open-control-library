@@ -288,6 +288,8 @@ The author pushes the branch and opens no PR. An independent reviewer:
    `binding_qualification.py` checks it before anything else.
 
 Any later change to a fixture file changes the listing digest, so it needs a new clearance.
+`python3 tools/update_digests.py --write` writes a new listing digest after any change to a fixture
+file, so the digest in the tree must be compared with the one that the clearance names.
 
 ### 5.4 The first binder run
 

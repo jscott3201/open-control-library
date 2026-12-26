@@ -281,7 +281,7 @@ three steps:
    envelopes, here and in the test modules, the digests of `registry.json` and
    of the dictionaries, and the fixture listing digest in
    `binding_qualification.py` and the exchange note. It lists the requests that
-   moved since the last commit, by field and source. It stops when an answer or
+   moved since the merge base with `origin/development`, by field and source. It stops when an answer or
    a cleared text moved, and never writes their digests
    ([Re-freezes](#re-freezes)). Then record an entry below, in merge order: the
    issue, the base, what moved and what did not. Run the command again after
@@ -550,7 +550,8 @@ answer digest is still `91f12e39`).
 
 For #470, which adds the command of step 3, no request, envelope or answer moved, and no bundle.
 This file changed, and with it the fixture listing digest. The answers of the provided controls
-have a digest of their own now, `RESULTS_SHA256`: the one they had also covers their requests.
+have a digest of their own now, `RESULTS_SHA256`: the one they had also covers their requests. Their
+commissioning text has one too, `PROVIDED_COMMISSIONING_SHA256`.
 
 ## Re-freezes
 
@@ -565,7 +566,9 @@ answers with the digests that hold them alone, and stops when they differ. A
 person enters those by hand: `BASELINE_ANSWERS_SHA256` and `SITE_ANSWERS_SHA256`
 in `test_binding_evidence.py`, `RESULTS_SHA256` in `binding_private_provided.py`
 and `DETACHED_ANSWERS_SHA256` in `test_binding_synthetic.py`. The digests of the
-detached requests and of the two commissioning texts are held the same way. The requests move
+detached requests (`DETACHED_REQUESTS_SHA256`, there too) and of the three
+commissioning texts (`commissioning.txt`, `damper-commissioning.txt` and
+`provided-commissioning.txt`) are held the same way. The requests move
 too, and are recorded under [Re-pins](#re-pins). The table has one row per use
 whose form changed. #345 re-froze every request and moved no answer, so it has no row here.
 

@@ -127,6 +127,16 @@ class ProvidedControls(unittest.TestCase):
         ):
             frozen_provided_answers(self.requests)
 
+    def test_the_commissioning_text_is_the_frozen_one(self):
+        with TemporaryDirectory() as folder:
+            text = Path(folder) / "text.txt"
+            text.write_bytes(binding_provided.TEXTS_FILE.read_bytes() + b"more text\n")
+            with (
+                patch.object(binding_provided, "TEXTS_FILE", text),
+                self.assertRaisesRegex(ValueError, "commissioning text digest"),
+            ):
+                frozen_provided()
+
     def test_frozen_bytes_cannot_move(self):
         for table, key, value in (
             (binding_provided.TEXTS, "continuity", "Another text."),
@@ -206,6 +216,7 @@ class Locks(unittest.TestCase):
             "provided_requests": binding_provided.REQUESTS_SHA256,
             "provided_answers": ANSWERS_SHA256,
             "provided_results": RESULTS_SHA256,
+            "provided_commissioning": binding_provided.PROVIDED_COMMISSIONING_SHA256,
         }
         with TemporaryDirectory() as tmp:
             tests = Path(tmp) / "tools/lint/tests"
