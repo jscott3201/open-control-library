@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0019, AHU-0023, AHU-0024]
 playbooks: []
 operating_states: "Cooling modes"
-preconditions: "AHU running and serving multiple zones — a reset loop with two or three boxes on it has no majority to be rogue against. satisfied_zone_fraction must be fresh and computed over the zones on this AHU's reset loop; when the aggregate is stale, or covers too few zones for a fraction to mean anything, the verdict is NO_EVAL rather than healthy. The zone's own request must be reaching the AHU reset logic: a box whose requests never arrive cannot be driving anything, and its saturated request is a comms finding instead."
+preconditions: "AHU running and serving multiple zones — a reset loop with two or three boxes on it has no majority to be rogue against. satisfied_zone_fraction must be fresh and computed over the OTHER zones on this AHU's reset loop, with the judged zone in neither count: counted over all zones, a loop of five cannot exceed 0.80 while this zone is unsatisfied, and the rule would never alarm there. Only zones in the occupied mode count: one zone kept in use for an evening event, among four in setback, would otherwise read 1.0 and alarm. When the aggregate is stale, or fewer than three other zones in the occupied mode report, the verdict is NO_EVAL rather than healthy. The graph does not see this floor, so the host has to hold it: in a loop of three zones, two satisfied others read 1.0 and alarm. The zone's own request must be reaching the AHU reset logic: a box whose requests never arrive cannot be driving anything, and its saturated request is a comms finding instead."
 points:
   - Cooling_Demand_Sensor
   - Satisfied_Zone_Fraction
@@ -61,7 +61,7 @@ emissions:
   method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:cfcf77b595719fa4b2543e6bf62266af3141c4858b4e374eec8a981de9ebc0ac"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:78cf9f1325a89dc40ca841161fa27553"
   mutants: { caught: 4, total: 4 }
 ---
@@ -104,7 +104,7 @@ rogue episode, and a zone that recovers between morning warm-up peaks never
 raises it. Both comparisons are strict, so a request sitting exactly on 99.0%
 and a satisfaction fraction of exactly 0.80 both stay clear. Both `delayOnInit`
 flags are `true`, so a rogue condition already present at load waits out the
-full 90 minutes; the trade is that in-rule timing does not survive a restart,
+full 90 minutes; the trade is that in-rule timing does not survive a fresh start,
 which is the conservative direction.
 
 ## Possible Diagnoses
@@ -152,6 +152,13 @@ marginal operating emissions rate (MOER).
   `satisfied_zone_fraction`.** Library v1 avoids array boundary points, so the
   host counts satisfied siblings and feeds one fraction, flagged `derived` in
   the point dictionary. Same pattern as `zone_reheat_fraction` in AHU-0019.
+- **The judged zone is in neither count.** The reference divides by all zones.
+  An unsatisfied zone then lowers its own share: with five zones it is at most
+  0.80, so the strict 0.8 test never holds. The test asks how the rest of the loop
+  fares, and over the other zones 0.8 means the same in a loop of any size.
+- **Only zones in the occupied mode count, and three of them are the floor.** The
+  reference says neither. A zone in setback is satisfied by its wide setpoints, and
+  one or two other zones are no majority. Both limits are the host's to hold.
 - **`satisfied_threshold` is a fraction 0–1, not a percent.** The reference
   states 80%; the point it compares against carries unit `1`, so the default is
   0.8. A host feeding a 0–100 percentage will never fire this rule.
@@ -163,15 +170,15 @@ marginal operating emissions rate (MOER).
   `request_max_threshold` is exposed so a site with a coarser signal can lower
   it.
 - The `satisfied_zone_fraction` comparison is strict `>`, which is what the
-  reference writes — no boundary deviation on that term, though it is the
-  boundary where two hosts' definitions of "satisfied" will disagree.
+  reference writes — no boundary deviation on that term. The point dictionary
+  says when a zone is satisfied, so that two hosts count alike at the boundary.
 - **Two delays in series rather than one.** `rogue_duration` and `AlarmDelay`
   are separate tunables in the reference, so they stay separately tunable here
   even though a single 5400 s delay behaves identically at the defaults
   (precedent: AHU-0027).
 - `rogue.delayOnInit` and `persist.delayOnInit` are both `true` (Modelica/CDL
   default is `false`), the library's standing choice against alarming on the
-  first tick after a controller restart.
+  first tick after a fresh start.
 - The reference tags this fault for VAV and AHU. This card is the VAV-family
   instance, bound to one box's request and its siblings' satisfaction (precedent:
   AHU-0025); the AHU-side view is covered by AHU-0019, AHU-0023 and
@@ -207,15 +214,14 @@ survives the translation as long as the ceiling is the same number on both sides
 Host obligations, not graph-verified behaviour (the stamp covers graph replay
 only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
-subject-inclusion recorded; changing satisfied count through both delays;
-population freshness/minimum; undelivered request.
+judged zone left out of both counts; zones in setback left out; changing satisfied
+count through both delays; population freshness/minimum; undelivered request.
 
 **Evidence.** satisfied_zone_fraction: record the reset-loop population,
-freshness, commissioned minimum count, and — pending the GitHub #123 role
-decision (its 2026-12-09 comment assigns subject inclusion to the design,
-direction not yet stated there) — whether the subject zone counts in
-numerator/denominator, applied consistently site-wide; undocumented → NO_EVAL.
-The subject's request must be shown to reach the reset logic.
+freshness and commissioned minimum count, three other zones in the occupied mode or
+more. The judged zone and zones in setback count in neither numerator nor
+denominator; a host that has only a share of all zones reports NO_EVAL. The
+subject's request must be shown to reach the reset logic.
 
 **State.** While both predicates stay true on eligible scans, continue through
 `rogue_duration` then `alarm_delay`, even if the satisfied count changes. A

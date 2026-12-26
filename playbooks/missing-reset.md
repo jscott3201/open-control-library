@@ -22,10 +22,30 @@ only AHU-0035 is a member of CLU-02.
   rests at its lowest value. On a day wholly at or below the lower limit, without
   cooling requests, it rests at its highest.
 - DSP (AHU-0024): the setpoint rests at its minimum while few zones ask for
-  pressure, and at its maximum while many do.
+  pressure, and at its maximum while many do. Check that minimum too. A lower limit left
+  at the old fixed setpoint keeps the setpoint flat, and that is a fault: lower the limit
+  to what the zones need (Step 2, item 3).
 
-If that explains the day, the verdict shows no fault. Judge the reset on a day that
-should move the setpoint.
+If that explains the day and the limits are right, the verdict shows no fault. Judge the
+reset on a day that should move the setpoint.
+
+**For AHU-0031, check that the fan follows its setpoint before you change the setpoint.**
+Compare the duct pressure with its setpoint. If it is no more than 25 Pa or 10% above,
+whichever is more, the fan follows: go on with the steps below. If it is higher, read the
+speed at the drive itself, because a frozen feedback point looks the same. Use percent of
+full speed for the speed, the command and the minimum. Check in this order:
+
+1. **The fan is at its minimum speed:** it cannot go lower, and a lower setpoint changes
+   nothing. The minimum of the drive can be above the one in the controller: a speed of 30%
+   at a command of 20% is then not a drive in hand. A heating or cooling stage can also
+   hold the speed up. Check whether the minimum is higher than the fan, its motor and the
+   stage need.
+2. **Speed above the command, or 0% while the fan runs:** the drive is in hand, or the fan
+   runs on its bypass. Find out why, then put it back in automatic.
+3. **Speed equal to the command, both above minimum:** the pressure loop was left in manual
+   or its output is overridden. Release it.
+
+Then wait until the pressure is back at its setpoint, and judge the setpoint again.
 
 1. Read AHU-0023's completed-day verdict. It accumulates the fan-proven
    SAT setpoint over one local day (at least 10
@@ -41,7 +61,12 @@ should move the setpoint.
    with dampers well below 100% is typical of a missing reset, but a working
    reset that rests at its minimum looks the same (see above).
    The day verdict stands on the setpoint range alone. Good operation: most
-   zone dampers 50–75% open; bad: all near 100% or all near 0%. AHU-0023 is
+   zone dampers 50–75% open; bad: all near 100% or all near 0%. A setpoint
+   that a working reset holds up or keeps moving, while all dampers read low, can
+   come from one box that asks for pressure again and again (a rogue zone). Look
+   for it in the requests. First check that the damper of every served zone is
+   read, then look for a stuck damper, whose command is high while its feedback
+   reads low. AHU-0023 is
    the CLU-02 trigger in the cluster manifest and AHU-0024 a member; both
    detectors also bind this guide directly.
 3. Check whether zone-level demand requests reach the AHU controller — if no
@@ -78,8 +103,12 @@ should move the setpoint.
    respond step need not be larger than the trim step: since addendum b to 36-2018,
    a step does one or the other, never both.
 5. High-SAT heuristics (PNNL-27338): >60% of zone dampers above 90% open → SAT
-   too high, lower it; >25% of zones with reheat valves above 50% → SAT too
-   low.
+   too high, lower it; >25% of zones with reheat valves above 10%, and an
+   average reheat command above 50% → SAT too low. The share of zones is what
+   AHU-0019 and AHU-0035 read as `zone_reheat_fraction`; the average is a second
+   quantity, which neither rule reads. Boxes without a reheat coil count in that
+   share as not reheating. When half of the boxes or more have none, AHU-0019
+   cannot alarm: compare the boxes that have a coil by hand.
 
 ## Step 3 — On-site service (rarely needed)
 

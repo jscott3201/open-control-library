@@ -110,7 +110,7 @@
         ]
       },
       "provisional": false,
-      "notes": "brick:Min_Air_Flow_Setpoint_Limit checked in Brick 1.5.0 — the configured floor, distinct from the active setpoint. VAV-0001 reads it as a point so the rule can watch for bad commissioning values without a BAS config export."
+      "notes": "brick:Min_Air_Flow_Setpoint_Limit checked in Brick 1.5.0 — the configured floor, distinct from the active setpoint. VAV-0001 reads it as a point so the rule can watch for bad commissioning values without a BAS config export. It is a flow of primary air, outdoor and recirculated together, so VAV-0001 compares it with the lowest primary airflow the zone needs for ventilation, not with the zone's outdoor air alone."
     },
     {
       "name": "Damper_Position_Sensor__Damper",
@@ -228,13 +228,13 @@
         ],
         "computation": null
       },
-      "description": "Fraction of zones served by the same AHU currently satisfied (host-derived: zones inside their temperature deadband over total zones reporting)",
+      "description": "Fraction of the other zones on the judged zone's reset loop that are satisfied (host-derived: other zones in the occupied mode between their active heating and cooling setpoints, over other zones in the occupied mode reporting)",
       "kind": "real",
       "unit": "1",
       "qudt_unit": "UNITLESS",
       "s223": null,
       "provisional": true,
-      "notes": "Host-derived aggregate like the AHU dictionary's zone_reheat_fraction and zone_dmpr_pos_max: computed over sibling zones' temperatures and setpoints, range 0-1. Semantic tags belong on the underlying zone points; the aggregation (which zones count, staleness handling) is host configuration. Consumed by VAV-0002's most-zones-are-happy test."
+      "notes": "Host-derived aggregate, range 0-1, read by VAV-0002. Leave the judged zone out of both counts, so each zone on a loop has its own value: counted over all zones, a loop of five cannot exceed 0.80 while the judged zone is unsatisfied, and the rule needs more than 0.80. A zone is satisfied when its temperature lies between its active heating and cooling setpoints, limits included; with one setpoint, within the controller's deadband around it. Take temperatures and setpoints from one scan and count only zones with fresh values that are in the occupied mode: a zone in setback is satisfied by its wide setpoints and says nothing about the loop. With fewer than three such zones besides the judged one, or fewer than the minimum set at commissioning, the value is unknown: NO_EVAL. Semantic tags belong on the underlying zone points."
     },
     {
       "name": "Outside_Air_Temperature_Sensor",
@@ -344,7 +344,7 @@
       "unit": "bool",
       "qudt_unit": null,
       "s223": null,
-      "notes": "As in SYS, use scheduled occupancy, not detected occupancy. CUSUM rules reset their accumulators in-graph while unoccupied, per NIST/PIER 2001 §5.1.3."
+      "notes": "The schedule that puts the zone into its occupied mode, as the controller runs it, not detected occupancy: VAV-0007, VAV-0008 and VAV-0009 judge against the setpoints of that mode. The SYS row of the same name is the hours when a space is meant to be in use, which a site enters apart from any equipment schedule; never feed one value to both. CUSUM rules reset their accumulators in-graph while unoccupied, per NIST/PIER 2001 §5.1.3."
     },
     {
       "name": "Median_Neighbor_Zone_Air_Temperature",

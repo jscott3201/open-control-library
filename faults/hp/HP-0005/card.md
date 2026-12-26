@@ -25,7 +25,7 @@ suppressed_by: []
 related: [HP-0001, HP-0004, RTU-0009, HP-0007]
 playbooks: [heat-pump-faults]
 operating_states: "compressor running in steady cooling — the source's tested mode; heating is an authored extension needing its own instance, band and liquid-line sensor (see Deviations)"
-preconditions: "The host gates this rule end to end and there is no in-rule evaluability output: silence outside the gates is NO_EVAL by frontmatter, not a healthy charge. comp_status must have been true continuously for at least 10 min — subcooling on the source's rig took roughly 5-8 min to settle after a start, and a pulling-down circuit reads whatever its transient says. defrost_status must be false, and the host must hold evaluation off for a recovery period after a cycle ends: a reversal drives both temperatures through excursions that have nothing to do with charge. cond_sat_temp is host-derived through a refrigerant P-T lookup, so the lookup must match the refrigerant actually in the machine — the wrong one offsets every subcooling reading by a near-constant the rule cannot distinguish from charge. liquid_temp must be sensed between the condenser outlet and the metering device for the mode being evaluated, with proper pipe contact and insulation. subcooling_high_band must be commissioned against this unit's own target subcooling before any verdict means anything (see Deviations)."
+preconditions: "The host gates this rule end to end and there is no in-rule evaluability output: silence outside the gates is NO_EVAL by frontmatter, not a healthy charge. comp_status must have been true continuously for at least 10 min — subcooling on the source's rig took roughly 5-8 min to settle after a start, and a pulling-down circuit reads whatever its transient says. During these 10 min after a start, and for 10 min after a change of capacity, the host reports NO_EVAL but keeps feeding the graph, so that the alarm delay runs on. A settling time that is too short gives false alarms. Running on finds the fault more often than a fresh start, but not every time. After every other gate, such as a compressor stop, a defrost or a missing reading, the rule starts fresh. defrost_status must be false, and the host must hold evaluation off for a recovery period after a cycle ends: a reversal drives both temperatures through excursions that have nothing to do with charge. cond_sat_temp is host-derived through a refrigerant P-T lookup, so the lookup must match the refrigerant actually in the machine — the wrong one offsets every subcooling reading by a near-constant the rule cannot distinguish from charge. liquid_temp must be sensed between the condenser outlet and the metering device for the mode being evaluated, with proper pipe contact and insulation. subcooling_high_band must be commissioned against this unit's own target subcooling before any verdict means anything (see Deviations)."
 points:
   - Condensing_Refrigerant_Saturation_Temperature
   - Liquid_Line_Refrigerant_Temperature_Sensor
@@ -53,7 +53,7 @@ emissions:
   method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:5554d6e4b4e882eefe970e09a6ee583793bdf474fe6dd9fa539157dc42acadae"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:44be48e9b635af99ea287935e6e3deca"
   mutants: { caught: 3, total: 3 }
 ---
@@ -217,9 +217,10 @@ a GWP above 2,000.
 ## Notes
 
 Read alongside HP-0001, which will usually be silent here by design, and
-HP-0004, the undercharge branch — the two firing together is a contradiction
-and means a sensor or a P-T lookup is wrong, not that the unit is both over- and
-undercharged. Confirm at the service ports before recovering anything; the
+HP-0004, the undercharge branch. The two cannot alarm at the same time on one circuit:
+HP-0004 needs a subcooling below its low band, and this rule one above its high band. If
+both do, they are bound to different circuits or sensors, or the bands overlap.
+Confirm at the service ports before recovering anything; the
 [heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook orders the
 charge work, and resolution is subcooling back inside the manufacturer's
 charging-chart target with the recovered refrigerant weighed rather than

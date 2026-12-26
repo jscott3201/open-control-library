@@ -24,7 +24,7 @@ suppressed_by: [AHU-0028]
 related: [AHU-0021, AHU-0030, RTU-0006, RTU-0004, RTU-0010]
 playbooks: [economizer-failure]
 operating_states: "occupied operation with the economizer locked out (host-gated); the reference's economizer_should_be_inactive(oat, mode) term lives in preconditions, not in the graph"
-preconditions: "Supply fan running. The host must not evaluate while the economizer is legitimately open — drawing more than the design minimum is the point of economizing, and these three temperatures cannot tell that apart from a damper that never closed. MAT must pass its integrity gate (AHU-0028, see suppressed_by): the fraction is a ratio of temperature differences, so a biased mixed-air reading moves it directly. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan running. design_min_oa_fraction must be this unit's own: its design minimum outdoor airflow divided by its supply airflow. The default 0.15 is a placeholder, and until the site has entered the value the verdict is NO_EVAL: against 0.15, a healthy unit designed for 0.35 alarms after 30 minutes. Where the supply airflow changes, enter the highest fraction that the healthy unit reaches at minimum position, which is normally the one at its lowest supply airflow. The host must not evaluate while the economizer is legitimately open — drawing more than the design minimum is the point of economizing, and these three temperatures cannot tell that apart from a damper that never closed. MAT must pass its integrity gate (AHU-0028, see suppressed_by): the fraction is a ratio of temperature differences, so a biased mixed-air reading moves it directly. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Return_Air_Temperature_Sensor
@@ -38,7 +38,7 @@ params:
   design_min_oa_fraction:
     default: 0.15
     unit: "1"
-    description: Design minimum outdoor air fraction the unit should hold when it is not economizing (0–1)
+    description: "Design minimum outdoor air fraction the unit should hold when it is not economizing (0–1). PER-UNIT VALUE: 0.15 is a placeholder. Where the supply airflow changes, enter the highest fraction of the healthy unit"
     cxf: designConst.k
   oa_excess_margin:
     default: 0.15
@@ -67,7 +67,7 @@ emissions:
   method: DIRECT_EMISSIONS
 verified:
   content_id: "oce:canon1:e02aae26742f6098f3d4dcb97d30ad8c4307206566336a444922871eccfc8d84"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:76a7f7bf25a3450438720562bad1b087"
   mutants: { caught: 4, total: 4 }
 ---
@@ -149,6 +149,13 @@ emissions rate (MOER).
 
 ## Deviations
 
+- **The design fraction belongs to the unit, and it moves with the supply airflow.** A
+  unit that holds its outdoor airflow while the fan slows down has a higher fraction at
+  low speed. Replayed on a unit with 0.15 at full flow and 0.35 at its lowest, the rule
+  alarms on the healthy unit at low flow with 0.15 entered and is silent with 0.35. The
+  price is a blind spot at full flow, where 0.45 then passes; blades stuck open at 0.70
+  still alarm after 30 minutes. RTU-0006 needs the other end of the range, so the two
+  rules can carry different values.
 - **`min_delta` default adopted, not transcribed.** The reference states the
   fraction is computed only when `|OAT − RAT| > min_delta` but omits the
   parameter from its tunables table. This card adopts 6.0 °C, matching
@@ -225,6 +232,11 @@ only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
 lockout-state source; suppressor states (RTU-bound AHU-0028).
 
+**What the site needs.** The unit's own design minimum fraction, from the design outdoor
+and supply airflows. Without it the rule stays silent. On a unit whose supply airflow
+changes, the highest fraction hides a moderate excess at full airflow: with 0.35 entered, 0.45
+is silent.
+
 **Evidence.** RTU-bound oat/rat/mat identities; commissioned design-minimum
 fraction; inferred fraction, not measured flow (see AHU-0021).
 
@@ -241,4 +253,5 @@ NO_EVAL (suppressor unavailable), never OK and never a valid suppression. On
 its fresh recovery this rule restarts persistence; pre-suppression ticks never
 count.
 
-**Verdict.** yTempDeltaOk false → NO_EVAL.
+**Verdict.** yTempDeltaOk false, or no design fraction entered → NO_EVAL. Show with it
+which of the gates is the reason.

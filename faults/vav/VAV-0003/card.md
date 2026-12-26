@@ -22,8 +22,8 @@ suppresses: []
 suppressed_by: []
 related: [AHU-0016, VAV-0001, VAV-0006, VAV-0009]
 playbooks: [vav-min-flow-reheat]
-operating_states: "deadband / satisfied (host-gated)"
-preconditions: "The AHU serving this VAV box is running — with no supply air moving, a reheat valve position means nothing thermally and the zone temperature is drifting on envelope loads rather than on anything the box is doing. The host must bind the ACTIVE occupied-mode heating and cooling setpoints the zone loop is tracking, not schedule defaults: where a setback value is still bound while the loop already warms the zone to its occupied setpoint, an ordinary warm-up reads as this fault. The two setpoints must differ: the band is as wide as the distance between them, so a zone with one setpoint bound to both never alarms. The zone temperature sensor must be trustworthy and the one the zone loop controls to: where this rule reads another sensor and that one reads high, a genuinely cold space produces exactly this signature with nothing wrong. VAV-0010 can point at that sensor but does not gate this rule: the host keeps evaluating it and shows both findings side by side."
+operating_states: "air handler running; whether the zone is satisfied (deadband) is no gate of the host, because the rule works that out itself"
+preconditions: "The AHU serving this VAV box is running — with no supply air moving, a reheat valve position means nothing thermally and the zone temperature is drifting on envelope loads rather than on anything the box is doing. When the air handler stops, the rule starts fresh. Whether the zone is satisfied is no gate: the rule works it out from the zone temperature and both setpoints. Never read it from the mode of the controller. The extra heat of this fault ends the deadband mode again and again, and a host that then starts fresh never finds it. The host must bind the ACTIVE occupied-mode heating and cooling setpoints the zone loop is tracking, not schedule defaults: where a setback value is still bound while the loop already warms the zone to its occupied setpoint, an ordinary warm-up reads as this fault. The two setpoints must differ: the band is as wide as the distance between them, so a zone with one setpoint bound to both never alarms. The zone temperature sensor must be trustworthy and the one the zone loop controls to: where this rule reads another sensor and that one reads high, a genuinely cold space produces exactly this signature with nothing wrong. VAV-0010 can point at that sensor but does not gate this rule: the host keeps evaluating it and shows both findings side by side."
 points:
   - Valve_Position_Command__Reheat_Valve
   - Zone_Air_Temperature_Sensor
@@ -58,7 +58,7 @@ emissions:
   method: DIRECT_EMISSIONS
 verified:
   content_id: "oce:canon1:398fb6eb0f1376f8a09a59bf2cf52eed0e5742ab101b5fdf5ce3c47735527463"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:a1023f0ce2c23d367ab201fc6ceeb301"
   mutants: { caught: 16, total: 16 }
 ---

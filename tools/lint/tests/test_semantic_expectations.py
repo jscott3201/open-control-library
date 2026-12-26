@@ -68,7 +68,7 @@ class SemanticSourceTests(unittest.TestCase):
         claims = [json.loads(s.records[0][3]) for s in points]
         self.assertEqual(
             Counter(p.get("provisional") for p in claims),
-            {False: 220, True: 136, None: 19},
+            {False: 219, True: 137, None: 19},
         )
         self.assertEqual(
             Counter(
@@ -99,7 +99,7 @@ class SemanticSourceTests(unittest.TestCase):
         derived = [p["derivation"] for p in claims if "derivation" in p]
         self.assertEqual(
             Counter(("function" in d, bool(d["inputs"])) for d in derived),
-            {(True, True): 33, (False, True): 13, (False, False): 3},
+            {(True, True): 33, (False, True): 10, (False, False): 6},
         )
 
     def test_transcribed_dictionary_cases(self):

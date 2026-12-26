@@ -11,14 +11,14 @@
       "entries": [
         {
           "content_id": "oce:canon1:c3f4009659f0b5c20b3a2881a1b8f3f8e9b55a081dabca2f83b8fa744c19e3d6",
-          "digest": "fnv1a128:7e962a5b1afe350b7610fd5c491c1a9f",
+          "digest": "fnv1a128:97d4fde6a492caca33349a1137ac74b6",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": false,
             "output": "urn:open-control-library:bundle:sys_0006.yBias",
-            "t": 5700.0
+            "t": 5760.0
           },
           "path": "mutants/inclusive_mean_bias.cxf.jsonld",
           "scenario": "calibration_bias_after_a_clean_window",
@@ -26,14 +26,14 @@
         },
         {
           "content_id": "oce:canon1:1d360992100c186742ad13d1c2eb6f4dd1d2d6b57140a25f27a19e0fb6ce3db9",
-          "digest": "fnv1a128:6aeb1d0d6ee13cd82d9978bd15829016",
+          "digest": "fnv1a128:15a37d57d0cdad4443bd282149871289",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 0,
             "expected": false,
             "output": "urn:open-control-library:bundle:sys_0006.yBias",
-            "t": 5700.0
+            "t": 5760.0
           },
           "path": "mutants/short_mean_window.cxf.jsonld",
           "scenario": "calibration_bias_after_a_clean_window",
@@ -41,14 +41,14 @@
         },
         {
           "content_id": "oce:canon1:0ff5e7c300684f624a93a42a3ea5df5dc3f245fd0bc9780dcaa8f5c81ed11332",
-          "digest": "fnv1a128:8cbc230ea577d76885bd8d5aac96167e",
+          "digest": "fnv1a128:21e6bec9d4ad7f8e8d6d782b78d194a9",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 1,
             "expected": false,
             "output": "urn:open-control-library:bundle:sys_0006.yNoise",
-            "t": 5580.0
+            "t": 5640.0
           },
           "path": "mutants/short_second_moment_window.cxf.jsonld",
           "scenario": "noise_burst_without_bias",
@@ -56,14 +56,14 @@
         },
         {
           "content_id": "oce:canon1:d93de7e22cf42b81a721eec8c98b0ccb7558da27e13a896b94aca749f46df7d0",
-          "digest": "fnv1a128:78532ee2dbd4504ed5c9881c8aa6d8b4",
+          "digest": "fnv1a128:6d61b27823f5fc196f9d120309937e2f",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 3,
             "expected": false,
             "output": "urn:open-control-library:bundle:sys_0006.yFault",
-            "t": 7500.0
+            "t": 7560.0
           },
           "path": "mutants/short_virtual_sensor_alarm_delay.cxf.jsonld",
           "scenario": "calibration_bias_after_a_clean_window",
@@ -71,14 +71,14 @@
         },
         {
           "content_id": "oce:canon1:a39d24cc6af73211eb3d199c84d32c83f176fed3cff3624310014be3b43108c9",
-          "digest": "fnv1a128:bd309f0efb89220135170a9aa8a60e86",
+          "digest": "fnv1a128:bcee2a9f4c3d9a5a6fcbeb9838cc9b79",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
             "expectation": 1,
             "expected": false,
             "output": "urn:open-control-library:bundle:sys_0006.yNoise",
-            "t": 5580.0
+            "t": 5640.0
           },
           "path": "mutants/uncompensated_noise_power.cxf.jsonld",
           "scenario": "noise_burst_without_bias",
@@ -91,6 +91,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -107,11 +114,19 @@
         },
         "name": "virtual_and_physical_agree",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -128,11 +143,19 @@
         },
         "name": "residual_within_the_bias_band",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -149,11 +172,19 @@
         },
         "name": "both_track_a_moving_process",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 5,
         "failures": [],
         "failures_total": 0,
@@ -170,11 +201,19 @@
         },
         "name": "calibration_bias_after_a_clean_window",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 5,
         "failures": [],
         "failures_total": 0,
@@ -191,11 +230,19 @@
         },
         "name": "bias_present_at_load",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -212,11 +259,19 @@
         },
         "name": "bias_exactly_at_the_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -233,11 +288,19 @@
         },
         "name": "bias_just_above_the_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 5,
         "failures": [],
         "failures_total": 0,
@@ -254,11 +317,19 @@
         },
         "name": "noise_burst_without_bias",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -275,11 +346,19 @@
         },
         "name": "noise_exactly_at_the_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 5,
         "failures": [],
         "failures_total": 0,
@@ -296,11 +375,19 @@
         },
         "name": "noise_just_above_the_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -317,11 +404,19 @@
         },
         "name": "bias_reverses_before_the_alarm_matures",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 5,
         "failures": [],
         "failures_total": 0,
@@ -338,11 +433,19 @@
         },
         "name": "residual_cleared_after_the_alarm",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -359,11 +462,19 @@
         },
         "name": "virtual_model_drifts_instead",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 361,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -380,6 +491,7 @@
         },
         "name": "physical_sensor_reads_low",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -387,6 +499,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 5054,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 5054,
@@ -412,12 +529,16 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:754cc5fc3bb32f4d7a606d9f34edc70efb2ce28636da40414bcbd45d3a92b7a0",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:785c6cbe7be50ab2c6a42ffcc7cf9b7f",
+  "receipt_id": "receipt:fnv1a128:f5b80343c5135dbd72f8db38f3bfb298",
   "schema": "oce/receipt/v1",
-  "spec_id": "spec:fnv1a128:a103620e91be355d42efc2bcf6963ed4",
+  "spec_id": "spec:fnv1a128:2fb61cebb744fbc30bd1f8b2d4fc0186",
   "timings": {
     "compare_ms": 0,
     "load_ms": 0,

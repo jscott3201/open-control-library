@@ -58,7 +58,7 @@ validation:
     failures: 0
 verified:
   content_id: "oce:canon1:466b671ef533144191de7d91e3f018ef6ebe8a2a2b75973d49f38858b9a0ee45"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:7b025fe74287c54628702b1d401e2510"
   mutants: { caught: 3, total: 3 }
 ---
@@ -121,7 +121,9 @@ Per G36 §5.16.14 Table 5.16.14.7, FC#11:
 1. SAT sensor error — a supply reading biased high keeps the cooling loop
    calling for capacity the air does not need
 2. OAT sensor error — a sensor reading high keeps the changeover logic from
-   recognizing that free cooling would now overshoot
+   recognizing that free cooling would now overshoot. The alarm shows it only when
+   this rule reads another sensor than the controller: on a shared one the high
+   reading also hides the fault
 3. Heating coil valve leaking or stuck open — warmth upstream of the cooling
    coil is heat the chiller then removes, and the reason the unit needs
    mechanical cooling on air that arrived cold. The most expensive diagnosis
@@ -129,6 +131,10 @@ Per G36 §5.16.14 Table 5.16.14.7, FC#11:
 4. Leaking or stuck economizer damper or actuator — a damper reported at 100%
    but physically short of it, or a return damper that will not close, delivers
    a warmer mixture than OAT implies
+
+The OAT sensor this rule reads can also make the alarm by reading low, while outdoor
+air is in truth too warm to meet the setpoint alone. That happens with a shared sensor
+and with separate ones.
 
 ## Energy Impact
 
@@ -223,7 +229,9 @@ only). Conformance cases specified, not yet implemented, in the host matrix at
 wrong sat_sp role; oat allowance; ModeDelay/off states.
 
 **Evidence.** sat_sp is the economizer SATsp, not SATsp-C; oat diagnostic
-identity/local-vs-global allowance as on AHU-0009, recorded at binding.
+identity/local-vs-global allowance as on AHU-0009, recorded at binding, and
+whether the controller reads the same sensor. If it does, silence here says nothing
+about an outdoor sensor that reads high.
 
 **State.** Eligibility loss (gate or invalid/stale samples)
 withholds the verdict and discards persistence; the full delay re-runs on

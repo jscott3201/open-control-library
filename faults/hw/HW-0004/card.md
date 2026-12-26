@@ -24,8 +24,8 @@ suppresses: []
 suppressed_by: []
 related: [HW-0002, HW-0003, HW-0005, HW-0010, CHW-0004, AHU-0015, VAV-0003]
 playbooks: [low-delta-t, hot-water-plant-faults]
-operating_states: "Heating plant producing — boilers firing or enabled and holding a supply setpoint — with the distribution pumps circulating above min_pump_speed_for_eval. The rule's yLoadOk covers the pump half of that state; the producing half is the host's to enforce, and the rule is wrong without it (see Deviations)."
-preconditions: "hws_temp and hwr_temp must describe the same hydraulic loop at the same moment, and must be the loop the coils are on. On a primary/secondary plant the boiler's own leaving and entering temperatures see primary flow and read a healthy delta-T while the secondary loop that actually serves the coils short-circuits through the decoupler — which is the fault. Bind the secondary supply and return headers on a decoupled plant and the boiler connections on a variable-primary one, and bind hw_pump_vfd_speed from the pumps that move that same water. Both temperatures must be in °C (the rule converts nothing), and design_delta_t must be this loop's design value read off the plant's drawings, not the shipped 11.0 K, before any verdict means anything. Sensor placement and calibration decide the finding: a supply sensor reading low or a return sensor reading high biases delta-T toward the alarm, nothing in the rule can tell a swapped sensor pair from a genuine collapse, and a 0.5 K offset is 9% of a 5.5 K trip line. The plant must actually be making heat: a loop circulating with the boilers off equalises supply and return and alarms permanently (pinned by loop_circulating_with_no_heat_input), so gate host-side on the boiler or plant-enable status — HW-0003 is the rule that owns that condition. hw_pump_vfd_speed must be a speed feedback from a variable-flow distribution system: a constant-speed pump reads full speed always and the load gate protects nothing, and a drive pinned at a minimum speed above 35% does the same. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a healthy loop."
+operating_states: "Heating plant producing — a boiler firing, or the last one stopped no more than 30 min ago — with the distribution pumps circulating above min_pump_speed_for_eval. The rule's yLoadOk covers the pump half of that state; the producing half is the host's to enforce, and the rule is wrong without it (see Deviations)."
+preconditions: "hws_temp and hwr_temp must describe the same hydraulic loop at the same moment, and must be the loop the coils are on. On a primary/secondary plant the boiler's own leaving and entering temperatures see primary flow and read a healthy delta-T while the secondary loop that actually serves the coils short-circuits through the decoupler — which is the fault. Bind the secondary supply and return headers on a decoupled plant and the boiler connections on a variable-primary one, and bind hw_pump_vfd_speed from the pumps that move that same water. Both temperatures must be in °C (the rule converts nothing), and design_delta_t must be this loop's design value read off the plant's drawings, not the shipped 11.0 K, before any verdict means anything. Sensor placement and calibration decide the finding: a supply sensor reading low or a return sensor reading high biases delta-T toward the alarm, nothing in the rule can tell a swapped sensor pair from a genuine collapse, and a 0.5 K offset is 9% of a 5.5 K trip line. The plant must actually be making heat: a loop circulating with the boilers off equalises supply and return and alarms permanently (pinned by loop_circulating_with_no_heat_input), so the gate is a firing boiler: the host judges while one fires and for 30 min after the last one stops. The end of a burner cycle is no gate, because a rule that starts fresh at each stop never completes its 60 min. Running on finds the fault more often than a fresh start, but not every time. After 30 min without fire the verdict is NO_EVAL, and the rule starts fresh when a boiler fires again. One exception: a run shorter than 15 min, from the first boiler that fires to the last one that stops, starts the rule fresh when it ends, and a quiet result is then NO_EVAL until the rule has run for alarm_delay again. This never clears an open alarm: it stays 'not judged since'. A site whose healthy loop needs about 15 min or more to recover after a start enters a longer limit. If this limit and the 30 min together would reach the 60 min of alarm_delay, the verdict is NO_EVAL for this loop; neither of the two is shortened to make it fit (Host requirements). HW-0003 is the rule that owns a loop circulating without heat. hw_pump_vfd_speed must be a speed feedback from a variable-flow distribution system: a constant-speed pump reads full speed always and the load gate protects nothing, and a drive pinned at a minimum speed above 35% does the same. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a healthy loop."
 points:
   - Leaving_Hot_Water_Temperature_Sensor
   - Entering_Hot_Water_Temperature_Sensor
@@ -74,7 +74,7 @@ validation:
     notes: "single RunPeriod with timeline/cadence validation; gated only where the boiler is active and hw_pump_vfd_speed remains a flow-fraction proxy. July had no evaluable boiler-active window and is not counted"
 verified:
   content_id: "oce:canon1:31f8727ce5f8525b264d5caf5c6c7b3aa00d578ce168a800111e14d0b14b3409"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:24d2e31e087b88a2a0a41f43d3408efc"
   mutants: { caught: 3, total: 3 }
 ---
@@ -305,3 +305,22 @@ oversized valves, an over-aggressive reset, or an oversized loop. Vent the high
 points, then check the largest coils — the syndrome is a sum and the big air
 handlers dominate it. Where HW-0005 also fires, treat the pressure finding as
 the trigger and re-check delta-T after the DP setpoint comes down.
+
+### Host requirements
+
+**A limit for short runs.** After a start a healthy loop needs some time until its temperature
+difference is back. If the run ends before that, the temperature difference never shows, and the 60
+min run on through one cycle after another, so a healthy loop would alarm. That is why a run shorter
+than the limit starts the rule fresh when it ends
+([#459](https://github.com/jscott3201/open-control-library/issues/459)). The limit must be longer
+than the time that the healthy loop needs to recover after a start. The site enters that time from
+the design or from commissioning, plus a margin. Without a value of the site the limit is 15 min.
+That is a choice of the library and not a measured value, and so are the 30 min after the last stop.
+
+**Both times together** stay below the 60 min of `alarm_delay`. If they would reach it, the rule
+cannot tell this loop from a faulty one, and the verdict is NO_EVAL. Do not shorten either of them
+to make it fit.
+
+**A plant that only makes short runs** is never judged here. Look at the short cycling itself, as a
+matter of its own: HW-0001 counts the starts of a boiler, but it is quiet at up to 4 an hour, so
+also read how long the runs are.

@@ -55,7 +55,7 @@ emissions:
   method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:6d3f756d17d226e2d69a9d36a0204070a9368e2c0d2ded088ad264340e86265f"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:668994351a5c0396ea6681bf62211763"
   mutants: { caught: 9, total: 9 }
 ---
@@ -106,7 +106,9 @@ cover sample qualification, restart and publication. The receipt verifies the gr
 ## Possible Diagnoses
 
 1. DSP reset disabled, overridden or never programmed.
-2. Trim-and-respond parameters misconfigured.
+2. Trim-and-respond parameters misconfigured. One case is a lower limit left at the old
+   fixed setpoint. AHU-0031 relies on this rule for it where it takes the lowest setpoint
+   from the controller.
 3. Zone damper feedback or requests not reaching the AHU controller.
 
 ## Energy Impact
@@ -149,6 +151,12 @@ the reset, and converts to no emissions figure here.
   spent at one end is reported although nothing is wrong, and so is every day where
   the two ends are less than 0.25 in. w.g. apart. Check the requests and both ends
   before changing the sequence.
+- **A setpoint that is stuck can give a day that is not flat.** One accepted sample at
+  another value is enough, for example a start value of 120 Pa in the slot after the fan
+  starts, before the lower limit of 400 Pa applies. Leaving out the first 15 minutes after
+  a start would find that limit, but it would also report a healthy quiet day that starts
+  at 120 Pa and rests at 40 Pa
+  ([#446](https://github.com/jscott3201/open-control-library/issues/446)).
 - Use §2.8.2's strict daily limit, stored as 0.25 × 249.08891 = 62.2722275 Pa.
   Equality is not flat. The three-day reference, low-damper-demand gate and
   additional 24-hour alarm delay are removed; damper trends remain useful

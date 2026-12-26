@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:3ed49021c971319775166b350ec550cb119472332f194502dfcefa8afb4f9de1",
-          "digest": "fnv1a128:a7b68888aca5019a57c34e9015994138",
+          "digest": "fnv1a128:60b9955c3bd987b9c744393bf6739247",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:38c663a904434c376050a787b51eca9cc92e22fc915f8061f1caff94c87aa517",
-          "digest": "fnv1a128:da691b130f6355265d49ab524ae4b547",
+          "digest": "fnv1a128:1153a44795acd425a38bb0e331108bd8",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -46,6 +46,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -62,11 +69,19 @@
         },
         "name": "fan_running_during_occupied_hours",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -83,11 +98,19 @@
         },
         "name": "fan_off_during_unoccupied_hours",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -104,11 +127,19 @@
         },
         "name": "fan_running_unoccupied_with_no_override",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -125,11 +156,19 @@
         },
         "name": "demand_override_justifies_the_run",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -146,11 +185,19 @@
         },
         "name": "fan_stops_on_the_alarm_tick",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -167,11 +214,19 @@
         },
         "name": "fan_stops_one_tick_later",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -188,11 +243,19 @@
         },
         "name": "override_drops_and_starts_the_clock",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -209,6 +272,7 @@
         },
         "name": "schedule_resumes_and_clears_the_alarm",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -216,6 +280,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 488,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 488,
@@ -241,10 +310,14 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:524869bde1ab7565836bb4d5b3561038fceb6a796333333a12c4eea28878f4d6",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:5741a60a1889672ad8cdd7df32ff4644",
+  "receipt_id": "receipt:fnv1a128:c18958e71bf5d2a213b8287b0640205c",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:755c892c98c87a71744d0effb622d273",
   "timings": {

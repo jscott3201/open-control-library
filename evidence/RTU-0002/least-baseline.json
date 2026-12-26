@@ -1,0 +1,75 @@
+{
+  "schema": "oce/vectors/v1",
+  "clock": {
+    "step_s": 300,
+    "horizon_s": 9000
+  },
+  "scenarios": [
+    {
+      "name": "row_at_the_least_baseline_alarms",
+      "description": "base3.k = 1.2, exactly the least baseline: the stage is mapped. A 0.875 K split is 27% short of it and alarms after alarm_delay",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Sensor": 19.125,
+        "Stages_Status__Compressor": 3
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 3300, "equals": false },
+        { "output": "yFault", "from_s": 3600, "to_s": 9000, "equals": true }
+      ]
+    },
+    {
+      "name": "row_at_the_least_baseline_within_the_threshold",
+      "description": "base3.k = 1.2: a 0.9375 K split is 22% short of it, inside the 25% threshold. Evaluable and clear",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Sensor": 19.0625,
+        "Stages_Status__Compressor": 3
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": true },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "row_just_below_the_least_baseline_is_unmapped",
+      "description": "base4.k = 1.1999999999999997, one binary64 step below 1.2: the stage is unmapped, and the 0.875 K split that alarms on the 1.2 K row is NO_EVAL",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Sensor": 19.125,
+        "Stages_Status__Compressor": 4
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "row_of_half_a_kelvin_is_unmapped",
+      "description": "base2.k = 0.5: an ordinary 5 K split is ten times such a row, so no fault could ever show. NO_EVAL instead of a rule that is silent with yStageOk true",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Sensor": 15.0,
+        "Stages_Status__Compressor": 2
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    },
+    {
+      "name": "row_of_zero_is_unmapped",
+      "description": "base1.k = 0: the stage is unmapped, although supply air is no colder than mixed air",
+      "inputs": {
+        "Mixed_Air_Temperature_Sensor": 20.0,
+        "Supply_Air_Temperature_Sensor": 20.0,
+        "Stages_Status__Compressor": 1
+      },
+      "expect": [
+        { "output": "yStageOk", "from_s": 0, "to_s": 9000, "equals": false },
+        { "output": "yFault", "from_s": 0, "to_s": 9000, "equals": false }
+      ]
+    }
+  ]
+}

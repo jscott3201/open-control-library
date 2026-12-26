@@ -25,7 +25,7 @@ suppressed_by: []
 related: [ERV-0001, ERV-0004, SYS-0008]
 playbooks: [erv-effectiveness]
 operating_states: "ERV enabled and intended to operate in a balanced-flow mode, after both fans/dampers have completed their normal start or transition"
-preconditions: "Both flow measurements must represent the same ERV, the streams that actually traverse the recovery device, and the same time-averaging basis in finite nonnegative L/s. Reversed polarity or signed bidirectional bindings are invalid; the graph intentionally does not repair them. minimum_evaluable_flow must be configured from this unit's size and sensor accuracy before deployment. The unit must have a balanced-flow intent: where design calls for building pressurization or another nonzero offset, the host must normalize/bias the measurements or configure a separate approved limit. Exclude smoke control, kitchen/lab exhaust offsets, purge, commissioning/balancing, demand-control ramps, frost strategies that intentionally unbalance flow, and sensor calibration failures. erv_enabled is in-graph; all other mode and quality gates remain host-side."
+preconditions: "Both flow measurements must represent the same ERV, the streams that actually traverse the recovery device, and the same time-averaging basis in finite nonnegative L/s. Reversed polarity or signed bidirectional bindings are invalid; the graph intentionally does not repair them. minimum_evaluable_flow must be configured from this unit's size and sensor accuracy before deployment. It must be below half of the lowest flow that one fan moves while the other one is dead, because a dead fan halves the mean flow: at 2000 L/s on one side and none on the other, a floor of 1000 L/s reads NO_EVAL and never alarms. Half of the design flow is low enough only on a unit that does not turn down. The unit must have a balanced-flow intent: where design calls for building pressurization or another nonzero offset, the host must normalize/bias the measurements or configure a separate approved limit. Exclude smoke control, kitchen/lab exhaust offsets, purge, commissioning/balancing, demand-control ramps, frost strategies that intentionally unbalance flow, and sensor calibration failures. erv_enabled is in-graph; all other mode and quality gates remain host-side."
 points:
   - Supply_Air_Flow_Sensor
   - Exhaust_Air_Flow_Sensor
@@ -48,7 +48,7 @@ params:
   minimum_evaluable_flow:
     default: 100.0
     unit: "L/s"
-    description: "NO_PORTABLE_DEFAULT: runnable 100 L/s placeholder below which sensor noise and ratios are not trusted. Set a positive instance value from design flow, turndown, and both sensors' usable range before deployment."
+    description: "NO_PORTABLE_DEFAULT: runnable 100 L/s placeholder below which sensor noise and ratios are not trusted. Set a positive instance value from design flow, turndown, and both sensors' usable range before deployment, below half of the lowest flow that one fan moves alone: a dead fan halves the mean, and at or below the floor it reads as NO_EVAL."
     cxf: flowOk.t
   sustained_duration:
     default: 900.0
@@ -67,7 +67,7 @@ emissions:
   method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:e65efc75d9b198b2d92f45ce06e0bd4083c42ed2773dbb0a4bf34597e371552b"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:d4f228cf70c55456941c8b154cd4ef91"
   mutants: { caught: 4, total: 4 }
 ---
@@ -106,7 +106,8 @@ two opposite short intervals to combine.
 
 ## Possible Diagnoses
 
-1. Supply or exhaust fan failed, overridden, or running at the wrong speed
+1. Supply or exhaust fan failed, overridden, or running at the wrong speed. A dead
+   fan shows only with a flow floor below half of what the other fan moves
 2. Loaded filter/core, blocked intake/discharge, or closed/stuck damper
 3. Belt, wheel, or runaround-device problem changing system resistance
 4. Unit never balanced, or balancing changed after filter/fan modifications
@@ -146,6 +147,12 @@ cooling and electric/fuel heating systems. No emissions value is inferred here.
 - **Frost-mode unbalance is explicitly excluded.** DOE's VICS testing shows a
   legitimate tempering strategy that changes the two core paths differently;
   evaluating that interval would diagnose the frost sequence as a flow fault.
+- **The flow floor can hide a dead fan.** The floor tests the mean of both flows, and
+  with one fan dead that is half of the other one's flow. Replayed at 2000 L/s against
+  none, a floor of 1000 L/s gives NO_EVAL and 999 L/s an alarm after 15 minutes. On a unit
+  that turns down to 800 L/s, a floor of 500 L/s hides the dead fan there and 390 L/s does
+  not. If the sensors cannot be trusted that low, the rule finds a dead fan only at higher
+  flow. Two dead fans read as NO_EVAL at any floor.
 - **No suppression or new cluster.** ERV-0004 can coexist with balanced airflow,
   and degraded effectiveness can remain a real separate finding. The shared
   investigation order is documented in the playbook.

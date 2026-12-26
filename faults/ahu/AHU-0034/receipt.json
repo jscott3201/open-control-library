@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:c9e23825b1ea41c648c8d6668b2b78a5012a354e5ebd07fa7a7d7f6c1ee561e8",
-          "digest": "fnv1a128:3f0a1a50732196ae316255a2fd703894",
+          "digest": "fnv1a128:49bd8c80266a1ef160e0e92dba10d9a9",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:0bb082a9e5bd42f13f88d4f33df1104ca306534c3e23a593c098be570ed4c7f7",
-          "digest": "fnv1a128:ff910803f07278c8865fdb41a8d89b06",
+          "digest": "fnv1a128:0db602b4165d476ccc6b01f2afabbc33",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -41,7 +41,7 @@
         },
         {
           "content_id": "oce:canon1:6b8f417a0b99f612be530d370b1a123f322573b8539a3325c81d6abb70d13b38",
-          "digest": "fnv1a128:bf147b56634f0f7d56882dfd29f1f772",
+          "digest": "fnv1a128:1bcd24dd894462fe6fcc14c2e9feda85",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -56,7 +56,7 @@
         },
         {
           "content_id": "oce:canon1:6e6b1189a31679c4192de67b756d998a99d9bbb1a51779ae2588951d45a5d7e2",
-          "digest": "fnv1a128:890d4f5449f40cc2441215d24dd5216f",
+          "digest": "fnv1a128:b2d4858f1098086ec0664d4177d27a58",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -71,7 +71,7 @@
         },
         {
           "content_id": "oce:canon1:57324db56b4d432260edb53f58a07b38edb8aaff9754067259bf06f7ba064570",
-          "digest": "fnv1a128:00e98a54864394ccc1af427909de7371",
+          "digest": "fnv1a128:641ee30e2cc3c752491b1f1d7ba98208",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -86,7 +86,7 @@
         },
         {
           "content_id": "oce:canon1:e31ad45aef50c23f8397d918e4ec2c5867a956a5193c6f4d9a07c3bf0b857b03",
-          "digest": "fnv1a128:d1c70bae4b6e52a051ca3ee2f776be4f",
+          "digest": "fnv1a128:651c1e41004096a0941e3ace92c3f32a",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -101,7 +101,7 @@
         },
         {
           "content_id": "oce:canon1:22b24f0c2dfe6c8d5f0dbe289f13029174a0a9a7280c8edf002608bd5c37a3ba",
-          "digest": "fnv1a128:4f27e935ef766eba486eb00d7b361d7b",
+          "digest": "fnv1a128:11c836a8a29289fc4bfbc01794fd9250",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -116,7 +116,7 @@
         },
         {
           "content_id": "oce:canon1:f53eedc7aec8cd2c00b402e405c0bd93e36ea8cea9918d65593fbf18d3daffb2",
-          "digest": "fnv1a128:293d702ab89682b80ce69574ebfe3043",
+          "digest": "fnv1a128:7faede768584aacd5fa639e09742c8a8",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -131,7 +131,7 @@
         },
         {
           "content_id": "oce:canon1:5e3d8069f0b26702c347c644f6ec6a9ac22afeba1863e129a881eb263b64ec29",
-          "digest": "fnv1a128:92c7b99c1c5a55fb30ed5b3a3af390cf",
+          "digest": "fnv1a128:a5f5bb9b3a9e7e9dd52c7d3eab7c5500",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -146,7 +146,7 @@
         },
         {
           "content_id": "oce:canon1:df5410d58c73e4bb17bd93d10d5898320ad9fe148ecbd429daab9b267b77a0b8",
-          "digest": "fnv1a128:66cbc80df0cbc0de3d4f280fb8e9fd41",
+          "digest": "fnv1a128:02bdab67d486cbb7a68294eb86dade8e",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -161,7 +161,7 @@
         },
         {
           "content_id": "oce:canon1:f25e1a5a48c987c50ca405159c000c42d75d66b23721a9af25f5f6e17d9899be",
-          "digest": "fnv1a128:0f0f9686bb708bf23a0ad1e8c6f6fa79",
+          "digest": "fnv1a128:9e1df4cec6fdf0f8614828ddd12156be",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -181,6 +181,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -197,11 +204,19 @@
         },
         "name": "past_changeover_damper_at_min",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -218,11 +233,19 @@
         },
         "name": "past_changeover_damper_still_open",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -239,11 +262,19 @@
         },
         "name": "still_favorable_for_economizing",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -260,11 +291,19 @@
         },
         "name": "no_cooling_call",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -281,11 +320,19 @@
         },
         "name": "damper_exactly_at_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -302,11 +349,19 @@
         },
         "name": "damper_just_above_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -323,11 +378,19 @@
         },
         "name": "cooling_exactly_at_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -344,11 +407,19 @@
         },
         "name": "cooling_just_above_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -365,11 +436,19 @@
         },
         "name": "delta_min_edge_then_past_changeover",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -386,11 +465,19 @@
         },
         "name": "just_below_then_just_above_delta_min",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -407,11 +494,19 @@
         },
         "name": "small_difference_is_not_judged",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -428,11 +523,19 @@
         },
         "name": "outdoor_cooler_edge",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -449,11 +552,19 @@
         },
         "name": "damper_closes_before_delay",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -470,11 +581,19 @@
         },
         "name": "damper_cycle_resets_persistence",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -491,11 +610,19 @@
         },
         "name": "difference_falls_before_delay",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 5,
         "failures": [],
         "failures_total": 0,
@@ -512,11 +639,19 @@
         },
         "name": "difference_returns_and_delay_restarts",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 5,
         "failures": [],
         "failures_total": 0,
@@ -533,6 +668,7 @@
         },
         "name": "alarm_ends_when_difference_falls",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -540,6 +676,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 1037,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 1037,
@@ -565,10 +706,14 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:580e013640015570b75e590592c6665a6efd91974e4938f6906ca0ea2680b4e8",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:c1c66e79ab4906ae137c302aef7c554b",
+  "receipt_id": "receipt:fnv1a128:76e51ba6339f4fec563f47dd3693db86",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:1c16611c9b09beef867f1c818890d570",
   "timings": {

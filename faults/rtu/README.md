@@ -15,7 +15,7 @@ Point dictionary: [`points/rtu.points.json`](../../points/rtu.points.json).
 | ID | Name | Sev | Method | Status |
 |---|---|---|---|---|
 | RTU-0001 | Compressor short-cycling | 2 | rule | **verified** |
-| RTU-0002 | Evaporator coil fouling | 3 | statistical | **verified** |
+| RTU-0002 | Low cooling capacity | 3 | statistical | **verified** |
 | RTU-0003 | SAT/MAT inconsistency (AFDD0) | 3 | rule | **verified** |
 | RTU-0004 | Economizer not modulating | 3 | rule | **verified** |
 | RTU-0005 | Excess outdoor air | 3 | rule | **verified** |
@@ -39,9 +39,8 @@ on the card as a retrofit gate rather than a deferral.
 ## Relationships
 
 - **RTU-0003 is PNNL's AFDD0**, the supply and mixed air consistency check. While
-  active it suppresses RTU-0002, which reads the same supply air sensor (declared
-  in its frontmatter). It does not suppress RTU-0004, which reads neither
-  temperature.
+  active it suppresses RTU-0002, which reads the same two sensors (declared in its
+  frontmatter). It does not suppress RTU-0004, which reads neither temperature.
 - **RTU-0005/RTU-0006** are the excess/deficit halves of the outdoor-air-fraction
   measurement; the reference gates both behind the AHU-0028 mixing-box
   envelope check, instantiated against the RTU's own mat/oat/rat points (the

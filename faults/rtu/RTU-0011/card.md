@@ -23,7 +23,7 @@ suppressed_by: []
 related: [RTU-0001, RTU-0002, RTU-0003, RTU-0004, RTU-0007, RTU-0008, RTU-0009, RTU-0010]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "normal automatic RTU heating or cooling after airflow and active mechanical delivery are established and the active SAT target has settled"
-preconditions: "sat and sat_sp must be the same RTU's discharge temperature and final active mode-specific target, not an occupied default or cooling-only constant during heating. sf_status must prove stable supply airflow; comp_status or htg_status must represent active mechanical conditioning. Exclude startup, defrost, post-heat fan delay, mode/setpoint changes, demand response, low-ambient protection, and OEM capacity or safety limits. Suspend or smooth evaluation across normal staged/cycling-DX off intervals. Points must be healthy, fresh, aligned, and in degC. yConditioningActive false means NO_EVAL; true does not prove fan status or the other host obligations."
+preconditions: "sat and sat_sp must be the same RTU's discharge temperature and final active mode-specific target, not an occupied default or cooling-only constant during heating. sf_status must prove stable supply airflow; comp_status or htg_status must represent active mechanical conditioning: comp_status means that any compressor of the unit runs, and htg_status that any heat stage is on, each formed from all of them. Bound to one of several, the rule reports NO_EVAL while another one carries the load. Exclude startup, defrost, post-heat fan delay, mode/setpoint changes, demand response, low-ambient protection, and OEM capacity or safety limits. The host keeps feeding the real readings while the compressor is off, so the delay starts again with each run. A quiet verdict in that time does not clear an alarm: it stays 'not judged since', and only a run that is judged without an alarm for more than the 15 min of sustained_duration clears it. A missing reading is not an off interval; it follows the rule for missing readings (Host requirements). Points must be healthy, fresh, aligned, and in degC. yConditioningActive false means NO_EVAL; true does not prove fan status or the other host obligations."
 points:
   - Supply_Air_Temperature_Sensor
   - Supply_Air_Temperature_Setpoint
@@ -60,7 +60,7 @@ emissions:
   method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:ae2ef76efa07cf5db039d22d00d247410d495dab0bf114d7d455ddfae0f581e0"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:4f3b0055f0240bd1fc7179bd71b7e467"
   mutants: { caught: 4, total: 4 }
 ---
@@ -142,14 +142,23 @@ yConditioningActive.
 
 **Evidence.** sat_sp is the final active mode-specific target (heating target
 in heating, cooling in cooling), source recorded per mode; sf_status proves
-stable airflow, comp/htg_status active delivery, all
-same-unit/fresh/aligned/°C.
+stable airflow, comp/htg_status active delivery from any compressor and any heat
+stage of the unit, all same-unit/fresh/aligned/°C. Replayed with only the first of two
+compressors bound and off, a supply temperature 6 °C above target reads NO_EVAL; with
+both, it alarms after 15 minutes.
 
 **State.** Excluded transitions (startup, defrost, post-heat fan delay,
 mode/setpoint change + commissioned settle, demand response, low-ambient, OEM
-limits) withhold and restart persistence; cycling-DX off intervals suspend, and
-a warm↔cold direction handoff inside eligible evaluation preserves persistence
-(an in-band sample resets it) — per the card's Deviations.
+limits) withhold and restart persistence. In the off intervals of a cycling
+compressor the host keeps feeding the real readings: yConditioningActive is
+false, which is NO_EVAL, and the graph clears its own timer, so the delay starts
+again with each run. If the host stopped feeding and went on with the same state,
+the pause would count: 10 minutes on and 10 off alarm after 20 minutes. A missing
+reading is not an off interval: the verdict is NO_EVAL, and the rule starts fresh
+if an input was silent for longer than the host allows for it (`SCHEMA.md`). A
+unit whose runs all end within 15 minutes after the start has settled is never
+judged. A warm↔cold direction handoff inside eligible evaluation preserves
+persistence (an in-band sample resets it) — per the card's Deviations.
 
 **Verdict.** yConditioningActive false → NO_EVAL; true alone proves neither fan
 status nor the other gates.

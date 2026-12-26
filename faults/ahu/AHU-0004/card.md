@@ -22,7 +22,7 @@ suppressed_by: []
 related: [AHU-0016, AHU-0022]
 playbooks: [simultaneous-hc]
 operating_states: "OS 1–5 (all)"
-preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7500 s); it is false for the first hour after a start at t = 0, and for 7800 s after a start at any other time without a snapshot. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every point that moved. Operator activity is not a fault: periods of commissioning, manual mode forcing, or scheduled occupancy testing must be excluded host-side, since every deliberate mode change counts the same as an oscillation. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7500 s); it is false for the first hour after a start at t = 0, and for 7800 s after a start at any other time. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every point that moved. Operator activity is not a fault: periods of commissioning, manual mode forcing, or scheduled occupancy testing must be excluded host-side, since every deliberate mode change counts the same as an oscillation. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Operating_Mode_Status
 outputs:
@@ -46,7 +46,7 @@ emissions:
   method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:8f3f1559531bbf45211ac02f2f77b5bb32aadebd0b96efa81f1b94407c699bde"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:b8e875eac80c4d847fa2090d9c28e176"
   mutants: { caught: 4, total: 4 }
 ---

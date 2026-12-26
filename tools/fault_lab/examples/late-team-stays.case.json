@@ -1,0 +1,81 @@
+{
+  "schema": "ocl/fault-case/v1",
+  "id": "late-team-stays",
+  "title": "A team may stay late, then stays",
+  "source": {
+    "kind": "simulated",
+    "plant": "boptest/multizone_office_simple_air",
+    "plant_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "weather": "USA_IL_Chicago-OHare TMY3",
+    "warmup_s": 172800
+  },
+  "clock": {
+    "start": "2027-01-12T17:00:00",
+    "timezone": "America/Chicago",
+    "duration_s": 28800,
+    "step_s": 60
+  },
+  "equipment": [
+    {
+      "id": "ahu1",
+      "class": "brick:Air_Handling_Unit",
+      "serves": [
+        "floor-2"
+      ],
+      "facts": {
+        "design_min_oa_fraction": {
+          "value": 0.3,
+          "unit": "1"
+        }
+      }
+    }
+  ],
+  "faults": [
+    {
+      "id": "f1",
+      "equipment": "ahu1",
+      "part": "Start_Stop_Command__Supply_Fan",
+      "acts_on": "control",
+      "kind": "wrong_schedule",
+      "from_s": 7200,
+      "to_s": null
+    }
+  ],
+  "context": [
+    {
+      "id": "c1",
+      "kind": "schedule",
+      "area": "floor-2",
+      "from_s": -39600,
+      "to_s": 7200,
+      "by": "building_schedule",
+      "known_from_s": 0
+    },
+    {
+      "id": "c2",
+      "kind": "note",
+      "says": "A team on floor 2 may stay late tonight.",
+      "by": "tenant_contact",
+      "known_from_s": 9000
+    },
+    {
+      "id": "c3",
+      "kind": "booking",
+      "area": "floor-2",
+      "from_s": 7200,
+      "to_s": 21600,
+      "by": "booking_system",
+      "known_from_s": 13200
+    }
+  ],
+  "offered_fix": {
+    "equipment": "ahu1",
+    "point": "Start_Stop_Command__Supply_Fan",
+    "to": {
+      "value": false,
+      "unit": "bool"
+    },
+    "offered_from_s": 12000,
+    "until_s": 46800
+  }
+}

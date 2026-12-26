@@ -47,7 +47,7 @@ params:
   persist_time:
     default: 7200.0
     unit: s
-    description: "Continuous divergence required before the alarm asserts (2 h). Drift is permanent, so latency is cheap and false positives are not: two hours rides out lunch loads, solar swings, and a propped-open door. delayOnInit = true serves the full persistence on a controller restart."
+    description: "Continuous divergence required before the alarm asserts (2 h). Drift is permanent, so latency is cheap and false positives are not: two hours rides out lunch loads, solar swings, and a propped-open door. delayOnInit = true serves the full persistence after a fresh start."
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: Zone sensing accuracy — zone control and diagnostics that use this temperature reading
@@ -59,7 +59,7 @@ emissions:
   method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:0cacc5d8778e25a6c2971b61d18263be28215ea261b5ed1aa24b8456b463bf91"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:abc6e99f022dfeef95c17107deacac3e"
   mutants: { caught: 4, total: 4 }
 ---
@@ -174,7 +174,7 @@ QUALITATIVE_EMISSIONS. No direct term; abatement rides the downstream fix.
   discards it as NO_EVAL, which is suppression of output, not state, and
   does not guarantee a fresh two hours of occupied divergence on return.
 - **`delayOnInit = true`** (CDL default `false`), the library's standing
-  choice, does real work: a controller restart serves the full two hours
+  choice, does real work: a fresh start serves the full two hours
   before re-alarming rather than re-asserting into a zone that may have
   been fixed. The sustained high and low scenarios assert `yFault` on the
   7200 s expiry tick.

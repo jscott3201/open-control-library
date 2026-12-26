@@ -58,7 +58,7 @@ validation:
     failures: 0
 verified:
   content_id: "oce:canon1:014524973308ace59306303539a934ea4f2641a9191fbc102bdf518a01be6826"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:d51c6703b35ed531549ed6de96b318f5"
   mutants: { caught: 3, total: 3 }
 ---
@@ -119,10 +119,16 @@ Per G36 §5.16.14 Table 5.16.14.7, FC#9:
 1. SAT sensor error — the SAT loop chases a reading that is not the supply air
    and holds the unit in economizer mode at a setpoint outdoor air cannot reach
 2. OAT sensor error — a sensor reading low keeps the changeover logic convinced
-   free cooling is viable; cheapest of the three to rule out
+   free cooling is viable; cheapest of the three to rule out. The alarm shows it only
+   when this rule reads another sensor than the controller: on a shared one the low
+   reading also hides the fault
 3. Cooling coil valve leaking or stuck open — invisible to the command in OS#2,
    but real cooling, and it can hold SAT near setpoint where outdoor air alone
    never could, so the unit has no reason to change over
+
+The OAT sensor this rule reads can also make the alarm by reading high, while outdoor
+air is in truth cool enough for the setpoint. That happens with a shared sensor and
+with separate ones.
 
 ## Energy Impact
 
@@ -215,7 +221,9 @@ wrong sat_sp role; local vs global oat allowance; ModeDelay/off states.
 
 **Evidence.** sat_sp must be the economizer/heating-control SATsp, not SATsp-C.
 oat is the diagnostic sensor: record local-vs-global identity, location and
-uncertainty (role split pending GitHub #123); the shipped threshold assumes
+uncertainty (role split pending GitHub #123), and whether the controller reads the
+same one. If it does, silence here says nothing about an outdoor sensor that reads
+low. The shipped threshold assumes
 local, so an uncommissioned sensor class → NO_EVAL until retuned.
 
 **State.** Eligibility loss (gate or invalid/stale samples)

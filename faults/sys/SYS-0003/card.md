@@ -24,14 +24,14 @@ suppressed_by: []
 related: [AHU-0018, SYS-0004, SYS-0008]
 playbooks: [after-hours-operation]
 operating_states: "all — the conjunction is self-gating, since two of its three terms are the unoccupied test"
-preconditions: "The occupancy sensor and the lighting circuit must cover the same space. This is a per-instance binding claim the graph cannot check, and getting it wrong is the rule's main false-positive path: a corridor PIR paired with an open-plan circuit reports a fault every time the corridor empties. occ_scheduled is host-evaluated from the lighting schedule for THAT space, not the AHU's — a building whose HVAC and lighting schedules differ needs the lighting one here, and schedule provenance that is stale or unknown is NO_EVAL rather than unoccupied. lighting_status should be a proven circuit status (current sensor, relay auxiliary contact, panel feedback) and not the command: a command point makes this rule an audit of the BAS's intent, which is exactly the thing diagnosis 1 says has already failed. Occupancy-sensor timeout is the host's to reconcile — a sensor whose timeout is long relative to alarm_delay delays the finding, and one that drops a stationary occupant produces a fault that is true given the data and wrong about the building."
+preconditions: "The occupancy sensor and the lighting circuit must cover the same space. This is a per-instance binding claim the graph cannot check, and getting it wrong is the rule's main false-positive path: a corridor PIR paired with an open-plan circuit reports a fault every time the corridor empties. occ_scheduled is TRUE while THAT space is meant to be in use, by hours the site enters (see the point dictionary). It is not the schedule that drives the lights, nor a copy of it, nor the AHU's: a wrong lighting schedule is diagnosis 4, and lights on a 24-hour schedule would then never alarm. A timed tenant override counts as hours of use until it ends; one without an end is a manual hold and does not count. Hours of use that were never entered, or are out of date, are NO_EVAL rather than unoccupied. There is no input for a planned lead or run-on: lights on before or after the hours of use are a finding, also when that was planned. lighting_status should be a proven circuit status (current sensor, relay auxiliary contact, panel feedback) and not the command: a command point makes this rule an audit of the BAS's intent, which is exactly the thing diagnosis 1 says has already failed. Occupancy-sensor timeout is the host's to reconcile — a sensor whose timeout is long relative to alarm_delay delays the finding, and one that drops a stationary occupant produces a fault that is true given the data and wrong about the building."
 points:
   - On_Off_Status__Lighting_Equipment
   - Occupancy_Sensor
   - Occupied_Mode_Status
 outputs:
   - name: yFault
-    description: True while the lighting circuit has been energized with the occupancy sensor unoccupied and the schedule closed, continuously for alarm_delay
+    description: True while the lighting circuit has been energized with the occupancy sensor unoccupied outside the hours of use, continuously for alarm_delay
 params:
   alarm_delay:
     default: 1800.0
@@ -48,7 +48,7 @@ emissions:
   method: DIRECT_EMISSIONS
 verified:
   content_id: "oce:canon1:e3c3a28719e0ac67d60eae46591923b5ef62e897b2f8fd9959d1a121148e0a6d"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:5ab700a75b53ef54d9de987868992b1b"
   mutants: { caught: 2, total: 2 }
 ---
@@ -65,8 +65,8 @@ failed to a permanent "occupied" are invisible here. Prevalence is the reason
 the card exists — Mazzetto (2025) logged 1,149 occurrences in ten months at a
 single facility, and every hour of it is 100% waste. It is the only card in the
 library that leaves the mechanical plant, and it earns its place because the
-schedule that is wrong here is usually the master schedule AHU-0018 is failing
-on (hence CLU-04) and the fix is the same BAS work order.
+schedule that is wrong here is usually the master schedule that the air handlers
+follow too (hence CLU-04) and the fix is the same BAS work order.
 
 ## Detection Logic
 
@@ -135,11 +135,16 @@ Use the grid's marginal rate for the hours when the lights actually run.
 - **`occ_scheduled` replaces the reference's schedule-evaluation call.** The
   reference writes `NOT in_occupied_schedule(current_time, occ_schedule)`, a
   function over a calendar; the block graph has no clock, so the host evaluates
-  the schedule (time zone, holidays, exceptions) and feeds the boolean, as
-  AHU-0018 does. `points/sys.points.json` records it as a derived point.
-- **Schedule command and read-back.** AHU-0018 uses `Occupancy_Command`
-  (`occ_schedule`) to drive the unit. Here `Occupied_Mode_Status`
-  (`occ_scheduled`) reports whether the schedule calls for occupancy.
+  the hours (time zone, holidays, exceptions) and feeds the boolean.
+  `points/sys.points.json` records it as a derived point.
+- **`occ_scheduled` is the hours of use, not the lighting schedule.** The
+  reference says only "occupancy schedule". Judged by the schedule that drives
+  the lights, the rule cannot see that this schedule is wrong. AHU-0018 reads
+  the schedule itself (`occ_schedule`), so one value must not feed both.
+- **A planned lead or run-on is a finding.** The reference gives this rule no
+  override input, so lights that are planned on from 07:00 to 19:00 around hours of
+  use from 08:00 to 18:00 alarm at 07:30 and at 18:30 in an empty space. Time when
+  people need the light, cleaning included, belongs to the hours of use.
 - **One delay, not two.** This card's reference entry lists a single tunable,
   `AlarmDelay = 30 min`, so there is one `TrueDelay` and time-to-alarm is 30
   minutes flat. AHU-0018 carries a `grace_period` because its own entry gives
@@ -161,7 +166,7 @@ Use the grid's marginal rate for the hours when the lights actually run.
 
 ## Notes
 
-If the occupancy sensor and the schedule disagree, either occupied signal
+If the occupancy sensor and the hours of use disagree, either occupied signal
 inhibits the alarm. Check both against actual use before changing a schedule.
 When both are unoccupied but the lights stay on, compare the lighting command
 with circuit status before attributing the finding to a HAND switch, a welded

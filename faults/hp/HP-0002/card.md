@@ -22,8 +22,8 @@ suppresses: []
 suppressed_by: []
 related: [HP-0001, HP-0003, HP-0007, HP-0008]
 playbooks: [heat-pump-faults]
-operating_states: "heating mode"
-preconditions: "The unit must be in heating mode with the compressor running — the reference's operating state, and outside it defrost_status carries no information this rule can read. The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL for the whole rule, its duration and mild-weather branches included, while yWindowValid is false. Clean defrost_status before the rule reads it: every off-to-on that a frame shows is a defrost, so a flag that drops out for a moment counts twice. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 5700 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 6000 s after a start at any other time without a snapshot, one inside the first sample period included (5700 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. defrost_status must be the unit's own defrost-active flag, framed faster than its shortest cycle; a defrost shorter than one frame interval is invisible to the counter."
+operating_states: "heating mode, as the controller commands it; a stop of the compressor is no gate"
+preconditions: "The controller must command heating mode; outside it defrost_status carries no information this rule can read. That is the only state of the unit that the host gates on. It reads the mode that the controller commands, never the reversing valve and never a mode that changes during a defrost, because each defrost would then close the gate. The end of a compressor run belongs to what this rule counts: the host keeps feeding the rule the live values and the counts and the alarm delay run on, because a rule that starts fresh at each run never completes its hour. While the compressor is off a quiet result is NO_EVAL. An alarm that ends only because the compressor stopped is 'not judged since', and cleared only after the rule has been judged without an alarm for 100 min in one run of the compressor; the minutes of several runs do not add up. When the controller leaves heating mode, the rule starts fresh once it commands heating again. The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL for the whole rule, its duration and mild-weather branches included, while yWindowValid is false. Clean defrost_status before the rule reads it: every off-to-on that a frame shows is a defrost, so a flag that drops out for a moment counts twice. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 5700 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 6000 s after a start at any other time, one inside the first sample period included (5700 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. defrost_status must be the unit's own defrost-active flag, framed faster than its shortest cycle; a defrost shorter than one frame interval is invisible to the counter."
 points:
   - Defrost_Status
   - Outside_Air_Temperature_Sensor
@@ -41,7 +41,7 @@ params:
   max_defrost_duration:
     default: 900.0
     unit: s
-    description: Continuous defrost time at which an ongoing cycle counts as overlong (15 min)
+    description: "Continuous defrost time at which an ongoing cycle counts as overlong (15 min). It does not alarm yet: on its length alone, a defrost alarms only after 45 unbroken minutes, these 15 and the 30 of the alarm delay"
     cxf: tooLong.delayTime
   defrost_unnecessary_temp:
     default: 7.0
@@ -58,7 +58,7 @@ emissions:
   method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:e80af9fa2c2bb18c33b5f8bc890b68f9b7a4e594714ff8ae49ae46a3d70bd53e"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:c84ae2ed5f59d27f551050c22b4a3efc"
   mutants: { caught: 6, total: 6 }
 ---
@@ -126,7 +126,13 @@ validity is a follow-up the design note records.
 `tooLong` needs no counting: a `TrueDelay` on `defrost_status` matures when one
 cycle has run continuously for `max_defrost_duration` and falls the instant the
 cycle ends — inclusive at its boundary, where the two threshold comparisons are
-strict. `mildOat` and `needless` are the third branch, and the conjunction
+strict. The alarm delay comes after it, so a defrost must last 45 unbroken minutes to
+alarm on its length alone. Replayed at 0 °C, one of 40 minutes is silent, and so is one of
+16 minutes in every hour; one that does not end alarms 45 minutes after it began. A flag
+that drops for one frame starts the 45 minutes again, and with a drop every 40 minutes a
+defrost that never ends stays silent.
+
+`mildOat` and `needless` are the third branch, and the conjunction
 matters: a mild outdoor temperature is not a fault and a defrost cycle is not a
 fault; a defrost cycle *at* a mild outdoor temperature is. `persist` applies the
 reference's single 30-minute delay once, after the `Or` tree, so the branches
@@ -149,7 +155,8 @@ delays.
    is taking, and the fix is cleaning rather than controls
 2. Defrost sensor failure — the one cause that can produce all three branches,
    since it both initiates cycles that are not needed and fails to terminate
-   the ones that are
+   the ones that are. A cycle that ends late alarms on its length only after 45
+   unbroken minutes
 3. Defrost control board malfunction, including a time-initiated defrost timer
    left at a setting the manufacturer no longer recommends
 4. Refrigerant charge issue — low charge lowers coil temperature and brings on
@@ -180,10 +187,12 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
 
 - **`comp_status` is dropped from the points list.** The reference's Required
   Points row lists it but its equation never uses it — all three branches read
-  `defrost_status` and `oat`. Compressor state is what makes the *operating
-  state* (heating mode) true, and operating states are declared in frontmatter
-  here rather than binding a point the graph ignores. Precedent: VAV-0001
-  drops `zone_airflow`, AHU-0029 drops `oat`.
+  `defrost_status` and `oat`. The operating state is the heating mode that
+  the controller commands, whether the compressor runs or not. Operating states
+  are declared in frontmatter here rather than binding a point the graph ignores,
+  and the host needs the compressor status only to hide a quiet result while the
+  compressor is off. Precedent: VAV-0001 drops `zone_airflow`, AHU-0029 drops
+  `oat`.
 - **`defrost_unnecessary_temp` has no default in the reference's tunables
   table** — the card names it in the equation and then lists only the other
   three. The 7.0 °C shipped here comes from the same document's remediation
@@ -312,8 +321,8 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
 The three branches point at different service work even though they share a
 playbook. Cadence with normal-length cycles is a coil or a charge problem; a
 cycle that will not terminate is the defrost sensor or the board, and the branch
-most likely to be a single failed part; cycles at mild outdoor temperatures are
-almost always the sensor reading low. Step 3, item 3 of the
+most likely to be a single failed part, but it shows here only from 45 minutes on;
+cycles at mild outdoor temperatures are almost always the sensor reading low. Step 3, item 3 of the
 [heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook covers those checks. Its resolution test (Step 4, item 3) is deliberately stricter than this alarm — under
 4 cycles/h *and* under 10 minutes each over 48 h, so a unit with four evenly spaced 14-minute cycles per hour in cold weather
 is within the count and duration limits but spends 56 of every 60 minutes

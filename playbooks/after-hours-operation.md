@@ -12,11 +12,23 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159). SYS
 
 ## Step 1 — Verify the fault
 
-1. Pull a 7-day trend of supply fan run status overlaid with the occupancy
-   schedule; confirm the equipment runs during unoccupied periods.
+1. Pull a 7-day trend of the run status and lay two things over it: the schedule
+   that drives the equipment, and the hours when the space is meant to be in use.
+   - Running outside its own schedule: AHU-0018 and AHU-0026 judge by this one.
+     Look for an override, a relay or a second controller.
+   - Running inside its own schedule but outside the hours of use: look for a
+     reason first. A planned start, a run-on, a purge and a night flush are meant to
+     run then. When none of them accounts for the run, the schedule is wrong.
+   - SYS-0003 and SYS-0004 judge by the hours of use. SYS-0004 stays quiet for these
+     reasons when the site reports them as an override. SYS-0003 has no such input:
+     lights on before or after the hours of use are a finding, planned or not.
+   - AHU-0018 and AHU-0026 cannot see a wrong schedule, so make this comparison for
+     the air handler by hand.
 2. Check for legitimate after-hours reasons: morning warmup / night cooldown
    (normal but should be time-limited to 1–2 hours) and tenant override
-   requests (should be time-limited, never indefinite).
+   requests (should be time-limited, never indefinite). A timed tenant override
+   counts as hours of use until it ends, because the space is in use. One without
+   an end is a manual hold: it counts neither as hours of use nor as an override.
 3. PNNL-27338 checks: unoccupied fan runtime > 30% of total unoccupied hours,
    or duct static pressure > 0.2 in. w.g. during unoccupied hours.
 4. Check the BAS time zone setting — daylight saving mismatches are a common
@@ -30,7 +42,13 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159). SYS
 
 ## Step 2 — Remote fix
 
-1. Correct the occupancy schedule if it's wrong — the most common fix.
+1. Correct the schedule if it's wrong — the most common fix. Do not change the hours
+   of use to match the schedule.
+   - Air handlers: the hours of use plus the planned start before them.
+   - Exhaust fans: the same, plus a run-on where the space needs one. Report both to
+     SYS-0004 as an override, each with a longest time.
+   - Lighting: the hours of use alone. Time when people need the light, cleaning for
+     example, belongs to the hours of use.
 2. Remove stuck overrides: check the BACnet priority array on the fan command
    and release any manual override (a top retro-commissioning finding,
    PNNL-27338).
@@ -42,7 +60,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 157–159). SYS
 5. Verify holiday schedules are current — missed holidays are a common source
    of after-hours waste.
 6. Building-wide issues: fix the master schedule and verify all air handlers,
-   exhaust fans, and lighting reference the same schedule.
+   exhaust fans, and lighting reference the same schedule. Add the planned start and
+   the run-on for the fans only, not in the master schedule. Keep the hours of use
+   that SYS-0003 and SYS-0004 read out of that link, or a wrong master schedule
+   hides itself.
 7. Enable night setback temperatures: widen the unoccupied deadband to ~13 °C
    heating / ~29 °C cooling (55/85 °F, or site-appropriate values). EEM-16’s
    3–16% is a population estimate for deadband/setback correction across

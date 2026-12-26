@@ -18,9 +18,9 @@ note](event-counters-under-cdl-event-semantics.md) stays as history.
 
 Each claim is marked **measured**, **argued**, or **review** where only the independent review
 measured it. The ring alone was measured on `oce` 0.12.0 (`2fc24871`). Everything that uses the
-continuity input was measured again on `ENGINE_PIN`, `oce` 0.13.0 (`00ee4ddd`), with the flag
-computed by that commit's `oce-cadence` crate. Scratch graphs and harnesses are not committed; the
-writer step commits its own evidence.
+continuity input was measured again on `oce` 0.13.0 (`00ee4ddd`), the pin of that time, with the
+flag computed by that commit's `oce-cadence` crate. Scratch graphs and harnesses are not committed;
+the writer step commits its own evidence.
 
 **Terms.** A *reading* is a value of an input with the time at which the host took it. A *frame* is
 one execution of the graph; it uses the newest reading of each input. A *gap* is the time between

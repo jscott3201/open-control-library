@@ -26,7 +26,7 @@ PROSE = unique(
     .read_text(encoding="utf8")
     .splitlines()
 )
-ANSWERS_SHA256 = "1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528"
+ANSWERS_SHA256 = "5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0"
 SOFTWARE = OCO + "SoftwareSignal"
 OCCUPIED = BRICK + "Occupied_Mode_Status"
 

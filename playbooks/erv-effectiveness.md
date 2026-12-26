@@ -13,7 +13,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 166–167).
 ## Step 1 — Confirm mode and frost state
 
 1. Confirm the ERV is scheduled to run and both air streams should be moving.
-   Exclude smoke, purge, commissioning, manual test, and maintenance modes.
+   Exclude smoke, purge, free cooling, commissioning, manual test, and
+   maintenance modes.
 2. Read the actual frost-sequence state and compare its configured engagement
    and release settings with OAT. Verify OAT against a second local sensor.
 3. For ERV-0002/0003, command the frost sequence through one safe transition

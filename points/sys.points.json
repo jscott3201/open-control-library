@@ -296,20 +296,15 @@
       "belonging": null,
       "derivation": {
         "function": null,
-        "inputs": [
-          {
-            "ontology": "brick",
-            "name": "Occupancy_Command"
-          }
-        ],
-        "computation": "Read the BAS schedule output (`Occupancy_Command`) or evaluate the configured local schedule at the current time."
+        "inputs": [],
+        "computation": "Evaluate the hours when the space is meant to be in use, which the site enters, at the current time. The schedule that drives the equipment is not a source. Without hours, or with hours that are out of date, the host reports NO_EVAL."
       },
-      "description": "TRUE while current time falls inside the occupied schedule",
+      "description": "TRUE while the space that the fan or the lights serve is meant to be in use",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
       "s223": null,
-      "notes": "The graph has no calendar. Account for time zone, holidays and schedule exceptions."
+      "notes": "The site enters the hours when people are meant to be in the space, cleaning included, in local time with holidays and booked events, and the date until which they hold; the graph has no calendar. Keep them apart from the schedule that drives the fan or the lights, and never copy one into the other: a fan left on a 24-hour schedule is then still seen running outside the hours of use. That is why the derivation names no input point: neither a BAS schedule output nor a controller's mode read-back is this value. A fan or circuit that serves several zones is in use while any of them is. Warm-up, purge, flush, planned lead and run-on are not use. A timed tenant override counts as hours of use until it ends, like a booked event, because the space is in use; an override without an end is a manual hold and counts neither here nor in Demand_Override_Status. Hours that were never entered, that are past their date, or that have no holiday list for the current year are unknown; a site without holidays enters an empty list. Unknown hours are NO_EVAL for SYS-0003, for SYS-0004 and for condition 2 of SYS-0008. Condition 1 of SYS-0008 does not read them: the host feeds FALSE and still judges it. The VAV row of the same name is the schedule that sets a zone's mode; never feed one value to both."
     },
     {
       "name": "On_Off_Status__Lighting_Equipment",
@@ -404,12 +399,12 @@
       },
       "component": null,
       "belonging": null,
-      "description": "TRUE while a demand-based exhaust override (e.g. kitchen hood, restroom call) legitimately holds the fan on",
+      "description": "TRUE while something legitimately holds the exhaust fan on outside the hours of use: demand (e.g. kitchen hood, restroom call), a purge or night flush, a planned start or a run-on",
       "kind": "bool",
       "unit": "bool",
       "qudt_unit": null,
       "s223": null,
-      "notes": "Demand-specific subtype of Overridden_Status. Host exposes the controller's override/demand flag directly."
+      "notes": "Demand-specific subtype of Overridden_Status, but this value is the wider sum that the host forms for SYS-0004: the controller's demand signals, a purge or night flush, a planned start before the hours of use and a run-on after them. The site enters the longest time for the planned start and for the run-on; after that time it no longer holds the value TRUE, however long the fan runs. Do not read these times from the fan's schedule. Without such a bound a lead of 8 hours and a run-on of 6 around 10 hours of use hide a fan that runs for 24 hours. A manual hold in the controller, or its general override flag, does not belong here: a hold that somebody forgot is diagnosis 2 of SYS-0004, and here it would silence it."
     },
     {
       "name": "Valve_Position_Command__Reheat_Valve",

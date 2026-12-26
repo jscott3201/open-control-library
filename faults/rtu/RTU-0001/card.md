@@ -22,8 +22,8 @@ suppresses: []
 suppressed_by: []
 related: [RTU-0002, RTU-0010, RTU-0011, HP-0007]
 playbooks: [rtu-compressor-refrigerant]
-operating_states: "all active modes (any cooling or heating call)"
-preconditions: "The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4560 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 4620 s after a start at any other time without a snapshot, one inside the first sample period included (4560 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The unit must be enabled and calling for cooling or heating: a compressor idle because there is no load produces zero starts, and reporting that as healthy cycling is the opposite of information. comp_status must be bound per compressor — on a two-compressor unit the OR of both statuses hides every start that happens while the other circuit is already running, and undercounts the cycling of each. When any gate is unmet the verdict is NO_EVAL, not healthy."
+operating_states: "all active modes, for as long as the unit is enabled; the end of a call is no gate"
+preconditions: "The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4560 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 4620 s after a start at any other time, one inside the first sample period included (4560 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The unit must be enabled. That is the only state of the unit that the host gates on: the end of a call or of a compressor run belongs to what this rule counts, and a rule that starts fresh at each call never completes its hour. Between two calls the host keeps feeding the rule the live values and the counts and the alarm delay run on. Without a call a quiet result is NO_EVAL: a compressor idle because there is no load produces zero starts, and reporting that as healthy cycling is the opposite of information. An alarm that ends only because the unit went idle is 'not judged since', and cleared only after the rule has been judged without an alarm for 80 min in one call; the minutes of several calls do not add up. When the unit is switched off, the rule starts fresh once it is enabled again. comp_status must be bound per compressor — on a two-compressor unit the OR of both statuses hides every start that happens while the other circuit is already running, and undercounts the cycling of each. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - On_Off_Status__Compressor
 outputs:
@@ -47,7 +47,7 @@ emissions:
   method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:0ba484e0e16cf19e25ee649b4ca964685671c73544643d0f3843add05304309b"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:8c27b76bf8310306e22ad10a09db7d3d"
   mutants: { caught: 5, total: 5 }
 ---
@@ -130,8 +130,8 @@ delays.
    the low-pressure switch does the cycling
 4. Defective run capacitor: the compressor stalls on start and drops out on
    thermal overload
-5. Iced or fouled evaporator coil starving the suction side (RTU-0002 sees the
-   same coil from the airside)
+5. Iced or fouled evaporator coil starving the suction side. RTU-0002 does not
+   detect a blocked coil: low airflow raises the temperature drop it watches
 6. Control board or contactor fault chattering the compressor output
 
 ## Energy Impact
@@ -273,6 +273,6 @@ playbook — thermostat differential, then charge, then the run capacitor —
 confirming resolution at fewer than 6 starts/hr with a 5-minute minimum on-time
 over 48 hours. The one remote check worth doing before the truck roll is
 diagnosis 1: if the cooling call is satisfied within a minute or two of every
-start, widen the differential. Firing together with RTU-0002 points at the
-coil rather than the controls (diagnosis 5); firing alone points at the
-differential or the charge.
+start, widen the differential. RTU-0002 reports low cooling capacity only after
+an unbroken hour of cooling, so its silence says nothing about a unit whose only
+compressor cycles.

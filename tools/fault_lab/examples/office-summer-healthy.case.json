@@ -1,0 +1,34 @@
+{
+  "schema": "ocl/fault-case/v1",
+  "id": "office-summer-healthy",
+  "title": "Healthy summer day",
+  "source": {
+    "kind": "simulated",
+    "plant": "boptest/multizone_office_simple_air",
+    "plant_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "weather": "USA_IL_Chicago-OHare TMY3",
+    "warmup_s": 172800
+  },
+  "clock": {
+    "start": "2027-07-13T00:00:00",
+    "timezone": "America/Chicago",
+    "duration_s": 86400,
+    "step_s": 60
+  },
+  "equipment": [
+    {
+      "id": "ahu1",
+      "class": "brick:Air_Handling_Unit",
+      "serves": [
+        "floor-2"
+      ],
+      "facts": {
+        "design_min_oa_fraction": {
+          "value": 0.3,
+          "unit": "1"
+        }
+      }
+    }
+  ],
+  "faults": []
+}

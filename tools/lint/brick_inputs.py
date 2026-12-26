@@ -126,11 +126,13 @@ SITE.add(("tower", "Outside_Air_Wet_Bulb_Temperature_Sensor"))
 NO_INPUTS = {
     ("ahu", "SoftwareSignal__local_day"),
     ("fcu", "Operating_Mode_Status"),
+    # The site enters these hours. An input point here would name the schedule that
+    # drives the equipment, and a wrong schedule would then hide itself (#364).
+    ("sys", "Occupied_Mode_Status"),
 }
 HOST = NO_INPUTS | {
     ("ahu", "SoftwareSignal__sample_ok"),
     ("sys", "Sensor__virtual"),
-    ("sys", "Occupied_Mode_Status"),
     ("vav", "Occupied_Mode_Status"),
     ("tower", "Outside_Air_Wet_Bulb_Temperature_Sensor"),
     *((f, "Thermal_Power_Sensor") for f in ("hp", "hw", "hx")),

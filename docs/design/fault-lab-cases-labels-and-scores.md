@@ -43,7 +43,7 @@ A **runner** steps a plant, or reads a recording, and writes a trace. The last c
 | `clock.start`, `timezone` | local `YYYY-MM-DDTHH:MM:SS` without an offset, and an IANA zone in which it exists exactly once | yes | `cannot-run-clock` |
 | `clock.duration_s`, `step_s` | s; the first is a multiple of the second | yes | `cannot-run-clock`; it never resamples |
 | `equipment[].id`, `class` | as `id`; `brick:` or `oco:` and the class name. One item or more | yes | `plant-mismatch` |
-| `equipment[].serves`, `facts.<name>` | names of areas; design values, each with `value` (number or Boolean) and `unit` | no | passed on; the plant is not changed |
+| `equipment[].serves`, `facts.<name>` | names of areas; design values, each in one of the three forms below | no | passed on; the plant is not changed |
 | `faults` | list, [section 2](#2-faults); may be empty | yes | `cannot-apply` |
 | `readings.seed`, `changes[]` | integer; `point`, `unit`, and `noise_sd` (0 or more), `offset` or both | no; simulated only | `cannot-apply` |
 | `context` | list, [section 3](#3-context) | no | passed on; the plant never reads it |
@@ -52,6 +52,15 @@ A **runner** steps a plant, or reads a recording, and writes a trace. The last c
 `readings` is normal sensor error, on healthy and faulty units alike: independent normal noise in each frame and a
 constant offset, over the whole case, only in what the recorder writes. It is no fault and gets no label.
 `readings.seed` is for this noise only. The same case gives the same bytes twice.
+
+**A fact** is the unit's real value, in the first of these forms that is possible. The [note on dataset
+results](results-from-public-fault-datasets.md#1-the-record) says how a gate entry reads each one.
+
+| Form | Fields | Unit |
+| --- | --- | --- |
+| a point that holds the value | `point`: its dictionary name | that of the dictionary, so the fact has none and the point must be in one |
+| a table over the readings of a point | `by`: the point; `table`: two or more rows `[reading, value]` with rising readings | `by_unit` for the readings, `unit` for the values |
+| one value | `value`: a number, or `true` or `false` with the unit `bool` | `unit` |
 
 A case that is meant for day scores starts at local midnight and covers whole days.
 
@@ -139,7 +148,8 @@ A point that no dictionary holds takes its Brick class name.
   `<unit>/h` for any of these. For the design values of CHW-0001, HP-0001 and HW-0002 it also has `kW/ton`, `kW/ton per
   °C`, `kW/ton per %`, `1/°C` and `1/%`. Any other is refused, and nothing is converted. Two spellings of the point
   dictionaries are not in it. `degC` is written `°C`. `varies`, which five sensor points have, is no unit, so the case
-  gives the unit of the real sensor.
+  gives the unit of the real sensor. Where a dictionary has the point, a value has the dictionary's unit, and a
+  difference has it too, or `K` for a temperature.
 
 **The refusal rule.** Before its first step a runner checks every fault and reading change against what its plant can
 do. If one does not fit, it writes no trace and stops with `cannot-apply`, the fault's id, part and kind, and the
@@ -658,39 +668,42 @@ Eight changes to these cases test the other paths:
 
 | Step | What it needs from this note |
 | --- | --- |
-| [#395](https://github.com/jscott3201/open-control-library/issues/395) schemas and reader | Sections 1 to 4 and 9, and the bounds and errors below. It also adds the identifiers to `SCHEMA.md`, and its test command to the gate by standing rule 9 |
+| [#395](https://github.com/jscott3201/open-control-library/issues/395) schemas and reader | Built in `tools/fault_lab/`: sections 1 to 4, the cases of section 9 as `examples/`, and the bounds and errors below |
 | [#396](https://github.com/jscott3201/open-control-library/issues/396) measured air handler sets | `recorded` cases, basis `dataset`, the trace, the refusal of sealed days. The measured sets are one multi-zone unit (`MZVAV-2-1.csv`) and two single zone units (`SZCAV.csv`, `SZVAV.csv`). Three days of the first are `unknown`, because its fault column and the inventory disagree. #396 names them. `MZVAV-2-2.csv` is a simulation, as page 12 of the [source's inventory](https://data.openei.org/submissions/910) says, so its cases carry `measured: false`. Two source files with one digest are refused; many days may come from one file |
 | [#397](https://github.com/jscott3201/open-control-library/issues/397) scorer | Sections 5 and 6, and the figures of section 9 as tests |
 | [#398](https://github.com/jscott3201/open-control-library/issues/398) EnergyPlus, [#399](https://github.com/jscott3201/open-control-library/issues/399) office model | Sections 1 and 2: sizes, the refusal rule, `readings`, the trace. #399 takes the command column in front of the override |
 | [#400](https://github.com/jscott3201/open-control-library/issues/400) runbook, [#401](https://github.com/jscott3201/open-control-library/issues/401) first run | Sections 4, 7 and 8, then all of it. The first run claims no sealed result |
 
-**A case file comes from outside.** The reader opens only paths given on the command line. It never opens or fetches a
-plant, dataset or weather name. It checks the size, then parses, then checks the schema, then the rules across fields
-and files. At the first error it stops with a name, the JSON Pointer of the field and what was expected.
+**A case file comes from outside.** The reader opens the file it is given and none that the file names. It never opens
+or fetches a plant, dataset or weather name. For units it reads the library's point dictionaries, and for `clock` the
+time zone data of the machine. It checks the size, then the nesting, then parses, then checks the schema and the rules
+across fields and files. At the first error it stops with a name, the JSON Pointer of the field and what was expected. A
+field that is missing has the pointer it would have.
 
 | Bounded | Limit |
 | --- | --- |
 | each file; nesting | 1 MiB; 8 levels |
-| `equipment`, `faults`; `serves`, `facts` of one item; `readings.changes`; `context`, `judgements`; label intervals | 64 each; 64 each; 256; 1,000 each; 4,096 |
-| ids, names and roles; sentences; any other string | 64; 500; 200 characters |
+| `equipment`, `faults`; `serves`, `facts` of one item; rows of a fact's table, `labelled_by`; `readings.changes`; `context`, `judgements`; label intervals | 64 each; 64 each; 64 each; 256; 1,000 each; 4,096 |
+| ids, names, keys and roles; sentences; any other string | 64; 500; 200 characters |
 | `duration_s`, `warmup_s`; `step_s`; frames in a case | 366 days; 1 to 3,600 s; 600,000 |
 | a trace and its replay report | those of `oce replay` at the pin; a report above 32 MiB is `report-too-large` and fails the run |
 | context times, `until_s` and `ends_s`; each `seed`; any other number | within 3,650 days of the start; 0 to 4,294,967,295; finite, at most 10⁹ in size |
+| a size that is a position or a share; one that is a time, a gain or noise | 0 to 100 %; 0 or more |
 
 | Error | A test proves that this is refused |
 | --- | --- |
-| `file-too-large`, `too-many`, `not-json` | 1 MiB and one byte, before parsing; 65 faults; broken text, a key given twice, `NaN`, nine levels |
-| `wrong-schema`, `unknown-field`, `missing-field` | another `schema`; `expected_alarms`; a context line without `known_from_s`, a recorded fault with neither `size` nor `stated_as` |
-| `not-allowed` | a known field in the wrong place: `readings`, `source.seed` or `warmup_s` in a recorded case, `stated_as` in a simulated one, a `size` on `frozen`, `form` on `stuck`, `area` on a note, `occupied` on a booking |
+| `cannot-read`, `file-too-large`, `too-many`, `not-json` | a path with no file, a pipe, which is not waited for; 1 MiB and one byte, before parsing; 65 faults, 600,001 frames; broken text, a key given twice, `NaN`, nine levels |
+| `wrong-schema`, `unknown-field`, `missing-field` | another `schema`; `expected_alarms`, a key of 65 characters, with the pointer of the object that holds it; a context line without `known_from_s`, a recorded fault with neither `size` nor `stated_as` |
+| `not-allowed` | a known field in the wrong place: `readings`, `source.seed` or `warmup_s` in a recorded case, `stated_as` in a simulated one, a `size` on `frozen`, `form` on `stuck`, `area` on a note, `occupied` on a booking, `unit` on a fact that is a point |
 | `plant-identity` | a simulated case with both `plant_digest` and `plant_version`, and one with neither |
 | `label-in-case` | `fault`, `state`, `basis`, `symptom` or `judgements` as a key anywhere in a case file |
-| `names-a-rule`, `names-a-person` | a rule id such as `AHU-0021` in any string of a case; `by: jane_doe`, and any other role that is not in the list |
-| `no-place-to-act` | a fault without `part` or `acts_on`, a simulated sensor fault without `seen_by`, `bias` on an actuator, equipment that is not listed |
-| `overlapping-faults` | two faults on one part of one equipment item at the same time |
+| `names-a-rule`, `names-a-person` | a rule id such as `AHU-0021` in any string of a case, also with a space, an underscore or another hyphen; `by: jane_doe`, and any other role that is not in the list |
+| `no-place-to-act` | a fault without `part` or `acts_on`, a simulated sensor fault without `seen_by`, `bias` on an actuator, `wrong_state` on a temperature, equipment that is not listed |
+| `overlapping-faults` | two faults on one part of one equipment item at the same time, also a dropout of `all_points` and a fault on one of the sensors |
 | `missing-unit`, `unknown-unit` | a size, fact, reading change or fix without `unit`; `parsec`, `degC`, `varies` |
-| `bad-value`, `bad-interval` | a dropout without `form`, noise without `seed`, a digest of 63 digits, the text `release` as the value of a fix, `0` with the unit `bool`; an end at or before the start, a fault outside the case, a fix withdrawn before it is offered, `ends_s` at `offered_from_s` |
-| `duplicate-id`, `unknown-reference` | two faults `f1`; `replaces` with a line that does not exist or was not known earlier |
-| `digest-mismatch`, `label-conflict` | a case with one changed byte; overlapping intervals, `present` without `faults`, a symptom without figures, `injected` on a recording |
+| `bad-value`, `bad-interval` | a dropout without `form`, noise without `seed`, a digest of 63 digits, the text `release` as the value of a fix, `0` with the unit `bool`, a position in kW, a local start that does not exist or comes twice; an end at or before the start, a fault outside the case, a fix withdrawn before it is offered, `ends_s` at `offered_from_s` |
+| `duplicate-id`, `unknown-reference` | two faults `f1`, two reading changes for one point; `replaces` with a line that does not exist or was not known earlier, a fact with a point that no dictionary has |
+| `digest-mismatch`, `label-conflict` | a case with one changed byte; overlapping intervals, `present` without `faults`, `present` that starts after its fault, a symptom without figures, `injected` on a recording |
 | `judgement-conflict` | `ask` without `ask_for`, a fix judged while none is on offer, two answers to one question at one time, `agreed` with one reviewer or with one reviewer and `model-1` |
 | `plant-mismatch`, `cannot-run-clock`, `cannot-apply` | by a runner: another model file, a weather file without a digest; a day outside the recording; a stuck damper in EnergyPlus, `hunting` on a point that two loops control. No trace is left behind |
 | (accepted) | every worked case loads; a hold without `occupied` reads "not stated"; `late-team-left` and `late-team-stays` give the same view at 13,199 s and different ones at 13,200 s |

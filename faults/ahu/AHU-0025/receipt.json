@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:0748c8c972692f529a288b09899271e5f32e41721cfafdd8a7c7dc59f2a4cd25",
-          "digest": "fnv1a128:381239b366721286b5a88f3455a49bdb",
+          "digest": "fnv1a128:cfe46edf94c8f2cc1acc145050f00684",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:864cb3ba690f4f0da15a6b1c9aa03e3771852c1d5fd02af9d37d6d045ff088e4",
-          "digest": "fnv1a128:c107dc267a60b07e506503b5129933db",
+          "digest": "fnv1a128:30a93791b508b3e9a63979f679a47640",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -41,7 +41,7 @@
         },
         {
           "content_id": "oce:canon1:ae8f0717fd7639918f5bec9907b6ac5cd18aac895fb4c41464182986cacfcbfd",
-          "digest": "fnv1a128:2236968f022599607336c57a91e9f7ed",
+          "digest": "fnv1a128:9a0b73fbdbbfe98c284a2c8230bde912",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -56,7 +56,7 @@
         },
         {
           "content_id": "oce:canon1:cdf80cb31ba880b194cdf3709b2ae1cc66c220e12a7988424c8afdea22c173cc",
-          "digest": "fnv1a128:621fac815f3e7e7b293b4bfd1d9b5e1b",
+          "digest": "fnv1a128:44a532733fcf81711bb73cd3a464bff0",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -71,7 +71,7 @@
         },
         {
           "content_id": "oce:canon1:3ce7b4e2c3e74d98e0fc31a07a0068e77ed1a995e8fbb4df138afe9ee138d5b8",
-          "digest": "fnv1a128:8ac6437727f9e38d9969ce13e0851879",
+          "digest": "fnv1a128:62ad11ea1733a7a86f992b9829e1fc4c",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -86,7 +86,7 @@
         },
         {
           "content_id": "oce:canon1:a52af74e4468c25c29359ea9a2b46ab4533e8119e33d5564d33bca244d184b64",
-          "digest": "fnv1a128:ed57f183cf4c7091c207c32a12ac37fc",
+          "digest": "fnv1a128:35bcfd6e84f581803b2cfe70c1dc59d3",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -106,6 +106,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -122,11 +129,19 @@
         },
         "name": "normal_heating_in_winter",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -143,11 +158,19 @@
         },
         "name": "heating_when_warm",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -164,11 +187,19 @@
         },
         "name": "cooling_when_cold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -185,11 +216,19 @@
         },
         "name": "normal_cooling_in_summer",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -206,11 +245,19 @@
         },
         "name": "valve_exactly_at_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -227,11 +274,19 @@
         },
         "name": "oat_at_heating_lockout_then_above",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -248,11 +303,19 @@
         },
         "name": "oat_at_cooling_lockout",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -269,11 +332,19 @@
         },
         "name": "warm_spell_clears_before_delay",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -290,11 +361,19 @@
         },
         "name": "valve_cycle_resets_persistence",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -311,6 +390,7 @@
         },
         "name": "cooling_at_the_open_command_limit_does_not_violate_lockout",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -318,6 +398,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 610,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 610,
@@ -343,10 +428,14 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:e84897a38d45a0fb8177c4adf22d887a01998265e9d680a503acd183f8cd5233",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:9dc15e12efce74440574d9ed7a55e8f6",
+  "receipt_id": "receipt:fnv1a128:6ebca18fe2f680a788799d4f19d90cb5",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:8718b475fa75a16b30500ca781ec7411",
   "timings": {

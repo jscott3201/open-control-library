@@ -23,7 +23,7 @@ suppressed_by: []
 related: [HP-0003, HP-0004, HP-0001, HP-0007]
 playbooks: [heat-pump-faults]
 operating_states: "cooling, compressor running and settled — the source's direction chart is cooling-mode only (see Deviations)"
-preconditions: "The compressor must be running and must have held its current capacity for at least 15 min: the source's own steady-state detector needed 6-15 min after a start before its features settled, and a unit still pulling down shows deviations on physics rather than on fault. Defrost must be excluded, not merely tolerated — a defrost cycle reverses the circuit deliberately and scrambles every refrigerant-side temperature this rule reads, so the host gates on defrost_status. The four nominals are commissioning values, not library constants; until the host has written them from this unit's own no-fault operation at the condition the instance runs in, the rule is comparing against the source rig's numbers and means nothing (see Deviations). Nothing in the rule cross-checks its inputs: a drifted discharge sensor, or a P-T lookup configured for the wrong refrigerant, moves a conjunct on its own. TXV evaluability is signalled in-rule by yTxvOk; when it is false the verdict is NO_EVAL, not healthy."
+preconditions: "The compressor must be running and must have held its current capacity for at least 15 min: the source's own steady-state detector needed 6-15 min after a start before its features settled, and a unit still pulling down shows deviations on physics rather than on fault. During these 15 min after a start or a change of capacity the host reports NO_EVAL but keeps feeding the graph, so that the alarm delay runs on. A settling time that is too short gives false alarms. Running on finds the fault more often than a fresh start, but not every time. After every other gate, such as a compressor stop, a defrost or a missing reading, the rule starts fresh. Defrost must be excluded, not merely tolerated — a defrost cycle reverses the circuit deliberately and scrambles every refrigerant-side temperature this rule reads, so the host gates on defrost_status. The four nominals are commissioning values, not library constants; until the host has written them from this unit's own no-fault operation at the condition the instance runs in, the rule is comparing against the source rig's numbers and means nothing (see Deviations). Nothing in the rule cross-checks its inputs: a drifted discharge sensor, or a P-T lookup configured for the wrong refrigerant, moves a conjunct on its own. TXV evaluability is signalled in-rule by yTxvOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
   - Evaporating_Refrigerant_Saturation_Temperature
   - Condensing_Refrigerant_Saturation_Temperature
@@ -95,7 +95,7 @@ emissions:
   method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:c187eb2e63e97498b158ff35438f4fcc8d50498aa4a143c573dd7e18387ee09a"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:90e172af4a2e7f0980ce3c191dcee5f8"
   mutants: { caught: 3, total: 3 }
 ---

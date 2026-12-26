@@ -3586,7 +3586,7 @@
     },
     {
       "name": "hunting_stops_before_delay",
-      "description": "Transient: 22 minutes of hard hunting (+/-10%, 4-minute period) starting at t=3600 s, after the start-up wait, then the damper settles. The eleventh crossing at t=4800 s lifts the count over the threshold; the count falls back to exactly 10 at t=5520 s, when the first two of its twelve crossings have left the trailing window. Both tests hold for 720 s against a 900 s alarm_delay, so one disturbance rejection does not report.",
+      "description": "Transient: 22 minutes of hard hunting (+/-10%, 4-minute period) starting at t=3600 s, after the start-up wait, then the damper settles. The eleventh crossing, at t=4800 s, lifts the count over the threshold from t=4860 s on; the count falls back to exactly 10 at t=5580 s, when the first two of its twelve crossings have left the trailing window. Both tests hold for 720 s against a 900 s alarm_delay, so one disturbance rejection does not report.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -3654,7 +3654,7 @@
     },
     {
       "name": "recovery_clears",
-      "description": "Recovery: the same hunting starts at t=3600 s and runs for 90 minutes before a technician retunes the loop at t=9000 s. The eleventh crossing at t=4800 s starts the delay and yFault asserts at t=5700 s. It clears at t=9600 s, 600 s after the last swing, when only ten crossings are left in the trailing window. Neither statistic drops when the hunting stops; both decay across the trailing window, and here the count reaches its threshold first (mad is still 6.8 at that time).",
+      "description": "Recovery: the same hunting starts at t=3600 s and runs for 90 minutes before a technician retunes the loop at t=9000 s. The eleventh crossing, at t=4800 s, is in the count from t=4860 s on. That starts the delay, and yFault asserts at t=5760 s. It clears at t=9660 s, 660 s after the last swing, when only ten crossings are left in the trailing window. Neither statistic drops when the hunting stops; both decay across the trailing window, and here the count reaches its threshold first (mad is still 6.7 at that time).",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {
@@ -4670,7 +4670,7 @@
     },
     {
       "name": "the_eleventh_crossing_starts_the_full_hunting_delay",
-      "description": "The damper stays at zero for an hour, then alternates between 96 and 0 each minute. The first crossing is at 3600 s, after the start-up wait; the eleventh at 4200 s exceeds ten. By then MAD is above 16, far over its limit of 5. Sustained hunting needs another 900 s and is due at 5100 s: clear at 5040 s, alarming by 5160 s.",
+      "description": "The damper stays at zero for an hour, then alternates between 96 and 0 each minute. The first crossing is at 3600 s, after the start-up wait; the eleventh, at 4200 s, takes the count past ten from 4260 s on. By then MAD is 19, far over its limit of 5. Sustained hunting needs another 900 s and is due at 5160 s: clear at 5040 s, alarming at 5160 s.",
       "inputs": {
         "Damper_Position_Sensor__Damper": [
           {

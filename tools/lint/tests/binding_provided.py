@@ -1,8 +1,7 @@
 """Requests with a row in the `provided` table. No dependency on private answers.
 
-Each case is complete and frozen: subject, sources, host facts and index. The pinned Engine does
-not read the table, so none of them is qualified on an Engine yet (fixture README, "Provided
-controls"). They are never projected.
+Each case is complete and frozen: subject, sources, host facts and index (fixture README,
+"Provided controls").
 """
 
 from tools.lint.tests.binding_index import INDEX_SHA256
@@ -33,7 +32,7 @@ NOTATION = list(rows("provided.txt"))
 SUBJECTS = unique((k, parts) for tag, k, *parts in NOTATION if tag == "subject")
 CASES = unique((k, parts) for tag, k, *parts in NOTATION if tag == "case")
 BUNDLE = "SYN-PROVIDED"
-REQUESTS_SHA256 = "78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216"
+REQUESTS_SHA256 = "8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6"
 
 
 def subject_file(case):

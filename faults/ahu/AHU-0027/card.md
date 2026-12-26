@@ -50,7 +50,7 @@ emissions:
   method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:82f0135075d85ff9bfca5e4f09ecb8d70e33f567b9fc4715b795fa127f1b9c85"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:bda5753ee7739f140d4b21505d759168"
   mutants: { caught: 3, total: 3 }
 ---
@@ -122,9 +122,9 @@ damper can drive both. No magnitude range until the point is known.
   semantics would have to be specified and trusted. What is implemented — continuous
   observed override, a sampled release resets — matches the reference's intent for a
   stale override.
-- The trade-off is that the duration does not survive a controller restart:
-  with `delayOnInit = true` an override already active for a week re-times from
-  the restart and alarms 25 h later. That is the conservative direction; a host
+- The trade-off is that the duration does not survive a fresh start:
+  with `delayOnInit = true` an override already active for a week is timed from
+  that start and alarms 25 h later. That is the conservative direction; a host
   keeping its own override history can raise the fault sooner.
 - Two delays instead of one: the reference's `AlarmDelay` is separate from
   `max_override_duration`, so we keep both parameters independently tunable
@@ -163,9 +163,10 @@ binding. An equipment-wide OR is not commissionable — successive overrides on
 different points are separate instances/timers (role split pending GitHub
 #123).
 
-**State.** A release resets the in-graph timer; a data outage withholds the
-verdict and the override re-times in full on recovery (duration does not
-survive outage/restart). Invalid samples are not fed and break continuity
-(timers restart on recovery); rebinding starts a new instance.
+**State.** A release resets the in-graph timer. A data outage withholds the
+verdict, and the override is timed in full again on recovery: invalid samples are
+not fed and break continuity. A fresh start also times the override in full again;
+a host that restores the state without a missed frame may go on, under the
+conditions in `SCHEMA.md` on `delayOnInit`. Rebinding starts a new instance.
 
 **Verdict.** FAULT only for one point's continuous commissioned override.

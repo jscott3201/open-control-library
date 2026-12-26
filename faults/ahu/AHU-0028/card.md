@@ -68,7 +68,7 @@ validation:
     failures: 0
 verified:
   content_id: "oce:canon1:c4a20007293727dc706550fff05c3c2dfb295ede2966ec5926d94c1338953f10"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:7afafe6d2c625a8d1c5b3f056c8ab9a3"
   mutants: { caught: 4, total: 4 }
 ---
@@ -78,10 +78,11 @@ verified:
 Mixed air is a blend of outdoor and return air, so its temperature must lie
 between the two source temperatures. When MAT falls outside the OAT–RAT
 envelope by more than combined sensor accuracy, the physics has been violated
-and one of three things is wrong: a temperature sensor is out of calibration,
-the MAT sensor is reading a stratified or sun-struck slice of the plenum rather
-than the mixture, or the mixing box itself is short-circuiting. This is APAR
-Rule 1 (Schein et al. 2006), the sanity check every mixed-air diagnostic is
+and a reading is wrong: a temperature sensor is out of calibration or failed, or the
+sun or a coil nearby warms the MAT sensor. Stratified or unmixed air is not the
+reason, because each part of it still lies between the two source temperatures. Nor is
+any position of a damper, although the rule has its name from the reference. This is
+APAR Rule 1 (Schein et al. 2006), the sanity check every mixed-air diagnostic is
 built on — a member of cluster CLU-09 (Sensor Integrity Failure), whose trigger is SYS-0005 and the
 library's first use of the suppression mechanism, since the rules that judge a
 coil, a damper or the outdoor-air fraction from MAT are running on data known to
@@ -118,10 +119,12 @@ combined sensor-accuracy allowance and not a mixing-quality threshold.
 1. MAT sensor out of calibration or failed
 2. OAT sensor out of calibration
 3. RAT sensor out of calibration
-4. MAT sensor in a poor location — plenum stratification or solar gain on the
-   sensor rather than the mixed stream
-5. Mixing box short-circuiting: OA bypassing the mix and striking the sensor
-   directly
+4. MAT sensor in a poor location — solar gain, or radiant heat from a coil nearby, so
+   that it reads high
+
+A stratified plenum and outdoor air that strikes the sensor unmixed are not on this
+list. They make MAT a poor measure of the mixture, but it stays inside the envelope and
+this rule stays silent.
 
 ## Energy Impact
 

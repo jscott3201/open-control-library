@@ -148,7 +148,7 @@
 142 Leaving_Hot_Water_Flow_Sensor - L/s -
 143 o:Max_Cooling_Valve_Commanded_Position - % commands
 144 o:Max_Heating_Valve_Commanded_Position - % commands
-145 Occupied_Mode_Status - bool schedule
+145 Occupied_Mode_Status - bool hours
 146 On_Off_Status =Lighting_Equipment bool -
 147 Fan_On_Off_Status =Exhaust_Fan bool -
 148 Fan_On_Off_Status +Supply_Fan bool -

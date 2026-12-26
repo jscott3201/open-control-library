@@ -61,7 +61,7 @@ validation:
     notes: "This run measured the rule at its earlier threshold of 4.1623 °C, on simulated sensors without error; 2.1623 °C has not been swept"
 verified:
   content_id: "oce:canon1:2524307b1061bd45b71921939dc5df00ced4ec367271b9b6e198455a1a97841b"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:b3a3365cd865aa207f9dfb6db7c5b6f5"
   mutants: { caught: 5, total: 5 }
 ---

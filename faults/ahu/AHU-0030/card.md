@@ -73,7 +73,7 @@ emissions:
   method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:8fcc18efc0be79fee365a44d1f18e020ffa89c0f0343eb08e5fbc5bbc51e5eb0"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:091be9fd6f32f47483ef6a7f34545886"
   mutants: { caught: 6, total: 6 }
 ---
@@ -203,9 +203,12 @@ FC-055 leaves its scope to the host, the excess margin is 0.15 against FC-055's
 sign is known. Deploying both is not redundant — this one alarms earlier in
 winter with a sharper cost estimate, FC-055 watches the rest of the year.
 
-Verify AHU-0028 is clear before acting: a MAT sensor reading 3 °C low in
-−5 °C weather manufactures this fault out of nothing, which is why the
-reference names it a prerequisite. If the fraction is genuinely high, command
+Check the MAT sensor before acting. A clear AHU-0028, which the reference names a
+prerequisite, does not prove it right: that rule finds only a reading outside the
+outdoor and return temperatures. At −5 °C outdoors and 22 °C return air, a MAT sensor
+reading 3 °C low adds 0.11 to the fraction. A unit at its design minimum of 0.15 stays
+silent, but from a true fraction of about 0.19 the rule alarms although the limit is
+0.30, and AHU-0028 stays silent throughout. If the fraction is genuinely high, command
 the OA damper to minimum and watch MAT. It should climb toward return
 temperature within minutes; if it does not, the problem is mechanical and the
 [economizer-failure](../../../playbooks/economizer-failure.md) playbook's

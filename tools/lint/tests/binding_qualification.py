@@ -1,8 +1,6 @@
 """Compare pinned offline binding with the independently frozen Library answers.
 
-The pinned Engine does not read the `provided` table. It gets each request without its empty
-table (`binding_projection.py`). The controls whose table has rows are not qualified here, and
-`check_table_unread` fails as soon as the pinned Engine reads the table.
+The Engine gets the frozen bytes of every request as they are.
 """
 
 import json
@@ -27,17 +25,11 @@ from tools.lint.tests.binding_literals import (
     unique,
 )
 from tools.lint.tests.binding_private_provided import (
-    DECISIONS,
     REFUSALS,
     frozen_provided_answers,
 )
 from tools.lint.tests.binding_private_sites import frozen_answers
 from tools.lint.tests.binding_private_synthetic import synthetic_result
-from tools.lint.tests.binding_projection import (
-    ENGINE_READS_SHA256,
-    engine_request,
-    engine_requests,
-)
 from tools.lint.tests.binding_provided import frozen_provided, subject_file
 from tools.lint.tests.binding_sites import REQUESTS_SHA256, frozen_requests
 from tools.lint.tests.binding_synthetic import CASES
@@ -45,12 +37,14 @@ from tools.lint.tests.binding_traversal import engine_tests
 from tools.lint.tests.test_binding_evidence import compare
 
 TOTALS = {
-    # scenarios, decisions, determinate, insufficient, incompatible, ambiguous, plans
-    "fault": (141, 375, 202, 173, 0, 0, 45),
-    "routine": (2, 9, 0, 9, 0, 0, 0),
-    "site controls": (22, 74, 39, 26, 7, 2, 2),
-    "detached controls": (88, 115, 27, 41, 47, 0, 20),
+    # scenarios, decisions, determinate, provided, insufficient, incompatible, ambiguous, plans
+    "fault": (141, 375, 201, 0, 174, 0, 0, 45),
+    "routine": (2, 9, 0, 0, 9, 0, 0, 0),
+    "site controls": (22, 74, 39, 0, 26, 7, 2, 2),
+    "detached controls": (88, 115, 27, 0, 41, 47, 0, 20),
+    "provided controls": (28, 29, 1, 5, 11, 12, 0, 5),
 }
+REFUSED = {"malformed": 6, "duplicate": 6, "unknown": 1, "dangling": 1}
 
 RESOLVED = ("determinate", "provided")
 
@@ -113,23 +107,6 @@ def check_cli(process, expected=None, *, error=None):
     return report.get("result")
 
 
-def check_table_unread(process, name):
-    """Require the one answer of a reader that does not know the `provided` table.
-
-    Any other answer means that `ENGINE_PIN` reached an Engine that reads it. The projection and
-    the list of unqualified controls must then go, whatever that answer is.
-    """
-    try:
-        check_cli(process, error=("invalid-request", "unknown"))
-    except ValueError as exc:
-        raise ValueError(
-            f"{name}: the pinned Engine no longer refuses the provided table as unknown. Send "
-            "the frozen requests as they are, qualify the provided controls on the Engine and "
-            "delete binding_projection.py (fixture README, "
-            "'The `provided` table and the pinned Engine')"
-        ) from exc
-
-
 def permute(raw):
     request = json.loads(raw)
     for rows in [request["triples"], *request["host"].values(), request["proposals"]]:
@@ -151,11 +128,13 @@ def invalid_controls(scratch, raw, subject, index):
         check_cli(
             invoke(scratch, data, subject, supplied), error=("invalid-request", detail)
         )
-    request["host"]["methods"].clear()
-    check_cli(
-        invoke(scratch, encoded(request), subject, index),
-        error=("invalid-request", "dangling"),
-    )
+    untabled = {k: v for k, v in request["host"].items() if k != "provided"}
+    methodless = dict(request["host"], methods=[])
+    for host, detail in ((untabled, "malformed"), (methodless, "dangling")):
+        check_cli(
+            invoke(scratch, encoded(dict(request, host=host)), subject, index),
+            error=("invalid-request", detail),
+        )
 
 
 def enum_reports(output):
@@ -195,6 +174,7 @@ def summary(groups):
             len(reports),
             counts.total(),
             counts["determinate"],
+            counts["provided"],
             counts["insufficient"],
             counts["incompatible"],
             counts["ambiguous"],
@@ -206,38 +186,41 @@ def summary(groups):
             (
                 "bind "
                 + label
-                + ": {} cases, {} inputs: {} determinate, {} insufficient, "
+                + ": {} cases, {} inputs: {} determinate, {} provided, {} insufficient, "
                 "{} incompatible, {} ambiguous; {} eligible plans"
             ).format(*observed)
         )
     return "\n".join(lines) + "\n"
 
 
-def unqualified(scratch, commit, index):
-    """Show that the pinned Engine answers no request with the table, empty or not.
-
-    The subjects of the `provided` controls are checked all the same: fresh emission, committed
-    bytes and required inputs.
-    """
-    key = ("AHU-0031", "base")
-    raw = frozen_requests(index.read_bytes())[key]
-    subject = ROOT / "faults/ahu/AHU-0031/graph.cxf.jsonld"
-    check_table_unread(invoke(scratch, raw, subject, index), key)
+def provided_controls(scratch, commit, index):
+    """Return the Engine's results for the `provided` controls, and the refusals by detail."""
     requests = frozen_provided()
-    frozen_provided_answers(requests)
-    checked = set()
+    answers = frozen_provided_answers(requests)
+    reports, refused, checked = [], Counter(), set()
     for case, raw in requests.items():
-        subject = subject_file(case)
-        if subject not in checked:
-            committed_subject(subject.name.removesuffix(".cxf.jsonld"), commit, scratch)
-            inventory(subject, json.loads(raw))
-            checked.add(subject)
-        check_table_unread(invoke(scratch, raw, subject, index), case)
-    return (
-        f"bind provided controls: {len(requests)} cases NOT YET QUALIFIED ON AN ENGINE: the "
-        f"pinned Engine refuses the table; {len(DECISIONS)} results and {len(REFUSALS)} "
-        "request refusals are checked against the exchange document only\n"
-    )
+        try:
+            subject = subject_file(case)
+            if subject not in checked:
+                stem = subject.name.removesuffix(".cxf.jsonld")
+                committed_subject(stem, commit, scratch)
+                inventory(subject, json.loads(raw))
+                checked.add(subject)
+            for data in (raw, permute(raw)):
+                process = invoke(scratch, data, subject, index)
+                if case in REFUSALS:
+                    check_cli(process, error=("invalid-request", REFUSALS[case]))
+                else:
+                    result = check_cli(process, answers[case]["result"])
+            if case in REFUSALS:
+                refused[REFUSALS[case]] += 1
+            else:
+                reports.append(result)
+        except Exception as exc:
+            raise ValueError(f"{case}: {exc}") from exc
+    if refused != REFUSED:
+        raise ValueError(f"provided controls refused: {refused} != {REFUSED}")
+    return reports, refused
 
 
 def prove(scratch):
@@ -250,14 +233,13 @@ def prove(scratch):
     )
     if (
         digest(listing.encode())
-        != "cb6afa5ef6b0edd2b4218853d23b9d05116ec8bb5bdb833601a2be31e60f6b1d"
+        != "f34785460f2ea53b950a93b99df7ca4e7d747ae30ff5d219aa5d5f956cc5224b"
     ):
         raise ValueError("binding fixture bytes differ from the independent freeze")
     index = scratch / "equipment.json"
     index.write_bytes(pinned_equipment())
     requests = frozen_requests(index.read_bytes())
     answers = frozen_answers(requests)
-    reads = engine_requests(requests)
     registry = unique((r["id"], r) for r in read_json("registry.json")["bundles"])
     if {b for b, s in requests if s == "base"} != registry.keys():
         raise ValueError("baseline coverage differs")
@@ -266,12 +248,9 @@ def prove(scratch):
     ).strip()
     groups = {label: [] for label in TOTALS}
     verified = {}
-    # First, so that a pin that reads the table reports that and not a wrong projection.
-    pending = unqualified(scratch, commit, index)
     enums = native()
 
     def wire(subject, raw, expected):
-        # `raw` is what the Engine reads: a projection, never the frozen bytes.
         if digest(subject.read_bytes()) != json.loads(raw)["cxf_sha256"]:
             raise ValueError(f"{subject}: wrong raw digest")
         actual = check_cli(invoke(scratch, raw, subject, index), expected)
@@ -287,7 +266,7 @@ def prove(scratch):
             if scenario == "base":
                 inventory(subject, json.loads(raw))
             expected = json.loads(answers[key])["result"]
-            groups[label].append(wire(subject, reads[key], expected))
+            groups[label].append(wire(subject, raw, expected))
         except Exception as exc:
             raise ValueError(f"{key}: {exc}") from exc
     for case in CASES:
@@ -297,8 +276,7 @@ def prove(scratch):
                 actual = enums[case]
                 compare(expected, actual)
             else:
-                subject, frozen = detached(case, commit, scratch, verified)
-                raw = engine_request(frozen)
+                subject, raw = detached(case, commit, scratch, verified)
                 actual = wire(subject, raw, expected)
                 if case == "mixed-maximum":
                     invalid_controls(scratch, raw, subject, index)
@@ -324,12 +302,12 @@ def prove(scratch):
         raise ValueError(
             "record mutations must change bytes at equal computation identity"
         )
+    groups["provided controls"], refused = provided_controls(scratch, commit, index)
     return (
         summary(groups)
-        + f"bind requests frozen, with the provided table: sha256 {REQUESTS_SHA256}\n"
-        + "bind requests read by the pinned Engine, without the empty table: "
-        + f"sha256 {ENGINE_READS_SHA256}\n"
-        + pending
+        + f"bind provided controls refused whole: {refused.total()} requests: "
+        + ", ".join(f"{n} {detail}" for detail, n in refused.items())
+        + f"\nbind requests, as frozen: sha256 {REQUESTS_SHA256}\n"
     )
 
 
