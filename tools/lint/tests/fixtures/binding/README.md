@@ -527,7 +527,7 @@ did the 14 fan scenarios on AHU-0031, which cite its card. The 21 envelopes and 
 moved with them. Every other request is byte-identical, and so are all 165 answer bodies and the
 provided controls (the baseline answer digest is still `91f12e39`).
 
-For #346, which advances `ENGINE_PIN` to `b33da85b` (0.14.0), the script reproduced every committed
+For #346, which advances `ENGINE_PIN` to `e0f3815f` (0.14.0), the script reproduced every committed
 lock on base `165ba0bb`. Every bundle is emitted, verified and stamped again, so on the branch all 165
 requests moved in `cxf_sha256` and in the digests of their sources `c` and `g`. No other field moved.
 The 165 envelopes, the 42 provided requests and their envelopes, and the registry digest moved with
@@ -639,8 +639,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `6e0cacbb7c62d69f62a529041612b14f1a422251c45badb22fec0160d53da1f3` |
-| 165 private answer envelopes | `c785db5206c8ec243da4cb3e7045cfea0652a8301fb57f8c3c47bde0c227d9d4` |
+| 165 complete requests, as frozen | `d0cc9d179ce4d0e8a55163acf4ff0d8b4cbf15a840bcc37935d48cd88d2d8dc6` |
+| 165 private answer envelopes | `ec71d3f4a07bfe17c67b06eece50eebcfd30005996ae9d4a8f537d826ad614a7` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

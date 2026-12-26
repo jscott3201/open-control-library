@@ -1666,7 +1666,7 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`b33da85b`, engine version `0.14.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`e0f3815f`, engine version `0.14.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CXF export,
 `oce doc --json`, `oce bind`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;

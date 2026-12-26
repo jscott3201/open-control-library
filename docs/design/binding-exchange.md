@@ -62,7 +62,7 @@ and four more eligible plans.
 #363 replaced RTU-0002's return air temperature, which is confirmed, by its mixed air
 temperature, which is provisional. So one determinate decision became insufficient.
 
-At Engine `b33da85b` (0.14.0), pinned for #346, the reader knows the
+At Engine `e0f3815f` (0.14.0), pinned for #346, the reader knows the
 [`provided`](#inputs-that-the-host-provides) table, so it gets the frozen bytes of every
 request as they are. Until then it got them without their empty table. Re-emitting 143 graphs
 and 633 mutants and verifying all 2,055 scenarios moved no content id. All 165 requests moved,
@@ -88,7 +88,7 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 20 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`f3970fcc2412c37d1b23e96473f4c2168fc5fcb92d56464b94c84308ceae2ee2`).
+`cd15305d3c6ff51c43f277eb5867012b5a2bc8abd11e006bf1e4bd0863fae2bc`).
 It sends only subject, public request and pinned index to `oce bind`. It
 compares the exact result, ordered refusal findings and exit twice for 278
 cases: original, then reversed triples, host rows and proposal rows. The other

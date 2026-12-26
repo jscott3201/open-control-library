@@ -70,7 +70,7 @@ emissions:
 verified:
   content_id: "oce:canon1:754cc5fc3bb32f4d7a606d9f34edc70efb2ce28636da40414bcbd45d3a92b7a0"
   engine_version: "0.14.0"
-  spec_id: "spec:fnv1a128:2985f7c42bdaa2d3016e1f27ca510a0d"
+  spec_id: "spec:fnv1a128:2fb61cebb744fbc30bd1f8b2d4fc0186"
   mutants: { caught: 5, total: 5 }
 ---
 
