@@ -48,7 +48,7 @@ params:
   minimum_evaluable_flow:
     default: 100.0
     unit: "L/s"
-    description: "NO_PORTABLE_DEFAULT: runnable 100 L/s placeholder below which sensor noise and ratios are not trusted. Set a positive instance value from design flow, turndown, and both sensors' usable range before deployment, below half of the lowest flow at which the unit runs: a dead fan halves the mean, and at or below the floor it reads as NO_EVAL."
+    description: "NO_PORTABLE_DEFAULT: runnable 100 L/s placeholder below which sensor noise and ratios are not trusted. Set a positive instance value from design flow, turndown, and both sensors' usable range before deployment, below half of the lowest flow that one fan moves alone: a dead fan halves the mean, and at or below the floor it reads as NO_EVAL."
     cxf: flowOk.t
   sustained_duration:
     default: 900.0

@@ -141,7 +141,10 @@ Auxiliary heat can hide the first four in heating. Replayed with heating command
 the valve stuck in cooling, supply air at 12 °C alarms after 25 minutes. With auxiliary
 heat that lifts it to 30 °C the rule is silent; at 26 °C it still alarms. When the
 auxiliary heat stops, the alarm comes 15 minutes later, so heat that always comes on again
-within 15 minutes hides the valve for good. To find it, switch the auxiliary heat off and
+within 15 minutes hides the valve for good. The supply air also takes a few minutes to
+cool after the heat stops, and the 15 minutes start only when it is below
+`sat_heating_min`. For those few minutes before the alarm the rule can read healthy. To find
+a stuck valve sooner, switch the auxiliary heat off and
 compare supply air with return air.
 
 ## Energy Impact

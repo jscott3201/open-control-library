@@ -24,7 +24,7 @@ suppressed_by: []
 related: [ERV-0002]
 playbooks: [erv-effectiveness]
 operating_states: "ERV enabled with both supply and exhaust fans running"
-preconditions: "Both fans must be running. The graph consumes erv_enabled and holds the alarm down while it is false, but an enable command is not proof that air is moving: a unit enabled with a failed exhaust fan reads as low effectiveness, correctly in arithmetic and wrongly in diagnosis, and the ERV dictionary carries no fan-status point to separate the two. The host must also not evaluate during frost protection — a unit in preheat, wheel-speed reduction, or bypass is recovering less on purpose, and erv_frost_prot (ERV-0002's point) is the flag to gate on. Frost protection that cannot be read is possible only in cold weather: the verdict is then NO_EVAL while the entering air is at or below a limit that the site enters, and until a hold time that the site enters has passed after it. After a gap in the readings or a restart of the host, the hold time counts from the first good reading. Without the two, or on a unit whose protection stays on until somebody resets it, the verdict is NO_EVAL throughout. The host must not evaluate either while the unit stops or slows its wheel, or leads air past the core, for free cooling: at 14 °C outdoors and 23 °C exhaust air, a healthy unit alarms after 30 minutes. Free cooling is possible only while the entering air is at or above a lower limit that the site enters and cooler than the exhaust air. On a unit that changes over on enthalpy or at a fixed temperature, or if this is not known, it is possible above the exhaust temperature too. While it is possible, the verdict is NO_EVAL if the state is active or cannot be read. While it is not possible, the rule is judged whatever the state says. If the site enters no lower limit, free cooling counts as possible at any lower temperature. The state comes from the mode or from the command to the wheel or the bypass damper, never from a rotation proof or a damper position, because a dead wheel or a stuck bypass damper would then excuse itself. For both states commissioning records once whether the unit has the function; one that it does not have never blocks the rule, and if this is not known, the state counts as one that cannot be read. All three temperature sensors must be trustworthy and correctly positioned: entering upstream of the recovery device, leaving downstream of it and upstream of any coil, exhaust on the building side. A leaving-air sensor mounted after the preheat coil measures the coil, not the wheel. Temperature-difference evaluability is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
+preconditions: "Both fans must be running. The graph consumes erv_enabled and holds the alarm down while it is false, but an enable command is not proof that air is moving: a unit enabled with a failed exhaust fan reads as low effectiveness, correctly in arithmetic and wrongly in diagnosis, and the ERV dictionary carries no fan-status point to separate the two. The host must also not evaluate during frost protection — a unit in preheat, wheel-speed reduction, or bypass is recovering less on purpose, and erv_frost_prot (ERV-0002's point) is the flag to gate on. Frost protection that cannot be read is possible only in cold weather: the verdict is then NO_EVAL while the entering air is at or below a limit that the site enters, and until a hold time that the site enters has passed after it. In a gap in the readings shorter than 15 minutes, after a reading at least 3 °C above the limit, the hold time goes on as before. In any other gap the verdict is NO_EVAL, and after it, or after a restart of the host, the hold time counts from the first good reading. Without the two, or on a unit whose protection stays on until somebody resets it, the verdict is NO_EVAL throughout. The host must not evaluate either while the unit stops or slows its wheel, or leads air past the core, for free cooling or to keep the supply air from getting too warm. A healthy unit alarms after 30 minutes with its wheel stopped at 14 °C outdoors and 23 °C exhaust air, and with its wheel slowed to hold 13 °C at 0 °C outdoors and 22 °C exhaust air. Both count as free cooling here. It is possible only while the entering air is at or above a lower limit that the site enters, the lowest temperature at which the unit does one of the two, and cooler than the exhaust air. On a unit that changes over on enthalpy or at a fixed temperature, or if this is not known, it is possible above the exhaust temperature too. While it is possible, the verdict is NO_EVAL if the state is active or cannot be read. While it is not possible, the rule is judged whatever the state says. If the site enters no lower limit, free cooling counts as possible at any lower temperature. The state comes from the mode or from the command to the wheel or the bypass damper, never from a rotation proof or a damper position, because a dead wheel or a stuck bypass damper would then excuse itself. For both states commissioning records once whether the unit has the function; one that it does not have never blocks the rule, and if this is not known, the state counts as one that cannot be read. Each time the rule starts or a gate opens, the quiet result is NO_EVAL, not healthy, until the rule was judged without a break for the whole alarm_delay: on a unit whose frost control runs for 5 minutes in every 30, that never happens, and a dead wheel is not found. All three temperature sensors must be trustworthy and correctly positioned: entering upstream of the recovery device, leaving downstream of it and upstream of any coil, exhaust on the building side. A leaving-air sensor mounted after the preheat coil measures the coil, not the wheel. Temperature-difference evaluability is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor__Energy_Recovery_Ventilation_Unit
   - Recovery_Leaving_Outside_Air_Temperature_Sensor
@@ -235,6 +235,7 @@ scope 2. Avoided-emissions basis: marginal operating emissions rate (MOER).
   it for this fault.
 - **Free cooling is a host gate, and only in the weather that allows it.** The unit
   recovers nothing on purpose when the building needs cooling and outdoor air is cool.
+  The same gate covers a wheel that is slowed to keep the supply air from getting too warm.
   Replayed at 14 °C entering, 14 °C leaving and 23 °C exhaust air, a healthy unit alarms
   after 30 minutes. A gate on the state alone would hide a dead wheel all winter behind a
   free cooling mode that was left on. Judged at 0 °C entering air, that wheel alarms after
@@ -276,12 +277,16 @@ give a verdict on the unit.
   read, the highest outdoor temperature at which it can act, plus the error of the entering
   air sensor, and how long it can go on after the cold. Without them the rule stays silent
   for good.
-- Free cooling: not on the unit, or the lowest outdoor temperature at which it can act, less
-  the error of the entering air sensor, and what the unit changes over on. A limit of 10 °C
-  on a sensor that reads 9.6 °C at 10 °C brings the false alarm back. A point that reports
-  the mode or the command lets the rule judge mild weather as well. Without the limit, and
-  without a point, the rule is judged only while the entering air is warmer than the
-  exhaust air, and on a unit that changes over on enthalpy never.
+- Free cooling, and a wheel or bypass that also holds the supply air temperature: not on the
+  unit, or the lowest outdoor temperature at which either can act, less the error of the
+  entering air sensor, and what the unit changes over on. A limit of 10 °C on a sensor that
+  reads 9.6 °C at 10 °C brings the false alarm back. Control of the supply air can act far
+  below that, so its limit is the one to enter where the unit has both.
+- A point that reports the mode, or the command to the wheel or the bypass damper, lets the
+  rule judge that weather as well. Without the limit, and without a point, the rule is
+  judged only while the entering air is warmer than the exhaust air, and only on a unit
+  that changes over on the difference of dry-bulb temperatures. On one that changes over on
+  enthalpy or at a fixed temperature, or where this is not known, it is never judged.
 
 **State.** When a gate closes, the verdict is withheld and persistence is discarded, and the
 full delay runs again afterwards. That gives a wheel that starts up again 30 minutes. In the
@@ -289,6 +294,17 @@ weather that allows free cooling, a dead wheel is hidden while a free cooling mo
 and always where the mode cannot be read. There, a limit entered too low hides it in the cold
 as well, and an entering air sensor stuck at a mild reading hides it in any weather. Where
 frost protection cannot be read, a sensor stuck at a cold reading does the same.
+
+A frost control that comes on at least once in every 30 minutes hides a dead wheel for as
+long as it does so, and so does a frost protection status that is stuck on. ERV-0003 reports
+such a status, but only in milder weather. Show the reason with the lasting NO_EVAL, and check
+the wheel by hand.
+
+**Missing readings of the entering air.** The 15 minutes and the 3 °C are those of
+AHU-0016. The entering air is also an input of this graph, so each lost reading restarts
+the 30 minutes as well. Where frost protection cannot be read, on a site that loses readings
+more often than the hold time, a dead wheel stays hidden in weather up to 3 °C above the
+limit. Gaps of 15 minutes or more that come that often hide it in any weather.
 
 **Verdict.** yTempDeltaOk false, or any gate unmet → NO_EVAL. Show with it which state or fact
 is the reason, for example "free cooling mode not readable". An alarm while the unit still

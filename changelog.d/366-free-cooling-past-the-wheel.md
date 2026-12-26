@@ -1,6 +1,6 @@
 ---
 section: Changed
 ---
-- **Rule behaviour:** ERV-0001 is NO_EVAL during free cooling, in weather that allows it. A
-  healthy unit at 14 °C outdoors alarmed after 30 minutes. In that weather, a dead wheel is not
-  found while the mode is left on or cannot be read; in the cold it is (#366).
+- **Rule behaviour:** ERV-0001 is NO_EVAL while a wheel is stopped or slowed for free cooling or
+  for the supply air temperature, in weather that allows it. Both alarmed on healthy units after
+  30 minutes. A dead wheel is not found then if the mode is left on or cannot be read (#366).

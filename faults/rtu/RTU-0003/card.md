@@ -75,10 +75,11 @@ no compressor and no heat, supply air should arrive at the mixed-air condition
 give or take fan heat and sensor error; with a compressor running it must be
 colder than the mixture; with gas or electric heat energized it must be warmer.
 Half an hour of the temperatures saying otherwise means that a sensor or a status
-point is wrong. A compressor that moves no refrigerant shows only when the fan adds
-more than 1 K of heat, and a heater that gives none does not show at all. This is
-PNNL's AFDD0 (PNNL-23790), the sensor check that comes first there. Here it gates one
-rule, RTU-0002, which reads the same two sensors. Present on roughly 15% of units.
+point is wrong, or that a compressor runs and does not cool. One that moves no refrigerant
+shows only when the fan adds more than 1 K of heat, and a heater that gives none does not
+show at all. This is PNNL's AFDD0 (PNNL-23790), the sensor check that comes first there.
+Here it gates one rule, RTU-0002, which reads the same two sensors. Present on roughly
+15% of units.
 
 ## Detection Logic
 
@@ -233,10 +234,11 @@ compressor.
 
 **State.** When a gate closes, the verdict is withheld and persistence is discarded, and
 the full delay runs again afterwards. The settling time after a stage change only masks
-the verdict (see Detection Logic). A reheat status stuck on hides the cooling test for
-good, but not the idle test. One dead compressor of two does not show while the other
-one cools. A compressor status stuck on makes the unit look active: a supply sensor that
-reads 5 °C low on the idle unit is then not found.
+the verdict (see Detection Logic). A reheat status or a defrost status stuck on, or a mode
+stuck in heating, hides the cooling test for good, but not the idle test. One dead
+compressor of two does not show while the other one cools. A compressor status stuck on
+makes the unit look active: a supply sensor that reads 5 °C low on the idle unit is then
+not found.
 
 **Verdict.** Any gate unmet → NO_EVAL. Show with it which state or fact is the reason, for
 example "reheat status not readable". A reason that does not go away tells the site what
