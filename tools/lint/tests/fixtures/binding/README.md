@@ -549,6 +549,13 @@ RTU-0006, RTU-0009, RTU-0011, VAV-0002 and VAV-0010 moved on `c` alone. Their en
 registry digest moved with them. Every other request is byte-identical, and so are all 165 answer
 bodies and the provided controls (the baseline answer digest is still `91f12e39`).
 
+For #446, which narrows the gates of AHU-0031 and AHU-0037 and corrects texts on five more cards,
+the script reproduced every committed lock on base `722c052e`. On the branch the `base` requests of
+AHU-0017, AHU-0024, AHU-0031, AHU-0034, AHU-0037, ERV-0001 and RTU-0004 moved on `c` alone, and so
+did the 14 fan scenarios on AHU-0031, which cite its card. The 21 envelopes and the registry digest
+moved with them. Every other request is byte-identical, and so are all 165 answer bodies and the
+provided controls (the baseline answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -653,9 +660,9 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `74a8e651963e69335bc4664e3b66907523b299d81384d87fe936da2770b8b66b` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `5ab2af9ff88142de5dda5792cf9b70bb60cdd2592bca7785417e00a28a0160f8` |
-| 165 private answer envelopes | `d798f21b516e65dc1d4e07a949fe8b2f55af3c286b40d8bf6050bed0bc31931b` |
+| 165 complete requests, as frozen | `f70db77f9797bcd71e1145efc46ea8222e46245d71052b5e840561191f7aeab0` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `82dc5cd44c8034a67db27ae49793545bc6ef8af2263c09125620b98f14de19c8` |
+| 165 private answer envelopes | `4a8308a8db8c0c9c7e1b7acd72762ebe748180647dba73a7bed8f842ea2d1fbe` |
 | 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
 | Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 
