@@ -22,6 +22,618 @@ Entries for the next release are fragments in [`changelog.d/`](changelog.d/).
 See the [fragment format](changelog.d/README.md) or run
 `python3 scripts/changelog.py preview` to read the pending changes.
 
+## [0.4.1] - 2026-12-26
+
+### Release highlights
+
+This release, for engine 0.14.0, corrects 50 rules that alarmed on healthy equipment or stayed quiet
+on a fault. From 0.3.1 or older, read the 0.4.0 highlights too.
+
+**Before you load the rules, read the
+[host duties](https://github.com/jscott3201/open-control-library/blob/v0.4.1/docs/releases/v0.4.1-host-duties.md).**
+Only RTU-0002 has new logic and a new
+[content id](https://github.com/jscott3201/open-control-library/blob/v0.4.1/docs/releases/v0.4.1-content-ids.md).
+For the other 49 the work lies with the host, which feeds the rules and shows verdicts.
+
+**Move the engine and the library in one step**
+
+Never pair either with an older partner. Only `oce fetch` refuses a wrong pair.
+
+1. Wait for engine 0.14.0, which follows directly. Collect the site values below.
+2. Before the new rules start, change the host and its point mappings as the duties page says.
+3. Stop the host. Discard saved states and compiled programs.
+4. Install engine 0.14.0, fetch every rule again and compile.
+5. Replace stored `engine_version` and receipt ids, and the content id of RTU-0002.
+6. Add `"provided": []` to `host` in stored `oce/bind/v1` requests, and bind again.
+7. Optional: declare the normal time between readings.
+8. Enter the site values and start fresh. Apply each card's start-up wait; the four reset
+   rules take no reading before the plant has run and settled. Open alarms stay "not judged since"
+   until the rule was judged and quiet in one stretch for as long as it needs to alarm. The four
+   reset rules count days (duties page).
+
+**What the engine changed**
+
+A moving average counts a reading one frame (round of readings) later, in five rules. The other
+138 bundles gave the same output in every test case.
+
+- **AHU-0022:** Alarms start or clear 1 to 3 frames of 30 s later. One alarm starts 7 minutes
+  earlier, within the first hour after a start.
+- **HW-0011, SYS-0006, VAV-0005, VFD-0004:** 1 frame of 60 s later, in one case each
+  2 on VFD-0004, 4 on HW-0011.
+
+**What the corrections changed**
+
+- **RTU-0002:** reads mixed air, not return air, and reports low cooling capacity
+  (jscott3201/open-control-library#363).
+- **SYS-0003, SYS-0004, SYS-0008, VAV-0001, VAV-0002, AHU-0019, AHU-0035, CHW-0001:** an input or a
+  site value has a corrected meaning (jscott3201/open-control-library#364).
+- **AHU-0016, AHU-0018, AHU-0025, AHU-0026, AHU-0031, AHU-0034, AHU-0037:** not judged while the unit
+  does on purpose what the rule looks for (jscott3201/open-control-library#365,
+  jscott3201/open-control-library#446).
+- **RTU-0003 to RTU-0006, RTU-0011, HP-0001, HP-0003, ERV-0001, ERV-0002, ERV-0005:** the same, and a
+  quiet result that proves nothing is not healthy (jscott3201/open-control-library#366,
+  jscott3201/open-control-library#446).
+- **CHW-0002, CHW-0003, HW-0006, HW-0008:** not judged where a healthy reset rests
+  (jscott3201/open-control-library#460).
+- **25 rules (duties page):** run on while their verdict is hidden. **VFD-0001,
+  RTU-0002:** start fresh after a suppression (jscott3201/open-control-library#459).
+- **All fault rules:** "Restart" on a card means a fresh start
+  (jscott3201/open-control-library#392). "Suspend" means NO_EVAL and then a fresh start, unless the
+  card says that the rule runs on; never stop feeding and go on with the same state. Restore a
+  saved engine state only with everything the host measured itself at that moment. If any is
+  missing, or the gap exceeded the rule's limit, start fresh.
+
+**No verdict until the site has entered its own values**
+
+Until then these rules report NO_EVAL ("not judged", never "healthy"), and RTU-0003, HP-0003 and
+SYS-0008 give only some verdicts (duties page). Shipped defaults do not count. These 20 rules are
+new here; those of 0.4.0 still ask too.
+
+| Rule | Enter for each unit |
+|---|---|
+| RTU-0002 | Baseline of each stage, measured on this unit from mixed air |
+| RTU-0004 | Limit for the minimum damper position; what the economizer and compressor do together |
+| RTU-0005 | Design outdoor air fraction; the highest where supply airflow changes |
+| RTU-0006 | The same, but the lowest; demand ventilation |
+| ERV-0001 | Frost protection; free cooling |
+| ERV-0002 | Kind of frost control and its switch-on temperature |
+| AHU-0016 | Freeze protection, reheat to dry the air, valve exercise |
+| AHU-0025 | The same; economizer in service |
+| AHU-0018 | Planned runs after hours, with longest times |
+| AHU-0026 | Planned runs that open the damper; tenant overrides |
+| AHU-0031 | Pressure reset: lowest setpoint, design trim, minimum fan speed |
+| AHU-0034 | Kind of economizer changeover |
+| AHU-0037 | The same; whether the minimum damper position moves |
+| SYS-0003 | Hours of use, with end date and holidays |
+| SYS-0004 | The same; longest planned start and run-on |
+| VAV-0001 | Lowest primary airflow for ventilation |
+| CHW-0002, HW-0006, HW-0008 | Design limits of the reset; what it follows, with its value: slope and end point of the line, valve position, or ignored requests |
+| CHW-0003 | Lowest design pressure; valve position where the reset stops lowering it or a coil withdraws its request; which valve signal the reset or request reads (if the host cannot see it: NO_EVAL) |
+
+Fourteen rules (duties page) need a settling time. Nine give no verdict without it.
+
+**No longer found (more on the cards)**
+
+- An economizer switched off for good (AHU-0025; RTU-0004 in mild weather on some units).
+- A damper open while outdoor air is up to 2 °C above return air (AHU-0037).
+- A damper shut while demand ventilation runs below design, or a CO2 sensor stuck low (RTU-0006).
+- A reset setpoint stuck at its energy-saving end (CHW-0002, CHW-0003, HW-0006, HW-0008). While one
+  coil keeps asking for more, also one at the other end or, with a reset by valves, anywhere (the
+  same without CHW-0003).
+- A missing reset of chilled water by outdoor temperature (CHW-0002: no verdict).
+
+**Known limits**
+
+- No tool checks that a host follows its duties (jscott3201/open-control-library#383).
+- AHU-0018, AHU-0026 and RTU-0006 cannot see a wrong equipment schedule.
+- Units that cycle quickly are rarely judged (duties page).
+- An open valve whose request is ignored hides the fault from CHW-0003.
+- Auxiliary heat can make HP-0001 alarm on a healthy unit or miss a fault
+  (jscott3201/open-control-library#448).
+- "Verified" means tested on recorded cases, not in a building.
+
+### Migration notes
+
+- **Do not change engine or library alone:** stop the host, replace both (engine 0.14.0 and this
+  release), fetch every bundle again and start fresh. Only `oce fetch` refuses a wrong pair. A host
+  that loads graphs itself gets no refusal and the same content id: compare `engine_version` in
+  `registry.json` with your engine. No snapshot is carried over; apply each card's start-up wait. Add
+  `"provided": []` to `host` in stored `oce/bind/v1` requests (#346). ([8957579](https://github.com/jscott3201/open-control-library/commit/89575790893791eedfe9c9b15651352b5e258610))
+
+- **RTU-0002:** new ID in
+  [registry.json](https://github.com/jscott3201/open-control-library/blob/main/registry.json); outputs
+  and parameter paths are the same. Map a measured `Mixed_Air_Temperature_Sensor` instead of return
+  air. A unit without one is not judged: map neither return air nor a computed value. Measure each
+  stage baseline again as mixed minus supply air, because outdoor air shifted the old ones. Below
+  1.2 K a stage is now unmapped (`yStageOk` false). An alarm means low cooling capacity, not a
+  fouled coil (#363). ([54af169](https://github.com/jscott3201/open-control-library/commit/54af169592b7832ad8a3e0c49d8aee63e15fc2eb))
+
+- **RTU-0002:** report NO_EVAL for a stage until its baseline has been measured on the unit. The
+  shipped 8 K and 12 K do not count, but `yStageOk` is true with them, so record it for each stage.
+  Report NO_EVAL too at another fan speed than the baseline's, and while reheat or heating runs with
+  cooling. For 15 minutes after a start, a change of stage or fan speed, or the end of reheat or
+  heating, hide the verdict and keep feeding the rule. If you do nothing, a healthy unit can alarm
+  (#363). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **CHW-0001:** compute the load as a percentage, 100 times cooling output over rated tons, and fit
+  all four coefficients again. A fraction stays under the 30% load floor and silences the rule.
+  Without such a load report NO_EVAL, also with one meter on a common header while a second machine
+  runs. Feed the water that leaves the condenser, not the colder water from the tower. If you do
+  nothing, a load from motor current keeps hiding a worn chiller (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **SYS-0003, SYS-0004, SYS-0008:** enter the hours of use, their end date and this year's holidays
+  (an empty list if there are none). Without valid hours report NO_EVAL; SYS-0008 still judges
+  condition 1, so feed it FALSE. Lights have no input for planned time, so cleaning must be inside
+  the hours. A timed tenant override counts as use. If you do nothing, a fan on a 24-hour schedule
+  stays silent. All IDs stay; each `graph.oce` has a new hash (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **SYS-0004:** put an exhaust fan's planned start, purge and run-on in `Demand_Override_Status`,
+  and enter a longest time for the planned start and for the run-on. Otherwise a fan that runs 07:00
+  to 19:00 for hours of 08:00 to 18:00 alarms at 07:15 and 18:15 every day. Leave out manual holds
+  and the controller's general override flag. If you do nothing, a forgotten hold that you feed
+  today keeps hiding its fan (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **AHU-0019, AHU-0035:** count a zone as reheating above a 10% command, over all served zones that
+  report, boxes without a reheat coil included. Electric heaters count by their command, staged ones
+  while any stage is on. If you do nothing, a count above 5% makes AHU-0019 alarm more easily and
+  AHU-0035 less, one above 50% the reverse (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **VAV-0001, VAV-0002:** set `ventReq.k` to the lowest primary airflow that the zone needs for
+  ventilation, in L/s. The box's own minimum setting there silences VAV-0001. Compute
+  `Satisfied_Zone_Fraction` over the other occupied zones on the loop. With fewer than three other
+  occupied zones report NO_EVAL, or a loop of three alarms. If you do nothing, boxes with a right
+  minimum still alarm and a rogue zone among five stays silent (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **AHU-0016:** enter whether each unit has freeze protection, reheat to dry air and valve exercise,
+  and the point or schedule for each. Freeze protection without a point needs a limit, a hold time
+  and an outdoor reading (new); one that latches with the fan running needs a point. Without these,
+  or with unreadable reheat or exercise, always report NO_EVAL. A missing test log blocks nothing.
+  Prove the fan. Unbind units with hot and cold decks. If you do nothing, healthy units keep
+  alarming (#365).
+
+- **AHU-0025:** enter the facts of AHU-0016, and whether the unit has an airside economizer in
+  service or takes in outdoor air only. Without one of these, report NO_EVAL: below
+  `cooling_lockout_temp` for freeze protection and the economizer, always for the others. Raise
+  `heating_lockout_temp` on a unit that heats to neutral supply air. If you do nothing, units
+  without an economizer keep alarming whenever they cool in cold weather (#365).
+
+- **AHU-0034:** enter whether the unit changes over on dry-bulb temperature or on enthalpy. Unbind
+  the rule from one that uses enthalpy, and report NO_EVAL if you do not know. If you do nothing,
+  such a unit keeps alarming in dry, warm weather while its damper is open on purpose (#365).
+
+- **AHU-0037:** unbind it unless the unit changes over on the difference of dry-bulb temperatures.
+  Report NO_EVAL while that is 2 °C or less, or up to the sum of sensor errors and controller
+  deadband if more. If the minimum position moves above the rule's limit, read it from a point or a
+  table, or enter the highest design minimum, and report NO_EVAL up to 0.5% above. With none of
+  these report NO_EVAL throughout. If you do nothing, demand ventilation keeps alarming (#365, #446).
+
+- **AHU-0026:** enter which runs open the damper on purpose, with the facts and the NO_EVAL rule of
+  AHU-0018, and read the end of a tenant override from the override. Report NO_EVAL if you cannot
+  tell whether one is active. Limit its length, because an end days from now silences the rule. Keep
+  judging plain warm-up and setback: the damper belongs shut. If you do nothing, each purge keeps
+  alarming after 15 minutes (#365).
+
+- **AHU-0018:** enter which planned runs each unit has, the longest that each can take, including
+  the first start after a weekend or holiday (3 hours on a Guideline 36 sequence), and the point or
+  hours that show it. A mode that only says "unoccupied" does not count. Report NO_EVAL if a fact is
+  missing; for a run before occupancy without a point, only in that time before it. If you do
+  nothing, every early start keeps alarming. A time as long as the night hides a run that does not
+  end (#365).
+
+- **AHU-0031:** enter whether the duct pressure setpoint is reset, its lowest value, and the trim
+  step and interval that the design intends, never read from the controller. Bind fan speed
+  feedback, never the command, and enter its minimum, or a drive in hand is not found at the lowest
+  value. If that value is the controller's limit, run AHU-0024 too: it finds a limit left at the old
+  setpoint, unless one sample of the day differs by 62 Pa or more (#365, #446).
+
+- **RTU-0004: report NO_EVAL on any unit until you have entered its `min_oa_margin`, also where 25%
+  happened to be right.** Take a few points above the unit's lowest minimum. Also enter whether the
+  minimum moves, and the point or table for it; whether the economizer stays open while a compressor
+  runs; and whether a compressor also heats, defrosts or dries the air, and the points that show it.
+  What you leave out is NO_EVAL where it matters. If you do nothing, healthy units keep alarming
+  (#366).
+
+- **ERV-0005:** check `minimum_evaluable_flow` on every unit against half of the lowest flow that
+  one fan moves alone, and lower it where it is not below that. If the sensors do not allow it,
+  expect NO_EVAL for a dead fan at low flow. If you do nothing, a dead fan can read as NO_EVAL
+  (#366).
+
+- **ERV-0002: report NO_EVAL on any unit until you have entered the kind of frost control and the
+  temperature at which it turns on, also where -10 °C happened to be right.** Enter that temperature
+  less the sensor error as `frost_threshold`. Unbind the rule from a control that reads the leaving
+  exhaust air or a pressure drop. For a timed defrost, set `alarm_delay` above the longest pause. If
+  you do nothing, healthy units keep alarming in the cold (#366).
+
+- **HP-0001 and HP-0003:** report a quiet HP-0001 as NO_EVAL until the run was judged for the
+  whole `alarm_delay`. For HP-0003, enter whether the unit has auxiliary heat and read its status.
+  In heating, while it runs, for `alarm_delay` after it, or if it cannot be read, report a quiet
+  result as NO_EVAL and go on feeding the rule. If you do nothing, both rules read as healthy
+  where they cannot see the fault (#366).
+
+- **RTU-0005 and RTU-0006: report NO_EVAL until you have entered the unit's design fraction, also
+  where 0.15 was right.** Where supply airflow changes, RTU-0005 takes the highest healthy fraction
+  and misses a moderate excess at full flow; RTU-0006 the lowest, and is NO_EVAL if you enter 0.05
+  or less. For RTU-0006, enter whether it has demand ventilation, and its present and design minimum
+  in one unit or a status that shows it below design. If you do nothing, healthy units keep alarming
+  (#366).
+
+- **ERV-0001:** enter whether the unit cuts its recovery, by wheel or bypass, for free cooling or
+  for the supply air, from which outdoor temperature on, what it changes over on, and the mode or
+  command that shows it, not a rotation proof. Enter the same for frost protection: the flag, or a
+  limit and a hold time. Report a quiet result as NO_EVAL until it was judged for 30 minutes without
+  a break. With none of these, report NO_EVAL throughout. If you do nothing, free cooling keeps
+  alarming (#366).
+
+- **RTU-0003, RTU-0004 and RTU-0011:** bind `comp_status` to all compressors and, for RTU-0003 and
+  RTU-0011, `htg_status` to all heat stages. For RTU-0003, enter whether the unit has reheat and
+  whether it is a heat pump, and the points that show reheat, mode and defrost. If one is missing,
+  report NO_EVAL while a compressor runs. If you do nothing, healthy units with two compressors,
+  with reheat or with a heat pump keep alarming (#366).
+
+- **All fault rules:** a host that goes on from a saved engine state restores with it everything
+  that it measures itself for the rule (hold times, run clocks, waits and earlier readings), saved
+  at the same moment. If any of it is missing, comes from another moment, or the interruption was
+  longer than the rule's limit for a gap, the host starts the rule fresh. If you do nothing, a
+  healthy unit can alarm after a restart (#392). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **AHU-0031:** expect NO_EVAL in two states of a reset: while the setpoint falls at the design
+  rate, and at the lowest value, unless the measured speed shows a fan that does not follow. Compare
+  the setpoint only with readings since the last fan start, fresh start of the host or gap. If you
+  do nothing, a healthy reset keeps alarming (#365, #446). ([165ba0b](https://github.com/jscott3201/open-control-library/commit/165ba0bbd6417e41d46214bcfbde9b0b978acd24))
+
+- **HW-0004, TOWER-0002:** judge while a boiler or chiller runs and for 30 minutes after the last
+  one stops, then report NO_EVAL and start fresh at the next run. The end of a cycle no longer
+  starts the rule fresh, except after a run of less than 15 minutes. Enter a longer limit if your
+  loop recovers more slowly. If both times would reach 60 minutes, report NO_EVAL. If you do
+  nothing, a plant that cycles is never judged (#459). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **RTU-0001, HP-0002, VAV-0003:** keep feeding these rules when a call, a compressor run or the
+  deadband mode ends. Start fresh only when the unit was switched off, the controller left heating
+  mode, or the air handler stopped. If you do nothing, they can miss their faults for good (#459). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **RTU-0011:** keep feeding this rule the real readings while the compressor is off, and report
+  NO_EVAL in that time. The delay starts again with each run, and only a run that is judged for
+  longer than the delay clears an alarm. If you stop feeding and go on with the same state, the
+  pause counts: 10 minutes on and 10 off alarm after 20 minutes (#459). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **VFD-0001, RTU-0002:** start the rule fresh when a suppression ends: VFD-0001 after VFD-0005 and
+  whenever the drive returns to remote automatic control, RTU-0002 after RTU-0003. Meanwhile show
+  "suppressed by" and the name of that rule, not "cleared". If you do nothing, readings from the
+  suppressed time count into the delay, and a healthy unit can alarm (#459). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **CHW-0001, CHW-0005, CHW-0006, HP-0004, HP-0005, HP-0006, HW-0002, HW-0012, HX-0001, RTU-0003,
+  RTU-0008, RTU-0009:** keep feeding these rules while the machine settles after a start or a
+  change, and hide only the verdict. **FPB-0004, FPB-0005, PMP-0006, RTU-0007:** the same after a
+  change, but a start is a fresh start. Enter the settling time where the card gives none; without
+  it the verdict is NO_EVAL. If you start them fresh each time, they can miss their faults for good
+  (#459). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **All fault rules:** where a card says "suspend", report NO_EVAL and start the rule fresh
+  afterwards, unless the card says that it runs on. If you stop feeding a rule and then go on with
+  the same state, the pause counts into the delays, and a healthy unit can alarm (#459). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **All fault rules:** an alarm that was active when the verdict was hidden stays "not judged since"
+  until the rule has been judged without an alarm, in one stretch, for as long as it needs from a
+  fresh start to an alarm. Cards that count otherwise say so. A person may close it by hand. If you
+  do nothing, a fault can look repaired after the first quiet minutes (#459). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **CHW-0002, CHW-0003, HW-0006, HW-0008:** after a fresh start, this update included, feed the
+  first reading only when the plant has run and settled. It is the reference for the whole window.
+  If you do nothing, a first reading from a stopped plant can make a healthy plant alarm (#459,
+  #460). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **CHW-0002, CHW-0003, HW-0006, HW-0008:** feed these rules through each stop with the last settled
+  values, and judge only after the days of running that the card asks for. Enter the design limits
+  of the reset and what it follows. Until then the verdict is NO_EVAL, and near the limits as the
+  card says. On CHW-0003, set `high_valve_threshold` no higher than where the reset stops
+  lowering, or where a coil withdraws its request. If you do nothing, a healthy reset can alarm
+  (#459, #460). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **CHW-0003:** bind the valve signal that the reset reads, even if that is the command; with a
+  reset by requests, the signal that the request is formed from. If the host cannot see it, or does
+  not know which one it is, report NO_EVAL. If the design has no reset, the feedback stays
+  preferred. If you do nothing, a healthy reset can alarm (#460).
+
+- **CHW-0002, HW-0006, HW-0008:** where the reset moves its setpoint on a line, enter its design
+  slope and set the variation tolerance of the second signal to at least `sp_flat_tolerance` divided
+  by it, never below the default. Without the slope, report NO_EVAL. That includes chilled water
+  reset by the outdoor temperature (CHW-0002). If you do nothing, a healthy reset with a weak slope
+  alarms. In mild weather the rule now finds a fault less often, or not at all (#460). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+### Added
+
+- The economizer-failure playbook has a branch for too much outdoor air, for AHU-0021, AHU-0030,
+  AHU-0034 and AHU-0037. It starts with the damper command: above minimum the fix is at a desk, at
+  minimum it is on site. It says which causes these rules cannot show (#365).
+
+- **Rule behaviour:** RTU-0004 takes the highest design minimum as an optional value. In warm
+  weather a command over the margin and over 0.5% above this value alarms, also if the minimum is
+  raised at source, held high by a stuck CO2 sensor, or unknown. A higher published one is a finding
+  (#366, #446).
+
+- Add a [design note](https://github.com/jscott3201/open-control-library/blob/development/docs/design/results-from-public-fault-datasets.md)
+  for the record of a result from a public fault dataset, with one measured example: AHU-0014 alarmed on four of five
+  days called unfaulted (#385). ([90b826f](https://github.com/jscott3201/open-control-library/commit/90b826f302fedfb439dbb01f5b53783182a748a7))
+
+- Add the case and label files of the fault rule lab: two schemas, a strict reader in `tools/fault_lab/`
+  that refuses a wrong file by error name and field, the view of what is known at a given time, and six
+  worked cases (#395). ([4c82a4e](https://github.com/jscott3201/open-control-library/commit/4c82a4ed2940a98cb5a4ebf79658390ca83e40cb))
+
+- The missing-reset playbook first checks for AHU-0031 that the fan follows its setpoint. A drive in
+  hand, a bypass or a loop in manual raises the alarm too, and a lower setpoint does not help. It
+  also treats a lower limit left at the old setpoint as a fault, not as a working reset (#446). ([165ba0b](https://github.com/jscott3201/open-control-library/commit/165ba0bbd6417e41d46214bcfbde9b0b978acd24))
+
+- **Rule behaviour:** For AHU-0037 a site may enter the highest damper minimum the design needs,
+  from balancing records at lowest fan speed. A command over the rule's line and over 0.5% above
+  this value alarms. Not for a damper that holds a measured airflow. Else a raised minimum stays
+  hidden (#446). ([165ba0b](https://github.com/jscott3201/open-control-library/commit/165ba0bbd6417e41d46214bcfbde9b0b978acd24))
+
+### Changed
+
+- **Rule behaviour:** HW-0011's `yTemperatureUnstable` can now stay true through a steady swing that
+  made it drop out for single frames before. In one test case 0.13.0 dropped it for one 60 s frame
+  every 8 minutes (#346). ([8957579](https://github.com/jscott3201/open-control-library/commit/89575790893791eedfe9c9b15651352b5e258610))
+
+- **Engine pin:** Advance `ENGINE_PIN` to `e0f3815f` (0.14.0). Every bundle is emitted, verified and
+  stamped again. The engine step moves no `verified.content_id`. It changes results of the five
+  rules with a moving average: AHU-0022, HW-0011, SYS-0006, VAV-0005 and VFD-0004 (#346). ([8957579](https://github.com/jscott3201/open-control-library/commit/89575790893791eedfe9c9b15651352b5e258610))
+
+- **Rule behaviour:** On engine 0.14.0 a reading counts in a moving average from the next frame on.
+  AHU-0022, HW-0011, VAV-0005 and VFD-0004 can start or end an alarm a few frames earlier or later.
+  No expected result changed (#346, #276). ([8957579](https://github.com/jscott3201/open-control-library/commit/89575790893791eedfe9c9b15651352b5e258610))
+
+- The pinned engine now reads the `provided` table of a binding request and decides all 42 controls
+  as they were written. All 165 requests are pinned again; every answer is the same (#346). ([8957579](https://github.com/jscott3201/open-control-library/commit/89575790893791eedfe9c9b15651352b5e258610))
+
+- **Breaking (format):** Every receipt now records a second run of each scenario in Checked
+  execution, which refuses a division by zero. Its receipt id and `engine_version` move. Engine
+  0.13.0 cannot read it, and 0.14.0 refuses an older one (#346). ([8957579](https://github.com/jscott3201/open-control-library/commit/89575790893791eedfe9c9b15651352b5e258610))
+
+- **Rule behaviour:** On engine 0.14.0 SYS-0006 can report, and clear, one 60 s frame later than
+  before. Five scenarios state the new frame, computed from the continuous signal and not from the
+  engine. The graph is unchanged (#346). ([8957579](https://github.com/jscott3201/open-control-library/commit/89575790893791eedfe9c9b15651352b5e258610))
+
+- **Rule behaviour:** Right after a start AHU-0022's raw `yFault` can come much earlier or later
+  than on 0.13.0: 7 minutes earlier in one test case, up to 20 earlier or 14 later in replays. All
+  of it lies in the 62 minutes without a verdict (#346). ([8957579](https://github.com/jscott3201/open-control-library/commit/89575790893791eedfe9c9b15651352b5e258610))
+
+- Re-pin the binding evidence of the 11 rooftop rules and HP-0001. One answer changes: RTU-0002 now needs
+  mixed air, whose mapping is provisional, instead of return air, whose mapping is confirmed. The
+  other 164 answers are unchanged (#363). ([54af169](https://github.com/jscott3201/open-control-library/commit/54af169592b7832ad8a3e0c49d8aee63e15fc2eb))
+
+- **Breaking (identity):** RTU-0002 reports low cooling capacity, not a fouled coil. It reads mixed air
+  instead of return air, so a healthy unit no longer alarms in hot weather and a weak one no longer
+  hides in cool weather. A stage counts as mapped from a baseline of 1.2 K, not any above 0 (#363). ([54af169](https://github.com/jscott3201/open-control-library/commit/54af169592b7832ad8a3e0c49d8aee63e15fc2eb))
+
+- Re-pin the binding evidence of the ahu, rtu, sys, vav and chw rules, because the text of their
+  dictionaries and of ten cards changed. Three of the 165 answers move, for SYS-0003, SYS-0004 and
+  SYS-0008: they copy the corrected derivation. No decision changes (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **Rule behaviour:** SYS-0003, SYS-0004 and SYS-0008 read `Occupied_Mode_Status` as the hours when
+  the space is meant to be in use, which the site enters, not the schedule that drives the fan or the
+  lights. A fan or lights left on a 24-hour schedule can now alarm (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **Dictionary:** The input record of `Occupied_Mode_Status` in the graphs of SYS-0003, SYS-0004 and
+  SYS-0008 no longer names `Occupancy_Command`, the schedule that drives the equipment. Content IDs
+  and verdicts stay; the hashes of the three graph files change (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **Rule behaviour:** CHW-0001 needs the chiller load from cooling output (tons over rated tons), not
+  from motor current, which rises with the fault and hides it. Its condenser water temperature is
+  described as the water leaving the condenser (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **Rule behaviour:** SYS-0004 reads `Demand_Override_Status` as every legitimate hold on the fan:
+  demand, purge, planned start and run-on, the last two with a longest time that the site enters. A
+  manual hold in the controller does not belong in it (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **Rule behaviour:** VAV-0001 reads `ventilation_requirement` as the lowest primary airflow a zone
+  needs for ventilation, not its outdoor air. By the simplified procedure of ASHRAE 62.1 that is 1.5
+  times as much, so a box set just above it no longer alarms (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **Rule behaviour:** AHU-0019 and AHU-0035 count a zone as reheating above a 10% valve command, a
+  number now fixed in `Zone_Reheat_Fraction`. The dictionary said about 5%, the cards 10% and two
+  playbooks 50% (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **Rule behaviour:** VAV-0002 reads `Satisfied_Zone_Fraction` as the share of the other zones in
+  the occupied mode, with the judged zone in neither count. It can now alarm in a loop of four or
+  five zones, where the share of all zones cannot pass its 0.8 threshold (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- **Dictionary:** The two `Occupancy_Command` rows and the cards of AHU-0018 and AHU-0026 say that this
+  input is the schedule itself, so the rules that read it, RTU-0006 included, cannot see that the
+  schedule is wrong (#364). ([2646554](https://github.com/jscott3201/open-control-library/commit/2646554c9eab23d355aaac13e4aaf43bbe8a6a5e))
+
+- Re-pin the binding evidence of the 17 air handler rules whose cards changed. All 165 answers are
+  the same (#365, #446).
+
+- **Rule behaviour:** Judge AHU-0016 only while the supply fan is proven running. Occupied mode
+  alone was enough before, so a freeze protection that stops the fan and opens both valves alarmed
+  after 15 minutes. Two valves open with the fan off are no longer found (#365).
+
+- **Rule behaviour:** AHU-0034 also judges a unit that changes over at a fixed outdoor temperature,
+  but misses an open damper between that limit and 6 °C above return air. An alarm there means that
+  the limit is over 6 °C above return air at that moment, or that the damper does not follow it
+  (#365). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **Rule behaviour:** Not found while a failed humidity sensor holds a drying mode on: AHU-0016 and
+  AHU-0025. While freeze protection stays on with the fan running: AHU-0016 and the cooling half of
+  AHU-0025. While an outdoor sensor has failed low and freeze protection cannot be read: AHU-0016
+  (#365).
+
+- **Rule behaviour:** Report NO_EVAL for AHU-0016 and AHU-0025 during valve exercise, logged tests
+  and cooling with reheat to dry the air, and during freeze protection for AHU-0016 and only the
+  cooling half of AHU-0025. Reheat raised them on healthy units after 15 and 30 minutes (#365).
+
+- **Rule behaviour:** AHU-0025 judges its cooling half only on a unit with an airside economizer in
+  service or with outdoor air only. Without one, a core zone cooled at 5 °C outdoors alarmed after
+  30 minutes. An economizer switched off and never put back is no longer found (#365).
+
+- **Rule behaviour:** Bind AHU-0037 only to a unit that changes over on the difference of dry-bulb
+  temperatures, and AHU-0034 only to a dry-bulb changeover. A healthy enthalpy changeover raised
+  both after 30 minutes in dry air at 31 °C, against 23 °C return air (#365).
+
+- **Rule behaviour:** Where freeze protection cannot be read, AHU-0016 and the cooling half of
+  AHU-0025 report NO_EVAL at or below an outdoor limit that the site enters, and for a hold time
+  after it. In milder weather they are judged. The heating half of AHU-0025 is judged throughout
+  (#365).
+
+- **Rule behaviour:** After a host restart or a gap in the outdoor readings, the hold time of
+  AHU-0016 and AHU-0025 for freeze protection that cannot be read starts again. A gap under 15
+  minutes after a reading at least 3 °C above the limit changes nothing (#365).
+
+- **Rule behaviour:** A planned run of AHU-0018 goes on until the fan is proven off for 5 minutes,
+  one of AHU-0026 until the damper is shut as long, and both end when occupancy begins. A flag that
+  drops or one false status does not restart the longest time, so a fan on all night is found
+  (#365).
+
+- **Rule behaviour:** Report NO_EVAL for AHU-0037 while the damper is at its active minimum, where
+  that moves above the rule's limit. A minimum of 45% alarmed in 32 °C weather. A published minimum
+  that is itself too high is found only if the site enters its highest design minimum (#365, #446).
+
+- **Rule behaviour:** Report NO_EVAL for AHU-0037 while outdoor and return air are at most 2 °C
+  apart, or the site's larger margin. A damper open 0.5 K inside the changeover alarmed after 30
+  minutes. A changeover limit or controller sensor wrong by up to that is no longer found (#365,
+  #446).
+
+- **Rule behaviour:** Report NO_EVAL for AHU-0026 during a warm-up purge, a pre-occupancy flush, a
+  night purge and economizer cooling, each up to its longest time, and during a timed tenant
+  override. Do not bind it to a unit without a return-air path (#365).
+
+- **Rule behaviour:** Report NO_EVAL for AHU-0018 during warm-up, cool-down, setback or setup and
+  purge, up to a longest time that the site enters. A warm-up two hours before occupancy alarmed
+  after 15 minutes. A run that goes on too long is still found, 45 minutes after that time (#365).
+
+- **Rule behaviour:** A warm-up or purge before occupancy that cannot be read makes AHU-0018 and
+  AHU-0026 NO_EVAL only for its longest time before the next occupied period. A fault that starts in
+  that window is not found. A setback or night purge that cannot be read is NO_EVAL throughout
+  (#365).
+
+- **Rule behaviour:** Report NO_EVAL for AHU-0031 at the lowest setpoint of a reset, where it
+  alarmed after 30 minutes at low load. A fan that keeps the pressure high there, such as a drive in
+  hand, is still judged if its speed feedback shows it above minimum speed (#365, #446).
+
+- **Rule behaviour:** `comp_status` of RTU-0003, RTU-0004 and RTU-0011 means any compressor of the
+  unit, and `htg_status` of RTU-0003 and RTU-0011 any heat stage. With one of two compressors bound,
+  RTU-0003 alarmed on a healthy unit after 30 minutes. It does not find one dead compressor of two
+  (#366).
+
+- **Rule behaviour:** A quiet HP-0003 in heating is NO_EVAL, not healthy, while auxiliary heat
+  runs, for 15 minutes after it, and where it cannot be read. Supply air lifted to 30 °C hid a
+  valve stuck in cooling. An alarm stays an alarm, and cooling is judged as before (#366).
+
+- Re-pin the binding evidence of the 17 rules whose cards changed. All 165 answers are the same
+  (#366, #392).
+
+- **Rule behaviour:** In mild weather, RTU-0004 is NO_EVAL while a compressor heats, defrosts or
+  dries the air, or where that cannot be read. A healthy heat pump at 5 °C alarmed after 30
+  minutes. With a drying status stuck on, an economizer switched off is not found (#366).
+
+- **Rule behaviour:** Judge RTU-0004 only with the unit's own `min_oa_margin`; a healthy unit with
+  a 30% minimum alarmed after 30 minutes. Where the minimum moves, it is NO_EVAL at the present
+  minimum. In mild weather, an economizer switched off is not found there (#366).
+
+- **Rule behaviour:** RTU-0006 is NO_EVAL while demand ventilation runs below the design minimum,
+  and throughout where the host cannot tell. A status that says only enabled does not count. A
+  damper shut during that time, or a CO2 sensor stuck low, is no longer found (#366).
+
+- **Rule behaviour:** RTU-0005 and RTU-0006 are NO_EVAL until the site has entered the unit's own
+  design outdoor air fraction. With the default 0.15, healthy units designed for 0.35 raised
+  RTU-0005 and for 0.08 RTU-0006, each after 30 minutes (#366).
+
+- **Rule behaviour:** In mild weather, judge RTU-0004 only on a unit whose economizer stays open
+  while a compressor runs. One that closes the damper by design alarmed after 30 minutes. On such
+  a unit, an economizer switched off is no longer found (#366).
+
+- **Rule behaviour:** Set the flow floor of ERV-0005 below half of the lowest flow that one fan
+  moves alone. A dead fan halves the mean, so at 2000 L/s a floor of 1000 L/s hides it. Half of
+  the design flow is too high on a unit that turns down (#366).
+
+- **Rule behaviour:** ERV-0001 is NO_EVAL while the unit cuts its recovery for free cooling or for
+  the supply air, by wheel or bypass, in weather that allows it. Both alarmed on healthy units after
+  30 minutes. A dead wheel is not found then if the mode is left on or cannot be read (#366).
+
+- **Rule behaviour:** Where frost protection cannot be read, ERV-0001 is NO_EVAL at or below an
+  outdoor limit that the site enters and for a hold time after it, and throughout without them. In
+  milder weather it is judged (#366).
+
+- **Rule behaviour:** A quiet ERV-0001 is NO_EVAL, not healthy, until it was judged for 30 minutes
+  without a break. Where a frost control comes on more often than that, or its status is stuck on,
+  a dead wheel is not found; it used to read healthy (#366).
+
+- **Rule behaviour:** In each run, a quiet HP-0001 is NO_EVAL, not healthy, until the run was
+  judged for the whole 60 minutes, which takes a run of more than 75. A unit that cycles or
+  defrosts more often never gets a verdict, however low its COP (#366).
+
+- **Rule behaviour:** RTU-0003 is NO_EVAL while a compressor runs during reheat, or while a heat
+  pump heats or defrosts. Both alarmed on healthy units after 30 minutes. With a reheat or defrost
+  status stuck on, a wrong sensor is found only while no compressor runs (#366).
+
+- **Rule behaviour:** Bind ERV-0002 only to a frost control that turns on at an outdoor
+  temperature and stays on, or to a timed defrost with a longer `alarm_delay`. A healthy defrost
+  of 5 minutes in every 30 alarmed after 10 minutes. NO_EVAL until the kind of control is known
+  (#366).
+
+- **Rule behaviour:** On every fault card, a restart means a fresh start, and every delay runs in
+  full again. A host that restores the saved state without a missed frame may go on from where it
+  was. `SCHEMA.md` gives the conditions, and five cards no longer say otherwise (#392).
+
+- **Rule behaviour:** Report NO_EVAL for AHU-0031 while its setpoint falls at half of the design
+  trim or faster. A healthy fall from 450 to 125 Pa alarmed after 30 minutes. Enter the trim step
+  and interval that the design intends, or a trim that is too small is not found (#446). ([165ba0b](https://github.com/jscott3201/open-control-library/commit/165ba0bbd6417e41d46214bcfbde9b0b978acd24))
+
+- Re-pin the binding evidence of the 37 rules whose cards changed. All 165 answers are the same
+  (#346, #459, #460). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+- **Rule behaviour:** CHW-0002, CHW-0003, HW-0006 and HW-0008 are not judged where a healthy reset
+  rests. No longer found: a setpoint stuck at the energy-saving end and, while a coil or zone asks
+  for more all the time, one at the other end or, with a reset by valves, anywhere (#460). ([675eabc](https://github.com/jscott3201/open-control-library/commit/675eabcf06874c0fd59fdce92176ee2c54f9a08f))
+
+### Removed
+
+- Remove the gate's own Checked replay of all scenarios. `oce verify` of engine 0.14.0 runs each
+  scenario in Checked execution itself, and finds the division by zero that the tool was tested
+  with (#346). ([8957579](https://github.com/jscott3201/open-control-library/commit/89575790893791eedfe9c9b15651352b5e258610))
+
+### Fixed
+
+- The cards of RTU-0001, RTU-0009 and HP-0001 and the rooftop playbook no longer send a fouled coil
+  or a loaded filter to RTU-0002, which cannot see them: low airflow raises the drop it watches.
+  RTU-0003 still suppresses it, now because it reads both of its sensors (#363). ([54af169](https://github.com/jscott3201/open-control-library/commit/54af169592b7832ad8a3e0c49d8aee63e15fc2eb))
+
+- A stuck valve or damper does not raise AHU-0016, AHU-0017 or AHU-0025, which read commands. The
+  cards and the stuck-actuator playbook name the rules that see it: AHU-0014 and AHU-0015 while the
+  other coil is idle, AHU-0021, AHU-0030 while heating, and AHU-0010 for a damper stuck shut (#365).
+
+- The card of AHU-0034 sends a damper stuck open to AHU-0020, AHU-0021 and, while the unit heats,
+  AHU-0030, not to AHU-0028. The energy estimate of AHU-0037 counts from the minimum position in
+  force, not from a fixed one (#365).
+
+- The cards of AHU-0009, AHU-0011 and AHU-0037 say what an outdoor sensor error does. On a sensor
+  shared with the controller it hides the fault, on separate ones it shows it, and an error in the
+  rule's own sensor can make a false alarm (#365).
+
+- The cards of AHU-0002 and AHU-0028 no longer blame unmixed or stratified air. Each part of it
+  still lies between outdoor and return air, so it cannot raise these alarms. They point to the
+  sensors (#365).
+
+- Three cards say where a rule is silent. AHU-0030 with a mixed air sensor 3 °C low alarms from
+  about 19% outdoor air, not 15%. AHU-0038 cannot alarm at a baseline of 90% or more. AHU-0019 never
+  alarms at a setpoint fixed at 12.8 or 13 °C, but AHU-0023 does (#365).
+
+- The card of RTU-0009 says that a blocked condenser lowers subcooling, so it can hide an
+  overcharge. Its card and that of HP-0005 say that the undercharge and overcharge rules cannot
+  alarm together on one circuit. The compressor playbook agrees (#366).
+
+- The card of RTU-0004 no longer blames a stuck damper, which the rule cannot see because it reads
+  the command. The card of RTU-0003 no longer blames a heater without heat, and a compressor
+  without refrigerant only where fan heat exceeds 1 K; RTU-0011 sees both (#366).
+
+- The vector `heating_inconsistent` of RTU-0003 is described as a sensor fault, not as a burner
+  without heat. The `spec_id` of the rule changes with the text. Its graph, content id, inputs and
+  expectations stay the same (#366).
+
+- The card of HP-0002 says that a defrost alarms on its length alone only after 45 unbroken
+  minutes, not 15. One of 40 minutes is silent, and a status that drops for one frame starts the
+  time again (#366).
+
 ## [0.4.0] - 2026-12-25
 
 ### Release highlights
@@ -1546,7 +2158,8 @@ they differ.
   by a single `CI OK` status. The Forgejo workflow is removed; GitHub is the
   primary forge.
 
-[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/jscott3201/open-control-library/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/jscott3201/open-control-library/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/jscott3201/open-control-library/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/jscott3201/open-control-library/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/jscott3201/open-control-library/compare/v0.2.0...v0.3.0
