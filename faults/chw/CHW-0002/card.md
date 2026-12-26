@@ -23,7 +23,7 @@ suppressed_by: []
 related: [CHW-0003, CHW-0007, AHU-0023, AHU-0024]
 playbooks: [missing-reset]
 operating_states: "Chiller plant enabled and producing chilled water, for 5 h or more on at least 4 of the last 8 calendar days"
-preconditions: "chwst_sp and chiller_load must belong to the same plant: bind the setpoint the chillers actually track (the plant controller's active CHWST setpoint, not a schedule table entry) and a load signal from the same loop. On a multi-chiller plant, bind the lead chiller or a plant-level load — a lagging machine's own load percentage is pinned by staging, not by the building, and reads flat while the plant swings. The plant must have run for 5 h or more on at least 4 of the last 8 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop of any length does not start the rule fresh: it needs 8 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values a load that falls to zero every night would count as a load that varies, and a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active when the verdict was hidden is 'not judged since', and cleared only after 8 days that were judged for 5 h or more each without an alarm. After a fresh start, such as the very first one, the host feeds the rule for the first time when the plant has run and settled: the first reading is the reference for the whole window, so it must never come from a stopped plant. The site enters from the design the highest and the lowest setpoint that the reset may reach, what the reset follows and, for a reset on a line, the slope of that line. These values are never read from the controller, and without them the verdict is NO_EVAL. load_variation_tolerance must be at least sp_flat_tolerance divided by that slope, and never below its default. The verdict is also NO_EVAL while chwst_sp lies no more than sp_flat_tolerance below the highest setpoint, or above it; the same goes for a flat part of the line. At the lowest setpoint, a reset that follows the load gets a limit on chiller_load: the host feeds no more than the load at which the reset reaches that setpoint. With a reset that follows valves or requests, the verdict is NO_EVAL within sp_flat_tolerance of the lowest setpoint while the reset is asked for more, and for one hour after; where the host sees neither valves nor requests, it is NO_EVAL there at all times (Host requirements). Evaluability is signalled in-rule by yLoadVaried: when it is false the verdict is NO_EVAL, not healthy. The host must also confirm the setpoint point is not simply unwritten — a BAS that trends the reset output only while the reset is enabled will show a flat last-known value that no plant is following."
+preconditions: "chwst_sp and chiller_load must belong to the same plant: bind the setpoint the chillers actually track (the plant controller's active CHWST setpoint, not a schedule table entry) and a load signal from the same loop. On a multi-chiller plant, bind the lead chiller or a plant-level load — a lagging machine's own load percentage is pinned by staging, not by the building, and reads flat while the plant swings. The plant must have run for 5 h or more on at least 4 of the last 8 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop of any length does not start the rule fresh: it needs 8 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values a load that falls to zero every night would count as a load that varies, and a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active when the verdict was hidden is 'not judged since', and cleared only after 8 days that were judged for 5 h or more each without an alarm. After a fresh start, such as the very first one, the host feeds the rule for the first time when the plant has run and settled: the first reading is the reference for the whole window, so it must never come from a stopped plant. The site enters from the design the highest and the lowest setpoint that the reset may reach, what the reset follows and, for a reset on a line, the slope of that line. These values are never read from the controller, and without them the verdict is NO_EVAL. load_variation_tolerance must be at least sp_flat_tolerance divided by that slope, and never below its default. The verdict is also NO_EVAL while chwst_sp lies no more than sp_flat_tolerance below the highest setpoint, or above it; the same goes for a flat part of the line. At the lowest setpoint, a reset that follows the load gets a limit on chiller_load: the host feeds no more than the load at which the reset reaches that setpoint. With a reset that follows valves, the verdict is NO_EVAL at any setpoint while the reset is asked for more, and for one hour after, and at all times where the host does not see the valves. With a reset that follows requests, it is NO_EVAL within sp_flat_tolerance of the lowest setpoint while there are more requests than the reset ignores, and for one hour after; where the host does not see them, it is NO_EVAL there at all times (Host requirements). Evaluability is signalled in-rule by yLoadVaried: when it is false the verdict is NO_EVAL, not healthy. The host must also confirm the setpoint point is not simply unwritten — a BAS that trends the reset output only while the reset is enabled will show a flat last-known value that no plant is following."
 points:
   - Leaving_Chilled_Water_Temperature_Setpoint
   - Chiller_Load_Sensor
@@ -246,27 +246,27 @@ it, or above it. A setpoint that is stuck there is not found.
 - *The load.* Feed `chiller_load` as no more than the load at which the reset reaches this setpoint,
   because above it a working reset has nothing left to do. When in doubt enter a lower load. A plant
   that stays above this load all week is not judged.
-- *Coil valves or requests.* NO_EVAL while `chwst_sp` lies no more than `sp_flat_tolerance` above
-  it, or below it, and the reset is asked for more, and for one hour after that. The reset is asked
-  for more while the most open valve is at or above the position at which the reset stops raising
-  the setpoint, or while there are more requests than it ignores. The site enters that position or
-  that number from the design. The hour is a choice of the library: it has to be long enough for a
-  working reset to leave the tolerance. Where the design is slower, enter `sp_flat_tolerance`
-  divided by the design rate of raising the setpoint, for example almost 2 hours for 0.75 °C at 0.1
-  °C in 15 minutes.
-- *Something else, or the host sees neither the valves nor the requests.* NO_EVAL at all times while
-  `chwst_sp` lies there. A setpoint that is stuck at its lowest value, the most common form of this
-  fault, is then not found.
+- *Coil valves.* NO_EVAL while the reset is asked for more, and for one hour after that, not only at
+  this end but at every setpoint: one coil with an even load can hold a working reset in the middle
+  of its range too. The reset is asked for more while the most open valve is at or above the
+  position at which the reset stops raising the setpoint. The site enters that position from the
+  design. If the host does not see the valves, the verdict is NO_EVAL at all times. The hour, for
+  valves and for requests, is a choice of the library: it has to be long enough for a working reset
+  to leave the tolerance. Where the design is slower, enter `sp_flat_tolerance` divided by the
+  design rate of raising the setpoint, for example almost 2 hours for 0.75 °C at 0.1 °C in 15
+  minutes.
+- *Requests.* NO_EVAL while `chwst_sp` lies no more than `sp_flat_tolerance` above it, or below it,
+  and there are more requests than the reset ignores, and for one hour after that. The site enters
+  that number from the design. In the middle of its range such a reset never rests, and the rule is
+  quiet there without a condition.
+- *Something else, or requests that the host does not see.* NO_EVAL at all times while `chwst_sp`
+  lies there. A setpoint that is stuck at its lowest value, the most common form of this fault, is
+  then not found.
 - *Nothing, because the plant has no reset.* The site states this; an empty field is not that
   statement and stays NO_EVAL. No condition at this end, and no slope. As the highest setpoint,
   enter what the design allows.
 
-**One coil or zone that asks for more all the time** hides a setpoint that is never reset. Show it
-as the reason for the NO_EVAL, and look at it first: it also keeps a working reset at the lowest
-setpoint, so that the reset saves nothing.
-
-**Not covered.** One coil with an even load, for example in a server room, can hold a working reset
-that follows the most open valve in the middle of its range, and the rule then alarms. Before you
-look for a fault in the reset, check whether that valve rests between the positions at which the
-reset moves. A reset that follows requests does not rest in the middle of its range, and the rule is
-quiet there.
+**One coil or zone that asks for more all the time** hides a setpoint that is never reset: at the
+lowest setpoint, and with a reset that follows the valves wherever it is stuck. Show it as the
+reason for the NO_EVAL, and look at it first: it also keeps a working reset away from the highest
+setpoint, so that the reset saves little or nothing.

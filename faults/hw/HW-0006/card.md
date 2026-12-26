@@ -25,7 +25,7 @@ suppressed_by: []
 related: [HW-0008, CHW-0003, AHU-0024]
 playbooks: [missing-reset, hot-water-plant-faults, hydronic-dp-hws-reset]
 operating_states: "Heating season, HW distribution running on variable-speed pumps, for 5 h or more on at least 3 of the last 4 calendar days"
-preconditions: "hw_dp_sp must be the setpoint the pumps actually control to — the active value in the pump controller, not a design figure in a schedule table — and hw_pump_vfd_speed must be the speed of a pump on that same loop. On a lead/lag set bind the lead pump: a lag pump's speed is pinned by staging logic rather than by the building, and it reads flat while the loop swings. On primary/secondary plants bind the secondary (distribution) pumps; a constant-speed primary has no reset to fail. A loop whose pumps have no drive at all must not be bound: there is no DP reset to detect and the speed input has nothing to say. The plant must have run for 5 h or more on at least 3 of the last 4 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop of any length does not start the rule fresh: it needs 4 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values a pump speed that falls to zero every night would count as a speed that varies, and a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active when the verdict was hidden is 'not judged since', and cleared only after 4 days that were judged for 5 h or more each without an alarm. After a fresh start, such as the very first one, the host feeds the rule for the first time when the plant has run and settled: the first reading is the reference for the whole window, so it must never come from a stopped plant. The site enters from the design the highest and the lowest pressure that the reset may reach, what the reset follows and, for a reset on a line, the slope of that line. These values are never read from the controller, and without them the verdict is NO_EVAL. pump_variation_tolerance must be at least sp_flat_tolerance divided by that slope, and never below its default. The verdict is also NO_EVAL while hw_dp_sp lies no more than sp_flat_tolerance above the lowest pressure, or below it; the same goes for a flat part of the line. With a reset that follows valves or requests, the verdict is NO_EVAL within sp_flat_tolerance of the highest pressure while the reset is asked for more, and for one hour after; where the host sees neither valves nor requests, it is NO_EVAL there at all times (Host requirements). Evaluability is signalled in-rule by yPumpSpeedVaried: when it is false the verdict is NO_EVAL, not healthy. Finally, confirm the setpoint point is actually written: a BAS that trends the reset output only while the reset is enabled shows a flat last-known value that no pump is following."
+preconditions: "hw_dp_sp must be the setpoint the pumps actually control to — the active value in the pump controller, not a design figure in a schedule table — and hw_pump_vfd_speed must be the speed of a pump on that same loop. On a lead/lag set bind the lead pump: a lag pump's speed is pinned by staging logic rather than by the building, and it reads flat while the loop swings. On primary/secondary plants bind the secondary (distribution) pumps; a constant-speed primary has no reset to fail. A loop whose pumps have no drive at all must not be bound: there is no DP reset to detect and the speed input has nothing to say. The plant must have run for 5 h or more on at least 3 of the last 4 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop of any length does not start the rule fresh: it needs 4 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values a pump speed that falls to zero every night would count as a speed that varies, and a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active when the verdict was hidden is 'not judged since', and cleared only after 4 days that were judged for 5 h or more each without an alarm. After a fresh start, such as the very first one, the host feeds the rule for the first time when the plant has run and settled: the first reading is the reference for the whole window, so it must never come from a stopped plant. The site enters from the design the highest and the lowest pressure that the reset may reach, what the reset follows and, for a reset on a line, the slope of that line. These values are never read from the controller, and without them the verdict is NO_EVAL. pump_variation_tolerance must be at least sp_flat_tolerance divided by that slope, and never below its default. The verdict is also NO_EVAL while hw_dp_sp lies no more than sp_flat_tolerance above the lowest pressure, or below it; the same goes for a flat part of the line. With a reset that follows valves, the verdict is NO_EVAL at any pressure while the reset is asked for more, and for one hour after, and at all times where the host does not see the valves. With a reset that follows requests, it is NO_EVAL within sp_flat_tolerance of the highest pressure while there are more requests than the reset ignores, and for one hour after; where the host does not see them, it is NO_EVAL there at all times (Host requirements). Evaluability is signalled in-rule by yPumpSpeedVaried: when it is false the verdict is NO_EVAL, not healthy. Finally, confirm the setpoint point is actually written: a BAS that trends the reset output only while the reset is enabled shows a flat last-known value that no pump is following."
 points:
   - Hot_Water_Differential_Pressure_Setpoint
   - Motor_Speed_Sensor__Hot_Water_Pump
@@ -200,8 +200,8 @@ fuel-side counterpart. Convert only the host-estimated kWh change above.
   its DP limit by a starving coil usually runs its pumps flat out, which
   collapses the speed range and correctly yields NO_EVAL — but a loop that still
   modulates below full speed against a maxed-out setpoint reads as a missing
-  reset here, so the host hides the verdict there while the reset is asked for
-  more (Host requirements). HW-0005 (high loop DP) separates those two on the
+  reset here, so the host hides the verdict while the reset is asked for more
+  (Host requirements). HW-0005 (high loop DP) separates those two on the
   same loop.
 - **The 20-point minimum speed range is adopted, and argued rather than cited.**
   §4.3.2 has no activity gate at all, so there is no figure to transcribe;
@@ -299,27 +299,27 @@ or below it. A setpoint that is stuck there is not found.
 
 **At the highest pressure** it depends on what the reset follows:
 
-- *Coil valves or requests.* NO_EVAL while `hw_dp_sp` lies no more than `sp_flat_tolerance` below
-  it, or above it, and the reset is asked for more, and for one hour after that. The reset is asked
-  for more while the most open valve is at or above the position at which the reset stops lowering
-  the pressure, or while there are more requests than it ignores. The site enters that position or
-  that number from the design. The hour is a choice of the library: it has to be long enough for a
-  working reset to leave the tolerance. Where the design is slower, enter `sp_flat_tolerance`
-  divided by the design rate of lowering the pressure, for example more than 2 hours for 8.625 kPa
-  at 1 kPa in 15 minutes.
-- *Something else, or the host sees neither the valves nor the requests.* NO_EVAL at all times while
-  `hw_dp_sp` lies there. A setpoint that is stuck at its highest value, the most common form of this
-  fault, is then not found.
+- *Coil valves.* NO_EVAL while the reset is asked for more, and for one hour after that, not only at
+  this end but at every setpoint: one coil with an even load can hold a working reset in the middle
+  of its range too. The reset is asked for more while the most open valve is at or above the
+  position at which the reset stops lowering the pressure. The site enters that position from the
+  design. If the host does not see the valves, the verdict is NO_EVAL at all times. The hour, for
+  valves and for requests, is a choice of the library: it has to be long enough for a working reset
+  to leave the tolerance. Where the design is slower, enter `sp_flat_tolerance` divided by the
+  design rate of lowering the pressure, for example more than 2 hours for 8.625 kPa at 1 kPa in 15
+  minutes.
+- *Requests.* NO_EVAL while `hw_dp_sp` lies no more than `sp_flat_tolerance` below it, or above it,
+  and there are more requests than the reset ignores, and for one hour after that. The site enters
+  that number from the design. In the middle of its range such a reset never rests, and the rule is
+  quiet there without a condition.
+- *Something else, or requests that the host does not see.* NO_EVAL at all times while `hw_dp_sp`
+  lies there. A setpoint that is stuck at its highest value, the most common form of this fault, is
+  then not found.
 - *Nothing, because the loop has no reset.* The site states this; an empty field is not that
   statement and stays NO_EVAL. No condition at this end, and no slope. As the lowest pressure, enter
   what the design allows.
 
-**One coil or zone that asks for more all the time** hides a setpoint that is never reset. Show it
-as the reason for the NO_EVAL, and look at it first: it also keeps a working reset at the highest
-pressure, so that the reset saves nothing.
-
-**Not covered.** One coil with an even load, for example in a server room, can hold a working reset
-that follows the most open valve in the middle of its range, and the rule then alarms. Before you
-look for a fault in the reset, check whether that valve rests between the positions at which the
-reset moves. A reset that follows requests does not rest in the middle of its range, and the rule is
-quiet there.
+**One coil or zone that asks for more all the time** hides a setpoint that is never reset: at the
+highest pressure, and with a reset that follows the valves wherever it is stuck. Show it as the
+reason for the NO_EVAL, and look at it first: it also keeps a working reset away from the lowest
+pressure, so that the reset saves little or nothing.
