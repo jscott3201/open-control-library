@@ -287,13 +287,6 @@ class SyntheticBinding(unittest.TestCase):
             digest(encoded([DECLARATIONS, SUBJECTS, POLICY, requests])),
             "ce44ba7196e6ba0d776edf65de20a60e127673f620a4c147a73f993178c6dd4e",
         )
-        # The same without the empty `provided` tables, which is what the pinned Engine reads.
-        for request in requests:
-            self.assertEqual(request["host"].pop("provided"), [])
-        self.assertEqual(
-            digest(encoded([DECLARATIONS, SUBJECTS, POLICY, requests])),
-            "9b526ee5c7f079e57acbad7f646a136a8663c9cce9022c3910406c2af85edce5",
-        )
         self.assertEqual(
             digest(encoded([synthetic_result(c) for c in PRIVATE])),
             "11ea113f985bf0d183ed2dfdadbf8eb067b51dae3ef6cc02717b8b4e6221204f",

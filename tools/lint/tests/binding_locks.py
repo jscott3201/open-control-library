@@ -6,9 +6,8 @@ BASE_ROOT is an export of the base commit (`git archive <base> | tar -x -C DIR`,
 `target/ontology` copied in) and BRANCH_ROOT the branch checkout. Each tree is measured in its own
 process, with its own code, and only the aggregate digest checks this script reports are
 bypassed. The output gives each lock in each tree and every request, envelope and answer body
-whose bytes differ, with the request fields and source tuples that moved. `requests` is the
-digest of the frozen requests and `engine_reads` that of what the pinned Engine reads of them.
-A lock that a tree does not have reads `absent`. It changes no file: it measures a difference,
+whose bytes differ, with the request fields and source tuples that moved. A lock
+that a tree does not have reads `absent`. It changes no file: it measures a difference,
 and the re-pin entry is what records the reason for it.
 """
 
@@ -20,7 +19,6 @@ from pathlib import Path
 
 LOCKS = (
     "requests",
-    "engine_reads",
     "envelopes",
     "baseline_requests",
     "baseline_answers",
@@ -31,23 +29,14 @@ LOCKS = (
 )
 
 
-def provided_locks(root: Path, requests: dict) -> dict:
-    """Measure the locks of the `provided` table, each in a tree that has its module.
-
-    The projection goes when the pinned Engine reads the table. The controls stay.
-    """
+def provided_locks(root: Path) -> dict:
+    """Measure the locks of the `provided` controls, in a tree that has their module."""
     from tools.lint.tests.binding_literals import digest, encoded
 
     def joined(values):
         return digest(b"".join(values[k] for k in sorted(values)))
 
     locks = {}
-    if (root / "tools/lint/tests/binding_projection.py").exists():
-        from tools.lint.tests.binding_projection import engine_request
-
-        locks["engine_reads"] = joined(
-            {key: engine_request(raw) for key, raw in requests.items()}
-        )
     if (root / "tools/lint/tests/binding_provided.py").exists():
         from tools.lint.tests.binding_private_provided import envelopes
         from tools.lint.tests.binding_provided import CASES, provided_request
@@ -100,7 +89,7 @@ def measure(root: Path) -> dict:
         return {f"{bundle}|{scenario}": v for (bundle, scenario), v in values.items()}
 
     return {
-        **provided_locks(root, requests),
+        **provided_locks(root),
         "requests": sites.REQUESTS_SHA256,
         "envelopes": answer_sites.ENVELOPES_SHA256,
         "baseline_requests": digest(

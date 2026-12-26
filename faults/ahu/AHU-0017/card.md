@@ -94,7 +94,7 @@ validation:
     notes: "This run measured the rule's earlier graph, which judged at any difference above 1 °C; the present graph has not been swept. Its delta_min gate can only remove alarms"
 verified:
   content_id: "oce:canon1:a4e01949731a275a62462e77420f2aaf55f11576bf49160539acfcc75e3bc31b"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:d817a1f523e43679f922948fcdbbc2ad"
   mutants: { caught: 11, total: 11 }
 ---

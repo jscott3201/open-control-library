@@ -92,7 +92,7 @@ emissions:
   method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:5f04f3ca5360d32fa8afb4bb231eaec0a41d4264e2423bba0425c63e02fc2b22"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:4985303507dbc8947ba4785064c14e03"
   mutants: { caught: 5, total: 5 }
 ---
@@ -236,7 +236,7 @@ statistics themselves have no emissions factor.
 - **`pv_allowance_band` has no portable default.** The executable 10.0 must be
   replaced in the loop's own units before deployment.
 - **Event counts are tick-coupled.** A one-tick pulse has area equal to the
-  preceding tick interval; `count_scale = evaluation_window / dt` converts its
+  tick interval that follows it; `count_scale = evaluation_window / dt` converts its
   moving average back to a count. Irregular ticks bias individual events.
 - **The rule is made for one frame every 60 s.** With `count_scale = 900/dt` the
   arithmetic allows any fixed tick from 0.5 s to below 150 s. At most one crossing

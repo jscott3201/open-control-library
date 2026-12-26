@@ -224,8 +224,7 @@ outputs declare site nodes; a type object's class IRI does not.
 **42 more controls** have a row in the
 [`provided`](../../../../../docs/design/binding-exchange.md#inputs-that-the-host-provides) table:
 28 results (29 decisions: 5 provided, 1 determinate, 11 insufficient, 12 incompatible; 5 eligible
-plans) and 14 requests that the reader refuses. They are **not yet qualified on an Engine**, so
-no count above includes them. The exchange lists
+plans) and 14 requests that the reader refuses. No count above includes them. The exchange lists
 [each case and its answer](../../../../../docs/design/binding-exchange.md#provided-controls).
 
 They are complete frozen requests, unlike the detached controls. The bundle is `SYN-PROVIDED`,
@@ -244,47 +243,21 @@ the root `urn:open-control-library:bundle:syn_provided`, and the row in question
   the detail of `invalid-request`. `private/provided-prose.txt` holds the texts of the claims.
   Claims `9` and `19` are phrasebook entries. `binding_private_provided.py` has the others.
 
-**What checks an answer while no Engine does.** `binding_provided_review.py` reads the frozen
-request, the raw records of the committed subject and the edges of the index, applies the section
-of the exchange and imports no answer. `test_binding_provided.py` compares it with every answer, shows that a change
-to any field of an answer fails, and repairs the defect of each refused request to show that
-nothing else in it is refused. The fan row of `beside-point`, and its site facts, are those of
-the qualified `fan-proof`. This is one reading of the exchange checked against another by the
-same author. It is not a second implementation, and it does not replace the Engine.
+**What decides them.** `binding_qualification.py` sends each frozen request to the pinned `oce bind`
+as it is, and again with its rows reversed. It compares the whole report with the answer, or with
+the one detail of a refusal. `test_binding_provided.py` holds that each refused request is a
+decided one with one defect added, or two in `uncited-and-proposed`, so nothing else in it is
+refused. The fan row of `beside-point`, and its site facts, are those of `fan-proof`.
 
-## The `provided` table and the pinned Engine
+Until engine 0.14.0 no Engine read the table. The answers were written before one did, and a
+separate reading of the exchange checked them. The Engine then gave the same 42 answers.
 
-Each frozen request has the table, empty in all but the provided controls. The pinned reader
-(0.13.0) refuses a request that has it. So `binding_projection.engine_request` removes the table
-before a request goes to the Engine, **only when it is empty**, and refuses any other request.
-
-| Digest | Of what | Where |
-| --- | --- | --- |
-| `binding_sites.REQUESTS_SHA256` | The 165 **frozen** requests, with the empty table | `requests` in `binding_locks.py` |
-| `binding_projection.ENGINE_READS_SHA256` | The same requests **as the pinned Engine reads them**, without the table | `engine_reads` |
-| `binding_private_sites.ENVELOPES_SHA256` | The 165 answer envelopes; each `request_sha256` is of the **frozen** request | `envelopes` |
-| `binding_provided.REQUESTS_SHA256` | The 42 frozen provided controls. No Engine has decided them. | `provided_requests` |
-| `binding_private_provided.ANSWERS_SHA256` | Their answers | `provided_answers` |
-
-`test_independent_locks` holds both digests of the 88 detached controls in the same way. The
-report of the qualification, which the gate prints with its totals, names the frozen digest and
-the digest that the Engine read, and says how many controls are not yet qualified.
-
-`binding_qualification.check_table_unread` sends the pinned Engine the frozen AHU-0031 request
-and all 42 controls as they are. Each must come back as `invalid-request`, `unknown`. Any other
-answer fails the gate, so nothing here outlives the pin advance. The pull request that advances
-`ENGINE_PIN` to a reader that knows the table then does this:
-
-1. Send the frozen bytes: delete `binding_projection.py`, its tests, its lock and
-   `check_table_unread`, and the second digest in `test_independent_locks`.
-2. Add the provided controls to the cases that `binding_qualification.py` compares. `check_cli`
-   already takes both kinds of answer. A difference is a finding, not a reason to edit the answer.
-3. Delete `binding_provided_review.py` and the sentences "not yet qualified" here, in the exchange
-   and in `SCHEMA.md`.
-4. Nothing for the index: the pinned ontology has no named subclass of `oco:SoftwareSignal`
-   outside `oco:DerivedSignal`. An ontology release that adds one moves `index_sha256` in every
-   request: re-freeze them then, and add a control whose class passes by a chain.
-5. Add a request without the table to the refused ones: it is `malformed`.
+The CLI accepts the reviewed index only, so a class that passes by a chain, or one that has a
+second chain to `oco:DerivedSignal`, cannot be a request here. The Engine's own tests cover both,
+and `binding_traversal.py` requires those two to pass at the pin. The pinned ontology has no named
+subclass of `oco:SoftwareSignal` outside `oco:DerivedSignal`. An ontology release that adds one
+moves `index_sha256` in every request: re-freeze them then, and add a control whose class passes
+by a chain.
 
 ## Re-pins
 
@@ -295,8 +268,7 @@ three steps:
 
 1. Measure an export of the base commit and the branch with
    `python3 tools/lint/tests/binding_locks.py BASE_ROOT BRANCH_ROOT`. On the
-   base it must reproduce every committed lock. `requests` and `engine_reads`
-   are [two digests of the same requests](#the-provided-table-and-the-pinned-engine).
+   base it must reproduce every committed lock.
 2. Show all 165 answer bodies byte-identical, and the provided answers too. A change that moves an answer
    is not a re-pin; it needs a new decision on its issue. When rules leave or
    enter the library, show it for every rule in both trees, and say in the entry
@@ -305,9 +277,8 @@ three steps:
    edited. The evidence that the Engine's behaviour is unchanged is CI's
    comparison with the pinned `oce bind` (`binding_qualification.py`).
 3. In the same change, update every lock that moved: the two aggregates
-   below, also in `binding_sites.py` and `binding_private_sites.py`, and
-   `ENGINE_READS_SHA256` in `binding_projection.py`; the provided controls'
-   digests if one of their files moved; the
+   below, also in `binding_sites.py` and `binding_private_sites.py`; the
+   provided controls' digests if one of their files moved; the
    baseline request, AHU-0031 request, site request and `registry.json`
    digests in `test_binding_evidence.py`; and, because this file changes, the
    fixture listing digest in `binding_qualification.py` and the exchange note.
@@ -556,6 +527,14 @@ did the 14 fan scenarios on AHU-0031, which cite its card. The 21 envelopes and 
 moved with them. Every other request is byte-identical, and so are all 165 answer bodies and the
 provided controls (the baseline answer digest is still `91f12e39`).
 
+For #346, which advances `ENGINE_PIN` to `b33da85b` (0.14.0), the script reproduced every committed
+lock on base `165ba0bb`. Every bundle is emitted, verified and stamped again, so on the branch all 165
+requests moved in `cxf_sha256` and in the digests of their sources `c` and `g`. No other field moved.
+The 165 envelopes, the 42 provided requests and their envelopes, and the registry digest moved with
+them. All 165 answer bodies are byte-identical (the baseline answer digest is still
+`91f12e39`), and so are the answers of the provided controls. The Engine now reads the frozen
+bytes as they are, so the lock of the requests without their empty table is gone.
+
 ## Re-freezes
 
 A mapping review under
@@ -660,11 +639,10 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `bf9937e168aea0a7eaa79d9ffe7dc12f43db34102aa6db0c798a1fac0520c4f5` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `a19ac7a1ed781316cb690110d06569be3d0a60ac79fb361bcd7d9999d5eaffdb` |
-| 165 private answer envelopes | `09beaef2b69decef640e3704343a70228d3ed8fd9e98ff9cfd239ccc1cfb8063` |
-| 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
-| Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
+| 165 complete requests, as frozen | `6e0cacbb7c62d69f62a529041612b14f1a422251c45badb22fec0160d53da1f3` |
+| 165 private answer envelopes | `c785db5206c8ec243da4cb3e7045cfea0652a8301fb57f8c3c47bde0c227d9d4` |
+| 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
+| Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
 Inspect the two byte sets separately in the gate Python environment:
 

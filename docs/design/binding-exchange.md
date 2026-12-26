@@ -62,12 +62,23 @@ and four more eligible plans.
 #363 replaced RTU-0002's return air temperature, which is confirmed, by its mixed air
 temperature, which is provisional. So one determinate decision became insufficient.
 
+At Engine `b33da85b` (0.14.0), pinned for #346, the reader knows the
+[`provided`](#inputs-that-the-host-provides) table, so it gets the frozen bytes of every
+request as they are. Until then it got them without their empty table. Re-emitting 143 graphs
+and 633 mutants and verifying all 2,055 scenarios moved no content id. All 165 requests moved,
+with the digests of the files that name the engine version, and every answer body is
+byte-identical. The 42 provided controls, which no Engine had decided before, have the answers
+that were written for them.
+
 | Group | Cases | Inputs | Determinate | Insufficient | Incompatible | Ambiguous | Eligible plans |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Verified faults | 141 | 375 | 201 | 174 | 0 | 0 | 45 |
 | Reference routines | 2 | 9 | 0 | 9 | 0 | 0 | 0 |
 | Registered-subject controls | 22 | 74 | 39 | 26 | 7 | 2 | 2 |
 | Detached controls | 88 | 115 | 27 | 41 | 47 | 0 | 20 |
+| Provided controls | 28 | 29 | 1 | 11 | 12 | 0 | 5 |
+
+The provided controls also have five decisions `provided`, which the table does not count.
 
 The verified faults had 164 determinate and 203 insufficient decisions and 22
 eligible plans at the freeze. The registered-subject controls had 11 determinate
@@ -77,16 +88,17 @@ each answer that a mapping review has changed since.
 
 The [consumer](../../tools/lint/tests/binding_qualification.py) checks the
 20 frozen files together (SHA-256 of sorted `sha256␠␠repo-path LF` lines:
-`1c7e3f33937b28611c4fb6b27d1673f17b776bb16bc31da089528677af63a395`).
-It sends only subject, public request ([without its empty `provided` table](#the-provided-table-is-ahead-of-the-pin))
-and pinned index to `oce bind`. It
-compares the exact result, ordered refusal findings and exit twice for 250
-cases: original, then reversed triples, host rows and proposal rows. It rejects
-missing, extra, duplicate, reassigned or altered decisions, witnesses and plans.
-An untrusted index even with a matching request hash, stale subject digest,
-duplicate key and dangling method must fail atomically. For exits 0, 1 and 2,
-the consumer checks JSON stdout byte for byte: literal UTF-8, sorted keys,
-two-space indentation and exactly one final LF.
+`f3970fcc2412c37d1b23e96473f4c2168fc5fcb92d56464b94c84308ceae2ee2`).
+It sends only subject, public request and pinned index to `oce bind`. It
+compares the exact result, ordered refusal findings and exit twice for 278
+cases: original, then reversed triples, host rows and proposal rows. The other
+14 [provided controls](#provided-controls) must fail with their one detail, both
+times. It rejects missing, extra, duplicate, reassigned or altered decisions,
+witnesses and plans. An untrusted index even with a matching request hash, stale
+subject digest, duplicate key, dangling method and a request without the
+`provided` table must fail atomically. For exits 0, 1 and 2, the consumer checks
+JSON stdout byte for byte: literal UTF-8, sorted keys, two-space indentation and
+exactly one final LF.
 
 For 85 detached requests, [23 test-only subjects](../../tools/lint/tests/binding_subjects)
 use the public declaration keys in input order as filenames. Each input drives
@@ -104,35 +116,12 @@ ephemeral requests never replace frozen data.
 The remaining three cases compare separate `detached_native_enum_reports`
 results from the pinned `oce-bind` private test. The closed public catalog
 has no synthetic Enum `Mode`; these are not wire cases. Engine equipment
-tests exercise cycles and shared paths privately. The gate requires all three
-named traversal controls to report a pass, including the visited-edge charge
-test. No synthetic hierarchy enters the public index.
+tests exercise cycles, shared paths and the chains of a provided input's class
+privately. The gate requires all five named traversal controls to report a pass,
+including the visited-edge charge test and a class with two chains. No synthetic
+hierarchy enters the public index.
 Eligibility here proves neither installed wiring
 nor permission to run a controller.
-
-### The `provided` table is ahead of the pin
-
-Every frozen request has the [`provided`](#inputs-that-the-host-provides) table
-([#345](https://github.com/jscott3201/open-control-library/issues/345)). The reader at
-`ENGINE_PIN` (0.13.0) does not know it and refuses the whole request with `unknown`.
-[Engine #1273](https://github.com/jscott3201/open-control-engine/issues/1273) adds it. Until the
-pin reaches that change:
-
-* **The Engine reads a projection.** One function,
-  [`engine_request`](../../tools/lint/tests/binding_projection.py), removes the table from a
-  frozen request, and only when the table is empty. The Engine's 250 answers are evidence about
-  these projections. The 165 projected requests are byte for byte the requests that were frozen
-  before the table existed.
-* **There are two digests.** The frozen requests and the projected ones have a lock each, and the
-  report of the consumer names both. An answer envelope binds the frozen request.
-* **A table with rows is never projected.** The 42 [provided controls](#provided-controls) are
-  **not yet qualified on an Engine**. Only this document stands behind their answers. A
-  [separate check](../../tools/lint/tests/binding_provided_review.py) works each answer out
-  again from the frozen request and the raw records of its subject.
-* **Neither can outlive the pin.** The consumer also sends the pinned Engine one frozen request
-  as it is, and every provided control. It fails unless the Engine answers each with exactly
-  `invalid-request`, `unknown`. The [fixture key](../../tools/lint/tests/fixtures/binding/README.md#the-provided-table-and-the-pinned-engine)
-  says what to do then.
 
 ## Three inputs to the producer
 
@@ -349,7 +338,8 @@ continuity flag is one: it says whether the host missed a frame. A `provided` ro
 input explicitly.
 
 The table is narrow, by [owner decision](https://github.com/jscott3201/open-control-engine/issues/1273#issuecomment-8042600364).
-It is for `oco:SoftwareSignal` and [its named subclasses](#which-classes-pass), and only when all three hold:
+It is for `oco:SoftwareSignal` and [its named subclasses](#which-classes-pass). A class that also
+has a chain to `oco:DerivedSignal` does not pass. A row needs all three of these as well:
 
 * the input's derivation claim is a computation with no input classes;
 * no record of the input names a role, confirmed or not;
@@ -435,9 +425,8 @@ needs a control whose class passes by a chain.
 
 #### Provided controls
 
-Synthetic, written by hand from this section and
-[not yet qualified on an Engine](#the-provided-table-is-ahead-of-the-pin). Each has one input `x`
-with one row `px`; `beside-point` adds the fan proof of the qualified `fan-proof` control.
+Synthetic and written by hand from this section, before any Engine read the table. Each has one
+input `x` with one row `px`; `beside-point` adds the fan proof of the qualified `fan-proof` control.
 
 | Case | What it changes | Answer |
 | --- | --- | --- |

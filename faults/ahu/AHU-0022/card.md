@@ -67,7 +67,7 @@ validation:
     notes: "This run measured the rule's earlier graph, which compared SAT scatter with the unit's own 2 h baseline; the present graph has not been swept"
 verified:
   content_id: "oce:canon1:697ac3c5abab738454054e797b0ccebba427d5533170fa6b6238c32713825e4c"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:76cf2fb14e496269a6bef3a7449b23ae"
   mutants: { caught: 6, total: 6 }
 ---

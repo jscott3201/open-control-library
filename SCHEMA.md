@@ -40,7 +40,7 @@ shape is added. The point resolver requires the single dictionary shape.
 
 | Check entry | Meaning |
 |---|---|
-| a script or tool name | The gate runs the check. `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` check the library contract, and `tools/lint/verification_coverage.py` runs pinned `oce`, as `tools/lint/witnesses.py --oce` does for the [witnesses](#witnesses) and `tools/lint/checked_replay.py` for X-5. |
+| a script or tool name | The gate runs the check. `tools/lint/fault_bundle.py` and `tools/lint/routine_bundle.py` check the library contract, and `tools/lint/verification_coverage.py` runs pinned `oce`, as `tools/lint/witnesses.py --oce` does for the [witnesses](#witnesses). |
 | `not yet checked (L<n>)` | No tool enforces the rule yet. The library-track step named adds the check, and what follows the colon is the check it adds. L2 is issue #107 (five bundles), L3 is #108 (every bundle), L4 is #109 (the library's own lints), L5 is #110 (the index). Until that step merges, the rule is also not yet true of every file in the tree: the corpus is brought to this contract once, in L2 and L3. |
 | `reader` | No tool can enforce the rule. A reviewer does. |
 
@@ -268,7 +268,7 @@ from `receipt.json`, and the names of the receipt fields are those of `docs/desi
 ```yaml
 verified:
   content_id: "oce:canon1:<64 hex digits>"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:<32 hex digits>"
   mutants: { caught: 2, total: 2 }
 ```
@@ -859,10 +859,8 @@ quantity citations, site facts, each decision and joint eligibility.
 `tools/lint/tests/binding_qualification.py` compares all 253 results (573 inputs)
 and plans to the frozen answers. It checks 250 CLI cases including permutations,
 plus three native Enum cases through the pinned Engine's private test seam.
-The pinned Engine does not read the `provided` table: it gets each request without the
-empty table, and the check fails as soon as it reads one. The 42 controls whose table has rows
-are not yet qualified on an Engine.
-`tools/lint/tests/test_binding_provided.py` checks their answers against the exchange.
+It also compares 42 controls whose `provided` table has rows: 28 results and 14 refused
+requests. `tools/lint/tests/test_binding_provided.py` checks their requests and references.
 `tools/lint/tests/binding_inputs.py` checks required paths and the 23 test-only
 subjects against their public declarations, fresh Engine emission and committed
 bytes. See [qualification and counts](https://github.com/jscott3201/open-control-library/blob/development/docs/design/binding-exchange.md#qualification-against-the-pinned-engine).
@@ -1354,15 +1352,14 @@ its card says.
 | X-2 | A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate. | V-3 |
 | X-3 | No tool in this repository loads, replays or compares a graph. | `tools/lint/package.py`: no `Cargo.toml`, `Cargo.lock` or `.rs` file is allowed, except the files of [the data package](#the-data-package): the root `Cargo.toml` and `Cargo.lock`, `build.rs`, `src/lib.rs` and `src/bundles.rs`. Graph-handling code in other languages: `reader`. |
 | X-4 | Every rule whose card states a `min` has one entry in `evidence/parameter-limits.json`, and the pinned `oce` replays that entry's scenario in Checked execution as the next section says. | `tools/lint/parameter_limits.py`, run by the coverage check |
-| X-5 | In Checked execution, the default on a host, the engine refuses no frame of any scenario of a registered fault. `oce verify` does not show this: it replays in Reference execution, which carries on a result that is not finite. The rule is no part of the stamp, and it covers no routine, mutant or witness. | `tools/lint/checked_replay.py`, until the pin brings an `oce verify` that replays in Checked execution too (jscott3201/open-control-engine#1279) |
+| X-5 | In Checked execution, the default on a host, the engine refuses no frame of any scenario of a registered bundle. `oce verify` replays each scenario in Reference execution, which carries on a result that is not finite, and again in Checked, and a scenario with a refused frame fails. The receipt names both modes and counts the Checked frames. Mutants and witnesses run in Reference only. | V-3 |
 
 ### Divisors at their smallest value
 
 The gate replays one scenario for each rule whose card states a `min`, with the parameter at that
-value. `oce verify` uses Reference execution, which carries a result that is not finite, and a host
-uses Checked execution, which refuses the frame; so this check uses `oce replay`, in Checked. X-5
-covers the shipped values, and this check the smallest ones. The replay takes no parameter values
-at the pin. The tool therefore writes a scratch copy of the rule's
+value. A host uses Checked execution, which refuses a frame with a result that is not finite.
+`oce verify` shows that for the shipped values (X-5), and this check for the smallest ones, with
+`oce replay` in Checked. The replay takes no parameter values at the pin. The tool therefore writes a scratch copy of the rule's
 `graph.cxf.jsonld` outside the tree, with the values of those parameters replaced and nothing else
 (`AGENTS.md`, standing rule 5). A copy is another graph. Its content id appears nowhere, and what
 the gate prints about it gives the content id of the original and the values that were replaced.
@@ -1476,9 +1473,9 @@ whose one reference maps each point to itself with its type on both sides, has t
 first frame to the last, and has no `sampling`. It runs `oce verify --commission <spec> --data
 synthetic` once with the bundle's `graph.cxf.jsonld` as the reference and once with each named
 mutant. The commissioning verifier replays the frames at their recorded times (its receipt's time
-base is `recorded`), loads the reference in Reference execution as `oce verify` does for vectors,
-and compares a Boolean output exactly at every frame, by change of value, outside any envelope. A
-mutant is killed when a stated output fails a frame; the receipt gives the first time it fails.
+base is `recorded`), loads the reference in Reference execution, and compares a Boolean output
+exactly at every frame, by change of value, outside any envelope. A mutant is killed when a stated
+output fails a frame; the receipt gives the first time it fails.
 The spec, the trend files and copies of the CXFs are written into scratch, because the engine
 resolves every path of a spec inside the spec's folder. The trend files and the spec are an
 adapter between the library's format and the engine's: the vector format runs only on a uniform
@@ -1669,15 +1666,15 @@ id, complete timestamps, observed frames (status 0) and one Boolean `.yFault` co
 
 ## Open dependencies
 
-At `ENGINE_PIN` (`00ee4ddd`, engine version `0.13.0`) the authoring and vector formats, canonical content id, mutant
+At `ENGINE_PIN` (`b33da85b`, engine version `0.14.0`) the authoring and vector formats, canonical content id, mutant
 scoring, receipts, `oce verify`, `oce replay`, `oce id`, `oce import`, loaded CXF export,
 `oce doc --json`, `oce bind`, the `S231#` vocabulary and the
 `derived_from` spelling are implemented. The gate consumes those features from the pin;
 no contract here relies on an unpinned engine branch. The routines were written by hand,
 without importing `hasInstance`. Port spelling follows the pinned catalog (G-5).
-`oce verify` selects Reference execution for both the subject and its mutants, and so does
-`oce verify --commission` for the reference it replays. The host default is Checked execution, in
-which X-5 replays the fault scenarios.
+`oce verify` replays the subject in Reference execution and again in Checked, the host default
+(X-5). Its mutants run in Reference only, and so does the reference that
+`oce verify --commission` replays.
 
 | Dependency | Library boundary |
 |---|---|

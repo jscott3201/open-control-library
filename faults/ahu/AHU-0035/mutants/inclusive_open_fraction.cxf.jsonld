@@ -37,7 +37,7 @@
         }
       ],
       "S231:translationSoftware": "open-control-engine",
-      "S231:translationSoftwareVersion": "0.13.0"
+      "S231:translationSoftwareVersion": "0.14.0"
     },
     {
       "@id": "urn:open-control-library:bundle:ahu_0035.otherSide",

@@ -69,7 +69,7 @@ emissions:
   method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:7b291d58ef15a2bd44463f5f3962fcb0355bef92925b2afa32a20cb8c16703b5"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:b588df51dd58b0840d4b426be91ed6fc"
   mutants: { caught: 10, total: 10 }
 ---
@@ -226,7 +226,7 @@ marginal operating emissions rate (MOER) for the flagged hours.
   a fit is right for the unit stays with the host.
 - **No shipped mutant removes the safe divisor alone.** Removing the `Switch`,
   setting `one.k` to 0, or feeding `denominator.u1` from the baseline changes no
-  output in Reference mode, where `oce verify` replays: the alarm masks the
+  output in Reference mode, where `oce verify` replays the mutants: the alarm masks the
   non-finite quotient. Each shows only in Checked execution, as refused frames.
   `baseline_guard_removed` drops the switch and the alarm together. A safe divisor
   that reaches above the floor does show there: `divisor_at_least_one_kelvin` and
