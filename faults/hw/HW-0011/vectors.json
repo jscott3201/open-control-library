@@ -7963,7 +7963,7 @@
     },
     {
       "name": "diagnostic_overlap_shorter_than_persistence",
-      "description": "After an hour at rest, firing swings +/-30 points for 14 minutes. Its seventh crossing, at 4320 s, turns the firing diagnostic on, and it goes off at 5520 s, when only six of its eight crossings are left in the window. Temperature starts to swing at 4860 s; its seventh crossing, at 5280 s, turns the other diagnostic on. They overlap for 240 s, less than the 300 s persistence, so yFault never asserts.",
+      "description": "After an hour at rest, firing swings +/-30 points for 14 minutes. Its seventh crossing, at 4320 s, turns the firing diagnostic on at 4380 s, and it goes off at 5580 s, when only six of its eight crossings are left in the window. Temperature starts to swing at 4860 s; its seventh crossing, at 5280 s, turns the other diagnostic on at 5340 s. They overlap for 240 s, less than the 300 s persistence, so yFault never asserts.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -8692,7 +8692,7 @@
     },
     {
       "name": "stage_change_discontinuity_is_host_excluded",
-      "description": "Repeated lead/lag stage changes can make an aggregate firing-rate channel and header temperature alternate by construction. They start at 3600 s and both signals fall first, so their first crossing is at 3840 s and the seventh at 5280 s turns both diagnostics on. yFault follows 300 s later, at 5580 s; the windows leave one step on either side. The raw graph alarms, so stable stage identity is a mandatory host gate.",
+      "description": "Repeated lead/lag stage changes can make an aggregate firing-rate channel and header temperature alternate by construction. They start at 3600 s and both signals fall first, so their first crossing is at 3840 s and the seventh, at 5280 s, turns both diagnostics on at 5340 s. yFault follows 300 s later, at 5640 s; each true window begins at that tick. The raw graph alarms, so stable stage identity is a mandatory host gate.",
       "inputs": {
         "Firing_Rate_Sensor": [
           {
@@ -11890,7 +11890,7 @@
     },
     {
       "name": "the_temperature_mean_includes_all_thirty_minutes",
-      "description": "Firing rests at 50 % and the HWS error repeats +2, +2, +3, +3, +3, +3, +3, -3 K, one value a minute. Its half-hour mean stays between 1.93 and 2.17 K, close to the +2 K readings, and is crossed downwards when the -3 K reading arrives and upwards a minute later. A window holds six, seven or eight crossings. The seventh arrives with the -3 K reading at 3780 s and every 480 s after that, and holds for at least six minutes; each true window begins at that tick. The continuous MAE is 2.73 to 2.80 K and the limit 1.5 K. A mean over one minute less can put the upward crossing at another minute, and then six crossings are read at those ticks.",
+      "description": "Firing rests at 50 % and the HWS error repeats +2, +2, +3, +3, +3, +3, +3, -3 K, one value a minute. Its half-hour mean stays between 1.93 and 2.17 K, close to the +2 K readings, and is crossed downwards when the -3 K reading arrives and upwards two minutes later. From 3600 s on every window holds seven or eight crossings, above the limit of six, so yTemperatureUnstable is true from the end of the start-up wait to the end of the run. The MAE is 2.73 to 2.80 K and the limit 1.5 K. A mean over one minute less is crossed upwards a minute sooner, and then a window holds only six crossings at 3780 s and every 480 s after that. Each true window begins at one of those ticks.",
       "inputs": {
         "Firing_Rate_Sensor": 50.0,
         "Leaving_Hot_Water_Temperature_Sensor": [

@@ -236,9 +236,10 @@ result as an order-of-magnitude estimate.
   random noise (standard deviation) stays quiet in replay. At 60 s they hold two:
   noise up to 1.5 K stays quiet and noise above it can raise false alarms. At 120 s
   and slower the smoothing does nothing, so this card claims no protection from
-  noise there, and hunts can be missed: at 300 s, one with a 5 min period is, and
-  one of 10 to 20 min can be, depending on when the frames fall. Noise of that size
-  on a supply air sensor is itself a fault to look at.
+  noise there, and hunts can be missed. In replay at 300 s, a hunt with a 5 min
+  period always was, one of 10 min in 2 of 8 runs and one of 20 min in 4 of 8,
+  depending on when the frames fall; others came late or came and went. Noise of
+  2 K on a supply air sensor is itself a fault to look at.
 - Rolling standard deviation → rolling mean absolute deviation. The reference
   uses `rolling_std`, and the engine's elementary block set has no variance or
   standard-deviation block, so MAD is computed from two `MovingAverage` instances

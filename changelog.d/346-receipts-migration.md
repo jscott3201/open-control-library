@@ -1,7 +1,8 @@
 ---
 section: Migration notes
 ---
-- **Move to engine 0.14.0 and this release together.** `oce fetch` 0.14.0 refuses bundles of v0.4.0
-  and older, and 0.13.0 refuses these. Replace each stored `engine_version` and receipt id; content
-  ids stay. No state snapshot is carried over, so every rule starts fresh: apply each card's
-  start-up wait. Add `"provided": []` to `host` in stored `oce/bind/v1` requests (#346).
+- **Do not change engine or library alone:** stop the host, replace both (engine 0.14.0 and this
+  release), fetch every bundle again and start fresh. Only `oce fetch` refuses a wrong pair. A host
+  that loads graphs itself gets no refusal and the same content id: compare `engine_version` in
+  `registry.json` with your engine. No snapshot is carried over; apply each card's start-up wait. Add
+  `"provided": []` to `host` in stored `oce/bind/v1` requests (#346).

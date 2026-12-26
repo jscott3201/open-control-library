@@ -661,7 +661,7 @@
     },
     {
       "name": "bias_reverses_before_the_alarm_matures",
-      "description": "The alarm needs the disjunction held continuously. A residual of +3 for the first ten minutes takes the bias branch true at 60 s; the residual then reverses to -1 and drags the window mean back. The mean of the continuous signal is 1.667 at 900 s and exactly 1.5 at 960 s, which is bias_threshold and does not count under the strict comparison, so the branch drops at 960 s, well short of the 1860 s the timer needed. The timer resets, and no alarm is ever reported.",
+      "description": "The alarm needs the disjunction held continuously. A residual of +3 for the first ten minutes takes the bias branch true at 60 s; the residual then reverses to -1 and drags the window mean back. The true mean is 1.667 at 900 s and exactly 1.5 at 960 s, which is bias_threshold and does not count under the strict comparison, so the branch drops at 960 s (the block reads a hair under 1.5 there, because its window is still filling), well short of the 1860 s the timer needed. The timer resets, and no alarm is ever reported.",
       "inputs": {
         "Sensor__physical": [
           {
