@@ -217,9 +217,10 @@ a GWP above 2,000.
 ## Notes
 
 Read alongside HP-0001, which will usually be silent here by design, and
-HP-0004, the undercharge branch — the two firing together is a contradiction
-and means a sensor or a P-T lookup is wrong, not that the unit is both over- and
-undercharged. Confirm at the service ports before recovering anything; the
+HP-0004, the undercharge branch. The two cannot alarm at the same time on one circuit:
+HP-0004 needs a subcooling below its low band, and this rule one above its high band. If
+both do, they are bound to different circuits or sensors, or the bands overlap.
+Confirm at the service ports before recovering anything; the
 [heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook orders the
 charge work, and resolution is subcooling back inside the manufacturer's
 charging-chart target with the recovered refrigerant weighed rather than

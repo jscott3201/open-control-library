@@ -541,6 +541,14 @@ scenarios on AHU-0031, which cite its card. The 30 envelopes and the registry di
 them. Every other request is byte-identical, and so are all 165 answer bodies and the provided
 controls (the baseline answer digest is still `91f12e39`).
 
+For #366 and #392, which correct the gates and causes on the cards of 13 packaged unit, heat pump
+and recovery unit rules and the restart wording on five cards, the script reproduced every
+committed lock on base `ae9ea976`. On the branch the `base` requests of AHU-0027, AHU-0035,
+ERV-0001, ERV-0002, ERV-0005, HP-0001, HP-0002, HP-0003, HP-0005, RTU-0003, RTU-0004, RTU-0005,
+RTU-0006, RTU-0009, RTU-0011, VAV-0002 and VAV-0010 moved on `c` alone. Their envelopes and the
+registry digest moved with them. Every other request is byte-identical, and so are all 165 answer
+bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -645,9 +653,9 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `eaeff73af16282b6298086473fca89cb00d1bbf2af53ff1b6415744fcbb5a76f` |
-| The same 165 as the pinned Engine reads them, without the empty `provided` table | `9f326f09534e24d7a341c24546b88aac4730b2952af14099f51d845e1ac7ab07` |
-| 165 private answer envelopes | `bccdab8cf82bb9f3e3300a77fe857a1019eea13b5b1a97cfd39e4424a5cc32df` |
+| 165 complete requests, as frozen | `7168decd249489bf04be3af5f1944a0b07f64d2656242167c21bc3480919d895` |
+| The same 165 as the pinned Engine reads them, without the empty `provided` table | `4f3c764920d0fe3591b6691e3b635b7917c73a4dd0e41988c538c6e7750e53d1` |
+| 165 private answer envelopes | `7a0fe060a0105d2367a51c0a1af1e92e84f419847ae197a30717ffdb831f99cf` |
 | 42 provided controls, not yet qualified on an Engine | `78ac9bf7b1d86ac58ed55979bdf21ff3a229caf996a65b13ea442984264f7216` |
 | Their 42 answers | `1edaae1d9a5215e2e49b66edd429ee1b71e7081ef39cb88a6e8a40f1cef28528` |
 

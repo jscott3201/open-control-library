@@ -24,7 +24,7 @@ suppressed_by: [AHU-0028]
 related: [RTU-0005, AHU-0006, AHU-0026, RTU-0010]
 playbooks: [economizer-failure]
 operating_states: "occupied with the supply fan running — both conjuncts are in the graph (occ_schedule, sf_status), because the reference writes them into the fault equation and both are canonical RTU points"
-preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point, and a stale or unknown schedule makes the verdict NO_EVAL rather than healthy. MAT must pass its integrity gate (AHU-0028, see suppressed_by): the fraction is a ratio of temperature differences, so a biased mixed-air reading moves it directly, and a low MAT biases the fraction downward when oat > rat but upward when oat < rat. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
+preconditions: "Occupancy schedule data available and current; the host evaluates the schedule (time zone, calendar, holidays) into the boolean occ_schedule point, and a stale or unknown schedule makes the verdict NO_EVAL rather than healthy. design_min_oa_fraction must be this unit's own: its design minimum outdoor airflow divided by its supply airflow. The default 0.15 is a placeholder, and until the site has entered the value the verdict is NO_EVAL: against 0.15, a healthy unit designed for 0.08 alarms after 30 minutes. Where the supply airflow changes, enter the lowest fraction that the healthy unit may have, which is normally the one at its highest supply airflow. A fraction of 0.05 or less is NO_EVAL throughout, because even no outdoor air at all is then within the margin. Demand ventilation, by CO2 or by an occupancy sensor, runs the unit below its design minimum on purpose, and while it does the verdict is NO_EVAL. Commissioning records once whether the unit has it; a unit without it needs nothing. The host reads the state from the present minimum that the controller asks for, or from a status, never from the outdoor air fraction, because the fault looks the same. If neither can be read, or it is not known whether the unit has demand ventilation, the verdict is NO_EVAL throughout. MAT must pass its integrity gate (AHU-0028, see suppressed_by): the fraction is a ratio of temperature differences, so a biased mixed-air reading moves it directly, and a low MAT biases the fraction downward when oat > rat but upward when oat < rat. The temperature-difference gate is signalled in-rule by yTempDeltaOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Return_Air_Temperature_Sensor
@@ -40,7 +40,7 @@ params:
   design_min_oa_fraction:
     default: 0.15
     unit: "1"
-    description: Design minimum outdoor air fraction the unit owes its occupants (0–1)
+    description: "Design minimum outdoor air fraction the unit owes its occupants (0–1). PER-UNIT VALUE: 0.15 is a placeholder. Where the supply airflow changes, enter the lowest fraction of the healthy unit. At or below oa_deficit_margin even no outdoor air at all does not alarm"
     cxf: designConst.k
   oa_deficit_margin:
     default: 0.05
@@ -155,6 +155,15 @@ carry. No avoided-emissions basis applies, and none is claimed.
 
 ## Deviations
 
+- **Demand ventilation is a host gate.** The graph compares with the design minimum and
+  knows no lower one. Replayed at 0.07 against a design of 0.15, a healthy unit in a
+  half-empty building alarms after 30 minutes. The gate also takes away real findings: a
+  damper that is shut while the controller asks for less than the design is not found
+  then, only in 30 unbroken minutes at the design minimum.
+- **The design fraction belongs to the unit, and it moves with the supply airflow.**
+  Replayed on a unit with 0.35 at its lowest flow and 0.15 at full flow, the rule alarms on
+  the healthy unit at full flow with 0.35 entered and is silent with 0.15. RTU-0005 needs
+  the other end of the range, so the two rules can carry different values.
 - **`min_delta` default adopted, not transcribed.** The reference states the
   fraction is computed only when `|OAT − RAT| > min_delta` but omits the
   parameter from its tunables table. This card adopts 6.0 °C, the value
@@ -243,6 +252,13 @@ only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
 schedule staleness; suppressor states; biased mat in both orderings.
 
+**What the site needs.** Settle these at commissioning. They decide whether this rule
+can give a verdict on the unit at all.
+
+- The unit's own design minimum fraction, from the design outdoor and supply airflows.
+- Demand ventilation: not on the unit, or a point that reports it or the present minimum.
+  Otherwise the rule stays silent for good.
+
 **Evidence.** Commissioned design fraction (deficit reverses with oat/rat
 order, so MAT bias matters both ways); occ_schedule provenance/freshness and
 independent sf_status proof as on AHU-0018, AHU-0040 and AHU-0041.
@@ -256,6 +272,12 @@ asserts the outward verdict is SUPPRESSED (reason AHU-0028/instance), not OK. A
 missing, stale, draft, or differently-stamped suppressor has no authority:
 verdict NO_EVAL (suppressor unavailable), never OK and never a valid
 suppression. On its fresh recovery this rule restarts persistence;
-pre-suppression ticks never count.
+pre-suppression ticks never count. Demand ventilation below design withholds and restarts in
+the same way. It hides three real faults: a damper that is shut, for as long as demand
+ventilation is never at the design minimum for more than 30 minutes; a CO2 sensor stuck low,
+which keeps a full room short of air; and a minimum set too low at its source. If "demand ventilation below design"
+stays the reason in a busy building, measure the CO2.
 
-**Verdict.** yTempDeltaOk false or stale schedule → NO_EVAL.
+**Verdict.** yTempDeltaOk false, a stale schedule, no design fraction entered, or demand
+ventilation below design or not known → NO_EVAL. Show with it which of these is the
+reason.

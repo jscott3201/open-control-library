@@ -68,7 +68,7 @@
     },
     {
       "name": "heating_inconsistent",
-      "description": "Heating branch, faulted: burner energized but sat 18 °C is 4 °C below mat 22 °C — heat is called for and none arrives (failed ignition, tripped limit, or no gas)",
+      "description": "Heating branch, faulted: burner on but sat 18 °C reads 4 °C below mat 22 °C — a sensor fault, because a burner that gives no heat leaves supply air at or above mixed air",
       "inputs": { "Supply_Air_Temperature_Sensor": 18.0, "Mixed_Air_Temperature_Sensor": 22.0, "On_Off_Status__Compressor": false, "Heating_Start_Stop_Status__Rooftop_Unit_Heater": true },
       "expect": [
         { "output": "yFault", "from_s": 0, "to_s": 1500, "equals": false },

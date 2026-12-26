@@ -104,7 +104,7 @@ rogue episode, and a zone that recovers between morning warm-up peaks never
 raises it. Both comparisons are strict, so a request sitting exactly on 99.0%
 and a satisfaction fraction of exactly 0.80 both stay clear. Both `delayOnInit`
 flags are `true`, so a rogue condition already present at load waits out the
-full 90 minutes; the trade is that in-rule timing does not survive a restart,
+full 90 minutes; the trade is that in-rule timing does not survive a fresh start,
 which is the conservative direction.
 
 ## Possible Diagnoses
@@ -178,7 +178,7 @@ marginal operating emissions rate (MOER).
   (precedent: AHU-0027).
 - `rogue.delayOnInit` and `persist.delayOnInit` are both `true` (Modelica/CDL
   default is `false`), the library's standing choice against alarming on the
-  first tick after a controller restart.
+  first tick after a fresh start.
 - The reference tags this fault for VAV and AHU. This card is the VAV-family
   instance, bound to one box's request and its siblings' satisfaction (precedent:
   AHU-0025); the AHU-side view is covered by AHU-0019, AHU-0023 and
