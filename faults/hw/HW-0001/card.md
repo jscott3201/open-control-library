@@ -295,7 +295,7 @@ steady fire is a combustion or heat-transfer finding.
 Host obligations, not graph-verified behaviour (the stamp covers graph replay
 only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
-fresh vs checkpoint restore; invalid gap re-prime; enable-vs-firing; the clock
+a fresh start after every stop; invalid gap re-prime; enable-vs-firing; the clock
 condition, which replaces the tick/scale pairing.
 
 **Evidence.** boiler_status is this boiler's FIRING status per boiler (enable

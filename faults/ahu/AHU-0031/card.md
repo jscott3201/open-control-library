@@ -291,7 +291,7 @@ With a design interval of 10 to 15 minutes, keep the freshness limit of `dsp_sp`
 minutes or little more. The longer it is, the more often a gap within the limit hides a
 trim, and a healthy reset alarms.
 
-**At the lowest setpoint** (`dsp_sp` no more than 2 Pa above it):
+**At the lowest setpoint** (`dsp_sp` no more than 2 Pa above it, or anywhere below it):
 
 | `dsp` above `dsp_sp` | Measured fan speed | Verdict |
 |---|---|---|
