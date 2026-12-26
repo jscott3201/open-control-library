@@ -26,7 +26,7 @@ suppressed_by: []
 related: [AHU-0021, AHU-0030, AHU-0006, AHU-0034]
 playbooks: [economizer-failure]
 operating_states: "occupied, supply fan running — host-gated. Whether outdoor conditions favor economizing is not a host mode here: it is tested in-rule from oat and rat. Unoccupied hours belong to AHU-0026, where the damper expectation is closed rather than minimum."
-preconditions: "Bind the rule only to a unit that changes over on the difference between the outdoor and return dry-bulb temperatures. On a unit that changes over on enthalpy or at a fixed temperature, the damper can be open on purpose in outdoor air that is warmer than return air: in dry air at 31 °C against 23 °C return air, a healthy enthalpy changeover alarms after 30 minutes. If this is not known, the verdict is NO_EVAL throughout. Supply fan running, and the unit past its start-up transient — a morning warm-up purge or a scheduled pre-occupancy flush opens the damper by design and needs a host NO_EVAL, not a fault. min_damper_sp must be set to the unit's own commissioned minimum damper position before deployment: the default 20% minimum gives a strict threshold of 30%. A command at 30% does not alarm; a higher commissioned minimum left unconfigured can cause a false alarm during unfavorable conditions. The verdict is also NO_EVAL while outdoor and return air are no more than 2.0 °C apart. This margin is the default and the smallest value. The site raises it to the sum of the possible errors between this rule's two readings and the controller's, plus the controller's own changeover deadband, if that is more. On shared sensors the errors are zero and the deadband remains. The graph has no output for this, so the host computes |oat − rat| from this rule's own inputs. Where the active minimum position moves and can rise above min_damper_sp × excess_damper_multiplier (demand ventilation, a ventilation reset, a minimum that follows fan speed), the host needs its present value: from a point that publishes it, or else from a short table over a named point, such as fan speed. A site with such a point may also enter the highest minimum that the design needs at any fan speed and occupancy, and the active minimum is then the lower of the two. A command above the rule's line but no more than 0.5% above the active minimum is at minimum, and the verdict is NO_EVAL. A unit whose minimum moves in this way without either source, or a unit for which this is not known, is NO_EVAL throughout. OAT sensor quality is a host gate: when this rule reads another sensor than the controller, its own sensor reading high makes this alarm out of a working economizer. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it has no minimum position to hold. The rule reads the damper command, so it is silent on a damper commanded to minimum and stuck open — that is AHU-0020, and AHU-0021 or AHU-0030 by the outdoor air fraction. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Bind the rule only to a unit that changes over on the difference between the outdoor and return dry-bulb temperatures. On a unit that changes over on enthalpy or at a fixed temperature, the damper can be open on purpose in outdoor air that is warmer than return air: in dry air at 31 °C against 23 °C return air, a healthy enthalpy changeover alarms after 30 minutes. If this is not known, the verdict is NO_EVAL throughout. Supply fan running, and the unit past its start-up transient — a morning warm-up purge or a scheduled pre-occupancy flush opens the damper by design and needs a host NO_EVAL, not a fault. min_damper_sp must be set to the unit's own commissioned minimum damper position before deployment: the default 20% minimum gives a strict threshold of 30%. A command at 30% does not alarm; a higher commissioned minimum left unconfigured can cause a false alarm during unfavorable conditions. The verdict is also NO_EVAL while outdoor and return air are no more than 2.0 °C apart. This margin is the default and the smallest value. The site raises it to the sum of the possible errors between this rule's two readings and the controller's, plus the controller's own changeover deadband, if that is more. On shared sensors the errors are zero and the deadband remains. The graph has no output for this, so the host computes |oat − rat| from this rule's own inputs. Where the active minimum position moves and can rise above min_damper_sp × excess_damper_multiplier (demand ventilation, a ventilation reset, a minimum that follows fan speed), the host needs its present value: from a point that publishes it, or else from a short table over a named point, such as fan speed. A command above the rule's line but no more than 0.5% above the active minimum is at minimum, and the verdict is NO_EVAL. A site may also enter the highest minimum that the design needs at any fan speed and occupancy. Where a point publishes the present minimum, the active minimum is then the lower of the two. Where the present minimum is not known, the entered value is only an upper bound: a command above the rule's line and more than 0.5% above it is judged, and one above the line but not above that is NO_EVAL. A unit whose minimum moves in this way with none of these values, or a unit for which this is not known, is NO_EVAL throughout. OAT sensor quality is a host gate: when this rule reads another sensor than the controller, its own sensor reading high makes this alarm out of a working economizer. Do not bind the rule to a unit with no return-air path (100%-outdoor-air or makeup-air): it has no minimum position to hold. The rule reads the damper command, so it is silent on a damper commanded to minimum and stuck open — that is AHU-0020, and AHU-0021 or AHU-0030 by the outdoor air fraction. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Return_Air_Temperature_Sensor
@@ -122,9 +122,9 @@ minimum. That hides some of these causes, so each one says when the alarm can sh
 1. Minimum position set well above the ventilation design minimum — dialled up during
    a complaint or a commissioning shortcut, and a $0 desk fix. Check it before anything
    else. Shown where the host has the minimum from commissioning, as one number or a
-   table. Where a point publishes it, a minimum raised at its source is shown only if the
-   site has entered the highest design minimum. Without that value it counts as the active
-   minimum, so compare the point with the design by hand
+   table. Where a point publishes it, or nothing does, a minimum raised at its source is
+   shown only if the site has entered the highest design minimum. Without that value,
+   compare the minimum with the design by hand
 2. Economizer enable with no disable path: the sequence opens on a favorable
    comparison and never re-tests it. Shown in weather beyond the margin
 3. Changeover limit set too high. Shown only if it is too high by more than the margin
@@ -135,9 +135,9 @@ minimum. That hides some of these causes, so each one says when the alarm can sh
    rule reads another sensor: on a shared one the low reading also hides the fault
 6. An override left in place after service (AHU-0027 finds the flag itself). Shown in
    weather beyond the margin
-7. A CO2 sensor stuck high, with demand ventilation. It raises the published minimum, to
+7. A CO2 sensor stuck high, with demand ventilation. It raises the active minimum, to
    100% at worst. Shown only if the site has entered the highest design minimum. Without
-   that value a damper that is wide open for no reason is at its active minimum
+   that value a damper that is wide open for no reason counts as at its active minimum
 
 A freeze-protection or mixed-air low-limit loop is not on this list: it closes the
 outdoor-air damper, so it hides this fault for as long as it acts.
@@ -309,12 +309,18 @@ can give a verdict on the unit at all.
   deadband is wide.
 - `min_damper_sp`, and whether the minimum position ever moves above the rule's line.
 - For one that moves, the point that publishes it, or the table and the point it is read
-  against. Without either the rule stays silent for good.
-- Optional, for a published minimum: the highest damper position that the design needs as
-  a minimum at any fan speed and occupancy. Take it from the design, not from the highest
-  position seen in operation. The minimum is often highest at low fan speed, and a value
-  that is too low makes a healthy damper alarm. Without it a raised minimum and a CO2
-  sensor stuck high stay hidden.
+  against.
+- Optional where a point publishes the minimum, and needed where neither a point nor a
+  table gives it: the highest damper position that the design needs as a minimum at any
+  fan speed and occupancy. The design gives an airflow, so take the position from the
+  balancing records: the one that gave the highest design minimum airflow at the lowest
+  fan speed. Do not take the highest position seen in operation.
+
+With none of the last two the rule stays silent for good on a unit whose minimum moves.
+Without the highest design minimum, a raised minimum and a CO2 sensor stuck high stay
+hidden. With it, two false alarms are possible: a value entered too low, and a damper that
+is modulated to hold a measured airflow, which can open further by design. Do not enter
+the value on a unit of that second kind.
 
 **Evidence.** min_damper_sp must be commissioned before deployment — the
 shipped 20% (→30% strict threshold) is a placeholder; uncommissioned → NO_EVAL.
@@ -335,6 +341,7 @@ the highest design minimum, also while the damper is not judged.
 
 **Verdict.** Warm-up purge and scheduled pre-occupancy flush are named
 exclusions → NO_EVAL; unoccupied hours belong to AHU-0026. |oat − rat| no more
-than the margin → NO_EVAL. Command at the active minimum, or that
-minimum needed and not known → NO_EVAL. Changeover not on a dry-bulb difference, or not
+than the margin → NO_EVAL. Command at the active minimum → NO_EVAL. Command above the
+rule's line with that minimum not known → NO_EVAL, unless it is more than 0.5% above the
+highest design minimum. Changeover not on a dry-bulb difference, or not
 known → NO_EVAL. Show with NO_EVAL which of these is the reason.
