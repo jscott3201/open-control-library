@@ -23,7 +23,7 @@ suppressed_by: [RTU-0003]
 related: [RTU-0003, RTU-0007, RTU-0008, RTU-0010, RTU-0011]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor stage 1-4 with a commissioned baseline of at least 1.2 K for that stage"
-preconditions: "Measure each baseline on this unit with the same mixed and supply air sensors that the rule reads, at the airflow at which that stage really runs, on a day with ordinary humidity for the site. Where a stage runs at more than one fan speed, each speed needs a baseline of its own; the rule holds one per stage, so the host reports NO_EVAL at any other speed. The mixed air sensor must measure the air that enters the cooling coil, after outdoor and return air have mixed. A unit without that sensor is not judged: do not map return air or a computed value in its place. A mixed or supply air sensor that drifts or is badly placed can hide a reduced split or mimic one. The supply air sensor also sees anything after the cooling coil: while hot gas reheat or a heating section runs together with cooling, the host reports NO_EVAL. Drive the graph during pull-down. For 15 min after a start, a change of stage or fan speed, or the end of reheat or heating, the host masks the outward verdict as NO_EVAL without pausing or resetting graph persistence. Suppress the result while sensor integrity rule RTU-0003 is active."
+preconditions: "Measure each baseline on this unit with the same mixed and supply air sensors that the rule reads, at the airflow at which that stage really runs, on a day with ordinary humidity for the site. Where a stage runs at more than one fan speed, each speed needs a baseline of its own; the rule holds one per stage, so the host reports NO_EVAL at any other speed. A stage is NO_EVAL until its baseline has been measured on this unit. The shipped 8 K and 12 K never count as measured; a measured value that happens to be 8 K or 12 K does. The host records for each stage that it was measured, because the graph cannot tell: yStageOk is true at the shipped values, so that output alone is not enough. The mixed air sensor must measure the air that enters the cooling coil, after outdoor and return air have mixed. A unit without that sensor is not judged: do not map return air or a computed value in its place. A mixed or supply air sensor that drifts or is badly placed can hide a reduced split or mimic one. The supply air sensor also sees anything after the cooling coil: while hot gas reheat or a heating section runs together with cooling, the host reports NO_EVAL. Drive the graph during pull-down. For 15 min after a start, a change of stage or fan speed, or the end of reheat or heating, the host masks the outward verdict as NO_EVAL without pausing or resetting graph persistence. Running on finds the fault more often than a fresh start, but not every time. Suppress the result while sensor integrity rule RTU-0003 is active."
 points:
   - Mixed_Air_Temperature_Sensor
   - Supply_Air_Temperature_Sensor
@@ -186,8 +186,10 @@ runs longest and the grid is often dirtiest.
   healthy stage 2 reads 7.8 K that way and alarmed. In cool weather the same shift
   hid a weak coil. A baseline measured against return air must be measured again.
 - The reference supplies baselines for stages 1 and 2 only, as return minus
-  supply air. They ship unchanged and are placeholders until the site measures
-  its own. The library reserves codes 3 and 4 without extrapolating a baseline.
+  supply air. They ship unchanged and are placeholders: a stage is NO_EVAL until its
+  baseline has been measured on the unit. `yStageOk` is true at the shipped values,
+  so the host records for each stage that it was measured. The library reserves
+  codes 3 and 4 without extrapolating a baseline.
   Commission each higher stage at the airflow at which it really runs, set its
   `base3.k` or `base4.k`, then emit and verify the site graph. Changing a row
   changes the subject's content ID. The

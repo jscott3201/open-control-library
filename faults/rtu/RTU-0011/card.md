@@ -23,7 +23,7 @@ suppressed_by: []
 related: [RTU-0001, RTU-0002, RTU-0003, RTU-0004, RTU-0007, RTU-0008, RTU-0009, RTU-0010]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "normal automatic RTU heating or cooling after airflow and active mechanical delivery are established and the active SAT target has settled"
-preconditions: "sat and sat_sp must be the same RTU's discharge temperature and final active mode-specific target, not an occupied default or cooling-only constant during heating. sf_status must prove stable supply airflow; comp_status or htg_status must represent active mechanical conditioning: comp_status means that any compressor of the unit runs, and htg_status that any heat stage is on, each formed from all of them. Bound to one of several, the rule reports NO_EVAL while another one carries the load. Exclude startup, defrost, post-heat fan delay, mode/setpoint changes, demand response, low-ambient protection, and OEM capacity or safety limits. Suspend or smooth evaluation across normal staged/cycling-DX off intervals. Points must be healthy, fresh, aligned, and in degC. yConditioningActive false means NO_EVAL; true does not prove fan status or the other host obligations."
+preconditions: "sat and sat_sp must be the same RTU's discharge temperature and final active mode-specific target, not an occupied default or cooling-only constant during heating. sf_status must prove stable supply airflow; comp_status or htg_status must represent active mechanical conditioning: comp_status means that any compressor of the unit runs, and htg_status that any heat stage is on, each formed from all of them. Bound to one of several, the rule reports NO_EVAL while another one carries the load. Exclude startup, defrost, post-heat fan delay, mode/setpoint changes, demand response, low-ambient protection, and OEM capacity or safety limits. Suspend or smooth the verdict across normal staged/cycling-DX off intervals, but keep feeding the graph. Points must be healthy, fresh, aligned, and in degC. yConditioningActive false means NO_EVAL; true does not prove fan status or the other host obligations."
 points:
   - Supply_Air_Temperature_Sensor
   - Supply_Air_Temperature_Setpoint
@@ -149,8 +149,9 @@ both, it alarms after 15 minutes.
 
 **State.** Excluded transitions (startup, defrost, post-heat fan delay,
 mode/setpoint change + commissioned settle, demand response, low-ambient, OEM
-limits) withhold and restart persistence; cycling-DX off intervals suspend, and
-a warm↔cold direction handoff inside eligible evaluation preserves persistence
+limits) withhold and restart persistence. In the off intervals of a cycling
+compressor the host keeps feeding the graph: yConditioningActive is false, which
+is NO_EVAL, and the graph clears its own timer. A warm↔cold direction handoff inside eligible evaluation preserves persistence
 (an in-band sample resets it) — per the card's Deviations.
 
 **Verdict.** yConditioningActive false → NO_EVAL; true alone proves neither fan

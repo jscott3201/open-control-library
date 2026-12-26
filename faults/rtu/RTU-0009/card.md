@@ -28,7 +28,7 @@ suppressed_by: []
 related: [HP-0005, RTU-0008, RTU-0007, RTU-0010, RTU-0011]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "mechanical cooling, compressor running and settled — the packaged-unit analogue of the source's tested mode. One instance per refrigerant circuit; a two-circuit rooftop needs two, each with its own probes and its own band."
-preconditions: "The host gates this rule end to end and there is no in-rule evaluability output: silence outside the gates is NO_EVAL by frontmatter, not a healthy charge. comp_status must have been true continuously for at least 10 min — subcooling on the source's rig took roughly 5-8 min to settle after a start — and the host must hold evaluation off across a compressor STAGE change, which comp_status does not report: unloading leaves the condenser holding more liquid than the running stage needs. Evaluation must also be suspended while low-ambient head-pressure control is active — cycled or slowed condenser fans, or a flooded-condenser valve, hold liquid in the coil on purpose and produce this rule's exact signature on a correctly charged unit. No point in this dictionary reports that state, so the gate can only be host-side. cond_sat_temp is host-derived through a refrigerant P-T lookup and the lookup must match the refrigerant actually in the machine; on rooftops replaced since the A2L transition that is often no longer the R-410A a site template assumes, and the wrong table offsets every subcooling reading by a near-constant the rule cannot distinguish from charge. liquid_temp must be sensed between the condenser outlet and the metering device, insulated from the condenser discharge airstream it sits in. subcooling_high_band must be commissioned against this unit's own known-good subcooling before any verdict means anything (see Deviations)."
+preconditions: "The host gates this rule end to end and there is no in-rule evaluability output: silence outside the gates is NO_EVAL by frontmatter, not a healthy charge. comp_status must have been true continuously for at least 10 min — subcooling on the source's rig took roughly 5-8 min to settle after a start — and the host must hold evaluation off across a compressor STAGE change, which comp_status does not report: unloading leaves the condenser holding more liquid than the running stage needs. During these 10 min after a start or a stage change the host reports NO_EVAL but keeps feeding the graph, so that the alarm delay runs on. A settling time that is too short gives false alarms. Running on finds the fault more often than a fresh start, but not every time. After every other gate, such as a compressor stop or a missing reading, the rule starts fresh. Evaluation must also be suspended while low-ambient head-pressure control is active — cycled or slowed condenser fans, or a flooded-condenser valve, hold liquid in the coil on purpose and produce this rule's exact signature on a correctly charged unit. No point in this dictionary reports that state, so the gate can only be host-side. cond_sat_temp is host-derived through a refrigerant P-T lookup and the lookup must match the refrigerant actually in the machine; on rooftops replaced since the A2L transition that is often no longer the R-410A a site template assumes, and the wrong table offsets every subcooling reading by a near-constant the rule cannot distinguish from charge. liquid_temp must be sensed between the condenser outlet and the metering device, insulated from the condenser discharge airstream it sits in. subcooling_high_band must be commissioned against this unit's own known-good subcooling before any verdict means anything (see Deviations)."
 points:
   - Condensing_Refrigerant_Saturation_Temperature
   - Liquid_Line_Refrigerant_Temperature_Sensor
@@ -173,9 +173,9 @@ this card's estimate.
   under both, and RTU-0008 is where superheat carries the discriminating
   information.
 - **`alarm_delay` is 900 s, half the 1800 s HP-0005 and RTU-0008 both use.** The
-  window has to fit inside a run cycle, and with the 10-minute settling gate
-  ahead of it 15 minutes already demands 25 minutes of continuous compressor
-  operation — on a cycling rooftop unit this is a loaded-afternoon detector. The
+  window has to fit inside a run cycle. It runs on through the 10 minutes of
+  settling, so the compressor has to run for more than 15 minutes — on a unit
+  that cycles faster this is a loaded-afternoon detector. The
   measurand affords the shorter window where RTU-0008's does not: subcooling
   responds to inventory and settles in minutes, while the superheat half of the
   undercharge pattern hunts with the metering device, which is what that card's
@@ -254,7 +254,7 @@ unit with a plugged drier makes it worse.
 Host obligations, not graph-verified behaviour (the stamp covers graph replay
 only). Conformance cases specified, not yet implemented, in the host matrix at
 [GitHub #169](https://github.com/jscott3201/open-control-library/issues/169):
-settling vs persistence; stage-change restart; wrong refrigerant table;
+settling vs persistence; stage change without a restart; wrong refrigerant table;
 uncommissioned band.
 
 **Evidence.** cond_sat_temp's refrigerant P–T table must match the actual
@@ -264,11 +264,11 @@ subcooling_high_band commissioned from this unit's known-good operation;
 uncommissioned → NO_EVAL (shipped value is a placeholder). One instance per
 refrigerant circuit.
 
-**State.** Settling is sequential: 10 min continuous comp_status with the timer
-held at reset (NO_EVAL throughout), then the graph delay runs afresh — first
-alarm no earlier than settling plus delay. A compressor stop or stage change
-(invisible to comp_status) restarts settling; low-ambient head-pressure control
-is a named host exclusion whose source must be recorded.
+**State.** A start and a stage change (invisible to comp_status) begin 10 min of
+settling: the verdict is NO_EVAL, but the graph runs on, so the first alarm can
+come 15 min after a start. A compressor stop and low-ambient head-pressure
+control start the rule fresh; the latter is a named host exclusion whose source
+must be recorded.
 
 **Verdict.** FAULT only settled, single-stage, no head-pressure control, on a
 commissioned band and correct table.
