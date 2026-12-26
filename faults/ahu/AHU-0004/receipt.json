@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:6d318403eafab0ceed71f060e54fb68bd29dc0e3487fdcac579df1879a12847c",
-          "digest": "fnv1a128:b7dc8a5076a3d7ca6e92833ce7fdf5be",
+          "digest": "fnv1a128:bc954c0c351a9d92a908e767b3cc8fdd",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:0936865ec89dbb9930eaf57fe77b58eaaace7925d8ae484b4b426b61c444ee01",
-          "digest": "fnv1a128:4099360b983a35591d0b639dfe53a654",
+          "digest": "fnv1a128:baeea095a9153bdd339fd12a7ca80a8d",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -41,7 +41,7 @@
         },
         {
           "content_id": "oce:canon1:07fd7ba9fe35cdf487248ae06b004273d5a7925dacb5ef38d68f0885c103e500",
-          "digest": "fnv1a128:3f64c9e31dfebbf391a3814e40aae33f",
+          "digest": "fnv1a128:3a4a6a7fae4e052080b1841712fa3096",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -56,7 +56,7 @@
         },
         {
           "content_id": "oce:canon1:f82de48e665b3ae9018f991a854e2b891353a5a3e2cef12d43780feee34d4c71",
-          "digest": "fnv1a128:d759a07dff556fb26ae490f41db8c8ba",
+          "digest": "fnv1a128:689d2745172a63fa232dbc7e91521227",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -76,6 +76,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -92,11 +99,19 @@
         },
         "name": "stable_state",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -113,11 +128,19 @@
         },
         "name": "startup_pulse_is_inert",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -134,11 +157,19 @@
         },
         "name": "four_transitions_per_hour",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -155,11 +186,19 @@
         },
         "name": "sustained_thrash",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -176,11 +215,19 @@
         },
         "name": "seven_per_hour_stays_clear",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -197,11 +244,19 @@
         },
         "name": "eight_per_hour_trips",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -218,11 +273,19 @@
         },
         "name": "thrash_stops_before_delay",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 5,
         "failures": [],
         "failures_total": 0,
@@ -239,11 +302,19 @@
         },
         "name": "burst_ages_out_of_window",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -260,11 +331,19 @@
         },
         "name": "warmup_rate_never_asserts",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -281,11 +360,19 @@
         },
         "name": "aging_drop_coincides_with_maturity",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -302,11 +389,19 @@
         },
         "name": "eight_changes_spanning_window_less_one_sample",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -323,11 +418,19 @@
         },
         "name": "eight_changes_spanning_exactly_window",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 73,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 7,
         "failures": [],
         "failures_total": 0,
@@ -344,6 +447,7 @@
         },
         "name": "long_run_alarm_clears_and_returns",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -351,6 +455,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 949,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 949,
@@ -376,10 +485,14 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:8f3f1559531bbf45211ac02f2f77b5bb32aadebd0b96efa81f1b94407c699bde",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:7f2d63e6c60771ad2b360ec38ab55d71",
+  "receipt_id": "receipt:fnv1a128:860ca402bd236a357d23d5ecf399d934",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:b8e875eac80c4d847fa2090d9c28e176",
   "timings": {

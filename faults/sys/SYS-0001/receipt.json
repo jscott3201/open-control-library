@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:8be00727e4fd8c9a3f02a9f6d0190ae1abc801fb9f61e622f087a11321a52520",
-          "digest": "fnv1a128:e320df106f211d2eeb89669e25fbbeea",
+          "digest": "fnv1a128:604cb4a204a6fa1d76df94680b2758a1",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:f71cb95f493889a20750568d6f8629ae3f331ce6c0d1d69e78019e32398322e9",
-          "digest": "fnv1a128:501fa5c951029f4efea13c443ac92b28",
+          "digest": "fnv1a128:8b9cf02f796a1207f436829d8d991119",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -41,7 +41,7 @@
         },
         {
           "content_id": "oce:canon1:58c80183805fe06ebd4242ef94392cb4ade5891965c42e7ec80f9147dd52905f",
-          "digest": "fnv1a128:de1a74a7e55f6de6ecf3a18d21ffbf61",
+          "digest": "fnv1a128:0af3afcbed066dc44b385a5102885408",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -61,6 +61,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -77,11 +84,19 @@
         },
         "name": "plant_shut_down_with_no_demand",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -98,11 +113,19 @@
         },
         "name": "flow_with_real_cooling_demand",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -119,11 +142,19 @@
         },
         "name": "flow_with_every_valve_shut",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -140,11 +171,19 @@
         },
         "name": "flow_exactly_at_the_no_demand_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -161,11 +200,19 @@
         },
         "name": "flow_just_above_the_no_demand_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -182,11 +229,19 @@
         },
         "name": "valve_max_exactly_at_the_closed_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -203,11 +258,19 @@
         },
         "name": "valve_max_just_below_the_closed_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -224,11 +287,19 @@
         },
         "name": "one_open_valve_holds_the_aggregate_up",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -245,11 +316,19 @@
         },
         "name": "demand_stops_while_the_pump_runs",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -266,11 +345,19 @@
         },
         "name": "demand_returns_before_the_delay_matures",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -287,11 +374,19 @@
         },
         "name": "demand_returns_on_the_maturity_tick",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -308,11 +403,19 @@
         },
         "name": "demand_returns_one_tick_after_maturity",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -329,11 +432,19 @@
         },
         "name": "pump_stops_and_the_fault_clears",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 61,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -350,6 +461,7 @@
         },
         "name": "closed_valves_do_not_age_the_delay_without_flow",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -357,6 +469,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 854,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 854,
@@ -382,10 +499,14 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:ae2c61b3f96e387a7486525d48a122977107055aa67cefb06c77016175ca0bdb",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:f4c5cf5d22be37ff62917181c6d1b6fc",
+  "receipt_id": "receipt:fnv1a128:56975709ef78289d6a3e117e5962f4da",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:c14f821b56b4185fe1f5e933324cb82a",
   "timings": {

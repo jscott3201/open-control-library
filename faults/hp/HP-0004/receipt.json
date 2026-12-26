@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:4ce5f98b1a75dd87d9f7629483fb11e20cdac300e258edc3fb398d10c4f6f486",
-          "digest": "fnv1a128:de7b9607f45468c70f0725d960e09666",
+          "digest": "fnv1a128:1169f48759a9fbd5de7c621761d3bc0f",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:4fa3c788c764389bafc3f43ae11b0a7ad7cf440dc90a3d63ae0b1d1bf02af102",
-          "digest": "fnv1a128:2a8c2c30761597cf1b95a04131a9e738",
+          "digest": "fnv1a128:c00ead8836679f53f9f499e4c677c257",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -41,7 +41,7 @@
         },
         {
           "content_id": "oce:canon1:4876f81a43267ff192c24a3fc40699b7a0ce8d80c1028f9680904b9e3d2003e0",
-          "digest": "fnv1a128:67432952a5c6c738e359de9ce642c8af",
+          "digest": "fnv1a128:377c7ad87f4a726da2f9f3df07ada354",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -61,6 +61,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -77,11 +84,19 @@
         },
         "name": "correctly_charged_unit",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -98,11 +113,19 @@
         },
         "name": "undercharge_with_liquid_still_subcooled",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -119,11 +142,19 @@
         },
         "name": "high_superheat_with_high_subcooling_is_not_undercharge",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -140,11 +171,19 @@
         },
         "name": "low_subcooling_alone_while_the_valve_compensates",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -161,11 +200,19 @@
         },
         "name": "superheat_exactly_at_the_band",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -182,11 +229,19 @@
         },
         "name": "superheat_just_above_the_band",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -203,11 +258,19 @@
         },
         "name": "subcooling_exactly_at_the_band",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -224,11 +287,19 @@
         },
         "name": "subcooling_just_below_the_band",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -245,11 +316,19 @@
         },
         "name": "subcooling_exactly_at_the_two_phase_floor",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -266,11 +345,19 @@
         },
         "name": "subcooling_below_the_two_phase_floor",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -287,11 +374,19 @@
         },
         "name": "timer_starts_when_the_second_conjunct_arrives",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -308,11 +403,19 @@
         },
         "name": "transient_superheat_excursion_never_alarms",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -329,11 +432,19 @@
         },
         "name": "alarm_clears_after_the_charge_is_restored",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 25,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -350,6 +461,7 @@
         },
         "name": "idle_unit_reads_healthy_and_the_flag_reads_saturated",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -357,6 +469,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 350,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 350,
@@ -382,10 +499,14 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:968a61405c25a60dcc00f6bfcd6dd78f40cc25981edb64d3387c7b61bdab430f",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:01636f437ac722261c8386d141ae4c94",
+  "receipt_id": "receipt:fnv1a128:4ea1292b58e059e769dd6bf09feb43a7",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:d3dab0f6af2b9642bff49f6fbb05febf",
   "timings": {

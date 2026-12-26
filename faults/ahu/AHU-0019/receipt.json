@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:6509a936ddb9019ba9640b9709b248005e0c14d006ca301481dacab88c801868",
-          "digest": "fnv1a128:88524f4e00c7b0f63442118e639c2232",
+          "digest": "fnv1a128:3a92b8f017700113811f5deb8d78bf61",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:a401876697d021384b291cfe2b7654a68c3c7f28caac6662597580bf8904a02f",
-          "digest": "fnv1a128:7f0126743c8248b7388ae3f37df00b7e",
+          "digest": "fnv1a128:b12428b3333284db50c5baeaf5a56a09",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -41,7 +41,7 @@
         },
         {
           "content_id": "oce:canon1:eb5807b287c8efd7da9dbe20cc26ce29ca4c01e1e42e042c3f861210fdcd4bc3",
-          "digest": "fnv1a128:be68f09b674b11322bb6a2e9985b7d53",
+          "digest": "fnv1a128:687465f1042c6a0bae7d40f7a292764e",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -56,7 +56,7 @@
         },
         {
           "content_id": "oce:canon1:c197c7b7cf90898169a26f3d79b3d9d0a066fb2a0a6d43ec949ca05a8e3c2c6e",
-          "digest": "fnv1a128:26770d9fe2d8eb6b94a31c49bb93b346",
+          "digest": "fnv1a128:1e921639ca7ac6a7548ac0b3ad22a47d",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -76,6 +76,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 121,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -92,11 +99,19 @@
         },
         "name": "setpoint_above_limit_light_reheat",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 121,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -113,11 +128,19 @@
         },
         "name": "setpoint_low_but_reheat_light",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 121,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -134,11 +157,19 @@
         },
         "name": "setpoint_low_with_widespread_reheat",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 121,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -155,11 +186,19 @@
         },
         "name": "setpoint_exactly_at_low_limit",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 121,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -176,11 +215,19 @@
         },
         "name": "reheat_exactly_at_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 121,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -197,11 +244,19 @@
         },
         "name": "reheat_burst_clears_before_delay",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 121,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -218,11 +273,19 @@
         },
         "name": "reset_raises_setpoint_before_delay",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 121,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -239,6 +302,7 @@
         },
         "name": "reheat_dip_restarts_persistence",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -246,6 +310,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 968,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 968,
@@ -271,10 +340,14 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:13b5b20ac2ef81201e0d07a8bdbe48815a87cd46ed136377159ef4cf138eeeb3",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:bada193d6d3eb627306e03043327aec4",
+  "receipt_id": "receipt:fnv1a128:4ba039c003b504c0d4839771e624b374",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:4efe67b4c1b654cc89a5549884b9d0cf",
   "timings": {

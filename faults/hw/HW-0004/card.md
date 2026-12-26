@@ -74,7 +74,7 @@ validation:
     notes: "single RunPeriod with timeline/cadence validation; gated only where the boiler is active and hw_pump_vfd_speed remains a flow-fraction proxy. July had no evaluable boiler-active window and is not counted"
 verified:
   content_id: "oce:canon1:31f8727ce5f8525b264d5caf5c6c7b3aa00d578ce168a800111e14d0b14b3409"
-  engine_version: "0.13.0"
+  engine_version: "0.14.0"
   spec_id: "spec:fnv1a128:24d2e31e087b88a2a0a41f43d3408efc"
   mutants: { caught: 3, total: 3 }
 ---

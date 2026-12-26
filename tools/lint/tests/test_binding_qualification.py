@@ -1,7 +1,6 @@
 """Negative controls for the consumer, without running a producer."""
 
 import json
-import sys
 import unittest
 from copy import deepcopy
 from pathlib import Path
@@ -9,8 +8,7 @@ from subprocess import CompletedProcess
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from tools.lint.tests import binding_inputs, binding_qualification
-from tools.lint.tests.binding_index import pinned_equipment
+from tools.lint.tests import binding_inputs
 from tools.lint.tests.binding_inputs import (
     SUBJECTS_DIR,
     VerifiedSubject,
@@ -18,16 +16,16 @@ from tools.lint.tests.binding_inputs import (
     detached,
 )
 from tools.lint.tests.binding_literals import encoded, read_json
-from tools.lint.tests.binding_private_provided import REFUSALS, provided_result
+from tools.lint.tests.binding_private_provided import (
+    DECISIONS,
+    REFUSALS,
+    provided_result,
+)
 from tools.lint.tests.binding_private_synthetic import synthetic_result
-from tools.lint.tests.binding_provided import frozen_provided
 from tools.lint.tests.binding_qualification import (
     check_cli,
-    check_table_unread,
     enum_reports,
-    invoke,
 )
-from tools.lint.tests.binding_sites import frozen_requests
 from tools.lint.tests.binding_synthetic import BOUNDS, synthetic
 from tools.lint.tests.binding_traversal import CONTROLS, check_traversal
 
@@ -72,98 +70,30 @@ def completed(result):
     }
 
 
-# Stands in for `oce bind`. A reader that knows the table refuses a request without it and
-# prints the canned report of the scenario. The pinned reader refuses a request with it.
-STAND_IN = """#!{python}
-import json, sys
-from pathlib import Path
-request = json.loads(Path(sys.argv[2]).read_bytes())
-reports = json.loads(Path({reports!r}).read_bytes())
-known = {known}
-if known == ("provided" in request["host"]):
-    report = reports[request["scenario"]]
-else:
-    report = reports["malformed" if known else "unknown"]
-print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
-sys.exit(2 if report["errors"] else 0 if report["ok"] else 1)
-"""
-
-
 class ProvidedTable(unittest.TestCase):
-    """The projection and the unqualified list end when the pinned Engine reads the table."""
-
-    def setUp(self):
-        temporary = TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.scratch = Path(temporary.name)
-
-    def stand_in(self, reports, *, known):
-        path = self.scratch / "oce"
-        canned = self.scratch / "reports.json"
-        canned.write_text(json.dumps(reports))
-        path.write_text(
-            STAND_IN.format(python=sys.executable, reports=str(canned), known=known)
-        )
-        path.chmod(0o755)
-        replaced = patch.object(binding_qualification, "OCE", path)
-        replaced.start()
-        self.addCleanup(replaced.stop)
-
-    def bind(self, raw):
-        return invoke(self.scratch, raw, "subject", "index")
-
-    def test_a_reader_that_does_not_know_the_table_passes(self):
-        self.stand_in({"unknown": error("unknown")}, known=False)
-        base = frozen_requests(pinned_equipment())["AHU-0031", "base"]
-        check_table_unread(self.bind(base), "base")
-        for case, raw in frozen_provided().items():
-            check_table_unread(self.bind(raw), case)
-
-    def test_a_reader_that_knows_the_table_ends_the_projection(self):
-        base = synthetic_result("fan-proof")
-        self.stand_in({"base": completed(base)}, known=True)
-        raw = frozen_requests(pinned_equipment())["AHU-0031", "base"]
-        self.assertEqual(self.bind(raw).returncode, 0)
-        with self.assertRaisesRegex(ValueError, "base: the pinned Engine no longer"):
-            check_table_unread(self.bind(raw), "base")
-
-    def test_a_reader_that_knows_the_table_ends_the_unqualified_list(self):
-        requests = frozen_provided()
-        reports = {
-            case: error(REFUSALS[case])
-            if case in REFUSALS
-            else completed(provided_result(case))
-            for case in requests
-        }
-        self.stand_in(reports, known=True)
-        for case, raw in requests.items():
+    def test_a_provided_row_is_resolved_and_any_other_open_row_is_a_finding(self):
+        for case in DECISIONS:
             with self.subTest(case=case):
-                process = self.bind(raw)
-                # What the qualification will compare once an Engine reads the table.
-                if case in REFUSALS:
-                    check_cli(process, error=("invalid-request", REFUSALS[case]))
-                else:
-                    check_cli(process, provided_result(case))
-                if REFUSALS.get(case) == "unknown":
-                    continue  # The same refusal for another cause. The other cases tell.
-                with self.assertRaisesRegex(
-                    ValueError, "no longer refuses the provided"
-                ):
-                    check_table_unread(process, case)
+                result = provided_result(case)
+                status = 0 if result["eligible"] else 1
+                report = completed(result)
+                check_cli(CompletedProcess([], status, stdout(report)), result)
+                report["findings"].append({"subject": result["rows"][0]["input"]})
+                with self.assertRaisesRegex(ValueError, "unexpected bind exit"):
+                    check_cli(CompletedProcess([], status, stdout(report)), result)
 
-    def test_any_other_refusal_ends_them_too(self):
-        # A new index moves `index_sha256` in every request, so such an Engine may refuse the
-        # frozen bytes before anyone re-freezes them.
-        raw = frozen_provided()["continuity"]
-        for detail in ("mismatch", "malformed", "duplicate", "dangling"):
-            self.stand_in({"continuity": error(detail)}, known=True)
-            with self.assertRaisesRegex(ValueError, "no longer refuses the provided"):
-                check_table_unread(self.bind(raw), "continuity")
+    def test_a_refused_table_needs_its_own_detail(self):
+        for case, detail in REFUSALS.items():
+            process = CompletedProcess([], 2, stdout(error(detail)))
+            check_cli(process, error=("invalid-request", detail))
+            for other in {*REFUSALS.values(), "mismatch"} - {detail}:
+                with self.assertRaisesRegex(ValueError, "unexpected bind exit"):
+                    check_cli(process, error=("invalid-request", other))
 
 
 class BindingQualification(unittest.TestCase):
     def test_traversal_requires_each_named_pass_even_on_successful_exit(self):
-        passes = [f"test equipment::tests::{name} ... ok" for name in CONTROLS]
+        passes = [f"test {name} ... ok" for name in CONTROLS]
         check_traversal("\n".join(reversed(passes)))
         with self.assertRaises(ValueError):
             check_traversal("running 0 tests\ntest result: ok. 0 passed; 0 failed")

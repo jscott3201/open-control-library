@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:f78aa81aa82abc28a3b9149eea16e9c85e87affce8f9d358c35a2134e050fc50",
-          "digest": "fnv1a128:c6a9e9b7471f079d9dfa922e803646f8",
+          "digest": "fnv1a128:ff766314252c7e49c6b975aa56c84ddd",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:26cb056091bcafad79609c2986d4b7d7e024f146e75902017ed191192f277b4b",
-          "digest": "fnv1a128:d7ec489ad7e0ecff7c866ac5493bf23b",
+          "digest": "fnv1a128:148259f084c66d72e718a7688ae6ff64",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -41,7 +41,7 @@
         },
         {
           "content_id": "oce:canon1:173cd08f51da59fe2b10e89b17eb3c791dda625e680c8c6c4c6f0c2ee91243bc",
-          "digest": "fnv1a128:9cecc89b26bdb7be4bcd8a0a7bd41fb5",
+          "digest": "fnv1a128:4c26cd5aee5e8857f55b0883f8ec3e22",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -56,7 +56,7 @@
         },
         {
           "content_id": "oce:canon1:b1bdcfd10499a499c5e6b9cc148801759e0bc66b2bd4ed53cd0130dbd4ae6cac",
-          "digest": "fnv1a128:489189badf913c3979a812ee29244481",
+          "digest": "fnv1a128:8f10e6dc7f2eaa8a398e3a5f27d4522e",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -71,7 +71,7 @@
         },
         {
           "content_id": "oce:canon1:bade7c3183f88c169effc4821084e85360eeec7c6805a94712228e70c6e779c7",
-          "digest": "fnv1a128:6e2fb6435631a757e4619a25c05e885f",
+          "digest": "fnv1a128:f11123b50f5641c46d910ded72fe3a28",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -86,7 +86,7 @@
         },
         {
           "content_id": "oce:canon1:ea7dc0518687671e150aea3ed26d56a8631fbe6832d9c2ff2a01847da8d41c07",
-          "digest": "fnv1a128:fd26442254caafaf6f5e3579938a32b3",
+          "digest": "fnv1a128:72cc6282aeaa2e141002e5b948579bec",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -101,7 +101,7 @@
         },
         {
           "content_id": "oce:canon1:413471a68b126f4e2426444c5b94ee8b5544711583c25a59a4c8d35b37cbf5aa",
-          "digest": "fnv1a128:92f0a16bb7b35812e8a780e286a7de50",
+          "digest": "fnv1a128:c2364a7139f9a700e2ab43cbb93addb7",
           "failure": {
             "actual": false,
             "code": "value-mismatch",
@@ -121,6 +121,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -137,11 +144,19 @@
         },
         "name": "reset_working",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -158,11 +173,19 @@
         },
         "name": "fixed_setpoint",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -179,11 +202,19 @@
         },
         "name": "flat_oat_no_eval",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -200,11 +231,19 @@
         },
         "name": "sp_at_flat_tolerance",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -221,11 +260,19 @@
         },
         "name": "sp_within_flat_tolerance",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -242,11 +289,19 @@
         },
         "name": "oat_at_variation_tolerance",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -263,11 +318,19 @@
         },
         "name": "oat_within_variation_tolerance",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -284,11 +347,19 @@
         },
         "name": "sp_goes_flat_mid_run",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -305,11 +376,19 @@
         },
         "name": "reset_resumes",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -326,11 +405,19 @@
         },
         "name": "setpoint_reference_includes_the_boundary_sample",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 3,
         "failures": [],
         "failures_total": 0,
@@ -347,11 +434,19 @@
         },
         "name": "outdoor_temperature_reference_includes_the_boundary_sample",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 2593,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 4,
         "failures": [],
         "failures_total": 0,
@@ -368,6 +463,7 @@
         },
         "name": "falling_outdoor_temperature_keeps_flat_setpoint_evaluable",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -375,6 +471,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 31116,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 31116,
@@ -400,10 +501,14 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:8da1d060f3a00d84830b3e8128e144000fc1ed9408ac4e725bdbc8d4319af5ea",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:cbb581cfca722f4cb4c50229ab46858a",
+  "receipt_id": "receipt:fnv1a128:58cb90c93180e4ab8259c291f84030f7",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:08c852f75360aeba4ebc2c00f8aa2c35",
   "timings": {

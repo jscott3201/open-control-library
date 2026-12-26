@@ -75,8 +75,8 @@ emissions:
   method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:97aa83c254990e8eb0e3950679b75cccd88e2019b85edd2fe20926601db89581"
-  engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:1fabe0905ea6a49b3df9cb8bbdf801a4"
+  engine_version: "0.14.0"
+  spec_id: "spec:fnv1a128:4a0c613e42b8fca7cc87f480388ea918"
   mutants: { caught: 7, total: 7 }
 ---
 
@@ -254,16 +254,18 @@ N/A.
   2.5 to 4¼ minutes. The figures were measured on sine and square swings; faster swings
   can be further off. Within that distance of the limit the verdict depends on the
   period, the phase and the engine version.
-- **Startup artifact: a spurious first-tick pulse, which costs nothing.** On the
-  first tick `muS` outputs 0.0, so any positive damper position makes `above`
-  true and `Logical.Change` emits a pulse at t = 0. It encloses no area (`dt` is
-  zero on the first tick) and never reaches the count. `flip.pre_u_start` is
-  written explicitly as `false` and exposed as `initial_above_mean`.
+- **Startup artifact: a spurious first-tick pulse, which the start-up wait covers.**
+  On the first tick `muS` outputs 0.0, so any positive damper position makes `above`
+  true, `Logical.Change` emits a pulse at t = 0, and the deviation is the position
+  itself. Both stand for the whole first frame. So a quiet box at 50 % reads a count
+  of 30 and a `mad` of 50 at 60 s, and both are back under their thresholds from
+  660 s on. That frame leaves the windows at 1860 s, long before `startup_wait` ends.
+  `flip.pre_u_start` is written explicitly as `false` and exposed as `initial_above_mean`.
 - **A steady positive damper position contributes one counted crossing as the window fills.** While the window
   fills, `muS` runs a hair below a constant input (its divisor is elapsed time
   plus a 1 ms guard) so `above` is true; when the window fills the mean equals the
   input exactly and `flip` emits one pulse. Harmless, but it is why a quiet box
-  reads a count of 1 from 1800 s until the pulse ages out at 3600 s.
+  reads a count of 1 from 1800 s until the pulse has left the window at 3660 s.
 - **Neither statistic drops when the hunting stops; both decay across the
   trailing window.** The count falls only as old crossings age out and `mad` only
   as the flat stretch dilutes the average, so the alarm outlives the fix by

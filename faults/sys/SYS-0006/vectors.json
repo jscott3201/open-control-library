@@ -147,7 +147,7 @@
     },
     {
       "name": "calibration_bias_after_a_clean_window",
-      "description": "The flagship bias case, run the honest way: a full clean window first, then the sensor steps 2.5 above the prediction at 3600 s. The window mean migrates linearly rather than jumping, crosses bias_threshold at 5760 s (0.6 of a window after the step, which is 1.5/2.5) and the alarm lands one alarm_delay later at 7560 s. The noise branch stays down throughout — a step contributes at most 6.25/4 to the variance, nowhere near noise_threshold squared — so this is bias-only.",
+      "description": "The flagship bias case, run the honest way: a full clean window first, then the sensor steps 2.5 above the prediction at 3600 s. The window mean migrates linearly rather than jumping. At 5760 s, 0.6 of a window after the step (1.5/2.5), the mean of the continuous signal is exactly 1.5, which is bias_threshold, and the strict comparison does not count it. At 5820 s the mean is 1.542 against the limit of 1.5, so yBias asserts there and the alarm lands one alarm_delay later at 7620 s. The noise branch stays down throughout — a step contributes at most 6.25/4 to the variance, nowhere near noise_threshold squared — so this is bias-only.",
       "inputs": {
         "Sensor__physical": [
           {
@@ -165,12 +165,12 @@
         {
           "output": "yBias",
           "from_s": 0,
-          "to_s": 5700,
+          "to_s": 5760,
           "equals": false
         },
         {
           "output": "yBias",
-          "from_s": 5760,
+          "from_s": 5820,
           "to_s": 21600,
           "equals": true
         },
@@ -183,12 +183,12 @@
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 7500,
+          "to_s": 7560,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 7560,
+          "from_s": 7620,
           "to_s": 21600,
           "equals": true
         }
@@ -298,7 +298,7 @@
     },
     {
       "name": "noise_burst_without_bias",
-      "description": "Noise-only, and the reason the second branch exists. After a clean window the sensor starts swinging plus and minus 4 around the prediction on a 30-minute square wave: the mean residual stays near zero so the bias branch never moves, while the variance climbs past noise_threshold squared at 5640 s and the alarm lands at 7440 s. This is diagnosis 2 (intermittent failure) rather than diagnosis 1, and the branch outputs are what tell the two apart.",
+      "description": "Noise-only, and the reason the second branch exists. After a clean window the sensor starts swinging plus and minus 4 around the prediction on a 30-minute square wave: the mean residual stays near zero so the bias branch never moves, while the variance climbs past the limit of 9, which is noise_threshold squared. The variance of the continuous signal is 8.996 at 5640 s and 9.222 at 5700 s, so yNoise asserts at 5700 s and the alarm lands at 7500 s. This is diagnosis 2 (intermittent failure) rather than diagnosis 1, and the branch outputs are what tell the two apart.",
       "inputs": {
         "Sensor__physical": [
           {
@@ -398,24 +398,24 @@
         {
           "output": "yNoise",
           "from_s": 0,
-          "to_s": 5580,
+          "to_s": 5640,
           "equals": false
         },
         {
           "output": "yNoise",
-          "from_s": 5640,
+          "from_s": 5700,
           "to_s": 21600,
           "equals": true
         },
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 7380,
+          "to_s": 7440,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 7440,
+          "from_s": 7500,
           "to_s": 21600,
           "equals": true
         }
@@ -536,7 +536,7 @@
     },
     {
       "name": "noise_just_above_the_threshold",
-      "description": "The same line from above: amplitude 3.2 gives a variance of 10.24 against a threshold of 9.0, the noise branch asserts at 6780 s and the alarm at 8580 s. The margin over the 3.0 case is 7% in amplitude and 14% in the compared quantity, which is what squaring the threshold does to the sensitivity near the line.",
+      "description": "The same line from above: amplitude 3.2 gives a variance of 10.24 over a full window, against a limit of 9. While the window still holds clean readings, the variance of the continuous signal is 8.906 at 6780 s and 9.114 at 6840 s, so the noise branch asserts at 6840 s and the alarm at 8640 s. The margin over the 3.0 case is 7% in amplitude and 14% in the compared quantity, which is what squaring the threshold does to the sensitivity near the line.",
       "inputs": {
         "Sensor__physical": [
           {
@@ -636,24 +636,24 @@
         {
           "output": "yNoise",
           "from_s": 0,
-          "to_s": 6720,
+          "to_s": 6780,
           "equals": false
         },
         {
           "output": "yNoise",
-          "from_s": 6780,
+          "from_s": 6840,
           "to_s": 21600,
           "equals": true
         },
         {
           "output": "yFault",
           "from_s": 0,
-          "to_s": 8520,
+          "to_s": 8580,
           "equals": false
         },
         {
           "output": "yFault",
-          "from_s": 8580,
+          "from_s": 8640,
           "to_s": 21600,
           "equals": true
         }
@@ -661,7 +661,7 @@
     },
     {
       "name": "bias_reverses_before_the_alarm_matures",
-      "description": "The alarm needs the disjunction held continuously. A residual of +3 for the first ten minutes takes the bias branch true at 60 s; the residual then reverses to -1 and drags the window mean back through the band at 900 s, well short of the 1860 s the timer needed. The branch drops, the timer resets, and no alarm is ever reported.",
+      "description": "The alarm needs the disjunction held continuously. A residual of +3 for the first ten minutes takes the bias branch true at 60 s; the residual then reverses to -1 and drags the window mean back. The true mean is 1.667 at 900 s and exactly 1.5 at 960 s, which is bias_threshold and does not count under the strict comparison, so the branch drops at 960 s (the block reads a hair under 1.5 there, because its window is still filling), well short of the 1860 s the timer needed. The timer resets, and no alarm is ever reported.",
       "inputs": {
         "Sensor__physical": [
           {
@@ -679,12 +679,12 @@
         {
           "output": "yBias",
           "from_s": 60,
-          "to_s": 840,
+          "to_s": 900,
           "equals": true
         },
         {
           "output": "yBias",
-          "from_s": 900,
+          "from_s": 960,
           "to_s": 21600,
           "equals": false
         },
@@ -704,7 +704,7 @@
     },
     {
       "name": "residual_cleared_after_the_alarm",
-      "description": "Recovery, and the vector that shows the statistic's memory. The 2.5 bias alarms at 1860 s and a technician recalibrates at 7200 s, taking the residual straight to zero. The alarm does not clear with it: the window still holds the biased hour, the mean decays linearly, and yFault does not drop until 8580 s — 23 minutes after the sensor was fixed. A host that watches for the fault to clear immediately after a repair will conclude the repair failed.",
+      "description": "Recovery, and the vector that shows the statistic's memory. The 2.5 bias alarms at 1860 s and a technician recalibrates at 7200 s, taking the residual straight to zero. The alarm does not clear with it: the window still holds the biased hour and the mean decays linearly. The mean of the continuous signal is 1.542 at 8580 s and exactly 1.5 at 8640 s, which is bias_threshold and does not count under the strict comparison, so yBias and yFault drop at 8640 s, 24 minutes after the sensor was fixed. A host that watches for the fault to clear immediately after a repair will conclude the repair failed.",
       "inputs": {
         "Sensor__physical": [
           {
@@ -728,24 +728,24 @@
         {
           "output": "yFault",
           "from_s": 1860,
-          "to_s": 8520,
+          "to_s": 8580,
           "equals": true
         },
         {
           "output": "yFault",
-          "from_s": 8580,
+          "from_s": 8640,
           "to_s": 21600,
           "equals": false
         },
         {
           "output": "yBias",
           "from_s": 60,
-          "to_s": 8520,
+          "to_s": 8580,
           "equals": true
         },
         {
           "output": "yBias",
-          "from_s": 8580,
+          "from_s": 8640,
           "to_s": 21600,
           "equals": false
         }

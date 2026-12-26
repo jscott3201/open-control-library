@@ -11,7 +11,7 @@
       "entries": [
         {
           "content_id": "oce:canon1:491ed15d9d9a04ee991119969cb0c28d7c8397798b29f305c635188acde40a5c",
-          "digest": "fnv1a128:34bbf185a583b7c69eb0be15f0d2a79d",
+          "digest": "fnv1a128:52ae1779f1542c6988f1e8fae2141bd0",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -26,7 +26,7 @@
         },
         {
           "content_id": "oce:canon1:b108c5b7de7ed9974cab994c6e0d237674ca003f861eab0b7d1186daf2710fb5",
-          "digest": "fnv1a128:59c646b271c7dcbc2b837b34c58f554f",
+          "digest": "fnv1a128:a2a4144ae46c8bd1a476af0c050d57b4",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -41,7 +41,7 @@
         },
         {
           "content_id": "oce:canon1:f902ddbe3e7d6ed26a880da247d88ca53e1d14fcb012f4332a17bec77ccf2347",
-          "digest": "fnv1a128:c40eb6956c84d9f1b13dbb35a57111b4",
+          "digest": "fnv1a128:6796395b9846f490b43464fc2cf6de47",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -56,7 +56,7 @@
         },
         {
           "content_id": "oce:canon1:caff3b73ffb055909c6b7692ce1814abd386a29bd2c297a64ad00220df93e03b",
-          "digest": "fnv1a128:f3fe9374943de90aa2ac81bf81ac222d",
+          "digest": "fnv1a128:b6e48f7e68310561229f72cfbf3af4fe",
           "failure": {
             "actual": true,
             "code": "value-mismatch",
@@ -76,6 +76,13 @@
     },
     "scenarios": [
       {
+        "checked": {
+          "frames": {
+            "executed": 91,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -92,11 +99,19 @@
         },
         "name": "pressure_below_high_band",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 91,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -113,11 +128,19 @@
         },
         "name": "high_pressure_low_demand",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 91,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -134,11 +157,19 @@
         },
         "name": "high_pressure_high_demand",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 91,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -155,11 +186,19 @@
         },
         "name": "pressure_exactly_at_scaled_setpoint",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 91,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -176,11 +215,19 @@
         },
         "name": "damper_exactly_at_threshold",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 91,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -197,11 +244,19 @@
         },
         "name": "fan_off_stale_pressure",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 91,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 2,
         "failures": [],
         "failures_total": 0,
@@ -218,11 +273,19 @@
         },
         "name": "fan_cycle_restarts_persistence",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 91,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -239,11 +302,19 @@
         },
         "name": "reset_trims_pressure_before_delay",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
       },
       {
+        "checked": {
+          "frames": {
+            "executed": 91,
+            "refused": 0,
+            "substituted": 0
+          }
+        },
         "expectations": 1,
         "failures": [],
         "failures_total": 0,
@@ -260,6 +331,7 @@
         },
         "name": "dampers_open_before_delay",
         "params": [],
+        "reference_status": "pass",
         "status": "pass",
         "warnings": [],
         "warnings_total": 0
@@ -267,6 +339,11 @@
     ],
     "status": "pass",
     "totals": {
+      "checked_frames": {
+        "executed": 819,
+        "refused": 0,
+        "substituted": 0
+      },
       "failures": 0,
       "frames": {
         "executed": 819,
@@ -292,10 +369,14 @@
     "mode": "exact"
   },
   "content_id": "oce:canon1:a74d2720ac5557d6ab1aa28d63feab2830b5b7acf803e46ac22e55a7ebcba72f",
-  "engine_version": "0.13.0",
+  "engine_version": "0.14.0",
+  "execution_modes": [
+    "reference",
+    "checked"
+  ],
   "kind": "vectors",
   "passed": true,
-  "receipt_id": "receipt:fnv1a128:e551ee693e014a3bde681eb9d987cea7",
+  "receipt_id": "receipt:fnv1a128:89a115057f1e74ca4a68b48cba5b51cb",
   "schema": "oce/receipt/v1",
   "spec_id": "spec:fnv1a128:82a427383a72d89d9d7b7b9da402d493",
   "timings": {
