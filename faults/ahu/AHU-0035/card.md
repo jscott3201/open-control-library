@@ -97,7 +97,7 @@ this fault, because a unit sitting exactly on a bad setpoint looks healthy to
 every sensor it owns. Both fractions are 0–1, not percent, and both comparisons
 are strict, so exactly 60% of dampers open or exactly 25% of zones reheating
 reads healthy. `persist` requires 30 continuous minutes, and `delayOnInit = true`
-serves that window in full after a controller restart.
+serves that window in full after a fresh start.
 
 ## Possible Diagnoses
 
@@ -182,7 +182,7 @@ operating emissions rate (MOER).
   host enforcement rather than block graph, per the library's design stance.
 - **`persist.delayOnInit = true`** (CDL default `false`), the library's standing
   choice: a condition already present at load waits out the full 30 minutes
-  instead of alarming on the first tick after a restart.
+  instead of alarming on the first tick after a fresh start.
 
 ## Notes
 

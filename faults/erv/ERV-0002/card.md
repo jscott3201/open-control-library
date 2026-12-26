@@ -22,7 +22,7 @@ suppressed_by: []
 related: [ERV-0001]
 playbooks: [erv-effectiveness]
 operating_states: "ERV enabled, heating season — the rule cannot fire above frost_threshold"
-preconditions: "oat must be a live, sane outdoor-air reading. This rule trusts it completely, which makes diagnosis 2 (a sensor reading warmer than actual) invisible from inside the rule: a sun-struck or failed-high sensor produces silence, not an alarm. erv_frost_prot must be bound to the frost sequence's *active* state — the preheat stage, wheel speed reduction, or bypass modulation the unit actually uses — and not to an enable or permissive flag, which reads true all winter and silences the rule permanently. Both supply and exhaust fans must be running: the enable half of the operating state is in the graph as erv_enabled, the fan half is not, and a unit enabled with stopped fans is not moving the air that would frost the core. Units with no frost-protection sequence at all must be excluded host-side — they hold this fault true for the entire heating season, which is a design finding rather than an operating one."
+preconditions: "oat must be a live, sane outdoor-air reading. This rule trusts it completely, which makes diagnosis 2 (a sensor reading warmer than actual) invisible from inside the rule: a sun-struck or failed-high sensor produces silence, not an alarm. erv_frost_prot must be bound to the frost sequence's *active* state — the preheat stage, wheel speed reduction, or bypass modulation the unit actually uses — and not to an enable or permissive flag, which reads true all winter and silences the rule permanently. Both supply and exhaust fans must be running: the enable half of the operating state is in the graph as erv_enabled, the fan half is not, and a unit enabled with stopped fans is not moving the air that would frost the core. The rule fits a frost control that turns on at an outdoor temperature and stays on for as long as it is colder, such as preheat, a slower wheel or a modulated bypass. Commissioning records the kind of control and that temperature; until both are known the verdict is NO_EVAL. Enter the temperature, less the error of the sensor, as frost_threshold: the default -10 °C alarms after 5 minutes on a healthy unit whose control turns on at -20 °C, and misses a dead one that should turn on at -5 °C while it is warmer than -10 °C. Do not bind the rule to a control that reads the exhaust air leaving the core or the pressure drop across it, because it is rightly off in cold, dry weather. A timed defrost, which runs for a few minutes in each cycle, does not fit the default alarm_delay either: with 5 minutes in every 30, a healthy unit alarms after 10 minutes. It fits only with an alarm_delay longer than the longest pause between two defrosts; if that pause is not known, do not bind the rule. Units with no frost-protection sequence at all must be excluded host-side — they hold this fault true for the entire heating season, which is a design finding rather than an operating one."
 points:
   - Outside_Air_Temperature_Sensor
   - Frost_Protection_Status
@@ -34,12 +34,12 @@ params:
   frost_threshold:
     default: -10.0
     unit: "°C"
-    description: Outdoor-air temperature below which the frost-protection sequence is expected to be engaged. Signed by construction — this is a point on the Celsius scale, not a magnitude
+    description: "Outdoor-air temperature below which the frost-protection sequence is expected to be engaged. PER-UNIT VALUE: enter the temperature at which this unit's own control turns on, less the error of the sensor. Signed by construction — this is a point on the Celsius scale, not a magnitude"
     cxf: coldOat.t
   alarm_delay:
     default: 300.0
     unit: s
-    description: Continuous unprotected operation required before the alarm asserts (5 min)
+    description: "Continuous unprotected operation required before the alarm asserts (5 min). For a timed defrost, enter more than the longest pause between two defrosts"
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: ERV equipment protection
@@ -162,6 +162,12 @@ out of service, neither of which this rule can meter.
   is "ERV enabled, both supply and exhaust fans running". The enable is in the
   graph because the equation names it; fan status is not in this rule's required
   point list and is not invented here.
+- **The rule expects a control that stays on in the cold.** Replayed at -15 °C, a timed
+  defrost of 5 minutes in every 30 alarms after 10 minutes on a healthy unit, and a control
+  that reads the leaving exhaust air alarms after 5 minutes while it is rightly off. With an
+  `alarm_delay` of 1800 s, longer than the 25-minute pause, the timed unit is silent, and one
+  whose defrost never runs alarms after 30 minutes. A defrost that comes too seldom shows
+  only once a pause is longer than that delay. The other control has no such value.
 - **A unit with no frost sequence looks identical to a broken one.** The rule
   reads a status point and cannot ask whether the sequence exists, so deploying
   it on a unit that never had frost protection produces a season-long standing
@@ -188,3 +194,26 @@ and exercise one safe transition through the installed sequence. Continue by
 checking the damper, valve, wheel, or preheat source that implements protection.
 A unit that ran unprotected through a cold snap should have its core inspected
 for damage before it is trusted again.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only).
+
+**What the site needs.** Settle these at commissioning. They decide whether this rule
+can give a verdict on the unit at all.
+
+- The kind of frost control, and the outdoor temperature at which it turns on. Only a
+  control by outdoor temperature fits, or a timed one with a longer `alarm_delay`.
+- For a timed one, the longest pause between two defrosts, in the mildest weather in which
+  they are due.
+- A point that reports the frost sequence as active, not as allowed.
+- Both fans: proof that they run.
+
+**State.** A `frost_threshold` entered too low hides a dead control in all weather above it, so
+take the value from the unit and enter it again when the control is changed.
+
+**Verdict.** Any gate unmet → NO_EVAL. Show with it which fact is the reason, for example
+"kind of frost control not entered". No other rule in this library checks that the frost
+control turns on, so a unit that stays without a verdict needs it checked by hand before
+winter.

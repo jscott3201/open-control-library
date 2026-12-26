@@ -467,6 +467,16 @@ delay, `guardFull`, keeps `true`. This is a `reader` rule, and the engine's voca
 as a convention note on the class; amending that note for the exception is
 [Engine #1228](https://github.com/jscott3201/open-control-engine/issues/1228).
 
+Where a fault card says "restart", it means a fresh start: the engine starts without saved state,
+and every delay with `delayOnInit = true` serves its full time again. A host may instead restore the
+saved state of the same rule, with the same parameters and the same engine version, and the delay
+goes on from where it was. It may do so only when no frame was missed, no input was silent for longer
+than the host allows for it, and every input was read again before the first frame. In model time
+that frame follows the last one by one ordinary frame period, so the stop counts as no more than
+that. In every other case the host starts fresh. The counter rules that look for a gap in model time
+always start fresh after a stop. This paragraph is about fault rules and not about routines. It
+is a `reader` rule: no tool sees how a host restarts.
+
 ## Vectors: `vectors.json`
 
 `vectors.json` is one document in the engine's vector format, `oce/vectors/v1`. The format, its

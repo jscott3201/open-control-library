@@ -23,7 +23,7 @@ suppressed_by: []
 related: [RTU-0001, RTU-0002, RTU-0003, RTU-0004, RTU-0007, RTU-0008, RTU-0009, RTU-0010]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "normal automatic RTU heating or cooling after airflow and active mechanical delivery are established and the active SAT target has settled"
-preconditions: "sat and sat_sp must be the same RTU's discharge temperature and final active mode-specific target, not an occupied default or cooling-only constant during heating. sf_status must prove stable supply airflow; comp_status or htg_status must represent active mechanical conditioning. Exclude startup, defrost, post-heat fan delay, mode/setpoint changes, demand response, low-ambient protection, and OEM capacity or safety limits. Suspend or smooth evaluation across normal staged/cycling-DX off intervals. Points must be healthy, fresh, aligned, and in degC. yConditioningActive false means NO_EVAL; true does not prove fan status or the other host obligations."
+preconditions: "sat and sat_sp must be the same RTU's discharge temperature and final active mode-specific target, not an occupied default or cooling-only constant during heating. sf_status must prove stable supply airflow; comp_status or htg_status must represent active mechanical conditioning: comp_status means that any compressor of the unit runs, and htg_status that any heat stage is on, each formed from all of them. Bound to one of several, the rule reports NO_EVAL while another one carries the load. Exclude startup, defrost, post-heat fan delay, mode/setpoint changes, demand response, low-ambient protection, and OEM capacity or safety limits. Suspend or smooth evaluation across normal staged/cycling-DX off intervals. Points must be healthy, fresh, aligned, and in degC. yConditioningActive false means NO_EVAL; true does not prove fan status or the other host obligations."
 points:
   - Supply_Air_Temperature_Sensor
   - Supply_Air_Temperature_Setpoint
@@ -142,8 +142,10 @@ yConditioningActive.
 
 **Evidence.** sat_sp is the final active mode-specific target (heating target
 in heating, cooling in cooling), source recorded per mode; sf_status proves
-stable airflow, comp/htg_status active delivery, all
-same-unit/fresh/aligned/°C.
+stable airflow, comp/htg_status active delivery from any compressor and any heat
+stage of the unit, all same-unit/fresh/aligned/°C. Replayed with only the first of two
+compressors bound and off, a supply temperature 6 °C above target reads NO_EVAL; with
+both, it alarms after 15 minutes.
 
 **State.** Excluded transitions (startup, defrost, post-heat fan delay,
 mode/setpoint change + commissioned settle, demand response, low-ambient, OEM

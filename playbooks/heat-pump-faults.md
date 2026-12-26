@@ -37,7 +37,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 169–170).
 5. **Reversing valve (HP-0003):** after a mode change command, wait 10
    minutes for the system to settle. In cooling mode, SAT should be well below
    RAT — if SAT > RAT, the valve has not switched. In heating mode, SAT should
-   be well above RAT — if SAT < RAT, the valve has not switched. This is a
+   be well above RAT — if SAT < RAT, the valve has not switched. Check heating
+   with the auxiliary heat off, which can lift SAT with the valve stuck. This is a
    Severity 2 (high) fault: the unit is actively working against its intended
    purpose.
 

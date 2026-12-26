@@ -41,7 +41,7 @@ params:
   max_defrost_duration:
     default: 900.0
     unit: s
-    description: Continuous defrost time at which an ongoing cycle counts as overlong (15 min)
+    description: "Continuous defrost time at which an ongoing cycle counts as overlong (15 min). It does not alarm yet: on its length alone, a defrost alarms only after 45 unbroken minutes, these 15 and the 30 of the alarm delay"
     cxf: tooLong.delayTime
   defrost_unnecessary_temp:
     default: 7.0
@@ -126,7 +126,13 @@ validity is a follow-up the design note records.
 `tooLong` needs no counting: a `TrueDelay` on `defrost_status` matures when one
 cycle has run continuously for `max_defrost_duration` and falls the instant the
 cycle ends — inclusive at its boundary, where the two threshold comparisons are
-strict. `mildOat` and `needless` are the third branch, and the conjunction
+strict. The alarm delay comes after it, so a defrost must last 45 unbroken minutes to
+alarm on its length alone. Replayed at 0 °C, one of 40 minutes is silent, and so is one of
+16 minutes in every hour; one that does not end alarms 45 minutes after it began. A flag
+that drops for one frame starts the 45 minutes again, and with a drop every 40 minutes a
+defrost that never ends stays silent.
+
+`mildOat` and `needless` are the third branch, and the conjunction
 matters: a mild outdoor temperature is not a fault and a defrost cycle is not a
 fault; a defrost cycle *at* a mild outdoor temperature is. `persist` applies the
 reference's single 30-minute delay once, after the `Or` tree, so the branches
@@ -149,7 +155,8 @@ delays.
    is taking, and the fix is cleaning rather than controls
 2. Defrost sensor failure — the one cause that can produce all three branches,
    since it both initiates cycles that are not needed and fails to terminate
-   the ones that are
+   the ones that are. A cycle that ends late alarms on its length only after 45
+   unbroken minutes
 3. Defrost control board malfunction, including a time-initiated defrost timer
    left at a setting the manufacturer no longer recommends
 4. Refrigerant charge issue — low charge lowers coil temperature and brings on
@@ -312,8 +319,8 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
 The three branches point at different service work even though they share a
 playbook. Cadence with normal-length cycles is a coil or a charge problem; a
 cycle that will not terminate is the defrost sensor or the board, and the branch
-most likely to be a single failed part; cycles at mild outdoor temperatures are
-almost always the sensor reading low. Step 3, item 3 of the
+most likely to be a single failed part, but it shows here only from 45 minutes on;
+cycles at mild outdoor temperatures are almost always the sensor reading low. Step 3, item 3 of the
 [heat-pump-faults](../../../playbooks/heat-pump-faults.md) playbook covers those checks. Its resolution test (Step 4, item 3) is deliberately stricter than this alarm — under
 4 cycles/h *and* under 10 minutes each over 48 h, so a unit with four evenly spaced 14-minute cycles per hour in cold weather
 is within the count and duration limits but spends 56 of every 60 minutes
