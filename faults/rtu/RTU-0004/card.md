@@ -25,7 +25,7 @@ suppressed_by: []
 related: [AHU-0017, RTU-0003, RTU-0005, RTU-0010, RTU-0011]
 playbooks: [economizer-failure]
 operating_states: "cooling call active"
-preconditions: "Until the site has entered its own economizer limit, the host reports NO_EVAL for this rule, not healthy. The defaults of econ_lockout_temp and econ_relock_temp are placeholders and never count as entered: a site whose own limit is 21 °C still has to enter it. The limit to enter is the fixed dry-bulb high limit that the unit's own controller uses: that value as econ_lockout_temp and that value plus 1 °C as econ_relock_temp, always both, and again when the controller's limit changes. A unit that changes over only on enthalpy or on the difference to return air has no fixed dry-bulb limit, and the rule does not apply to it. A unit that has one can also lock free cooling out on such a second condition. With outdoor air at or below econ_relock_temp, the rule is then NO_EVAL while the second lockout is active, or if the host cannot read it. With outdoor air above econ_relock_temp the rule is judged as usual, whatever the second lockout says, because above the unit's own dry-bulb limit free cooling is off anyway and an open damper is a fault. When the rule can be judged again, the host starts it from its initial state. comp_status gates both branches inside the graph, so the rule is already silent with no mechanical cooling running; a false yFault under a stopped compressor is no verdict, not a healthy economizer. Everything above that stays host-side: mode transitions, morning warm-up, and any period when the damper is under manual override or a commissioning test. The OAT sensor must be trustworthy, and no rule in this family checks it: RTU-0003 (PNNL's AFDD0 sensor-consistency check) reads supply and mixed air, not outdoor air. A wrong reading that the unit controller shares can hide real waste, and one that only this rule reads can raise a false alarm with the economizer working as designed (diagnosis 4). Damper position is taken from the command, not a feedback signal: a unit whose actuator ignores the command reports the command's story here and is caught by the playbook's step 3. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Until the site has entered its own economizer limit and min_oa_margin, the host reports NO_EVAL for this rule, not healthy. The defaults of econ_lockout_temp, econ_relock_temp and min_oa_margin are placeholders and never count as entered: a site whose own limit is 21 °C still has to enter it. The limit to enter is the fixed dry-bulb high limit that the unit's own controller uses: that value as econ_lockout_temp and that value plus 1 °C as econ_relock_temp, always both, and again when the controller's limit changes. A unit that changes over only on enthalpy or on the difference to return air has no fixed dry-bulb limit, and the rule does not apply to it. A unit that has one can also lock free cooling out on such a second condition. With outdoor air at or below econ_relock_temp, the rule is then NO_EVAL while the second lockout is active, or if the host cannot read it. With outdoor air above econ_relock_temp the rule is judged as usual, whatever the second lockout says, because above the unit's own dry-bulb limit free cooling is off anyway and an open damper is a fault. min_oa_margin is a damper command a few points above this unit's own minimum position: against the default 25 %, a healthy unit with a 30 % minimum alarms after 30 minutes in warm weather. Where the active minimum position moves (demand ventilation, a ventilation reset, a minimum that follows fan speed), enter a few points above its lowest value, and the host needs its present value: from a point that publishes it, or else from a short table over a named point, such as fan speed. A site with such a point may also enter the highest minimum that the design needs at any fan speed and occupancy, and the active minimum is then the lower of the two. With outdoor air above econ_relock_temp, a command above min_oa_margin but no more than 0.5 % above the active minimum is at minimum, and the verdict is NO_EVAL. With outdoor air at or below econ_relock_temp, a command above min_oa_margin but no more than 0.5 % above the present value itself, not the lower of the two, can be a damper that is parked there, and the quiet result is NO_EVAL, not healthy. Without either source, or if it is not known whether the minimum moves, the verdict is NO_EVAL in any weather while the command is above min_oa_margin. The mild-weather branch fits only an economizer that stays open while a compressor runs. On a unit that by design closes the damper to minimum when a compressor starts, or if this is not known, the rule is NO_EVAL with outdoor air at or below econ_relock_temp. When the rule can be judged again, the host starts it from its initial state. comp_status means that any compressor of the unit runs: true when one is on, false only when all read off, and NO_EVAL when none reads on and one cannot be read. Bound to one of several, it hides the fault while only another one runs. It gates both branches inside the graph, so the rule is silent while no compressor runs; a false yFault under a stopped compressor is no verdict, not a healthy economizer. It shows a running compressor, not a call for cooling. With outdoor air at or below econ_relock_temp, the verdict is therefore NO_EVAL while a compressor runs for something other than cooling: heating, defrost, or drying the air. Commissioning records once which of these the unit can do; what it cannot do never blocks the rule. The host reads the state from the commanded mode and from the defrost or drying status. If a state cannot be read, or it is not known whether the unit has it, the verdict is NO_EVAL at or below econ_relock_temp. Above it, an open damper is a fault in every mode, and the rule is judged. Everything else stays host-side too: mode transitions, morning warm-up, and any period when the damper is under manual override or a commissioning test. The OAT sensor must be trustworthy, and no rule in this family checks it: RTU-0003 (PNNL's AFDD0 sensor-consistency check) reads supply and mixed air, not outdoor air. A wrong reading that the unit controller shares can hide real waste, and one that only this rule reads can raise a false alarm with the economizer working as designed (diagnosis 4). Damper position is taken from the command, not a feedback signal: a unit whose actuator ignores the command reports the command's story here and is caught by the playbook's step 3. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Outside_Air_Temperature_Sensor
   - Damper_Position_Command__Outside_Damper
@@ -47,7 +47,7 @@ params:
   min_oa_margin:
     default: 25.0
     unit: "%"
-    description: Damper command that separates "parked at ventilation minimum" from "modulating for free cooling"; binds both branches
+    description: "Damper command that separates a damper parked at ventilation minimum from one that modulates for free cooling; binds both branches. PER-UNIT VALUE: enter a few points above this unit's own minimum position, above the lowest one where it moves. 25 % is a placeholder"
     cxf: [dmprLow.t, dmprHigh.t]
   alarm_delay:
     default: 1800.0
@@ -76,11 +76,11 @@ fail. Branch 1 catches the damper parked at ventilation minimum on a mild day
 with mechanical cooling running — free cooling standing right there, unused;
 branch 2 catches 30 °C outdoor air pouring through a damper that should have
 closed, with the compressor absorbing the difference. The two failures come from
-different places: stuck-at-minimum is usually mechanical (a popped rod end, a
-dead actuator, economizing switched off), stuck-open is more often a
-spring-return actuator that lost its return or a high limit that never locks
-out. Cowan's 2004 survey found 54% of RTU economizers carrying at least one
-fault, and both failures are invisible from a monthly bill.
+different places: a command that stays at minimum is an economizer switched off or
+wrongly set up, one that stays open is a high limit that never locks out or a
+minimum set too high. The rule reads the damper command, so it does not see a damper
+that ignores it. Cowan's 2004 survey found 54% of RTU economizers carrying at least
+one fault, and both failures are invisible from a monthly bill.
 
 ## Detection Logic
 
@@ -111,11 +111,16 @@ its own loop settles; `delayOnInit = true` requires a fresh 30 minutes if the vi
 
 ## Possible Diagnoses
 
-1. OA damper stuck at minimum — disconnected linkage, failed actuator, bound
-   blades (branch 1, and the most likely one by a wide margin)
-2. OA damper stuck open — spring return failed, actuator jammed off its seat
-   (branch 2)
-3. Economizer controller disabled or misconfigured in the unit controller
+1. Economizer switched off or wrongly set up in the unit controller, so that it
+   never commands the damper open (branch 1)
+2. Economizer that never locks out: the controller goes on commanding the damper open
+   above its own high limit (branch 2)
+3. Minimum position raised above `min_oa_margin`, for example after a ventilation
+   complaint (branch 2). Shown where the host has the minimum from commissioning, as one
+   number or a table. Where a point publishes it, a minimum raised at its source is shown
+   only if the site has entered the highest design minimum, and only above that value.
+   Without that value it counts as the active minimum, so compare the point with the
+   design by hand
 4. A wrong outdoor air reading. If the unit controller uses the same sensor and
    the same high limit as this rule, a wrong reading moves both together and this
    rule stays silent about it: a sensor that reads high locks the economizer out
@@ -128,7 +133,21 @@ its own loop settles; `delayOnInit = true` requires a fresh 30 minutes if the vi
    was changed after the site entered it. The economizer then works as designed:
    enter the new limit in both parameters. A limit in the unit that differs from
    the one the site's energy code gives is a separate finding. This rule does not
-   see it, because it judges the damper against the unit's own limit
+   see it, because it judges the damper against the unit's own limit. The same goes for
+   `min_oa_margin` after the minimum position was raised on purpose
+6. A CO2 sensor stuck high, with demand ventilation (branch 2). It raises the published
+   minimum, to 100 % at worst. Shown only if the site has entered the highest design
+   minimum. Without that value a damper that is wide open for no reason is at its active
+   minimum
+
+Not detected here: a damper that does not follow its command, by a disconnected linkage,
+a dead actuator, bound blades or a failed spring return. Replayed at a command of 100 % in
+15 °C air with the blades stuck at minimum, and at 10 % in 30 °C air with the blades stuck
+open, the rule is silent. RTU-0005 sees blades stuck open, and RTU-0006 blades stuck shut
+while the unit is occupied, each only where its own card lets it judge. Both read blades
+stuck at the minimum position as healthy, so no rule in this family finds the free cooling
+lost that way. Command the damper open and watch it move
+([economizer-failure](../../../playbooks/economizer-failure.md), step 3).
 
 ## Energy Impact
 
@@ -158,6 +177,26 @@ swing.
   limit is 18 °C, correctly at 10 % in 19.5 °C air, alarms at 1800 s, and so does
   one whose limit is 24 °C, correctly economizing at 80 % in 23 °C air. With the
   unit's own limit entered in both parameters, both units are silent.
+- **`min_oa_margin` belongs to the unit, and one number cannot follow a minimum that
+  moves.** Replayed at 30 °C with the default 25 %, a healthy unit at its 30 % minimum
+  alarms after 30 minutes; at 15 °C the same unit parked at minimum is missed. With 33 %
+  entered, both come out right. Where demand ventilation moves the minimum between 20 and
+  45 %, a limit of 48 % would miss a damper held at 40 % in hot weather and would alarm on
+  a healthy economizer at 40 % in mild weather. So the limit stays above the lowest
+  minimum, and the host leaves out the time at the present one. A damper commanded to
+  80 % then still alarms after 30 minutes.
+- **A published minimum can itself be the fault, so the site may cap it** with the highest
+  design minimum
+  ([#383](https://github.com/jscott3201/open-control-library/issues/383)). Replayed at
+  30 °C with the published minimum and the damper at 100 %, the rule gives no verdict
+  without that value and alarms after 30 minutes with 45 % entered. In mild weather the
+  question is another one, whether the damper is parked, so there the host compares with
+  the published value itself. With the lower of the two, a unit whose economizer is
+  switched off and whose minimum was raised to 60 % would read healthy.
+- **A damper that closes by design when a compressor starts is a host gate.** Some older
+  units never run the economizer and a compressor together. Replayed at 10 % in 15 °C air,
+  such a unit alarms after 30 minutes although it works as designed. In warm weather its
+  damper belongs at minimum like any other, so only the mild-weather branch is left out.
 - **`min_oa_margin`'s default is adopted, not transcribed.** The reference
   states both branches in terms of it but omits it from the tunables table. This
   card adopts 25.0%, chapter 9's value for a damper parked at minimum
@@ -196,16 +235,20 @@ swing.
   fails while the weather sits in that 1 °C band reports nothing until the
   weather moves. Reporting inside the band would alarm on every normal
   changeover, which is what the deadband exists to prevent.
-- **`comp_status` is in-graph; everything else about mode is not.** The
+- **`comp_status` is in-graph; what the compressor runs for is not.** The
   reference lists "cooling call active" as the operating state and
-  `comp_status` as a term of both equations. The term is implemented; broader
-  gating (unit mode, occupancy, manual override, a trusted outdoor air sensor)
-  stays host-side, as in AHU-0017.
+  `comp_status` as a term of both equations. The graph has only `comp_status`,
+  and that shows a running compressor, not a cooling call. Replayed with the limits at 21
+  and 22 °C, two healthy units alarm after 30 minutes: a heat pump that heats at 5 °C
+  outdoors with its damper at 15 %, and a unit that dries the air at 18 °C with its
+  economizer locked out by design. So the host leaves these states out in mild weather.
+  Broader gating (occupancy, manual override, a trusted outdoor air sensor) stays
+  host-side too, as in AHU-0017.
 - **Damper command, not damper feedback.** The RTU dictionary carries no damper
   position feedback point, so an actuator reporting 80% while the blades sit
   closed is invisible here. That failure belongs to step 3 of the playbook.
-  RTU-0003 reads no damper point and cannot see it either; RTU-0005 and RTU-0006
-  see it only when it moves the outdoor air fraction past their limits.
+  RTU-0003 reads no damper point and cannot see it either; what RTU-0005 and
+  RTU-0006 see of it is under Possible Diagnoses.
 - **RTU-0003 does not suppress this rule, although the reference has it do so.** It
   compares supply and mixed air, and this rule reads neither, so a drifting mixed
   air sensor would hide a valid economizer alarm.
@@ -239,3 +282,47 @@ Verify the outdoor air sensor first (step 1 of the
 [economizer-failure](../../../playbooks/economizer-failure.md) playbook), then this
 rule, then RTU-0005, whose excess outdoor air is often branch 2 seen from the
 airflow side.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only).
+
+**What the site needs.** Settle these at commissioning. They decide whether this rule
+can give a verdict on the unit at all.
+
+- The dry-bulb high limit of the unit's controller, for `econ_lockout_temp` and
+  `econ_relock_temp`, and whether the unit also locks out on a second condition.
+- The unit's minimum damper position, for `min_oa_margin`, and whether it ever moves.
+- For one that moves, the point that publishes it, or the table and the point it is read
+  against. Without either the rule stays silent while the command is above
+  `min_oa_margin`.
+- Optional, for a published minimum: the highest damper position that the design needs as
+  a minimum at any fan speed and occupancy. Take it from the design, not from the highest
+  position seen in operation. The minimum is often highest at low fan speed, and a value
+  that is too low makes a healthy damper alarm. Without it a raised minimum and a CO2
+  sensor stuck high stay hidden.
+- Whether the economizer stays open while a compressor runs. If it does not, or nobody
+  knows, the rule stays silent at or below `econ_relock_temp`.
+- Whether the unit can run a compressor to heat, to defrost or to dry the air, and the
+  commanded mode and the status that show it. Without them the rule stays silent at or
+  below `econ_relock_temp`.
+- The status of every compressor, not only of the first.
+
+**State.** When a gate closes, persistence is discarded and the full delay runs again
+afterwards. What stays hidden:
+
+- In warm weather, unless the highest design minimum is entered: an open damper behind a
+  published minimum that is itself too high, or that reads too high at least once in every
+  30 minutes.
+- In mild weather, an economizer that is switched off or wrongly set up (diagnosis 1): for
+  good on a unit that closes the damper when a compressor starts, or where nobody knows;
+  while the damper is parked at a raised minimum; and while a heating mode or a drying
+  status is left on, as a failed humidity sensor can do.
+
+**A finding of its own.** Show the site a published minimum that is more than 0.5 % above
+the highest design minimum, also while the damper is not judged.
+
+**Verdict.** Any gate unmet → NO_EVAL. Show with it which state or fact is the reason, for
+example "minimum position not entered". A reason that does not go away tells the site what
+is missing.

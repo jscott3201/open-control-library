@@ -23,7 +23,7 @@ suppressed_by: []
 related: [RTU-0002, RTU-0004, AHU-0028, RTU-0010, RTU-0011]
 playbooks: [sensor-drift]
 operating_states: "all active modes — idle, mechanical cooling, and heating each get their own test"
-preconditions: "Supply fan running and both sensors present; with the fan off there is no air to measure and the verdict is NO_EVAL, not healthy. The host must also hold evaluation off for min_stage_runtime (10 min) after any compressor or heater stage change, while the coil or heat exchanger is still coming up to temperature and the two sensors legitimately disagree with the new state."
+preconditions: "Supply fan running and both sensors present; with the fan off there is no air to measure and the verdict is NO_EVAL, not healthy. comp_status means that any compressor of the unit runs, and htg_status that any heat stage is on. The host forms each from all of them: true when one is on, false only when all read off, and NO_EVAL when none reads on and one cannot be read. A comp_status bound to one of two compressors reads idle while the other one cools, and a healthy unit then alarms after 30 minutes. The host must also hold evaluation off for min_stage_runtime (10 min) after any compressor or heater stage change, while the coil or heat exchanger is still coming up to temperature and the two sensors legitimately disagree with the new state; it reads the change from each compressor and stage, because the combined status does not show it while another one stays on. Two states make supply air warmer than mixed air on a healthy unit while a compressor runs: heating the air again after the cooling coil to dry it (reheat), and a heat pump that heats or defrosts. While one of them is active and a compressor runs, the verdict is NO_EVAL. Commissioning records once whether the unit has reheat and whether it is a heat pump; what the unit does not have never blocks the rule. The host reads the state from the reheat status, and on a heat pump from the commanded mode and the defrost status, never from the temperatures or the position of the reversing valve. If a state cannot be read, or it is not known whether the unit has it, the verdict is NO_EVAL while a compressor runs. With all compressors off the rule is judged as usual. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Supply_Air_Temperature_Sensor
   - Mixed_Air_Temperature_Sensor
@@ -64,7 +64,7 @@ emissions:
 verified:
   content_id: "oce:canon1:b4c09254f8b8eabc2d6664024a37d667a9e9cbf5bc68b6dcc7ad790c15299686"
   engine_version: "0.13.0"
-  spec_id: "spec:fnv1a128:45dd52922af4294323261fbe3771cb9b"
+  spec_id: "spec:fnv1a128:e4127f0f8505dc99a6715f3c555d52f7"
   mutants: { caught: 5, total: 5 }
 ---
 
@@ -74,10 +74,12 @@ Air leaving a rooftop unit has to be explained by what the unit is doing. With
 no compressor and no heat, supply air should arrive at the mixed-air condition
 give or take fan heat and sensor error; with a compressor running it must be
 colder than the mixture; with gas or electric heat energized it must be warmer.
-Half an hour of the temperatures saying otherwise means either a sensor is lying
-or the equipment is not doing what its status point claims. This is PNNL's AFDD0
-(PNNL-23790), the sensor check that comes first there. Here it gates one rule,
-RTU-0002, which reads the same two sensors. Present on roughly 15% of units.
+Half an hour of the temperatures saying otherwise means that a sensor or a status
+point is wrong, or that a compressor runs and does not cool. One that moves no refrigerant
+shows only when the fan adds more than 1 K of heat, and a heater that gives none does not
+show at all. This is PNNL's AFDD0 (PNNL-23790), the sensor check that comes first there.
+Here it gates one rule, RTU-0002, which reads the same two sensors. Present on roughly
+15% of units.
 
 ## Detection Logic
 
@@ -114,27 +116,35 @@ stale disagreement across the handoff. `delayOnInit = true` requires a fresh 30 
 1. `sat` or `mat` sensor out of calibration
 2. Supply air temperature sensor in the wrong location — reading a stratified
    slice of the discharge, or radiant heat from the heat exchanger
-3. Compressor running with no refrigerant flow: lost charge, failed compressor,
-   or a stuck reversing valve on a heat pump
-4. Heater energized with no heat output: failed ignition, tripped high-limit,
-   closed gas valve, or an open electric heat element
+3. Compressor that runs and moves no refrigerant: lost charge or a failed
+   compressor. The rule sees it only when the fan warms the air by more than 1 K
+   between the two sensors. Replayed with mixed air at 26.0 °C, supply air at
+   26.5 °C is silent and 27.2 °C alarms after 30 minutes
+4. On a heat pump that is called to cool, a reversing valve stuck in heating
 5. Sensor wiring: swapped `sat` and `mat` leads, a shorted or open sensor, or a
-   status point wired to the wrong stage
+   status point wired to the wrong stage or to only one of several compressors or
+   heat stages
+
+A heater that is on and gives no heat is not on this list. Fan heat keeps supply air
+at or above mixed air, so the heating test stays quiet: 18.0 °C mixed and 18.5 °C
+supply air is silent. An alarm in heating with no compressor on points to a sensor or a
+status point.
+RTU-0011 sees a heater without heat, and a compressor that moves no refrigerant, on a
+unit with a supply air temperature target: both alarm there after 15 minutes. RTU-0002
+sees that compressor after 60 minutes.
 
 ## Energy Impact
 
 COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. Nothing here is directly
-computable: a mis-read temperature burns no fuel by itself, and a compressor
-running without refrigerant burns plenty but this rule has no capacity data to
-price it. PNNL EEM-01 (sensor recalibration) covers the sensor half at 0–5% of
-site energy across a whole sensor population. The value of the rule is the
-accuracy it restores to RTU-0002, which reads the same two sensors, plus the
-mechanical failures it catches on the way.
+computable: a mis-read temperature burns no fuel by itself. PNNL EEM-01 (sensor
+recalibration) covers it at 0–5% of site energy across a whole sensor population.
+The value of the rule is the accuracy it restores to RTU-0002, which reads the same
+two sensors.
 
 ## Emissions Impact
 
 QUALITATIVE_EMISSIONS, LOW confidence. Scope is recorded as `1|2` because it
-depends on which half of the unit is wrong: a heating-branch violation on a
+depends on what the wrong reading misdirects: a heating-branch violation on a
 gas-fired RTU points at scope 1 combustion, a cooling-branch violation at scope
 2 electricity, and an idle violation at whichever subsystem the bad reading
 later misdirects. Avoided-emissions basis: N/A.
@@ -156,6 +166,12 @@ later misdirects. Avoided-emissions basis: N/A.
   gating host-side (the treatment the G36-derived AHU rules give ModeDelay). The
   30-minute persistence does not substitute: a unit that stages up and stays up
   starts the timer at the moment of the change.
+- **Reheat and a heat pump that heats are host gates.** The graph has no point for
+  either. Replayed with the compressor on, a healthy unit that reheats from 22 to
+  23.5 °C alarms after 30 minutes, and so does a heat pump that heats from 18 to
+  32 °C. Both states need a running compressor, so the gate leaves the idle test alone.
+  A heat pump is judged by its commanded mode: a valve stuck in heating while the unit
+  is called to cool still alarms, at 25 °C mixed and 35 °C supply air.
 - **Fan-running is a precondition too.** With the fan off both sensors read
   stagnant air in different parts of a cabinet and the comparison means nothing.
 - **RTU-0002 is suppressed because it reads the two sensors this rule checks.** An
@@ -194,6 +210,36 @@ entire distance from a healthy unit to an alarm.
 Check the sensors first, because it is the cheap end — two thermometers and ten
 minutes settle whether `sat` and `mat` agree with reality, and the
 [sensor-drift](../../../playbooks/sensor-drift.md) playbook covers the fix
-($30–$80 per sensor). Only once both read true does the alarm point at
-diagnoses 3 and 4, and then it means a compressor or a heater is running and
-producing nothing.
+($30–$80 per sensor). If both read true, check that `comp_status` and `htg_status`
+cover every compressor and every heat stage. Only then does an alarm in cooling point
+at diagnoses 3 and 4: a compressor that runs and cools nothing. An alarm in heating
+does not point at a burner that gives no heat.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay
+only).
+
+**What the site needs.** Settle these at commissioning. They decide when this rule can
+give a verdict on the unit.
+
+- Supply fan: proof that it runs. Without it the rule stays silent.
+- The status of every compressor and every heat stage, not only of the first.
+- Reheat to dry the air: not on the unit, or a point that reports it.
+- Heat pump: no, or the commanded mode and the defrost status.
+
+For the last two, without the fact or the point, the rule stays silent whenever a
+compressor runs and still judges the sensors on an idle unit and in heating without a
+compressor.
+
+**State.** When a gate closes, the verdict is withheld and persistence is discarded, and
+the full delay runs again afterwards. The settling time after a stage change only masks
+the verdict (see Detection Logic). A reheat status or a defrost status stuck on, or a mode
+stuck in heating, hides the cooling test for good, but not the idle test. One dead
+compressor of two does not show while the other one cools. A compressor status stuck on
+makes the unit look active: a supply sensor that reads 5 °C low on the idle unit is then
+not found.
+
+**Verdict.** Any gate unmet → NO_EVAL. Show with it which state or fact is the reason, for
+example "reheat status not readable". A reason that does not go away tells the site what
+is missing.

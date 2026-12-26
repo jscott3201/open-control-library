@@ -23,7 +23,7 @@ suppressed_by: []
 related: [HP-0002, HP-0003, HP-0004, HP-0005, RTU-0002, HP-0007, HP-0008]
 playbooks: [heat-pump-faults]
 operating_states: "heating or cooling, evaluated separately — one rule instance per mode, each carrying that mode's fitted line"
-preconditions: "The compressor must have run for min_runtime_for_eval (15 min) at its current capacity before the quotient means anything; a unit still pulling down after a start, or coming out of a defrost cycle, reads degraded on physics rather than on fault. The host owns the baseline: it runs the learning_period_days (14 d) regression of COP against oat for THIS mode, confirms R² > 0.6, and writes the result into cop_baseline_slope and cop_baseline_intercept with set_param. Until it has done so the rule is comparing against the shipped placeholders and means nothing (see Deviations). oat must also lie inside the range the line was fitted over — the graph extrapolates the line forever and says nothing about where the fit stops being physical. thermal_power is almost always a host-computed virtual point; its provenance is part of the R² precondition, not separate from it. Compressor evaluability is signalled in-rule by yPowerOk; when it is false the verdict is NO_EVAL, not healthy."
+preconditions: "The compressor must have run for min_runtime_for_eval (15 min) at its current capacity before the quotient means anything; a unit still pulling down after a start, or coming out of a defrost cycle, reads degraded on physics rather than on fault. After those 15 minutes the alarm needs 60 unbroken minutes of shortfall, so a unit is judged only in runs longer than 75 minutes at one capacity. In each run the quiet result is NO_EVAL, not healthy, until the run was judged for the whole alarm_delay: a unit that cycles, defrosts or changes capacity more often is never judged, however low its COP. The host owns the baseline: it runs the learning_period_days (14 d) regression of COP against oat for THIS mode, confirms R² > 0.6, and writes the result into cop_baseline_slope and cop_baseline_intercept with set_param. Until it has done so the rule is comparing against the shipped placeholders and means nothing (see Deviations). oat must also lie inside the range the line was fitted over — the graph extrapolates the line forever and says nothing about where the fit stops being physical. thermal_power is almost always a host-computed virtual point; its provenance is part of the R² precondition, not separate from it. Compressor evaluability is signalled in-rule by yPowerOk; when it is false the verdict is NO_EVAL, not healthy."
 points:
   - Thermal_Power_Sensor
   - Active_Power_Sensor__Compressor
@@ -123,7 +123,14 @@ the silence as NO_EVAL, not healthy.
 The comparison is strict, so a unit exactly on the allowed line reads healthy.
 `persist` requires 60 continuous minutes of shortfall — long enough to ride out
 a defrost cycle, a capacity step, or a load transient — and `delayOnInit = true`
-requires a fresh full window after a controller restart.
+requires a full window after a fresh start.
+
+Those 60 minutes may have no break, and every stop, defrost, change of capacity or
+missing reading is one. Replayed at 0 °C with a COP of 1.8 against an expected 2.7, a
+unit that runs on alarms after 60 minutes, and the same unit in runs of 50 minutes
+with 10 minutes between them never does. With the first 15 minutes of each run left
+out, as the preconditions ask, runs of 75 minutes are still silent and runs of 76
+minutes alarm.
 
 ## Possible Diagnoses
 
@@ -240,3 +247,8 @@ on-site work by prevalence and calls the fault resolved when COP returns to
 within 10% of the baseline, tighter than the 15% this rule alarms at. Do not
 re-fit the baseline while the fault is active: fitting from a degraded unit's
 own history bakes the fault in as the new normal.
+
+A quiet result says something only about a run that was judged for the whole
+`alarm_delay`. Show the reason with NO_EVAL until then, for example "run shorter than 75
+minutes". On a unit that never runs that long, this rule cannot find a low COP, and the
+playbook's service checks have to.

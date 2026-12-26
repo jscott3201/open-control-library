@@ -202,8 +202,10 @@ this card's estimate.
   sound verdict rather than NO_EVAL. Publishing it would invite hosts to discard
   a correct answer.
 - **This card lists RTU-0007 as `related`; neither rule suppresses the other.** A
-  condenser restriction raises condensing pressure and can widen subcooling with
-  it, so the two cards can fire together — but they are referenced differently:
+  condenser restriction raises condensing pressure and lowers subcooling, as RTU-0008,
+  HP-0004 and HP-0006 say. So it does not raise this alarm, and it can hide it: replayed
+  at a subcooling of 14 °C the rule alarms after 15 minutes, and with 4 °C taken off by a
+  blocked condenser it is silent. The two are also referenced differently:
   RTU-0007 measures an air-side split against that unit's own per-stage,
   per-OAT fit, while this card reads an absolute refrigerant-side inventory.
   Neither may silence the other, for two reasons: RTU-0007 is retrofit-gated on
@@ -238,10 +240,12 @@ Take the service history before the gauges: the surplus came from a visit, and
 the visit usually had another reason. Read RTU-0007 and RTU-0002 over the same
 window — if the condenser split is also wide, the coil is the trigger and the
 charge is what a previous tech did about it, so clean and re-measure before
-recovering anything. RTU-0007 silent with this card firing puts the surplus in
-the inventory: charge, a restriction, or non-condensables. RTU-0008 alongside is
-a contradiction rather than a machine both over- and undercharged — suspect the
-P-T lookup. Resolve to the nameplate weight with the recovered refrigerant
+recovering anything. The blocked coil held subcooling down, so expect it to rise after
+the cleaning. RTU-0007 silent with this card firing puts the surplus in
+the inventory: charge, a restriction, or non-condensables. RTU-0008 cannot alarm at the
+same time on the same circuit: it needs a subcooling below its low band, and this rule one
+above its high band. If both do, they are bound to different circuits or sensors, or the
+bands overlap. Resolve to the nameplate weight with the recovered refrigerant
 weighed, and rule out the liquid-line restriction first: pulling charge out of a
 unit with a plugged drier makes it worse.
 

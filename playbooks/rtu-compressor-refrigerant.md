@@ -56,9 +56,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    service ports and compare to the unit's charging chart for the current
    conditions. High superheat with low subcooling indicates undercharge;
    subcooling well above the chart with normal-to-low superheat indicates
-   overcharge. Rule out condenser airflow restriction (RTU-0007) first —
-   it moves the same readings; low-ambient head-pressure control can mimic
-   overcharge on a correctly charged unit.
+   overcharge. Rule out condenser airflow restriction (RTU-0007) first:
+   it lowers subcooling, so it can look like an undercharge and hide an
+   overcharge. Low-ambient head-pressure control can mimic overcharge on a
+   correctly charged unit.
 
 ## Step 2 — Remote triage
 
