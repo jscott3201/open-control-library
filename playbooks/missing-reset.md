@@ -22,10 +22,28 @@ only AHU-0035 is a member of CLU-02.
   rests at its lowest value. On a day wholly at or below the lower limit, without
   cooling requests, it rests at its highest.
 - DSP (AHU-0024): the setpoint rests at its minimum while few zones ask for
-  pressure, and at its maximum while many do.
+  pressure, and at its maximum while many do. Check that minimum too. A lower limit left
+  at the old fixed setpoint keeps the setpoint flat, and that is a fault: lower the limit
+  to what the zones need (Step 2, item 3).
 
-If that explains the day, the verdict shows no fault. Judge the reset on a day that
-should move the setpoint.
+If that explains the day and the limits are right, the verdict shows no fault. Judge the
+reset on a day that should move the setpoint.
+
+**For AHU-0031, check that the fan follows its setpoint before you change the setpoint.**
+Compare the duct pressure with its setpoint. If it is no more than 25 Pa or 10% above,
+whichever is more, the fan follows: go on with the steps below. If it is higher, read the
+speed at the drive itself, because a frozen feedback point looks the same, and compare it
+with the command:
+
+- **Speed above the command, or 0% while the fan runs:** the drive is in hand, or the fan
+  runs on its bypass. Find out why, then put it back in automatic.
+- **Speed equal to the command, both above minimum:** the pressure loop was left in manual
+  or its output is overridden. Release it. If a heating or cooling stage holds the speed
+  up, that is its minimum for the moment, as in the next case.
+- **Both at minimum:** the fan cannot go lower, and a lower setpoint changes nothing.
+  Check whether the minimum speed is higher than the fan and its motor need.
+
+Then wait until the pressure is back at its setpoint, and judge the setpoint again.
 
 1. Read AHU-0023's completed-day verdict. It accumulates the fan-proven
    SAT setpoint over one local day (at least 10

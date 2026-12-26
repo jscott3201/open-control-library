@@ -24,7 +24,7 @@ suppressed_by: []
 related: [AHU-0024, AHU-0001, FPB-0002]
 playbooks: [missing-reset]
 operating_states: "Occupied, fan running"
-preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy. The host also needs to know whether the setpoint is reset and, if it is, the lowest setpoint that commissioning found the zones need. While dsp_sp is no more than 2 Pa above that value, the reset has nothing left to trim and the verdict is NO_EVAL. This value is not the lower limit found in the controller: a limit left at the old fixed setpoint is diagnosis 2 and must stay visible. A setpoint that is not reset is judged at any value. If the host does not know whether there is a reset, or the value is not entered, the verdict is NO_EVAL."
+preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy. dsp must be the pressure that the fan loop controls. The host also needs to know whether the setpoint is reset and, if it is, the lowest setpoint: the one that commissioning found the zones need or, without that, the lower limit in the controller. A setpoint that is not reset, or is more than 2 Pa above that value, is judged at any fan speed. While dsp_sp is no more than 2 Pa above it, dsp and the measured fan speed decide. dsp above dsp_sp by no more than 25 Pa or 10% of dsp_sp, whichever is more: NO_EVAL, the reset has done its work. dsp higher and the fan at its minimum speed, within 2 percentage points: NO_EVAL, the fan cannot go lower. dsp higher and the fan faster than that: judged, because the fan does not follow its setpoint. dsp higher and the speed or its minimum not known: NO_EVAL. The speed must be feedback from the drive, never the command. If the host does not know whether there is a reset, or has neither value for the lowest setpoint, the verdict is NO_EVAL."
 points:
   - Supply_Air_Static_Pressure_Sensor
   - Supply_Air_Static_Pressure_Setpoint
@@ -68,8 +68,9 @@ verified:
 
 The fan holds duct static pressure at the top of its band while every zone
 damper sits well below fully open. Together those facts say the setpoint is
-higher than the system needs: the dampers are throttling away pressure the fan
-spent energy producing, and the excess leaves as noise, leakage, and heat. Trimming an excessive setpoint can reduce fan energy. The pressure and damper
+higher than the system needs, or the fan does not follow it: the dampers are
+throttling away pressure the fan spent energy producing, and the excess leaves as
+noise, leakage, and heat. Trimming an excessive setpoint can reduce fan energy. The pressure and damper
 readings alone do not say how much power a 20% setpoint change would save. DSP reset is absent in 74%
 of buildings (PNNL 151-building study); this is the CLU-02 member that catches
 the resulting operating symptom.
@@ -94,7 +95,8 @@ against the host-aggregated damper maximum; `demand` requires both, which is the
 whole diagnostic content of the rule. Note what the pair excludes: high pressure
 with an open damper is a system doing its job. It does not exclude a reset that
 rests at its lowest setpoint with every damper low, because the pressure is compared
-with the setpoint of the moment. The preconditions leave that state out. `gated`
+with the setpoint of the moment. The preconditions leave that state out, unless the
+pressure stays high because the fan does not follow. `gated`
 adds the fan-running condition, since `dsp`
 and `dsp_sp` mean nothing with the fan off and a stale reading would otherwise
 alarm overnight. `persist` requires 30 minutes of continuous violation, riding
@@ -106,13 +108,19 @@ out morning start-up and the settling period after a setpoint change;
 1. DSP setpoint configured too high — a design-static value entered once and
    never revisited
 2. Trim-and-respond active but not aggressive enough (trim magnitude too small,
-   trim interval too long, or a minimum setpoint floor set at the old fixed
-   value)
+   trim interval too long, or a lower limit left at the old fixed setpoint). That
+   limit is shown here only where the lowest setpoint comes from commissioning. Where
+   the host takes it from the controller, AHU-0024 has to find it
 3. DSP reset responding to one rogue zone — a single box with a stuck damper or
    a failed flow sensor requests pressure continuously and holds the whole
    system up
 4. Zone damper feedback not wired back to the AHU controller, so the reset has
    nothing to respond to and parks at maximum
+5. The fan does not follow its setpoint: the drive is in hand, the fan runs on its
+   bypass, or the loop was left in manual. The setpoint is then not the cause. Check this
+   first: compare `dsp` with `dsp_sp`, and the speed feedback with the command. An alarm
+   at the lowest setpoint can only be this one, or a wrong speed fact (see Host
+   requirements)
 
 ## Energy Impact
 EXCESS_CONSUMPTION, MEDIUM confidence, PROXY_ESTIMATION (EEM-12). This rule
@@ -155,13 +163,18 @@ and converts to no emissions figure here.
   states `sf_status = ON` as part of its detection logic and `sf_status` is a
   canonical point, so it is wired as a boundary input (as in AHU-0018). The
   multi-zone and damper-data preconditions stay in frontmatter.
-- The gate on the lowest commissioned setpoint is a library addition
-  ([#365](https://github.com/jscott3201/open-control-library/issues/365)). The
+- The gate at the lowest setpoint is a library addition
+  ([#365](https://github.com/jscott3201/open-control-library/issues/365),
+  [#446](https://github.com/jscott3201/open-control-library/issues/446)). The
   reference has none, and a reset that rests there with every damper below 50%
   alarms after 30 minutes although it has done its work. The 2 Pa cover the rounding
   error of a setpoint kept to 0.01 in. w.g., which is at most half a step or 1.25 Pa,
   but not a whole step (2.5 Pa). They stay well below one trim step (12 Pa in Guideline
-  36).
+  36). The 25 Pa, the 10% and the 2 percentage points of fan speed are choices of the
+  library too, not values from a source.
+- The fan speed is read by the host, not by the graph. The command cannot stand in for it:
+  with the drive in hand the controller lowers its command to the minimum while the fan
+  runs on, so the command would hide the fault.
 - `high_sp_fraction` is dimensionless (0–1), consistent with the reference's
   0.95; `low_demand_damper_threshold` stays in percent because
   `zone_dmpr_pos_max` is a percent point.
@@ -173,12 +186,15 @@ and converts to no emissions figure here.
 
 This rule and AHU-0024 are the DSP half of CLU-02 from opposite sides. AHU-0024 checks the completed day's setpoint range;
 the graph of this rule does not ask whether a reset exists, only whether the fan is
-pushing pressure nobody is asking for. The host does ask, because it leaves out a
-reset that rests at its lowest setpoint. A misconfigured but active reset can leave
-AHU-0024 quiet while this rule alarms — diagnosis 2. Both share the `missing-reset`
-playbook and the same $0 fix per G36 §5.16.1.
+pushing pressure nobody is asking for. The host does ask, because a reset that rests at
+its lowest setpoint is judged only when the fan does not follow. A misconfigured but
+active reset can leave AHU-0024 quiet while this rule alarms — diagnosis 2. Both share
+the `missing-reset` playbook and, for a setpoint that is too high, the same $0 fix per
+G36 §5.16.1. Where the drive reports its mode, VFD-0005 names a drive that is in hand or
+in bypass directly.
 
-Before touching the setpoint, check for a rogue zone (playbook step 1.2).
+Before touching the setpoint, check that the fan follows it (the first check of playbook
+step 1), then check for a rogue zone (playbook step 1.2).
 Healthy operation puts most zone dampers in the 50–75% band; all near 0% with
 pressure at maximum is this rule's signature, and all near 100% is the opposite
 fault (AHU-0001, insufficient static pressure).
@@ -193,22 +209,61 @@ freshness limit, report NO_EVAL and restart persistence on complete data.
 Do not use the maximum of the remaining boxes. Removing a served zone is an
 explicit rebinding and starts a new instance.
 
-Record whether `dsp_sp` is reset and, if it is, the lowest setpoint that
-commissioning found the zones need. Do not copy the lower limit from the
-controller without checking it at the zones: that would hide a limit set too high. Enter
-it in the resolution of the point that reports the setpoint.
+**What the site needs.** Settle these at commissioning.
 
-This gate hides a fan that does not follow its setpoint. With the drive in hand at 400
-Pa the dampers close, a reset lowers the setpoint to its lowest value, here 125 Pa, and
-from then on the rule is NO_EVAL although the pressure is three times too high. No other
-air handler rule names the fan: AHU-0024 can alarm at the end of a day on which the
-setpoint did not move, but it points to the reset. Compare `dsp` with `dsp_sp` by hand
-when the setpoint stays at its lowest value.
+- Whether `dsp_sp` is reset.
+- If it is, the lowest setpoint. The value that commissioning found the zones need comes
+  first. Without it, use the lower limit in the controller. Record which of the two it is
+  and show it with the verdict, for example "at the controller's lower limit, not checked
+  at the zones". Enter it in the resolution of the point that reports the setpoint.
+  Without either the rule stays silent for good.
+- The speed feedback of the supply fan and its minimum. Without them a fan that does not
+  follow its setpoint is not found at the lowest setpoint.
 
-Publish `yFault` only while occupied, with the fan proven running and valid
-pressure and damper inputs, and, where the setpoint is reset, while it is more than
-2 Pa above that lowest value. Otherwise report NO_EVAL. A known fan stop clears
-the graph timer; loss of eligibility or invalid data breaks continuity.
+**Fan speed.** Feedback is a reading that would differ from the command if the drive did
+not follow it. A point that only repeats the command is not feedback, whatever its name.
+Check this once, with the drive in hand. Take the minimum from the feedback itself, with
+the command at its minimum. It is then in the same scale, and it is the limit of the
+drive where that is above the one in the controller. If the minimum moves, for example up
+while a heating or cooling stage runs, use the value of the moment. Without that value it
+is not known. With several supply fans use the fastest one.
+
+**At the lowest setpoint** (`dsp_sp` no more than 2 Pa above it):
+
+| `dsp` above `dsp_sp` | Measured fan speed | Verdict |
+|---|---|---|
+| At most 25 Pa or 10% of `dsp_sp`, whichever is more | Any | NO_EVAL: the reset has done its work |
+| More | Within 2 points of its minimum | NO_EVAL: the fan cannot go lower |
+| More | More than 2 points above its minimum | Judged: the fan does not follow |
+| More | It or its minimum not known | NO_EVAL: fan speed not known |
+
+The speed is not known if the reading is older than the commissioned freshness limit. It
+is also not known if the reading is more than 2 points below the minimum with the fan
+proven on: a drive that is bypassed can report 0% while the fan runs at full speed. Where
+the status of the bypass is read, an active bypass counts as a speed above the minimum.
+
+**What this hides.**
+
+- At the lowest setpoint, a drive in hand at or near the minimum speed, or at a speed that
+  keeps the pressure within the 25 Pa or 10%.
+- A minimum speed that is set too high, in the controller, in the drive or in the entered
+  value.
+- With the controller's lower limit as the lowest setpoint, a limit that is too high. One
+  left at the old fixed setpoint keeps the setpoint flat, and AHU-0024 reports that at the
+  end of the day, so AHU-0024 has to run on the same unit. A limit that is too high while
+  the setpoint still moves 0.25 in. w.g. (62.3 Pa) or more in a day is found by neither
+  rule.
+
+**False alarms from a wrong speed fact.** On a healthy fan at minimum speed the pressure
+can stay above the lowest setpoint. A feedback frozen above the minimum, or a minimum
+entered too low, then raises the alarm. Away from the lowest setpoint, or without a reset,
+the host does not ask for the speed, and a fan that cannot go lower can alarm there.
+
+Publish `yFault` only while occupied, with the fan proven running, valid pressure and
+damper inputs, and a state that the preconditions judge. Otherwise report NO_EVAL and show
+the reason. The timer runs on while the state is judged, also when `dsp_sp` moves on or
+off its lowest value. A known fan stop clears the graph timer; loss of eligibility or
+invalid data breaks continuity.
 Successive complete scans keep the timer while the graph conjunction holds,
 even when a different zone supplies the maximum.
 

@@ -37,7 +37,8 @@ them. RTU-0005 is the same finding on a rooftop unit.
    a flush, or an economizer that changes over on enthalpy and is open in dry, warm air.
    AHU-0034 and AHU-0037 do not fit a unit of that last kind. The cards say which of
    these the host leaves out. With demand ventilation, check the CO2 sensor too: one that
-   is stuck high opens the damper, and AHU-0037 takes that for the active minimum.
+   is stuck high opens the damper. AHU-0037 takes that for the active minimum, unless the
+   site has entered the highest minimum that its design needs.
 2. AHU-0021 and AHU-0030: check the MAT sensor. With −5 °C outdoors and 22 °C return
    air, one that reads 3 °C low adds 0.11 to the fraction, and a clear AHU-0028 does
    not rule it out.
@@ -47,10 +48,11 @@ them. RTU-0005 is the same finding on a rooftop unit.
      raised after a complaint; an override left in place; an enable with no way to switch
      off; the changeover limit or switch (Step 2, item 2); the outdoor sensor of the
      controller, reading low.
-     Skip the first for an AHU-0037 alarm where a point publishes the minimum: a command
-     at that minimum does not alarm, so compare the point with the design at another
-     time. A limit or a sensor makes AHU-0034 or AHU-0037 alarm only if it is wrong by
-     more than the difference at which these rules are judged. A smaller error leaves
+     Skip the first for an AHU-0037 alarm where a point publishes the minimum and no
+     highest design minimum is entered: a command at that minimum does not alarm, so
+     compare the point with the design at another time. A limit or a sensor makes AHU-0034
+     or AHU-0037 alarm only if it is wrong by more than the difference at which the rule is
+     judged, by default 6 °C for AHU-0034 and 2 °C for AHU-0037. A smaller error leaves
      them quiet, so their silence does not clear either.
    - **At minimum:** command the damper shut for a few minutes and watch MAT. If it
      goes to the return air temperature, the damper works and the minimum position lets
