@@ -25,7 +25,7 @@ suppressed_by: []
 related: [HW-0006, HW-0010, CHW-0002, AHU-0023]
 playbooks: [missing-reset, hot-water-plant-faults, hydronic-dp-hws-reset]
 operating_states: "Heating season — boiler plant enabled and serving the loop, for 5 h or more on at least 4 of the last 8 calendar days"
-preconditions: "hws_temp_sp must be the active setpoint the boilers track — the plant controller's live value, not a design figure in a schedule table or a boiler's local panel setting that the BAS overrides. On a multi-boiler plant bind the plant-level setpoint; an individual boiler's leaving-water setpoint is set by staging logic and reads flat while the plant resets. oat must be a trustworthy outdoor reading: the whole evaluability test rests on it, and the same sensor that HW-0003's diagnosis 5 warns about (in the sun, above a warm roof, or dead at its last value) feeds this rule too. A plant that must hold a fixed supply temperature for a domestic hot water load has a legitimate reason to keep the setpoint flat — Legionella control sets a floor no reset may cross — and combined heating/DHW plants must either be excluded, be bound to a heating-only boiler where the plant has one, or be gated host-side on the DHW load. The plant must have run for 5 h or more on at least 4 of the last 8 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop within the heating season does not start the rule fresh: it needs 8 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values the weather of the night would count although no reset could follow it, and a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active at the stop is 'not judged since', never cleared. A boiler off for the season holds the setpoint still for reasons this rule cannot see; the rule starts fresh with the next season. Evaluability is signalled in-rule by yOatVaried: when it is false the verdict is NO_EVAL, not healthy."
+preconditions: "hws_temp_sp must be the active setpoint the boilers track — the plant controller's live value, not a design figure in a schedule table or a boiler's local panel setting that the BAS overrides. On a multi-boiler plant bind the plant-level setpoint; an individual boiler's leaving-water setpoint is set by staging logic and reads flat while the plant resets. oat must be a trustworthy outdoor reading: the whole evaluability test rests on it, and the same sensor that HW-0003's diagnosis 5 warns about (in the sun, above a warm roof, or dead at its last value) feeds this rule too. A plant that must hold a fixed supply temperature for a domestic hot water load has a legitimate reason to keep the setpoint flat — Legionella control sets a floor no reset may cross — and combined heating/DHW plants must either be excluded, be bound to a heating-only boiler where the plant has one, or be gated host-side on the DHW load. The plant must have run for 5 h or more on at least 4 of the last 8 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop within the heating season does not start the rule fresh: it needs 8 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values the weather of the night would count although no reset could follow it, and a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active when the verdict was hidden is 'not judged since', and cleared only after 8 days that were judged for 5 h or more each without an alarm. After a fresh start, such as the very first one, the host feeds the rule for the first time when the plant has run and settled: the first reading is the reference for the whole window, so it must never come from a stopped plant. The site enters from the design the highest and the lowest setpoint that the reset may reach, what the reset follows and, for a reset on a line, the slope of that line. These values are never read from the controller, and without them the verdict is NO_EVAL. oat_variation_tolerance must be at least sp_flat_tolerance divided by that slope, and never below its default. The verdict is also NO_EVAL while hws_temp_sp lies no more than sp_flat_tolerance above the lowest setpoint, or below it; the same goes for a flat part of the line. At the highest setpoint, a reset that follows the outdoor temperature gets a limit on oat: the host feeds no less than the outdoor temperature at which the reset reaches that setpoint. With a reset that follows valves or requests, the verdict is NO_EVAL within sp_flat_tolerance of the highest setpoint while the reset is asked for more, and for one hour after; where the host sees neither valves nor requests, it is NO_EVAL there at all times (Host requirements). A boiler off for the season holds the setpoint still for reasons this rule cannot see; the rule starts fresh with the next season. Evaluability is signalled in-rule by yOatVaried: when it is false the verdict is NO_EVAL, not healthy."
 points:
   - Leaving_Hot_Water_Temperature_Setpoint
   - Outside_Air_Temperature_Sensor
@@ -233,10 +233,10 @@ fuel/kWh change from metered data.
   anyway is diagnosis 4 and invisible here — pair with HW-0002 and HW-0007
   to see it. Diagnoses 1–3 are one signature. A reset driven by something other
   than weather (a valve-request trim-and-respond sequence, which some hot water
-  plants run) is legitimately flat in stable weather and legitimately active when
-  the weather is still, so on those plants the rule stays correct but reports
-  NO_EVAL more often than it needs to. Weather can still vary while the plant is off. Only the host's
-  operating-state gate distinguishes that case from failed reset.
+  plants run) can stay flat for good reasons while the weather moves, because one
+  coil holds it. The host hides that only near the ends of the range (Host
+  requirements). Weather also varies while the plant is off, but the rule does not
+  see it: the host feeds it the last settled values until the plant has settled again.
 
 ## Notes
 
@@ -256,16 +256,17 @@ the two flat setpoints do not prove a common cause.
 
 ### Host requirements
 
-Confirm weather-based heating reset. Bind `hws_temp_sp` to the live setpoint
+Confirm what the heating reset follows. Bind `hws_temp_sp` to the live setpoint
 the plant tracks (the plant-level target on a staged plant), and `oat` to a
 qualified outdoor sensor. Record the evidence of plant enable and service to
 the heating loop, its freshness limit, and the time that the plant needs to
 settle after its longest normal start. Service counts by the days in the
-conditions above. An unspecified settling time, request-driven reset,
-off-season operation or a DHW load holding the setpoint fixed yields NO_EVAL.
+conditions above. An unspecified settling time, off-season operation or a DHW
+load holding the setpoint fixed yields NO_EVAL.
 
 Report FAULT/OK from `yFault` only with heating service proven now and settled,
-enough such days and `yOatVaried` true; otherwise report NO_EVAL.
+enough such days, `yOatVaried` true and no condition of the next paragraphs
+hiding it; otherwise report NO_EVAL.
 During a known plant stop, count no service time. The last settled setpoint
 and OAT from before the stop drive the sampled references, dwell and alarm
 delay on the original clock until the plant has settled again. Too few such
@@ -273,6 +274,67 @@ days hide the verdict and discard nothing. Loss of season or reset
 applicability, unknown service, invalid inputs or rebinding discards history.
 Prime a new full window from the first settled observations; the initial true
 `yOatVaried` does not establish readiness.
+
+A working reset can rest at one end of its range for weeks while the weather
+moves. The conditions here tell that from a setpoint that is never reset
+([#460](https://github.com/jscott3201/open-control-library/issues/460)). The graph
+runs on in all of them, and only the verdict is hidden.
+
+**Values of the site.** The highest and the lowest setpoint that the reset may reach, what the reset
+follows, and the value that goes with it below. They come from the design or from commissioning and
+are never read from the controller, because a controller that was left at an old fixed value, or set
+to ignore no requests, would hide its own fault. If a value is not known, the verdict is NO_EVAL. If
+an entered limit lies beyond what the reset really reaches, a healthy reset can alarm again, so when
+in doubt enter a value a little inside the range. Where the whole range is about as small as
+`sp_flat_tolerance`, the rule can hardly judge.
+
+**The slope of a reset on a line.** Where the reset moves its setpoint on a line with the outdoor
+temperature, a weak line looks like no reset: the outdoor temperature leaves its tolerance while the
+setpoint stays within its own. So the site also enters the design slope of that line.
+`oat_variation_tolerance` must be at least `sp_flat_tolerance` divided by this slope, and never less
+than the shipped 4 °C. The quotient has no margin: enter a little more, for sensor noise and for a
+setpoint that follows slowly. The shipped value is too small for a line of less than 0.69 °C for
+each degree outdoors: at 0.6 °C the quotient is 4.6 °C, so enter about 5 °C. The price is that the
+rule finds a missing reset less often in mild weather.
+
+With several slopes, the weakest one that is not flat counts. A flat part inside the range is
+treated like an end of the range: NO_EVAL while `hws_temp_sp` lies no more than `sp_flat_tolerance`
+from it. If the slope is not known, the verdict is NO_EVAL. A line on another signal has no slope
+for the outdoor temperature, so it is not known either, unless the design gives one. A reset that
+follows valves or requests has no line, and the shipped value stays.
+
+**At the lowest setpoint.** NO_EVAL while `hws_temp_sp` lies no more than `sp_flat_tolerance` above
+it, or below it. A setpoint that is stuck there is not found.
+
+**At the highest setpoint** it depends on what the reset follows:
+
+- *The outdoor temperature.* Feed `oat` as no less than the outdoor temperature at which the reset
+  reaches this setpoint, because in colder weather a working reset has nothing left to do. When in
+  doubt enter a warmer one. A plant that stays below this temperature all week is not judged.
+- *Coil valves or requests.* NO_EVAL while `hws_temp_sp` lies no more than `sp_flat_tolerance` below
+  it, or above it, and the reset is asked for more, and for one hour after that. The reset is asked
+  for more while the most open valve is at or above the position at which the reset stops lowering
+  the setpoint, or while there are more requests than it ignores. The site enters that position or
+  that number from the design. The hour is a choice of the library: it has to be long enough for a
+  working reset to leave the tolerance. Where the design is slower, enter `sp_flat_tolerance`
+  divided by the design rate of lowering the setpoint, for example almost an hour and a half for
+  2.75 °C at 0.5 °C in 15 minutes.
+- *Something else, or the host sees neither the valves nor the requests.* NO_EVAL at all times while
+  `hws_temp_sp` lies there. A setpoint that is stuck at its highest value, the most common form of
+  this fault, is then not found.
+- *Nothing, because the plant has no reset.* The site states this; an empty field is not that
+  statement and stays NO_EVAL. No condition at this end, and no slope. As the lowest setpoint, enter
+  what the design allows.
+
+**One coil or zone that asks for more all the time** hides a setpoint that is never reset. Show it
+as the reason for the NO_EVAL, and look at it first: it also keeps a working reset at the highest
+setpoint, so that the reset saves nothing.
+
+**Not covered.** One coil with an even load, for example in a server room, can hold a working reset
+that follows the most open valve in the middle of its range, and the rule then alarms. Before you
+look for a fault in the reset, check whether that valve rests between the positions at which the
+reset moves. A reset that follows requests does not rest in the middle of its range, and the rule is
+quiet there.
 
 Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
 weather versus request/DHW operation, short stop across a sample tick versus
