@@ -473,9 +473,14 @@ saved state of the same rule, with the same parameters and the same engine versi
 goes on from where it was. It may do so only when no frame was missed, no input was silent for longer
 than the host allows for it, and every input was read again before the first frame. In model time
 that frame follows the last one by one ordinary frame period, so the stop counts as no more than
-that. In every other case the host starts fresh. The counter rules that look for a gap in model time
-always start fresh after a stop. This paragraph is about fault rules and not about routines. It
-is a `reader` rule: no tool sees how a host restarts.
+that. In every other case the host starts fresh. A host that goes on from a saved engine state
+restores with it everything that it measures itself for the rule (hold times, run clocks, waits and
+earlier readings), saved at the same moment. If any of it is missing, comes from another moment, or
+the interruption was longer than the rule's limit for a gap, the host starts the rule fresh. The
+counter rules that look for a gap in model time always start fresh after a stop. An alarm that was
+active when the host stopped judging is not repaired: the host shows it as "not judged since", never
+as cleared. This paragraph is about fault rules and not about routines. It is a `reader` rule: no
+tool sees how a host restarts.
 
 ## Vectors: `vectors.json`
 

@@ -35,14 +35,15 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    for the current compressor stage, measured on the same two sensors. A
    reduction **strictly greater than** 25% below that stage's baseline,
    sustained for 60 unbroken minutes, indicates low cooling capacity; exactly
-   25% below is not a fault. Placeholder baselines until the site measures its
-   own: 8 °C (14 °F) at stage 1, 12 °C (22 °F) at stage 2. A stage evaluates
+   25% below is not a fault. The shipped baselines, 8 °C (14 °F) at stage 1 and
+   12 °C (22 °F) at stage 2, are placeholders: RTU-0002 is NO_EVAL for a stage
+   until its baseline has been measured on the unit. A stage evaluates
    only where its baseline is at least 1.2 °C (2.2 °F); otherwise — and
    whenever the compressor is off — RTU-0002 reports NO_EVAL for that stage,
    not a healthy unit. A unit that cycles, or that has no mixed air sensor, is
-   not judged either. The host's
-   15-minute settling mask after a start or stage change hides the verdict
-   during pull-down without pausing the rule's persistence timer. A split
+   not judged either. For 15 minutes after a start, a change of stage or fan
+   speed, or the end of reheat or heating, the host hides the verdict without
+   pausing the rule's persistence timer. A split
    **above** the baseline is a different fault: it points at low airflow
    (Step 3 item 4), which RTU-0002 does not detect.
 5. **Condenser fouling (RTU-0007):** read `yBaselineInvalid` first. When it
