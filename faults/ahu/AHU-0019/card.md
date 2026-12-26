@@ -161,7 +161,9 @@ operating emissions rate (MOER).
 AHU-0023 and this rule are the two halves of the same CLU-02 story. AHU-0023 is the
 statistical trigger: it tests for daily setpoint variation at or below a tolerance, not exact
 constancy. This rule is the harm case: the setpoint is parked low *and* the zones
-downstream are burning fuel to undo it. Check the SAT reset first (playbook
+downstream are burning fuel to undo it. A setpoint fixed at 12.8 or 13 °C never
+alarms here, because it is above the 12 °C limit, and AHU-0023 is the rule that
+finds it. Check the SAT reset first (playbook
 `missing-reset`, step 2.2). This rule clears when either the low setpoint or
 widespread reheat condition ends. The playbook calls for seven days of follow-up
 trending. High minimum flows can contribute to reheat; one box reheating cannot by

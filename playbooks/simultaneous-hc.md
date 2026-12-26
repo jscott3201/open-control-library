@@ -21,6 +21,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 153–154). FCU
 4. Check for intentional cooling-plus-reheat/dehumidification, freeze
    protection, valve exercise, commissioning, or mode transition. These states
    are NO_EVAL for FCU-0007 unless the deployed sequence explicitly says otherwise.
+   The cards of AHU-0016 and AHU-0025 say how the host leaves out all of them but the
+   mode transition, and which it can miss, such as a test that nobody logged.
 5. If position feedback sensors exist, compare command vs. actual position to
    determine whether the problem is the control sequence (software) or a
    physical issue (stuck valve).

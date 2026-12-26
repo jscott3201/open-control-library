@@ -198,7 +198,8 @@ average factor.
   uses 5 °F (2.8 °C) for its outdoor-air-fraction work. The larger value costs
   coverage: with return air at 22 °C, an economizer that stays shut in 16 to 21 °C
   weather is not judged. A site may lower it here and in AHU-0034 once it has
-  compared the two sensors, but not below their combined error.
+  compared the two sensors, but not below their combined error. That also moves the host
+  gate of AHU-0037, which uses the same difference.
 - The OS-4 (mechanical cooling) operating-state restriction is declared for host
   enforcement rather than encoded in the block graph — operating state and data
   quality stay out of the rule, which computes the fault given valid data.

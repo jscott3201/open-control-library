@@ -18,16 +18,22 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 159–160).
    100% → back). If feedback tracks the command, it was likely a temporary
    glitch — monitor for recurrence. If feedback stays flat regardless of
    command, the actuator or linkage has failed.
-3. Check for downstream faults this actuator causes: a stuck heating valve →
-   simultaneous H&C (AHU-0016); a stuck OA damper → economizer failure
-   (AHU-0017); a coil valve that will not travel → saturated SAT miss
-   (AHU-0007/AHU-0013 in [coil-capacity](coil-capacity.md)) or a modulating
-   loop that sticks and jumps (AHU-0033 in
-   [sat-tracking-tuning](sat-tracking-tuning.md)); a plant valve held open →
-   flow with no demand (SYS-0001/SYS-0002, bound here directly); a terminal
-   damper that will not track → VAV-0004/VAV-0007, also bound here directly.
-   Command evidence alone never proves this guide's finding: observe travel,
-   linkage, or feedback.
+3. Check for downstream faults this actuator causes: a heating valve stuck open →
+   temperature rise across a coil commanded shut (AHU-0015); a cooling valve stuck
+   open → temperature drop across it (AHU-0014). These two see it only while the
+   other coil is idle or with sensors around that coil. Otherwise stroke the valve
+   and watch the coil's leaving temperature. An OA damper stuck open → too much
+   outdoor air (AHU-0021, and AHU-0030 while the unit heats); one stuck shut → mixed
+   air that stays at the return temperature with the damper commanded to 100%
+   (AHU-0010); a coil valve that will not travel → saturated SAT miss
+   (AHU-0007/AHU-0013 in [coil-capacity](coil-capacity.md)) or a modulating loop
+   that sticks and jumps (AHU-0033 in
+   [sat-tracking-tuning](sat-tracking-tuning.md)); a plant valve held open → flow
+   with no demand (SYS-0001/SYS-0002, bound here directly); a terminal damper that
+   will not track → VAV-0004/VAV-0007, also bound here directly. AHU-0016, AHU-0017
+   and AHU-0025 read commands, so a stuck device does not raise them by itself and
+   their silence does not clear it. Command evidence alone never proves this guide's
+   finding: observe travel, linkage, or feedback.
 
 ## Step 2 — Remote check (limited options)
 

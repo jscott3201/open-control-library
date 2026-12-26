@@ -17,7 +17,7 @@ from tools.lint.tests.binding_requests import REQUESTS, domain, request
 
 # The frozen bytes, with their empty `provided` table. The pinned Engine reads a projection,
 # whose digest is `binding_projection.ENGINE_READS_SHA256`.
-REQUESTS_SHA256 = "07f2408cc04cf79a5877dd6bd6ffce282f6991ef31155c4504ef953931ba24fe"
+REQUESTS_SHA256 = "eaeff73af16282b6298086473fca89cb00d1bbf2af53ff1b6415744fcbb5a76f"
 
 
 def check_requests(requests):

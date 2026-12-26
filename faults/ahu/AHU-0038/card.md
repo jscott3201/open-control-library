@@ -172,6 +172,9 @@ marginal generator is dirtiest.
   card evaluates, beyond 1.7 K AHU-0033 alarms, and the strip between is
   deliberately NO_EVAL here — a loop that is neither clearly compensating nor
   clearly failing supports neither finding.
+- **A high baseline blinds the rule.** The command stops at 100%, so with a baseline
+  of 90% or more (100 − `creep_threshold`) the excess can never pass 10%. The rule then
+  cannot alarm, however badly the coil is fouled, and `yInControlOk` does not show it.
 - **The fan gate is host-side, against AHU-0036's in-graph choice.** AHU-0036
   wired fan status into its graph because dampers park open and the signature is
   present all night, so the timer would charge through it. Here the valve is
@@ -244,7 +247,9 @@ recommissioning; yInControlOk.
 
 **Evidence.** clg_vlv_baseline is this coil's host-side fit: the commissioning
 record states the known-clean interval and its evidence, duty coverage across
-the load index it is published for, and fit validity. sat_sp is the active
+the load index it is published for, and fit validity. While the baseline is at 90%
+or more the rule cannot alarm, so its silence says nothing about the coil. sat_sp is
+the active
 cooling setpoint; the coil must be the only conditioning device ahead of the
 sat sensor.
 
