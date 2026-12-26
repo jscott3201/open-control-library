@@ -20,6 +20,7 @@ from tools.lint.tests.binding_private_provided import (
     DECISIONS,
     PRIVATE,
     REFUSALS,
+    RESULTS_SHA256,
     frozen_provided_answers,
 )
 from tools.lint.tests.binding_provided import (
@@ -117,6 +118,15 @@ class ProvidedControls(unittest.TestCase):
             {"provided-" + subject for subject in SUBJECTS},
         )
 
+    def test_a_moved_answer_is_not_the_frozen_one(self):
+        eligible, *rows = PRIVATE["continuity"]
+        self.assertEqual(eligible, "yes")
+        with (
+            patch.dict(PRIVATE, {"continuity": ["no", *rows]}),
+            self.assertRaisesRegex(ValueError, "provided result digest"),
+        ):
+            frozen_provided_answers(self.requests)
+
     def test_frozen_bytes_cannot_move(self):
         for table, key, value in (
             (binding_provided.TEXTS, "continuity", "Another text."),
@@ -195,13 +205,16 @@ class Locks(unittest.TestCase):
         controls = {
             "provided_requests": binding_provided.REQUESTS_SHA256,
             "provided_answers": ANSWERS_SHA256,
+            "provided_results": RESULTS_SHA256,
         }
         with TemporaryDirectory() as tmp:
             tests = Path(tmp) / "tools/lint/tests"
             tests.mkdir(parents=True)
             self.assertEqual(provided_locks(Path(tmp)), {})
             (tests / "binding_provided.py").touch()
-            self.assertEqual(provided_locks(Path(tmp)), controls)
+            measured = provided_locks(Path(tmp))
+            self.assertEqual(measured.pop("provided_answer").keys(), CASES.keys())
+            self.assertEqual(measured, controls)
 
 
 if __name__ == "__main__":

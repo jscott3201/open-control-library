@@ -189,13 +189,20 @@ def render(index: dict) -> bytes:
     return data
 
 
+def index_bytes(root: Path, version: str, schema: dict) -> tuple[int, bytes]:
+    """The number of bundles and the bytes of the index that the tree calls for."""
+    index = generate(root, version)
+    Draft202012Validator(schema).validate(index)
+    return len(index["bundles"]), render(index)
+
+
 def update(root: Path, data: bytes, write: bool) -> None:
     path = root / "registry.json"
     if write:
         path.write_bytes(data)
     elif path.read_bytes() != data:
         raise ValueError(
-            "registry.json differs; run python3 tools/generate_registry.py --write"
+            "registry.json differs; run python3 tools/update_digests.py --write"
         )
 
 
@@ -207,9 +214,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         version, schema = pinned_contract(ROOT)
-        index = generate(ROOT, version)
-        Draft202012Validator(schema).validate(index)
-        update(ROOT, render(index), args.write)
+        count, data = index_bytes(ROOT, version, schema)
+        update(ROOT, data, args.write)
     except (
         KeyError,
         TypeError,
@@ -220,6 +226,4 @@ if __name__ == "__main__":
         ValidationError,
     ) as error:
         sys.exit(f"registry: {error}")
-    print(
-        f"registry.json: {len(index['bundles'])} bundles, pinned schema OK ({version})"
-    )
+    print(f"registry.json: {count} bundles, pinned schema OK ({version})")

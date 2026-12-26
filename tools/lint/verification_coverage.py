@@ -29,6 +29,7 @@ from tools.lint.registry import read_rows
 OCE = Path("target/gate/oce-tools/bin/oce")
 # oce emit qualifies both block classes and enum member values with this Modelica path.
 OBC_PATH = "Buildings.Controls.OBC."
+UPDATE = "run python3 tools/update_digests.py --write"
 
 
 def catalog_defaults(oce: Path) -> dict:
@@ -79,6 +80,17 @@ def check_default_bindings(directory: Path, card: dict, defaults: dict) -> None:
                 )
 
 
+def emit_command(oce: Path, source: Path, target: Path) -> list:
+    return [oce, "emit", source, "--namespace", NAMESPACE, "-o", target]
+
+
+def verify_command(oce: Path, status: str, out: Path) -> list:
+    """The verified bar (V-3), or a plain run for a draft."""
+    bar = [] if status == "draft" else ["--require-mutants-caught"]
+    subject = ["--subject", "graph.cxf.jsonld"]
+    return [oce, "verify", "vectors.json", *subject, *bar, "--out", out]
+
+
 def verify_bundle(
     oce: Path, directory: Path, status: str, defaults: dict | None
 ) -> tuple[int, int]:
@@ -98,32 +110,31 @@ def verify_bundle(
             subprocess.run([oce, "validate", source], cwd=directory, check=True)
             emitted = scratch / "emitted.cxf.jsonld"
             subprocess.run(
-                [oce, "emit", source, "--namespace", NAMESPACE, "-o", emitted],
-                cwd=directory,
-                check=True,
+                emit_command(oce, source, emitted), cwd=directory, check=True
             )
             committed = source.with_suffix(".cxf.jsonld")
             if emitted.read_bytes() != (directory / committed).read_bytes():
-                raise ValueError(f"{committed}: differs from oce emit")
+                raise ValueError(f"{committed}: differs from oce emit; {UPDATE}")
 
         if defaults is not None:
             check_default_bindings(directory, card, defaults)
-        command = ["verify", "vectors.json", "--subject", "graph.cxf.jsonld"]
+        command = verify_command(oce, status, scratch)
         if status != "draft":
             content_id = subprocess.check_output(
                 [oce, "id", "graph.cxf.jsonld"], cwd=directory, text=True
             ).strip()
             if content_id != card["verified"]["content_id"]:
-                raise ValueError("card.md: verified.content_id differs from oce id")
-            command.append("--require-mutants-caught")
-        print(f"{directory.name}: oce {' '.join(command)}", flush=True)
-        subprocess.run([oce, *command, "--out", scratch], cwd=directory, check=True)
+                raise ValueError(
+                    f"card.md: verified.content_id differs from oce id; {UPDATE}"
+                )
+        print(f"{directory.name}: oce {' '.join(command[1:-2])}", flush=True)
+        subprocess.run(command, cwd=directory, check=True)
         fresh = (scratch / "receipt.json").read_bytes()
         receipt = json.loads(fresh)
         if status != "draft":
             committed = directory / "receipt.json"
             if fresh != committed.read_bytes():
-                raise ValueError("receipt.json: differs from oce verify")
+                raise ValueError(f"receipt.json: differs from oce verify; {UPDATE}")
             check_stamp_fields(receipt, card["verified"])
         body = receipt["body"]
         caught = body["mutants"]["caught"] if "mutants" in body else 0

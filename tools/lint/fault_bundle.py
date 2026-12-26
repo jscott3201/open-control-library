@@ -194,15 +194,43 @@ def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
     check_stamp_fields(receipt, stamp)
 
 
-def check_stamp_fields(receipt: dict, stamp: dict) -> None:
-    expected = {
-        key: receipt[key] for key in ("content_id", "engine_version", "spec_id")
-    }
+def stamp_fields(receipt: dict) -> dict:
+    """The `verified` block that a receipt calls for."""
+    fields = {key: receipt[key] for key in ("content_id", "engine_version", "spec_id")}
     score = receipt["body"]["mutants"]
-    expected["mutants"] = {key: score[key] for key in ("caught", "total")}
+    return {**fields, "mutants": {key: score[key] for key in ("caught", "total")}}
+
+
+def check_stamp_fields(receipt: dict, stamp: dict) -> None:
     # JSON equality here distinguishes true from 1 and refuses extra fields.
-    if json.dumps(stamp, sort_keys=True) != json.dumps(expected, sort_keys=True):
-        raise ValueError("card.md: verified stamp differs from receipt.json (V-6)")
+    if json.dumps(stamp, sort_keys=True) != json.dumps(
+        stamp_fields(receipt), sort_keys=True
+    ):
+        raise ValueError(
+            "card.md: verified stamp differs from receipt.json (V-6);"
+            " run python3 tools/update_digests.py --write"
+        )
+
+
+def write_stamp(directory: Path, receipt: dict) -> None:
+    """Copy the receipt's fields into the card's `verified` block, the last key of its front matter,
+    and leave every other byte of the card as it is."""
+    path = directory / "card.md"
+    fields = stamp_fields(receipt)
+    score = fields.pop("mutants")
+    block = "".join(
+        [
+            "verified:\n",
+            *(f'  {key}: "{value}"\n' for key, value in fields.items()),
+            f"  mutants: {{ caught: {score['caught']}, total: {score['total']} }}\n",
+        ]
+    )
+    opening, front, body = path.read_bytes().decode().split("---\n", 2)
+    kept, stamps = re.subn(r"^verified:\n(?: .*\n)*", "", front, flags=re.MULTILINE)
+    if stamps > 1 or (stamps and not front.startswith(kept)):
+        raise ValueError(f"{path}: `verified` must be the last key of the front matter")
+    path.write_bytes("---\n".join((opening, kept + block, body)).encode())
+    check_stamp_fields(receipt, read_card(directory)[0]["verified"])
 
 
 def check_bundle_files(

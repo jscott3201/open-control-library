@@ -175,6 +175,14 @@ def render(rows: list[tuple[str, str, str]], pin: str, points: dict[str, str]) -
     return "".join(lines)
 
 
+def write(root: Path) -> None:
+    """Write the generated file from the tree."""
+    rows = registry_rows(root, [])
+    pin = (root / "ENGINE_PIN").read_text(encoding="utf-8").strip()
+    text = render(rows, pin, dictionaries(root, []))
+    (root / GENERATED).write_text(text, encoding="utf-8")
+
+
 def tree_bundles(root: Path) -> set[tuple[str, str]]:
     """Every directory under faults/<family>/ that holds a card."""
     return {
@@ -256,12 +264,12 @@ def check(root: Path) -> list[str]:
     generated = root / GENERATED
     if not generated.is_file():
         findings.append(
-            f"{GENERATED}: missing; run python3 tools/lint/package.py --write"
+            f"{GENERATED}: missing; run python3 tools/update_digests.py --write"
         )
     elif generated.read_text(encoding="utf-8") != render(rows, pin, points):
         findings.append(
             f"{GENERATED}: differs from what the generator writes from the tree;"
-            " run python3 tools/lint/package.py --write"
+            " run python3 tools/update_digests.py --write"
         )
 
     listed = {(family, bundle_id) for family, bundle_id, _ in rows}
@@ -355,8 +363,7 @@ def main() -> int:
     points = dictionaries(root, [])
     embedded = embedded_paths(rows, points)
     if arguments.write:
-        pin = (root / "ENGINE_PIN").read_text(encoding="utf-8").strip()
-        (root / GENERATED).write_text(render(rows, pin, points), encoding="utf-8")
+        write(root)
     findings = check(root)
     listing: list[str] = []
     if arguments.cargo:

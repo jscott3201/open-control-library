@@ -276,14 +276,16 @@ three steps:
    never read bundle bytes, so this step shows only that no answer was
    edited. The evidence that the Engine's behaviour is unchanged is CI's
    comparison with the pinned `oce bind` (`binding_qualification.py`).
-3. In the same change, update every lock that moved: the two aggregates
-   below, also in `binding_sites.py` and `binding_private_sites.py`; the
-   provided controls' digests if one of their files moved; the
-   baseline request, AHU-0031 request, site request and `registry.json`
-   digests in `test_binding_evidence.py`; and, because this file changes, the
-   fixture listing digest in `binding_qualification.py` and the exchange note.
-   Then record an entry below, in merge order: the issue, the base, what moved
-   and what did not.
+3. In the same change, run `python3 tools/update_digests.py --write`. It
+   writes every lock that moved: the digests of the requests and of the
+   envelopes, here and in the test modules, the digests of `registry.json` and
+   of the dictionaries, and the fixture listing digest in
+   `binding_qualification.py` and the exchange note. It lists the requests that
+   moved since the last commit, by field and source. It stops when an answer or
+   a cleared text moved, and never writes their digests
+   ([Re-freezes](#re-freezes)). Then record an entry below, in merge order: the
+   issue, the base, what moved and what did not. Run the command again after
+   that, because the entry changes this file.
 
 Until #284 each source also cited a 40-hex commit, and the entries before it
 describe requests in that form.
@@ -546,6 +548,10 @@ AHU-0031, which cite its card. The 51 envelopes and the registry digest moved wi
 request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
 answer digest is still `91f12e39`).
 
+For #470, which adds the command of step 3, no request, envelope or answer moved, and no bundle.
+This file changed, and with it the fixture listing digest. The answers of the provided controls
+have a digest of their own now, `RESULTS_SHA256`: the one they had also covers their requests.
+
 ## Re-freezes
 
 A mapping review under
@@ -553,7 +559,13 @@ A mapping review under
 moves answer bodies on purpose. Its author writes the new answers by hand,
 from the worksheet and the exchange contract, and runs nothing that binds. An
 independent reviewer clears the worksheet and the answers, and records their
-digests on the issue, before anyone runs the binder on them. The requests move
+digests on the issue, before anyone runs the binder on them.
+`python3 tools/update_digests.py` does no part of this check. It compares the
+answers with the digests that hold them alone, and stops when they differ. A
+person enters those by hand: `BASELINE_ANSWERS_SHA256` and `SITE_ANSWERS_SHA256`
+in `test_binding_evidence.py`, `RESULTS_SHA256` in `binding_private_provided.py`
+and `DETACHED_ANSWERS_SHA256` in `test_binding_synthetic.py`. The digests of the
+detached requests and of the two commissioning texts are held the same way. The requests move
 too, and are recorded under [Re-pins](#re-pins). The table has one row per use
 whose form changed. #345 re-froze every request and moved no answer, so it has no row here.
 

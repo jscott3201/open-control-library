@@ -26,7 +26,11 @@ PROSE = unique(
     .read_text(encoding="utf8")
     .splitlines()
 )
+# Each answer with the digest of its request, so it moves with the requests too.
 ANSWERS_SHA256 = "5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0"
+# The answers alone. Frozen: a person enters it under the fixture README's "Re-freezes". No command
+# writes it.
+RESULTS_SHA256 = "a363d90c4b4e9ddec0413b7ab5f8e93be4b0544c7393c0d4bfb5a2c03b619421"
 SOFTWARE = OCO + "SoftwareSignal"
 OCCUPIED = BRICK + "Occupied_Mode_Status"
 
@@ -170,7 +174,12 @@ def frozen_provided_answers(requests):
     """Return the envelopes of the frozen requests, under their own lock."""
     if requests.keys() != PRIVATE.keys():
         raise ValueError("provided answer keys differ")
+    bodies = {case: provided_result(case) for case in DECISIONS} | REFUSALS
+    if digest(encoded(bodies)) != RESULTS_SHA256:
+        raise ValueError("provided result digest mismatch")
     answers = envelopes(requests)
     if digest(b"".join(encoded(answers[k]) for k in sorted(answers))) != ANSWERS_SHA256:
-        raise ValueError("provided answer digest mismatch")
+        raise ValueError(
+            "provided answer digest mismatch; run python3 tools/update_digests.py --write"
+        )
     return answers

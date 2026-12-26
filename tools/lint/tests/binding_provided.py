@@ -167,5 +167,7 @@ def frozen_provided():
     """Return the exact public bytes of every case, under their own lock."""
     requests = {case: encoded(provided_request(case)) for case in CASES}
     if digest(b"".join(requests[k] for k in sorted(requests))) != REQUESTS_SHA256:
-        raise ValueError("provided request digest mismatch")
+        raise ValueError(
+            "provided request digest mismatch; run python3 tools/update_digests.py --write"
+        )
     return requests
