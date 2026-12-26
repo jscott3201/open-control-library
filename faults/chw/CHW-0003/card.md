@@ -23,7 +23,7 @@ suppressed_by: []
 related: [CHW-0002, CHW-0004, AHU-0024]
 playbooks: [missing-reset]
 operating_states: "CHW distribution running (variable-speed secondary or primary pumps enabled) with coils served, for 5 h or more on at least 2 of the last 4 calendar days"
-preconditions: "dp_sp must be the setpoint the pumps actually control to, on the same loop as the coils feeding chw_valve_max. chw_valve_max is host-derived — the maximum across the CHW coil valves the loop serves — and the aggregate must span every coil on the loop: a maximum taken over a subset can sit at 55% while an unmonitored coil is wide open and starving, which is exactly the case the fault claims to have excluded. When the aggregate is stale, partial, or missing the verdict is NO_EVAL, not healthy; there is no in-rule evaluability output to catch it, because a stale feed is indistinguishable from a genuine low reading at the boundary. Prefer valve position feedback over valve command where both exist — a command reads low on a valve that is stuck open. The rule assumes modulating two-way valves; a loop on two-position valves or with three-way bypasses has no meaningful maximum position and must not be bound at all. The plant must have run for 5 h or more on at least 2 of the last 4 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop of any length does not start the rule fresh: it needs 4 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active when the verdict was hidden is 'not judged since', and cleared only after 4 days that were judged for 5 h or more each without an alarm. After a fresh start, such as the very first one, the host feeds the rule for the first time when the plant has run and settled: the first reading is the reference for the whole window, so it must never come from a stopped plant. The site enters from the design the lowest pressure that the reset may reach, and the position of the most open valve at which the reset stops lowering the pressure. They are never read from the controller, and without them the verdict is NO_EVAL. A design without any reset is a case of its own (Host requirements). high_valve_threshold must not lie above that valve position. The verdict is also NO_EVAL while dp_sp lies no more than sp_flat_tolerance above the lowest pressure, or below it (Host requirements)."
+preconditions: "dp_sp must be the setpoint the pumps actually control to, on the same loop as the coils feeding chw_valve_max. chw_valve_max is host-derived — the maximum across the CHW coil valves the loop serves — and the aggregate must span every coil on the loop: a maximum taken over a subset can sit at 55% while an unmonitored coil is wide open and starving, which is exactly the case the fault claims to have excluded. When the aggregate is stale, partial, or missing the verdict is NO_EVAL, not healthy; there is no in-rule evaluability output to catch it, because a stale feed is indistinguishable from a genuine low reading at the boundary. Prefer valve position feedback over valve command where both exist — a command reads low on a valve that is stuck open. The rule assumes modulating two-way valves; a loop on two-position valves or with three-way bypasses has no meaningful maximum position and must not be bound at all. The plant must have run for 5 h or more on at least 2 of the last 4 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop of any length does not start the rule fresh: it needs 4 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active when the verdict was hidden is 'not judged since', and cleared only by a quiet verdict that the host shows after 4 days that were judged for 5 h or more each without an alarm, and more than 4 × 24 h after the last fresh start. After a fresh start, such as the very first one, the host feeds the rule for the first time when the plant has run and settled: the first reading is the reference for the whole window, so it must never come from a stopped plant. The site enters from the design the lowest pressure that the reset may reach, and the position of the most open valve at which the reset stops lowering the pressure; with a reset that follows requests, that is the position below which a coil withdraws its request, not the one at which it sends it. They are never read from the controller, and without them the verdict is NO_EVAL. A design without any reset is a case of its own (Host requirements). high_valve_threshold must not lie above that valve position. The verdict is also NO_EVAL while dp_sp lies no more than sp_flat_tolerance above the lowest pressure, or below it (Host requirements)."
 points:
   - Chilled_Water_Differential_Pressure_Setpoint
   - Max_Chilled_Water_Coil_Valve_Position
@@ -155,9 +155,9 @@ excess pump energy. Avoided-emissions basis: MOER (marginal).
   permissive on the fault side — the conjunct's only job is to exclude a loop
   genuinely pinned at maximum demand, and a modulating two-way valve at 90% is
   within a hair of having no authority left. It must not lie above the valve
-  position at which the site's reset stops lowering the pressure (Host
-  requirements). Note the direction: raising this number makes the rule fire
-  more often.
+  position at which the site's reset stops lowering the pressure, or below
+  which a coil withdraws its request (Host requirements). Note the direction:
+  raising this number makes the rule fire more often.
 - **No evaluability output.** The valve test is a conjunct of the reference's
   fault condition, not an evaluability gate (contrast CHW-0002's
   `yLoadVaried`, which mirrors the reference's own NO_EVAL semantics). An output
@@ -209,11 +209,12 @@ them, and only the verdict is hidden.
 
 **Values of the site.** The lowest pressure that the reset may reach, and the position of the most
 open valve at which the reset stops lowering the pressure. With a reset that follows requests it is
-the position at which a coil sends one. They come from the design or from commissioning and are
-never read from the controller, because a controller that was left at an old fixed value would hide
-its own fault. If one is not known, the verdict is NO_EVAL. If the entered pressure lies below what
-the reset really reaches, a healthy reset can alarm again, so when in doubt enter a slightly higher
-one. Where the whole range is about as small as `sp_flat_tolerance`, the rule can hardly judge.
+the position below which a coil withdraws its request, not the one at which it sends it. Both values
+come from the design or from commissioning and are never read from the controller, because a
+controller that was left at an old fixed value would hide its own fault. If one is not known, the
+verdict is NO_EVAL. If the entered pressure lies below what the reset really reaches, a healthy
+reset can alarm again, so when in doubt enter a slightly higher one. Where the whole range is about
+as small as `sp_flat_tolerance`, the rule can hardly judge.
 
 **`high_valve_threshold`** must not lie above that valve position, or the rule takes a reset at rest
 for one that is missing. With the shipped 90% on a reset that stops at 85%, a healthy loop with an
@@ -224,8 +225,11 @@ position: the rule then misses faults on days with more load.
 anywhere below it. A setpoint that is stuck there is not found. At the highest pressure the rule
 needs no condition, because it reads the valves itself.
 
-**A reset that does not follow the valves** has no such position, and the verdict is NO_EVAL. A
-design without any reset has none either, but if the site states this, the shipped 90% may stay, and
-the lowest pressure is what the design allows. An empty field is not that statement and stays
-NO_EVAL. If the design has a reset that is switched off or was never set up, the site enters the two
-values of the design, and does not state "no reset".
+**A coil whose request is ignored** but whose valve stays open hides the fault: the rule sees only
+the most open valve, and stays quiet.
+
+**A reset that follows neither the valves nor requests from them** has no such position, and the
+verdict is NO_EVAL. A design without any reset has none either, but if the site states this, the
+shipped 90% may stay, and the lowest pressure is what the design allows. An empty field is not that
+statement and stays NO_EVAL. If the design has a reset that is switched off or was never set up, the
+site enters the two values of the design, and does not state "no reset".
