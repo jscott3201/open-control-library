@@ -25,6 +25,14 @@ from tools.lint.tests.binding_synthetic import (
 )
 from tools.lint.tests.test_binding_evidence import facts
 
+# Frozen: a person enters these under the fixture README's "Re-freezes". No command writes them.
+DETACHED_REQUESTS_SHA256 = (
+    "ce44ba7196e6ba0d776edf65de20a60e127673f620a4c147a73f993178c6dd4e"
+)
+DETACHED_ANSWERS_SHA256 = (
+    "11ea113f985bf0d183ed2dfdadbf8eb067b51dae3ef6cc02717b8b4e6221204f"
+)
+
 
 class SyntheticBinding(unittest.TestCase):
     def test_controls_are_separate_and_complete(self):
@@ -285,11 +293,11 @@ class SyntheticBinding(unittest.TestCase):
         requests = [synthetic(c) for c in CASES]
         self.assertEqual(
             digest(encoded([DECLARATIONS, SUBJECTS, POLICY, requests])),
-            "ce44ba7196e6ba0d776edf65de20a60e127673f620a4c147a73f993178c6dd4e",
+            DETACHED_REQUESTS_SHA256,
         )
         self.assertEqual(
             digest(encoded([synthetic_result(c) for c in PRIVATE])),
-            "11ea113f985bf0d183ed2dfdadbf8eb067b51dae3ef6cc02717b8b4e6221204f",
+            DETACHED_ANSWERS_SHA256,
         )
 
     def test_proposal_and_discovery_are_distinct(self):

@@ -380,7 +380,8 @@ class VerifyBundleTests(unittest.TestCase):
                 with self.assertRaises(ValueError) as failed:
                     coverage.verify_bundle(self.oce, self.bundle, "verified", None)
                 self.assertEqual(
-                    str(failed.exception), f"{name}: differs from oce {operation}"
+                    str(failed.exception),
+                    f"{name}: differs from oce {operation}; {coverage.UPDATE}",
                 )
                 path.write_bytes(original)
 

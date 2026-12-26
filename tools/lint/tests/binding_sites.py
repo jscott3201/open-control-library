@@ -30,7 +30,9 @@ def check_requests(requests):
         if raw != encoded(req):
             raise ValueError("noncanonical request bytes")
     if digest(b"".join(requests[k] for k in sorted(requests))) != REQUESTS_SHA256:
-        raise ValueError("frozen request digest mismatch")
+        raise ValueError(
+            "frozen request digest mismatch; run python3 tools/update_digests.py --write"
+        )
 
 
 def frozen_requests(index_bytes):

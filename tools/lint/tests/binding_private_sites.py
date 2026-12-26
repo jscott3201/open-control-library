@@ -134,7 +134,9 @@ def check_answers(requests, envelopes):
         if envelope["request_sha256"] != digest(requests[key]):
             raise ValueError("answer request digest mismatch")
     if digest(b"".join(envelopes[k] for k in sorted(envelopes))) != ENVELOPES_SHA256:
-        raise ValueError("frozen envelope digest mismatch")
+        raise ValueError(
+            "frozen envelope digest mismatch; run python3 tools/update_digests.py --write"
+        )
 
 
 def frozen_answers(requests):

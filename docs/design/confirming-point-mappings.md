@@ -146,7 +146,7 @@ the record.
 | A request of another family that imports the changed dictionary | `sys` and `vav` import `zone`. A change to the zone dictionary moves SYS-0003 (it cites `z` for `Occupancy_Sensor`) as well as VAV-0003, VAV-0008 and VAV-0010. |
 | The site controls on the family's bundles | They copy their bundle's request: 14 on AHU-0031, 2 on AHU-0040, 4 on HW-0003 and 2 on VAV-0005. Their answer bodies move with the rows they share, and so do the site-control totals. |
 | The answer bodies of the changed uses | Claim tuples carry the flag; reasons, decisions and eligibility follow. |
-| Locks | The six locks [`binding_locks.py`](../../tools/lint/tests/binding_locks.py) measures (`requests`, `envelopes`, `baseline_requests`, `baseline_answers`, `registry`, `fixture_listing`), copied into `binding_sites.py`, `binding_private_sites.py`, `test_binding_evidence.py` (also the dictionary listing digest, the AHU-0031 request digest and the site digests), `binding_qualification.py` and the [exchange note](binding-exchange.md#qualification-against-the-pinned-engine). |
+| Locks | The locks [`binding_locks.py`](../../tools/lint/tests/binding_locks.py) measures. `python3 tools/update_digests.py --write` writes them, except the digests of the answers alone (`baseline_answers` and `site_answers`), which a person enters. They stand in `binding_sites.py`, `binding_private_sites.py`, `test_binding_evidence.py` (also the dictionary listing digest, the AHU-0031 request digest and the site digests), `binding_qualification.py` and the [exchange note](binding-exchange.md#qualification-against-the-pinned-engine). |
 | Counts | `TOTALS` in `binding_qualification.py`, which the gate checks after the binder runs; the flag and outcome counts in `test_binding_evidence.py`; in `test_semantic_expectations.py` the flag counts (182/162/23) and the claim-key counts (`s223` is 331 today and falls when a row's `s223` becomes null); the projection counts in `semantic_candidate.py`. |
 | Hand transcriptions | `tools/lint/tests/fixtures/semantic-subjects.tsv` (its expected payloads carry the flag) and, in `test_semantic_expectations.py`, the transcribed record of zone `Occupancy_Sensor` in SYS-0003 and the test that deletes its flag. |
 | Prose that states a flag or a count | The [bindings guide](../../book/guides/bindings.md) says keys 6 and 7 are provisional. The [exchange note](binding-exchange.md) has the qualification table, the fixture listing digest, the worked baseline AHU-0031 and the example of the CHW-0003 and HW-0006 pressure setpoints. Its freeze statements ("Freeze the evidence first") are dated records and stay; the fixture README's "Re-freezes" table carries what changed after them. |
@@ -244,7 +244,8 @@ The author posts it on #287.
 2. **Records, generated.** Rewrite each consuming `graph.oce` with the record derivation in
    `tools/semantic_records.py` (its `annotate` over `plain_source`; the tool has no write mode, and
    adding one is a tool change with its own fragment). Emit `graph.cxf.jsonld` with the pinned
-   `oce` (`oce emit`, which does not bind), and run `python3 tools/generate_registry.py --write`.
+   `oce`, write `registry.json` and move the locks of the requests: one command does all three,
+   `python3 tools/update_digests.py --write`. It does not bind.
 3. **Expected answers and locks, by hand.** Written from the worksheet and the exchange contract:
    - `requests.txt`: a newly cited quantity turns its letter to upper case; the README's
      "Quantity review" adds the row's key.
@@ -263,9 +264,10 @@ The author posts it on #287.
      §5.8, and one row per moved answer body in a new "Re-freezes" table: issue, pull request,
      bundle, key, old form and new form.
    - The locks. `python3 tools/lint/tests/binding_locks.py BASE BRANCH` builds the requests and
-     answer envelopes from the fixture files and the dictionaries and prints all six locks and
-     every moved request, envelope and answer body. It never calls the binder. Copy its locks
-     into the files §3 lists.
+     answer envelopes from the fixture files and the dictionaries and prints every lock and
+     every moved request, envelope and answer body. It never calls the binder. Enter the digests
+     of the answers alone by hand (the fixture README, "Re-freezes", lists them). Then
+     `python3 tools/update_digests.py --write` writes the other locks into the files §3 lists.
 
 The author may run the Library's unit tests (`python3 -m unittest discover -s tools/lint/tests`),
 which call no binder. The author runs nothing that calls `oce bind`: not
@@ -286,6 +288,8 @@ The author pushes the branch and opens no PR. An independent reviewer:
    `binding_qualification.py` checks it before anything else.
 
 Any later change to a fixture file changes the listing digest, so it needs a new clearance.
+`python3 tools/update_digests.py --write` writes a new listing digest after any change to a fixture
+file, so the digest in the tree must be compared with the one that the clearance names.
 
 ### 5.4 The first binder run
 

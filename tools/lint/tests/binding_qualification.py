@@ -17,13 +17,13 @@ from tools.lint.tests.binding_inputs import (
     inventory,
 )
 from tools.lint.tests.binding_literals import (
-    DATA,
     ROOT,
     digest,
     encoded,
     read_json,
     unique,
 )
+from tools.lint.tests.binding_locks import fixture_files, listing
 from tools.lint.tests.binding_private_provided import (
     REFUSALS,
     frozen_provided_answers,
@@ -47,6 +47,10 @@ TOTALS = {
 REFUSED = {"malformed": 6, "duplicate": 6, "unknown": 1, "dangling": 1}
 
 RESOLVED = ("determinate", "provided")
+# Every file of the fixture. It moves with each entry of the README too.
+FIXTURE_LISTING_SHA256 = (
+    "6833d0a9b78f5028b6673e9c7432ee4921dbf8b4e70315493453bcf9af72d2c0"
+)
 
 
 def invoke(scratch, raw, subject, index):
@@ -226,16 +230,11 @@ def provided_controls(scratch, commit, index):
 def prove(scratch):
     # Raw files at the independent freeze, including commissioning text and
     # private transcriptions. The verify job need only check out its own HEAD.
-    listing = "".join(
-        f"{digest(path.read_bytes())}  {path.relative_to(ROOT).as_posix()}\n"
-        for path in sorted(DATA.rglob("*"))
-        if path.is_file()
-    )
-    if (
-        digest(listing.encode())
-        != "f34785460f2ea53b950a93b99df7ca4e7d747ae30ff5d219aa5d5f956cc5224b"
-    ):
-        raise ValueError("binding fixture bytes differ from the independent freeze")
+    if digest(listing(ROOT, fixture_files(ROOT))) != FIXTURE_LISTING_SHA256:
+        raise ValueError(
+            "binding fixture bytes differ from the independent freeze; when only its README"
+            " changed, run python3 tools/update_digests.py --write"
+        )
     index = scratch / "equipment.json"
     index.write_bytes(pinned_equipment())
     requests = frozen_requests(index.read_bytes())
