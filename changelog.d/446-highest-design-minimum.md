@@ -1,6 +1,7 @@
 ---
 section: Added
 ---
-- **Rule behaviour:** A site may enter the highest design minimum of the damper for AHU-0037. A
-  command above it alarms, also where the present minimum is not known. A published minimum above it
-  is a finding of its own, also while the damper is not judged (#446).
+- **Rule behaviour:** For AHU-0037 a site may enter the highest damper position that the design
+  needs as a minimum, from the balancing records at lowest fan speed. A command above it alarms. Do
+  not enter it for a damper that holds a measured airflow. Without it, a raised minimum stays hidden
+  (#446).
