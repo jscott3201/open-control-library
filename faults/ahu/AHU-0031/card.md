@@ -24,7 +24,7 @@ suppressed_by: []
 related: [AHU-0024, AHU-0001, FPB-0002]
 playbooks: [missing-reset]
 operating_states: "Occupied, fan running"
-preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy. dsp must be the pressure that the fan loop controls. The host also needs to know whether the setpoint is reset and, if it is, the lowest setpoint: the one that commissioning found the zones need or, without that, the lower limit in the controller. A setpoint that is not reset is always judged. One that is reset is not judged in two states. The first is a reset that is still lowering it: over the last 10 minutes dsp_sp fell by at least half of what the design trim gives, and by no less than 2 Pa. For that the site enters the trim step and the trim interval that the design intends, never those read from the controller. With a design interval of more than 15 minutes, the host looks back one interval instead of 10 minutes. Without the two values, a fall of at least 2 Pa in 10 minutes is NO_EVAL, and the reason is that the design trim is not entered. The second is dsp_sp no more than 2 Pa above the lowest setpoint, where dsp and the measured fan speed decide. dsp above dsp_sp by no more than 25 Pa or 10% of dsp_sp, whichever is more: NO_EVAL, the reset has done its work. dsp higher and the fan at its minimum speed, within 2 percentage points: NO_EVAL, the fan cannot go lower. dsp higher and the fan faster than that: judged, because the fan does not follow its setpoint. dsp higher and the speed or its minimum not known: NO_EVAL. The speed is feedback from the drive in percent of full speed, never the command, and with several supply fans it is that of the fastest one. A speed more than 2 points below the minimum counts as not known, and an active bypass counts as above the minimum. If the host does not know whether there is a reset, or has neither value for the lowest setpoint, the verdict is NO_EVAL."
+preconditions: "AHU serves multiple zones; zone damper feedback available and aggregated by the host into zone_dmpr_pos_max. When zone damper data is missing or stale, the verdict is NO_EVAL, not healthy. dsp must be the pressure that the fan loop controls. The host also needs to know whether the setpoint is reset and, if it is, the lowest setpoint: the one that commissioning found the zones need or, without that, the lower limit in the controller. A setpoint that is not reset is always judged. One that is reset is not judged in two states. The first is a reset that is still lowering it: over the last 10 minutes dsp_sp fell by at least half of what the design trim gives, and by no less than 2 Pa. For that the site enters the trim step and the trim interval that the design intends, never those read from the controller. With a design interval of more than 15 minutes, the host looks back one interval instead of 10 minutes, and without a reading that old the verdict is NO_EVAL. Only readings of dsp_sp since the latest of these three count: the last start of the fan, the last fresh start of the host, and the end of the last time without a reading for longer than its freshness limit. Without the two values, a fall of at least 2 Pa in 10 minutes is NO_EVAL, and the reason is that the design trim is not entered. The second is dsp_sp no more than 2 Pa above the lowest setpoint, where dsp and the measured fan speed decide. dsp above dsp_sp by no more than 25 Pa or 10% of dsp_sp, whichever is more: NO_EVAL, the reset has done its work. dsp higher and the fan at its minimum speed, within 2 percentage points: NO_EVAL, the fan cannot go lower. dsp higher and the fan faster than that: judged, because the fan does not follow its setpoint. dsp higher and the speed or its minimum not known: NO_EVAL. The speed is feedback from the drive in percent of full speed, never the command, and with several supply fans it is that of the fastest one. A speed more than 2 points below the minimum counts as not known, and an active bypass counts as above the minimum. If the host does not know whether there is a reset, or has neither value for the lowest setpoint, the verdict is NO_EVAL."
 points:
   - Supply_Air_Static_Pressure_Sensor
   - Supply_Air_Static_Pressure_Setpoint
@@ -115,9 +115,12 @@ out morning start-up and the settling period after a setpoint change;
    design trim. The limit is shown here only where
    the lowest setpoint comes from commissioning. Where the host takes it from the
    controller, AHU-0024 has to find it, with the gaps named under Host requirements
-3. DSP reset responding to one rogue zone — a single box with a stuck damper or
-   a failed flow sensor requests pressure continuously and holds the whole
-   system up
+3. DSP reset responding to one rogue zone — a single box requests pressure again
+   and again and holds the whole system up. Guideline 36 lets a box ask only
+   after its damper position is above 95% (36-2021 addendum h, §5.6.8.2). All
+   dampers read low here, so look first for a served zone whose damper the host
+   does not read, then for a stuck damper, whose command is high while its
+   feedback reads low
 4. Zone damper feedback not wired back to the AHU controller, so the reset has
    nothing to respond to and parks at maximum
 5. The fan does not follow its setpoint: the drive is in hand, the fan runs on its
@@ -179,7 +182,8 @@ and converts to no emissions figure here.
 - The gate for a reset on its way down is a library addition as well
   ([#446](https://github.com/jscott3201/open-control-library/issues/446)). The 10
   minutes with their 5 minutes of tolerance, the half of the design trim, the 2 Pa and
-  the 15 minutes of design interval are choices of the library.
+  the 15 minutes of design interval are choices of the library. So is the rule on which
+  readings count.
 - The fan speed is read by the host, not by the graph. The command cannot stand in for it:
   with the drive in hand the controller lowers its command to the minimum while the fan
   runs on, so the command would hide the fault.
@@ -267,6 +271,26 @@ of this rule for uneven steps and for a reading every 5 minutes. With 20 minutes
 look back of only 10, a healthy reset can alarm. For a longer interval there is nothing
 to compare with until one interval after a start, so an alarm comes that much later.
 
+**Which readings count.** For every row of the table, only the readings of `dsp_sp`
+since the latest of these three:
+
+- the last start of the fan. Many controllers show the lowest setpoint while the fan is
+  off. Next to that the setpoint looks raised after every start, and with a long design
+  interval a healthy reset would alarm 30 minutes later;
+- the last fresh start of the host;
+- the end of the last gap, a time without a reading of `dsp_sp` for longer than its
+  freshness limit.
+
+A host that goes on from its saved state, as `SCHEMA.md` allows, has not started fresh,
+and its earlier readings still count. It must then have saved them too: those of the
+last 15 minutes, or of one interval and 5 minutes more. Without them it starts fresh.
+Otherwise the saved 30 minutes run on while the host cannot see that the setpoint falls,
+and a healthy reset can alarm.
+
+With a design interval of 10 to 15 minutes, keep the freshness limit of `dsp_sp` at 5
+minutes or little more. The longer it is, the more often a gap within the limit hides a
+trim, and a healthy reset alarms.
+
 **At the lowest setpoint** (`dsp_sp` no more than 2 Pa above it):
 
 | `dsp` above `dsp_sp` | Measured fan speed | Verdict |
@@ -290,14 +314,25 @@ the status of the bypass is read, an active bypass counts as a speed above the m
 - A minimum speed that is set too high, in the controller, in the drive or in the entered
   value.
 - A trim between half of the design and the design, while the setpoint falls. A slower
-  one is found after 30 minutes.
-- A zone that asks again and again while every damper reads low. Each time it lets go
-  the setpoint falls at the design rate, and the 30 minutes start again. At 12 Pa every
-  2 minutes and 15 Pa for a request, that hides a zone that asks for about 6 to 25
-  minutes at a time and then pauses for 6 minutes or more. The same readings also come
-  from a healthy box whose damper opens only between two readings. If the setpoint keeps
-  moving while all dampers read low, look for a single zone that asks again and again
-  (a rogue zone, playbook step 1.2).
+  one is found after 30 minutes. With a design interval of 3 to 15 minutes the limit can
+  lie lower than half, because one step more or less in the 10 minutes counts: at 34% of
+  the design for 15 minutes, and at 28% for 9.
+- A zone that asks again and again while every damper that the host reads is low. Two
+  gaps can cause it. The first is a zone whose damper the host does not read;
+  `zone_dmpr_pos_max` requires every served zone, as the start of these requirements
+  says. The second is a zone that asks although its damper reads low, for example a
+  stuck damper. Each time the zone lets go, the setpoint falls at the design rate, and
+  the 30 minutes start again. At 12 Pa every 2 minutes and 15 Pa for a request, that
+  hides a zone that asks for up to about 24 minutes at a time and then pauses for 8
+  minutes or more. With a pause of 6 minutes it is found after about 30 minutes, while
+  the setpoint still climbs. At the highest setpoint a pause of 5 or 6 minutes can be
+  enough to hide it. The same readings also come from a healthy box whose damper opens
+  only between two readings. If the setpoint keeps moving while all dampers read low,
+  look for a single zone that asks again and again (a rogue zone, playbook step 1.2).
+- With a design interval of more than 15 minutes, every fault of a unit with a reset, if
+  the fan stops, the host starts fresh or the readings have a gap again and again, one
+  interval plus 30 minutes apart or less. At an interval of 45 minutes that is every 75
+  minutes.
 - A drive in hand while the setpoint falls. It is found 30 minutes after the setpoint
   has reached its lowest value: 90 minutes for a fall from 450 to 125 Pa.
 - Without the design trim, any fall of 2 Pa or more in 10 minutes: a trim that is too
@@ -319,6 +354,9 @@ the status of the bypass is read, an active bypass counts as a speed above the m
   minutes. Also one whose setpoint is written less often than the entered interval says.
 - A controller that holds the setpoint after a fan start for so long that the first trim
   comes after 30 minutes or later.
+- With a design interval of 10 to 15 minutes, uneven steps together with late or missing
+  readings of `dsp_sp`, for example a gap of 5 minutes just when the first trim after a
+  fan start comes.
 - A healthy pressure loop that follows the setpoint about 25 minutes late or more. The
   pressure is still high when the setpoint has reached its lowest value.
 - Away from the lowest setpoint, or without a reset, the host does not ask for the speed,

@@ -61,11 +61,12 @@ Then wait until the pressure is back at its setpoint, and judge the setpoint aga
    with dampers well below 100% is typical of a missing reset, but a working
    reset that rests at its minimum looks the same (see above).
    The day verdict stands on the setpoint range alone. Good operation: most
-   zone dampers 50–75% open; bad: all near 100% or all near 0%. A pressure
-   setpoint that stays up, or keeps moving up and down, while all dampers read
-   low points to a rogue zone: one box that asks for pressure again and again,
-   for example with a stuck damper or a failed flow sensor. Look for it in the
-   requests, because its damper reads low too. AHU-0023 is
+   zone dampers 50–75% open; bad: all near 100% or all near 0%. A setpoint
+   that a working reset holds up or keeps moving, while all dampers read low, can
+   come from one box that asks for pressure again and again (a rogue zone). Look
+   for it in the requests. First check that the damper of every served zone is
+   read, then look for a stuck damper, whose command is high while its feedback
+   reads low. AHU-0023 is
    the CLU-02 trigger in the cluster manifest and AHU-0024 a member; both
    detectors also bind this guide directly.
 3. Check whether zone-level demand requests reach the AHU controller — if no

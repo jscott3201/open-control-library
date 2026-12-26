@@ -13,7 +13,7 @@ from tools.lint.tests.binding_literals import digest, encoded, unique
 
 # The aggregate of the 165 projected requests. `binding_sites.REQUESTS_SHA256` is the aggregate
 # of the frozen ones. This one is what the pinned Engine answered.
-ENGINE_READS_SHA256 = "82dc5cd44c8034a67db27ae49793545bc6ef8af2263c09125620b98f14de19c8"
+ENGINE_READS_SHA256 = "a19ac7a1ed781316cb690110d06569be3d0a60ac79fb361bcd7d9999d5eaffdb"
 
 
 def engine_request(raw):
