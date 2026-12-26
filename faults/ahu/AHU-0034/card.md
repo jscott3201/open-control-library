@@ -245,9 +245,9 @@ emissions rate (MOER) for those hours.
   false `yFault` under a false `yTempDeltaOk` means "unknown", not "healthy".
 - `delta_min` ships at 6.0 °C, the value of AHU-0006 and AHU-0017, not APAR's
   5.6 °C. The cost is coverage: with return air at 22 °C, a damper left open in 23
-  to 28 °C weather is not judged here, nor by AHU-0037, whose host gate uses the same
-  difference. A site may lower it on AHU-0017, AHU-0034 and AHU-0037 together once it
-  has compared the two sensors, but not below their combined error.
+  to 28 °C weather is not judged here. AHU-0037 judges the damper command where the two
+  are more than 2 °C apart. A site may lower `delta_min` here and in AHU-0017 once it has
+  compared the two sensors, but not below their combined error.
 - All four comparisons are strict (`>`); neither source specifies boundary
   behaviour, and the engine's `Reals` comparisons are strict in any case. Readings
   in tenths of a degree can land just above the limit: 33.2 − 27.2 is
