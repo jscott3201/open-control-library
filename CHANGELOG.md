@@ -59,7 +59,8 @@ A moving average counts a reading one frame (round of readings) later, in five r
 - **AHU-0022:** Alarms start or clear 1 to 3 frames of 30 s later. One alarm starts 7 minutes
   earlier, within the first hour after a start.
 - **HW-0011, SYS-0006, VAV-0005, VFD-0004:** 1 frame of 60 s later, in one case each
-  2 on VFD-0004, 4 on HW-0011.
+  2 on VFD-0004, 4 on HW-0011. On HW-0011,
+  `yTemperatureUnstable` can stay on where it dropped out before.
 
 **What the corrections changed**
 
@@ -127,6 +128,8 @@ Fourteen rules (duties page) need a settling time. Nine give no verdict without 
 - No tool checks that a host follows its duties (jscott3201/open-control-library#383).
 - AHU-0018, AHU-0026 and RTU-0006 cannot see a wrong equipment schedule.
 - Units that cycle quickly are rarely judged (duties page).
+- A healthy reset that leaves its energy-saving end can alarm for a short time: in replays up to 1.5%
+  of the time shown on CHW-0002, less on HW-0006 and HW-0008 (jscott3201/open-control-library#462).
 - An open valve whose request is ignored hides the fault from CHW-0003.
 - Auxiliary heat can make HP-0001 alarm on a healthy unit or miss a fault
   (jscott3201/open-control-library#448).
