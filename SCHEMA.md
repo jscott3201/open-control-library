@@ -473,9 +473,30 @@ saved state of the same rule, with the same parameters and the same engine versi
 goes on from where it was. It may do so only when no frame was missed, no input was silent for longer
 than the host allows for it, and every input was read again before the first frame. In model time
 that frame follows the last one by one ordinary frame period, so the stop counts as no more than
-that. In every other case the host starts fresh. The counter rules that look for a gap in model time
-always start fresh after a stop. This paragraph is about fault rules and not about routines. It
-is a `reader` rule: no tool sees how a host restarts.
+that. In every other case the host starts fresh. A host that goes on from a saved engine state
+restores with it everything that it measures itself for the rule (hold times, run clocks, waits and
+earlier readings), saved at the same moment. If any of it is missing, comes from another moment, or
+the interruption was longer than the rule's limit for a gap, the host starts the rule fresh. The
+counter rules that look for a gap in model time always start fresh after a stop.
+
+Where a card or a playbook says that the host suspends a rule, its evaluation, its verdict or one of
+its outputs, the verdict is NO_EVAL for that time, and the rule starts fresh afterwards unless the
+card says that it runs on. If only one output is suspended, only that output is NO_EVAL. "Suspend"
+never means to stop feeding the rule and then to go on with the same state: the engine would count
+the pause into the delays, and a healthy unit could alarm.
+
+An alarm that was active when the host stopped judging is not repaired: the host shows it as "not
+judged since", with the time of the last verdict. It counts as cleared only when the rule was judged
+again and stayed quiet in one stretch for the time that it needs from a fresh start to an alarm, its
+windows and its delays together. Where the graph runs on while the verdict is hidden, only time with
+a shown verdict counts. If the host has to hide the verdict before that time is over, the time
+starts again: several short stretches prove nothing, because a faulty unit can read quiet in each of
+them. A card that needs another measure, such as days, states it. A new alarm in that time continues
+the old one and is not a second one. A person may close the alarm by hand, and the host records it
+as closed by hand, not as cleared. On a rule that is rarely judged that can be the only way.
+
+These three paragraphs are about fault rules and not about routines. They are `reader` rules: no
+tool sees how a host restarts or what it feeds.
 
 ## Vectors: `vectors.json`
 

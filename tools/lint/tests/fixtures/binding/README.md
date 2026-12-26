@@ -535,6 +535,17 @@ them. All 165 answer bodies are byte-identical (the baseline answer digest is st
 `91f12e39`), and so are the answers of the provided controls. The Engine now reads the frozen
 bytes as they are, so the lock of the requests without their empty table is gone.
 
+For #459, #460 and #346, which say when a host keeps a rule running and when it starts it fresh,
+where a healthy reset rests, and correct other texts, on 37 cards, the script reproduced every
+committed lock on base `89575790`. On the branch the `base` requests of AHU-0004, AHU-0031,
+AHU-0034, CHW-0001, CHW-0002, CHW-0003, CHW-0005, CHW-0006, CHW-0009, FCU-0001, FPB-0004, FPB-0005,
+HP-0002, HP-0004, HP-0005, HP-0006, HW-0001, HW-0002, HW-0004, HW-0006, HW-0008, HW-0012, HX-0001,
+PMP-0004, PMP-0006, RTU-0001, RTU-0002, RTU-0003, RTU-0006, RTU-0007, RTU-0008, RTU-0009, RTU-0011,
+TOWER-0002, TOWER-0003, VAV-0003 and VFD-0001 moved on `c` alone, and so did the 14 fan scenarios on
+AHU-0031, which cite its card. The 51 envelopes and the registry digest moved with them. Every other
+request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
+answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -639,8 +650,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `d0cc9d179ce4d0e8a55163acf4ff0d8b4cbf15a840bcc37935d48cd88d2d8dc6` |
-| 165 private answer envelopes | `ec71d3f4a07bfe17c67b06eece50eebcfd30005996ae9d4a8f537d826ad614a7` |
+| 165 complete requests, as frozen | `ab73ea4a7163be57138d6bfdc82a6c25f33f69ffecc60a0bd05086ced27036ed` |
+| 165 private answer envelopes | `c3b7c77b005e9b228c8dec5abaac6f15ba2785e547d30e951e9f503bc61b6acd` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

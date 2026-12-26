@@ -219,8 +219,9 @@ emissions rate (MOER) for those hours.
   a fixed-changeover test (`Toa > Tco + εt`). AHU-0017 ships DDB, a mirrored
   pair configured two ways is worse than either, and PNNL-27338 §3.4 gates on
   the differential comparison. The fixed Tco form is a source limitation, not
-  encoded; a unit that changes over only on a fixed temperature is out of
-  scope for this rule.
+  encoded. The rule judges a unit that changes over at a fixed outdoor
+  temperature too, but from `delta_min` above return air and not from the
+  unit's limit: an open damper between the two is not found.
 - `temp_deadband` ships at 1.0 °C, AHU-0017's value, not APAR's flat εt = 1.7 °C.
   Both lie below `delta_min`, so either gives the same verdicts, and `delta_min` is
   what clears the combined error of the two sensors. The deadband is kept for the
@@ -291,8 +292,11 @@ the band that neither rule judges goes lopsided.
 Only differential dry-bulb is supported: the graph carries the single
 `ddbPast` comparator, and verification covers that comparison. APAR Rule 9's
 fixed-changeover form (`Toa > Tco + εt`) is a source limitation, not encoded
-here; a unit that changes over only on a fixed temperature is out of scope
-for this rule.
+here. On a unit that changes over at a fixed outdoor temperature, an open
+damper between that limit and `delta_min` (6 °C) above return air is not
+found. An alarm there means that the limit lies more than 6 °C above the
+return air of that moment, or that the damper does not follow the limit. Both
+bring in air that is warmer than the return air while the unit cools.
 
 Do not deploy on a unit without a return-air path: a 100%-outdoor-air or
 makeup-air unit has its damper open by design and every conjunct will hold every

@@ -22,8 +22,8 @@ suppresses: []
 suppressed_by: []
 related: [HP-0001, HP-0003, HP-0007, HP-0008]
 playbooks: [heat-pump-faults]
-operating_states: "heating mode"
-preconditions: "The unit must be in heating mode with the compressor running — the reference's operating state, and outside it defrost_status carries no information this rule can read. The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL for the whole rule, its duration and mild-weather branches included, while yWindowValid is false. Clean defrost_status before the rule reads it: every off-to-on that a frame shows is a defrost, so a flag that drops out for a moment counts twice. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 5700 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 6000 s after a start at any other time without a snapshot, one inside the first sample period included (5700 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. defrost_status must be the unit's own defrost-active flag, framed faster than its shortest cycle; a defrost shorter than one frame interval is invisible to the counter."
+operating_states: "heating mode, as the controller commands it; a stop of the compressor is no gate"
+preconditions: "The controller must command heating mode; outside it defrost_status carries no information this rule can read. That is the only state of the unit that the host gates on. It reads the mode that the controller commands, never the reversing valve and never a mode that changes during a defrost, because each defrost would then close the gate. The end of a compressor run belongs to what this rule counts: the host keeps feeding the rule the live values and the counts and the alarm delay run on, because a rule that starts fresh at each run never completes its hour. While the compressor is off a quiet result is NO_EVAL. An alarm that ends only because the compressor stopped is 'not judged since', and cleared only after the rule has been judged without an alarm for 100 min in one run of the compressor; the minutes of several runs do not add up. When the controller leaves heating mode, the rule starts fresh once it commands heating again. The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL for the whole rule, its duration and mild-weather branches included, while yWindowValid is false. Clean defrost_status before the rule reads it: every off-to-on that a frame shows is a defrost, so a flag that drops out for a moment counts twice. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 5700 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 6000 s after a start at any other time, one inside the first sample period included (5700 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. defrost_status must be the unit's own defrost-active flag, framed faster than its shortest cycle; a defrost shorter than one frame interval is invisible to the counter."
 points:
   - Defrost_Status
   - Outside_Air_Temperature_Sensor
@@ -187,10 +187,12 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
 
 - **`comp_status` is dropped from the points list.** The reference's Required
   Points row lists it but its equation never uses it — all three branches read
-  `defrost_status` and `oat`. Compressor state is what makes the *operating
-  state* (heating mode) true, and operating states are declared in frontmatter
-  here rather than binding a point the graph ignores. Precedent: VAV-0001
-  drops `zone_airflow`, AHU-0029 drops `oat`.
+  `defrost_status` and `oat`. The operating state is the heating mode that
+  the controller commands, whether the compressor runs or not. Operating states
+  are declared in frontmatter here rather than binding a point the graph ignores,
+  and the host needs the compressor status only to hide a quiet result while the
+  compressor is off. Precedent: VAV-0001 drops `zone_airflow`, AHU-0029 drops
+  `oat`.
 - **`defrost_unnecessary_temp` has no default in the reference's tunables
   table** — the card names it in the equation and then lists only the other
   three. The 7.0 °C shipped here comes from the same document's remediation
