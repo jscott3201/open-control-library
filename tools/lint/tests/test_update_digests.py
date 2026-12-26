@@ -95,12 +95,14 @@ def small_library(root):
     index["bundles"] = [row for row in index["bundles"] if row["id"] in BUNDLES]
     (root / "registry.json").write_text(json.dumps(index))
     (root / ".gitignore").write_text("/target/\n__pycache__/\n")
-    git(root, "init", "--quiet")
+    git(root, "init", "--quiet", "--template=")
     # The stand-in names other content ids than the engine, so the first run moves all five.
     freeze(root)
     commit(root)
     digests.update(root, OCE, CONTRACT, write=True, allowed=BUNDLES)
     commit(root)
+    # Every test copies this folder, and most of its files are loose objects.
+    git(root, "repack", "-a", "-d", "--quiet")
 
 
 class UpdateDigests(unittest.TestCase):

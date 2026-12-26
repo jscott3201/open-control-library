@@ -613,7 +613,11 @@ and `points/ahu.points.json`, each named by that path and the SHA-256 below
 (#284). [#305](https://github.com/jscott3201/open-control-library/issues/305)
 confirmed `p` and `t` as a pressure difference, and the fixture records their
 [new answers](../../tools/lint/tests/fixtures/binding/README.md#re-freezes).
-The claims of `s` and `m` are those of the freeze.
+The claims of `s` and `m` are those of the freeze. The three digests below are
+those of [#338](https://github.com/jscott3201/open-control-library/pull/338).
+They are not kept up to date when one of the files changes: the current ones are
+in the request that [`binding_sites.py`](../../tools/lint/tests/binding_sites.py)
+builds.
 
 | Source | SHA-256 |
 | --- | --- |
