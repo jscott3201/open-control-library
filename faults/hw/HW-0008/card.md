@@ -24,8 +24,8 @@ suppresses: []
 suppressed_by: []
 related: [HW-0006, HW-0010, CHW-0002, AHU-0023]
 playbooks: [missing-reset, hot-water-plant-faults, hydronic-dp-hws-reset]
-operating_states: "Heating season — boiler plant enabled and serving the loop for the bulk of the evaluation window"
-preconditions: "hws_temp_sp must be the active setpoint the boilers track — the plant controller's live value, not a design figure in a schedule table or a boiler's local panel setting that the BAS overrides. On a multi-boiler plant bind the plant-level setpoint; an individual boiler's leaving-water setpoint is set by staging logic and reads flat while the plant resets. oat must be a trustworthy outdoor reading: the whole evaluability test rests on it, and the same sensor that HW-0003's diagnosis 5 warns about (in the sun, above a warm roof, or dead at its last value) feeds this rule too. A plant that must hold a fixed supply temperature for a domestic hot water load has a legitimate reason to keep the setpoint flat — Legionella control sets a floor no reset may cross — and combined heating/DHW plants must either be excluded, be bound to a heating-only boiler where the plant has one, or be gated host-side on the DHW load. The plant must be running for most of the window; a boiler off for the season holds the setpoint still for reasons this rule cannot see. Evaluability is signalled in-rule by yOatVaried: when it is false the verdict is NO_EVAL, not healthy."
+operating_states: "Heating season — boiler plant enabled and serving the loop, for 5 h or more on at least 4 of the last 8 calendar days"
+preconditions: "hws_temp_sp must be the active setpoint the boilers track — the plant controller's live value, not a design figure in a schedule table or a boiler's local panel setting that the BAS overrides. On a multi-boiler plant bind the plant-level setpoint; an individual boiler's leaving-water setpoint is set by staging logic and reads flat while the plant resets. oat must be a trustworthy outdoor reading: the whole evaluability test rests on it, and the same sensor that HW-0003's diagnosis 5 warns about (in the sun, above a warm roof, or dead at its last value) feeds this rule too. A plant that must hold a fixed supply temperature for a domestic hot water load has a legitimate reason to keep the setpoint flat — Legionella control sets a floor no reset may cross — and combined heating/DHW plants must either be excluded, be bound to a heating-only boiler where the plant has one, or be gated host-side on the DHW load. The plant must have run for 5 h or more on at least 4 of the last 8 calendar days, today included; with fewer such days the verdict is NO_EVAL. While the plant is stopped, and after its start until it has settled, the verdict is NO_EVAL too, but the graph runs on, and a stop within the heating season does not start the rule fresh: it needs 8 days, and a plant that stops at night would otherwise never be judged. During all that time the host feeds both inputs their last settled values from before the stop, because with live values the weather of the night would count although no reset could follow it, and a setpoint that goes to another value in each stop would hide the fault. The stop begins with the command to shut down: a reading that is already falling must not reach the rule. The settling time is the site's own value and covers the longest normal start of the plant. A settling time that is too short can give false alarms or hide the fault. An alarm that was active at the stop is 'not judged since', never cleared. A boiler off for the season holds the setpoint still for reasons this rule cannot see; the rule starts fresh with the next season. Evaluability is signalled in-rule by yOatVaried: when it is false the verdict is NO_EVAL, not healthy."
 points:
   - Leaving_Hot_Water_Temperature_Setpoint
   - Outside_Air_Temperature_Sensor
@@ -259,20 +259,20 @@ the two flat setpoints do not prove a common cause.
 Confirm weather-based heating reset. Bind `hws_temp_sp` to the live setpoint
 the plant tracks (the plant-level target on a staged plant), and `oat` to a
 qualified outdoor sensor. Record the evidence of plant enable and service to
-the heating loop, its freshness limit, and the minimum fraction of the full
-`evaluation_window` for which that service must be proven to count as running
-for most of the window. An unspecified criterion, request-driven reset,
+the heating loop, its freshness limit, and the time that the plant needs to
+settle after its longest normal start. Service counts by the days in the
+conditions above. An unspecified settling time, request-driven reset,
 off-season operation or a DHW load holding the setpoint fixed yields NO_EVAL.
 
-Report FAULT/OK from `yFault` only with heating service proven now, a full
-window meeting that criterion and `yOatVaried` true; otherwise report NO_EVAL.
-During a brief known plant stop, count no service time. Fresh setpoint and OAT
-still drive the sampled references, dwell and alarm delay on the original
-clock. Resume from that state when service returns if the window still
-qualifies. Loss of qualifying coverage, season or reset applicability,
-unknown service, invalid inputs or rebinding discards history. Prime a new
-full window from valid observations; neither carried-forward inputs nor the
-initial true `yOatVaried` establishes readiness.
+Report FAULT/OK from `yFault` only with heating service proven now and settled,
+enough such days and `yOatVaried` true; otherwise report NO_EVAL.
+During a known plant stop, count no service time. The last settled setpoint
+and OAT from before the stop drive the sampled references, dwell and alarm
+delay on the original clock until the plant has settled again. Too few such
+days hide the verdict and discard nothing. Loss of season or reset
+applicability, unknown service, invalid inputs or rebinding discards history.
+Prime a new full window from the first settled observations; the initial true
+`yOatVaried` does not establish readiness.
 
 Planned host cases ([#169](https://github.com/jscott3201/open-control-library/issues/169)):
 weather versus request/DHW operation, short stop across a sample tick versus
