@@ -1,6 +1,7 @@
 ---
 section: Changed
 ---
-- **Rule behaviour:** AHU-0016 and AHU-0025 no longer find a fault behind a drying mode that a
-  failed humidity sensor holds on, behind freeze protection that stays on with the fan running, or,
-  where that cannot be read, behind an outdoor sensor that failed low (#365).
+- **Rule behaviour:** Not found while a failed humidity sensor holds a drying mode on: AHU-0016 and
+  AHU-0025. While freeze protection stays on with the fan running: AHU-0016 and the cooling half of
+  AHU-0025. While an outdoor sensor has failed low and freeze protection cannot be read: AHU-0016
+  (#365).

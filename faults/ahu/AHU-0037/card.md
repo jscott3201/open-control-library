@@ -265,13 +265,13 @@ for those hours.
 ## Notes
 
 AHU-0021, AHU-0030 and this rule look for excess outdoor air, and all three are judged
-only while outdoor and return air are far enough apart. AHU-0021 and AHU-0030 infer
-the fraction from `(mat − rat) / (oat − rat)`, AHU-0030 only while the unit heats.
-This rule reads the damper command, and speaks only where outdoor air is the warmer of
-the two. There both forms can evaluate, but a high command alone does not establish
-excess measured fraction: PNNL-27338 §3.5 runs the raw damper test beside its OAF
-check against the same 30% line and reports both causes when both trip. In genuine
-free-cooling weather this rule is silent by construction.
+only while outdoor and return air are far enough apart. AHU-0021 and AHU-0030 infer the
+fraction from `(mat − rat) / (oat − rat)`, AHU-0030 only while the unit heats. This rule
+reads the damper command, and speaks only where outdoor air is the warmer of the two.
+There AHU-0021 can evaluate too, but AHU-0030 needs heating on, and a high command alone
+does not establish excess measured fraction: PNNL-27338 §3.5 runs the raw damper test
+beside its OAF check against the same 30% line and reports both causes when both trip.
+In genuine free-cooling weather this rule is silent by construction.
 
 The difference gate costs coverage. A damper left open in outdoor air that is warmer
 than return air by less than the margin is judged by none of these rules, although that

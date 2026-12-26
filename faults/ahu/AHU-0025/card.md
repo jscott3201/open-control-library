@@ -23,7 +23,7 @@ suppressed_by: []
 related: [AHU-0016]
 playbooks: [simultaneous-hc]
 operating_states: "all (fan running)"
-preconditions: "Supply fan proven running — a coil lockout only matters while the unit moves air. The OAT reading must be trustworthy: a biased outdoor sensor produces this exact signature with no lockout defect present (diagnosis 4), so hosts should gate on OAT data quality. The states that AHU-0016 leaves out are left out here too, decided for each state in the same order, but each blocks only the half that it can affect. Freeze protection blocks the cooling half only, because it can open the cooling valve in cold weather, while the heating half judges warm weather. Where it cannot be read, the limit, the hold time and the rule for a protection that stays on until somebody resets it are those of AHU-0016. Reheat to dry the air blocks both halves while it is active. Reheat to dry the air that cannot be read blocks both halves throughout. Valve exercise blocks both halves while it is active, and throughout where it has neither a status nor a schedule. A commissioning test blocks both halves where the people who run it log it; a missing log does not block the rule. The host must not infer any of these states from the valve commands. The cooling half also needs an airside economizer in service: without one, the cooling coil is the only way to cool a core zone in cold weather. While the unit has no airside economizer, while the site has switched it off, or while this is not known, the verdict is NO_EVAL whenever OAT is below cooling_lockout_temp. A unit that takes in outdoor air only is the exception and stays judged there, because the air it moves is already cold. The heating half does not need an economizer and stays judged. A unit that by design heats its supply air to a neutral temperature needs heating_lockout_temp raised to that temperature first: at the default of 18 °C a healthy one that heats at 19 °C outdoors alarms after 30 minutes. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Supply fan proven running — a coil lockout only matters while the unit moves air. The OAT reading must be trustworthy: a biased outdoor sensor produces this exact signature with no lockout defect present (diagnosis 4), so hosts should gate on OAT data quality. The states that AHU-0016 leaves out are left out here too, decided for each state in the same order, but each blocks only the half that it can affect. Freeze protection blocks the cooling half only. Where it cannot be read, the limit, the hold time, the rule for gaps in the outdoor readings and the rule for a protection that stays on until somebody resets it are those of AHU-0016. Reheat to dry the air blocks both halves while it is active. Reheat to dry the air that cannot be read blocks both halves throughout. Valve exercise blocks both halves while it is active, and throughout where it has neither a status nor a schedule. A commissioning test blocks both halves where the people who run it log it; a missing log does not block the rule. The host must not infer any of these states from the valve commands. The cooling half also needs an airside economizer in service. While the unit has no airside economizer, while the site has switched it off, or while this is not known, the verdict is NO_EVAL whenever OAT is below cooling_lockout_temp. A unit that takes in outdoor air only is the exception and stays judged there. The heating half does not need an economizer and stays judged. A unit that by design heats its supply air to a neutral temperature needs heating_lockout_temp raised to that temperature first. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Valve_Position_Command__Heating_Valve
   - Valve_Position_Command__Cooling_Valve
@@ -158,9 +158,16 @@ electricity (MOER). Convert only the host-validated fuel/kWh change above.
   encoded in the block graph, as in AHU-0016. The reference asks for a running fan
   and a trustworthy OAT. The excluded states and the economizer are library
   additions ([#365](https://github.com/jscott3201/open-control-library/issues/365)):
-  without them a unit that works as designed alarms after 30 minutes. The heating half
-  is judged during freeze protection, so a heating valve that a protection still holds
-  open at 25 °C outdoors alarms, as it should.
+  without them a unit that works as designed alarms after 30 minutes.
+- Freeze protection blocks the cooling half only: it can open the cooling valve in cold
+  weather, and the heating half judges warm weather. A heating valve that a protection
+  still holds open at 25 °C outdoors therefore alarms, as it should.
+- The cooling half needs an economizer, because without one the cooling coil is the only
+  way to cool a core zone in cold weather. A unit that takes in outdoor air only stays
+  judged there, because the air it moves is already cold.
+- A unit that heats its supply air to a neutral temperature by design does not fit the
+  default `heating_lockout_temp` of 18 °C: a healthy one that heats at 19 °C outdoors
+  alarms after 30 minutes.
 - `persist.delayOnInit = true` (Modelica/CDL default is `false`), the library's
   standing choice: a violation already present at load still waits out the full
   30 minutes instead of alarming on the first tick after a controller restart.
@@ -199,7 +206,9 @@ rule can give a verdict on the unit at all.
   the whole rule stays silent on this unit for good.
 - Cooling half: freeze protection is not on the unit, or a point reports it, or the site
   enters the limit and the hold time of AHU-0016. One that stays on until somebody resets
-  it while the fan runs needs the point.
+  it while the fan runs needs the point. The rule for missing outdoor readings is that of
+  AHU-0016. OAT is also an input of this graph, so here each lost reading restarts the 30
+  minutes as well.
 - Cooling half: whether the unit has an airside economizer, or takes in outdoor air only.
   An economizer is in service unless the site has switched it off, for repair or by
   design. A cooling coil served by a waterside economizer does not count as one.

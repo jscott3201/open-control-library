@@ -1,8 +1,9 @@
 ---
 section: Migration notes
 ---
-- **AHU-0016:** enter for each unit whether it has freeze protection, reheat to dry the air and
-  valve exercise, and which point or schedule shows each one. Freeze protection without a point
-  needs the site's own outdoor limit and hold time. Prove the supply fan. Without one of these facts
-  report NO_EVAL and show which is missing. Unbind the rule from a unit with a hot and a cold deck.
-  If you do nothing, healthy units keep alarming in these states (#365).
+- **AHU-0016:** enter whether each unit has freeze protection, reheat to dry the air and valve
+  exercise, and the point or schedule that shows each. Without a point, freeze protection needs the
+  site's limit and hold time and an outdoor reading, which is new for this rule; one that latches
+  with the fan running needs a point. If a fact is missing, report NO_EVAL throughout. Prove the
+  fan. Unbind units with a hot and a cold deck. If you do nothing, healthy units keep alarming
+  (#365).
