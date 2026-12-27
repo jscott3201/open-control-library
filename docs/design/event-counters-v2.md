@@ -756,8 +756,8 @@ hour".
   bursts sets the limit one lower.
 - **The cards** say that the count runs over 53 min 20 s, so that a late reading cannot push it past
   the hour. They give the table's figures, and say that up to 2N starts in an hour can read clear and
-  what a site does about it. The migration note does too. `yClear` promises what it promises on every rule, over W
-  ([exactness](#exactness-of-yclear)).
+  what a site does about it. The migration note does too. `yClear` promises what it promises on every
+  rule, over W ([exactness](#exactness-of-yclear)).
 - **Vectors.** Quiet: the repeating case of
   [#390](https://github.com/jscott3201/open-control-library/issues/390), and starts at 482, 602, 722,
   4083, 4203 and 4323 s (PMP-0004 also 842 and 4443 s) with readings at 60 k + 1 s and frames at 60 k
