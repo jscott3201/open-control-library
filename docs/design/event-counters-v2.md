@@ -9,7 +9,8 @@ is [engine #1239](https://github.com/jscott3201/open-control-engine/issues/1239)
 review](https://github.com/jscott3201/open-control-library/pull/286#issuecomment-8045547513) tried
 to break the counter and could not. Its ten findings, and the
 [correction](https://github.com/jscott3201/open-control-library/pull/286#issuecomment-8045752208) of
-the same day, are worked into this text.
+the same day, are worked into this text. On 2026-12-27 CHW-0009 and PMP-0004 got an [alarm
+delay](#the-alarm-delay-of-chw-0009-and-pmp-0004).
 
 This note specifies the counter and the continuity input, states what each output guarantees, and
 records the measurements behind it. It changes no bundle, card, vector or tool; the [build
@@ -575,7 +576,8 @@ a real alarm read clear at 225 s, 4 to 6 % at 300 s and 29 to 31 % at 450 s. The
 1.1 %, 8.0 % and 29.5 %. With five modes in turn the shares are 0 %, 0.2 % and 3.8 %. In every plant
 the step comes above the longest gap.
 
-All eight rules at their own longest gap, 3 % of polls lost, NO_EVAL / found:
+All eight rules at their own longest gap, 3 % of polls lost, NO_EVAL / found. CHW-0009 and PMP-0004
+ran without their alarm delay, which this note did not have yet:
 
 | Rule | Longest gap (s) | 60 s, each poll read by its own frame | 60 s polls and 60 s frames, separate timers | 30 s polls and 60 s frames, separate timers |
 |---|---:|---:|---:|---:|
@@ -686,11 +688,14 @@ Counted on the scratch graphs, which validate at `ENGINE_PIN`:
 | HP-0002 | 4 | 8 | 1800 | 40 | 87 |
 | AHU-0004 | 7 | 10 | 3600 | 36 | 95 |
 | FCU-0001 | 7 | 10 | 3600 | 45 | 96 |
-| CHW-0009 | 3 | 8 | 0 | 81 | 78 |
-| PMP-0004 | 4 | 8 | 0 | 81 | 78 |
+| CHW-0009 | 3 | 8 | 300 | 81 | 80 |
+| PMP-0004 | 4 | 8 | 300 | 81 | 80 |
 | RTU-0001 | 6 | 8 | 900 | 83 | 80 |
 | TOWER-0003 | 5 | 8 | 900 | 83 | 80 |
 | HW-0001 | 4 | 8 | 900 | 35 | 80 |
+
+CHW-0009 and PMP-0004 were counted without a delay, at 78 blocks. The two blocks of the delay are
+added here.
 
 - **Growth.** 7 blocks and one timer of 5 state words for each step of N_max, whatever the clock.
   Today's register grows with W/Ts.
@@ -708,6 +713,40 @@ Counted on the scratch graphs, which validate at `ENGINE_PIN`:
 - **The limit**, up to N_max. Its unit becomes `1`, "events in the window". "Per hour" is wrong once
   a site can change W.
 - **Nothing else.** No sample period, tick band or host clock condition.
+
+### The alarm delay of CHW-0009 and PMP-0004
+
+These two rules have no alarm delay today. In the new counter they need one: a start is dated by
+the frame that shows it, so a start that is read late stays in the window for too long. Equipment
+that repeats its starts almost exactly each hour, and never has more than N in any hour, then shows
+N + 1 for a short time. In a model of the ring CHW-0009 alarmed on 3 frames and PMP-0004 on 4. The
+other six rules stayed quiet, because their delay is longer.
+
+**Both rules get P = 300 s, a parameter of the card.** The planning project decided it on 2026-12-27.
+Both get a new content id in step 5 anyway.
+
+- **Why it is enough.** The count is too high for less than one gap plus one frame period. That is
+  285 s for CHW-0009 and 240 s for PMP-0004 with frames at most 60 s apart. A start can only be seen
+  after a reading that shows the machine off, so two late starts do not join into one longer time
+  (argued). In 54,000 random runs of each rule in the model, with polls and frames on separate
+  timers, the count was too high for at most 220 s and 175 s, and no run alarmed.
+- **Its lower limit** is the longest gap in force plus one frame period, rule 7 of the
+  [ranges](#what-schema-and-the-dictionaries-need-step-4). The gap alone is not enough: in the model
+  CHW-0009 with frames 112 s apart and a gap of 225 s was too high for 318 s, and alarmed.
+- **The price.** N + 1 starts must stay in the window for the whole delay. So steady cycling only just
+  above the limit stays quiet: the alarm needs starts less than (W - P) / N apart. This is accepted,
+  because the limits are placeholders that the site sets. Both cards and the migration note say it.
+
+  | Rule | Alarm today: starts closer than | With the delay | Starts an hour |
+  |---|---:|---:|---:|
+  | CHW-0009 | 20 min | 18 min 20 s | about 3.3 |
+  | PMP-0004 | 15 min | 13 min 45 s | about 4.4 |
+
+- **The first clear** waits W + P = 3900 s. This counter has no sample step to add.
+- **Vectors.** The repeating case of
+  [#390](https://github.com/jscott3201/open-control-library/issues/390) stays quiet. Steady starts
+  every 17 min (CHW-0009) and 13 min (PMP-0004) alarm; every 19 min and 14 min 30 s they stay quiet.
+  The figures agree with the model of the ring. If the graph shows others, they are corrected here.
 
 ### Breaking changes
 
@@ -744,7 +783,7 @@ All eight rules in one identity break, with the output pair, as #285 orders:
   |---|---|---|---|
   | The limit N | 1 | N_max: 8 starts, 10 changes | The ring holds N_max + 1 ages. |
   | W | 360 (N + 1) s for starts, 180 (N + 1) s for changes, with N at its default: CHW-0009, AHU-0004, FCU-0001 1440 s; HP-0002, HW-0001, PMP-0004 1800 s; TOWER-0003 2160 s; RTU-0001 2520 s | 7200 s | The longest gap stays at 90 s or more. In HP-0002 no uncounted delay is above W. Ages below 8192 s are exact. |
-  | P, in the six rules with a delay | the default longest gap: 128 to 225 s | 3600 s | One event dated a reading late raises no alarm by itself. The first clear waits W + P. |
+  | P | the default longest gap: 128 to 225 s | 3600 s | One event dated a reading late raises no alarm by itself, with rule 7 below. The first clear waits W + P. |
   | HP-0002's `max_defrost_duration` | 180 s, its default longest gap | 1800 s | One lost poll does not make a defrost overlong by itself. It is an uncounted delay, so it stays at or below the `min` of W. |
 
   The ranges hold for one parameter at a time. These rules hold for every combination, and the card
@@ -765,6 +804,9 @@ All eight rules in one identity break, with the output pair, as #285 orders:
      more than 90 s, so a lost poll can still cost the verdict there.
   6. The limit counts events in W. A site that changes W changes the limit too, or the allowed rate
      moves. Where the scaled limit would pass N_max, W cannot be that long.
+  7. P is at least the gap in force plus one frame period. An event is dated by the frame that shows
+     it, and that frame can come one period after the reading. At 300 s CHW-0009 needs frames at most
+     75 s apart, and PMP-0004 at most 120 s.
 
   **Why rule 1 does not let the gap grow** (the same model): at W = 7200 s, with a gap that grew and
   P at its `min`, one event dated late raised a false alarm in 30 to 40 of 40 runs at limits 4, 6
@@ -826,7 +868,7 @@ separate timers. 30 s polls with 60 s frames do not help: 92 % and 72 %. Step 6 
   the review's OpenModelica run agrees.
 - **Block-wise hold (slice 12).** Unchanged: `TimerAccumulating.u` is a constant.
 - **Internal time events between frames (#1167) change `yFault` and `yClear` at some frames, in the
-  six rules with a delay.** The count and `High` at a frame stay the same. But a slot expires
+  all eight rules.** The count and `High` at a frame stay the same. But a slot expires
   between two frames. If the next event shows at the next frame, no frame sees the count dip. The
   persistence delay does see it, once the expiry is evaluated at its own instant, and starts again.
   Delays that feed other delays mature at their own instants too.
@@ -838,9 +880,9 @@ separate timers. 30 s polls with 60 s frames do not help: 92 % and 72 %. Step 6 
     differs on 0 of 115,296 frames at 60 and 180 s, 1,337 of 53,472 at 97 s, 1,358 of 86,448 at 60 s
     with ±30 % jitter, 110 of 83,908 at 60 s with 3 % lost, and 558 of 50,928 with event-driven
     frames. So on a regular clock nothing changes when W and P are multiples of the period. CHW-0009
-    and PMP-0004 have no delay and never change.
-  - **Consequence.** HP-0002, HW-0001, TOWER-0003, RTU-0001, AHU-0004 and FCU-0001 say so on their
-    cards. The 905 s case becomes a fixture. The pin advance that brings #1167 plans a re-bless. The
+    and PMP-0004 ran without a delay here and never changed. With their delay they can change like
+    the others (argued).
+  - **Consequence.** All eight rules say so on their cards. The 905 s case becomes a fixture. The pin advance that brings #1167 plans a re-bless. The
     ring itself does not change.
 - **The re-anchor call (#1167).** The host reports it, and the input is false at the next frame.
   Reset does not depend on whether elapsed-time blocks pause across it.
@@ -873,9 +915,15 @@ The order of #285. Each step is one pull request unless stated.
    - Cards: the longest gap and what a site may change, the recommended poll and frame periods (30 s
      polls with frames at most 60 s apart on separate timers, for HP-0002, HW-0001, PMP-0004,
      TOWER-0003 and RTU-0001), the condition under which `yClear` is exact, the window's ends, W and
-     P with their ranges and the six rules for every combination, what `yCount` is, and the effect
-     of #1167 on the six rules with a delay.
+     P with their ranges and the seven rules for every combination, what `yCount` is, and the effect
+     of #1167.
+   - CHW-0009 and PMP-0004: the [alarm delay](#the-alarm-delay-of-chw-0009-and-pmp-0004), with its
+     price on both cards and in the migration note, and its vectors.
    - Vectors at 60 s with start-up at W + P, and the witnesses of step 4.
+   - The cases in which today's graphs alarm on equipment that is never above the limit, kept as
+     replays: [#389](https://github.com/jscott3201/open-control-library/issues/389) for the change
+     counters and [#390](https://github.com/jscott3201/open-control-library/issues/390) for the start
+     counters. The new counter stays quiet on them.
    - Fragments: identity and migration.
    - HP-0002 moves as it is, with one count. Its three separate conditions are
      [#372](https://github.com/jscott3201/open-control-library/issues/372), which follows this step
@@ -918,6 +966,10 @@ The order of #285. Each step is one pull request unless stated.
    the limit, a gap just beyond it, a restart on a kept engine, an event lost inside an accepted
    gap, and jitter that stays inside the gap.
 
+**Settled by the planning project**, 2026-12-27: the [alarm
+delay](#the-alarm-delay-of-chw-0009-and-pmp-0004) of 300 s for CHW-0009 and PMP-0004, and the
+replays of the cases on #389 and #390.
+
 **The lead's:** block names and the writer's interface, the mutant list, the witness re-expression,
 the name of the card field for the longest gap, and the sub-issue split.
 
@@ -929,6 +981,7 @@ the name of the card field for the longest gap, and the sub-issue split.
   pin is 1.25.1 until engine #1187.
 - Behaviour under event iteration and between-frame events was not run in the Engine. The
   OpenModelica run and the held frames above stand in for it. Block-wise hold is argued.
+- The alarm delay of CHW-0009 and PMP-0004 was checked in a model of the ring, not in a graph.
 - The mutants of step 3 and the hunting rules' amplitude lanes were not built. The parameter ranges
   were checked in a model of the ring, not in the Engine.
 - The class `oco:Observation_Continuity` and the `provided` table are not released.
