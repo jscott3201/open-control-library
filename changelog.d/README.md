@@ -75,23 +75,37 @@ needs no entry. An added ID is only listed. These two forms count:
   ids. No rule changes its logic (#N).
 ```
 
-- **Start with the IDs,** each one in full, joined by commas and "and". An ID
-  later in the text, a range ("AHU-0017 to AHU-0022") and a family do not
-  count. Use more fragments for a long list.
+- **Start with the IDs,** each one in full, joined by commas and "and". The
+  marker says that content IDs move, and the entry counts for the IDs that it
+  starts with. Nothing after them is read: an ID later in the text does not
+  count, and no wording takes back an ID of the list. So leave out a rule whose
+  ID stays. A range ("AHU-0017 to AHU-0022") and a family do not count. Use more
+  fragments for a long list.
 - **For an engine pin, one entry covers every ID that moves with the engine
   alone.** It gives the old pin, the new pin and the number of IDs that moved,
-  without those that were added or removed. A rule whose own graph or parameters
-  changed too needs an entry of its own: the gate compares the statements of
-  `graph.oce`, without records and comments.
+  without those that were added or removed. When it is missing or wrong, the gate
+  prints the right line. A rule whose own graph or parameters changed too needs
+  an entry of its own: the gate compares the text of `graph.oce`, without records
+  and comments.
 - **The entry is new in the same pull request.** One that was there before does
-  not count for a second move, not even after an edit. Leave it and add a
-  fragment.
+  not count for a second move, not even after an edit, whatever it cites then.
+  Leave it and add a fragment.
+- **The release notes will have it.** An entry in a comment, in a code block, in a
+  fragment that `scripts/changelog.py` refuses or leaves out, or in the section
+  of a version that is released does not count.
 
 `python3 tools/lint/content_id_moves.py` lists what moved, in the gate's
-environment (`target/gate-venv/bin/python3`). Its second table compares with the
-last release tag. Every ID in it needs an entry since that tag, in a fragment or
-in `CHANGELOG.md`, and the release notes take their table of content IDs from it.
-Correct an entry that it lists because the ID did not move since the tag.
+environment (`target/gate-venv/bin/python3`). Its second part compares with the
+last release tag, and the release notes take their table of content IDs from it.
+Every ID in that table needs an entry since the tag, in a fragment or in
+`CHANGELOG.md`:
+
+- Correct an entry that the second part lists because the ID did not move since
+  the tag.
+- Each pull request that moved IDs with the engine pin alone needs its own entry
+  for the pin, so do not merge two of them into one.
+- An edit of a graph can move no ID, such as another order of its lines. When the
+  engine pin moves that ID later, the rule needs an entry of its own there.
 
 The gate proves that a move was named, not that it was right. The review judges
 the change.

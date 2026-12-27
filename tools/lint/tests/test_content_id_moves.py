@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -14,6 +15,15 @@ from unittest import mock
 from scripts import changelog
 from tools.lint import content_id_moves as moves
 
+# Without the settings of the machine: signing or a hook set there would break the small library.
+GIT_ENV = {
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_AUTHOR_NAME": "Test",
+    "GIT_AUTHOR_EMAIL": "test@example.invalid",
+    "GIT_COMMITTER_NAME": "Test",
+    "GIT_COMMITTER_EMAIL": "test@example.invalid",
+}
 UPSTREAM = f"refs/remotes/{moves.trees.UPSTREAM}"
 PINS = ["a1" * 20, "b2" * 20, "c3" * 20]
 # The id of the first routine is the start of the id of the second.
@@ -28,7 +38,7 @@ BUNDLES = {
 GRAPH = """\
 sequence {name}
 derived_from none
-in Zone_Air_Temperature_Sensor : Real @record("OCE-Point","1","application/json","{{}}")
+in Zone_Air_Temperature_Sensor : Real @unit degC @max 40 @record("OCE-Point","1","application/json","{{}}")
 out yFault : Boolean @record("OCL-Output","1","text/plain","An alarm")
 block limit = CDL.Reals.GreaterThreshold(t = 1.0)
 Zone_Air_Temperature_Sensor -> limit.u
@@ -50,6 +60,11 @@ Entries are fragments in `changelog.d/`.
 """
 
 
+OWN_ENTRY = (
+    "the graph is not the same either, so an entry for the engine pin does not cover it"
+)
+
+
 class Library:
     """One clone. Every test gets its own, on a branch that starts at `origin/development`."""
 
@@ -57,9 +72,8 @@ class Library:
         self.root = root
 
     def git(self, *arguments):
-        identity = ("-c", "user.name=test", "-c", "user.email=test@example.invalid")
         result = subprocess.run(
-            ["git", *identity, *arguments],
+            ["git", *arguments],
             cwd=self.root,
             check=True,
             capture_output=True,
@@ -143,6 +157,17 @@ class Library:
         path.write_text(f"---\nsection: Changed\n---\n{marker} {text}\n  (#{issue}).\n")
         changelog.parse_fragment(path)
 
+    def drop(self, name):
+        (self.root / f"changelog.d/{name}.md").unlink()
+
+    def insert(self, before, text):
+        """Lines in the changelog, above the only line that starts with `before`."""
+        path = self.root / "CHANGELOG.md"
+        above, line, below = path.read_text().partition(f"\n{before}")
+        if not line or f"\n{before}" in below:
+            raise AssertionError(before)
+        path.write_text(f"{above}\n{text}\n{line}{below}")
+
     def pin_entry(self, count, old=PINS[0][:8], new=PINS[1][:8], name="30-pin"):
         text = f"Engine pin `{old}` to `{new}` moves {count} content ids."
         self.entry(f"{text} No rule changes", name)
@@ -169,6 +194,7 @@ def small_library(root):
 class ContentIdMoves(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.enterClassContext(mock.patch.dict(os.environ, GIT_ENV))
         temporary = TemporaryDirectory()
         cls.addClassCleanup(temporary.cleanup)
         cls.elsewhere = Path(temporary.name)
@@ -241,9 +267,22 @@ class ThisChange(ContentIdMoves):
         )
         for _ in ("not committed", "committed"):
             change, release = self.assert_passes()
-            self.assertIn(row, change)
             self.assertIn(row, release)
+            # One table is enough: no other id moved since the tag.
+            self.assertNotIn("| `AHU-0002`", change)
+            self.assertIn("The table below has every move", change)
             self.library.commit()
+
+    def test_each_comparison_has_its_table_when_they_differ(self):
+        self.library.move("AHU-0002")
+        self.library.entry("AHU-0002 has another limit")
+        self.library.land()
+        self.library.move("HW-0001")
+        self.library.entry("HW-0001 has another limit", "21-change")
+        change, release = self.assert_passes()
+        self.assertEqual(re.findall(r"^\| `(\S+)`", change, re.MULTILINE), ["HW-0001"])
+        rows = re.findall(r"^\| `(\S+)`", release, re.MULTILINE)
+        self.assertEqual(rows, ["AHU-0002", "HW-0001"])
 
     def test_a_move_without_an_entry_fails(self):
         self.library.move("AHU-0002")
@@ -256,6 +295,26 @@ class ThisChange(ContentIdMoves):
         self.library.entry("AHU-0002 and HW-0001 have another limit")
         self.assert_unnamed("AHU-0003")
 
+    def test_an_id_later_in_the_text_of_an_entry_does_not_count(self):
+        self.library.move("AHU-0002", "HW-0001")
+        why = (
+            "names it later in its text, but an id must stand at the start of the entry"
+        )
+        for text in (
+            "AHU-0002 waits longer, and so does HW-0001",
+            "AHU-0002 waits longer. HW-0001 does not move",
+        ):
+            with self.subTest(text):
+                self.library.entry(text)
+                self.assert_unnamed("HW-0001", why=f"20-change.md, line 4 {why}")
+        self.library.entry("AHU-0002 and HW-0001 wait longer")
+        self.assert_passes()
+
+    def test_an_example_in_the_readme_does_not_count(self):
+        self.library.move("HW-0001")
+        self.library.edit("changelog.d/README.md", "AHU-0002", "HW-0001")
+        self.assert_unnamed("HW-0001", why="`HW-0001`: no new entry names it")
+
     def test_another_marker_does_not_count(self):
         self.library.move("AHU-0002")
         for marker in ("- **Rule behaviour:**", "- **Breaking (format):**", "-"):
@@ -263,18 +322,13 @@ class ThisChange(ContentIdMoves):
                 self.library.entry("AHU-0002 has another limit", marker=marker)
                 self.assert_unnamed("AHU-0002")
 
-    def test_an_example_in_a_code_block_does_not_count(self):
-        self.library.move("AHU-0002")
-        example = f"\n```\n{moves.MARKER} AHU-0002 waits (#20).\n```\n\n## [Unre"
-        self.library.edit("CHANGELOG.md", r"\n## \[Unre", example)
-        self.assert_unnamed("AHU-0002")
-
     def test_a_removed_bundle_needs_an_entry(self):
         self.library.remove("AHU-0003")
         self.assert_unnamed("AHU-0003")
         self.library.entry("AHU-0003 retires")
-        change, _ = self.assert_passes()
-        self.assertIn("| `AHU-0003` | `oce:canon1:AHU-0003` | none | removed |", change)
+        _, release = self.assert_passes()
+        row = "| `AHU-0003` | `oce:canon1:AHU-0003` | none | removed |"
+        self.assertIn(row, release)
 
     def test_a_bundle_that_becomes_a_draft_loses_its_id(self):
         self.library.write("AHU-0003", None)
@@ -287,10 +341,9 @@ class ThisChange(ContentIdMoves):
         self.library.git("tag", "v0.2.0")
         self.library.commit()
         self.library.add("AHU-0003")
-        change, _ = self.assert_passes()
-        self.assertIn(
-            "| `AHU-0003` | none | `oce:canon1:AHU-0003` | new | needs none |", change
-        )
+        _, release = self.assert_passes()
+        row = "| `AHU-0003` | none | `oce:canon1:AHU-0003` | new | needs none |"
+        self.assertIn(row, release)
         self.library.entry("AHU-0003 is new", "21-new")
         for part in self.assert_passes():
             self.assertIn("- `AHU-0003` (changelog.d/21-new.md, line 4)", part)
@@ -327,17 +380,35 @@ class AnOldEntry(ContentIdMoves):
         self.library.move("AHU-0002", to="3.0")
 
     def test_does_not_count(self):
-        self.assert_unnamed("AHU-0002", why="its only entry was there in the merge")
+        why = (
+            "20-change.md, line 4 names it, but that entry was there in the merge base"
+        )
+        self.assert_unnamed("AHU-0002", why=why)
         self.library.entry("AHU-0002 has a third limit", "21-change")
         self.assert_passes()
 
     def test_does_not_count_after_an_edit(self):
         self.library.entry("AHU-0002 has another, better limit")
         self.assert_unnamed("AHU-0002")
+        # Nor when it cites another issue now.
+        name = "changelog.d/20-change.md"
+        self.library.edit(name, r"\(#20\)", "(#20), and waits longer (#31)")
+        self.assert_unnamed("AHU-0002", why="an edit does not make it new")
         # Nor in another file, or with other line breaks.
-        (self.library.root / "changelog.d/20-change.md").unlink()
+        self.library.drop("20-change")
         self.library.entry("AHU-0002 has another,\n  better limit", "20-limit")
         self.assert_unnamed("AHU-0002")
+
+    def test_excuses_one_entry_and_no_more(self):
+        # The old one is edited, and the second move has the same issue as the first.
+        name = "changelog.d/20-change.md"
+        self.library.edit(name, r"\(#20\)", "(#20), and waits longer (#31)")
+        for new in ("20-another", "20-second"):
+            with self.subTest(new):
+                self.library.entry("AHU-0002 has a third limit", new)
+                change, _ = self.assert_passes()
+                self.assertIn(f"changelog.d/{new}.md, line 4 |", change)
+                self.library.drop(new)
 
     def test_counts_for_a_bundle_that_an_edit_adds(self):
         self.library.move("HW-0001")
@@ -352,7 +423,7 @@ class AnOldEntry(ContentIdMoves):
         self.assert_unnamed("AHU-0002")
 
     def test_can_go_when_a_new_one_reverts_the_change(self):
-        (self.library.root / "changelog.d/20-change.md").unlink()
+        self.library.drop("20-change")
         self.library.move("AHU-0002", to="1.0")
         self.library.write("AHU-0002", "oce:canon1:AHU-0002")
         self.assert_unnamed("AHU-0002")
@@ -371,6 +442,9 @@ class AnOldEntry(ContentIdMoves):
         self.assert_passes()
 
 
+RIGHT = "Engine pin `a1a1a1a1` to `b2b2b2b2` moves 6 content ids"
+
+
 class EnginePin(ContentIdMoves):
     def setUp(self):
         super().setUp()
@@ -378,16 +452,16 @@ class EnginePin(ContentIdMoves):
 
     def test_one_entry_covers_every_id_and_each_is_listed(self):
         self.library.pin_entry(6)
-        change, _ = self.assert_passes()
+        _, release = self.assert_passes()
         for bundle in BUNDLES:
             self.assertRegex(
-                change, rf"\| `{bundle}` \| .+ \| engine pin \| .+30-pin.md, line 4 \|"
+                release, rf"\| `{bundle}` \| .+ \| engine pin \| .+30-pin.md, line 4 \|"
             )
 
     def test_an_entry_with_a_wrong_number_or_pin_covers_nothing(self):
-        right = "Engine pin `a1a1a1a1` to `b2b2b2b2` moves 6 content ids"
         for entry in (
             {"count": 5},
+            {"count": 7},
             {"count": 6, "old": PINS[2][:8]},
             {"count": 6, "new": PINS[2][:8]},
             {"count": 6, "old": PINS[1][:8], "new": PINS[0][:8]},
@@ -396,25 +470,53 @@ class EnginePin(ContentIdMoves):
                 self.library.pin_entry(**entry)
                 status, _, _, verdict = self.run_step()
                 self.assertEqual(status, 1)
-                self.assertIn(f"30-pin.md, line 4: what moved is: {right}", verdict)
-                self.assertIn("`HW-0001`: no new entry names it", verdict)
+                self.assertIn(f"30-pin.md, line 4: what moved is: {RIGHT}", verdict)
+                self.assertIn("`HW-0001`: the engine pin alone moved the id", verdict)
+                self.assertIn(f"    {moves.MARKER} {RIGHT}. <...> (#N).", verdict)
+
+    def test_the_right_line_is_printed_without_a_good_entry_too(self):
+        for entry in (
+            None,
+            "Engine pin a1a1a1a1 to b2b2b2b2 moves 6 content ids",
+            "The new engine moves every id, HW-0001 too",
+        ):
+            with self.subTest(entry):
+                if entry:
+                    self.library.entry(entry, "30-pin")
+                status, _, _, verdict = self.run_step()
+                self.assertEqual(status, 1)
+                self.assertIn(f"    {moves.MARKER} {RIGHT}. <...> (#N).", verdict)
+                self.assertNotIn("<old>", verdict)
+        # The one that has a graph of its own does not need the line, and gets the general one.
+        self.library.move("AHU-0002")
+        self.library.pin_entry(6)
+        self.assertIn("`<old>` to `<new>`", self.assert_unnamed("AHU-0002"))
 
     def test_a_bundle_whose_graph_changed_too_needs_its_own_entry(self):
         self.library.move("AHU-0002")
         self.library.pin_entry(6)
-        self.assert_unnamed("AHU-0002", why="its own graph changed too")
+        self.assert_unnamed("AHU-0002", why=OWN_ENTRY)
         self.library.entry("AHU-0002 has another limit")
-        change, _ = self.assert_passes()
-        self.assertRegex(change, r"`AHU-0002` .+ graph and engine pin \| .+20-change")
+        _, release = self.assert_passes()
+        self.assertRegex(release, r"`AHU-0002` .+ graph and engine pin \| .+20-change")
 
-    def test_a_wiring_change_counts_as_a_change_of_the_graph(self):
-        for name, new in (
-            ("AHU-0002", "limit.y -> yOther"),
-            ("AHU-0003", "limit.y -> yFault\nblock not = CDL.Logical.Not"),
-        ):
-            self.library.edit(f"{BUNDLES[name]}/graph.oce", "limit.y -> yFault", new)
+    def test_what_counts_as_a_change_of_the_graph(self):
         self.library.pin_entry(6)
-        self.assert_unnamed("AHU-0002", "AHU-0003", why="its own graph changed too")
+        path = self.library.root / BUNDLES["AHU-0002"] / "graph.oce"
+        good, (first, last) = path.read_text(), GRAPH.splitlines()[-2:]
+        for what, old, new in (
+            ("another connection", last, "limit.y -> yOther"),
+            ("one more block", last, f"{last}\nblock not = CDL.Logical.Not"),
+            ("one line less", f"{last}\n", ""),
+            ("another maximum", "@max 40", "@max 50"),
+            ("another unit", "@unit degC", "@unit K"),
+            ("another order", f"{first}\n{last}", f"{last}\n{first}"),
+            ("another way to write a number", "t = 1.0", "t = 1.00"),
+        ):
+            with self.subTest(what):
+                self.assertEqual(good.count(old), 1)
+                path.write_text(good.replace(old, new))
+                self.assert_unnamed("AHU-0002", why=OWN_ENTRY)
 
     def test_what_the_content_id_does_not_cover_is_no_change_of_the_graph(self):
         for name, pattern, new in (
@@ -434,10 +536,11 @@ class EnginePin(ContentIdMoves):
     def test_an_entry_does_not_hold_when_the_pin_stays(self):
         self.library.git("checkout", "--quiet", "--", "ENGINE_PIN")
         self.library.pin_entry(6)
-        status, change, _, verdict = self.run_step()
+        status, _, release, verdict = self.run_step()
         self.assertEqual(status, 1)
         self.assertIn("ENGINE_PIN is the same in the merge base", verdict)
-        self.assertIn("unknown: neither the graph nor the pin", change)
+        self.assertIn("| unknown: neither the graph nor the pin |", release)
+        self.assertIn("`HW-0001`: no new entry names it", verdict)
 
     def test_a_later_change_can_correct_the_text_of_the_entry(self):
         self.library.pin_entry(6)
@@ -484,7 +587,7 @@ class TheNextRelease(ContentIdMoves):
         self.library.land()
         for change in (
             lambda: self.library.entry("Another limit for AHU-0002"),
-            (self.library.root / "changelog.d/20-change.md").unlink,
+            lambda: self.library.drop("20-change"),
         ):
             change()
             verdict = self.assert_unnamed("AHU-0002")
@@ -498,13 +601,14 @@ class TheNextRelease(ContentIdMoves):
         self.library.pin_entry(6)
         self.assert_passes()
         # This change moves the id with the engine alone, but the release moves the graph too.
-        (self.library.root / "changelog.d/20-change.md").unlink()
-        self.assert_unnamed("AHU-0002", why="its own graph changed too")
+        self.library.drop("20-change")
+        self.assert_unnamed("AHU-0002", why=OWN_ENTRY)
 
     def test_an_entry_of_the_last_release_does_not_count(self):
         self.library.move("AHU-0001")
+        self.assert_unnamed("AHU-0001", why="`AHU-0001`: no new entry names it")
         self.library.land()
-        self.assert_unnamed("AHU-0001", why="its only entry was there in v0.1.0")
+        self.assert_unnamed("AHU-0001", why="`AHU-0001`: no new entry names it")
 
     def test_an_entry_for_the_pin_counts_after_later_moves(self):
         self.library.advance()
@@ -519,22 +623,238 @@ class TheNextRelease(ContentIdMoves):
         # A change that no entry named, merged past the gate.
         self.library.move("HW-0001")
         self.library.land()
-        self.assert_unnamed("HW-0001", why="its own graph changed too")
+        self.assert_unnamed("HW-0001", why=OWN_ENTRY)
 
-    def test_an_entry_for_a_pin_that_never_was_does_not_count(self):
-        for pin, bundles in ((1, ()), (2, tuple(BUNDLES))):
-            self.library.advance(pin, bundles)
-            self.library.commit()
-        self.library.land()
-        self.library.pin_entry(6, old="d4d4d4d4", new=PINS[2][:8])
-        self.library.commit()
-        self.library.land()
-        status, _, release, _ = self.run_step()
-        self.assertEqual(status, 1)
-        self.assertIn("ENGINE_PIN never was `d4d4d4d4` since then", release)
-        self.library.pin_entry(6, old=PINS[1][:8], new=PINS[2][:8])
-        self.library.land()
+    def test_an_edit_of_a_graph_that_moved_no_id_can_need_an_entry_later(self):
+        # The order of the statements, and a comment.
+        name = f"{BUNDLES['AHU-0002']}/graph.oce"
+        first, last = GRAPH.splitlines()[-2:]
+        self.library.edit(name, f"{first}\n{last}", f"{last}\n{first}")
         self.assert_passes()
+        self.library.land()
+        self.library.advance()
+        self.library.pin_entry(6)
+        verdict = self.assert_unnamed("AHU-0002", why=OWN_ENTRY)
+        self.assertIn("even if the edit of the graph alone moved no id", verdict)
+        self.library.entry("AHU-0002 moves with the engine", "31-order")
+        self.assert_passes()
+
+
+class ThePinsSinceTheTag(ContentIdMoves):
+    """The entries for the engine pin lead from the pin of the release to the one of today."""
+
+    def advance(self, pin, name, count=6, old=None, land=True):
+        old = pin - 1 if old is None else old
+        self.library.advance(pin)
+        self.library.pin_entry(count, PINS[old][:8], PINS[pin][:8], name)
+        if land:
+            self.library.land()
+
+    def test_each_advance_needs_its_own_entry(self):
+        self.advance(1, "30-first")
+        self.advance(2, "31-second")
+        _, release = self.assert_passes()
+        both = "changelog.d/30-first.md, line 4; changelog.d/31-second.md, line 4"
+        self.assertRegex(release, rf"`HW-0001` .+ \| engine pin \| {both} \|")
+        for name, line in (
+            ("30-first", RIGHT),
+            ("31-second", "Engine pin `b2b2b2b2` to `c3c3c3c3` moves 6 content ids"),
+        ):
+            with self.subTest(name):
+                path = self.library.root / f"changelog.d/{name}.md"
+                good = path.read_text()
+                path.unlink()
+                verdict = self.assert_unnamed(*BUNDLES, why="the engine pin alone")
+                self.assertIn("since v0.1.0, and no entry since then covers", verdict)
+                self.assertIn(f"    {moves.MARKER} {line}. <...> (#N).", verdict)
+                # Another number does not hold either, and the entry can come back later.
+                path.write_text(good.replace("moves 6", "moves 5"))
+                self.assertEqual(self.run_step()[0], 1)
+                path.unlink()
+                self.library.land()
+                self.assertEqual(self.run_step()[0], 1)
+                path.write_text(good)
+                self.assert_passes()
+                self.library.land()
+
+    def test_one_entry_from_end_to_end_does_not_replace_two(self):
+        self.advance(1, "30-first")
+        self.advance(2, "31-second")
+        for name in ("30-first", "31-second"):
+            self.library.drop(name)
+        self.library.pin_entry(6, new=PINS[2][:8])
+        status, _, _, verdict = self.run_step()
+        self.assertEqual(status, 1)
+        for line in (RIGHT, "Engine pin `b2b2b2b2` to `c3c3c3c3` moves 6 content ids"):
+            self.assertIn(f"    {moves.MARKER} {line}. <...> (#N).", verdict)
+
+    def test_an_advance_that_moved_no_id_needs_no_entry(self):
+        self.library.advance(1, bundles=())
+        self.assert_passes()
+        self.library.land()
+        self.advance(2, "31-second")
+        self.assert_passes()
+        # Nor does the step ask for one when another is missing.
+        self.library.drop("31-second")
+        verdict = self.assert_unnamed(*BUNDLES)
+        self.assertIn("`b2b2b2b2` to `c3c3c3c3` moves 6 content ids", verdict)
+        self.assertNotIn("moves 0 content ids", verdict)
+
+    def test_an_advance_whose_ids_have_entries_of_their_own_needs_no_other(self):
+        self.library.advance(1, bundles=("AHU-0001", "HW-0001"))
+        self.library.entry("AHU-0001 and HW-0001 move with the engine", "30-first")
+        self.assert_passes()
+        self.library.land()
+        self.advance(2, "31-second")
+        _, release = self.assert_passes()
+        self.assertRegex(release, r"`HW-0001` .+ \| changelog.d/30-first.md, line 4 \|")
+        self.assertRegex(
+            release, r"`AHU-0002` .+ \| changelog.d/31-second.md, line 4 \|"
+        )
+
+    def test_only_the_ids_that_an_advance_moved_need_its_entry(self):
+        self.library.advance(1, bundles=("AHU-0001", "HW-0001"))
+        self.library.pin_entry(2, name="30-first")
+        self.library.land()
+        self.advance(2, "31-second")
+        self.assert_passes()
+        self.library.drop("30-first")
+        self.assert_unnamed("AHU-0001", "HW-0001", why="the engine pin alone")
+
+    def test_a_pull_request_of_several_commits_is_one_advance(self):
+        base = self.library.git("rev-parse", "HEAD")
+        for pin in (1, 2):
+            self.library.advance(pin)
+            self.library.commit()
+        self.library.pin_entry(6, new=PINS[2][:8])
+        head = self.library.commit()
+        self.assert_passes()
+        self.library.merge(base, head)
+        self.assert_passes()
+        self.library.git("commit", "--quiet", "--amend", "--no-edit", "--message", "x")
+        self.library.git("update-ref", UPSTREAM, "HEAD")
+        self.assert_passes()
+        self.library.drop("30-pin")
+        verdict = self.assert_unnamed(*BUNDLES)
+        self.assertIn("`a1a1a1a1` to `c3c3c3c3` moves 6 content ids", verdict)
+
+    def test_a_pin_that_went_back_to_the_one_of_the_release_needs_no_entry_any_more(
+        self,
+    ):
+        self.advance(1, "30-first")
+        self.library.advance(0, bundles=())
+        for bundle in BUNDLES:
+            self.library.write(bundle, f"oce:canon1:{bundle}")
+        self.library.pin_entry(6, PINS[1][:8], PINS[0][:8], "31-back")
+        self.library.land()
+        _, release = self.assert_passes()
+        for name in ("30-first", "31-back"):
+            self.assertIn(f"- changelog.d/{name}.md, line 4: ENGINE_PIN is", release)
+            self.library.drop(name)
+        self.advance(2, "32-second", old=0)
+        self.assert_passes()
+
+    def test_an_old_entry_does_not_count_for_the_same_advance_again(self):
+        self.advance(1, "30-first")
+        self.library.advance(0, bundles=())
+        for bundle in BUNDLES:
+            self.library.write(bundle, f"oce:canon1:{bundle}")
+        self.library.pin_entry(6, PINS[1][:8], PINS[0][:8], "31-back")
+        self.library.land()
+        self.library.advance(1)
+        self.assert_unnamed(*BUNDLES)
+        self.library.edit("changelog.d/30-first.md", "No rule changes", "As before")
+        self.assert_unnamed(*BUNDLES)
+        self.advance(1, "32-again", old=0, land=False)
+        self.assert_passes()
+
+
+class NotInTheReleaseNotes(ContentIdMoves):
+    """An entry that no release notes will have does not count, and the step says why."""
+
+    def setUp(self):
+        super().setUp()
+        self.library.move("AHU-0002")
+
+    def test_in_the_section_of_a_release(self):
+        entry = f"{moves.MARKER} AHU-0002 waits longer (#20)."
+        self.library.insert("### Changed", entry)
+        why = "names it, but [0.1.0] is released already"
+        self.assert_unnamed("AHU-0002", why=why)
+        self.library.land()
+        self.assert_unnamed("AHU-0002")
+
+    def test_in_the_section_of_a_release_that_development_does_not_have_yet(self):
+        self.library.entry("AHU-0002 has another limit")
+        self.library.release()
+        self.library.land()
+        # The tag stands on the merge commit in `main`, which comes back later.
+        self.library.commit()
+        self.library.git("tag", "v0.2.0")
+        self.library.git("checkout", "--quiet", "--detach", UPSTREAM)
+        self.assert_passes()
+        self.library.move("HW-0001")
+        entry = f"{moves.MARKER} HW-0001 waits longer (#21)."
+        self.library.insert("## [0.1.0]", entry)
+        self.assert_unnamed("HW-0001", why="but [0.2.0] is released already")
+        self.library.git("tag", "--delete", "v0.2.0")
+        self.assert_passes()
+
+    def test_in_no_section_of_a_release(self):
+        why = "names it, but it stands in no section of a release"
+        entry = f"{moves.MARKER} AHU-0002 waits longer (#20)."
+        for before in ("## [Unreleased]", "## [0.1.0]"):
+            with self.subTest(before):
+                self.library.insert(before, entry)
+                self.assert_unnamed("AHU-0002", why=why)
+                self.library.git("checkout", "--quiet", "--", "CHANGELOG.md")
+        self.library.insert("## [0.1.0]", f"## Notes\n\n{entry}")
+        self.assert_unnamed("AHU-0002", why=why)
+
+    def test_in_a_comment_or_a_code_block(self):
+        self.library.entry("HW-0001 and AHU-0003 stay")
+        self.library.release()
+        entry = f"{moves.MARKER} AHU-0002 waits longer (#20)."
+        hidden = "names it, but it stands in a comment"
+        for text, why in (
+            (f"<!--\n{entry}\n-->", hidden),
+            (f"<!-- Not yet.\n\n```\n{entry}\n```\n-->", hidden),
+            (f"  <!-- {{\n{entry} -->", hidden),
+            (f"```\n{entry}\n```", "names it, but it is an example in a code block"),
+            (f"```\n<!--\n```\n<!-- one line -->\n{entry}", None),
+            (f"Text <!--\n{entry}", None),
+        ):
+            with self.subTest(text):
+                good = (self.library.root / "CHANGELOG.md").read_text()
+                self.library.insert("## [0.1.0]", text)
+                if why:
+                    self.assert_unnamed("AHU-0002", why=why)
+                else:
+                    self.assert_passes()
+                (self.library.root / "CHANGELOG.md").write_text(good)
+
+    def test_in_a_fragment_that_no_release_takes(self):
+        self.library.entry("AHU-0002 waits longer")
+        folder = self.library.root / "changelog.d"
+        good = (folder / "20-change.md").read_text()
+        self.library.drop("20-change")
+        for name, text, why in (
+            (".20-change.md", good, "`changelog.py` leaves out a hidden file"),
+            ("20_Change.md", good, "`changelog.py` refuses the fragment (changelog.d/"),
+            ("20-change.md", good.replace("#20", "#21"), "cite issue #20 in the entry"),
+            (
+                "20-change.md",
+                good.replace("Changed", "Other"),
+                "section 'Other' is not",
+            ),
+            ("20-change.md", good.partition("---\n- ")[2], "start with front matter"),
+        ):
+            with self.subTest(name=name, why=why):
+                if not text.startswith("---"):
+                    text = f"- {text}"
+                (folder / name).write_text(text)
+                self.assert_unnamed("AHU-0002", why=why)
+                (folder / name).unlink()
 
 
 class WhereItRuns(ContentIdMoves):
@@ -608,6 +928,39 @@ class WhereItRuns(ContentIdMoves):
         self.assertIn("since the last tag, v0.2.0", release)
         self.assertIn("No content id moved", release)
 
+    def squash_the_release(self):
+        """`main` gets the release as one commit that `development` does not have."""
+        self.library.release()
+        self.library.land()
+        self.library.git("checkout", "--quiet", "--detach", self.base)
+        self.library.git("merge", "--quiet", "--squash", UPSTREAM)
+        self.library.commit()
+
+    def test_main_after_a_squash_is_held_to_the_release_before(self):
+        self.library.move("AHU-0002")
+        self.library.entry("AHU-0002 has another limit")
+        self.library.land()
+        self.squash_the_release()
+        before = self.assert_passes()
+        self.library.git("tag", "v0.2.0")
+        self.assertEqual(self.assert_passes(), before)
+
+    def test_main_after_a_squash_cannot_have_two_entries_for_the_pin(self):
+        # A limit: the whole release is one change there, so a release has to be a merge commit.
+        for pin in (1, 2):
+            self.library.advance(pin)
+            self.library.pin_entry(6, PINS[pin - 1][:8], PINS[pin][:8], f"3{pin}-pin")
+            self.library.land()
+        self.squash_the_release()
+        verdict = self.assert_unnamed(*BUNDLES)
+        self.assertIn("This change moves or removes", verdict)
+        # The way back into development passes, and so does what follows it.
+        self.library.git("tag", "v0.2.0")
+        self.library.merge(UPSTREAM, "v0.2.0")
+        self.assert_passes()
+        self.library.land()
+        self.assert_passes()
+
     def test_a_pre_release_is_not_the_last_release(self):
         self.library.move("AHU-0002")
         self.library.entry("AHU-0002 has another limit")
@@ -616,6 +969,11 @@ class WhereItRuns(ContentIdMoves):
         self.library.commit()
         _, release = self.assert_passes()
         self.assertIn("since the last tag, v0.1.0", release)
+
+    def test_the_settings_of_the_machine_have_no_effect_on_these_tests(self):
+        settings = self.library.git("config", "--list", "--show-scope")
+        scopes = {line.partition("\t")[0] for line in settings.splitlines()}
+        self.assertEqual(scopes, {"local"})
 
 
 class NoComparison(ContentIdMoves):
@@ -729,15 +1087,14 @@ class Names(unittest.TestCase):
         ):
             self.assert_names(text, fault="a range of ids does not count")
 
-    def test_a_sentence_that_says_that_the_ids_did_not_move(self):
+    def test_nothing_after_the_list_is_read(self):
         for text in (
-            "AHU-0001 does not move",
-            "AHU-0001 and HW-0001 do not move",
-            "AHU-0001's content id is unchanged",
-            "AHU-0001 and HW-0001 keep their content ids",
-            "AHU-0001 stays the same",
+            "AHU-0001 and HW-0001 are unchanged in behaviour; only their content ids move",
+            "AHU-0001 and HW-0001 are the same rules with new content ids",
+            "AHU-0001 and HW-0001 do not move with the season any more",
+            "AHU-0001 and HW-0001 keep their ids of 0.3.0 no longer",
         ):
-            self.assert_names(text, fault="it says that these ids did not move")
+            self.assert_names(text, "AHU-0001", "HW-0001")
 
     def test_the_form_for_an_engine_pin(self):
         text = "Engine pin `a1a1a1a` to `b2b2b2b2` moves 143 content ids. More (#1)."
@@ -753,11 +1110,11 @@ class Names(unittest.TestCase):
             self.assert_names(text, fault="nor with the form for an engine pin")
 
     def test_a_bundle_that_neither_side_has(self):
-        side = moves.Side("there", Path(), {"AHU-0001": {"a"}}, [], PINS[0])
+        side = moves.Side("there", Path(), {"AHU-0001": {"a"}}, {}, [], PINS[0])
         entry = moves.read_entry("changelog.d/1-x.md", "AHU-0001 and AHU-9999 wait")
-        found = moves.compare(side, side._replace(entries=[entry]))
-        self.assertEqual(len(found.refused), 1)
-        self.assertIn("AHU-9999, which is no bundle on either side", found.refused[0])
+        found = moves.compare(side, side._replace(entries=[entry]), set(), [])
+        why = "it names AHU-9999, which is no bundle on either side"
+        self.assertEqual(found.refused, {"changelog.d/1-x.md": why})
 
 
 if __name__ == "__main__":
