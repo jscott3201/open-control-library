@@ -48,8 +48,13 @@ with library-authored command/proof, tracking, and cycling triage.
    current/lift/surge/freeze/demand limiting before interpreting the alarm.
 3. `yTooWarm`: check capacity, flow, fouling, refrigerant, permissives, sensor
    bias, and whether the setpoint actually reached the local controller.
-4. `yTooCold`: check aggressive staging, local-loop tuning, reset delivery,
-   sensor bias, and a machine controlling a different target than the BAS.
+4. `yTooCold`: first see whether the machine was at its lowest output. When the
+   building needs less, a healthy machine that cannot unload further drives the water
+   below its setpoint. Then `minimum_load` is too low for this machine or for its load
+   signal. If the site has not entered the lowest output, this alarm is NO_EVAL: take
+   it from the maker's data first. If the machine was above its lowest output, check
+   aggressive staging, local-loop tuning, reset delivery, sensor bias, and a machine
+   controlling a different target than the BAS.
 5. A CHW-0008 fail-to-start direction makes tracking non-evaluable; an
    unexpected-running machine can still have meaningful tracking evidence.
 

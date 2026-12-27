@@ -53,7 +53,7 @@ energy_impact:
   affected_subsystem: Pump energy (no useful work)
   savings_range: "100% of pump energy while active, plus avoided motor and seal damage (HVAC FDD Reference §15)"
   climate_sensitivity: neutral
-  runtime_estimation: "waste_kw = pump_rated_kw × (pump_speed/100)³ — the reference's formula verbatim. Both of its terms are outside this rule: pump_rated_kw is nameplate data and pump_speed is the drive feedback the VFD family binds as vfd_speed, so the host supplies them. On a constant-speed pump the cube term is 1 and the whole draw is the waste; on a drive at 60% speed it is about a fifth of nameplate"
+  runtime_estimation: "waste_kw = metered pump power over the hours of the alarm. Without a meter, pump_rated_kw × (pump_speed/100)³ — the reference's formula — is only an estimate: the cube is one of speed along a fixed system curve, and a radial pump that moves no water usually draws less than its rated power, so it reads high. All terms are outside this rule: pump_rated_kw is nameplate data and pump_speed is the drive feedback the VFD family binds as vfd_speed, so the host supplies them. On a constant-speed pump the cube term is 1"
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
@@ -138,11 +138,13 @@ PROTECTIVE, MEDIUM confidence, DIRECT_MEASUREMENT. The savings line is the whole
 pump — 100% of its energy while the condition lasts, because none of it is doing
 work — and climate sensitivity is neutral. DIRECT_MEASUREMENT is the reference's
 rating, defensible with one caveat: the measurement it refers to is the pump's
-own power, which this rule does not read, so `waste_kw = pump_rated_kw ×
-(pump_speed/100)³` is only as good as the nameplate and speed feedback behind
-it. The larger cost is usually not energy at all — a pump running dry runs its
-mechanical seal without the water that lubricates and cools it, and that damage
-is measured in thousands rather than kilowatt-hours.
+own power, which this rule does not read. Without a meter,
+`waste_kw = pump_rated_kw × (pump_speed/100)³` is only an estimate, and a high
+one: the cube is one of speed along a fixed system curve, and a radial pump that
+moves no water usually draws less than its rated power. The larger cost is usually
+not energy at all — a pump running dry runs its mechanical seal without the water
+that lubricates and cools it, and that damage is measured in thousands rather than
+kilowatt-hours.
 
 ## Emissions Impact
 
@@ -215,7 +217,8 @@ it as protective value rather than as CO₂e, and so does this card.
   pump_rated_kw × (pump_speed/100)³` needs nameplate power and drive speed, and
   the pump dictionary carries neither. The host supplies them — speed is the VFD
   family's `vfd_speed` where a drive exists, and the term is 1 where one does
-  not. Transcribed unchanged otherwise.
+  not. The card uses it only where the pump has no power meter, and calls it an
+  estimate.
 - **Persistence stands in for averaging.** The rule consumes instantaneous
   points; the reference specifies no averaging and G36's AHU set would have used
   a 5-minute rolling mean. The two are not equivalent — flow alternating between
@@ -250,11 +253,9 @@ Read `yRunOk` before reading `yFault`. On a lead/lag pair the standby pump's
 `yRunOk` is false for weeks at a time, and every `yFault = false` under it means
 "not evaluated", not "no problem". The
 [vfd-pump-faults](../../../playbooks/vfd-pump-faults.md) playbook owns the
-service procedure — its step 2 takes this fault and PMP-0002 together in the
+service procedure — its Step 6 takes this fault and PMP-0002 together in the
 order that costs least: DP setpoint and reset sequence remotely, then closed
-isolation valves and a blocked strainer on site, then the impeller. Step 2.6 is
+isolation valves and a blocked strainer on site, then the impeller. Step 6.9 is
 worth reading before deploying on a variable-primary chilled water plant, where
 a missing minimum-flow bypass deadheads the lead pump whenever the last AHU
-valve closes and presents as a fleet of these alarms. That playbook's header and
-the chapter README both still list the pump family as future work; both belong
-to other owners to correct.
+valve closes and presents as a fleet of these alarms.

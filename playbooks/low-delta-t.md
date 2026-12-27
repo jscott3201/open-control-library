@@ -19,7 +19,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 163–164). HW-
    delta-T is confirmed — one of the most common and costly chilled water plant
    problems. CHW-0004 judges above 40% load of the loop, and above 60% or more on a
    loop with constant flow, where a delta-T that falls with the load is normal.
-   HW-0004 judges above 35% pump speed.
+   With only the motor current as the load that floor is higher (see the card).
+   HW-0004 judges only a loop whose flow falls with the load by design, with pumps
+   that slow down, above the pump speed at its minimum flow, and never below 35%.
 4. Check whether the low delta-T is plant-wide or concentrated at specific
    AHUs. Trending return water temperature at each AHU isolates the worst
    offenders.

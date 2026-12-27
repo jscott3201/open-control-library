@@ -562,6 +562,18 @@ digest and the dictionary listing digest moved with them. Every other request is
 so are all 165 answer bodies and the provided controls (the baseline answer digest is still
 `91f12e39`).
 
+For #367 and #243, which correct gates, causes and pump estimates on fifteen hot water, pump, drive
+and tower cards, say on five chilled water cards what motor current is worth as the load, and correct
+one note of the chw and two of the hw dictionary, the script reproduced every committed lock on base
+`7f557934`. On the branch the `base` requests of CHW-0002, CHW-0004, CHW-0005, CHW-0006, CHW-0007,
+HW-0001, HW-0003, HW-0004, HW-0005 and HW-0006 moved on `c` and `d`, and so did the four site
+scenarios on HW-0003, which cite its card. Those of CHW-0001, CHW-0003, CHW-0008, CHW-0009, HW-0002,
+HW-0007, HW-0008, HW-0009, HW-0010, HW-0011 and HW-0012 moved on `d` alone, and those of PMP-0001,
+PMP-0002, PMP-0003, PMP-0005, PMP-0006, TOWER-0001, VFD-0001, VFD-0002, VFD-0003 and VFD-0004 on `c`
+alone. The 35 envelopes, the registry digest and the dictionary listing digest moved with them. Every
+other request is byte-identical, and so are all 165 answer bodies and the provided controls (the
+baseline answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -674,8 +686,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `960c58fd188a847dce9e6f8bcefbe10e7ba76c54475aa00776661a6e41a695eb` |
-| 165 private answer envelopes | `061fd8faeb6f880bac3872455a39bc54ea21663b5ef6ebfda89dc0a4aa6aa3f7` |
+| 165 complete requests, as frozen | `3bc4e8070bcba3630ed9ef754000965387ec3825619cb1b261e065a85abe18cf` |
+| 165 private answer envelopes | `7b2aca76e3314377ec9b598b7fd69f906a71d54c60d907ccbfa33ec353f19158` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

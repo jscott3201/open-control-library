@@ -70,11 +70,12 @@ verified:
 
 This rule detects a pump motor/drive assembly drawing materially more active
 power than a known-good model expects at the same operating condition. The
-signature can accompany mechanical drag, impeller/strainer degradation,
-incorrect speed feedback, bypassed control, or reduced motor/drive efficiency;
-it can also be manufactured by a stale, out-of-domain, or badly scoped
-baseline. The model remains host-side and is published as an ordinary derived
-point.
+signature can accompany mechanical drag, reduced motor or drive efficiency, more
+flow than the model expects, incorrect speed feedback, or bypassed control. It can
+also be manufactured by a stale, out-of-domain, or badly scoped baseline. A worn
+impeller or a blocked strainer lowers the power at a given speed, so a model on
+speed does not show them (see Possible Diagnoses). The model remains host-side and
+is published as an ordinary derived point.
 
 ## Detection Logic
 
@@ -99,14 +100,31 @@ only `yFault` is status-gated and persisted with `delayOnInit=true`.
 
 ## Possible Diagnoses
 
-1. Fouled or damaged impeller, blocked strainer, or unexpected hydraulic load
-2. Bearing, seal, coupling, or alignment drag
-3. Motor or drive efficiency degradation
+1. Bearing, seal, coupling, or alignment drag
+2. Motor or drive losses higher than when the model was fitted
+3. More flow than the model expects, such as an open bypass, where the model reads
+   speed only
 4. Incorrect speed feedback or control in bypass/manual mode
 5. Different parallel-pump staging than the baseline condition
 6. Actual/expected points covering different electrical boundaries
 7. Stale, out-of-domain, or degradation-trained expected-power model
 8. Active power sensor scaling or wiring error
+9. Worn or fouled impeller, only where the model reads the flow and not the speed
+10. Blocked strainer or a valve that is partly closed, only where the model reads the
+    flow alone
+
+What an alarm can show depends on the inputs of the model. Replayed on an assumed
+radial pump, with an allowance of 15%, as actual power against expected power:
+
+| Condition | Model on speed | Flow | Speed and flow | Flow and head |
+|---|---|---|---|---|
+| Drag or losses, 25% more power | **+25%** | **+25%** | **+25%** | **+25%** |
+| Open bypass, about a quarter more flow | **+20%** | −41% | 0% | 0% |
+| Blocked strainer, twice the resistance | −14% | **+115%** | 0% | 0% |
+| Worn impeller, 15% less head and 20% less efficiency | −1% | **+26%** | +3% | **+26%** |
+
+Bold values alarm. The sizes are those of the assumed pump; the signs are what
+counts. So before an impeller is pulled, read which inputs the model has.
 
 ## Energy Impact
 

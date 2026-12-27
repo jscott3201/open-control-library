@@ -296,3 +296,6 @@ twice the design approach:
 | 0.5 K | 19 to 33% | 29 to 41% |
 | 1.0 K | 12 to 24% | 23 to 37% |
 | 1.5 K | 6 to 16% | 17 to 31% |
+
+So a better pair of sensors buys judged time: at 0.5 K instead of 1.5 K the first tower is judged two
+to three times as long. Look at the sensors before you give up on the rule at a site.

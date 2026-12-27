@@ -22,7 +22,7 @@ suppressed_by: [VFD-0001, VFD-0005]
 related: [VFD-0001, VFD-0003, VFD-0004, VFD-0005]
 playbooks: [vfd-pump-faults]
 operating_states: "drive enabled and its control loop active"
-preconditions: "The drive must be enabled and its loop in automatic. A drive stopped, in hand, or overridden sits at or below minimum speed with the process variable wherever the building left it, which is this rule's exact signature and none of its meaning; the host owns that exclusion, and VFD-0005 suppresses this rule while remote automatic control is absent. vfd_process_value and vfd_process_sp must come from the same loop in the same units, and pv_error_threshold must have been retuned into those units — the shipped 10.0 is a placeholder, not a site value (see Deviations). vfd_speed is the drive's own feedback, so a drive that is not tracking its command undermines the minimum-speed premise: VFD-0001 (see suppressed_by) silences this rule while that is true. A loop whose setpoint is being reset by a trim-and-respond sequence must have a settled setpoint bound here, since a setpoint moving faster than the loop can follow produces a standing error at any speed."
+preconditions: "The drive must be enabled and accepting remote automatic control, and its loop in automatic. A drive stopped, in bypass, in hand, or overridden sits at or below minimum speed with the process variable wherever the building left it, which is this rule's exact signature and none of its meaning; the host owns that exclusion. VFD-0005 suppresses this rule only while it is active itself. In an approved bypass VFD-0005 is NO_EVAL and suppresses nothing, so this precondition is what keeps the rule quiet. After a suppression and after every other gate the rule starts fresh. vfd_process_value and vfd_process_sp must come from the same loop in the same units, and pv_error_threshold must have been retuned into those units — the shipped 10.0 is a placeholder, not a site value (see Deviations). vfd_speed is the drive's own feedback, so a drive that is not tracking its command undermines the minimum-speed premise: VFD-0001 (see suppressed_by) silences this rule while that is true. A loop whose setpoint is being reset by a trim-and-respond sequence must have a settled setpoint bound here, since a setpoint moving faster than the loop can follow produces a standing error at any speed."
 points:
   - Motor_Speed_Sensor
   - Sensor__process
@@ -53,7 +53,7 @@ params:
     cxf: persist.delayTime
 energy_impact:
   affected_subsystem: VFD-driven equipment at minimum speed
-  savings_range: Context-dependent; equipment undersized or obstructed
+  savings_range: Context-dependent; a control fault where the loop is short, a minimum set too high where it delivers too much
   climate_sensitivity: neutral
   runtime_estimation: "Qualitative — no per-fault model; the reference points to Energy Impact Reference §4.4"
 emissions:
@@ -72,13 +72,20 @@ A drive sitting on its minimum speed is a loop with no downward room left. That
 is normal at light load — the whole point of a minimum is to keep the machine
 above the speed where it stops cooling itself — and it becomes a finding only
 when the process variable it is supposed to control is nowhere near setpoint at
-the same time. Then the loop is pinned against a limit while the thing it
-controls is wrong, and no amount of further control action will fix it. The
-direction of the miss names the fault: below setpoint the loop wants more and
-the drive will not give it (obstruction, undersized machine, torque limit);
-above setpoint the minimum is set too high for the load, which is the more
-common finding on a lightly loaded pump. The distinction is one subtraction away
-in the host, from points it already has.
+the same time. The direction of the miss names the
+fault. Where the loop is short, more speed would help and nothing has asked for
+it: a loop that works would have raised the speed long ago. So the fault is in
+the control, not in the machine: the loop is off or in manual, its output is held
+down, it acts the wrong way round, or the rule reads other points than the loop.
+An obstruction or an undersized machine drives a working loop to its maximum
+speed, which is VFD-0003. Where the loop delivers too much, the minimum is set too
+high for the load, which is the more common finding on a lightly loaded pump. The
+distinction is one subtraction away in the host, from points it already has.
+
+On most loops more speed raises the process value, so short means below setpoint.
+On a loop where more speed lowers it, such as a tower fan that holds a water
+temperature, short means above setpoint. The two lists of causes below go by what
+the loop lacks, not by the sign.
 
 ## Detection Logic
 
@@ -118,41 +125,58 @@ variable exactly 10.0 units off setpoint is not unsatisfied.
 
 ## Possible Diagnoses
 
-1. Minimum speed set too low — the reference's first diagnosis, which applies
-   when the process variable is *below* setpoint; read the other way, a minimum
-   set too *high* is what produces the over-delivery case
-2. Mechanical obstruction reducing output: a closed isolation valve, a blocked
-   strainer, a clogged filter bank, or a damper someone shut
-3. System undersized for the actual load — a design finding rather than an
-   operating one, and usually seasonal
-4. Sensor error on the process variable — the loop is satisfying a setpoint the
-   measurement is misreporting, and this rule cannot tell that from a real miss
-5. VFD torque limit reached: the drive is holding speed down to protect itself,
-   which reads as minimum speed from outside
+Where the loop is short (below setpoint, if more speed raises the process value):
+
+1. The loop is off or in manual, or its output is overridden, and the host does not
+   know it
+2. The output is clamped: a maximum limit entered at or near the minimum, or
+   another controller that holds the lower of two signals
+3. The control action is reversed, so the loop slows down when it should speed up
+4. The rule reads another process value or setpoint than the loop does, or one in
+   other units
+
+Where the loop delivers too much (above setpoint, if more speed raises the process
+value):
+
+5. The minimum speed is set too high for the load
+6. The process sensor is stuck, or reads on the side that asks for less speed, so
+   the loop has slowed down to its minimum although the load needs more
+
+Not found here: an obstruction or an undersized machine shows at maximum speed
+(VFD-0003). A drive that a current, torque or thermal limit, or a maximum set in the
+drive, holds more than 5 points below its command (the default) is VFD-0001, which
+suppresses this rule. A sensor that reads on the other side makes the loop speed up,
+not slow down.
 
 ## Energy Impact
 
 COMFORT_ENERGY, LOW confidence, QUALITATIVE_ONLY. The reference offers no model
 and this card does not invent one — the waste depends entirely on which
-diagnosis holds. An obstruction spends the full minimum draw to deliver less
-than it should; an oversized minimum on a lightly loaded pump is continuous
-over-pumping, and the case where the cube law pays back on repair (the
-`vfd-pump-faults` playbook notes that dropping pump speed by 20% drops pump
-power by 49%); a sensor error spends energy chasing a number that was never
-wrong. Comfort is the primary impact in the under-delivery direction, which is
-what COMFORT_ENERGY records. Neutral climate sensitivity.
+diagnosis holds. Where the loop is short, the machine saves energy and fails its
+load: comfort is the primary impact, which is what COMFORT_ENERGY records. A
+minimum that is too high for a lightly loaded pump is continuous over-pumping.
+Price that with the drive's measured power before and after the minimum is
+lowered. A cube of speed is only an illustration, along a fixed system curve.
+Neutral climate sensitivity.
 
 ## Emissions Impact
 
 Scope 2, QUALITATIVE_EMISSIONS, LOW confidence, basis N/A. VFD-driven equipment
 is electric, so the whole consequence is purchased electricity, and the
 reference's own range is "context-dependent; equipment undersized or
-obstructed". The one case worth quantifying after diagnosis is the oversized
-minimum, where the avoided draw is continuous and computable from the cube law
-once the corrected minimum is known.
+obstructed", two causes that this rule does not find (see Deviations). The one
+case worth quantifying after diagnosis is the minimum set too high, where the
+avoided draw is continuous and can be measured.
 
 ## Deviations
 
+- **The list of causes is not the reference's.** It names a minimum set too low, an
+  obstruction, an undersized system, a sensor error and a torque limit. The first
+  three cannot keep a working loop at minimum speed: it would speed up, and VFD-0003
+  would find the last two of them at maximum speed. A torque limit holds the speed
+  below the command, which is VFD-0001. Replayed on a simulated pump loop, a blocked
+  path and an undersized pump alarmed on VFD-0003 only, and a current limit on
+  VFD-0001. The causes listed here alarmed on this rule.
 - **`pv_error_threshold` ships a placeholder default with no site authority.**
   The reference writes it as "10%" while its equation is an absolute difference;
   the point dictionary is canonical and resolves it in the loop's own units. So
@@ -221,11 +245,11 @@ once the corrected minimum is known.
 ## Notes
 
 Diagnosis order in practice starts with the cheapest disambiguation, which is
-the sign of the error rather than anything in the field. Below setpoint: check
-for obstruction before touching the minimum, because raising the minimum on an
-obstructed loop hides the fault and pays for it forever. Above setpoint: the
-minimum is the first thing to look at, and lowering it to what the drive and the
-driven equipment can actually tolerate is a BAS change with no capital cost. In
-both directions, confirm the process-variable sensor against a second reading
-before acting — diagnosis 4 costs nothing to rule out and invalidates everything
-downstream of it.
+the sign of the error rather than anything in the field. Where the loop is short:
+look at the loop in the BAS, its mode, its output, the limits of that output and
+its direction, before sending anyone. Do not raise the minimum to hide the miss:
+the control fault stays, and the higher minimum is paid for from then on. Where the
+loop delivers too much: the minimum is the first thing to look at, and lowering it
+to what the drive and the driven equipment can actually tolerate is a BAS change
+with no capital cost. Confirm the process sensor against a second reading first, so
+that diagnosis 6 is ruled out.
