@@ -15,11 +15,15 @@ if both would be the same:
      author to correct, and does not fail the step.
 
 In a pull request, from a fork as well, the first comparison judges the change. The second fails
-there in two cases: an entry that a release needs was removed or altered, or the engine pin moves
-the id of a rule whose graph was edited since the tag in a way that moved no id (the order, another
-way to write a number). An entry of its own for that rule settles the second case. On `development`
-(a push, the daily run) and on `main` or a promotion to it, the merge base is what was merged
-already. The first comparison then finds nothing, and the second is the one that counts.
+there in two cases:
+
+  * An entry that a release needs was removed or altered.
+  * Since the tag, the engine pin moved the id of a rule, and an edit of its graph moved no id (the
+    order, another way to write a number). The one that comes later fails, whichever it is. An entry
+    of its own for that rule settles it.
+
+On `development` (a push, the daily run) and on `main` or a promotion to it, the merge base is what
+was merged already. The first comparison then finds nothing, and the second is the one that counts.
 
 **An entry** is a bullet that starts with `**Breaking (identity):**`. The marker says that ids move,
 and the entry says which, in one of two forms (`changelog.d/README.md`):
@@ -33,10 +37,11 @@ and the entry says which, in one of two forms (`changelog.d/README.md`):
     only if the statements of the bundle's `graph.oce` are the same on both sides, as text. Records,
     comments and `derived_from` are left out, because the id does not cover them.
 
-**New** means that the older commit does not have the entry, wherever it stood there. An old entry
-that moved to another file is not new. One that was edited is new only for the bundles that it did
-not name before: an entry in the same fragment, whatever it cites, or one that cites the same issue.
-A new fragment that names nothing, or gives a pin that did not move, fails the step too.
+**New** means that the older commit does not have the entry, wherever it stood there. When an old
+entry is gone, an entry in the same fragment, or else one that cites the same issue, is that entry
+after an edit or a move to another file. It is new only for the bundles that it did not name before.
+A new fragment that names nothing, or gives an advance of the pin that did not happen since the tag,
+fails the step too.
 
 **Only what the release notes will have counts.** An entry in a comment or a code block, in a file
 that `scripts/changelog.py` leaves out or refuses, or in the section of a released version does not.
@@ -398,25 +403,26 @@ def compare(
 
 
 def why_unnamed(move: Move, comparison: Comparison) -> str:
-    """What the author needs to know about a move that no entry names."""
-    before = comparison.old.where
-    for entry in comparison.read:
-        if move.bundle in entry.bundles:
-            return (
-                f"{entry.where} names it, but that entry was there {before} already, and an edit"
-                " does not make it new"
-            )
+    """What the author needs to know about a move that no entry names. A new entry comes first."""
     for entry, why in comparison.unread:
         if move.bundle in entry.bundles:
             return f"{entry.where} names it, but {why}"
     mention = re.compile(rf"(?<![\w-]){move.bundle}(?![\w-])")
     known = {entry.text for entry in comparison.old.entries}
+    old = [entry for entry in comparison.read if move.bundle in entry.bundles]
     for entry in comparison.read:
-        if entry.text not in known and mention.search(entry.text):
+        if entry.text in known or entry in old:
+            continue
+        if mention.search(entry.text):
             return (
                 f"{entry.where} names it later in its text, but an id must stand at the start of the"
                 " entry"
             )
+    if old:
+        return (
+            f"{old[0].where} names it, but that entry was there {comparison.old.where} already, and"
+            " an edit does not make it new"
+        )
     if move.causes == (BY_PIN,):
         return "the engine pin alone moved the id, and no new entry covers that"
     if move.causes == (BY_GRAPH, BY_PIN):

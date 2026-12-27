@@ -88,8 +88,9 @@ needs no entry. An added ID is only listed. These two forms count:
   an entry of its own: the gate compares the text of `graph.oce`, without records
   and comments.
 - **The entry is new in the same pull request.** One that was there before does
-  not count for a second move, not even after an edit, whatever it cites then.
-  Leave it and add a fragment.
+  not count for a second move, so leave it and add a fragment. When it is gone, an
+  entry in the same fragment, or else one that cites the same issue, is taken for
+  the old one after an edit. That counts only for the IDs that the edit adds.
 - **The release notes will have it.** An entry in a comment, in a code block, in a
   fragment that `scripts/changelog.py` refuses or leaves out, or in the section
   of a version that is released does not count.
@@ -104,8 +105,9 @@ Every ID in that table needs an entry since the tag, in a fragment or in
   the tag.
 - Each pull request that moved IDs with the engine pin alone needs its own entry
   for the pin, so do not merge two of them into one.
-- An edit of a graph can move no ID, such as another order of its lines. When the
-  engine pin moves that ID later, the rule needs an entry of its own there.
+- An edit of a graph can move no ID, such as another order of its lines. If the
+  engine pin moves that ID too, before or after the edit, the rule needs an entry
+  of its own. The gate asks for it in the later of the two pull requests.
 
 The gate proves that a move was named, not that it was right. The review judges
 the change.

@@ -307,8 +307,12 @@ class ThisChange(ContentIdMoves):
             with self.subTest(text):
                 self.library.entry(text)
                 self.assert_unnamed("HW-0001", why=f"20-change.md, line 4 {why}")
-        self.library.entry("AHU-0002 and HW-0001 wait longer")
+        self.library.entry("AHU-0002 and HW-0001 wait longer, but not AHU-0003")
         self.assert_passes()
+        # An old entry that does so has nothing to do with a later move.
+        self.library.land()
+        self.library.move("AHU-0003")
+        self.assert_unnamed("AHU-0003", why="`AHU-0003`: no new entry names it")
 
     def test_an_example_in_the_readme_does_not_count(self):
         self.library.move("HW-0001")
@@ -386,6 +390,33 @@ class AnOldEntry(ContentIdMoves):
         self.assert_unnamed("AHU-0002", why=why)
         self.library.entry("AHU-0002 has a third limit", "21-change")
         self.assert_passes()
+
+    def test_a_new_entry_is_explained_before_the_old_one(self):
+        self.library.move("AHU-0003")
+        self.library.entry("AHU-0003 waits longer, and so does AHU-0002", "21-change")
+        why = (
+            "names it later in its text, but an id must stand at the start of the entry"
+        )
+        self.assert_unnamed("AHU-0002", why=f"21-change.md, line 4 {why}")
+        self.library.entry("AHU-0003 waits longer", "21-change")
+        self.library.insert(
+            "### Changed", f"{moves.MARKER} AHU-0002 waits longer (#21)."
+        )
+        self.assert_unnamed("AHU-0002", why="but [0.1.0] is released already")
+
+    def test_does_not_count_without_a_citation_either(self):
+        path = self.library.root / "changelog.d/limits.md"
+        text = f"---\nsection: Changed\n---\n{moves.MARKER} HW-0001 waits longer.\n"
+        path.write_text(text)
+        self.library.move("HW-0001")
+        self.library.entry("AHU-0002 has a third limit", "21-change")
+        self.assert_passes()
+        self.library.land()
+        self.library.move("HW-0001", to="4.0")
+        path.unlink()
+        path = path.with_name("longer.md")
+        path.write_text(text.replace("longer", "even longer"))
+        self.assert_unnamed("HW-0001", why="longer.md, line 4 names it, but that entry")
 
     def test_does_not_count_after_an_edit(self):
         self.library.entry("AHU-0002 has another, better limit")
@@ -639,6 +670,18 @@ class TheNextRelease(ContentIdMoves):
         self.library.entry("AHU-0002 moves with the engine", "31-order")
         self.assert_passes()
 
+    def test_an_edit_of_a_graph_after_the_pin_can_need_an_entry_too(self):
+        self.library.advance()
+        self.library.pin_entry(6)
+        self.library.land()
+        name = f"{BUNDLES['AHU-0002']}/graph.oce"
+        first, last = GRAPH.splitlines()[-2:]
+        self.library.edit(name, f"{first}\n{last}", f"{last}\n{first}")
+        verdict = self.assert_unnamed("AHU-0002", why=OWN_ENTRY)
+        self.assertIn("even if the edit of the graph alone moved no id", verdict)
+        self.library.entry("AHU-0002 moves with the engine", "31-order")
+        self.assert_passes()
+
 
 class ThePinsSinceTheTag(ContentIdMoves):
     """The entries for the engine pin lead from the pin of the release to the one of today."""
@@ -720,6 +763,20 @@ class ThePinsSinceTheTag(ContentIdMoves):
         self.assert_passes()
         self.library.drop("30-first")
         self.assert_unnamed("AHU-0001", "HW-0001", why="the engine pin alone")
+
+    def test_the_number_is_that_of_the_advance_and_not_of_what_came_before(self):
+        moved = iter(BUNDLES)
+        for pin in (1, 2):
+            bundle = next(moved)
+            self.library.move(bundle)
+            self.library.entry(f"{bundle} has another limit", f"2{pin}-change")
+            self.library.land()
+            self.library.advance(pin, bundles=("G36-05-03-ZONE", "HW-0001"))
+            pins = PINS[pin - 1][:8], PINS[pin][:8]
+            self.library.pin_entry(2, *pins, f"3{pin}-pin")
+            self.assert_passes()
+            self.library.land()
+            self.assert_passes()
 
     def test_a_pull_request_of_several_commits_is_one_advance(self):
         base = self.library.git("rev-parse", "HEAD")
