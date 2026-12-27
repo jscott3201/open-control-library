@@ -136,10 +136,14 @@ approved operating and electrical-safety procedure.
 
 ## Step 7 — Review starts and staging (PMP-0004)
 
-1. Use per-pump proof at a cadence that can resolve the shortest cycle. The
-   rule needs a frame at every 60-second sample instant or more often, and
-   its verdict is NO_EVAL while `yWindowValid` is false; COV loss can hide
-   starts.
+1. Use per-pump proof. The rule needs a frame at every 60-second sample instant
+   or more often, and its verdict is NO_EVAL while `yWindowValid` is false; COV
+   loss can hide starts.
+   Slow readings miss starts: a quiet result says nothing while two readings lie
+   further apart than the pump's shortest time on or off, nor in the first 61
+   minutes after the last such gap. The rule has no alarm delay, so after two
+   readings more than 60 seconds apart an alarm says nothing either, for the
+   same time.
 2. Compare each start with plant enable, lead/lag transfer, DP/temperature
    demand, minimum on/off timers, and any approved exercise sequence.
 3. Check whether VFD speed/process hunting (VFD-0004) is repeatedly crossing a

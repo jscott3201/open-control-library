@@ -48,17 +48,17 @@ from tools.lint.tests.binding_sites import (
 # `tools/update_digests.py --write` writes these when a card, a graph or a dictionary moves.
 STALE = "stale digest: run python3 tools/update_digests.py --write"
 AHU_0031_REQUEST_SHA256 = (
-    "9f941940ebdc081a4bb1e00045e4cc698abddd49afb5b986bfdb5603b613de47"
+    "63cb2d521f95e0a849689616d8391c3a73518af6cf29c6916bfdc7ce8531867e"
 )
 SITE_REQUESTS_SHA256 = (
-    "11c6acf963ebd3c9688a688cf3b35f9ff87a5fd242cbbb5d9e0b76ae1936ed57"
+    "02df3617d13afecfc2110dce83e7c07b91a180214c63ed022196bc72922cf8ed"
 )
 BASELINE_REQUESTS_SHA256 = (
-    "fdde4924ed0ec7ec1e912f55b058fa60f70d5c5b38e6c8cc7307410158be4262"
+    "0783df0a4d6d99e95739639a844f1790ba5782d9bf9492f4c3cec4f4af9ced10"
 )
-REGISTRY_SHA256 = "781ea40b1007a52331a2d3f5ec1841e0e32695667e3310192d1aa64b94db7234"
+REGISTRY_SHA256 = "6e5cef486fe968843625ccdef405ee65b458b7eb61ffab41913d6ae399eafbe5"
 DICTIONARY_LISTING_SHA256 = (
-    "941ab43fb2284295a64431cdb5079412e080fd0a35a7dcc39b457f9bfd655cda"
+    "ce3c107a57769adf37d68c8f68298bd9cf4b15b89cbeba25e16b2fc9a202f621"
 )
 # Frozen: a person enters these under the fixture README's "Re-freezes". No command writes them.
 BASELINE_ANSWERS_SHA256 = (

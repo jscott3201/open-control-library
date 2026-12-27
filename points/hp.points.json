@@ -270,7 +270,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": true,
-      "notes": "Brick 1.5.0 has no Defrost_Status class (checked absent); bind the BAS/unit defrost-active flag and use oco:Defrost_Status. Sampling caveat for HP-0002: a defrost cycle shorter than the host tick is invisible to the edge counter — tick well below the ~5-10 min cycle length."
+      "notes": "Brick 1.5.0 has no Defrost_Status class (checked absent); bind the BAS/unit defrost-active flag and use oco:Defrost_Status. HP-0002 counts its defrosts: readings further apart than the shortest time on or off can miss them, so its card says how close they must be and when the verdict is NO_EVAL."
     },
     {
       "name": "Mode_Command",

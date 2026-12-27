@@ -49,7 +49,8 @@ library-assigned by analogy to the AHU/CHW siblings.
   shares their sampled event counter, strict guard and clock condition. A quiet
   result also needs readings no further apart than the burner's shortest time on
   or off, and an alarm needs readings without a pause longer than the alarm delay
-  (see the card).
+  (see the card). The other counting rules have the same condition, each with its
+  own figures.
 - **HW-0002** follows the HP-0001 host-fitted baseline pattern
   (efficiency vs firing rate, single regressor).
 - **HW-0003** is the heating-plant cousin of AHU-0018's after-hours

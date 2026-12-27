@@ -25,6 +25,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 171–172).
 3. **Excessive cycling (FCU-0001):** count operating state transitions per
    hour — more than 7/hr indicates a problem. The most common cause is a
    narrow deadband between the heating and cooling setpoints.
+   Slow readings miss changes: a quiet result says nothing while two readings
+   lie further apart than the shortest time that the unit stays in one state, nor
+   in the first 123 minutes after the last such gap. An alarm counts, also after
+   a pause in the readings.
 4. **SAT deviations (FCU-0002/FCU-0003):** confirm SAT is below setpoint at full
    heating (FC-002) or above setpoint at full cooling (FC-003). Rule out
    plant-side issues first — is the HW/CHW supply temperature adequate?
@@ -80,7 +84,8 @@ freeze, or electrical protection to clear an FDD finding.
 
 1. After repair, verify the valve closes to zero leakage: no measurable
    temperature change across the coil when the valve is at 0%.
-2. For cycling: verify state transitions drop below 7/hr.
+2. For cycling: verify state transitions drop below 7/hr, with readings no
+   further apart than the shortest time that the unit stays in one state.
 3. For fan proof, use an OEM/site-approved safe stop/start test and confirm
    final command and independent status agree within both configured windows.
 4. For FCU-0007, verify no above-threshold overlap during ordinary modes and

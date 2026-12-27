@@ -57,7 +57,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Run_Status checked, isPointOf brick:Boiler (verified). Reference Haystack markers: boiler, run. 'Firing' vs 'enabled' matters for HW-0001's start counting: bind the FIRING/flame status where available — an enable status hides burner cycling and undercounts starts (comp_status OR-undercount precedent). Consumed by HW-0001 (edge counting) and HW-0003 (lockout)."
+      "notes": "brick:Run_Status checked, isPointOf brick:Boiler (verified). Reference Haystack markers: boiler, run. 'Firing' vs 'enabled' matters for HW-0001's start counting: bind the FIRING/flame status where available — an enable status hides burner cycling and undercounts starts (comp_status OR-undercount precedent). Consumed by HW-0001 (edge counting) and HW-0003 (lockout). HW-0001 counts its starts: readings further apart than the shortest time on or off can miss them, so its card says how close they must be and when the verdict is NO_EVAL."
     },
     {
       "name": "Thermal_Power_Sensor",

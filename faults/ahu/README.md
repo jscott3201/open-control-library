@@ -65,6 +65,11 @@ are the reference's and may be adjusted per card (recorded under Deviations).
 4. AHU-0001…015 — the G36 001-range.
 5. Remaining 05x/06x research rules.
 
+AHU-0004 counts the changes of the operating state. A quiet result needs
+readings no further apart than the shortest time that the unit stays in one
+state. An alarm stays valid after a pause in the readings, because the alarm
+delay is as long as the window (see the card).
+
 Catalog notes: AHU-0007/AHU-0013 bind `playbooks/coil-capacity.md`,
 AHU-0033 binds `playbooks/sat-tracking-tuning.md`, and AHU-0038 binds
 `playbooks/coil-valve-baseline-maintenance.md` alongside

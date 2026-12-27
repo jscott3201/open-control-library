@@ -23,7 +23,7 @@ suppressed_by: []
 related: [HW-0002, HW-0003, HW-0011, HW-0012, RTU-0001, AHU-0004]
 playbooks: [hot-water-plant-faults]
 operating_states: "heating season / HW plant enabled"
-preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4800 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 5100 s after a start at any other time, one inside the first sample period included (4800 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The readings must also be close enough together to see every start: no two readings of boiler_status that the rule really used, one after the other, further apart than the shortest time that this burner stays on, or stays off between two firings, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 12 starts an hour, 120 s on and 180 s off, stay unseen at frames of 300 s while it is true. Slow readings can miss starts and cannot invent them. So an alarm stays valid while yWindowValid is true and no two readings that the rule used lie further apart than the alarm delay that is set (900 s as shipped). From the moment the last reading is older than that, the verdict is NO_EVAL, an alarm included, because a start during the pause is counted late. That ends when the host starts the rule fresh, or when the window, the alarm delay and one sample step have passed since the pause ended: 4800 s as shipped. A quiet result is NO_EVAL until the site has entered that shortest time, and it counts only when no two readings were further apart than that during the last 4800 s. Both waits are two frame intervals longer on a host that frames faster than every 300 s (Host requirements). The plant must be enabled and in heating season: a boiler idle because nothing is calling for heat produces zero starts, and reporting that as healthy cycling is the opposite of information. boiler_status must be the burner's FIRING (flame) status, not the boiler's enable status — an enable that stays true across an entire morning hides every burner cycle inside it, which is the point dictionary's warning on this point. Bind it per boiler: on a multi-boiler plant the OR of the statuses never falls while any boiler is firing, so every lag-boiler start is invisible and each boiler's own cycling is undercounted. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4800 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 5100 s after a start at any other time, one inside the first sample period included (4800 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The readings must also be close enough together to see every start: no two readings of boiler_status that the rule really used, one after the other, further apart than the shortest time that this burner stays on, or stays off between two firings, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 12 starts an hour, 120 s on and 180 s off, stay unseen at frames of 300 s while it is true. Slow readings can miss starts and cannot invent them. So an alarm stays valid while yWindowValid is true and no two readings that the rule used lie further apart than the alarm delay that is set (900 s as shipped). From the moment the last reading is older than that, the verdict is NO_EVAL, an alarm included, because a start during the pause is counted late. That ends when the host starts the rule fresh, or when the window, the alarm delay and one sample step have passed since the pause ended, 4800 s as shipped. A quiet result is NO_EVAL until the site has entered that shortest time, and it counts only when no two readings were further apart than that during the last 4800 s. Add two frame intervals to each wait on a host that frames faster than every 300 s (Host requirements). The plant must be enabled and in heating season: a boiler idle because nothing is calling for heat produces zero starts, and reporting that as healthy cycling is the opposite of information. boiler_status must be the burner's FIRING (flame) status, not the boiler's enable status — an enable that stays true across an entire morning hides every burner cycle inside it, which is the point dictionary's warning on this point. Bind it per boiler: on a multi-boiler plant the OR of the statuses never falls while any boiler is firing, so every lag-boiler start is invisible and each boiler's own cycling is undercounted. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Run_Status
 outputs:
@@ -184,14 +184,15 @@ a pressure vessel replaced years early.
   `count_scale` left at 12.0 on a 60 s tick, which read a fifth of the true
   count, is gone, and `count_window` and `count_scale` are retired. A slower
   host or a dropped frame skips a sample instant, and the count can over-count
-  until the gap has left the register, so a clear verdict stays trustworthy and
-  an alarm does not. The guard reads the skip, withholds the alarm and reports
+  until the gap has left the register, so a skip can raise a false alarm. A
+  clear verdict is no proof either, because the gap can hide starts (Host
+  requirements). The guard reads the skip, withholds the alarm and reports
   NO_EVAL for 4800 s. The rule formerly accepted any tick under 360 s with
   `count_scale` retuned; a host on a regular tick between 300 and 360 s now
-  skips often enough to read NO_EVAL most of the time, and in a 100-hour run
-  one at 325 s or slower never reads valid. A host that frames exactly every
-  300 s with timestamps that jitter across the sample instants reads a skip on
-  every other frame and NO_EVAL for good: it fails safe, and
+  skips often enough to read NO_EVAL most of the time, and in a 100-hour run one
+  at 325 s or slower never reads valid. A host that frames exactly every 300 s
+  with timestamps that jitter across the sample instants reads a skip on every
+  other frame and NO_EVAL for good: it fails safe, and
   `replay-jitter_across_grid` shows it. The witnesses under
   `evidence/HW-0001/witnesses/` run the rule at 60 s, 306 s and 600 s frames,
   and replay one and two dropped frames, a gap, a start lost in a dropped frame,
@@ -306,45 +307,46 @@ hides cycles; a plant OR hides lag starts). A frame at every 300 s sample
 instant or more often; a slower or irregular delivery skips sample instants and
 reads NO_EVAL.
 
-**Readings close enough to see every start.** The site enters the shortest time that this burner stays
-on and the shortest time that it stays off between two firings. Take them from the minimum on and
-off times that are set in the burner control. Or measure them, on a mild day and on a cold one, with
-frames of 10 s or less, and take off one of those frame intervals for the error of the measurement.
-What counts is the longest time between two readings of `boiler_status` that the rule really used,
-one after the other. It must be no longer than the shorter of the two times. It is not the interval
-that is set: where the host polls and frames on separate timers, the two can add up. With polls of
-60 s and frames of 60 s, up to 120 s can lie between two readings that follow each other in the rule.
-A firing that ends sooner than the time that the site entered, such as a flame failure, can still be
-missed.
+**Readings close enough to see every start.** The site enters the shortest time that this burner
+stays on and the shortest time that it stays off between two firings. Take them from the minimum on
+and off times that are set in the burner control. Or measure them, on a mild day and on a cold one,
+with frames of 10 s or less, and take off one of those frame intervals for the error of the
+measurement. What counts is the longest time between two readings of `boiler_status` that the rule
+really used, one after the other. It must be no longer than the shorter of the two times. It is not
+the interval that is set: where the host polls and frames on separate timers, the two can add up.
+With polls of 60 s and frames of 60 s, up to 120 s can lie between two readings that follow each
+other in the rule. A firing that ends sooner than the time that the site entered, such as a flame
+failure, can still be missed.
 
 Slow readings can miss starts and cannot invent them:
 
 - **An alarm stays valid** while `yWindowValid` is true and no two readings that the rule used lie
-  further apart than the alarm delay that is set, 900 s as shipped. The starts are real, but the hour
-  can be up to one reading longer, so a burner right at its limit can alarm one start early. With
-  readings up to 60 s apart the hour is up to 3,660 s, otherwise one hour plus the longest time
-  between two readings that the rule used. That holds where each frame carries a fresh reading. Where
-  polls and frames run on separate timers, the age of the reading comes on top: in replay the graph
-  alarmed on five starts within 3,716 s, with readings at most 64 s apart.
-- **After a longer pause the verdict is NO_EVAL, an alarm included.** A firing that begins during the
-  pause is counted when the pause ends. The start is real, but it is counted so late that 4 starts an
-  hour can look like 5. This happens on a host that goes on framing with the last reading, because
-  `yWindowValid` stays true there. In replay a sound burner alarmed after pauses of 990 s and more,
-  and not after 960 s or less.
-- **This NO_EVAL begins** when the last reading is older than the alarm delay. **It ends** when the
-  host starts the rule fresh, or when the window, the alarm delay and one sample step have passed
-  since the pause ended: 3600 + 900 + 300 = 4800 s as shipped, plus two frame intervals on a host
-  that frames faster than every 300 s.
+  further apart than the alarm delay that is set, 900 s as shipped.
+- **The starts of an alarm are real,** but the hour can be up to one reading longer, so a burner
+  right at its limit can alarm one start early. With readings up to 60 s apart the hour is up to
+  3,660 s, otherwise one hour plus the longest time between two readings that the rule used. That
+  holds where each frame carries a fresh reading. Where polls and frames run on separate timers, the
+  age of the reading comes on top, up to one frame period. In replay the graph alarmed on five
+  starts within 3,716 s, with readings at most 64 s apart.
+- **After a longer pause the verdict is NO_EVAL, an alarm included.** A start during the pause is
+  counted when the pause ends. It is real, but it is counted so late that 4 starts an hour can look
+  like 5. This happens on a host that goes on framing with the last reading, because `yWindowValid`
+  stays true there. In replay a sound burner alarmed after a pause of 950 s, and not after 900 s or
+  less.
+- **This NO_EVAL begins** when the last reading is older than the limit. **It ends** when the host
+  starts the rule fresh, or when the window, the alarm delay and one sample step have passed since
+  the pause ended: 3600 + 900 + 300 = 4800 s as shipped, plus two frame intervals on a host that
+  frames faster than every 300 s.
 - **A variant with another alarm delay** moves both values. A shorter delay shortens the allowed
   pause. For the pause, a delay that is not a whole number of 300 s steps counts as the next lower
   one: 1000 s allows 900 s. Put the delay itself into the sum above.
 - **A quiet result is NO_EVAL** while the readings are further apart than the shorter of the two
-  times that the site enters, and while the site has not entered them.
-- **A quiet result stays NO_EVAL after the last gap that was too long,** until the lost starts have
-  left the window and the alarm delay has passed. That is the same sum, 4800 s as shipped, from the
-  frame that ends the gap, as after a skipped sample. So one lost reading can cost 80 minutes of
-  quiet results. In replay a burner with 12 starts an hour stayed quiet for 40 minutes after its
-  frames were close again.
+  times, and while the site has not entered the two times.
+- **A quiet result stays NO_EVAL after the last gap that was too long,** until the lost starts can
+  no longer hide an alarm. That is the same sum, 4800 s as shipped, from the frame that ends the
+  gap, as after a skipped sample. In replay a burner with 12 starts an hour stayed quiet for 40
+  minutes after its frames were close again. So one lost reading can cost 80 minutes of quiet
+  results.
 
 The graph counts at 300 s sample instants with faster frames too, so they need no other setting.
 Replayed over 24 h, with a fresh reading in each frame:
@@ -362,7 +364,6 @@ fresh and is not restored from a saved state (`SCHEMA.md`); a skipped
 sample instant reads NO_EVAL for 4800 s, and any rebinding discards history and
 re-primes. Plant-enabled/heating-season from plant state.
 
-**Verdict.** FAULT only while yWindowValid is true, in season with the plant
-enabled, and not after a pause in the readings that was longer than the alarm
-delay, for as long as given above. Healthy only if the readings were also close
-enough for long enough, as above. Otherwise NO_EVAL, never healthy cycling.
+**Verdict.** FAULT only while the operating states and the preconditions of this card hold,
+`yWindowValid` is true and the readings allow an alarm, as above. Healthy only if the readings were
+also close enough for long enough, as above. Otherwise NO_EVAL, never healthy.

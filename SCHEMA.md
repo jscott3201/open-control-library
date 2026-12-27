@@ -675,6 +675,7 @@ symbols to them explicitly.
 | C-12 | The name, the method and the status in the bundle's registry row equal the card's. | `tools/lint/registry.py` (faults); `tools/routines/reference.py` (routines: id, name and status) |
 | C-13 | `params.<name>` holds no key but the seven the table names. Where it has a `min` or a `max`, each is a finite number, `default` is a finite number, `min <= default <= max`, and `range_basis` is a string that is not empty. Without either limit there is no `range_basis`. | `tools/lint/fault_bundle.py`; that `range_basis` is one sentence and names a source: `reader` |
 | C-14 | A parameter that sets or guards a divisor of the graph states a `min` above zero, with the two exceptions named above. | X-4 for each `min` a card states; that no divisor is missed: `reader` |
+| C-15 | A text that several cards share is, on each of them, the text of its source in `tools/shared-text/` with the values of that card. | `tools/lint/shared_text.py`, through `tools/lint/registry.py` |
 
 ### Prose
 
@@ -692,6 +693,15 @@ bullet of two to five lines: the decision, one sentence of why, the citation. A 
 narrate its scenarios, which `vectors.json` records, except for one sentence that names an engine
 behaviour a scenario pins on purpose. `faults/ahu/AHU-0016/card.md` is the exemplar. The section
 order and the lengths are `reader` rules.
+
+**Shared text.** Some conditions hold for several cards, word for word apart from a name or a
+figure. Each card holds them in full, because a host reads the card alone. They are written once, in
+a file `tools/shared-text/<topic>.yaml`: `texts` holds each text with `{name}` in place of a value
+and with pieces that only some groups of cards carry, and `cards` holds the values and the groups of
+each card. Change the file, not the card, then run `python3 tools/lint/shared_text.py --write` and
+`python3 tools/update_digests.py --write`. To add a card, enter its values and put the first and the
+last words of each text (`from` and `to`) where the text belongs. `counting-rules.yaml` holds the
+conditions of the eight rules that count starts or changes.
 
 ## Diagrams: `diagram.svg`
 

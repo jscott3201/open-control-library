@@ -179,7 +179,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Fan_On_Off_Status and PPR2.1 s223:Fan with Binary-OnOff EnumeratedObservableProperty are exact. Bind independent electrical, rotation, airflow, or auxiliary-contact proof for one fan/cell, not command echo or fleet OR. TOWER-0003 counts this point's rising edges; TOWER-0007 and TOWER-0008 compare it with the final same-fan command."
+      "notes": "brick:Fan_On_Off_Status and PPR2.1 s223:Fan with Binary-OnOff EnumeratedObservableProperty are exact. Bind independent electrical, rotation, airflow, or auxiliary-contact proof for one fan/cell, not command echo or fleet OR. TOWER-0003 counts this point's rising edges: readings further apart than the shortest time on or off can miss them, so its card says how close they must be and when the verdict is NO_EVAL. TOWER-0007 and TOWER-0008 compare it with the final same-fan command."
     },
     {
       "name": "Start_Stop_Command__Cooling_Tower_Fan",

@@ -22,7 +22,7 @@ suppressed_by: []
 related: [AHU-0016, AHU-0022]
 playbooks: [simultaneous-hc]
 operating_states: "OS 1–5 (all)"
-preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7500 s); it is false for the first hour after a start at t = 0, and for 7800 s after a start at any other time. The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every point that moved. Operator activity is not a fault: periods of commissioning, manual mode forcing, or scheduled occupancy testing must be excluded host-side, since every deliberate mode change counts the same as an oscillation. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge changes, so yWindowValid stays false from the frame that reads the skip for the window, one sample period and the alarm delay (7500 s); it is false for the first hour after a start at t = 0, and for 7800 s after a start at any other time. The readings must also be close enough together to see every change: no two readings of operating_state that the rule really used, one after the other, further apart than the shortest time that this unit stays in one state, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 9 changes an hour, with every second state lasting 180 s, stay quiet at frames of 300 s while it is true. What the host cleans away is not something that the readings have to show. Slow readings can miss changes and cannot invent them. So an alarm stays valid while yWindowValid is true, also after a pause in the readings, because a change that is counted late leaves the window before the alarm delay is over. That holds only while the delay is at least as long as the window, both 3600 s as shipped. A shorter delay brings a limit. A quiet result is NO_EVAL until the site has entered that shortest time, and it counts only when no two readings were further apart than that during the last 7500 s. Add two frame intervals to each wait on a host that frames faster than every 300 s (Host requirements). The operating_state encoding must be stable for the life of the deployment — re-mapping the enum mid-stream registers as a transition on every point that moved. Operator activity is not a fault: periods of commissioning, manual mode forcing, or scheduled occupancy testing must be excluded host-side, since every deliberate mode change counts the same as an oscillation. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Operating_Mode_Status
 outputs:
@@ -170,11 +170,11 @@ number is an order of magnitude, not an estimate. Avoided-emissions basis: N/A.
 - **The clock condition.** The host must deliver a frame at every 300 s sample
   instant or more often (preconditions). A slower host or a dropped frame skips
   a sample instant, and the count over-counts until the gap has left the
-  register, so a clear verdict stays trustworthy and an alarm does not. The
-  guard reads the skip, withholds the alarm and reports NO_EVAL for 7500 s.
-  The witnesses under `evidence/AHU-0004/witnesses/` run the rule at 60 s,
-  306 s and 600 s frames, and replay dropped frames, a gap, a restart, jitter
-  and float noise.
+  register, so a skip can raise a false alarm. A clear verdict is no proof
+  either, because the gap can hide changes (Host requirements). The guard reads
+  the skip, withholds the alarm and reports NO_EVAL for 7500 s. The witnesses
+  under `evidence/AHU-0004/witnesses/` run the rule at 60 s, 306 s and 600 s
+  frames, and replay dropped frames, a gap, a restart, jitter and float noise.
 - **The first hour is a lower bound, not an extrapolation.** Every stage
   starts at zero, so until an hour has passed the window counts the changes
   since start. It never extrapolates a rate: two changes in the first ten
@@ -223,3 +223,60 @@ between: the condition that leaves a mode must not be the condition that
 re-enters it. Confirm first that the demand signal is not itself the problem
 (diagnosis 3). This rule and AHU-0022 are the same pathology at two altitudes,
 and both tripping together is the strongest evidence for that diagnosis.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay only).
+
+**Readings close enough to see every change.** The site enters the shortest time that this unit
+stays in one state. Take it from the shortest time in a mode that the sequence allows, if it has
+one. Or measure it, over days on which the unit changes its mode often, with frames of 10 s or less,
+and take off one of those frame intervals for the error of the measurement. What counts is the
+longest time between two readings of `operating_state` that the rule really used, one after the
+other. It must be no longer than this time. It is not the interval that is set: where the host polls
+and frames on separate timers, the two can add up. With polls of 60 s and frames of 60 s, up to
+120 s can lie between two readings that follow each other in the rule. A state that ends sooner than
+the time that the site entered can still be missed. So read as often as the site can: with readings
+60 s apart only a state of less than a minute is lost.
+
+**Cleaning comes first.** This card does not ask the host to clean `operating_state`. A host that
+does so takes out a mode that drops back for a moment before the rule reads the state. What it takes
+out is not something that the readings have to show, and it does not count for this time. A real
+state that is taken out by mistake is lost like one that was never read.
+
+Slow readings can miss changes and cannot invent them:
+
+- **An alarm stays valid** while `yWindowValid` is true, also after a pause in the readings. A
+  change during the pause is counted when the pause ends, which is late, but it leaves the window
+  before the alarm delay is over: the delay that is shipped, 3600 s, is as long as the window. In
+  replay no pause of up to 6 hours brought a false alarm.
+- **The changes of an alarm are real,** but the hour can be up to one reading longer, so a unit
+  right at its limit can alarm one change early. With readings up to 60 s apart the hour is up to
+  3,660 s, otherwise one hour plus the longest time between two readings that the rule used. That
+  holds where each frame carries a fresh reading. Where polls and frames run on separate timers, the
+  age of the reading comes on top, up to one frame period.
+- **A variant with another alarm delay** puts that delay into the sum below. A delay shorter than
+  the window of 3600 s also brings a limit for the alarm: after two readings further apart than that
+  delay, the verdict is NO_EVAL, an alarm included, for the same sum. A delay that is not a whole
+  number of 300 s steps counts as the next lower one here. In replay with a delay of 1800 s a sound
+  unit alarmed after a pause of 1850 s, and not after 1800 s or less.
+- **A quiet result is NO_EVAL** while the readings are further apart than this time, and while the
+  site has not entered this time.
+- **A quiet result stays NO_EVAL after the last gap that was too long,** until the lost changes can
+  no longer hide an alarm. That is the window, the alarm delay and one sample step, counted from the
+  frame that ends the gap, as after a skipped sample: 3600 + 3600 + 300 = 7500 s as shipped, plus
+  two frame intervals on a host that frames faster than every 300 s. So one lost reading can cost
+  125 minutes of quiet results.
+
+The graph counts at 300 s sample instants with faster frames too, so they need no other setting.
+Replayed over 12 h with 12 different offsets between the changes and the frames, with a fresh
+reading in each frame, on assumed units:
+
+| Unit | Frames of 300 s | 180 s | 60 s |
+|---|---|---|---|
+| 9 changes an hour, states of 180 s and 620 s in turn | quiet in all 12 | alarm | alarm |
+| 9 changes an hour, states of 240 s and 560 s in turn | quiet in 6 of 12 | alarm | alarm |
+
+**Verdict.** FAULT only while the operating states and the preconditions of this card hold,
+`yWindowValid` is true and the readings allow an alarm, as above. Healthy only if the readings were
+also close enough for long enough, as above. Otherwise NO_EVAL, never healthy.

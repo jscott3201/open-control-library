@@ -103,6 +103,11 @@ commissioning or site/OEM values as stated on each card.
 ### E. Fan short-cycling — TOWER-0003
 
 1. Confirm independent motor starts and a complete warmed-up trailing hour.
+   Slow readings miss starts: a quiet result says nothing while two readings lie
+   further apart than the fan's shortest time on or off, nor in the first 76
+   minutes after the last such gap. An alarm counts, unless the readings paused
+   for longer than the alarm delay (15 minutes as shipped). Then it says nothing
+   either, until 76 minutes after the pause.
 2. Review leaving-water deadband, cell-stage sequence, and minimum on/off times.
    A fan that chases a setpoint it cannot reach stays on. It does not cycle.
 3. If sequence corrections do not resolve it, inspect VFD/starter, overload,
@@ -120,7 +125,8 @@ commissioning or site/OEM values as stated on each card.
 ## Step 4 — Confirm resolution
 
 1. Fan command and independent proof should agree after their configured
-   direction-specific delays; cycling should remain below its warmed-up limit.
+   direction-specific delays; cycling should remain below its warmed-up limit, in
+   readings no further apart than the fan's shortest time on or off.
 2. During normal mechanical heat rejection, leaving water should recover inside
    its active setpoint allowance without unnecessary loaded-fan persistence.
 3. For degradation, compare approach/range and chiller kW/ton at matched load,

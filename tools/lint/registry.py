@@ -13,6 +13,7 @@ Checks, per the general-namespace contract:
     of its own family as successors, and no card relation names a retired id
   - name/method/status in the registry match the card frontmatter
   - each registered card agrees with the CXF, vectors and point dictionary
+  - a text that several cards share is the text of its source (shared_text.py)
 """
 
 import re
@@ -26,6 +27,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from tools.lint.fault_bundle import lint_fault
+from tools.lint.shared_text import findings as shared_text_findings
 from tools.point_resolution import load_point_corpus, read_json_object
 
 ID_RE = re.compile(r"^([A-Z]+)-([0-9]{4})$")
@@ -209,6 +211,7 @@ def validate(repo: Path) -> list[str]:
                 f"registry: {fam} numbers {sorted(nums)}, live and retired together,"
                 " not contiguous from 0001"
             )
+    failures.extend(shared_text_findings(repo))
     return failures
 
 
