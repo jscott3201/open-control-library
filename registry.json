@@ -4375,9 +4375,9 @@
       "equipment": "chw",
       "files": [
         {
-          "bytes": 18950,
+          "bytes": 20323,
           "path": "card.md",
-          "sha256": "9c328b4f6cd0697164ab221f2ca3b3bc594fabca2245b29a7dc4e29817fc7371"
+          "sha256": "0a0331c27356b3576c09edbe98a6d31044725d803e3e0ba441281bb6298bc1fe"
         },
         {
           "bytes": 4249,
@@ -8103,9 +8103,9 @@
       "equipment": "hw",
       "files": [
         {
-          "bytes": 17218,
+          "bytes": 17171,
           "path": "card.md",
-          "sha256": "8e3db1a4046d80343162cbfec328caa3ed311dcb903fff806bb19d0eba82203e"
+          "sha256": "24b9639476b6c017a2fe60aa780afcf2b7ddd542f8f18e383f7c6a8a7c331e75"
         },
         {
           "bytes": 3198,
@@ -11717,9 +11717,9 @@
       "equipment": "tower",
       "files": [
         {
-          "bytes": 19957,
+          "bytes": 21392,
           "path": "card.md",
-          "sha256": "ee48331027570313c69b254efea5d1c2062e3331a710c8356809dd48d31c3323"
+          "sha256": "0294c90457c622a29892715e555055fb09563d8a71771416c612fc5c23011827"
         },
         {
           "bytes": 3869,
@@ -11800,9 +11800,9 @@
       "equipment": "tower",
       "files": [
         {
-          "bytes": 19277,
+          "bytes": 19400,
           "path": "card.md",
-          "sha256": "6f428cb2130fdc7ac1815f385f41d88e99aceac89980305fa2fc6f582d688056"
+          "sha256": "fd73fc6e31898924890d43e2eaeb719713875422f593a5d8a8423399c44da50e"
         },
         {
           "bytes": 3522,
@@ -12069,9 +12069,9 @@
       "equipment": "tower",
       "files": [
         {
-          "bytes": 10738,
+          "bytes": 10852,
           "path": "card.md",
-          "sha256": "4ac13e8cd62fdcc163307cbda3022248ae8cd97658dc1e97e29d0140b5605c46"
+          "sha256": "3fb95392ba7456bb917e120d36c1bfb770a3e808785f66cb36984aa3695c04fe"
         },
         {
           "bytes": 4122,

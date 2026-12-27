@@ -93,8 +93,9 @@ commissioning or site/OEM values as stated on each card.
    does not lower the range of the loop.
 3. For chiller condenser approach high with normal tower approach, investigate
    condenser tubes, refrigerant-side non-condensables, saturation-temperature
-   derivation, and flow before cleaning tower fill. For the flow, read how much
-   the water warms up in the condenser: a low flow raises that, fouling does not.
+   derivation, and flow before cleaning tower fill. For the flow, compare how much
+   the water warms up in the condenser at the same load: a low flow raises that,
+   fouling does not.
 4. If tower approach is high at capacity, inspect fill, spray/nozzle
    distribution, louvers, drift eliminators, air recirculation, fan delivery,
    and water-treatment records.

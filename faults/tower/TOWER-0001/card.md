@@ -25,7 +25,7 @@ suppressed_by: []
 related: [TOWER-0002, TOWER-0003, TOWER-0007, TOWER-0008, TOWER-0005, CHW-0005]
 playbooks: [cooling-tower-performance]
 operating_states: "Cooling season, tower rejecting heat: condenser water pumps running and the fan cell(s) serving the sensed water commanded on. The at-capacity half of that state is in-rule (tower_fan_speed); the tower-on half is host-enforced, and a tower that has just started needs its loop to turn over before approach means anything."
-preconditions: "tower_leaving_temp must be the COLD water leaving the tower basin, the water that goes on to enter the chiller condenser — which is why the dictionary grounds it as brick:Entering_Condenser_Water_Temperature_Sensor. Bind the warm return instead (tower_entering_temp, or the chw dictionary's cwst, the same physical stream) and approach reads several degrees high forever: a permanently faulted tower that looks like a working rule. oa_wetbulb is the weak input. Almost no site has a wet-bulb sensor, so it is a host psychrometric derivation from dry-bulb, humidity and station pressure — a multivariable calculation, least accurate near saturation, which is exactly when a tower matters most. Its error passes into approach one-for-one against a 5 K band, so the host must document the routine and its accuracy, and must not resample stale humidity into a live derivation. tower_fan_speed must be a real variable-speed feedback for the cell(s) whose water is being measured: a single- or two-speed fan reads 100% whenever it runs, the gate then admits every part-load hour, and the rule degenerates into the un-gated form the simulation study rejects. On a multi-cell tower sensed only at the common headers, all cells must be staged together and the speed bound must be the least-loaded cell's — one cell off or ramping makes the header approach a mixture that belongs to no tower. approach_high_band must be set from this tower's commissioned design approach before any verdict means anything; the shipped 5.0 K is a placeholder (see Deviations). The verdict is NO_EVAL while oa_wetbulb is below the lowest wet-bulb temperature that the site has entered for this tower, and the rule starts fresh when oa_wetbulb is back at that value or above it. Cool air takes up less heat for each kelvin, so a clean tower at full fan has a larger approach in cool weather and would alarm. The value comes from the performance data of the tower or from commissioning, never from the controller: the lowest wet-bulb temperature at which the clean tower, at full fan, design water flow and its highest load, still stays below approach_high_band, plus a margin for the error of oa_wetbulb. When in doubt enter a higher value. If the value is not known, the verdict is NO_EVAL (Host requirements). Evaluability of the wet-bulb input is signalled in-rule by yWetBulbOk; when it is false the verdict is NO_EVAL, not a healthy tower."
+preconditions: "tower_leaving_temp must be the COLD water leaving the tower basin, the water that goes on to enter the chiller condenser — which is why the dictionary grounds it as brick:Entering_Condenser_Water_Temperature_Sensor. Bind the warm return instead (tower_entering_temp, or the chw dictionary's cwst, the same physical stream) and approach reads several degrees high forever: a permanently faulted tower that looks like a working rule. oa_wetbulb is the weak input. Almost no site has a wet-bulb sensor, so it is a host psychrometric derivation from dry-bulb, humidity and station pressure — a multivariable calculation, least accurate near saturation, which is exactly when a tower matters most. Its error passes into approach one-for-one against a 5 K band, so the host must document the routine and its accuracy, and must not resample stale humidity into a live derivation. tower_fan_speed must be a real variable-speed feedback for the cell(s) whose water is being measured: a single- or two-speed fan reads 100% whenever it runs, the gate then admits every part-load hour, and the rule degenerates into the un-gated form the simulation study rejects. On a multi-cell tower sensed only at the common headers, all cells must be staged together and the speed bound must be the least-loaded cell's — one cell off or ramping makes the header approach a mixture that belongs to no tower. approach_high_band must be set from this tower's commissioned design approach before any verdict means anything; the shipped 5.0 K is a placeholder (see Deviations). The verdict is NO_EVAL while oa_wetbulb is below the lowest wet-bulb temperature that the site has entered for this tower, and the rule starts fresh when oa_wetbulb is back at that value or above it. Cool air takes up less heat for each kelvin, so a clean tower at full fan has a larger approach in cool weather and would alarm. The value is the lowest wet-bulb temperature at which the clean tower, with the fan at fan_capacity_threshold, design water flow and its highest load, stays below approach_high_band by at least the error of the measured approach (oa_wetbulb and tower_leaving_temp together). It comes from the performance data of the tower or from a measurement on the clean tower, never from the controller. When in doubt enter a higher value. If the value is not known, the verdict is NO_EVAL (Host requirements). The host applies this condition itself: yWetBulbOk does not cover it. Evaluability of the wet-bulb input is signalled in-rule by yWetBulbOk; when it is false the verdict is NO_EVAL, not a healthy tower."
 points:
   - Entering_Condenser_Water_Temperature_Sensor
   - Outside_Air_Wet_Bulb_Temperature_Sensor
@@ -251,9 +251,10 @@ Read `yWetBulbOk` before `yFault`, and read the fan speed before either: this
 alarm ends every evening when the load falls away and the fans back off, and
 nothing about that is a repair. Trend approach against wet-bulb over a week of
 full-capacity hours before dispatching anyone — a tower whose approach has
-drifted up season over season at matched wet-bulb is fouling, while one that
-reads high only in cool weather is a clean tower below its lowest wet-bulb
-temperature.
+drifted up season over season at matched wet-bulb is fouling. One that reads high
+only in cool weather is partly fouled, or the value entered for the lowest
+wet-bulb temperature is too low. Compare it with the clean tower at the same
+wet-bulb.
 
 Where CHW-0005 fires and this card does not, the fouling is on the condenser
 tubes rather than in the tower; where both fire, do the water treatment first,
@@ -263,16 +264,35 @@ since the same water made both deposits.
 
 **The lowest wet-bulb temperature.** Below it a clean tower at full fan has a large approach too,
 because saturated air takes up 4.2 kJ/kg for each kelvin at 25 °C but only 2.3 kJ/kg at 10 °C. The
-maker's curve or table for full fan, design water flow and the highest load of this tower shows
-where the approach reaches `approach_high_band`. Enter that wet-bulb temperature plus a margin for
-the error of `oa_wetbulb`. If only the design point is known, enter the wet-bulb temperature of that
-point: it is high enough where `approach_high_band` lies above the design approach by more than that
-error. When in doubt enter a higher value, because a lower one gives false alarms.
+maker's curve or table gives the approach of the clean tower at each wet-bulb temperature. Read it
+for the fan at `fan_capacity_threshold`, design water flow and the highest load. Enter the lowest
+wet-bulb temperature at which that approach is below `approach_high_band` by at least the error of
+the measured approach, which is the error of `oa_wetbulb` and `tower_leaving_temp` together. When in
+doubt enter a higher value, because a lower one gives false alarms.
 
-Two tower models, a Merkel calculation and YorkCalc, give a clean tower twice its design approach at
-a wet-bulb temperature 11 to 15 K below the design one, at full load. That is calculated and not
-measured, so take the value from the tower's own data.
+The margin belongs on the approach, not on the wet-bulb temperature. A sensor error goes in full into
+the approach, but it takes 3 to 4 K of wet-bulb temperature to change the approach of the clean tower
+by 1 K. So for each kelvin of error the value entered rises by 3 to 4 K. If the data hold only for
+100% fan speed, add 1 K to the value for a threshold of 95%. Both figures are calculated for the two
+assumed towers below.
+
+Without performance data or a measurement the verdict is NO_EVAL. The design wet-bulb temperature is
+no substitute. It would give no false alarm where `approach_high_band` lies above the design approach
+by more than that error, but the rule would find almost nothing. In our calculation 0.4 to 5% of a
+year was left, and a tower with half of its transfer units had no alarm in ten years.
+
+Two tower models, a Merkel calculation and YorkCalc, gave two assumed clean towers twice their design
+approach at a wet-bulb temperature 11 to 15 K below the design one, at full load. Other designs can
+lie outside that range, and it is calculated and not measured. So take the value from the tower's own
+data.
 
 **What it costs.** Only a part of the year can be judged, and a degraded tower is found later in a
-cool climate. In our calculation, with two assumed towers and ten years of assumed weather, that part
-was 23 to 44% of a year.
+cool climate. The larger the error of the measured approach, the smaller that part. This is
+calculated for the two assumed towers and ten years of assumed weather, with `approach_high_band` at
+twice the design approach:
+
+| Error of the measured approach | Part of a year that is judged, design approach 2.5 K | The same, design approach 3.9 K |
+|---|---|---|
+| 0.5 K | 19 to 33% | 29 to 41% |
+| 1.0 K | 12 to 24% | 23 to 37% |
+| 1.5 K | 6 to 16% | 17 to 31% |

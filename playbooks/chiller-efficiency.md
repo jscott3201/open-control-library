@@ -101,10 +101,10 @@ with library-authored command/proof, tracking, and cycling triage.
 
 1. High condenser approach: clean tubes, verify water treatment, and purge
    non-condensables as applicable. Inspect condenser flow and strainer where the
-   water warms up more than at commissioning.
+   water warms up more than at commissioning at the same load.
 2. High evaporator approach: leak-test and verify refrigerant charge, check the
    oil system, and clean evaporator tubes. Inspect chilled-water flow and strainer
-   where the water cools down more than at commissioning.
+   where the water cools down more than at commissioning at the same load.
 3. Normal approaches with high kW/ton: leak-test and verify refrigerant charge,
    compressor/VFD current, power quality, oil system, and mechanical condition.
 4. For persistent proof or cycling faults, inspect starter/drive histories,

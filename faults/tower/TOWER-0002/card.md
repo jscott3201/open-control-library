@@ -128,8 +128,9 @@ cell are not causes at a common header. A tower that cools less makes the loop
 warmer, until all the heat leaves again. After that short transient the range is
 the heat divided by the flow, as before, and the approach is higher (TOWER-0001).
 Where the sensors belong to one cell of several, the range of that cell can fall
-for these reasons, because the other cells take over part of its heat. Its
-approach shows that more clearly.
+when its fill is worn or water short-circuits inside it, because the other cells
+take over part of its heat. Its approach shows that more clearly. An open bypass
+raises the range of a cell, because less water carries the same heat.
 
 ## Energy Impact
 

@@ -17,9 +17,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 163–164). HW-
 2. Compare to the design delta-T (typically 10–14 °F / 5.5–7.8 °C).
 3. If delta-T is less than 50% of design above the load floor of the rule, low
    delta-T is confirmed — one of the most common and costly chilled water plant
-   problems. CHW-0004 judges above 40% load, and above 60% on a loop with constant
-   flow, where a delta-T that falls with the load is normal. HW-0004 judges above
-   35% pump speed.
+   problems. CHW-0004 judges above 40% load of the loop, and above 60% or more on a
+   loop with constant flow, where a delta-T that falls with the load is normal.
+   HW-0004 judges above 35% pump speed.
 4. Check whether the low delta-T is plant-wide or concentrated at specific
    AHUs. Trending return water temperature at each AHU isolates the worst
    offenders.
@@ -48,8 +48,10 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 163–164). HW-
    $200–$500 per coil.
 2. Check chilled water valve sizing — oversized valves tend to hunt and never
    fully load the coils. The worst offenders may need valve replacement.
-3. Air trapped in the chilled water piping is not a cause: it reduces the flow
-   through a coil, which raises the delta-T of that coil. Bleed the air at high
+3. Check for trapped air. Air inside a coil takes away heat transfer surface: the
+   valve opens further, and the delta-T of that coil falls (AHU-0038). Bleed that
+   coil. Air in the piping that only holds back the flow does not lower the
+   delta-T, because less water through a coil raises it. Bleed it at the high
    points where a coil cools too little.
 
 ## Step 4 — Confirm resolution
