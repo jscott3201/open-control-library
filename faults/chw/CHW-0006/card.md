@@ -26,7 +26,7 @@ suppressed_by: []
 related: [CHW-0001, CHW-0005, CHW-0007]
 playbooks: [chiller-efficiency]
 operating_states: "Chiller running and loaded above min_load_for_eval, settled after a start or a capacity step — one instance per machine, each carrying that machine's commissioned clean approach. The rule's yLoadOk covers the load half of that state; running and settled are the host's to enforce."
-preconditions: "chwst and evap_sat_temp must describe the same machine at the same moment, in °C, and chwst must be the COLD water LEAVING the evaporator on its way to the loop. Binding the return (chiller-entering) water instead adds the evaporator range — commonly 5-6 K — to every reading, which can lift a clean barrel's indicated approach above the shipped 10 K band (pinned by chilled_water_return_bound_by_mistake); it is the evaporator-side twin of the mis-binding CHW-0005's cwst note warns about. evap_sat_temp is host-derived: either the saturated suction temperature the chiller controller already publishes, which is the cheaper and safer source, or a P-T lookup the host runs against the machine's own refrigerant. A lookup against the wrong refrigerant biases the approach by whole kelvin in either direction, and the graph cannot see the derivation. clean_approach must be this machine's commissioned clean-evaporator approach measured at a load comparable to the evaluation window, not the shipped 5.0 K, and re-measured after any tube cleaning; until it is, the rule tests the shipped 10 K placeholder rather than a site-specific limit (see Deviations). The shipped band is looser here than on the condenser side: a real evaporator approach is a few kelvin, so the shipped 10 K band can miss degradation on a machine with a much smaller clean approach. Chilled water flow must be at or near design: an approach widened by low flow is a real finding but a different repair, and nothing in the rule separates the two. On a glycol or process machine the band still applies, but its commissioned baseline is that machine's, not a water chiller's. The machine must also have settled after a start or a capacity step. While the machine settles after either, the host reports NO_EVAL but keeps feeding the graph the live values, so that the alarm delay runs on. The settling time is a site value that covers the longest normal transient; if it is not known, the verdict is NO_EVAL after such a change. A settling time that is too short gives false alarms. Running on finds the fault more often than a fresh start, but not every time. After every other gate, such as a stop of the machine or a missing reading, the rule starts fresh. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a clean evaporator."
+preconditions: "chwst and evap_sat_temp must describe the same machine at the same moment, in °C, and chwst must be the COLD water LEAVING the evaporator on its way to the loop. Binding the return (chiller-entering) water instead adds the evaporator range — commonly 5-6 K — to every reading, which can lift a clean barrel's indicated approach above the shipped 10 K band (pinned by chilled_water_return_bound_by_mistake); it is the evaporator-side twin of the mis-binding CHW-0005's cwst note warns about. evap_sat_temp is host-derived: either the saturated suction temperature the chiller controller already publishes, which is the cheaper and safer source, or a P-T lookup the host runs against the machine's own refrigerant. A lookup against the wrong refrigerant biases the approach by whole kelvin in either direction, and the graph cannot see the derivation. clean_approach must be this machine's commissioned clean-evaporator approach measured at a load comparable to the evaluation window, not the shipped 5.0 K, and re-measured after any tube cleaning. Until the site has entered clean_approach, the verdict is NO_EVAL. The shipped limit of 10 K finds nothing useful on a water chiller: with water leaving at 6 °C the refrigerant would have to evaporate at −4 °C, below the freezing point of water (see Deviations). Chilled water flow must be near the flow at which clean_approach was measured. With less water the approach to the leaving water can rise or fall, so a low flow can also hide a fouled evaporator. The rule does not read the flow. On a glycol or process machine the band still applies, but its commissioned baseline is that machine's, not a water chiller's. The machine must also have settled after a start or a capacity step. While the machine settles after either, the host reports NO_EVAL but keeps feeding the graph the live values, so that the alarm delay runs on. The settling time is a site value that covers the longest normal transient; if it is not known, the verdict is NO_EVAL after such a change. A settling time that is too short gives false alarms. Running on finds the fault more often than a fresh start, but not every time. After every other gate, such as a stop of the machine or a missing reading, the rule starts fresh. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a clean evaporator."
 points:
   - Leaving_Chilled_Water_Temperature_Sensor
   - Evaporating_Refrigerant_Saturation_Temperature
@@ -78,8 +78,7 @@ An evaporator absorbs heat through a temperature difference. Refrigerant boils
 below the water leaving the barrel by an approach a clean machine holds nearly
 constant at a given load, and everything that gets between water and refrigerant
 widens it: scale and biofilm on the tubes, oil that has drained out of the
-compressor and coats them, a charge too low to wet the bundle, chilled water flow
-below design. The machine still makes its chilled water setpoint — it just boils
+compressor and coats them, a charge too low to wet the bundle. The machine still makes its chilled water setpoint — it just boils
 colder to do it, and the compressor pays for the extra lift at roughly 2-4% of its
 power per degree. This rule watches the approach while the machine is loaded and
 alarms when it stays above that machine's commissioned band. It is the evaporator
@@ -123,13 +122,16 @@ from a verdict. `persist` requires 60 continuous minutes and carries
    dry and pulling suction pressure down, which reads here as a widened approach.
    The playbook's own "most common root cause" behind an expensive chiller, and
    BEE 2006's case study 1 is the same fault at plant scale
-3. Chilled water flow below design — a throttled or failing pump, a fouled
-   strainer, a mis-positioned balancing valve. Same symptom, a different repair,
-   and the sibling reading of CHW-0004's low delta-T on the same loop
-4. Excess oil in the evaporator, drained out of the compressor and filming the
+3. Excess oil in the evaporator, drained out of the compressor and filming the
    tubes; no point observes it (BEE 2006 §3.10)
-5. Water treatment lapsed — the cause behind cause 1, and the one that decides
+4. Water treatment lapsed — the cause behind cause 1, and the one that decides
    how soon the tubes foul again after cleaning
+5. Chilled water flow far below design — a failing pump, a fouled strainer, a
+   valve in the wrong position. Less water gives up the same heat, so it cools
+   down more on its way through the evaporator. Read that first, because fouling
+   does not change it. The approach to the leaving water changes much less: by
+   calculation it stays below twice the clean approach at half the flow, so a low
+   flow is rarely the whole reason
 6. Neither: a wrong-refrigerant P-T lookup, chwst bound to the return water, or a
    drifting sensor. Rule this out first, because it costs nothing and it is common
 
@@ -167,16 +169,24 @@ is when the dirtiest generator on the grid is dispatched.
   the condenser side.** BEE 2006 §3.8 gives approach bands for condensers by
   heat-exchanger type (plate 1-5 °C, shell-and-tube 5-10 °C) and states no
   evaporator equivalent anywhere; symmetry is engineering judgment, not something
-  that text supports. ASHRAE RP-1043 is the pending primary source. Until a
-  site commissions `clean_approach`, this rule runs against a placeholder in the
-  same sense HP-0001's shipped regression coefficients do.
-- **The shipped 5.0 K is CHW-0005's condenser number carried across, and it is
-  deliberately conservative.** The one evaporator-specific magnitude in the grounding is
-  the reference playbook's "design typically 1-2 °F", which would put the trip near
-  2 K and alarm on healthy barrels that run 2-3 K. Rather than ship a line that
-  fires on clean machines, this card ships the sibling's baseline: the shipped limit is 10 K.
-  The high-approach scenario exceeds it at qualifying load for a full hour.
-  This diagnostic does not establish whether freeze protection has tripped.
+  that text supports. ASHRAE RP-1043 is the pending primary source. The shipped
+  `clean_approach` is a placeholder in the same sense as HP-0001's regression
+  coefficients, so the verdict is NO_EVAL until the site has entered its own.
+- **The shipped 5.0 K is CHW-0005's condenser number, and it is no limit that a
+  site can use.** On a water chiller with water leaving at 6 °C, the shipped limit
+  of 10 K needs refrigerant at −4 °C. The one evaporator-specific magnitude in the
+  grounding is the reference playbook's "design typically 1-2 °F", which would put
+  the trip near 2 K and alarm on healthy barrels that run 2-3 K. So no shipped
+  value is right for all machines. The rule does not say whether freeze protection
+  has tripped.
+- **Not the fault condition of Guideline 36.** ASHRAE Guideline 36-2018
+  addendum x, §5.20.18.6, FC#9, looks at the same difference with one fixed,
+  adjustable threshold (§5.20.18.5: 3 °F, 1.7 K). It uses 5-minute averages of
+  samples taken each minute, waits 30 min before it reports, and does not judge
+  for 30 min after a change of stage. This rule uses a multiple of the approach
+  measured on this machine, reads momentary values, and has a load floor and
+  60 min. A quiet result of one says nothing about the other. This is as of that
+  addendum; the later editions have not been read for this card.
 - **`approach_fault_multiple = 2.0` is the one fault-side number any source
   supplies**, and it is literally the same sentence CHW-0005 cites — the playbook
   states it for whichever side the approach was measured on. Shipping the same
