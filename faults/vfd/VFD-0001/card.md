@@ -130,6 +130,10 @@ not a fault, a command of exactly 20.0% is not evaluable.
 5. Speed sensor or tachometer failure — the drive is fine and the measurement is
    wrong, which is why the point dictionary prefers the drive-reported speed
    where both are trended
+6. A maximum speed set in the drive that lies more than `speed_error_threshold`
+   below the highest output of the loop. The drive obeys its own limit, and only the
+   setting is wrong. This one is the library's. A closer maximum is not seen here:
+   the site enters it as `max_speed` of VFD-0003
 
 ## Energy Impact
 

@@ -50,7 +50,8 @@ approved operating and electrical-safety procedure.
    do not compare percent with Hz.
 2. Check command-source configuration and fieldbus communication.
 3. Check the drive display for current, torque, thermal derating, and fault
-   codes such as overcurrent, overvoltage, or ground fault.
+   codes such as overcurrent, overvoltage, or ground fault. Read the maximum speed
+   that is set in the drive, and compare it with the highest output of the loop.
 4. Check the cooling fan and heatsink — overheating can cause quiet derating
    before the drive trips.
 5. Compare drive-reported speed with a tachometer only after confirming what
@@ -69,7 +70,9 @@ approved operating and electrical-safety procedure.
 3. At maximum speed (VFD-0003), check the highest output that is set in the loop, the
    process sensor, and the direction of the loop before calling the equipment
    undersized. A drive that a current, torque, or thermal limit, or a maximum set in
-   the drive, holds below its command is VFD-0001: go back to Step 2.
+   the drive, holds more than 5 points below its command is VFD-0001: go back to
+   Step 2. A maximum in the drive that is closer (95 to 97% with the defaults) is not
+   seen by VFD-0001. Enter it as `max_speed` of VFD-0003.
 4. At maximum speed, inspect filters, coils, strainers, dampers, valves, belts,
    couplings, impellers, and the distribution path for restrictions or
    degradation.

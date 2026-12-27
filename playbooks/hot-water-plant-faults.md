@@ -103,8 +103,10 @@ all four, and there is no cluster for the group.
 1. Verify the start count reads one boiler's firing proof, framed at every
    300 s sample instant or more often, and with no more time between two readings
    than the burner's shortest time on or off. Slow readings miss starts and invent
-   none: an alarm counts, and a quiet result says nothing, also not in the first 80
-   minutes after the last gap that was too long.
+   none: a quiet result says nothing, also not in the first 80 minutes after the last
+   gap that was too long. An alarm counts, unless the readings paused for longer
+   than the alarm delay (15 minutes as shipped). Then it says nothing either, until 80
+   minutes after the pause, because a start during the pause is counted late.
 2. Trend demand, firing rate, stage requests, minimum on/off timers, flow, and
    HWS together. Look for oversizing, narrow differential, minimum-fire/load
    mismatch, lost flow, or a sequence that repeatedly transfers load.

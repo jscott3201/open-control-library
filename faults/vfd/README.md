@@ -35,7 +35,8 @@ adaptations on-card.
 - VFD-0002 where its loop is short is a control fault. An obstruction or an
   undersized machine drives a working loop to maximum speed, which is VFD-0003. A
   current or torque limit, or a maximum set in the drive, holds the speed below
-  the command, which is VFD-0001.
+  the command. More than 5 points below (the default), that is VFD-0001. A maximum
+  in the drive that is closer is entered as `max_speed` of VFD-0003.
 - No drive-control cluster is declared: mode, tracking, capacity, and tuning
   findings are peer symptoms without one causal trigger whose correction should
   clear the rest.

@@ -144,8 +144,9 @@ value):
 
 Not found here: an obstruction or an undersized machine shows at maximum speed
 (VFD-0003). A drive that a current, torque or thermal limit, or a maximum set in the
-drive, holds below its command is VFD-0001, which suppresses this rule. A sensor that
-reads on the other side makes the loop speed up, not slow down.
+drive, holds more than 5 points below its command (the default) is VFD-0001, which
+suppresses this rule. A sensor that reads on the other side makes the loop speed up,
+not slow down.
 
 ## Energy Impact
 

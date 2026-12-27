@@ -1,7 +1,6 @@
 ---
 section: Changed
 ---
-- **Rule behaviour:** `max_speed` of VFD-0003 is the highest output of the loop. A maximum that is
-  set only in the drive is not entered: the speed then stays below its command, and VFD-0001
-  reports that. At a loop limit of 97% or less the rule finds nothing until `max_speed` is set
-  (#367).
+- **Rule behaviour:** `max_speed` of VFD-0003 is the highest output of the loop, or a maximum in
+  the drive that VFD-0001 is too coarse to see (up to 5 points below that output). One further
+  below is VFD-0001's. At 97% or less the rule finds nothing until `max_speed` is set (#367).
