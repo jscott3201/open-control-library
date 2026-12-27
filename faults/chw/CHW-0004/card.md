@@ -341,5 +341,7 @@ run alone.
 
 Without the excess a healthy loop alarms. In replay, with a delta-T that reads 0.5 K low and the
 floor at 40%, it took a current that reads 1 point too high at f = 0.67, 5 at 0.6, 11 at 0.5 and 23
-at 0.3. With the excess entered there was no alarm. With values for condenser water of 18 °C, on a
-chiller that ran at up to 30 °C, a healthy loop alarmed for 2,419 minutes in 28 days.
+at 0.3. With the excess entered there was no alarm. The condenser water matters too. On an assumed
+chiller whose current falls by 2% of itself for each kelvin of colder condenser water, with f = 0.6
+and water of 18 to 30 °C, the excess read at 18 °C gave a healthy loop 2,419 minutes of alarm in 28
+days. The excess read at 30 °C gave none.

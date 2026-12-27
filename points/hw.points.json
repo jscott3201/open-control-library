@@ -368,7 +368,7 @@
         "aspects": []
       },
       "provisional": true,
-      "notes": "PPR2.1 supports an observable DimensionlessRatio/PERCENT property on the pump motor or VFD. Brick 1.5.0 has Motor_Speed_Sensor, but its inherited physical Speed unit list does not include PERCENT, so the normalized-percent mapping is provisional. Bind actual feedback. A command or the EnergyPlus flow fraction is only a proxy, and each card decides whether it may stand in."
+      "notes": "PPR2.1 supports an observable DimensionlessRatio/PERCENT property on the pump motor or VFD. Brick 1.5.0 has Motor_Speed_Sensor, but its inherited physical Speed unit list does not include PERCENT, so the normalized-percent mapping is provisional. Bind actual feedback where possible. A command or the EnergyPlus flow fraction is only a proxy, and a card can require the feedback. Read the card before you bind a proxy."
     },
     {
       "name": "Start_Stop_Command",
