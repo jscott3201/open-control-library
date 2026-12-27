@@ -49,7 +49,7 @@ REFUSED = {"malformed": 6, "duplicate": 6, "unknown": 1, "dangling": 1}
 RESOLVED = ("determinate", "provided")
 # Every file of the fixture. It moves with each entry of the README too.
 FIXTURE_LISTING_SHA256 = (
-    "cc6c41a013ad2a2379ace01663ecdf50ba8feab2621febf5143549192e21d115"
+    "6334217d06e32dca37ff14e48f2d2f77afec39d458c2f30cd2a5d34d7b76ec34"
 )
 
 

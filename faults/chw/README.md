@@ -53,9 +53,10 @@ side of the same verify step, tube-side discriminators for CHW-0001.
   and meaningfully fail tracking. Current metadata cannot encode only one lane.
 - **CHW-0009 and CHW-0007 are related** because low-load overshoot can produce
   cycling, but neither implies the other and no graph state is shared.
-- **CHW-0009** has no alarm delay, so any verdict needs readings no further apart
-  than 60 s. A quiet result also needs readings no further apart than the
-  chiller's shortest time on or off (see the card).
+- **CHW-0009** has no alarm delay, so with readings further apart than 60 s the
+  verdict is NO_EVAL altogether. A quiet result also needs readings no further
+  apart than the chiller's shortest times on and off, so for it the smaller of
+  the two holds (see the card).
 
 ## Per-machine binding boundaries
 

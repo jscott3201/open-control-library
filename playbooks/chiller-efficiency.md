@@ -63,11 +63,11 @@ with library-authored command/proof, tracking, and cycling triage.
 1. Trend per-machine proof. The rule needs a frame at every 60-second sample
    instant or more often, and its verdict is NO_EVAL while `yWindowValid` is
    false.
-   Slow readings miss starts: a quiet result says nothing while two readings lie
-   further apart than the chiller's shortest time on or off, nor in the first 61
-   minutes after the last such gap. The rule has no alarm delay, so after two
-   readings more than 60 seconds apart an alarm says nothing either, for the
-   same time.
+   Slow readings miss starts, and the rule has no alarm delay, so with readings
+   further apart than 60 seconds the verdict is NO_EVAL altogether. A quiet
+   result also needs readings no further apart than the chiller's shortest times
+   on and off, so for it the smaller of the two holds. After a longer gap this
+   lasts for 61 minutes.
 2. Compare each start with load, CHWST/setpoint, plant enable, lead/lag
    selection, minimum on/off timers, and lockout/safety history.
 3. Look for low-load inability to turn down, narrow deadbands, insufficient

@@ -1,5 +1,6 @@
 """The text that several cards share comes from one source, with the figures of each graph."""
 
+import json
 import re
 import shutil
 import tempfile
@@ -12,6 +13,15 @@ from tools.lint import registry, shared_text
 
 SOURCE = "tools/shared-text/counting-rules.yaml"
 CARDS = yaml.safe_load((registry.REPO / SOURCE).read_text(encoding="utf-8"))["cards"]
+# The groups that no graph shows: a host may clean the status, and HP-0002 also times a defrost.
+BY_HAND = {
+    "HP-0002": {"cleaned", "defrost"},
+    "TOWER-0003": {"cleaned"},
+    "AHU-0004": {"cleaned"},
+    "FCU-0001": {"cleaned"},
+}
+# Rules that count with Integers.OnCounter and whose card does not hold the text, with the reason.
+EXCEPTIONS: dict[str, str] = {}
 
 
 def card_path(repo: Path, fid: str) -> Path:
@@ -80,12 +90,35 @@ class SharedTextTests(unittest.TestCase):
                 self.assertEqual(terms, [term for term in (window, delay, step) if term])
                 self.assertEqual((values["wait"], values["wait_min"] * 60), (sum(terms),) * 2)
                 group = "undelayed" if not delay else "covered" if delay >= window else "limited"
-                self.assertEqual(values["groups"][0], group)
-                if "over" in values:
+                groups = {group} | ({"gated"} if delay < window else set()) | BY_HAND.get(fid, set())
+                self.assertEqual(sorted(values["groups"]), sorted(groups))
+                if group != "covered":
                     self.assertEqual(values["over"], int(limit) + 1)
                 if group == "limited":
                     self.assertEqual(values["most"], int(limit))
+                    self.assertGreater(values["false_alarm"], delay)
+                    self.assertGreater(values["odd"] % step, 0)
                     self.assertEqual(values["odd_allows"], values["odd"] // step * step)
+                if group == "covered":  # its text names a variant with a delay of 1800 s
+                    self.assertGreater(values["false_alarm"], 1800)
+
+    def test_the_status_is_the_input_that_the_graph_counts(self):
+        for fid, values in CARDS.items():
+            with self.subTest(fid):
+                graph = card_path(registry.REPO, fid).with_name("graph.oce").read_text("utf-8")
+                [counted] = re.findall(r"^(\w+) -> (?:startCount\.trigger|chg\.u)$", graph, re.M)
+                family = fid.split("-")[0].lower()
+                points = json.loads((registry.REPO / f"points/{family}.points.json").read_bytes())
+                labels = {point["name"]: point["label"] for point in points["points"]}
+                self.assertEqual(values["status"], labels[counted])
+
+    def test_every_rule_that_counts_is_listed(self):
+        counting = {
+            path.parent.name
+            for path in registry.REPO.glob("faults/*/*/graph.oce")
+            if "Integers.OnCounter" in path.read_text(encoding="utf-8")
+        }
+        self.assertEqual(counting, CARDS.keys() | EXCEPTIONS.keys())
 
 
 if __name__ == "__main__":

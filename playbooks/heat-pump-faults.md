@@ -40,6 +40,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 169–170).
    counts, unless two readings lay further apart than the alarm delay (30
    minutes as shipped) or than the shortest time between two defrosts (5 minutes
    if that is not known). Then it says nothing either, until 95 minutes after.
+   On a mild day, check the readings behind an alarm: a defrost is read up to one
+   reading longer, and one sound defrost can then alarm.
 5. **Reversing valve (HP-0003):** after a mode change command, wait 10
    minutes for the system to settle. In cooling mode, SAT should be well below
    RAT — if SAT > RAT, the valve has not switched. In heating mode, SAT should

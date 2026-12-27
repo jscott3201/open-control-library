@@ -23,7 +23,7 @@ suppressed_by: []
 related: [PMP-0003, VFD-0004]
 playbooks: [vfd-pump-faults]
 operating_states: "all plant states in which this individual pump may legitimately be started; seasonal lockout with no starts is a valid clear result"
-preconditions: "Bind pump_status to independent per-pump proof of actual motor operation, not a command or an OR across a lead/lag fleet. Status transitions must represent real starts rather than communication loss, COV replay, or a changing software encoding. The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until a window has passed from the next sample: 3660 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 3720 s after a start at any other time, one inside the first sample period included (3660 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The readings must also be close enough together to see every start: no two readings of pump_status that the rule really used, one after the other, further apart than the shortest time that this pump runs, or stays off between two runs, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 5 starts an hour of 45 s each can stay quiet at frames of 60 s while it is true. Slow readings can miss starts and cannot invent them. This rule has no alarm delay, so an alarm counts only while yWindowValid is true and no two readings that the rule used lie further apart than 60 s. From the moment the last reading is older than that, the verdict is NO_EVAL, an alarm included. That ends when the host starts the rule fresh, or when the window and one sample step have passed since the gap ended, 3660 s. A quiet result is NO_EVAL until the site has entered that shortest time, and it counts only when no two readings were further apart than that during the last 3660 s. Add two frame intervals to each wait on a host that frames faster than every 60 s (Host requirements). Exclude approved exercise, commissioning, and functional-test sequences. When any obligation is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "Bind pump_status to independent per-pump proof of actual motor operation, not a command or an OR across a lead/lag fleet. Status transitions must represent real starts rather than communication loss, COV replay, or a changing software encoding. The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until a window has passed from the next sample: 3660 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 3720 s after a start at any other time, one inside the first sample period included (3660 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The readings must also be close enough together to see every start: no two readings of pump_status that the rule really used, one after the other, further apart than the shortest time that this pump runs, or stays off between two runs, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 5 starts an hour of 45 s each can stay quiet at frames of 60 s while it is true. Slow readings can miss starts and cannot invent them. This rule has no alarm delay, so with readings further apart than 60 s the verdict is NO_EVAL altogether, an alarm included. That begins when the last reading is older than 60 s. It ends when the host starts the rule fresh, or when the window and one sample step have passed since the gap ended, 3660 s. A quiet result also needs readings no further apart than the site's shortest times, so for it the smaller of the two holds. A quiet result is NO_EVAL until the site has entered the two times, and it counts only when no two readings were further apart than the smaller of 60 s and the shorter of the two times during the last 3660 s. Add two frame intervals to each wait on a host that frames faster than every 60 s (Host requirements). Exclude approved exercise, commissioning, and functional-test sequences. When any obligation is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Pump_On_Off_Status
 outputs:
@@ -216,33 +216,33 @@ and the shortest time that it stays off between two runs. Take them from the min
 times of the pump staging. ASHRAE Guideline 36-2018 addendum x, §5.20.6.7, starts or stops a lag
 pump only after its condition has held for 10 min, so there readings up to 60 s apart are close
 enough. What counts is the longest time between two readings of `pump_status` that the rule really
-used, one after the other. It must be no longer than the shorter of the two times. It is not the
-interval that is set: where the host polls and frames on separate timers, the two can add up. With
-polls of 60 s and frames of 60 s, up to 120 s can lie between two readings that follow each other in
-the rule. A run that ends sooner than the time that the site entered can still be missed. An
-overload or a drive fault that resets by itself, or a chattering contactor (Possible Diagnoses),
-keeps no minimum time.
+used, one after the other. It must be no longer than the smaller of 60 s and the shorter of the two
+times. It is not the interval that is set: where the host polls and frames on separate timers, the
+two can add up. With polls of 60 s and frames of 60 s, up to 120 s can lie between two readings that
+follow each other in the rule. A run that ends sooner than the time that the site entered can still
+be missed. An overload or a drive fault that resets by itself, or a chattering contactor (Possible
+Diagnoses), keeps no minimum time.
 
 Slow readings can miss starts and cannot invent them:
 
-- **An alarm counts** while `yWindowValid` is true and no two readings that the rule used lie
-  further apart than 60 s. Where polls and frames run on separate timers, the two intervals together
-  must not be longer than that, for example 30 s each.
+- **With readings further apart than 60 s the verdict is NO_EVAL altogether,** an alarm included.
+  The hour of an alarm grows by the longer gap, and this rule has no alarm delay that would hide it.
+  This happens on a host that goes on framing with the last reading, because `yWindowValid` stays
+  true there. In replay with readings 120 s apart a sound pump alarmed on 5 starts within 3,718 s.
+  Where polls and frames run on separate timers, the two intervals together must not be longer than
+  60 s, for example 30 s each.
 - **The starts of an alarm are real,** but the hour can be up to one reading longer, so a pump right
   at its limit can alarm one start early. With readings up to 60 s apart the hour is up to 3,660 s.
   That holds where each frame carries a fresh reading. Where polls and frames run on separate
   timers, the age of the reading comes on top, up to one frame period.
-- **With slower readings the verdict is NO_EVAL, an alarm included.** The hour grows by the longer
-  gap, and this rule has no alarm delay that would hide it. This happens on a host that goes on
-  framing with the last reading, because `yWindowValid` stays true there. In replay with readings
-  120 s apart a sound pump alarmed on 5 starts within 3,718 s.
-- **This NO_EVAL begins** when the last reading is older than the limit. **It ends** when the host
-  starts the rule fresh, or when the window and one sample step have passed since the pause ended:
+- **This NO_EVAL begins** when the last reading is older than 60 s. **It ends** when the host starts
+  the rule fresh, or when the window and one sample step have passed since the pause ended:
   3600 + 60 = 3660 s as shipped, plus two frame intervals on a host that frames faster than every
   60 s.
-- **A variant with an alarm delay** adds that delay to the sum above.
-- **A quiet result is NO_EVAL** while the readings are further apart than the shorter of the two
-  times, and while the site has not entered the two times.
+- **A variant with an alarm delay** adds that delay to the sum above. The 60 s stay, because it is
+  not shown that a delay allows more.
+- **A quiet result also needs readings no further apart than the site's shortest times,** so for it
+  the smaller of the two holds. It is NO_EVAL until the site has entered them.
 - **A quiet result stays NO_EVAL after the last gap that was too long,** until the lost starts can
   no longer hide an alarm. That is the same sum, 3660 s as shipped, from the frame that ends the
   gap, as after a skipped sample. So one lost reading can cost 61 minutes of quiet results.

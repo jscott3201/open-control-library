@@ -41,9 +41,10 @@ cards.
   raw and the host scopes suppression by equipment instance.
 - **PMP-0004 complements VFD-0004**: pump starts and analog speed hunting are
   different signatures. Neither suppresses the other.
-- **PMP-0004** has no alarm delay, so any verdict needs readings no further apart
-  than 60 s. A quiet result also needs readings no further apart than the pump's
-  shortest time on or off (see the card).
+- **PMP-0004** has no alarm delay, so with readings further apart than 60 s the
+  verdict is NO_EVAL altogether. A quiet result also needs readings no further
+  apart than the pump's shortest times on and off, so for it the smaller of the
+  two holds (see the card).
 - **PMP-0006 relates to VFD-0001/VFD-0005 but is not globally suppressed by
   them.** A drive finding invalidates expected power only when the deployment's
   model actually consumes the disputed drive state/speed and the host can prove

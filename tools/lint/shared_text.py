@@ -30,8 +30,8 @@ def render(text: dict, values: dict) -> str:
                 chosen.append(words.format(**values))
         if not chosen:
             continue
-        # A piece that begins with a stop or a comma goes on where the one before it ended.
-        paragraph = re.sub(r"\s+([.,])", r"\1", " ".join(" ".join(chosen).split()))
+        # A piece that begins with a stop, a comma or a colon goes on where the one before it ended.
+        paragraph = re.sub(r"\s+([.,:])", r"\1", " ".join(" ".join(chosen).split()))
         bullet = paragraph.startswith("- ")
         if "width" in text:
             # A line that began with the "+" of a sum would open a list, and a unit stays at its number.
