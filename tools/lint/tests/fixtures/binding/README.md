@@ -562,6 +562,17 @@ digest and the dictionary listing digest moved with them. Every other request is
 so are all 165 answer bodies and the provided controls (the baseline answer digest is still
 `91f12e39`).
 
+For #367 and #243, which correct gates, causes and pump estimates on fourteen hot water, pump, drive
+and tower cards, say on three chilled water cards what motor current is worth as the load, and
+correct one note of the chw dictionary, the script reproduced every committed lock on base
+`7f557934`. On the branch the `base` requests of CHW-0002, CHW-0004 and CHW-0007 moved on `c` and
+`d`, those of CHW-0001, CHW-0003, CHW-0005, CHW-0006, CHW-0008 and CHW-0009 on `d` alone, and those
+of HW-0001, HW-0003, HW-0004, HW-0005, PMP-0001, PMP-0002, PMP-0003, PMP-0005, PMP-0006, TOWER-0001,
+VFD-0001, VFD-0002, VFD-0003 and VFD-0004 on `c` alone. So did the four site scenarios on HW-0003,
+which cite its card. The 27 envelopes, the registry digest and the dictionary listing digest moved
+with them. Every other request is byte-identical, and so are all 165 answer bodies and the provided
+controls (the baseline answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -674,8 +685,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `960c58fd188a847dce9e6f8bcefbe10e7ba76c54475aa00776661a6e41a695eb` |
-| 165 private answer envelopes | `061fd8faeb6f880bac3872455a39bc54ea21663b5ef6ebfda89dc0a4aa6aa3f7` |
+| 165 complete requests, as frozen | `6d1795a60b9caaf494eec7798c12106d6eaa67ec91acbbbd48d31d25e2e00f0e` |
+| 165 private answer envelopes | `d4f3a940687b2eb30716b742c0ed4bd8001839ea2c54dc0294c1ee82af835de1` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

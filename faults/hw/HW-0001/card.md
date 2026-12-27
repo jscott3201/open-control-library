@@ -23,7 +23,7 @@ suppressed_by: []
 related: [HW-0002, HW-0003, HW-0011, HW-0012, RTU-0001, AHU-0004]
 playbooks: [hot-water-plant-faults]
 operating_states: "heating season / HW plant enabled"
-preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4800 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 5100 s after a start at any other time, one inside the first sample period included (4800 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The plant must be enabled and in heating season: a boiler idle because nothing is calling for heat produces zero starts, and reporting that as healthy cycling is the opposite of information. boiler_status must be the burner's FIRING (flame) status, not the boiler's enable status — an enable that stays true across an entire morning hides every burner cycle inside it, which is the point dictionary's warning on this point. Bind it per boiler: on a multi-boiler plant the OR of the statuses never falls while any boiler is firing, so every lag-boiler start is invisible and each boiler's own cycling is undercounted. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4800 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 5100 s after a start at any other time, one inside the first sample period included (4800 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The frames must also be close enough together to see every start: no two of them further apart than the shortest time that this burner stays on, or stays off between two firings, which the site enters. yWindowValid does not show this: 12 starts an hour, 120 s on and 180 s off, stay unseen at frames of 300 s while it is true. Slower frames lose starts and never add one. So with slower frames, and until the site has entered that time, an alarm counts and a quiet result is NO_EVAL (Host requirements). The plant must be enabled and in heating season: a boiler idle because nothing is calling for heat produces zero starts, and reporting that as healthy cycling is the opposite of information. boiler_status must be the burner's FIRING (flame) status, not the boiler's enable status — an enable that stays true across an entire morning hides every burner cycle inside it, which is the point dictionary's warning on this point. Bind it per boiler: on a multi-boiler plant the OR of the statuses never falls while any boiler is firing, so every lag-boiler start is invisible and each boiler's own cycling is undercounted. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Run_Status
 outputs:
@@ -197,12 +197,14 @@ a pressure vessel replaced years early.
   and replay one and two dropped frames, a gap, a start lost in a dropped frame,
   a restart, jitter and float noise.
 - **Nyquist is necessary, not sufficient: the constraint is the shorter of the
-  two intervals.** The honest binding rule is
+  two intervals.** To see every start, a host needs
   `dt ≤ min(shortest firing, shortest off period)`, which for a boiler with a
   10-minute minimum run and a tight aquastat is the off period. At a 300 s
   frame a boiler that restarts within 300 s of shutting down has starts swallowed
-  and the count reads low. The failure direction is silence — right for a
-  protective rule, worth knowing when a technician insists the boiler is cycling.
+  and the count reads low. The graph cannot see this, and `yWindowValid` stays
+  true. The error is always silence, never a false alarm, so the host reports a
+  quiet result as NO_EVAL where its frames are slower than that
+  (preconditions, Host requirements).
 - **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
   3600 s. A start at any other time reads a skip: on a sample instant at its
   first frame; between two instants at its first frame and again at the first
@@ -300,8 +302,25 @@ condition, which replaces the tick/scale pairing.
 
 **Evidence.** boiler_status is this boiler's FIRING status per boiler (enable
 hides cycles; a plant OR hides lag starts). A frame at every 300 s sample
-instant or more often, with no setting to commission; a slower or irregular
+instant or more often; a slower or irregular
 delivery skips sample instants and reads NO_EVAL.
+
+**Frames close enough to see every start.** The site enters the shortest time that this burner stays
+on and the shortest time that it stays off between two firings. Take them from the minimum on and
+off times that are set in the burner control. Or measure them, on a mild day and on a cold one, with
+frames of 10 s or less, and take off one of those frame intervals for the error of the measurement.
+The largest gap between two frames must be no longer than the shorter of the two times. A firing
+that ends sooner, such as a flame failure, can still be missed.
+
+If the frames are slower, or these times are not known, an alarm counts, because slow frames only
+lose starts. A quiet result is NO_EVAL. The graph counts at 300 s sample instants with faster frames
+too, so they need no other setting. Replayed over 24 h:
+
+| Burner | Frames of 300 s | 180 s | 120 s | 60 s |
+|---|---|---|---|---|
+| 12 starts an hour, 120 s on, 180 s off | quiet | alarm | alarm | alarm |
+| 10 starts an hour, 120 s on, 240 s off | quiet | quiet | alarm | alarm |
+| 3 or 4 starts an hour | quiet | quiet | quiet | quiet |
 
 **State.** Priming: NO_EVAL while yWindowValid is false, for the first hour
 after a fresh start at t = 0 and up to 5100 s after one at any other time on a

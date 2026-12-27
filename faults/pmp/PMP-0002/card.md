@@ -50,7 +50,7 @@ energy_impact:
   affected_subsystem: Pump energy plus equipment damage risk
   savings_range: "100% of pump energy while active, plus avoided seal and bearing damage ($5K-$20K) (HVAC FDD Reference §15)"
   climate_sensitivity: neutral
-  runtime_estimation: "waste_kw = pump_rated_kw × (pump_speed/100)³ — the reference's formula verbatim, and the same one PMP-0001 carries. Neither term is an input to this rule: pump_rated_kw is nameplate data and pump_speed is the drive feedback the VFD family binds as vfd_speed, so the host supplies both. A deadheaded pump on DP control usually sits at or near its minimum speed, which is where the cube law makes the standing waste smaller than the mechanical risk"
+  runtime_estimation: "waste_kw = metered pump power over the hours of the alarm. Without a meter, pump_rated_kw × (pump_speed/100)³ — the reference's formula — is only an estimate: the cube is one of speed along a fixed system curve, and a radial pump that moves no water usually draws less than its rated power, so it reads high. PMP-0001 carries the same one. No term is an input to this rule: pump_rated_kw is nameplate data and pump_speed is the drive feedback the VFD family binds as vfd_speed, so the host supplies them. A deadheaded pump on DP control usually sits at or near its minimum speed, where the standing waste is smaller than the mechanical risk"
 emissions:
   scope: "2"
   method: DIRECT_EMISSIONS
@@ -234,8 +234,9 @@ deadhead nobody diagnosed.
   same blind spot PMP-0001 documents.
 - **The energy formula's inputs are not this rule's inputs.** `waste_kw =
   pump_rated_kw × (pump_speed/100)³` needs nameplate power and drive speed and
-  the pump dictionary carries neither, so the host supplies both. Transcribed
-  unchanged otherwise, including its identity with PMP-0001's.
+  the pump dictionary carries neither, so the host supplies both. The card uses it
+  only where the pump has no power meter, and calls it an estimate, as PMP-0001
+  does.
 - **The chapter number is uncertain.** The reference's page headers label Energy
   Recovery, Pumps and Variable Frequency Drives all as "Ch. 15", which cannot be
   right for all three. `source` follows the VFD cards' §15 and names the chapter

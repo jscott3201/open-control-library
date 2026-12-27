@@ -6,7 +6,7 @@
 | **Fix complexity** | On-site service required |
 | **Typical time** | 2–4 h |
 | **Typical cost** | $200–$2,000 |
-| **Energy impact** | Pump energy follows the cube law: reducing pump speed by 20% reduces pump power by 49%. A pump deadheading (running against closed valves) wastes 100% of its energy as heat and risks mechanical damage. Differential pressure reset (EEM-10/11) saves 0.5–2% of site energy by allowing pumps to run slower. |
+| **Energy impact** | Size a saving from the pump's measured power before and after the repair, at comparable flow and load. Along a fixed system curve, pump power goes with the cube of speed: 20% less speed takes about 49% less power. A reset of the differential pressure changes the valve positions and so the system curve, so this figure does not hold for it, and a pressure change alone gives no percentage. The reference gives 0.5–2% of site energy for the whole measure (EEM-10/11). A pump that runs against closed valves turns all of its energy into heat and risks mechanical damage. |
 
 Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 167–168).
 
@@ -58,13 +58,18 @@ approved operating and electrical-safety procedure.
 
 1. Confirm process value and setpoint are from the same loop, share units, and
    use a commissioned site-specific error threshold.
-2. At minimum speed, use the error direction to distinguish overdelivery/a
-   minimum set too high from underdelivery, obstruction, or bad sensing.
-3. At maximum speed, verify the configured maximum and inspect current, torque,
-   safety, demand, and application limits before calling the equipment
-   undersized.
-4. Inspect filters, coils, strainers, dampers, valves, belts, couplings,
-   impellers, and the distribution path for restrictions or degradation.
+2. At minimum speed (VFD-0002), read the direction of the error. Where more speed
+   would help, the loop has not asked for it. Check that the loop is on and in
+   automatic, that its output is not clamped or overridden, that it acts in the
+   right direction, and that the rule reads the same points as the loop. Do not
+   look for an obstruction here: it drives the loop to maximum speed. Where the
+   loop delivers too much, check the process sensor, then the minimum speed.
+3. At maximum speed (VFD-0003), verify the configured maximum before calling the
+   equipment undersized. A drive that a current, torque, or thermal limit holds
+   below its command is not at maximum speed: go back to Step 2 (VFD-0001).
+4. At maximum speed, inspect filters, coils, strainers, dampers, valves, belts,
+   couplings, impellers, and the distribution path for restrictions or
+   degradation.
 5. Confirm the setpoint was settled long enough for the application's time
    constant; a real reset/load step is not a capacity fault.
 
@@ -144,13 +149,17 @@ approved operating and electrical-safety procedure.
    the expected model is ready, fresh, in-domain, and fitted on known-good data.
 2. Compare power with speed, individual-branch flow, differential pressure,
    staging, and fluid condition. A model indexed on a different pump
-   configuration is not a degradation finding.
+   configuration is not a degradation finding. Note which inputs the model reads:
+   they decide what an excess can mean (table on the PMP-0006 card).
 3. Resolve same-drive VFD tracking or mode/bypass findings before trusting a
    baseline that uses those signals. Scope any suppression to this pump/drive.
 4. Check power-sensor scaling and phase coverage before mechanical work.
-5. After control and sensor checks, inspect strainers, impeller, coupling,
-   alignment, bearings, seals, motor, and drive. Refit the baseline only after
-   the equipment is known clean; never train the fault into normal.
+5. After control and sensor checks, inspect coupling, alignment, bearings, seals,
+   motor, and drive. With a model on speed, look for more flow than usual next, such
+   as an open bypass. A worn impeller or a blocked strainer lowers the power at a
+   given speed, so inspect them only where the model reads the flow. Refit the
+   baseline only after the equipment is known clean; never train the fault into
+   normal.
 
 ## Step 9 — Confirm resolution
 

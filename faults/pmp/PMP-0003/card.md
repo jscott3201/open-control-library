@@ -52,7 +52,7 @@ energy_impact:
   affected_subsystem: Pump energy, and the loop the pump was supposed to circulate
   savings_range: "yUnexpectedRun: 100% of the pump's draw for every hour nobody asked for — a 10 kW pump left in HAND from Friday evening to Monday morning is 60 h x 10 kW = 600 kWh, about 31 MWh/yr if the weekend repeats. yFailToStart: no pump energy at all; the cost is the loop that did not circulate"
   climate_sensitivity: neutral
-  runtime_estimation: "waste_kwh = pump_rated_kw x (pump_speed/100)^3 x uncommanded_run_hours — PMP-0001 and PMP-0002's cube-law formula with the hours this rule measures directly (the time yUnexpectedRun is true). One correction the siblings do not need: a pump in HAND is not running at the BAS's commanded speed. A starter or bypass contactor in HAND runs it across the line, so the cube term is 1 and the draw is full nameplate whatever the drive's speed trend says"
+  runtime_estimation: "waste_kwh = metered pump power x uncommanded_run_hours, with the hours this rule measures directly (the time yUnexpectedRun is true). Without a meter, pump_rated_kw x (pump_speed/100)^3 is only an estimate of the power, as on PMP-0001 and PMP-0002: a cube of speed, along a fixed system curve. One correction the siblings do not need: a pump in HAND is not running at the BAS's commanded speed. A starter or bypass contactor in HAND runs it across the line, so the cube term is 1 and the draw is full nameplate whatever the drive's speed trend says"
 emissions:
   scope: "2"
   method: PROXY_EMISSIONS
