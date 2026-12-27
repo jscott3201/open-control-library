@@ -128,7 +128,7 @@
     {
       "id": "CLU-10",
       "name": "Condenser-Side Degradation",
-      "description": "Tower heat-rejection capability loss and chiller condenser fouling share causes (scale, fouling, airflow/waterflow deficiency) and one investigation path: the tower-side vs tube-side split. Fixing the condenser-side root typically clears the chiller efficiency symptom (CLU-06 overlap via CHW-0005).",
+      "description": "Tower heat-rejection capability loss and chiller condenser fouling share causes (scale, fouling and lapsed water treatment) and one investigation path: the tower-side vs tube-side split. Too little air through the tower raises the tower approach only. TOWER-0002 is a member for the order of the work, not as a symptom: a low range says that the flow is above design or the heat is low, and that is settled before the tower is blamed. Fixing the condenser-side root typically clears the chiller efficiency symptom (CLU-06 overlap via CHW-0005).",
       "trigger": "TOWER-0001",
       "members": [
         "TOWER-0002",

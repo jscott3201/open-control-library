@@ -60,7 +60,7 @@ side of the same verify step, tube-side discriminators for CHW-0001.
 |---|---|---|---|---|
 | `chiller_cmd` | — | Final command for this machine | — | Plant enable or cooling demand is invalid |
 | `chiller_status` | This machine | This machine, independent proof | This machine | A fleet OR hides lag-machine starts |
-| `chiller_load` | This machine | — | — | A documented plant maximum remains valid only for plant-level gates such as CHW-0004 |
+| `chiller_load` | This machine | — | — | A documented plant maximum remains valid only for plant-level gates such as CHW-0004. Where the flow of the loop does not fall with the load, CHW-0004 needs the cooling output of the whole loop |
 | `chwst` / `chwst_sp` | Same controllable leaving-water target | — | — | Common header is conditional, not automatically per-machine |
 
 On parallel plants, prefer each chiller's evaporator outlet plus the final

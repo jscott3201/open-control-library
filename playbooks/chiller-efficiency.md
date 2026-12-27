@@ -83,23 +83,28 @@ with library-authored command/proof, tracking, and cycling triage.
    signature to one chiller without branch evidence.
 4. Compare condenser (CHW-0005) and evaporator (CHW-0006) approaches with their
    design/commissioned values, load floor, refrigerant P-T provenance, water
-   temperatures, and flow. CHW-0004, CHW-0005, and CHW-0006 are the CLU-06
-   members beside trigger CHW-0001, on a conditional mechanism: a widened
-   approach or collapsed delta-T is an alarm for that condition, not proof of
-   its cause (fouling, low flow, charge, and sensor error widen approaches
-   differently), and fixing the efficiency trigger clears a member only where
+   temperatures, and flow. Until the site has entered the `clean_approach` of the
+   machine, both approach rules are NO_EVAL. CHW-0004, CHW-0005, and CHW-0006 are
+   the CLU-06 members beside trigger CHW-0001, on a conditional mechanism: a
+   widened approach or collapsed delta-T is an alarm for that condition, not proof
+   of its cause (fouling, charge, non-condensables, and sensor error widen
+   approaches differently; a low flow shows first in how much the water warms up
+   or cools down), and fixing the efficiency trigger clears a member only where
    that member's condition was the efficiency loss. CHW-0006 stands on the
    same basis as CHW-0005 — the common evaporator condition — not by symmetry
    alone.
-5. Check tower fan staging, condenser-water reset, and pump operation. Higher
-   condensing lift can explain both approach and kW/ton degradation.
+5. Check tower fan staging, condenser-water reset, and pump operation. Warmer
+   condenser water raises the lift and kW/ton, but not the condenser approach,
+   because refrigerant and water get warmer together.
 
 ## Step 6 — On-site service after controls and sensors are cleared
 
-1. High condenser approach: inspect condenser flow and strainer, clean tubes,
-   verify water treatment, and purge non-condensables as applicable.
-2. High evaporator approach: inspect chilled-water flow/strainer and clean
-   evaporator tubes.
+1. High condenser approach: clean tubes, verify water treatment, and purge
+   non-condensables as applicable. Inspect condenser flow and strainer where the
+   water warms up more than at commissioning.
+2. High evaporator approach: leak-test and verify refrigerant charge, check the
+   oil system, and clean evaporator tubes. Inspect chilled-water flow and strainer
+   where the water cools down more than at commissioning.
 3. Normal approaches with high kW/ton: leak-test and verify refrigerant charge,
    compressor/VFD current, power quality, oil system, and mechanical condition.
 4. For persistent proof or cycling faults, inspect starter/drive histories,

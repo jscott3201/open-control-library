@@ -125,19 +125,19 @@ delays.
 1. Condenser-water or basin temperature deadband set too narrow — the fan
    satisfies the setpoint in a minute and restarts as the water drifts back. The
    commonest cause, and the one remote fix worth trying before a truck roll
-2. Condenser water setpoint below what the wet-bulb allows: the fan runs to
-   capacity, overshoots when the load steps, and cycles against an unreachable
-   target
-3. Cell staging with no minimum on/off timers, or several cells sharing one
+2. Cell staging with no minimum on/off timers, or several cells sharing one
    setpoint and hunting against each other
-4. A single-speed fan on a tower whose load needs modulation — cycling is the
+3. A single-speed fan on a tower whose load needs modulation — cycling is the
    only capacity control it has, and no setting fixes it
-5. Cell oversized for the load: at low load one cell's minimum output already
+4. Cell oversized for the load: at low load one cell's minimum output already
    exceeds what the loop needs
-6. Vibration switch or motor overload tripping and auto-resetting — the
+5. Vibration switch or motor overload tripping and auto-resetting — the
    protection is doing the cycling and the underlying fault is mechanical
-7. A VFD faulting and restarting on undervoltage or start overcurrent, which
+6. A VFD faulting and restarting on undervoltage or start overcurrent, which
    reads identically from the status point
+
+A setpoint that the tower cannot reach is not a cause. The fan never satisfies
+it, so it stays on.
 
 ## Energy Impact
 
@@ -300,9 +300,11 @@ cell runs continuously can cycle its lag cell all afternoon and read healthy.
 
 Remediation follows the
 [cooling-tower-performance](../../../playbooks/cooling-tower-performance.md)
-playbook — deadband and staging first, then the setpoint against wet-bulb, then
-the drive and the mechanical inspection. Its step 1.4 is the one check worth doing
-before the truck roll: confirm the starts are sustained and rule out an aggressive
-leaving-temperature deadband. Firing alongside TOWER-0001 points at the setpoint
-(diagnosis 2) — a fan chasing an unreachable target both runs at capacity and
-overshoots.
+playbook, Step 2E: confirm the starts first, then the deadband, the staging and
+the minimum on/off times, then the drive and the mechanical inspection. The first
+two can be done before the truck roll.
+
+If TOWER-0001 alarms on the same fan at the same time, check the run proof first.
+TOWER-0001 needs the fan above 95% for 30 min without a break, and a fan that
+starts six times an hour at even intervals never gives that. Only a burst of
+starts before a long run explains both.

@@ -8,7 +8,7 @@
 | **Typical cost** | Site-specific; freeze/electrical protective findings are not safely reducible to a generic service-cost range |
 | **Energy impact** | Degradation raises chiller lift; overcooling and unexpected fan operation can waste fan electricity. Freeze-protection findings are asset-protection alarms, not savings opportunities. |
 
-CLU-10 names this guide as its primary playbook (trigger TOWER-0001, member CHW-0005); CHW-0005 also binds [chiller-efficiency](chiller-efficiency.md) directly, where it is a CLU-06 member.
+CLU-10 names this guide as its primary playbook (trigger TOWER-0001, members TOWER-0002 and CHW-0005); CHW-0005 also binds [chiller-efficiency](chiller-efficiency.md) directly, where it is a CLU-06 member.
 
 **Library-authored playbook.** Mechanisms and safety constraints are grounded in
 DOE FEMP/PNNL tower O&M guidance, BEE chiller guidance, NREL tower-control
@@ -80,13 +80,21 @@ commissioning or site/OEM values as stated on each card.
 
 ### D. Performance degradation — TOWER-0001, TOWER-0002, CHW-0005
 
-1. For approach high, confirm full fan capacity and compare matched-load,
-   matched-wet-bulb history against the commissioned design approach.
+1. For approach high, confirm full fan capacity, and check that the wet-bulb is
+   not below the lowest value entered for this tower. Compare matched-load,
+   matched-wet-bulb history against the commissioned design approach. Compare the
+   active setpoint with the wet-bulb plus the approach that the clean tower
+   reaches at that wet-bulb. A setpoint below that keeps the fan at full speed for
+   nothing: raise the setpoint. It does not raise the approach, so go on with
+   item 4 if the approach is high.
 2. For range collapse, check condenser-water flow and actual heat rejection
-   first; excess flow or an unloaded loop mimics tower failure.
+   first, then the sensors. Excess flow or an unloaded loop mimics tower failure.
+   An open bypass, worn fill or an idle cell raises the leaving temperature and
+   does not lower the range of the loop.
 3. For chiller condenser approach high with normal tower approach, investigate
-   condenser tubes, flow, refrigerant-side non-condensables, and saturation-
-   temperature derivation before cleaning tower fill.
+   condenser tubes, refrigerant-side non-condensables, saturation-temperature
+   derivation, and flow before cleaning tower fill. For the flow, read how much
+   the water warms up in the condenser: a low flow raises that, fouling does not.
 4. If tower approach is high at capacity, inspect fill, spray/nozzle
    distribution, louvers, drift eliminators, air recirculation, fan delivery,
    and water-treatment records.
@@ -95,6 +103,7 @@ commissioning or site/OEM values as stated on each card.
 
 1. Confirm independent motor starts and a complete warmed-up trailing hour.
 2. Review leaving-water deadband, cell-stage sequence, and minimum on/off times.
+   A fan that chases a setpoint it cannot reach stays on. It does not cycle.
 3. If sequence corrections do not resolve it, inspect VFD/starter, overload,
    belt/gearbox, vibration switches, and proof chatter.
 

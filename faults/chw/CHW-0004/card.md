@@ -23,7 +23,7 @@ suppressed_by: []
 related: [CHW-0001, CHW-0003, AHU-0014, FCU-0004]
 playbooks: [low-delta-t]
 operating_states: "chilled water plant producing, with the chiller loaded above min_load_for_eval — yLoadOk checks load; the host confirms that the plant is producing"
-preconditions: "chwst, chwrt and chiller_load must describe the same hydraulic loop at the same moment. On a primary/secondary plant that is the precondition most often violated: the chiller's own entering/leaving temperatures see primary flow and read a healthy delta-T while the secondary loop that actually serves the coils is short-circuiting through the decoupler, which is the fault. Bind the temperatures where the coils are — the secondary supply and return headers on a decoupled plant, the chiller connections on a variable-primary one — and bind chiller_load from the same plant. Both temperatures must be in °C (the rule converts nothing) and design_delta_t must be this loop's design value, not the shipped 5.6 °C, before any verdict means anything. The two sensors must also be in the right places: nothing in the rule can tell a swapped supply/return pair from a genuine low delta-T (see Deviations), and a supply sensor reading high biases delta-T low in exactly the direction that alarms. Sensor calibration is worth confirming before a first deployment, because a 0.5 K offset on a 2.8 K trip line is 18% of the decision. Evaluability is signalled in-rule by yLoadOk: when it is false the verdict is NO_EVAL, not a healthy plant."
+preconditions: "chwst, chwrt and chiller_load must describe the same hydraulic loop at the same moment. On a primary/secondary plant that is the precondition most often violated: the chiller's own entering/leaving temperatures see primary flow and read a healthy delta-T while the secondary loop that actually serves the coils is short-circuiting through the decoupler, which is the fault. Bind the temperatures where the coils are — the secondary supply and return headers on a decoupled plant, the chiller connections on a variable-primary one — and bind chiller_load from the same plant. Both temperatures must be in °C (the rule converts nothing) and design_delta_t must be this loop's design value, not the shipped 5.6 °C, before any verdict means anything. The rule needs a loop whose flow falls with the load. Where the flow stays constant, the delta-T falls with the load instead: at 45% load a healthy plant then has 45% of its design delta-T, and it would alarm after 60 min. So the site enters the lowest flow of this loop as a share f of its design flow, from the design or from commissioning. With constant flow, or where this is not known, f is 1. min_load_for_eval must be at least f × (100 × low_dt_fraction + 10), and never below the shipped 40%. With the shipped fraction that is 60% for constant flow. At or below it the verdict is NO_EVAL (yLoadOk). Where f raises it above 40%, chiller_load must be the cooling output of the loop in percent of its design load (Host requirements). The two sensors must also be in the right places: nothing in the rule can tell a swapped supply/return pair from a genuine low delta-T (see Deviations), and a supply sensor reading high biases delta-T low in exactly the direction that alarms. Sensor calibration is worth confirming before a first deployment, because a 0.5 K offset on a 2.8 K trip line is 18% of the decision. Evaluability is signalled in-rule by yLoadOk: when it is false the verdict is NO_EVAL, not a healthy plant."
 points:
   - Leaving_Chilled_Water_Temperature_Sensor
   - Entering_Chilled_Water_Temperature_Sensor
@@ -47,7 +47,7 @@ params:
   min_load_for_eval:
     default: 40.0
     unit: "%"
-    description: "Chiller load below which delta-T is not evaluated. The reference's min_load_for_eval: a lightly loaded plant has a small delta-T because there is little load, not because anything is wrong."
+    description: "Chiller load at or below which delta-T is not evaluated. The reference's min_load_for_eval: where the flow does not fall with the load, a lightly loaded plant has a small delta-T because there is little load, not because anything is wrong. Raise it to 60% for a loop with constant flow, and as the preconditions say for one with a high minimum flow."
     cxf: loadOk.t
   alarm_delay:
     default: 3600.0
@@ -114,18 +114,20 @@ independent `set_param` targets; they are retuned for different reasons.
 and the boundary is bit-exact rather than approximate: 5.6 halved is the double
 nearest 2.8, which a realistic temperature pair can reach exactly, so the
 comparison is decided by the strictness and not by rounding. `loadOk` is the
-reference's `min_load_for_eval` and the whole NO_EVAL story — at 20% load a 1 K
-delta-T is what a healthy plant produces, and exposing the conjunct as `yLoadOk`
-lets the host tell that from a plant that is loaded and fine. `persist` requires
-60 continuous minutes and carries `delayOnInit = true`; low delta-T is a plant
-condition, and anything shorter is a valve stroking or a coil catching up.
+reference's `min_load_for_eval` and the whole NO_EVAL story — at 20% load and
+constant flow a healthy plant makes a delta-T of about 1 K, and exposing the
+conjunct as `yLoadOk` lets the host tell that from a plant that is loaded and
+fine. `persist` requires 60 continuous minutes and carries `delayOnInit = true`;
+low delta-T is a plant condition, and anything shorter is a valve stroking or a
+coil catching up.
 
 ## Possible Diagnoses
 
 Transcribed from the reference's CHW-0004 card:
 
-1. Three-way valve bypass allowing CHW to short-circuit — the classic cause, and
-   worst as the building unloads, because that is when the bypass is widest
+1. Three-way valve bypass allowing CHW to short-circuit, on a loop that is meant
+   to have variable flow — the classic cause, and worst as the building unloads,
+   because that is when the bypass is widest
 2. AHU/FCU coil fouling, so the water leaves the coil colder than it should.
    AHU-0014 and FCU-0004 see this from the air side, one unit at a time
 3. Low airflow across cooling coils — dirty filters, a slow fan, a closed damper
@@ -176,6 +178,11 @@ are also the hours when the marginal generator is dirtiest.
   8.8 − 6.0 lands two binary64 ulps above 2.8 and would have pinned the wrong side.
 - **Strict `>` at the load floor, same treatment.** The reference writes
   `chiller_load > min_load_for_eval`, so a chiller at exactly 40% is NO_EVAL.
+- **The load floor depends on the lowest flow of the loop.** The reference has
+  one floor for every loop. 40% is right only where the flow falls with the load:
+  with constant flow the trip line lies at 50% load, so a healthy plant alarms
+  between 40% and 50%. The graph has no flow input, so the site raises
+  `min_load_for_eval` (Host requirements).
 - **`yLoadOk` is the library's shape for the reference's NO_EVAL row.** The
   reference writes the load test as a conjunct of the fault condition and
   publishes a NO_EVAL vector for it; the graph computes that conjunct and
@@ -212,6 +219,8 @@ are also the hours when the marginal generator is dirtiest.
   temperatures to the loop, so a plant running two chillers at 45% each is
   evaluated on one of them. The reference names the same single point and does
   not address the case; bind the lead chiller or a host-computed plant load.
+  Where the flow raises the load floor, only the output of the whole loop will do
+  (Host requirements).
 - **Three published test vectors, the rest authored.** The reference publishes
   normal delta-T, low delta-T and low load (NO_EVAL); all three are transcribed
   into `vectors.json` and pass. The remainder — the trip line and load floor
@@ -249,7 +258,38 @@ underneath it means "not evaluated" rather than "delta-T is fine".
 Trend delta-T against plant load for a week before sending anyone: a delta-T
 that degrades as the building unloads points at bypass and leaking control
 valves, while one that is flat and low across the range points at fouling or at
-a plant oversized for the building. Then check the largest coils, because the
-syndrome is a sum. CHW-0001 shares this rule's cluster and the two reinforce
-each other — extra pumping and an early-staged chiller both push kW/ton up — so
-treat the delta-T as the trigger and the efficiency alarm as its consequence.
+a plant oversized for the building. On a loop with constant flow the delta-T
+always falls with the load, and that is no finding. Then check the largest
+coils, because the syndrome is a sum. CHW-0001 shares this rule's cluster and the
+two reinforce each other — extra pumping and an early-staged chiller both push
+kW/ton up — so treat the delta-T as the trigger and the efficiency alarm as its
+consequence.
+
+### Host requirements
+
+**The lowest flow of the loop,** as a share f of its design flow. What counts is the flow, not the
+pump. Three-way valves give a constant flow, and so does a variable-speed pump with a high minimum
+speed: f is 1, or close to it. A constant-speed pump against two-way valves gives a flow that falls.
+If f is not known, use 1: that gives no false alarm on any loop, and only judges less.
+
+**`min_load_for_eval`** is at least f × (100 × `low_dt_fraction` + 10), and never below 40%. The
+delta-T as a share of its design value is the load divided by the flow, so at the lowest flow a
+healthy loop reaches the trip line at a load of f × 50%. The 10 points are a margin for the error of
+the sensors: 0.5 K is 9% of a design of 5.6 K. That margin is a choice of the library.
+
+| f | `min_load_for_eval` with the shipped fraction |
+|---|---|
+| 1, or not known | 60% |
+| 0.8 | 48% |
+| two thirds or less | 40% |
+
+**What a higher floor costs.** Loads up to the floor are not judged. With constant flow the rule
+finds only a flow that is too high: more than 1.2 times the design at 60% load, and more than twice
+the design at full load. A bypassing valve or a fouled coil does not change the delta-T of such a
+loop, because the whole flow takes up the whole load either way.
+
+**The load signal.** Where f raises the floor above 40%, `chiller_load` must be the cooling output of
+the whole loop, in percent of its design load. The load of one of several chillers does not say that.
+Motor current is not the output either: at part load it can lie above it or below it, depending on
+the machine. If only the current is available, raise `min_load_for_eval` by the most that the current
+reads above the output in the chiller's part-load data. If that is not known, the verdict is NO_EVAL.

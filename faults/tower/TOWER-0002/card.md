@@ -25,7 +25,7 @@ suppressed_by: []
 related: [TOWER-0001, TOWER-0003, TOWER-0005, CHW-0004]
 playbooks: [cooling-tower-performance]
 operating_states: "Condenser loop rejecting heat — a chiller running, or the last one stopped no more than 30 min ago, condenser water circulating, and the tower enabled with its fan above min_fan_speed_for_eval. yFanOk covers the fan half of that state; the chiller-loaded half is the host's to enforce, and the rule is wrong without it (see Deviations)."
-preconditions: "tower_entering_temp and tower_leaving_temp must describe the same tower cell (or the same common header) at the same moment, and the loop-side binding must follow points/tower.points.json: LEAVING is the cold basin outlet that feeds the chiller condenser, ENTERING is the warm chiller-leaving water. Bound the other way round the rule reports a permanent fault on a healthy tower (pinned by loop_side_semantics_inverted). Condenser water flow is not a point of this rule and cannot be: range = heat rejected / (flow x cp), so a flow increase collapses range with no tower degradation whatever — a second condenser pump staged on, a VFD forced to 100%, a balancing valve opened. A finding therefore names the pair {flow, heat rejected}, never the tower alone, and the cooling-tower playbook's step 1.3 checks flow first. The loop must actually be rejecting heat: a tower circulating with the chiller off equalises entering and leaving and alarms permanently, so the gate is a running chiller: the host judges while one runs and for 30 min after the last one stops. The end of a chiller cycle is no gate, because a rule that starts fresh at each stop never completes its 60 min. Running on finds the fault more often than a fresh start, but not every time. After 30 min without a chiller the verdict is NO_EVAL, and the rule starts fresh when one runs again. One exception: a run shorter than 15 min, from the first chiller that starts to the last one that stops, starts the rule fresh when it ends, and a quiet result is then NO_EVAL until the rule has run for alarm_delay again. This never clears an open alarm: it stays 'not judged since'. A site whose healthy loop needs about 15 min or more to recover after a start enters a longer limit. If this limit and the 30 min together would reach the 60 min of alarm_delay, the verdict is NO_EVAL for this loop; neither of the two is shortened to make it fit (Host requirements). Bind tower_fan_speed from VFD FEEDBACK where the point exists — where only the command is available, a fan tripped, in hand, or locked out reads a healthy speed while moving no air, and the host must add tower_fan_status to the gate. On a multi-cell tower bind per cell where the cells are sensed individually; common-header temperatures mix a starved cell with a working one and dilute the range of both. Both temperatures must be in °C (the rule converts nothing), and range_low_band must be commissioned from this tower's own full-load range before any verdict means anything — the shipped 1.0 K is a placeholder (see Deviations). Evaluability is signalled in-rule by yFanOk; when it is false the verdict is NO_EVAL, not a healthy tower."
+preconditions: "tower_entering_temp and tower_leaving_temp must describe the same tower cell (or the same common header) at the same moment, and the loop-side binding must follow points/tower.points.json: LEAVING is the cold basin outlet that feeds the chiller condenser, ENTERING is the warm chiller-leaving water. Bound the other way round the rule reports a permanent fault on a healthy tower (pinned by loop_side_semantics_inverted). Condenser water flow is not a point of this rule and cannot be: range = heat rejected / (flow x cp), so a flow increase collapses range with no tower degradation whatever — a second condenser pump staged on, a VFD forced to 100%, a balancing valve opened. A finding therefore names the pair {flow, heat rejected}, never the tower alone, and the cooling-tower playbook checks the flow first (Step 2D, item 2). The loop must actually be rejecting heat: a tower circulating with the chiller off equalises entering and leaving and alarms permanently, so the gate is a running chiller: the host judges while one runs and for 30 min after the last one stops. The end of a chiller cycle is no gate, because a rule that starts fresh at each stop never completes its 60 min. Running on finds the fault more often than a fresh start, but not every time. After 30 min without a chiller the verdict is NO_EVAL, and the rule starts fresh when one runs again. One exception: a run shorter than 15 min, from the first chiller that starts to the last one that stops, starts the rule fresh when it ends, and a quiet result is then NO_EVAL until the rule has run for alarm_delay again. This never clears an open alarm: it stays 'not judged since'. A site whose healthy loop needs about 15 min or more to recover after a start enters a longer limit. If this limit and the 30 min together would reach the 60 min of alarm_delay, the verdict is NO_EVAL for this loop; neither of the two is shortened to make it fit (Host requirements). Bind tower_fan_speed from VFD FEEDBACK where the point exists — where only the command is available, a fan tripped, in hand, or locked out reads a healthy speed while moving no air, and the host must add tower_fan_status to the gate. On a multi-cell tower bind per cell where the cells are sensed individually; temperatures at a common header show the range of the whole loop, not that of one cell. Both temperatures must be in °C (the rule converts nothing), and range_low_band must be commissioned from this tower's own full-load range before any verdict means anything — the shipped 1.0 K is a placeholder (see Deviations). Evaluability is signalled in-rule by yFanOk; when it is false the verdict is NO_EVAL, not a healthy tower."
 points:
   - Leaving_Condenser_Water_Temperature_Sensor
   - Entering_Condenser_Water_Temperature_Sensor
@@ -52,8 +52,8 @@ params:
     description: "Continuous range collapse at fan load required before the alarm asserts (60 min). ADOPTED from CHW-0004 — no tower source specifies a persistence, and condenser-loop thermal mass plus chiller staging make anything shorter noise."
     cxf: persist.delayTime
 energy_impact:
-  affected_subsystem: Condenser water pumping, and tower heat-rejection effectiveness where the collapse is a bypass
-  savings_range: "unpublished — PNNL-13890, DOE/PNNL O&M Best Practices 3.0 and BEE 2006 give no range-collapse magnitude and no savings figure. Size host-side: the condenser pump affinity curve where the collapse is flow-driven, and the chiller lift penalty (~2-4% chiller power per °C of added lift, BEE 2006) where it is a bypass or short-circuit"
+  affected_subsystem: Condenser water pumping
+  savings_range: "unpublished — PNNL-13890, DOE/PNNL O&M Best Practices 3.0 and BEE 2006 give no range-collapse magnitude and no savings figure. Size host-side, from the measured power of the condenser pumps before and after the flow is corrected"
   climate_sensitivity: cooling-dominant
   runtime_estimation: "excess_cond_pump_kw ≈ cond_pump_kw × (design_range − actual_range) / design_range — CHW-0004's estimator read on the condenser loop, and valid only for the flow-driven case. Neither cond_pump_kw nor design_range is a point of this rule or of the tower dictionary, so the host supplies both; actual_range is the difference the graph already computes"
 emissions:
@@ -73,11 +73,11 @@ it between the chiller's discharge and the basin. It is the one tower quantity
 with a stable healthy band — a 4-climate simulation of a large office plant put
 the median between 2.2 and 3.2 K from Miami in July to Tucson in January, while
 approach over the same runs spread from 1.6 to 13.3 K. A range collapsed to a
-fraction of that says the loop is moving far more water than the heat it carries
-needs, or that the water and the air are not meeting. Neither finding is about
-tower capability: range = heat rejected / (flow × cp), and flow is not a point
-this rule can see. What the rule reports is that the pair has come apart; the
-playbook checks flow first.
+fraction of that says that the loop moves far more water than the heat it carries
+needs, or that it carries little heat. Neither finding is about tower capability:
+range = heat rejected / (flow × cp), and flow is not a point this rule can see.
+What the rule reports is that the pair has come apart; the playbook checks flow
+first.
 
 ## Detection Logic
 
@@ -111,45 +111,43 @@ event.
 ## Possible Diagnoses
 
 Library-authored — no source lists range-collapse causes, so this is the
-mass-balance read of `range = heat rejected / (flow × cp)`:
+heat-balance read of `range = heat rejected / (flow × cp)`:
 
 1. Condenser water flow above design — a second pump staged on, a VFD forced to
    full, a balancing valve opened after a service call. The commonest cause and
    the one this rule cannot separate from any other; check it first
-2. Tower bypass valve open or leaking, the winter freeze-protection valve left in
-   hand being the classic — water reaches the basin without crossing the fill
-3. Water short-circuiting inside the tower: cracked distribution basin, lifted
-   hot-water deck covers, or collapsed and missing fill letting water fall past
-   the air stream
-4. Flow through an idle cell on a multi-cell tower — the idle cell returns water
-   near its entering temperature and the common header mixes the range away
-5. A chiller unloaded further than the fan gate excludes: less heat to reject at
+2. A chiller unloaded further than the fan gate excludes: less heat to reject at
    unchanged flow. The gate is a fan-speed proxy, not a load measurement
-6. Water-side sensor error — a 0.5 K offset is half the shipped band. An entering
+3. Water-side sensor error — a 0.5 K offset is half the shipped band. An entering
    sensor reading low, or a leaving sensor reading high, both bias toward the alarm
-7. Sensors bound to different cells, or across a bypass. This alarms hardest of
-   all and has nothing to do with the tower
+4. Sensors bound to different cells or loops, or both on the same side of the
+   tower. This alarms hardest of all and has nothing to do with the tower
+
+An open bypass, worn fill, water that short-circuits inside the tower and an idle
+cell are not causes at a common header. A tower that cools less makes the loop
+warmer, until all the heat leaves again. After that short transient the range is
+the heat divided by the flow, as before, and the approach is higher (TOWER-0001).
+Where the sensors belong to one cell of several, the range of that cell can fall
+for these reasons, because the other cells take over part of its heat. Its
+approach shows that more clearly.
 
 ## Energy Impact
 
 EXCESS_CONSUMPTION, LOW confidence, PROXY_ESTIMATION. Where the collapse is
 flow-driven — the usual case — the waste is condenser pumping:
 `excess_cond_pump_kw ≈ cond_pump_kw × (design_range − actual_range) / design_range`,
-CHW-0004's estimator on the condenser loop. Where it is a bypass or a
-short-circuit the pumping term understates the cost, because the water returning
-to the chiller is warmer than the tower could have made it and the chiller pays
-for the lift (~2-4% of chiller power per °C, BEE 2006). Confidence is LOW for a
-reason no tuning fixes: the trip band has no literature behind it, and the rule
-cannot tell a flow increase from a tower defect.
+CHW-0004's estimator on the condenser loop. More flow does not raise the lift of
+the chiller: the water leaves the condenser colder, so no lift term is added.
+Confidence is LOW for a reason no tuning fixes: the trip band has no literature
+behind it, and the rule cannot tell a flow increase from little heat or a sensor
+error.
 
 ## Emissions Impact
 
-Scope 2, PROXY_EMISSIONS, LOW confidence. Both terms are purchased electricity —
-condenser pump kWh and chiller kWh — so the avoided-emissions basis is the
-marginal operating emissions rate. The lift term peaks on hot afternoons when the
-grid is dirtiest, so a bypass found in July is worth more than its annual kWh
-figure suggests. No published emissions range exists for this fault; the estimate
-is the host's own pump and chiller factors.
+Scope 2, PROXY_EMISSIONS, LOW confidence. The pumps run on purchased electricity,
+so the avoided-emissions basis is the marginal operating emissions rate. No
+published emissions range exists for this fault; the estimate is the host's own
+pump kWh and factors.
 
 ## Deviations
 
@@ -174,8 +172,8 @@ is the host's own pump and chiller factors.
   tower untouched. No condenser-flow point exists in the tower dictionary and
   adding one would not help — it would turn the rule into a heat-balance
   calculation whose answer is still ambiguous without design flow. The confound
-  lives in `preconditions`, in diagnosis 1, and in the playbook's step 1.3. Tower
-  *capability* degradation is TOWER-0001's approach test, not this one.
+  lives in `preconditions`, in diagnosis 1, and in the playbook's Step 2D, item 2.
+  Tower *capability* degradation is TOWER-0001's approach test, not this one.
 - **The fan-speed floor is entirely adopted.** No tower source gates a range or
   approach reading on anything. Shipping an ungated range test would alarm through
   every mild night and every unloaded chiller hour, which is the same failure
@@ -218,10 +216,12 @@ is the host's own pump and chiller factors.
   hour rather than alarming on the first tick.
 - **Severity 3 and `method: rule` are library judgements.** No reference index
   exists for the TOWER family to carry them, and the fault is a waste finding with
-  no comfort or protection consequence — a collapsed range costs pump and chiller
-  energy and nothing else fails.
-- **`clusters: [CLU-10]`.** TOWER-0001 triggers the condenser-side degradation cluster;
-  this rule and CHW-0005 are its members.
+  no comfort or protection consequence — a collapsed range costs pump energy and
+  nothing else fails.
+- **`clusters: [CLU-10]`.** TOWER-0001 triggers the condenser-side degradation
+  cluster. This rule is a member for the order of the work, not as a symptom of a
+  degraded tower: a low range says that the flow is above design or that the heat
+  is low, and that is settled before the tower is blamed.
 - **`suppresses` and `suppressed_by` are both empty.** TOWER-0001 is the closest
   candidate, but approach and range answer different questions — a tower can fail
   both, either, or neither — and both findings stay separately actionable.
@@ -242,9 +242,9 @@ rather than "range is fine".
 Check condenser flow before anyone climbs the tower. Trend range against the
 number of condenser pumps running and against pump speed: a range that steps down
 when a second pump starts is diagnosis 1 and needs no tower work at all. A range
-that is low across every flow state points at the bypass valve, then at the fill
-and the distribution basin. Where TOWER-0001 fires as well, the approach finding
-is the tower's and this one is still probably the loop's.
+that is low at every flow points at little heat to reject, then at the sensors. It
+does not point at the tower. Where TOWER-0001 fires as well, the approach finding
+is the tower's and this one is the loop's.
 
 ### Host requirements
 
