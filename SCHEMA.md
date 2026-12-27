@@ -253,10 +253,11 @@ The content id is the engine's `oce:canon1:` id: the tag and 64 lower-case hexad
   build that changes the signature of a class the graph uses changes the content id with no edit
   in this repository.
 
-A content id that changes is a rule change. Name the bundle id in a `**Breaking (identity):**`
-fragment (`changelog.d/README.md`) and include a migration fragment. For bulk changes, split
-the ids by equipment family across fragments, or give the count and an absolute link to the
-issue's rule table. When the cause is an `ENGINE_PIN` advance and not an edit, say so.
+A content id that changes is a rule change. Name the bundle id in a new `**Breaking (identity):**`
+fragment (`changelog.d/README.md`, "Content IDs") and include a migration fragment. For bulk
+changes, split the ids by equipment family across fragments. When the cause is an `ENGINE_PIN`
+advance and not an edit, one entry can cover them all. `tools/lint/content_id_moves.py` checks that
+every id that moved or was removed is named. That the move is right is `reader`.
 
 ### The stamp
 

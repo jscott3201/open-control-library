@@ -135,6 +135,7 @@ step 'tracked-file scan (home paths, UUID shapes, secrets)' bash .github/scripts
 
 # ── pr-gate.yml job `lint` ───────────────────────────────────────────────────
 step 'changelog fragments' python3 scripts/changelog.py check
+step 'every content id that moves is named in a new changelog entry' python3 tools/lint/content_id_moves.py
 step 'changelog assembly and commit pins' python3 -m unittest discover -s scripts -p 'test_changelog.py' -v
 step 'release notes' python3 -m unittest discover -s scripts/release -p 'test_changelog_notes.py' -v
 step 'svg fitment lint' python3 tools/lint/svg_fitment.py
@@ -277,6 +278,8 @@ NOT COVERED BY THIS SCRIPT — a green run here does not prove these pass:
   · the workflows themselves: triggers, concurrency, the required CI OK
     status and branch protection are GitHub's to evaluate. The workflow
     rules step reads the files; it does not run them.
+  · content ids against the newest development. This run compared them with
+    origin/development as this clone last fetched it; CI fetches it first.
   · publication of the book to GitHub Pages (book-pages.yml, on main).
   · field datasets beyond the synthetic FPU fixture, or a full EnergyPlus simulation.
 COVERAGE

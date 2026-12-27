@@ -385,10 +385,12 @@ def content_ids(tree: Path, oce: Path) -> dict[str, str | None]:
     return dict(each(identify, bundles(tree)))
 
 
-def claimed_ids(tree: Path, commit: str) -> dict[str, set[str]]:
-    """Every content id that a commit states for a bundle: stamp, receipt and registry row."""
+def claimed_ids(tree: Path, where: str) -> dict[str, set[str]]:
+    """Every content id that a tree states for a bundle: stamp, receipt and registry row.
+
+    `where` says in an error which tree that is. `lint/content_id_moves.py` reads the ids here too.
+    """
     claims = defaultdict(set)
-    where = f"of commit {commit[:8]}"
     with reading(f"registry.json {where}"):
         for row in json.loads((tree / "registry.json").read_bytes())["bundles"]:
             claims[row["id"]].add(row["content_id"])
@@ -949,10 +951,11 @@ def update(
             export(root, bases.report, base)
         emit_graphs(tree, oce)
         ids = content_ids(tree, oce)
-        stated = claimed_ids(last, bases.last)
-        moves = compare_ids(
-            stated if base == last else claimed_ids(base, bases.report), stated, ids
-        )
+        stated = claimed_ids(last, f"of commit {bases.last[:8]}")
+        since = stated
+        if base != last:
+            since = claimed_ids(base, f"of commit {bases.report[:8]}")
+        moves = compare_ids(since, stated, ids)
         check_ids(moves, bases, set(allowed))
         stamp_bundles(tree, oce, ids)
         _, index = index_bytes(tree, *contract)
