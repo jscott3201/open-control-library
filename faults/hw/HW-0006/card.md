@@ -75,10 +75,10 @@ verified:
 The hot water loop holds one differential-pressure setpoint all winter while the
 pumps modulate underneath it. Whatever the design-day pressure was is what the
 loop gets in November and in March, and the coil valves throttle away the
-surplus. Pump power roughly follows the cube of pump speed (affinity), so how
-much a lower setpoint saves depends on the speed reduction a commissioned
-reset actually achieves at comparable flow — a fifth off the *setpoint* is not
-a fifth off speed — and what buys it is a sequence, not a pump.
+surplus. Pump power goes with the cube of speed only along a fixed system curve.
+A reset opens the valves and so changes that curve, so the saving of a lower
+setpoint is measured and not calculated — a fifth off the *setpoint* is not a
+fifth off speed. What buys it is a sequence, not a pump.
 
 This rule is a **library extension** — the reference's ch.14 specifies three hot
 water rules and no reset checks. The detection is grounded in PNNL-27338 §4.3.2,

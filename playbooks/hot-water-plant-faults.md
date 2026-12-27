@@ -37,7 +37,9 @@ treat one rule's shipped threshold as a universal boiler setting.
 ### Warm-weather operation — HW-0003
 
 1. Verify that OAT represents the plant and that DHW, freeze, process, or other
-   legitimate heat modes are excluded.
+   legitimate heat modes are excluded. Compare the sensor that the rule reads with
+   the one that the plant's lockout reads: the first in the sun makes a false alarm,
+   the second reading low keeps the plant on.
 2. Compare the site's lockout and hysteresis with its design criteria and active
    sequence. Do not copy a generic lockout temperature into another plant.
 3. If the sequence is correct but the plant operates, trace the final enable,
@@ -68,7 +70,10 @@ all four, and there is no cluster for the group.
 1. Confirm supply/return direction and that flow, pump speed, DP, and setpoint
    belong to the same distribution loop.
 2. Inspect bypasses, decouplers, three-way valves, valve authority, sensor taps,
-   minimum-flow paths, and simultaneous pump operation before retuning DP.
+   minimum-flow paths, and simultaneous pump operation before retuning DP. On a loop
+   with constant flow by design, or at its minimum flow, a delta-T that falls with
+   the load is normal and HW-0004 does not judge. It does not judge a loop with a
+   constant-speed pump either.
 3. Compare actual reset behavior with the final active DP target. Adjust reset
    only after proving the served valve/flow feedback is representative.
 
@@ -96,7 +101,12 @@ all four, and there is no cluster for the group.
 ### Boiler starts — HW-0001
 
 1. Verify the start count reads one boiler's firing proof, framed at every
-   300 s sample instant or more often.
+   300 s sample instant or more often, and with no more time between two readings
+   than the burner's shortest time on or off. Slow readings miss starts and invent
+   none: a quiet result says nothing, also not in the first 80 minutes after the last
+   gap that was too long. An alarm counts, unless the readings paused for longer
+   than the alarm delay (15 minutes as shipped). Then it says nothing either, until 80
+   minutes after the pause, because a start during the pause is counted late.
 2. Trend demand, firing rate, stage requests, minimum on/off timers, flow, and
    HWS together. Look for oversizing, narrow differential, minimum-fire/load
    mismatch, lost flow, or a sequence that repeatedly transfers load.
