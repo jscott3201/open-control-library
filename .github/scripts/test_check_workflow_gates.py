@@ -54,7 +54,7 @@ def checkout(name, job_id):
     inputs = dict(gates.CHECKOUT_INPUTS[name])
     if (name, job_id) in gates.CHECKOUT_PATH:
         inputs["path"] = gates.CHECKOUT_PATH[(name, job_id)]
-    if (name, job_id) in gates.CHANGELOG_JOBS:
+    if (name, job_id) in gates.HISTORY_JOBS:
         inputs["fetch-depth"] = 0
     written = {key: "false" if value is False else value for key, value in inputs.items()}
     return USE_CHECKOUT + "        with:\n" + "".join(
@@ -305,9 +305,9 @@ CASES = [
      LINT_CHECKOUT, LINT_CHECKOUT + "          ref: development\n"),
     ("gate-checkout", "a per-PR checkout takes another repository", PR,
      LINT_CHECKOUT, LINT_CHECKOUT + "          repository: octocat/hello\n"),
-    ("gate-checkout", "lint cannot validate changelog pins in a shallow checkout", PR,
+    ("gate-checkout", "lint cannot read the history in a shallow checkout", PR,
      "          fetch-depth: 0\n", "          fetch-depth: 1\n"),
-    ("gate-checkout", "the release gate loses changelog history", RELEASE,
+    ("gate-checkout", "the release gate loses the history", RELEASE,
      "          fetch-depth: 0\n", ""),
     ("gate-checkout", "a per-PR checkout is sparse", PR,
      LINT_CHECKOUT, LINT_CHECKOUT + "          sparse-checkout: tools\n"),

@@ -109,7 +109,8 @@ paragraphs, the gate tail, the fragment you added, and the documents you updated
 Every change to a rule, a vector, a format, a tool or a published claim gets a
 `changelog.d/<issue>-<slug>.md` fragment **in the same pull request**, citing `(#N)`.
 Name changed rules by ID. For bulk changes split the IDs by equipment family across
-fragments, or give the count and an absolute link to the issue's rule table. Every
+fragments, or give the count and an absolute link to the issue's rule table. A
+content id that moves is always named by ID, or by the form for an engine pin. Every
 breaking marker needs a `-migration.md` fragment. Leave `CHANGELOG.md` to release
 preparation. A fix round pushes to the **same branch**; never a second pull request
 for the same work.
@@ -125,6 +126,8 @@ forward or reverted before the next change merges.
 
 On a preparation branch from current `development` with full history, set `version=X.Y.Z`
 without the `v`. Review `python3 scripts/changelog.py preview` and the commit links.
+Run `python3 tools/lint/content_id_moves.py`: take the table of content ids for the release
+notes from its second part, and correct every entry that it lists there.
 Run `python3 scripts/changelog.py assemble --version "$version"` (add `--output FILE`
 for a rehearsal). Write `### Release highlights` by hand immediately below the new
 `## [X.Y.Z] - YYYY-MM-DD` heading, before the generated sections. Stage `CHANGELOG.md`
@@ -163,7 +166,9 @@ python3 scripts/release/changelog_notes.py --version "$version" --max-chars 1200
    rule change. Use `**Breaking (identity):**` instead of `**Rule behaviour:**` for
    that edit, separately from any `**Engine pin:**` advance. Use `**Rule behaviour:**`
    only for behaviour or host-contract changes with unchanged IDs. Vector or mutant
-   additions proving unchanged behaviour need no marker. See the [marker rules](changelog.d/README.md#markers).
+   additions proving unchanged behaviour need no marker. The gate fails when a content id moves or
+   is removed and no new entry names it. That proves that the move was named, not that it was
+   right: the review of the change itself stays. See the [marker rules](changelog.d/README.md#markers).
 3. **Routine `status` stays `reference`, and `routines/generated-registry.json` stays empty.** Do
    not promote a reference bundle, rename a graph to imply deployment, or treat the empty
    deployment check as an execution test.

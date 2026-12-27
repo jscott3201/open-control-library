@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-          fetch-depth: 0 # Validate changelog pins against first-parent history.
+          fetch-depth: 0 # For the changelog pins, the merge base and the last release tag.
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
@@ -112,6 +112,9 @@ jobs:
 
       - name: Check changelog fragments
         run: python3 scripts/changelog.py check
+
+      - name: Every content id that moves is named in a new changelog entry
+        run: python3 tools/lint/content_id_moves.py
 
       - name: Test changelog assembly and commit pins
         run: python3 -m unittest discover -s scripts -p 'test_changelog.py' -v
