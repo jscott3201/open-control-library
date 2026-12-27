@@ -7741,9 +7741,9 @@
       "equipment": "hw",
       "files": [
         {
-          "bytes": 25137,
+          "bytes": 25356,
           "path": "card.md",
-          "sha256": "4e3ee084eac89619b9268ce1812b2793ae0c54322869a119961cea2e12fc05c3"
+          "sha256": "ee363a79f134e6b41cdde395428daa1781175bc5e8814f93c3373775de0e8573"
         },
         {
           "bytes": 9430,

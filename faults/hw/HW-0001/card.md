@@ -321,9 +321,11 @@ Slow readings can miss starts and cannot invent them:
 
 - **An alarm stays valid** while `yWindowValid` is true and no two readings that the rule used lie
   further apart than the alarm delay that is set, 900 s as shipped. The starts are real, but the hour
-  can be longer by the time between two readings, at most by one sample step of 300 s. So a burner
-  right at its limit can alarm one start early. In replay, readings 10 s apart with pauses of up to
-  900 s gave an alarm on five starts within 3,733 s.
+  can be up to one reading longer, so a burner right at its limit can alarm one start early. With
+  readings up to 60 s apart the hour is up to 3,660 s, otherwise one hour plus the longest time
+  between two readings that the rule used. That holds where each frame carries a fresh reading. Where
+  polls and frames run on separate timers, the age of the reading comes on top: in replay the graph
+  alarmed on five starts within 3,716 s, with readings at most 64 s apart.
 - **After a longer pause the verdict is NO_EVAL, an alarm included.** A firing that begins during the
   pause is counted when the pause ends. The start is real, but it is counted so late that 4 starts an
   hour can look like 5. This happens on a host that goes on framing with the last reading, because
