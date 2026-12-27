@@ -827,16 +827,15 @@ All eight rules in one identity break, with the output pair, as #285 orders:
 
   **Why rule 1 does not let the gap grow** (the same model): at W = 7200 s, with a gap that grew and
   P at its `min`, one event dated late raised a false alarm in 30 to 40 of 40 runs at limits 4, 6
-  and 7. With P at least the gap in force, none of these
-  runs did; rule 7 adds the frame period. At limit 1 that gap is 900 s, and equipment
-  that starts at three times the limit with short runs read clear 77 % of the time. With the gap
-  held at 225 s: 0 %.
+  and 7. With P at least the gap in force, none of these runs did; rule 7 adds the frame period. At
+  limit 1 that gap is 900 s, and equipment that starts at three times the limit with short runs read
+  clear 77 % of the time. With the gap held at 225 s: 0 %.
 
   **The lint** computes the default gap from lane, N and W, and checks it against the card. It
   checks the defaults against rules 2 and 3. For every N from 1 to N_max, with W at its `min`,
   default and `max`, it checks that rule 1 gives at least 90 s wherever rule 2 allows the
-  combination. Its failing tests: limit 8 with W = 960 s, and one for each line of
-  rule 7 at 60 s frames.
+  combination. Its failing tests: limit 8 with W = 960 s, and one for each line of rule 7 at 60 s
+  frames.
 - **The witnesses.** W-10, W-11, W-12, W-18 and W-19 are rewritten. The slower clock witnesses
   retire, and each rule keeps one at 30 s. W-7 stands. The mutant of that witness is the ring with
   its window 30 s short. At 60 s frames every age is a multiple of 60 s, so the mutant changes
