@@ -23,7 +23,7 @@ suppressed_by: [VFD-0001, VFD-0005]
 related: [VFD-0002, VFD-0004]
 playbooks: [vfd-pump-faults]
 operating_states: "drive enabled, under remote automatic process control, and not intentionally capacity-limited"
-preconditions: "The final drive enable and active-loop states are host gates; a stopped drive is NO_EVAL, not healthy. The drive must be accepting remote automatic control, with approved hand/bypass, commissioning, smoke/purge, lead/lag transition, and functional-test intervals excluded. VFD-0005 suppresses this rule only while it is active itself. In an approved bypass VFD-0005 is NO_EVAL and suppresses nothing, so this precondition is what keeps the rule quiet. After such a suppression the rule starts fresh. vfd_speed must be trustworthy normalized feedback; VFD-0001 suppresses this rule during command/feedback tracking failure. The host must exclude intentional torque, current, safety, demand, or equipment-capacity limits. Where the highest speed of the loop or the drive is set to less than 100% for good, the site sets max_speed to it. Otherwise the rule stays quiet there, however far the loop is from its setpoint. vfd_process_value and vfd_process_sp must be the same loop in the same units, the setpoint must be settled for that loop's time constant, and pv_error_threshold must be configured in those units. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The final drive enable and active-loop states are host gates; a stopped drive is NO_EVAL, not healthy. The drive must be accepting remote automatic control, with approved hand/bypass, commissioning, smoke/purge, lead/lag transition, and functional-test intervals excluded. VFD-0005 suppresses this rule only while it is active itself. In an approved bypass VFD-0005 is NO_EVAL and suppresses nothing, so this precondition is what keeps the rule quiet. After a suppression and after every other gate the rule starts fresh. vfd_speed must be trustworthy normalized feedback; VFD-0001 suppresses this rule during command/feedback tracking failure. The host must exclude intentional torque, current, safety, demand, or equipment-capacity limits. Where the highest output of the loop is limited to less than 100% for good, the site sets max_speed to it. At a limit of 97% or less the rule otherwise stays quiet, however far the loop is from its setpoint. A maximum that is set only in the drive does not count here: the speed then stays below its command, and VFD-0001 reports that. vfd_process_value and vfd_process_sp must be the same loop in the same units, the setpoint must be settled for that loop's time constant, and pv_error_threshold must be configured in those units. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Motor_Speed_Sensor
   - Sensor__process
@@ -39,7 +39,7 @@ params:
   max_speed:
     default: 100.0
     unit: "%"
-    description: "ADOPTED_TUNABLE: normalized maximum-speed reference. Configure to the drive/application limit when it is not 100%."
+    description: "ADOPTED_TUNABLE: normalized maximum-speed reference. Configure to the highest output of the loop when it is not 100%. A maximum that is set only in the drive is not entered here: it holds the speed below the command, which is VFD-0001."
     cxf: maxSpd.k
   speed_tolerance:
     default: 3.0
@@ -114,14 +114,16 @@ fault and resets the complete 900-second timer.
    blocked strainer, or restricted duct/pipe.
 2. Equipment or distribution system undersized for the present load.
 3. Mechanical degradation in the driven equipment, belt, coupling, or impeller.
-4. Process sensor stuck or reading low, setpoint/unit mismatch, reversed control
-   action, or an output overridden to its maximum.
-5. Maximum speed of the loop or the drive set too low, where `max_speed` is set to
-   the same limit, or a setpoint that the equipment was not selected for.
+4. Process sensor stuck, or reading on the side that asks for more speed,
+   setpoint/unit mismatch, reversed control action, or an output overridden to its
+   maximum.
+5. Highest output of the loop set too low, where `max_speed` is set to the same
+   limit, or a setpoint that the equipment was not selected for.
 
-Not found here: a drive that a current, torque or thermal limit holds below its
-command (VFD-0001), and an output limit below 97% that the site has not entered as
-`max_speed` (no drive rule reports that one).
+Not found here: a drive that a current, torque or thermal limit, or a maximum set in
+the drive, holds below its command (VFD-0001), and a limit of the loop's output at
+97% or less that the site has not entered as `max_speed` (no drive rule reports that
+one).
 
 ## Energy Impact
 
@@ -172,5 +174,5 @@ Read the sign before visiting the field, then read the loop definition. A high
 PV at maximum speed may be correct action for a reverse-acting loop, evidence of
 overdelivery, or proof that the drive limit is unrelated to the bound process.
 The generic rule deliberately stops at that boundary. Resolve VFD-0005 and
-VFD-0001 first, verify loop units and direction, then check the configured maximum
-and the mechanical path.
+VFD-0001 first, verify loop units and direction, then check the highest output of
+the loop and the mechanical path.

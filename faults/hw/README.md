@@ -46,12 +46,17 @@ library-assigned by analogy to the AHU/CHW siblings.
 
 - **HW-0001** is the boiler member of the short-cycling family
   (AHU-0004, RTU-0001, FCU-0001, HP-0002's frequency branch) and
-  shares their sampled event counter, strict guard and clock condition.
+  shares their sampled event counter, strict guard and clock condition. A quiet
+  result also needs readings no further apart than the burner's shortest time on
+  or off (see the card).
 - **HW-0002** follows the HP-0001 host-fitted baseline pattern
   (efficiency vs firing rate, single regressor).
 - **HW-0003** is the heating-plant cousin of AHU-0018's after-hours
   operation — equipment running when conditions say it cannot be useful;
   Scope 1 emissions make it unusually consequential per kWh.
+- **HW-0004** judges only a loop whose flow falls with the load by design, with
+  pumps that slow down, and only above their speed at the minimum flow. CHW-0004
+  judges constant flow too, because it has a load to raise its floor on.
 - **HW-0010** mirrors CHW-0007's strict two-sided hydronic tracking form, but
   gates on firing plus established circulation and compares a coherent plant
   header with its final active target.

@@ -1,5 +1,7 @@
 ---
 section: Fixed
 ---
-- **Dictionary:** The note of `Chiller_Load_Sensor` no longer says that motor current serves all
-  rules but two. It names what each rule does with it. No name, unit or class changes (#367).
+- **Dictionary:** The note of `Chiller_Load_Sensor` says what motor current is: not the output,
+  high at low load, and changing with the condenser water. Each card decides whether it may stand
+  in. So it is for a pump speed command on the hot water loop. No name, unit or class changes
+  (#367).

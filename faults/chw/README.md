@@ -60,7 +60,7 @@ side of the same verify step, tube-side discriminators for CHW-0001.
 |---|---|---|---|---|
 | `chiller_cmd` | — | Final command for this machine | — | Plant enable or cooling demand is invalid |
 | `chiller_status` | This machine | This machine, independent proof | This machine | A fleet OR hides lag-machine starts |
-| `chiller_load` | This machine | — | — | CHW-0004 needs the cooling output of the whole loop in percent of its design load, not the load of the lead chiller and not the maximum of all chillers. Motor current serves CHW-0005 and CHW-0006 as it is, CHW-0004 and CHW-0007 only with a raised floor, and CHW-0002 only where the reset follows it |
+| `chiller_load` | This machine | — | — | CHW-0004: the load of the whole loop in percent of its design load, not that of the lead chiller and not the maximum of all chillers. Everywhere the best signal is the cooling output. Motor current is not the output, and each card says whether and how it may stand in |
 | `chwst` / `chwst_sp` | Same controllable leaving-water target | — | — | Common header is conditional, not automatically per-machine |
 
 On parallel plants, prefer each chiller's evaporator outlet plus the final

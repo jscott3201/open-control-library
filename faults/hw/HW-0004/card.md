@@ -25,7 +25,7 @@ suppressed_by: []
 related: [HW-0002, HW-0003, HW-0005, HW-0010, CHW-0004, AHU-0015, VAV-0003]
 playbooks: [low-delta-t, hot-water-plant-faults]
 operating_states: "Heating plant producing — a boiler firing, or the last one stopped no more than 30 min ago — with the distribution pumps circulating above min_pump_speed_for_eval. The rule's yLoadOk covers the pump half of that state; the producing half is the host's to enforce, and the rule is wrong without it (see Deviations)."
-preconditions: "hws_temp and hwr_temp must describe the same hydraulic loop at the same moment, and must be the loop the coils are on. On a primary/secondary plant the boiler's own leaving and entering temperatures see primary flow and read a healthy delta-T while the secondary loop that actually serves the coils short-circuits through the decoupler — which is the fault. Bind the secondary supply and return headers on a decoupled plant and the boiler connections on a variable-primary one, and bind hw_pump_vfd_speed from the pumps that move that same water. Both temperatures must be in °C (the rule converts nothing), and design_delta_t must be this loop's design value read off the plant's drawings, not the shipped 11.0 K, before any verdict means anything. Sensor placement and calibration decide the finding: a supply sensor reading low or a return sensor reading high biases delta-T toward the alarm, nothing in the rule can tell a swapped sensor pair from a genuine collapse, and a 0.5 K offset is 9% of a 5.5 K trip line. The plant must actually be making heat: a loop circulating with the boilers off equalises supply and return and alarms permanently (pinned by loop_circulating_with_no_heat_input), so the gate is a firing boiler: the host judges while one fires and for 30 min after the last one stops. The end of a burner cycle is no gate, because a rule that starts fresh at each stop never completes its 60 min. Running on finds the fault more often than a fresh start, but not every time. After 30 min without fire the verdict is NO_EVAL, and the rule starts fresh when a boiler fires again. One exception: a run shorter than 15 min, from the first boiler that fires to the last one that stops, starts the rule fresh when it ends, and a quiet result is then NO_EVAL until the rule has run for alarm_delay again. This never clears an open alarm: it stays 'not judged since'. A site whose healthy loop needs about 15 min or more to recover after a start enters a longer limit. If this limit and the 30 min together would reach the 60 min of alarm_delay, the verdict is NO_EVAL for this loop; neither of the two is shortened to make it fit (Host requirements). HW-0003 is the rule that owns a loop circulating without heat. The rule needs a loop whose flow falls with the load by design: two-way valves, and pumps that slow down with them. Where the flow stays constant, the delta-T falls with the load instead, so a healthy loop has less than half of its design delta-T below half load and would alarm after 60 min. The verdict is therefore NO_EVAL at all times on a loop with three-way valves by design, on one with a constant-speed pump, on one whose supply temperature follows the load so closely that the flow hardly changes, and on one of which the site does not know this. A loop with two-way valves has a constant flow too while it is at its minimum flow. So the site sets min_pump_speed_for_eval to the highest speed that the pumps show at that minimum flow, plus the error of the speed feedback (2 points if it is not known), and never below 35. If that speed is not known, the verdict is NO_EVAL (Host requirements). hw_pump_vfd_speed must be a speed feedback, not the command. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a healthy loop."
+preconditions: "hws_temp and hwr_temp must describe the same hydraulic loop at the same moment, and must be the loop the coils are on. On a primary/secondary plant the boiler's own leaving and entering temperatures see primary flow and read a healthy delta-T while the secondary loop that actually serves the coils short-circuits through the decoupler — which is the fault. Bind the secondary supply and return headers on a decoupled plant and the boiler connections on a variable-primary one, and bind hw_pump_vfd_speed from the pumps that move that same water. Both temperatures must be in °C (the rule converts nothing), and design_delta_t must be this loop's design value read off the plant's drawings, not the shipped 11.0 K, before any verdict means anything. Sensor placement and calibration decide the finding: a supply sensor reading low or a return sensor reading high biases delta-T toward the alarm, nothing in the rule can tell a swapped sensor pair from a genuine collapse, and a 0.5 K offset is 9% of a 5.5 K trip line. The plant must actually be making heat: a loop circulating with the boilers off equalises supply and return and alarms permanently (pinned by loop_circulating_with_no_heat_input), so the gate is a firing boiler: the host judges while one fires and for 30 min after the last one stops. The end of a burner cycle is no gate, because a rule that starts fresh at each stop never completes its 60 min. Running on finds the fault more often than a fresh start, but not every time. After 30 min without fire the verdict is NO_EVAL, and the rule starts fresh when a boiler fires again. One exception: a run shorter than 15 min, from the first boiler that fires to the last one that stops, starts the rule fresh when it ends, and a quiet result is then NO_EVAL until the rule has run for alarm_delay again. This never clears an open alarm: it stays 'not judged since'. A site whose healthy loop needs about 15 min or more to recover after a start enters a longer limit. If this limit and the 30 min together would reach the 60 min of alarm_delay, the verdict is NO_EVAL for this loop; neither of the two is shortened to make it fit (Host requirements). HW-0003 is the rule that owns a loop circulating without heat. The rule needs a loop whose flow falls with the load by design: two-way valves, and pumps that slow down with them. Where the flow stays constant, the delta-T falls with the load instead, so a healthy loop has less than half of its design delta-T below half load and would alarm after 60 min. The verdict is therefore NO_EVAL at all times on a loop with three-way valves by design, on one whose supply temperature follows the load so closely that the flow hardly changes, and on one of which the site does not know this. With a constant-speed pump against two-way valves the flow falls too, but the speed of the pump cannot show when it has reached its minimum, so the verdict is NO_EVAL at all times there as well. A loop with two-way valves has a constant flow too while it is at its minimum flow. So the site sets min_pump_speed_for_eval to the highest speed that the pumps show at that minimum flow, plus the error of the speed feedback (2 points if it is not known), and never below 35. If that speed is not known, the verdict is NO_EVAL (Host requirements). hw_pump_vfd_speed must be a speed feedback, not the command. Evaluability is signalled in-rule by yLoadOk; when it is false the verdict is NO_EVAL, not a healthy loop."
 points:
   - Leaving_Hot_Water_Temperature_Sensor
   - Entering_Hot_Water_Temperature_Sensor
@@ -219,18 +219,20 @@ estimate is left to the host's own fuel and electricity factors.
   moving — and PNNL-27338 itself uses pump speed as its HW load heuristic in
   §4.2 and §4.4. The costs: the proxy is partly endogenous (low delta-T raises
   flow, which raises pump speed), so the gate excludes *quiet* loops rather than
-  lightly loaded ones; a constant-speed pump or a drive with a minimum above 35%
-  never falls below the floor, so the gate protects nothing until the site has
-  raised it, or reports NO_EVAL; and a drive that
-  latches its last command reads true on a dead loop. All three are
-  `preconditions` text, because none is separable inside the rule.
+  lightly loaded ones; a drive with a minimum above 35% never falls below the
+  shipped floor, so the gate protects nothing until the site has raised it, and the
+  speed of a constant-speed pump shows no load at all, so the verdict is NO_EVAL
+  there; and a drive that latches its last command reads true on a dead loop. All
+  three are `preconditions` text, because none is separable inside the rule.
 - **A loop with constant flow by design is not judged at all.** CHW-0004 judges
   one above a higher load floor. This rule has no load point, and nothing in its
   three points tells a loop with constant flow by design from one with three-way
   valves where the flow should fall. The first is healthy and the second is
   diagnosis 1, so the design has to say which it is.
 - **A loop oversized for its building is no longer a cause.** It mostly runs at
-  its minimum flow, and there the rule does not judge.
+  its minimum flow, and there the rule does not judge. Above it the flow follows
+  the load, and the delta-T of a healthy loop is near its design value whatever the
+  size. CHW-0004 leaves the cause out for the same reason.
 - **`min_pump_speed_for_eval = 35%` is ADOPTED from §4.4, not ported from the
   CHW sibling,** whose 40% is a chiller load and does not convert. 35% is the
   number PNNL-27338 uses for a hot water loop with little demand, and it sits
@@ -327,18 +329,22 @@ temperature does not change the answer. One that alone carries the load does.
 **The minimum flow.** A bypass valve that protects the boilers, or the minimum speed of the drive,
 holds the flow up at low load. Read the speed of the pumps there, at the highest pressure setpoint
 that the loop uses and with the fewest pumps that then run: on a mild day, when the bypass opens or
-the drive reaches its minimum. With a constant pressure setpoint it can be 60% or more, far above the
-shipped 35%. Add the error of the speed feedback, or 2 points if you do not know it. The 2 points are
-a choice of the library. Read the speed again after a change of the setpoint or the pumps, and only on
-a loop that is known to be sound: a bypass that is stuck open raises it, and so hides itself.
+the drive reaches its minimum. Read it with the most boilers that run at the minimum flow, because
+their minimum flows add up. With a constant pressure setpoint the speed can be 60% or more, far above
+the shipped 35%. Add the error of the speed feedback, or 2 points if you do not know it. The 2 points
+are a choice of the library. Read the speed again after a change of the setpoint or the pumps, and
+only on a loop that is known to be sound: a bypass that is stuck open raises it, and so hides itself.
+Where the pressure setpoint is reset, the rule finds less, because the speed at low flow then lies
+below the limit: in replay an extra flow of 25% of the design stayed hidden.
 
-**What this costs,** replayed over 28 days with loads of 5 to 83% on an assumed loop. Its minimum flow
-is 40%, and its pumps then show 64%:
+**What this costs,** replayed over 28 days with loads of 5 to 83% on an assumed loop with a constant
+pressure setpoint. Its minimum flow is 40% of the design flow, and at that setpoint its pumps then
+show 64%:
 
 | Loop | Limit 35% | Limit 66% |
 |---|---|---|
 | Healthy | 10,386 min in alarm, judged all the time | No alarm, judged 47% of the time |
-| 45% of the design flow passes the coils | Alarm on day 6 | Alarm on day 6 |
+| A bypass adds 45% of the design flow | Alarm on day 6 | Alarm on day 6 |
 | Healthy, but constant flow by design | Alarm on day 6 | NO_EVAL at all times |
 
 **A limit for short runs.** After a start a healthy loop needs some time until its temperature

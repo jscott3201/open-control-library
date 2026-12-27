@@ -38,7 +38,9 @@ approved operating and electrical-safety procedure.
    Bypass available, ready, or commanded is not active bypass.
 4. Check whether maintenance, emergency, fire/smoke, commissioning, or a
    functional test explains the state. If approved, suppress the diagnostic
-   rather than defeating the safety sequence.
+   rather than defeating the safety sequence. VFD-0001 to VFD-0004 are NO_EVAL in an
+   approved bypass too, and start fresh when the drive is back in remote automatic
+   control.
 5. Restore authority only through approved procedures, then allow the loop and
    setpoint to settle before evaluating downstream faults.
 
@@ -64,9 +66,10 @@ approved operating and electrical-safety procedure.
    right direction, and that the rule reads the same points as the loop. Do not
    look for an obstruction here: it drives the loop to maximum speed. Where the
    loop delivers too much, check the process sensor, then the minimum speed.
-3. At maximum speed (VFD-0003), verify the configured maximum before calling the
-   equipment undersized. A drive that a current, torque, or thermal limit holds
-   below its command is not at maximum speed: go back to Step 2 (VFD-0001).
+3. At maximum speed (VFD-0003), check the highest output that is set in the loop, the
+   process sensor, and the direction of the loop before calling the equipment
+   undersized. A drive that a current, torque, or thermal limit, or a maximum set in
+   the drive, holds below its command is VFD-0001: go back to Step 2.
 4. At maximum speed, inspect filters, coils, strainers, dampers, valves, belts,
    couplings, impellers, and the distribution path for restrictions or
    degradation.
@@ -157,9 +160,9 @@ approved operating and electrical-safety procedure.
 5. After control and sensor checks, inspect coupling, alignment, bearings, seals,
    motor, and drive. With a model on speed, look for more flow than usual next, such
    as an open bypass. A worn impeller or a blocked strainer lowers the power at a
-   given speed, so inspect them only where the model reads the flow. Refit the
-   baseline only after the equipment is known clean; never train the fault into
-   normal.
+   given speed. So inspect the impeller only where the model reads the flow and not
+   the speed, and the strainer only where it reads the flow alone. Refit the baseline
+   only after the equipment is known clean; never train the fault into normal.
 
 ## Step 9 — Confirm resolution
 

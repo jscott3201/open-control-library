@@ -25,6 +25,8 @@ only AHU-0035 is a member of CLU-02.
   pressure, and at its maximum while many do. Check that minimum too. A lower limit left
   at the old fixed setpoint keeps the setpoint flat, and that is a fault: lower the limit
   to what the zones need (Step 2, item 3).
+- Chilled water (CHW-0002): plot the setpoint against the cooling output, not against the
+  motor current. The current moves with the condenser water temperature while the load is even.
 
 If that explains the day and the limits are right, the verdict shows no fault. Judge the
 reset on a day that should move the setpoint.

@@ -22,7 +22,7 @@ suppressed_by: [VFD-0001, VFD-0005]
 related: [VFD-0001, VFD-0003, VFD-0004, VFD-0005]
 playbooks: [vfd-pump-faults]
 operating_states: "drive enabled and its control loop active"
-preconditions: "The drive must be enabled and its loop in automatic. A drive stopped, in hand, or overridden sits at or below minimum speed with the process variable wherever the building left it, which is this rule's exact signature and none of its meaning; the host owns that exclusion. VFD-0005 suppresses this rule only while it is active itself. In an approved bypass VFD-0005 is NO_EVAL and suppresses nothing, so this precondition is what keeps the rule quiet. After such a suppression the rule starts fresh. vfd_process_value and vfd_process_sp must come from the same loop in the same units, and pv_error_threshold must have been retuned into those units — the shipped 10.0 is a placeholder, not a site value (see Deviations). vfd_speed is the drive's own feedback, so a drive that is not tracking its command undermines the minimum-speed premise: VFD-0001 (see suppressed_by) silences this rule while that is true. A loop whose setpoint is being reset by a trim-and-respond sequence must have a settled setpoint bound here, since a setpoint moving faster than the loop can follow produces a standing error at any speed."
+preconditions: "The drive must be enabled and accepting remote automatic control, and its loop in automatic. A drive stopped, in bypass, in hand, or overridden sits at or below minimum speed with the process variable wherever the building left it, which is this rule's exact signature and none of its meaning; the host owns that exclusion. VFD-0005 suppresses this rule only while it is active itself. In an approved bypass VFD-0005 is NO_EVAL and suppresses nothing, so this precondition is what keeps the rule quiet. After a suppression and after every other gate the rule starts fresh. vfd_process_value and vfd_process_sp must come from the same loop in the same units, and pv_error_threshold must have been retuned into those units — the shipped 10.0 is a placeholder, not a site value (see Deviations). vfd_speed is the drive's own feedback, so a drive that is not tracking its command undermines the minimum-speed premise: VFD-0001 (see suppressed_by) silences this rule while that is true. A loop whose setpoint is being reset by a trim-and-respond sequence must have a settled setpoint bound here, since a setpoint moving faster than the loop can follow produces a standing error at any speed."
 points:
   - Motor_Speed_Sensor
   - Sensor__process
@@ -84,7 +84,8 @@ distinction is one subtraction away in the host, from points it already has.
 
 On most loops more speed raises the process value, so short means below setpoint.
 On a loop where more speed lowers it, such as a tower fan that holds a water
-temperature, short means above setpoint, and the two lists of causes swap.
+temperature, short means above setpoint. The two lists of causes below go by what
+the loop lacks, not by the sign.
 
 ## Detection Logic
 
@@ -134,16 +135,17 @@ Where the loop is short (below setpoint, if more speed raises the process value)
 4. The rule reads another process value or setpoint than the loop does, or one in
    other units
 
-Where the loop delivers too much (above setpoint):
+Where the loop delivers too much (above setpoint, if more speed raises the process
+value):
 
 5. The minimum speed is set too high for the load
-6. The process sensor is stuck or reads high, so the loop has slowed down to its
-   minimum although the real value is low
+6. The process sensor is stuck, or reads on the side that asks for less speed, so
+   the loop has slowed down to its minimum although the load needs more
 
 Not found here: an obstruction or an undersized machine shows at maximum speed
 (VFD-0003). A drive that a current, torque or thermal limit holds below its command
-is VFD-0001, which suppresses this rule. A sensor that reads low makes the loop
-speed up, not slow down.
+is VFD-0001, which suppresses this rule. A sensor that reads on the other side makes
+the loop speed up, not slow down.
 
 ## Energy Impact
 

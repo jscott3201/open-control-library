@@ -72,7 +72,8 @@ all four, and there is no cluster for the group.
 2. Inspect bypasses, decouplers, three-way valves, valve authority, sensor taps,
    minimum-flow paths, and simultaneous pump operation before retuning DP. On a loop
    with constant flow by design, or at its minimum flow, a delta-T that falls with
-   the load is normal and HW-0004 does not judge.
+   the load is normal and HW-0004 does not judge. It does not judge a loop with a
+   constant-speed pump either.
 3. Compare actual reset behavior with the final active DP target. Adjust reset
    only after proving the served valve/flow feedback is representative.
 
@@ -100,9 +101,10 @@ all four, and there is no cluster for the group.
 ### Boiler starts — HW-0001
 
 1. Verify the start count reads one boiler's firing proof, framed at every
-   300 s sample instant or more often, and with no gap longer than the burner's
-   shortest time on or off. With slower frames starts are lost: an alarm counts, and
-   a quiet result says nothing.
+   300 s sample instant or more often, and with no more time between two readings
+   than the burner's shortest time on or off. Slow readings miss starts and invent
+   none: an alarm counts, and a quiet result says nothing, also not in the first 80
+   minutes after the last gap that was too long.
 2. Trend demand, firing rate, stage requests, minimum on/off timers, flow, and
    HWS together. Look for oversizing, narrow differential, minimum-fire/load
    mismatch, lost flow, or a sequence that repeatedly transfers load.
