@@ -270,6 +270,104 @@ class FaultBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "V-5"):
             lint_fault(self.bundle, "verified", self.corpus)
 
+    def refuse_receipts(self, cases):
+        """The bundle's own receipt passes, and each case's change to a copy of it is refused."""
+        lint_fault(self.bundle, "verified", self.corpus)
+        path = self.bundle / "receipt.json"
+        committed = path.read_bytes()
+        for name, change, finding in cases:
+            with self.subTest(name):
+                receipt = json.loads(committed)
+                change(receipt, receipt["body"]["scenarios"])
+                path.write_text(json.dumps(receipt))
+                with self.assertRaisesRegex(ValueError, rf"^receipt.json: {finding}.* \(V-5\)$"):
+                    lint_fault(self.bundle, "verified", self.corpus)
+
+    def test_receipt_without_a_complete_passed_checked_run_is_refused(self):
+        def never_ran(receipt, scenarios):
+            # What engine 0.13.0 wrote.
+            del receipt["execution_modes"], receipt["body"]["totals"]["checked_frames"]
+            for scenario in scenarios:
+                del scenario["checked"], scenario["reference_status"]
+
+        def failed(receipt, scenarios):
+            # What `oce verify` writes for a frame that only Checked refuses.
+            frame = {"t": 600.0, "tick": 10, "refusal": "numeric", "value": "nan"}
+            frames = {"executed": 10, "refused": 1, "substituted": 0}
+            scenarios[1].update(status="fail", checked={"frames": frames, "refusal": frame})
+            receipt["passed"] = False
+            receipt["body"]["status"] = "fail"
+
+        def verdict(_, scenarios):
+            scenarios[1]["status"] = "fail"
+
+        def refused_frame(_, scenarios):
+            scenarios[1]["checked"]["frames"]["refused"] = 1
+
+        def refusal(_, scenarios):
+            scenarios[1]["checked"]["refusal"] = {"t": 600.0, "tick": 10, "refusal": "numeric"}
+
+        def fewer_frames(_, scenarios):
+            scenarios[1]["checked"]["frames"]["executed"] -= 1
+
+        def one_scenario_without(_, scenarios):
+            del scenarios[1]["checked"]
+
+        def mode_not_named(receipt, _):
+            receipt["execution_modes"].remove("checked")
+
+        run = "the checked run of scenario 'normal_cooling'"
+        self.refuse_receipts(
+            (
+                ("no run", never_ran, r"no checked run of the scenarios \['normal_heating', 'nor"),
+                ("failed run", failed, f"{run} refused a frame"),
+                ("verdict alone", verdict, f"{run} did not pass: fail"),
+                ("refused frame alone", refused_frame, f"{run} refused a frame"),
+                ("refusal alone", refusal, f"{run} refused a frame"),
+                ("fewer frames", fewer_frames, f"{run} executed 30 of 31 frames"),
+                (
+                    "one scenario without a run",
+                    one_scenario_without,
+                    r"no checked run of the scenarios \['normal_cooling'\]",
+                ),
+                ("mode not named", mode_not_named, "execution_modes does not name 'checked'"),
+            )
+        )
+
+    def test_receipt_without_a_complete_passed_reference_run_is_refused(self):
+        def never_ran(receipt, scenarios):
+            receipt["execution_modes"].remove("reference")
+            for scenario in scenarios:
+                del scenario["frames"], scenario["reference_status"]
+
+        def failed(_, scenarios):
+            scenarios[1].update(status="fail", reference_status="fail")
+
+        def refused_frame(_, scenarios):
+            scenarios[1]["frames"]["refused"] = 1
+
+        def mode_not_named(receipt, _):
+            receipt["execution_modes"].remove("reference")
+
+        def both_runs_short(_, scenarios):
+            for frames in (scenarios[1]["frames"], scenarios[1]["checked"]["frames"]):
+                frames["executed"] -= 1
+
+        def scenario_left_out(_, scenarios):
+            del scenarios[1]
+
+        run = "the reference run of scenario 'normal_cooling'"
+        self.refuse_receipts(
+            (
+                ("no run", never_ran, r"no reference run of the scenarios \['normal_heating', "),
+                ("failed run", failed, f"{run} did not pass: fail"),
+                ("refused frame", refused_frame, f"{run} refused a frame"),
+                ("mode not named", mode_not_named, "execution_modes does not name 'reference'"),
+                ("both runs short", both_runs_short, f"{run} executed 30 of 31 frames"),
+                ("no run in either", scenario_left_out, r".*missing \['normal_cooling'\]"),
+            )
+        )
+
     def test_stale_stamp_is_refused(self):
         self.card.write_text(self.card.read_text().replace("caught: 3", "caught: 0"))
         with self.assertRaisesRegex(ValueError, "V-6"):

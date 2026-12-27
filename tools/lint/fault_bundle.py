@@ -165,8 +165,53 @@ def check_parameters(params: object, root_id: str, nodes: list[dict]) -> set[str
     return named
 
 
+def check_runs(receipt: dict, scenarios: list[str]) -> None:
+    """V-5's two runs: every scenario of the set ran in Checked and in Reference execution, and each
+    run executed a frame for every tick of the clock and passed."""
+    rows = receipt["body"]["scenarios"]
+    names = [row["name"] for row in rows]
+    if names != scenarios:
+        raise ValueError(
+            "receipt.json: its scenarios are not those of vectors.json in the same order; "
+            f"missing {[name for name in scenarios if name not in names]} (V-5)"
+        )
+    # Each mode with a member of a scenario that says its run took place. A receipt of engine 0.13.0
+    # or earlier has neither member. Checked comes first, because that is the run it lacks.
+    for mode, member in (("checked", "checked"), ("reference", "reference_status")):
+        without = [row["name"] for row in rows if member not in row]
+        if without:
+            raise ValueError(f"receipt.json: no {mode} run of the scenarios {without} (V-5)")
+        if mode not in receipt.get("execution_modes", []):
+            raise ValueError(
+                f"receipt.json: execution_modes does not name {mode!r}, so not every scenario"
+                " ran in it (V-5)"
+            )
+    clock = receipt["body"]["clock"]
+    ticks = round(clock["horizon_s"] / clock["step_s"]) + 1
+    for row in rows:
+        # `status` is `reference_status`, or `fail` when Checked refused a frame.
+        for mode, run, verdict in (
+            ("reference", row, row["reference_status"]),
+            ("checked", row["checked"], row["status"]),
+        ):
+            frames = run["frames"]
+            if frames["refused"] or "refusal" in run:
+                problem = "refused a frame"
+            elif frames["executed"] != ticks:
+                problem = f"executed {frames['executed']} of {ticks} frames"
+            elif verdict != "pass":
+                problem = f"did not pass: {verdict}"
+            else:
+                continue
+            raise ValueError(
+                f"receipt.json: the {mode} run of scenario {row['name']!r} {problem} (V-5)"
+            )
+
+
 def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
     receipt = json.loads((directory / "receipt.json").read_bytes())
+    vectors = json.loads((directory / "vectors.json").read_bytes())
+    check_runs(receipt, [scenario["name"] for scenario in vectors["scenarios"]])
     body = receipt["body"]
     score = body["mutants"]
     if not (

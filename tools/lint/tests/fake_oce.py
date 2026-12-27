@@ -1,7 +1,8 @@
 """A stand-in for the `oce` commands of tools/update_digests.py, run in the test's own process.
 
 Its content id covers the text without comments and records, as the engine's does. A graph whose
-text holds `# breaks` fails a scenario, and one with `# refused` is not emitted.
+text holds `# breaks` fails a scenario, and one with `# refused` is not emitted. Each scenario has
+a run in both execution modes, and every run executes every frame.
 """
 
 import hashlib
@@ -46,19 +47,28 @@ def verify(cwd: Path, vectors, _subject, graph, *rest) -> tuple[int, dict]:
         for mutant in document["mutants"]
     ]
     status = "pass" if passed else "fail"
+    clock = document["clock"]
+    ticks = round(clock["horizon_s"] / clock["step_s"]) + 1
+    frames = {"executed": ticks, "refused": 0, "substituted": 0}
+    runs = {
+        "checked": {"frames": frames},
+        "frames": frames,
+        "reference_status": status,
+        "status": status,
+    }
     score = {"status": "scored", "survived": 0, "entries": entries}
     receipt = {
         "body": {
+            "clock": clock,
             "load_warnings_total": 0,
             "mutants": {**score, "caught": len(entries), "total": len(entries)},
-            "scenarios": [
-                {"name": row["name"], "status": status} for row in document["scenarios"]
-            ],
+            "scenarios": [{"name": row["name"], **runs} for row in document["scenarios"]],
             "status": status,
         },
         "comparison": {"mode": "exact"},
         "content_id": content_id(cwd / graph),
         "engine_version": "0.14.0",
+        "execution_modes": ["reference", "checked"],
         "kind": "vectors",
         "passed": passed,
         "schema": "oce/receipt/v1",
