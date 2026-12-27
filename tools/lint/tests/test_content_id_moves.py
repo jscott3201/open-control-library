@@ -14,7 +14,7 @@ from unittest import mock
 from scripts import changelog
 from tools.lint import content_id_moves as moves
 
-UPSTREAM = f"refs/remotes/{moves.digests.UPSTREAM}"
+UPSTREAM = f"refs/remotes/{moves.trees.UPSTREAM}"
 PINS = ["a1" * 20, "b2" * 20, "c3" * 20]
 # The id of the first routine is the start of the id of the second.
 BUNDLES = {

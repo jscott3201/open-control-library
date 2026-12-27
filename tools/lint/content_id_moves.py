@@ -55,9 +55,15 @@ if str(ROOT) not in sys.path:
 
 from scripts import changelog
 
-# Before the next line: it says what to do where the gate's environment is missing.
-from tools import update_digests as digests
-from tools.semantic_records import plain_source
+try:
+    from tools import trees
+    from tools.semantic_records import plain_source
+except ModuleNotFoundError as missing:
+    print(
+        f"content_id_moves: {missing}. Use the gate's environment, target/gate-venv/bin/python3.",
+        file=sys.stderr,
+    )
+    sys.exit(2)
 
 MARKER = "- **Breaking (identity):**"
 BUNDLE = r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+"
@@ -189,12 +195,12 @@ def new_entries(old: list[Entry], now: list[Entry]) -> list[Entry]:
 
 
 def read_side(tree: Path, where: str) -> Side:
-    ids = digests.claimed_ids(tree, where)
+    ids = trees.claimed_ids(tree, where)
     if not any(ids.values()):
         raise ValueError(f"registry.json {where} states no content id")
-    with digests.reading(f"the changelog {where}"):
+    with trees.reading(f"the changelog {where}"):
         entries = read_entries(tree)
-    with digests.reading(f"ENGINE_PIN {where}"):
+    with trees.reading(f"ENGINE_PIN {where}"):
         pin = (tree / "ENGINE_PIN").read_text("utf-8").strip()
     return Side(where, tree, ids, entries, pin)
 
@@ -204,7 +210,7 @@ def statements(side: Side, bundle: str) -> list[bytes]:
 
     The order counts here, although the id ignores it: a block may span lines.
     """
-    with digests.reading(f"graph.oce of {bundle} {side.where}"):
+    with trees.reading(f"graph.oce of {bundle} {side.where}"):
         rows = json.loads((side.tree / "registry.json").read_bytes())["bundles"]
         folder = {row["id"]: row["path"] for row in rows}[bundle]
         text = plain_source((side.tree / folder / "graph.oce").read_bytes())
@@ -326,13 +332,13 @@ def describe(comparison: Comparison) -> list[str]:
     rows = []
     for move in moves:
         ids = (
-            digests.code(", ".join(sorted(side)) or "none")
+            trees.code(", ".join(sorted(side)) or "none")
             for side in (move.old, move.new)
         )
         entry = move.entry or ("**NONE**" if move.old else "needs none")
         rows.append((f"`{move.bundle}`", *ids, move.cause, entry))
     header = f"Bundle | Content id {old.where} | Content id now | Cause | Entry"
-    return [digests.table(header, rows)]
+    return [trees.table(header, rows)]
 
 
 PROVES = "This step proves that a move was named, not that it was right. The review judges the change."
@@ -346,23 +352,23 @@ the ids, each one in full, or, for ids that move with the engine pin alone, with
 
 def check(root: Path) -> tuple[int, str]:
     """Both comparisons: the exit code, and the report."""
-    if digests.git(root, "rev-parse", "--is-shallow-repository").strip() != b"false":
+    if trees.git(root, "rev-parse", "--is-shallow-repository").strip() != b"false":
         raise ValueError(
             "this clone is shallow, so git can miss the merge base and the tags;"
             " run `git fetch --unshallow --tags origin`"
         )
-    bases = digests.find_bases(root)
+    bases = trees.find_bases(root)
     if not bases.fork:
         raise ValueError(
-            f"HEAD has no merge base with `{digests.UPSTREAM}`; run `git fetch origin"
-            f" +refs/heads/development:refs/remotes/{digests.UPSTREAM}`, and cut the branch from"
+            f"HEAD has no merge base with `{trees.UPSTREAM}`; run `git fetch origin"
+            f" +refs/heads/development:refs/remotes/{trees.UPSTREAM}`, and cut the branch from"
             " development"
         )
     tag = last_tag(root)
     with TemporaryDirectory() as scratch:
         fork, release = Path(scratch) / "fork", Path(scratch) / "release"
-        digests.export(root, bases.fork, fork)
-        digests.export(root, tag, release)
+        trees.export(root, bases.fork, fork)
+        trees.export(root, tag, release)
         now = read_side(root, "in this tree")
         change = compare(read_side(fork, f"in the merge base `{bases.fork[:8]}`"), now)
         since = compare(read_side(release, f"in {tag}"), now, pins_since(root, tag))
@@ -385,7 +391,7 @@ def comparisons(
         "",
     ]
     return [
-        f"## This change, since the merge base with `{digests.UPSTREAM}`",
+        f"## This change, since the merge base with `{trees.UPSTREAM}`",
         "",
         *(note if merged else []),
         *describe(change),
@@ -429,11 +435,11 @@ def verdict(change: Comparison, since: Comparison, tag: str) -> list[str]:
 
 def last_tag(root: Path) -> str:
     """The last release in the history of HEAD, before HEAD itself if that is one."""
-    here = digests.git(root, "tag", "--points-at", "HEAD").decode().split()
+    here = trees.git(root, "tag", "--points-at", "HEAD").decode().split()
     left_out = [f"--exclude={name}" for name in ("*-*", *here)]
     options = ("--tags", "--abbrev=0", "--match=v[0-9]*", *left_out)
     try:
-        return digests.git(root, "describe", *options, "HEAD").decode().strip()
+        return trees.git(root, "describe", *options, "HEAD").decode().strip()
     except ValueError as error:
         raise ValueError(
             "no release tag (vX.Y.Z) in the history of HEAD; run `git fetch --tags origin`"
@@ -442,12 +448,10 @@ def last_tag(root: Path) -> str:
 
 def pins_since(root: Path, tag: str) -> set[str]:
     """Every engine commit that ENGINE_PIN named from the tag on, in the tree too."""
-    commits = digests.git(
-        root, "log", "--format=%H", f"{tag}..HEAD", "--", "ENGINE_PIN"
-    )
+    commits = trees.git(root, "log", "--format=%H", f"{tag}..HEAD", "--", "ENGINE_PIN")
     pins = {(root / "ENGINE_PIN").read_text("utf-8").strip()}
     for commit in [tag, *commits.decode().split()]:
-        pins.add(digests.git(root, "show", f"{commit}:ENGINE_PIN").decode().strip())
+        pins.add(trees.git(root, "show", f"{commit}:ENGINE_PIN").decode().strip())
     return pins
 
 

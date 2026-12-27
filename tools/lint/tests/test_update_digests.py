@@ -13,6 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
+from tools import trees
 from tools import update_digests as digests
 from tools.lint import package
 from tools.lint.tests import binding_locks, fake_oce
@@ -41,7 +42,7 @@ CARD = "faults/hw/HW-0003/card.md"
 GRAPH = "faults/hw/HW-0003/graph.oce"
 OTHER_CARD = "faults/ahu/AHU-0040/card.md"
 SENTENCE = ("\n---\n", "\n---\nOne more sentence.\n")
-UPSTREAM = f"refs/remotes/{digests.UPSTREAM}"
+UPSTREAM = f"refs/remotes/{trees.UPSTREAM}"
 ANSWERS = digests.FIXTURE + "private/answers.txt"
 REQUESTS = digests.FIXTURE + "requests.txt"
 

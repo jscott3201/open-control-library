@@ -46,14 +46,12 @@ import argparse
 import contextlib
 import fcntl
 import hashlib
-import io
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-import tarfile
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
@@ -72,6 +70,18 @@ try:
     from tools.lint.fault_bundle import read_card, write_stamp
     from tools.lint.tests import binding_locks
     from tools.lint.verification_coverage import OCE, emit_command, verify_command
+    from tools.trees import (
+        Bases,
+        bundles,
+        claimed_ids,
+        code,
+        export,
+        find_bases,
+        git,
+        head,
+        reading,
+        table,
+    )
 except ModuleNotFoundError as missing:
     print(
         f"update_digests: {missing}. Use the gate's environment, target/gate-venv/bin/python3.",
@@ -80,7 +90,6 @@ except ModuleNotFoundError as missing:
     sys.exit(2)
 
 OPTION = "--allow-content-id-change"
-UPSTREAM = "origin/development"
 WORKERS = 4
 TESTS = "tools/lint/tests/"
 FIXTURE = TESTS + "fixtures/binding/"
@@ -200,28 +209,6 @@ ANSWERS = ("answer", "provided_answer", "detached_answer")
 # ── The trees ────────────────────────────────────────────────────────────────
 
 
-@contextlib.contextmanager
-def reading(name: str):
-    """Name the file that cannot be read, whatever is wrong with it."""
-    try:
-        yield
-    except Exception as error:
-        raise ValueError(
-            f"{name} cannot be read ({type(error).__name__}: {error})"
-        ) from error
-
-
-def git(root: Path, *arguments: str) -> bytes:
-    result = subprocess.run(
-        ["git", *arguments], cwd=root, capture_output=True, check=False
-    )
-    if result.returncode:
-        raise ValueError(
-            f"git {arguments[0]}: {result.stderr.decode(errors='replace').strip()}"
-        )
-    return result.stdout
-
-
 def snapshot(root: Path) -> dict[str, bytes]:
     """The tracked files as they are now, and the new ones that git does not ignore."""
     names = git(
@@ -263,69 +250,11 @@ def check_unchanged(root: Path, files: dict[str, bytes], commit: str) -> None:
         )
 
 
-def head(root: Path) -> str:
-    return git(root, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
-
-
-class Bases(NamedTuple):
-    """The commits that a run compares the tree with."""
-
-    last: str
-    # The merge base with UPSTREAM, or None in a clone that has none.
-    fork: str | None
-
-    @property
-    def report(self) -> str:
-        """The commit that the report starts from."""
-        return self.fork or self.last
-
-    @property
-    def since(self) -> str:
-        if self.fork:
-            return f"since the merge base, `{self.fork[:8]}`"
-        return f"since the last commit only, `{self.last[:8]}`"
-
-    @property
-    def text(self) -> str:
-        if self.fork:
-            also = ", which is also the last commit" if self.fork == self.last else ""
-            return f"Compared with the merge base with `{UPSTREAM}`, `{self.fork[:8]}`{also}."
-        return (
-            f"Compared since the last commit only, `{self.last[:8]}`: this clone has no merge base"
-            f" with `{UPSTREAM}`. What earlier commits of the branch moved is NOT listed."
-        )
-
-
-def find_bases(root: Path) -> Bases:
-    last = head(root)
-    try:
-        fork = git(root, "merge-base", last, f"refs/remotes/{UPSTREAM}")
-    except ValueError:
-        return Bases(last, None)
-    return Bases(last, fork.decode().strip())
-
-
 def unpack(files: dict[str, bytes], target: Path) -> None:
     for name, data in files.items():
         path = target / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-
-
-def export(root: Path, commit: str, target: Path) -> None:
-    archive = git(root, "archive", "--format=tar", commit)
-    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
-        tar.extractall(target, filter="data")
-
-
-def bundles(tree: Path) -> list[Path]:
-    """The folder of every bundle, fault or routine."""
-    cards = [
-        card
-        for folder in ("faults", "routines")
-        for card in (tree / folder).rglob("card.md")
-    ]
-    return sorted(card.parent for card in cards)
 
 
 # ── The steps ────────────────────────────────────────────────────────────────
@@ -383,25 +312,6 @@ def content_ids(tree: Path, oce: Path) -> dict[str, str | None]:
         ).strip()
 
     return dict(each(identify, bundles(tree)))
-
-
-def claimed_ids(tree: Path, where: str) -> dict[str, set[str]]:
-    """Every content id that a tree states for a bundle: stamp, receipt and registry row.
-
-    `where` says in an error which tree that is. `lint/content_id_moves.py` reads the ids here too.
-    """
-    claims = defaultdict(set)
-    with reading(f"registry.json {where}"):
-        for row in json.loads((tree / "registry.json").read_bytes())["bundles"]:
-            claims[row["id"]].add(row["content_id"])
-    for directory in bundles(tree):
-        with reading(f"{directory.relative_to(tree).as_posix()} {where}"):
-            card, _ = read_card(directory)
-            claims[card["id"]].add((card.get("verified") or {}).get("content_id"))
-            receipt = directory / "receipt.json"
-            if receipt.is_file():
-                claims[card["id"]].add(json.loads(receipt.read_bytes())["content_id"])
-    return {bundle: ids - {None} for bundle, ids in claims.items()}
 
 
 class Move(NamedTuple):
@@ -774,16 +684,6 @@ def put_back(
 
 
 # ── The report ───────────────────────────────────────────────────────────────
-
-
-def table(header: str, rows: Iterable[tuple]) -> str:
-    columns = header.count("|") + 1
-    lines = [f"| {header} |", "|" + " --- |" * columns]
-    return "\n".join([*lines, *(f"| {' | '.join(row)} |" for row in rows)])
-
-
-def code(value: str) -> str:
-    return value if value.startswith("none") else f"`{value}`"
 
 
 def id_table(moves: Iterable[Move], bases: Bases) -> str:
