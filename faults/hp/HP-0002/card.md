@@ -23,7 +23,7 @@ suppressed_by: []
 related: [HP-0001, HP-0003, HP-0007, HP-0008]
 playbooks: [heat-pump-faults]
 operating_states: "heating mode, as the controller commands it; a stop of the compressor is no gate"
-preconditions: "The controller must command heating mode; outside it defrost_status carries no information this rule can read. That is the only state of the unit that the host gates on. It reads the mode that the controller commands, never the reversing valve and never a mode that changes during a defrost, because each defrost would then close the gate. The end of a compressor run belongs to what this rule counts: the host keeps feeding the rule the live values and the counts and the alarm delay run on, because a rule that starts fresh at each run never completes its hour. While the compressor is off a quiet result is NO_EVAL. An alarm that ends only because the compressor stopped is 'not judged since', and cleared only after the rule has been judged without an alarm for 100 min in one run of the compressor; the minutes of several runs do not add up. When the controller leaves heating mode, the rule starts fresh once it commands heating again. The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL for the whole rule, its duration and mild-weather branches included, while yWindowValid is false. Clean defrost_status before the rule reads it: every off-to-on that a frame shows is a defrost, so a flag that drops out for a moment counts twice. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 5700 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 6000 s after a start at any other time, one inside the first sample period included (5700 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. defrost_status must be the unit's own defrost-active flag, framed faster than its shortest cycle; a defrost shorter than one frame interval is invisible to the counter."
+preconditions: "The controller must command heating mode; outside it defrost_status carries no information this rule can read. That is the only state of the unit that the host gates on. It reads the mode that the controller commands, never the reversing valve and never a mode that changes during a defrost, because each defrost would then close the gate. The end of a compressor run belongs to what this rule counts: the host keeps feeding the rule the live values and the counts and the alarm delay run on, because a rule that starts fresh at each run never completes its hour. While the compressor is off a quiet result is NO_EVAL. An alarm that ends only because the compressor stopped is 'not judged since', and cleared only after the rule has been judged without an alarm for 100 min in one run of the compressor; the minutes of several runs do not add up. When the controller leaves heating mode, the rule starts fresh once it commands heating again. The host must deliver a frame at every 300 s sample instant or more often (the clock condition), and must report NO_EVAL for the whole rule, its duration and mild-weather branches included, while yWindowValid is false. Clean defrost_status before the rule reads it: every off-to-on that a frame shows is a defrost, so a flag that drops out for a moment counts twice. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 5700 s on a host that frames every 300 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 6000 s after a start at any other time, one inside the first sample period included (5700 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 300 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The readings must also be close enough together to see every defrost: no two readings of defrost_status that the rule really used, one after the other, further apart than the shorter of two times (the shortest that one defrost of this unit lasts, and the shortest between two defrosts), which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 5 defrosts an hour of 180 s each stay quiet at frames of 300 s while it is true. What the host cleans away is not something that the readings have to show. Slow readings can miss defrosts and cannot invent them. So an alarm stays valid while yWindowValid is true and no two readings that the rule used lie further apart than the alarm delay that is set (1800 s as shipped). From the moment the last reading is older than that, the verdict is NO_EVAL, an alarm included, because a defrost during the pause is counted late. That ends when the host starts the rule fresh, or when the window, the alarm delay and one sample step have passed since the pause ended, 5700 s as shipped. The same NO_EVAL comes after two readings further apart than the shortest time between two defrosts, or than 300 s while the site has not entered it, because two defrosts with an unseen time between them look like one long defrost. For an alarm only this time counts, not how long a defrost lasts. One case is left open: slow readings can lengthen a defrost by up to one reading, which can raise the duration branch or the mild-weather branch, and on a mild day one sound defrost can then alarm within these limits. A quiet result is NO_EVAL until the site has entered the two times, and it counts only when no two readings were further apart than the shorter of the two times during the last 5700 s. Add two frame intervals to each wait on a host that frames faster than every 300 s (Host requirements). defrost_status must be the unit's own defrost-active flag."
 points:
   - Defrost_Status
   - Outside_Air_Temperature_Sensor
@@ -130,7 +130,8 @@ strict. The alarm delay comes after it, so a defrost must last 45 unbroken minut
 alarm on its length alone. Replayed at 0 °C, one of 40 minutes is silent, and so is one of
 16 minutes in every hour; one that does not end alarms 45 minutes after it began. A flag
 that drops for one frame starts the 45 minutes again, and with a drop every 40 minutes a
-defrost that never ends stays silent.
+defrost that never ends stays silent. This branch and the next time what the rule reads, so
+after a slow reading a defrost lasts up to one reading longer in both (Host requirements).
 
 `mildOat` and `needless` are the third branch, and the conjunction
 matters: a mild outdoor temperature is not a fault and a defrost cycle is not a
@@ -218,25 +219,31 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
   hour and a flag that drops out for 10 s in each: at 5 s frames it always
   alarms. At 30 s and 60 s frames it alarms when the dropout lands on a frame,
   as 120 s into each defrost, and not when it falls between two. So clean such a
-  flag before the rule reads it.
-  The rule formerly accepted any regular tick under 450 s with `count_scale` retuned; a
-  host on a regular tick between 300 and 450 s now skips often enough to read
-  NO_EVAL most of the time, and in a 100-hour run one at 325 s or slower never
-  reads valid. A slower host or a dropped frame skips a sample instant, and the
-  count can over-count until the gap has left the register, so a clear verdict
-  stays trustworthy and an alarm does not. The guard reads the skip, withholds
-  the alarm and reports NO_EVAL for 5700 s. A host that frames exactly every
-  300 s with timestamps that jitter across the sample instants reads a skip on
-  every other frame and NO_EVAL for good: it fails safe, and
-  `replay-jitter_across_grid` shows it. The witnesses under
+  flag before the rule reads it. The rule formerly accepted any regular tick
+  under 450 s with `count_scale` retuned; a host on a regular tick between 300
+  and 450 s now skips often enough to read NO_EVAL most of the time, and in a
+  100-hour run one at 325 s or slower never reads valid. A slower host or a
+  dropped frame skips a sample instant, and the count can over-count until the
+  gap has left the register, so a skip can raise a false alarm. A clear verdict
+  is no proof either, because the gap can hide defrosts (Host requirements). The
+  guard reads the skip, withholds the alarm and reports NO_EVAL for 5700 s. A
+  host that frames exactly every 300 s with timestamps that jitter across the
+  sample instants reads a skip on every other frame and NO_EVAL for good: it
+  fails safe, and `replay-jitter_across_grid` shows it. The witnesses under
   `evidence/HP-0002/witnesses/` run the rule at 60 s, 306 s and 600 s frames,
-  and replay one and two dropped frames, a gap, a start lost in a dropped
-  frame, a restart, jitter and float noise.
-- **Sampling floor on the point itself.** A defrost cycle shorter than one
-  frame interval is invisible to the counter — the point may never be sampled
-  true. The point dictionary flags this on `defrost_status`; at a 300 s frame
-  against a 5–10 minute cycle the margin is thin, and a host that can afford a
-  60 s frame should take it, which needs no setting.
+  and replay one and two dropped frames, a gap, a start lost in a dropped frame,
+  a restart, jitter and float noise.
+- **Readings set the floor, not the graph.** A defrost shorter than the time
+  between two readings can be missed, and the graph cannot see that. At a 300 s
+  frame against a 5–10 minute cycle the margin is thin, so a host that can
+  afford a 60 s frame should take it, which needs no setting. Host requirements
+  has the condition for a quiet result and for an alarm.
+- **Slow readings can also raise the duration and the mild-weather branch.** The
+  rules that only count can lose events to them or count them late. Here a time
+  without defrost that no reading shows also joins two sound defrosts into one
+  long one, so an alarm has a second limit. And a defrost is read up to one
+  reading longer, because the rule goes on with the last reading (Host
+  requirements).
 - **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
   3600 s. A start at any other time reads a skip: on a sample instant at its
   first frame; between two instants at its first frame and again at the first
@@ -265,16 +272,19 @@ the grid is dirtiest, which pushes the marginal figure above the average one.
   alarms. CDL Reals has no `GreaterEqual`, so a cycle at exactly 7.0 °C does not
   count as needless, a measure-zero boundary on a real-valued signal.
 - **The third branch cannot reach a verdict on its own at the reference's
-  defaults**, and that is arithmetic rather than a wiring choice. `needless` is
-  true only while a cycle runs, the single alarm delay is 30 minutes, and a
-  normal defrost is 5–15, so a cycle long enough to fill the persistence window
-  has already tripped the duration branch. What the branch contributes is
-  timing — it starts the clock at the beginning of a mild-weather cycle, landing
-  the alarm 900 s sooner — which is why repeated mild-weather defrosting is
-  reported through the frequency branch instead. Calling unnecessary defrost on
-  its own evidence needs an alarm delay below a typical cycle length, at the
-  cost of twitchier other branches, and the delay is now a literal, so that is a
-  variant of this rule.
+  defaults**, with readings close together, and that is arithmetic rather than a
+  wiring choice. `needless` is true only while a cycle runs, the single alarm
+  delay is 30 minutes, and a normal defrost is 5–15, so a cycle long enough to
+  fill the persistence window has already tripped the duration branch. What the
+  branch contributes is timing — it starts the clock at the beginning of a
+  mild-weather cycle, landing the alarm 900 s sooner — which is why repeated
+  mild-weather defrosting is reported through the frequency branch instead.
+  Calling unnecessary defrost on its own evidence needs an alarm delay below a
+  typical cycle length, at the cost of twitchier other branches, and the delay
+  is now a literal, so that is a variant of this rule. After a slow reading that
+  timing can decide: at 10 °C a sound 10-minute defrost alarms after 30 minutes
+  when the next reading comes 25 minutes after the last one that showed it. The
+  duration branch would need 45 (Host requirements).
 - **One alarm delay on the disjunction, not three.** The reference states a
   single 30-minute delay for the card and this rule applies it once, after the
   `Or` tree, so a cycle that is both overlong and needless does not need each
@@ -329,3 +339,81 @@ is within the count and duration limits but spends 56 of every 60 minutes
 in defrost. Check HP-0001 on the same unit before ordering a
 coil cleaning: low charge frosts a coil sooner, and if both rules fire the
 charge is the more likely root cause and the cheaper one to verify.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay only).
+
+**Readings close enough to see every defrost.** The site enters the shortest time that one defrost
+of this unit lasts and the shortest time between the end of one and the start of the next. Take the
+time between two from the setting of the defrost board or of the controller. A unit that defrosts on
+demand has no such setting, so measure the time there, on a day with heavy frost. Measure how long
+the shortest defrost lasts, on a day with little frost. The longest defrost that is set says nothing
+about it, because a clear coil ends a defrost sooner. Measure with frames of 10 s or less, and take
+off one of those frame intervals for the error of the measurement. What counts is the longest time
+between two readings of `defrost_status` that the rule really used, one after the other. It must be
+no longer than the shorter of the two times. It is not the interval that is set: where the host
+polls and frames on separate timers, the two can add up. With polls of 60 s and frames of 60 s, up
+to 120 s can lie between two readings that follow each other in the rule. A defrost that ends sooner
+than the time that the site entered can still be missed.
+
+**Cleaning comes first.** The host takes out a flag that drops out for a moment before the rule
+reads `defrost_status` (preconditions). What it takes out is not something that the readings have to
+show, and it does not count for the shorter of the two times. A real state that is taken out by
+mistake is lost like one that was never read.
+
+Slow readings can miss defrosts and cannot invent them, but they can lengthen one by up to one
+reading:
+
+- **An alarm stays valid** while `yWindowValid` is true and no two readings that the rule used lie
+  further apart than the alarm delay that is set, 1800 s as shipped. This rule has a second limit,
+  the time between two defrosts, and one case that is left open, a defrost that is read too long on
+  a mild day (both below).
+- **The defrosts of an alarm are real,** but the hour can be up to one reading longer, so a unit
+  right at its limit can alarm one defrost early. With readings up to 60 s apart the hour is up to
+  3,660 s, otherwise one hour plus the longest time between two readings that the rule used. That
+  holds where each frame carries a fresh reading. Where polls and frames run on separate timers, the
+  age of the reading comes on top, up to one frame period.
+- **After a longer pause the verdict is NO_EVAL, an alarm included.** A defrost during the pause is
+  counted when the pause ends. It is real, but it is counted so late that 4 defrosts an hour can
+  look like 5. This happens on a host that goes on framing with the last reading, because
+  `yWindowValid` stays true there. In replay a sound unit alarmed after a pause of 1850 s, and not
+  after 1800 s or less.
+- **Two defrosts can look like one long defrost,** when the readings miss the time between them. So
+  the verdict is NO_EVAL, an alarm included, also after two readings further apart than the shortest
+  time between two defrosts. While the site has not entered that time, 300 s takes its place. In
+  replay a sound unit that defrosted for 10 min every half hour alarmed with readings 1260 s apart,
+  and not with 1200 s, which is its time between two defrosts.
+- **A defrost can be read up to one reading longer,** because the rule goes on with the last
+  reading. That can raise the duration branch or the mild-weather branch, and on a mild day the
+  limits of this card do not exclude the false alarm. In replay at 10 °C outdoors one sound defrost
+  of 10 min alarmed when the next reading came 1500 s after the last one that showed it, and not
+  with readings 60 s apart. It takes a gap longer than 1800 s less the length of the defrost, so
+  900 s for one of 15 min. In the cold a sound defrost of up to 15 min did not alarm alone after a
+  gap of up to 1800 s, because the duration branch needs 45 min.
+- **This NO_EVAL begins** when the last reading is older than the smaller of the two limits above,
+  the alarm delay or the shortest time between two defrosts. **It ends** when the host starts the
+  rule fresh, or when the window, the alarm delay and one sample step have passed since the pause
+  ended: 3600 + 1800 + 300 = 5700 s as shipped, plus two frame intervals on a host that frames
+  faster than every 300 s.
+- **A variant with another alarm delay** moves both values. A shorter delay shortens the allowed
+  pause. For the pause, a delay that is not a whole number of 300 s steps counts as the next lower
+  one: 2000 s allows 1800 s. Put the delay itself into the sum above.
+- **A quiet result is NO_EVAL** while the readings are further apart than the shorter of the two
+  times, and while the site has not entered the two times.
+- **A quiet result stays NO_EVAL after the last gap that was too long,** until the lost defrosts can
+  no longer hide an alarm. That is the same sum, 5700 s as shipped, from the frame that ends the
+  gap, as after a skipped sample. So one lost reading can cost 95 minutes of quiet results.
+
+The graph counts at 300 s sample instants with faster frames too, so they need no other setting.
+Replayed over 12 h with 12 different offsets between the defrosts and the frames, with a fresh
+reading in each frame, on assumed units:
+
+| Unit | Frames of 300 s | 180 s | 60 s |
+|---|---|---|---|
+| 5 defrosts an hour of 180 s, 540 s between two | quiet in all 12 | alarm | alarm |
+| 5 defrosts an hour of 300 s, 420 s between two | alarm | alarm | alarm |
+
+**Verdict.** FAULT only while the operating states and the preconditions of this card hold,
+`yWindowValid` is true and the readings allow an alarm, as above. Healthy only if the readings were
+also close enough for long enough, as above. Otherwise NO_EVAL, never healthy.

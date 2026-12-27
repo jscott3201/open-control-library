@@ -23,7 +23,7 @@ suppressed_by: []
 related: [CHW-0001, CHW-0007, CHW-0008]
 playbooks: [chiller-efficiency]
 operating_states: "all plant states in which this individual chiller may legitimately start; seasonal shutdown with no starts is a valid clear result"
-preconditions: "Bind chiller_status to independent per-machine proof of capacity-producing operation, not availability, command, a fleet OR, or an enumeration that changes while continuously running. Status edges must represent real machine starts rather than communication loss or integration replay. The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until a window has passed from the next sample: 3660 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 3720 s after a start at any other time, one inside the first sample period included (3660 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. Acquire fast enough to observe the shortest real OFF/ON dwell. Exclude approved exercise, tests, seasonal switchover, and maintenance. Commission max_starts and minimum on/off behavior against the chiller manufacturer's limits and the actual staging sequence."
+preconditions: "Bind chiller_status to independent per-machine proof of capacity-producing operation, not availability, command, a fleet OR, or an enumeration that changes while continuously running. Status edges must represent real machine starts rather than communication loss or integration replay. The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until a window has passed from the next sample: 3660 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 3720 s after a start at any other time, one inside the first sample period included (3660 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The readings must also be close enough together to see every start: no two readings of chiller_status that the rule really used, one after the other, further apart than the shortest time that this chiller runs, or stays off between two runs, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 4 starts an hour of 45 s each can stay quiet at frames of 60 s while it is true. Slow readings can miss starts and cannot invent them. This rule has no alarm delay, so with readings further apart than 60 s the verdict is NO_EVAL altogether, an alarm included. That begins when the last reading is older than 60 s. It ends when the host starts the rule fresh, or when the window and one sample step have passed since the gap ended, 3660 s. A quiet result also needs readings no further apart than the site's shortest times, so for it the smaller of the two holds. A quiet result is NO_EVAL until the site has entered the two times, and it counts only when no two readings were further apart than the smaller of 60 s and the shorter of the two times during the last 3660 s. Add two frame intervals to each wait on a host that frames faster than every 60 s (Host requirements). Exclude approved exercise, tests, seasonal switchover, and maintenance. Commission max_starts and minimum on/off behavior against the chiller manufacturer's limits and the actual staging sequence."
 points:
   - Run_Status
 outputs:
@@ -147,18 +147,19 @@ replacement are not inferable from status edges alone.
   It matters only on the threshold, and it errs toward silence.
 - **The clock condition replaces `count_scale` and its evaluator band.** The
   host must deliver a frame at every 60 s sample instant or more often
-  (preconditions). A faster host keeps the 60 s resolution and needs no
-  setting, so the silent failure of a `count_scale` left at 60 on another tick
-  is gone, and `evaluation_window` and `count_scale` are retired. A slower host
-  or a dropped frame skips a sample instant, and the count can over-count until
-  the gap has left the register, so a clear verdict stays trustworthy and an
-  alarm does not. The guard reads the skip, withholds the alarm and reports
-  NO_EVAL for 3660 s. A host that frames exactly every 60 s with timestamps that
-  jitter across the sample instants reads a skip on every other frame and
-  NO_EVAL for good: it fails safe, and `replay-jitter_across_grid` shows it. The
-  witnesses under `evidence/CHW-0009/witnesses/` run the rule at 30 s, 61 s and
-  300 s frames, and replay one and two dropped frames, a gap, a start lost in a
-  dropped frame, a restart, jitter and float noise.
+  (preconditions). A faster host keeps the 60 s resolution and needs no setting,
+  so the silent failure of a `count_scale` left at 60 on another tick is gone,
+  and `evaluation_window` and `count_scale` are retired. A slower host or a
+  dropped frame skips a sample instant, and the count can over-count until the
+  gap has left the register, so a skip can raise a false alarm. A clear verdict
+  is no proof either, because the gap can hide starts (Host requirements). The
+  guard reads the skip, withholds the alarm and reports NO_EVAL for 3660 s. A
+  host that frames exactly every 60 s with timestamps that jitter across the
+  sample instants reads a skip on every other frame and NO_EVAL for good: it
+  fails safe, and `replay-jitter_across_grid` shows it. The witnesses under
+  `evidence/CHW-0009/witnesses/` run the rule at 30 s, 61 s and 300 s frames,
+  and replay one and two dropped frames, a gap, a start lost in a dropped frame,
+  a restart, jitter and float noise.
 - **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
   3600 s. A start at any other time reads as a skip, and when it falls between
   two sample instants so does the first frame after the next one, because
@@ -198,3 +199,56 @@ replacement are not inferable from status edges alone.
 - **CLU-06 is unchanged.** Cycling relates to efficiency but does not share the
   cluster's current efficiency trigger/fix semantics, so the cluster is not
   broadened in this slice.
+
+## Notes
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay only).
+
+**Readings close enough to see every start.** The site enters the shortest time that this chiller
+runs and the shortest time that it stays off between two runs. Take them from the minimum on and off
+times of the chiller's own control and of the plant sequence. ASHRAE Guideline 36-2018 addendum x,
+§5.20.4.15, keeps every chiller stage for at least 15 min, so there readings up to 60 s apart are
+close enough. What counts is the longest time between two readings of `chiller_status` that the rule
+really used, one after the other. It must be no longer than the smaller of 60 s and the shorter of
+the two times. It is not the interval that is set: where the host polls and frames on separate
+timers, the two can add up. With polls of 60 s and frames of 60 s, up to 120 s can lie between two
+readings that follow each other in the rule. A run that ends sooner than the time that the site
+entered can still be missed. A safety that trips and resets by itself (Possible Diagnoses) keeps no
+minimum time.
+
+Slow readings can miss starts and cannot invent them:
+
+- **With readings further apart than 60 s the verdict is NO_EVAL altogether,** an alarm included.
+  The hour of an alarm grows by the longer gap, and this rule has no alarm delay that would hide it.
+  This happens on a host that goes on framing with the last reading, because `yWindowValid` stays
+  true there. In replay with readings 120 s apart a sound chiller alarmed on 4 starts within
+  3,718 s. Where polls and frames run on separate timers, the two intervals together must not be
+  longer than 60 s, for example 30 s each.
+- **The starts of an alarm are real,** but the hour can be up to one reading longer, so a chiller
+  right at its limit can alarm one start early. With readings up to 60 s apart the hour is up to
+  3,660 s. That holds where each frame carries a fresh reading. Where polls and frames run on
+  separate timers, the age of the reading comes on top, up to one frame period.
+- **This NO_EVAL begins** when the last reading is older than 60 s. **It ends** when the host starts
+  the rule fresh, or when the window and one sample step have passed since the pause ended:
+  3600 + 60 = 3660 s as shipped, plus two frame intervals on a host that frames faster than every
+  60 s.
+- **A variant with an alarm delay** adds that delay to the sum above. The 60 s stay, because it is
+  not shown that a delay allows more.
+- **A quiet result also needs readings no further apart than the site's shortest times,** so for it
+  the smaller of the two holds. It is NO_EVAL until the site has entered them.
+- **A quiet result stays NO_EVAL after the last gap that was too long,** until the lost starts can
+  no longer hide an alarm. That is the same sum, 3660 s as shipped, from the frame that ends the
+  gap, as after a skipped sample. So one lost reading can cost 61 minutes of quiet results.
+
+Replayed over 12 h with 12 different offsets between the runs and the frames, with a fresh reading in
+each frame, on an assumed chiller:
+
+| Chiller | Frames of 60 s | 40 s | 30 s |
+|---|---|---|---|
+| 4 starts an hour, 45 s on, 855 s off | quiet in 3 of 12 | alarm | alarm |
+
+**Verdict.** FAULT only while the operating states and the preconditions of this card hold,
+`yWindowValid` is true and the readings allow an alarm, as above. Healthy only if the readings were
+also close enough for long enough, as above. Otherwise NO_EVAL, never healthy.

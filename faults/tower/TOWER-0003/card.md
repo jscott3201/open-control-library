@@ -24,7 +24,7 @@ suppressed_by: []
 related: [TOWER-0001, TOWER-0002, TOWER-0007, TOWER-0008]
 playbooks: [cooling-tower-performance]
 operating_states: "all states in which the tower is enabled. A tower locked out for the season produces no starts and reads clear, which is the right answer rather than a gap"
-preconditions: "The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. Clean tower_fan_status before the rule reads it: every off-to-on that a frame shows is a start, so a proof that drops out for a moment counts twice. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4560 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 4620 s after a start at any other time, one inside the first sample period included (4560 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. tower_fan_status must be bound per fan motor: one instance per cell, and one per winding on a two-speed motor, because the low-to-high transition is itself a motor start and motor starts are what the source counts. An OR across cells hides every start that happens while another cell is already running and undercounts each of them. The point must be a run PROOF — a current switch or auxiliary contact — not the enable command: a command chattering against a locked-out motor counts starts that never happened, and a motor cycling on its own thermal overload while the command stays true counts none of them. A VFD-driven fan that modulates instead of cycling produces zero starts and reads clear — correctly; this rule counts starts, it does not detect speed hunting. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. Clean tower_fan_status before the rule reads it: every off-to-on that a frame shows is a start, so a proof that drops out for a moment counts twice. A slower frame only samples fewer dropouts, and one that lands on a frame still counts. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4560 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 4620 s after a start at any other time, one inside the first sample period included (4560 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The readings must also be close enough together to see every start: no two readings of tower_fan_status that the rule really used, one after the other, further apart than the shortest time that this fan runs, or stays off between two runs, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 7 starts an hour with 45 s off before each can stay quiet at frames of 60 s while it is true. What the host cleans away is not something that the readings have to show. Slow readings can miss starts and cannot invent them. So an alarm stays valid while yWindowValid is true and no two readings that the rule used lie further apart than the alarm delay that is set (900 s as shipped). From the moment the last reading is older than that, the verdict is NO_EVAL, an alarm included, because a start during the pause is counted late. That ends when the host starts the rule fresh, or when the window, the alarm delay and one sample step have passed since the pause ended, 4560 s as shipped. A quiet result is NO_EVAL until the site has entered the two times, and it counts only when no two readings were further apart than the shorter of the two times during the last 4560 s. Add two frame intervals to each wait on a host that frames faster than every 60 s (Host requirements). tower_fan_status must be bound per fan motor: one instance per cell, and one per winding on a two-speed motor, because the low-to-high transition is itself a motor start and motor starts are what the source counts. An OR across cells hides every start that happens while another cell is already running and undercounts each of them. The point must be a run PROOF — a current switch or auxiliary contact — not the enable command: a command chattering against a locked-out motor counts starts that never happened, and a motor cycling on its own thermal overload while the command stays true counts none of them. A VFD-driven fan that modulates instead of cycling produces zero starts and reads clear — correctly; this rule counts starts, it does not detect speed hunting. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - Fan_On_Off_Status__Cooling_Tower_Fan
 outputs:
@@ -179,10 +179,12 @@ Avoided-emissions basis: N/A.
   why it survives the gap that parks the other two at LOW confidence.
 - **The rule needs frames at least every 60 s, and the reason is Nyquist.** A
   start is visible only if the fan is seen OFF on one frame and ON on a later
-  one, so the most this rule can observe is `1800/dt` starts per hour; at a
-  300 s tick that is exactly 6/h, the only count above the threshold the rule
-  could represent. The counter samples every 60 s, where the ceiling is 30/h,
-  and the clock condition asks for a frame at every sample instant.
+  one, so the most this rule can observe is `1800/dt` starts per hour; at a 300
+  s tick that is exactly 6/h, the only count above the threshold the rule could
+  represent. The counter samples every 60 s, where the ceiling is 30/h, and the
+  clock condition asks for a frame at every sample instant. That is necessary
+  and not sufficient: the readings must also be no further apart than the
+  shortest run or stop (Host requirements).
 - **The clock condition replaces `count_scale` and its tick band.** The host
   must deliver a frame at every 60 s sample instant or more often
   (preconditions). A faster host keeps the 60 s resolution and needs no setting,
@@ -190,17 +192,17 @@ Avoided-emissions basis: N/A.
   alarmed on three starts an hour, is gone, and `count_window` and `count_scale`
   are retired. The counter reads every frame, though, so a host that frames
   every few seconds also counts contact bounce as starts. Replayed with three
-  starts an hour and a proof that drops out for 10 s after each: at 5 s frames it
-  always alarms. At 30 s and 60 s frames it alarms when the dropout lands on a
-  frame, as 120 s after each start, and not when it falls between two. So clean
-  such a proof before the rule reads it.
-  A slower host or a dropped frame skips a sample instant, and the count can
-  over-count until the gap has left the register, so a clear verdict stays
-  trustworthy and an alarm does not. The guard reads the skip, withholds the
-  alarm and reports NO_EVAL for 4560 s. A host that frames exactly every 60 s
-  with timestamps that jitter across the sample instants reads a skip on every
-  other frame and NO_EVAL for good: it fails safe, and
-  `replay-jitter_across_grid` shows it. The witnesses under
+  starts an hour and a proof that drops out for 10 s after each: at 5 s frames
+  it always alarms. At 30 s and 60 s frames it alarms when the dropout lands on
+  a frame, as 120 s after each start, and not when it falls between two. So
+  clean such a proof before the rule reads it. A slower host or a dropped frame
+  skips a sample instant, and the count can over-count until the gap has left
+  the register, so a skip can raise a false alarm. A clear verdict is no proof
+  either, because the gap can hide starts (Host requirements). The guard reads
+  the skip, withholds the alarm and reports NO_EVAL for 4560 s. A host that
+  frames exactly every 60 s with timestamps that jitter across the sample
+  instants reads a skip on every other frame and NO_EVAL for good: it fails
+  safe, and `replay-jitter_across_grid` shows it. The witnesses under
   `evidence/TOWER-0003/witnesses/` run the rule at 30 s, 61 s and 300 s frames,
   and replay one and two dropped frames, a gap, a start lost in a dropped frame,
   a restart, jitter and float noise.
@@ -308,3 +310,63 @@ If TOWER-0001 alarms on the same fan at the same time, check the run proof first
 TOWER-0001 needs the fan above 95% for 30 min without a break, and a fan that
 starts six times an hour at even intervals never gives that. Only a burst of
 starts before a long run explains both.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay only).
+
+**Readings close enough to see every start.** The site enters the shortest time that this fan runs
+and the shortest time that it stays off between two runs. Take them from the minimum on and off
+times of the fan and cell control. ASHRAE Guideline 36-2018 addendum x, §5.20.12.2, keeps a fan off
+for at least 1 min and stops it after 5 min at minimum speed, so there readings up to 60 s apart are
+close enough. What counts is the longest time between two readings of `tower_fan_status` that the
+rule really used, one after the other. It must be no longer than the shorter of the two times. It is
+not the interval that is set: where the host polls and frames on separate timers, the two can add
+up. With polls of 60 s and frames of 60 s, up to 120 s can lie between two readings that follow each
+other in the rule. A run that ends sooner than the time that the site entered can still be missed. A
+drive, a vibration switch or an overload that trips and resets by itself (Possible Diagnoses) keeps
+no minimum time.
+
+**Cleaning comes first.** The host takes out a proof that drops out for a moment before the rule
+reads `tower_fan_status` (preconditions). What it takes out is not something that the readings have
+to show, and it does not count for the shorter of the two times. A real state that is taken out by
+mistake is lost like one that was never read.
+
+Slow readings can miss starts and cannot invent them:
+
+- **An alarm stays valid** while `yWindowValid` is true and no two readings that the rule used lie
+  further apart than the alarm delay that is set, 900 s as shipped.
+- **The starts of an alarm are real,** but the hour can be up to one reading longer, so a fan right
+  at its limit can alarm one start early. With readings up to 60 s apart the hour is up to 3,660 s,
+  otherwise one hour plus the longest time between two readings that the rule used. That holds where
+  each frame carries a fresh reading. Where polls and frames run on separate timers, the age of the
+  reading comes on top, up to one frame period.
+- **After a longer pause the verdict is NO_EVAL, an alarm included.** A start during the pause is
+  counted when the pause ends. It is real, but it is counted so late that 5 starts an hour can look
+  like 6. This happens on a host that goes on framing with the last reading, because `yWindowValid`
+  stays true there. In replay a sound fan alarmed after a pause of 960 s, and not after 900 s or
+  less.
+- **This NO_EVAL begins** when the last reading is older than the alarm delay. **It ends** when the
+  host starts the rule fresh, or when the window, the alarm delay and one sample step have passed
+  since the pause ended: 3600 + 900 + 60 = 4560 s as shipped, plus two frame intervals on a host
+  that frames faster than every 60 s.
+- **A variant with another alarm delay** moves both values. A shorter delay shortens the allowed
+  pause. For the pause, a delay that is not a whole number of 60 s steps counts as the next lower
+  one: 1000 s allows 960 s. Put the delay itself into the sum above.
+- **A quiet result is NO_EVAL** while the readings are further apart than the shorter of the two
+  times, and while the site has not entered the two times.
+- **A quiet result stays NO_EVAL after the last gap that was too long,** until the lost starts can
+  no longer hide an alarm. That is the same sum, 4560 s as shipped, from the frame that ends the
+  gap, as after a skipped sample. So one lost reading can cost 76 minutes of quiet results.
+
+Replayed over 12 h with 12 different offsets between the runs and the frames, with a fresh reading in
+each frame, on assumed fans:
+
+| Fan | Frames of 60 s | 40 s | 30 s |
+|---|---|---|---|
+| 7 starts an hour, 45 s on, 465 s off | quiet in 4 of 12 | alarm | alarm |
+| 7 starts an hour, 465 s on, 45 s off | quiet in 8 of 12 | alarm | alarm |
+
+**Verdict.** FAULT only while the operating states and the preconditions of this card hold,
+`yWindowValid` is true and the readings allow an alarm, as above. Healthy only if the readings were
+also close enough for long enough, as above. Otherwise NO_EVAL, never healthy.

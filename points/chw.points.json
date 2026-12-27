@@ -130,7 +130,7 @@
         "enumerationkind": "Binary-OnOff"
       },
       "provisional": false,
-      "notes": "brick:Run_Status is exact in Brick 1.5.0; attach it to this brick:Chiller. Bind proof of capacity-producing operation or compressor run, not availability, enable-ready, alarm-free, an echoed command, or a fleet OR. Define the rule-instance boundary explicitly for modular or multi-circuit equipment. ASHRAE 223 uses a Binary-OnOff EnumeratedObservableProperty on s223:Chiller."
+      "notes": "brick:Run_Status is exact in Brick 1.5.0; attach it to this brick:Chiller. Bind proof of capacity-producing operation or compressor run, not availability, enable-ready, alarm-free, an echoed command, or a fleet OR. Define the rule-instance boundary explicitly for modular or multi-circuit equipment. ASHRAE 223 uses a Binary-OnOff EnumeratedObservableProperty on s223:Chiller. CHW-0009 counts its starts: readings further apart than the shortest time on or off can miss them, so its card says how close they must be and when the verdict is NO_EVAL."
     },
     {
       "name": "Leaving_Condenser_Water_Temperature_Sensor",

@@ -23,7 +23,7 @@ suppressed_by: []
 related: [RTU-0002, RTU-0010, RTU-0011, HP-0007]
 playbooks: [rtu-compressor-refrigerant]
 operating_states: "all active modes, for as long as the unit is enabled; the end of a call is no gate"
-preconditions: "The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4560 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 4620 s after a start at any other time, one inside the first sample period included (4560 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The unit must be enabled. That is the only state of the unit that the host gates on: the end of a call or of a compressor run belongs to what this rule counts, and a rule that starts fresh at each call never completes its hour. Between two calls the host keeps feeding the rule the live values and the counts and the alarm delay run on. Without a call a quiet result is NO_EVAL: a compressor idle because there is no load produces zero starts, and reporting that as healthy cycling is the opposite of information. An alarm that ends only because the unit went idle is 'not judged since', and cleared only after the rule has been judged without an alarm for 80 min in one call; the minutes of several calls do not add up. When the unit is switched off, the rule starts fresh once it is enabled again. comp_status must be bound per compressor — on a two-compressor unit the OR of both statuses hides every start that happens while the other circuit is already running, and undercounts the cycling of each. When any gate is unmet the verdict is NO_EVAL, not healthy."
+preconditions: "The host must deliver a frame at every 60 s sample instant or more often (the clock condition), and must report NO_EVAL while yWindowValid is false. A frame interval that holds two sample instants skips one, and the count can then miss or merge starts, so yWindowValid stays false from the frame that reads the skip until the window and the alarm delay have passed from the next sample: 4560 s on a host that frames every 60 s, and less than two of its frame intervals longer on a faster host. It is false for the first hour after a start at t = 0, and for up to 4620 s after a start at any other time, one inside the first sample period included (4560 s after a start on a sample instant; less than two frame intervals longer on a faster host). A host that frames exactly every 60 s with timestamps that jitter across the sample instants skips on every other frame and reads NO_EVAL permanently. The readings must also be close enough together to see every start: no two readings of comp_status that the rule really used, one after the other, further apart than the shortest time that this compressor runs, or stays off between two runs, which the site enters. That is not the interval that is set: where the host polls and frames on separate timers, the two can add up. yWindowValid does not show this: 8 starts an hour of 45 s each can stay quiet at frames of 60 s while it is true. Slow readings can miss starts and cannot invent them. So an alarm stays valid while yWindowValid is true and no two readings that the rule used lie further apart than the alarm delay that is set (900 s as shipped). From the moment the last reading is older than that, the verdict is NO_EVAL, an alarm included, because a start during the pause is counted late. That ends when the host starts the rule fresh, or when the window, the alarm delay and one sample step have passed since the pause ended, 4560 s as shipped. A quiet result is NO_EVAL until the site has entered the two times, and it counts only when no two readings were further apart than the shorter of the two times during the last 4560 s. Add two frame intervals to each wait on a host that frames faster than every 60 s (Host requirements). The unit must be enabled. That is the only state of the unit that the host gates on: the end of a call or of a compressor run belongs to what this rule counts, and a rule that starts fresh at each call never completes its hour. Between two calls the host keeps feeding the rule the live values and the counts and the alarm delay run on. Without a call a quiet result is NO_EVAL: a compressor idle because there is no load produces zero starts, and reporting that as healthy cycling is the opposite of information. An alarm that ends only because the unit went idle is 'not judged since', and cleared only after the rule has been judged without an alarm for 80 min in one call; the minutes of several calls do not add up. When the unit is switched off, the rule starts fresh once it is enabled again. comp_status must be bound per compressor — on a two-compressor unit the OR of both statuses hides every start that happens while the other circuit is already running, and undercounts the cycling of each. When any gate is unmet the verdict is NO_EVAL, not healthy."
 points:
   - On_Off_Status__Compressor
 outputs:
@@ -163,21 +163,23 @@ Avoided-emissions basis: N/A.
   the library's usual 300 s tick that ceiling is exactly 6/h — the threshold
   itself — and the rule could never fire. The counter samples every 60 s, where
   the ceiling is 30/h, and the clock condition asks for a frame at every sample
-  instant.
+  instant. That is necessary and not sufficient: the readings must also be no
+  further apart than the shortest run or stop (Host requirements).
 - **The clock condition replaces `count_scale`.** The host must deliver a frame
   at every 60 s sample instant or more often (preconditions). A faster host
   keeps the 60 s resolution and needs no setting, so the silent failure of a
   `count_scale` left at 60 on a 120 s tick, which read double the true count, is
   gone, and `count_window` and `count_scale` are retired. A slower host or a
   dropped frame skips a sample instant, and the count can over-count until the
-  gap has left the register, so a clear verdict stays trustworthy and an alarm
-  does not. The guard reads the skip, withholds the alarm and reports NO_EVAL
-  for 4560 s. A host that frames exactly every 60 s with timestamps that jitter
-  across the sample instants reads a skip on every other frame and NO_EVAL for
-  good: it fails safe, and `replay-jitter_across_grid` shows it. The witnesses
-  under `evidence/RTU-0001/witnesses/` run the rule at 30 s, 61 s and 300 s
-  frames, and replay one and two dropped frames, a gap, a start lost in a
-  dropped frame, a restart, jitter and float noise.
+  gap has left the register, so a skip can raise a false alarm. A clear verdict
+  is no proof either, because the gap can hide starts (Host requirements). The
+  guard reads the skip, withholds the alarm and reports NO_EVAL for 4560 s. A
+  host that frames exactly every 60 s with timestamps that jitter across the
+  sample instants reads a skip on every other frame and NO_EVAL for good: it
+  fails safe, and `replay-jitter_across_grid` shows it. The witnesses under
+  `evidence/RTU-0001/witnesses/` run the rule at 30 s, 61 s and 300 s frames,
+  and replay one and two dropped frames, a gap, a start lost in a dropped frame,
+  a restart, jitter and float noise.
 - **The start-up NO_EVAL is a bound.** A start at t = 0 reads valid from
   3600 s. A start at any other time reads as a skip, and when it falls between
   two sample instants so does the first frame after the next one, because
@@ -276,3 +278,58 @@ diagnosis 1: if the cooling call is satisfied within a minute or two of every
 start, widen the differential. RTU-0002 reports low cooling capacity only after
 an unbroken hour of cooling, so its silence says nothing about a unit whose only
 compressor cycles.
+
+### Host requirements
+
+Host obligations, not graph-verified behaviour (the stamp covers graph replay only).
+
+**Readings close enough to see every start.** The site enters the shortest time that this compressor
+runs and the shortest time that it stays off between two runs. Take them from the minimum on and off
+times that are set in the thermostat or in the unit's control. Or measure them, on a mild day and on
+a hot one, with frames of 10 s or less, and take off one of those frame intervals for the error of
+the measurement. What counts is the longest time between two readings of `comp_status` that the rule
+really used, one after the other. It must be no longer than the shorter of the two times. It is not
+the interval that is set: where the host polls and frames on separate timers, the two can add up.
+With polls of 60 s and frames of 60 s, up to 120 s can lie between two readings that follow each
+other in the rule. A run that ends sooner than the time that the site entered can still be missed. A
+stall at the start, a pressure switch, the overload or a chattering contactor (Possible Diagnoses)
+can end one within a minute.
+
+Slow readings can miss starts and cannot invent them:
+
+- **An alarm stays valid** while `yWindowValid` is true and no two readings that the rule used lie
+  further apart than the alarm delay that is set, 900 s as shipped.
+- **The starts of an alarm are real,** but the hour can be up to one reading longer, so a compressor
+  right at its limit can alarm one start early. With readings up to 60 s apart the hour is up to
+  3,660 s, otherwise one hour plus the longest time between two readings that the rule used. That
+  holds where each frame carries a fresh reading. Where polls and frames run on separate timers, the
+  age of the reading comes on top, up to one frame period.
+- **After a longer pause the verdict is NO_EVAL, an alarm included.** A start during the pause is
+  counted when the pause ends. It is real, but it is counted so late that 6 starts an hour can look
+  like 7. This happens on a host that goes on framing with the last reading, because `yWindowValid`
+  stays true there. In replay a sound compressor alarmed after a pause of 970 s, and not after 900 s
+  or less.
+- **This NO_EVAL begins** when the last reading is older than the alarm delay. **It ends** when the
+  host starts the rule fresh, or when the window, the alarm delay and one sample step have passed
+  since the pause ended: 3600 + 900 + 60 = 4560 s as shipped, plus two frame intervals on a host
+  that frames faster than every 60 s.
+- **A variant with another alarm delay** moves both values. A shorter delay shortens the allowed
+  pause. For the pause, a delay that is not a whole number of 60 s steps counts as the next lower
+  one: 1000 s allows 960 s. Put the delay itself into the sum above.
+- **A quiet result is NO_EVAL** while the readings are further apart than the shorter of the two
+  times, and while the site has not entered the two times.
+- **A quiet result stays NO_EVAL after the last gap that was too long,** until the lost starts can
+  no longer hide an alarm. That is the same sum, 4560 s as shipped, from the frame that ends the
+  gap, as after a skipped sample. So one lost reading can cost 76 minutes of quiet results.
+
+Replayed over 12 h with 12 different offsets between the runs and the frames, with a fresh reading in
+each frame, on assumed compressors:
+
+| Compressor | Frames of 60 s | 40 s | 30 s |
+|---|---|---|---|
+| 8 starts an hour, 45 s on, 405 s off | quiet in 6 of 12 | alarm | alarm |
+| 8 starts an hour, 405 s on, 45 s off | quiet in 6 of 12 | alarm | alarm |
+
+**Verdict.** FAULT only while the operating states and the preconditions of this card hold,
+`yWindowValid` is true and the readings allow an alarm, as above. Healthy only if the readings were
+also close enough for long enough, as above. Otherwise NO_EVAL, never healthy.

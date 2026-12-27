@@ -26,7 +26,12 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 153–154). FCU
 5. If position feedback sensors exist, compare command vs. actual position to
    determine whether the problem is the control sequence (software) or a
    physical issue (stuck valve).
-6. Do not price command overlap alone. Quantify only from verified valve
+6. For AHU-0004, count the changes of the operating state per hour; more than 7
+   is excessive. Slow readings miss changes: a quiet result says nothing while
+   two readings lie further apart than the shortest time that the unit stays in
+   one state, nor in the first 125 minutes after the last such gap. An alarm
+   counts, also after a pause in the readings.
+7. Do not price command overlap alone. Quantify only from verified valve
    position/flow and delivered heating/cooling energy during the overlap.
 
 ## Step 2 — Remote fix (BAS changes, no site visit)
@@ -74,7 +79,9 @@ or electrical safeties to clear an FDD finding.
 
 ## Step 4 — Confirm resolution
 
-1. Monitor both valve commands for 48 hours after the fix.
+1. Monitor both valve commands for 48 hours after the fix. For AHU-0004, monitor
+   the operating state too, with readings no further apart than the shortest time
+   that the unit stays in one state.
 2. Verify both commands do not overlap above their configured thresholds during
    applicable modes; separately confirm intentional dehumidification still works.
 3. The fault should clear automatically. FCU-0004/0005 may remain if physical

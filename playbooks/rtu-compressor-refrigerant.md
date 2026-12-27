@@ -30,6 +30,11 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 168–169).
    abnormal. (Albayati et al. 2023 achieved 95.7% accuracy on RTU fault
    classification with semi-supervised learning; the trend check remains the
    ground truth.)
+   Slow readings miss starts: a quiet result says nothing while two readings lie
+   further apart than the compressor's shortest time on or off, nor in the first 76
+   minutes after the last such gap. An alarm counts, unless the readings paused
+   for longer than the alarm delay (15 minutes as shipped). Then it says nothing
+   either, until 76 minutes after the pause.
 4. **Low cooling capacity (RTU-0002):** calculate the temperature split
    MAT − SAT during steady-state cooling and compare to the baseline split
    for the current compressor stage, measured on the same two sensors. A
@@ -137,7 +142,8 @@ approaching belts, capacitors, contactors, fans, or compressors.
 ## Step 4 — Confirm resolution
 
 1. **Short-cycling:** monitor starts per hour over 48 hours. Target: fewer
-   than 6 starts/hr with minimum 5-minute on-time.
+   than 6 starts/hr with minimum 5-minute on-time, in readings no further apart
+   than the compressor's shortest time on or off.
 2. **Low cooling capacity:** recalculate the temperature split MAT − SAT — it
    should return to within 15% of baseline. (Note: this resolution target is
    tighter than RTU-0002's 25% alarm threshold — the fault clears well

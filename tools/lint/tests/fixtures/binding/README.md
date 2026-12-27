@@ -574,6 +574,15 @@ alone. The 35 envelopes, the registry digest and the dictionary listing digest m
 other request is byte-identical, and so are all 165 answer bodies and the provided controls (the
 baseline answer digest is still `91f12e39`).
 
+For #495, which says on the eight cards that count starts or changes how close the readings must be,
+and adds one sentence to the note of each counted status in the ahu, chw, fcu, hp, hw, pmp, rtu and
+tower dictionaries, the script reproduced every committed lock on base `66033859`. On the branch the
+`base` requests of AHU-0004, CHW-0009, FCU-0001, HP-0002, HW-0001, PMP-0004, RTU-0001 and TOWER-0003
+moved on `c` and `d`. Those of the other 93 rules of these eight families moved on `d` alone, and so
+did the 20 site scenarios on AHU-0031, AHU-0040 and HW-0003. The 121 envelopes, the registry digest
+and the dictionary listing digest moved with them. Every other request is byte-identical, and so are
+all 165 answer bodies and the provided controls (the baseline answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -686,8 +695,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `3bc4e8070bcba3630ed9ef754000965387ec3825619cb1b261e065a85abe18cf` |
-| 165 private answer envelopes | `7b2aca76e3314377ec9b598b7fd69f906a71d54c60d907ccbfa33ec353f19158` |
+| 165 complete requests, as frozen | `28a1ab1ade3aeaec2212a5261c00a69527fd970294caccf3500dff615b188cfc` |
+| 165 private answer envelopes | `b1d1da1962363d1349ae605897632c45acfeb83723aa7390741764c773b9c928` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

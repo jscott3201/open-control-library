@@ -49,7 +49,10 @@ The ids that are no longer in use, with the rules that replace them, are in
   CHW-0005 is the tube-side vs fill-side discriminator: tower approach
   normal + condenser approach high → clean the tubes, not the fill.
 - **TOWER-0003** stays outside CLU-10 — a drive/control fault, not the
-  degradation syndrome; it shares the playbook's control-side steps.
+  degradation syndrome; it shares the playbook's control-side steps. It counts
+  fan starts: a quiet result needs readings no further apart than the fan's
+  shortest time on or off, and an alarm needs readings without a pause longer
+  than the alarm delay (see the card).
 - **TOWER-0005, TOWER-0007 and TOWER-0008** stay outside CLU-10. Proof
   disagreement and overcooling control waste do not share the cluster's
   degradation repair contract. TOWER-0007 takes away the running-fan premise of

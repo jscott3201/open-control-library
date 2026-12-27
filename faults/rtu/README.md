@@ -38,6 +38,9 @@ on the card as a retrofit gate rather than a deferral.
 
 ## Relationships
 
+- **RTU-0001** counts compressor starts. A quiet result needs readings no
+  further apart than the compressor's shortest time on or off, and an alarm needs
+  readings without a pause longer than the alarm delay (see the card).
 - **RTU-0003 is PNNL's AFDD0**, the supply and mixed air consistency check. While
   active it suppresses RTU-0002, which reads the same two sensors (declared in its
   frontmatter). It does not suppress RTU-0004, which reads neither temperature.
