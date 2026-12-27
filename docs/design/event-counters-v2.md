@@ -752,17 +752,20 @@ hour".
 - **What stays quiet.** Steady cycling only just above the limit, and N starts in a burst that comes
   again after more than 53 min 20 s but within the hour. The second case has up to 2N starts in one
   hour, and today's window alarms on it. On average it is still about N starts in 53 min. Both are
-  accepted, because the limits are placeholders that the site sets.
+  accepted, because the limits are placeholders that the site sets. A site that wants to catch such
+  bursts sets the limit one lower.
 - **The cards** say that the count runs over 53 min 20 s, so that a late reading cannot push it past
-  the hour. They give the table's figures, and that up to 2N starts in an hour can read clear. The
-  migration note does too. `yClear` promises what it promises on every rule, over W
+  the hour. They give the table's figures, and say that up to 2N starts in an hour can read clear and
+  what a site does about it. The migration note does too. `yClear` promises what it promises on every rule, over W
   ([exactness](#exactness-of-yclear)).
 - **Vectors.** Quiet: the repeating case of
   [#390](https://github.com/jscott3201/open-control-library/issues/390), and starts at 482, 602, 722,
   4083, 4203 and 4323 s (PMP-0004 also 842 and 4443 s) with readings at 60 k + 1 s and frames at 60 k
   s, from 3600 s on at 60 k + 3 s and 60 k + 4 s. Steady starts every 17 min (CHW-0009) and 13 min
-  (PMP-0004) alarm; every 19 min and 14 min 30 s they stay quiet. If the graph shows other figures,
-  they are corrected here.
+  (PMP-0004) alarm; every 19 min and 14 min 30 s they stay quiet. One burst for each rule stays quiet
+  too, as a documented choice: starts at 600, 720 and 840 s (PMP-0004 also 960 s), 60 s each, and the
+  same again every 3240 s, which is 6 (7) starts in one hour. With the limit one lower it alarms. If
+  the graph shows other figures, they are corrected here.
 
 Two other answers were dropped. An alarm delay of 300 s hides one late start, but several in a row can
 join: a late start expires between two frames, a start of the next hour shows at the second of them,
@@ -1008,9 +1011,8 @@ The order of #285. Each step is one pull request unless stated.
    gap, and jitter that stays inside the gap.
 
 **Settled by the planning project**, 2026-12-27: the [window](#the-window-of-chw-0009-and-pmp-0004) of
-CHW-0009 and PMP-0004, shorter than the hour and without a delay, and the replays of the cases on
-#389 and #390. The figure of 3200 s, the lag in rule 7 and the bound for the change rules are the
-lead's, after the review.
+3200 s for CHW-0009 and PMP-0004, what it leaves quiet, the bound for the change rules until #1167,
+and the replays of the cases on #389 and #390. The lag in rule 7 is the lead's, after the review.
 
 **The lead's:** block names and the writer's interface, the mutant list, the witness re-expression,
 the name of the card field for the longest gap, and the sub-issue split.
