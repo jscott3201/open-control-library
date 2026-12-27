@@ -258,6 +258,9 @@ jobs:
       - name: Run the replay witness fixtures with pinned oce
         run: python3 -m unittest tools.lint.tests.pinned_replay_witnesses -v
 
+      - name: Show that oce verify fails a bundle that only Checked execution refuses
+        run: python3 -m unittest tools.lint.tests.pinned_checked_refusal -v
+
       - name: Test the data package
         run: cargo test --locked
 

@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.lint.fault_bundle import (
     NAMESPACE,
+    UPDATE,
     check_parameters,
     check_stamp_fields,
     parameter_value,
@@ -29,7 +30,6 @@ from tools.lint.registry import read_rows
 OCE = Path("target/gate/oce-tools/bin/oce")
 # oce emit qualifies both block classes and enum member values with this Modelica path.
 OBC_PATH = "Buildings.Controls.OBC."
-UPDATE = "run python3 tools/update_digests.py --write"
 
 
 def catalog_defaults(oce: Path) -> dict:

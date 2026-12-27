@@ -310,7 +310,8 @@ bundle's own files. The claim is exactly this:
 2. Loaded by the engine at `ENGINE_PIN`, that document has the content id in the stamp.
 3. On that engine, every scenario in `vectors.json` passed: at every tick inside every window, the
    output named had exactly the value written. A Boolean and an Integer are compared for equality
-   and a Real is compared bit for bit.
+   and a Real is compared bit for bit. In Checked execution, the default on a host, the engine
+   accepted every frame of the same scenarios.
 4. On that engine, each mutant under `mutants/` loaded, had the same inputs and outputs as the
    graph, and failed at least one scenario.
 5. `receipt.json` is, byte for byte, the receipt the pinned tool writes for that run, and the stamp
@@ -343,7 +344,7 @@ bundle's own files. The claim is exactly this:
 | V-2 | The bytes `oce emit graph.oce --namespace urn:open-control-library:bundle:` writes equal `graph.cxf.jsonld`. | the emit and a byte comparison (G-3) |
 | V-3 | For a status of `verified` or `reference`: `oce verify vectors.json --subject graph.cxf.jsonld --require-mutants-caught` exits 0. Exit 1 means a scenario failed, the set compared nothing, or a mutant survived. Exit 2 means there is no verdict: the engine refused a file, a name or a mutant, and wrote no receipt. | the command |
 | V-4 | The receipt that run writes equals `receipt.json`, byte for byte. | `--out` into a scratch directory and a byte comparison |
-| V-5 | In `receipt.json`: `schema` is `oce/receipt/v1`, `kind` is `vectors`, `comparison.mode` is `exact`, `passed` is true, `body.status` is `pass`, `body.load_warnings_total` is 0, `body.mutants.status` is `scored`, `body.mutants.total` is at least 1 and `body.mutants.survived` is 0. | the bundle lint reads the receipt |
+| V-5 | In `receipt.json`: `schema` is `oce/receipt/v1`, `kind` is `vectors`, `comparison.mode` is `exact`, `passed` is true, `body.status` is `pass`, `body.load_warnings_total` is 0, `body.mutants.status` is `scored`, `body.mutants.total` is at least 1 and `body.mutants.survived` is 0. `execution_modes` is `["reference", "checked"]`. `body.clock` is the clock of `vectors.json`, and `body.scenarios` holds the same scenarios as `vectors.json` in the same order, and no others. Each scenario has a Reference run and a Checked run, and each run is complete and passed: its `frames` count one executed frame for each tick of the clock and none refused or substituted, and its verdict, `reference_status` for Reference and `status` for Checked, is `pass`. | the bundle lint reads the receipt |
 | V-6 | The stamp equals the receipt fields it copies, and `oce id graph.cxf.jsonld` prints the stamp's `content_id`. | the bundle lint and `oce id` |
 | V-7 | The `oce` binary is built from the engine checkout at the commit in `ENGINE_PIN`, with no tracked file of that checkout modified, and with the Rust toolchain that checkout names. | `bash .github/scripts/pinned-sources.sh check` and the pinned-source `oce` build in the gate |
 | V-8 | A status of `verified` or `reference` requires a stamp, and a status of `draft` forbids one. A bundle is never stamped on the strength of scenarios alone: a set that lists no mutant produces no mutant score to copy. | the bundle lint (inherited fault cards use the earlier stamp shape) |
@@ -1377,7 +1378,7 @@ its card says.
 | X-2 | A scenario that fails, a mutant that survives and a file the engine refuses each fail the gate. | V-3 |
 | X-3 | No tool in this repository loads, replays or compares a graph. | `tools/lint/package.py`: no `Cargo.toml`, `Cargo.lock` or `.rs` file is allowed, except the files of [the data package](#the-data-package): the root `Cargo.toml` and `Cargo.lock`, `build.rs`, `src/lib.rs` and `src/bundles.rs`. Graph-handling code in other languages: `reader`. |
 | X-4 | Every rule whose card states a `min` has one entry in `evidence/parameter-limits.json`, and the pinned `oce` replays that entry's scenario in Checked execution as the next section says. | `tools/lint/parameter_limits.py`, run by the coverage check |
-| X-5 | In Checked execution, the default on a host, the engine refuses no frame of any scenario of a registered bundle. `oce verify` replays each scenario in Reference execution, which carries on a result that is not finite, and again in Checked, and a scenario with a refused frame fails. The receipt names both modes and counts the Checked frames. Mutants and witnesses run in Reference only. | V-3 |
+| X-5 | In Checked execution, the default on a host, the engine refuses no frame of any scenario of a registered bundle. `oce verify` replays each scenario in Reference execution, which carries on a result that is not finite, and again in Checked, and a scenario with a refused frame fails. The receipt names both modes and counts the Checked frames. Mutants and replay witnesses run in Reference only. | V-3, and V-5 for the receipt. The gate step `tools/lint/tests/pinned_checked_refusal.py` shows that `oce verify` exits 1 on a graph that passes in Reference and that only Checked refuses. |
 
 ### Divisors at their smallest value
 

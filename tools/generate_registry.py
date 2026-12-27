@@ -69,7 +69,7 @@ def manifest(directory: Path) -> list[dict]:
         data = path.read_bytes()
         total += len(data)
         if total > 64 << 20:
-            raise ValueError(f"{directory.name}: bundle exceeds 64 MiB")
+            raise ValueError("bundle exceeds 64 MiB")
         files.append(
             {
                 "path": name,
@@ -85,19 +85,19 @@ def bundle(root: Path, directory: Path, version: str) -> dict:
     card, _ = read_card(directory)
     row = {key: card[key] for key in FIELDS}
     if card["schema"] != CARD_SCHEMA:
-        raise ValueError(f"{path}: expected {CARD_SCHEMA}")
+        raise ValueError(f"expected {CARD_SCHEMA}")
     component(row["equipment"])
     component(row["id"])
     fault = row["kind"] == "fault"
     if fault:
         row["method"] = card["method"]
         if path != f"faults/{row['equipment']}/{row['id']}":
-            raise ValueError(f"{path}: fault location disagrees with card")
+            raise ValueError("fault location disagrees with card")
     elif not path.startswith("routines/g36/") or "method" in card:
-        raise ValueError(f"{path}: invalid routine location or method")
+        raise ValueError("invalid routine location or method")
     stamped = row["status"] != "draft"
     if stamped != ("verified" in card):
-        raise ValueError(f"{path}: status disagrees with stamp presence")
+        raise ValueError("status disagrees with stamp presence")
     vectors = json.loads((directory / "vectors.json").read_bytes())
     mutants = check_bundle_files(
         directory, vectors, stamped, set() if fault else CLASS_FILES
@@ -107,7 +107,7 @@ def bundle(root: Path, directory: Path, version: str) -> dict:
     if stamped:
         check_stamp(directory, card["verified"], mutants)
         if card["verified"]["engine_version"] != version:
-            raise ValueError(f"{path}: stamp disagrees with pinned engine version")
+            raise ValueError("stamp disagrees with pinned engine version")
     row.update(
         path=path,
         verified=stamp,
@@ -161,7 +161,10 @@ def generate(root: Path, version: str) -> dict:
                     )
             if card.is_symlink():
                 raise ValueError(f"{relative}: symlink card")
-            row = bundle(root, directory, version)
+            try:
+                row = bundle(root, directory, version)
+            except (KeyError, TypeError, ValueError, yaml.YAMLError) as error:
+                raise ValueError(f"{relative.as_posix()}: {error}") from error
             key = row["id"]
             if key.lower() in ids:
                 raise ValueError(f"duplicate bundle id: {key}")

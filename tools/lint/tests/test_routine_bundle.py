@@ -97,6 +97,16 @@ class RoutineBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, f"^graph.oce: line {line} carries an @if guard"):
             self.lint(self.directory, self.row)
 
+    def test_receipt_must_show_both_execution_modes(self):
+        # V-5, as the fault lint reads it: one scenario without its Checked run.
+        path = self.directory / "receipt.json"
+        receipt = json.loads(path.read_bytes())
+        scenario = receipt["body"]["scenarios"][0]
+        del scenario["checked"]
+        path.write_text(json.dumps(receipt))
+        with self.assertRaisesRegex(ValueError, f"no checked run .*'{scenario['name']}'.*V-5"):
+            self.lint(self.directory, self.row)
+
     def test_duplicate_cxf_node_cannot_shadow_boundary(self):
         path = self.directory / "graph.cxf.jsonld"
         graph = json.loads(path.read_bytes())

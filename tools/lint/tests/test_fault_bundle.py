@@ -13,6 +13,17 @@ from tools.point_resolution import load_point_corpus
 
 REPO = Path(__file__).resolve().parents[3]
 BUNDLE = REPO / "faults/ahu/AHU-0016"
+SCENARIOS = [row["name"] for row in json.loads((BUNDLE / "vectors.json").read_bytes())["scenarios"]]
+RENEW = "(V-5); run python3 tools/update_digests.py --write"
+
+
+def counts(executed, refused=0, substituted=0) -> str:
+    return f'{{"executed": {executed}, "refused": {refused}, "substituted": {substituted}}}'
+
+
+def has_frames(run: str, *found) -> str:
+    """The finding on a run whose frame counts are not those of the bundle's 31 ticks."""
+    return f"{run} has the frames {counts(*found)}, not {counts(31)} (V-5)"
 
 
 class FaultBundleTests(unittest.TestCase):
@@ -269,6 +280,261 @@ class FaultBundleTests(unittest.TestCase):
         receipt.write_text(json.dumps(data))
         with self.assertRaisesRegex(ValueError, "V-5"):
             lint_fault(self.bundle, "verified", self.corpus)
+
+    def refuse_receipts(self, cases):
+        """The bundle's own receipt passes, and each case's change to a copy of it is refused. A
+        finding that ends in RENEW also says how to write the receipt again."""
+        lint_fault(self.bundle, "verified", self.corpus)
+        path = self.bundle / "receipt.json"
+        committed = path.read_bytes()
+        for name, change, finding in cases:
+            with self.subTest(name):
+                receipt = json.loads(committed)
+                change(receipt, receipt["body"]["scenarios"])
+                path.write_text(json.dumps(receipt))
+                with self.assertRaises(ValueError) as refused:
+                    lint_fault(self.bundle, "verified", self.corpus)
+                self.assertEqual(str(refused.exception), "receipt.json: " + finding)
+
+    def test_receipt_without_a_complete_passed_checked_run_is_refused(self):
+        def never_ran(receipt, scenarios):
+            # What engine 0.13.0 wrote.
+            del receipt["execution_modes"], receipt["body"]["totals"]["checked_frames"]
+            for scenario in scenarios:
+                del scenario["checked"], scenario["reference_status"]
+
+        def failed(receipt, scenarios):
+            # What `oce verify` writes for a frame that only Checked refuses.
+            frame = {"t": 600.0, "tick": 10, "refusal": "numeric", "value": "nan"}
+            frames = {"executed": 10, "refused": 1, "substituted": 0}
+            scenarios[1].update(status="fail", checked={"frames": frames, "refusal": frame})
+            receipt["passed"] = False
+            receipt["body"]["status"] = "fail"
+
+        def verdict(_, scenarios):
+            scenarios[1]["status"] = "fail"
+
+        def refusal(_, scenarios):
+            scenarios[1]["checked"]["refusal"] = {"t": 600.0, "tick": 10, "refusal": "numeric"}
+
+        def frames(**counts):
+            return lambda _, scenarios: scenarios[1]["checked"]["frames"].update(counts)
+
+        def last_scenario(_, scenarios):
+            scenarios[-1]["checked"]["frames"]["executed"] = 30
+
+        def without(value):
+            return lambda _, scenarios: scenarios[1].update(checked=value)
+
+        def one_scenario_without(_, scenarios):
+            del scenarios[1]["checked"]
+
+        run = "the checked run of scenario 'normal_cooling'"
+        no_run = f"no checked run of the scenarios ['normal_cooling'] {RENEW}"
+        self.refuse_receipts(
+            (
+                ("no run", never_ran, f"no checked run of the scenarios {SCENARIOS} {RENEW}"),
+                ("failed run", failed, f"{run} refused a frame (V-5)"),
+                ("verdict alone", verdict, f"{run} did not pass: fail (V-5)"),
+                ("refusal alone", refusal, f"{run} refused a frame (V-5)"),
+                ("refused frame alone", frames(refused=1), has_frames(run, 31, 1)),
+                ("fewer frames", frames(executed=30), has_frames(run, 30)),
+                ("more frames", frames(executed=32), has_frames(run, 32)),
+                ("substituted frame", frames(substituted=1), has_frames(run, 31, 0, 1)),
+                ("null count", frames(refused=None), has_frames(run, 31, "null")),
+                ("Boolean count", frames(refused=False), has_frames(run, 31, "false")),
+                ("text count", frames(refused=""), has_frames(run, 31, '""')),
+                ("Real count", frames(executed=31.0), has_frames(run, "31.0")),
+                (
+                    "last scenario",
+                    last_scenario,
+                    has_frames("the checked run of scenario 'transient_overlap'", 30),
+                ),
+                ("one scenario without a run", one_scenario_without, no_run),
+                ("null run", without(None), no_run),
+                ("empty run", without({}), no_run),
+            )
+        )
+
+    def test_receipt_without_a_complete_passed_reference_run_is_refused(self):
+        def never_ran(receipt, scenarios):
+            receipt["execution_modes"].remove("reference")
+            for scenario in scenarios:
+                del scenario["frames"], scenario["reference_status"]
+
+        def verdict(status):
+            return lambda _, rows: rows[1].update(status=status, reference_status=status)
+
+        def refused_frame(_, scenarios):
+            scenarios[1]["frames"]["refused"] = 1
+
+        def no_frames(_, scenarios):
+            del scenarios[1]["frames"]
+
+        def every_run_short(_, scenarios):
+            for scenario in scenarios:
+                for run in (scenario, scenario["checked"]):
+                    run["frames"]["executed"] -= 1
+
+        run = "the reference run of scenario 'normal_cooling'"
+        self.refuse_receipts(
+            (
+                ("no run", never_ran, f"no reference run of the scenarios {SCENARIOS} {RENEW}"),
+                ("failed run", verdict("fail"), f"{run} did not pass: fail (V-5)"),
+                ("nothing compared", verdict("no_data"), f"{run} did not pass: no_data (V-5)"),
+                ("refused frame", refused_frame, has_frames(run, 31, 1)),
+                ("no frames", no_frames, f"{run} has the frames null, not {counts(31)} (V-5)"),
+                (
+                    "every run short",
+                    every_run_short,
+                    has_frames("the reference run of scenario 'normal_heating'", 30),
+                ),
+            )
+        )
+
+    def test_receipt_must_name_exactly_the_two_execution_modes(self):
+        def modes(value):
+            return lambda receipt, _: receipt.update(execution_modes=value)
+
+        self.refuse_receipts(
+            (
+                json.dumps(value),
+                modes(value),
+                f'execution_modes is {json.dumps(value)}, not ["reference", "checked"] {RENEW}',
+            )
+            for value in (
+                ["reference"],
+                ["checked"],
+                [],
+                ["checked", "reference"],
+                ["reference", "checked", "checked"],
+                ["reference", "checked", "other"],
+                "reference, checked",
+                {"checked": True, "reference": True},
+                None,
+            )
+        )
+
+    def test_receipt_must_hold_the_scenarios_of_the_vectors_in_order(self):
+        def renamed(_, scenarios):
+            scenarios[1]["name"] = "other"
+
+        listed = "its scenarios are not those of vectors.json:"
+        self.refuse_receipts(
+            (
+                (
+                    "left out",
+                    lambda _, rows: rows.pop(1),
+                    f"{listed} missing ['normal_cooling'] {RENEW}",
+                ),
+                (
+                    "added",
+                    lambda _, rows: rows.append({**rows[0], "name": "other"}),
+                    f"{listed} extra ['other'] {RENEW}",
+                ),
+                (
+                    "repeated",
+                    lambda _, rows: rows.append(rows[0]),
+                    f"{listed} extra ['normal_heating'] {RENEW}",
+                ),
+                ("reordered", lambda _, rows: rows.reverse(), f"{listed} another order {RENEW}"),
+                (
+                    "renamed",
+                    renamed,
+                    f"{listed} missing ['normal_cooling'], extra ['other'] {RENEW}",
+                ),
+            )
+        )
+
+    def test_receipt_of_another_shape_is_one_readable_line(self):
+        shape = "does not have the shape of an oce/receipt/v1 vector receipt"
+
+        def clock(**fields):
+            return lambda receipt, _: receipt["body"]["clock"].update(fields)
+
+        def another_clock(text):
+            committed = '{"horizon_s": 1800, "step_s": 60}'
+            return f"its clock {text} is not that of vectors.json, {committed} {RENEW}"
+
+        self.refuse_receipts(
+            (
+                (
+                    "no body",
+                    lambda receipt, _: receipt.pop("body"),
+                    f"{shape}: no member 'body' {RENEW}",
+                ),
+                (
+                    "no verdict",
+                    lambda _, rows: rows[1].pop("status"),
+                    f"{shape}: no member 'status' {RENEW}",
+                ),
+                (
+                    "no content id",
+                    lambda receipt, _: receipt.pop("content_id"),
+                    f"{shape}: no member 'content_id' {RENEW}",
+                ),
+                (
+                    "scenario as text",
+                    lambda _, rows: rows.insert(1, "normal_cooling"),
+                    f"{shape} {RENEW}",
+                ),
+                (
+                    "run as text",
+                    lambda _, rows: rows[1].update(checked="pass"),
+                    f"{shape} {RENEW}",
+                ),
+                (
+                    "zero step",
+                    clock(step_s=0),
+                    another_clock('{"horizon_s": 1800, "step_s": 0}'),
+                ),
+                (
+                    "infinite horizon",
+                    clock(horizon_s=float("inf")),
+                    another_clock('{"horizon_s": Infinity, "step_s": 60}'),
+                ),
+            )
+        )
+        (self.bundle / "receipt.json").write_text('{"body": ')
+        with self.assertRaisesRegex(ValueError, "^receipt.json: is not JSON: Expecting value: .*V-5"):
+            lint_fault(self.bundle, "verified", self.corpus)
+
+    def set_clock(self, step, horizon, frames=None):
+        """Another clock in `vectors.json` and, with `frames`, in the receipt with that count."""
+        clock = {"step_s": step, "horizon_s": horizon}
+        vectors = json.loads(BUNDLE.joinpath("vectors.json").read_bytes())
+        self.vectors.write_text(json.dumps({**vectors, "clock": clock}))
+        if frames is None:
+            return
+        receipt = json.loads(BUNDLE.joinpath("receipt.json").read_bytes())
+        receipt["body"]["clock"] = clock
+        for scenario in receipt["body"]["scenarios"]:
+            for run in (scenario, scenario["checked"]):
+                run["frames"]["executed"] = frames
+        (self.bundle / "receipt.json").write_text(json.dumps(receipt))
+
+    def test_receipt_is_stale_after_a_change_of_the_clock(self):
+        self.set_clock(60, 3600)
+        with self.assertRaisesRegex(ValueError, "^receipt.json: its clock .* is not that of vectors"):
+            lint_fault(self.bundle, "verified", self.corpus)
+
+    def test_frames_are_counted_by_the_rounded_number_of_steps(self):
+        # 4.3 / 0.1 is just below 43 in binary64. The engine runs 44 frames, at 0 s to 43 x 0.1 s.
+        self.assertEqual(int(4.3 / 0.1), 42)
+        self.set_clock(0.1, 4.3, frames=44)
+        lint_fault(self.bundle, "verified", self.corpus)
+        self.set_clock(0.1, 4.3, frames=43)
+        with self.assertRaisesRegex(ValueError, '"executed": 43.*, not {"executed": 44'):
+            lint_fault(self.bundle, "verified", self.corpus)
+
+    def test_clock_that_counts_no_ticks_is_one_readable_line(self):
+        for step, horizon in ((0, 1800), (60, float("inf")), (60, float("nan")), ("60", 1800)):
+            with self.subTest(step=step, horizon=horizon):
+                self.set_clock(step, horizon, frames=31)
+                with self.assertRaisesRegex(
+                    ValueError, "^vectors.json: the clock {.*} has no whole number of steps$"
+                ):
+                    lint_fault(self.bundle, "verified", self.corpus)
 
     def test_stale_stamp_is_refused(self):
         self.card.write_text(self.card.read_text().replace("caught: 3", "caught: 0"))
