@@ -57,6 +57,21 @@ class GenerateRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "registry.json differs"):
             registry.update(self.root, registry.render(self.generate()), False)
 
+    def test_a_refused_bundle_is_named_by_its_path_once(self):
+        for directory in (self.fault, self.routine):
+            path = directory / "receipt.json"
+            committed = path.read_bytes()
+            receipt = json.loads(committed)
+            del receipt["body"]["scenarios"][0]["checked"]
+            path.write_text(json.dumps(receipt))
+            name = directory.relative_to(self.root).as_posix()
+            with self.subTest(name):
+                with self.assertRaisesRegex(ValueError, f"^{name}: receipt.json: no checked run"):
+                    self.generate()
+            path.write_bytes(committed)
+        with self.assertRaisesRegex(ValueError, "^faults/ahu/AHU-0001: stamp disagrees with pinned"):
+            registry.generate(self.root, "1.0.0")
+
     def test_missing_card_cannot_drop_a_bundle(self):
         (self.fault / "card.md").unlink()
         with self.assertRaisesRegex(ValueError, "unpaired"):

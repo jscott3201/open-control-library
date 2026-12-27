@@ -3,6 +3,7 @@
 import json
 import math
 import re
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -11,6 +12,9 @@ from tools.point_resolution import PointCorpus
 
 NAMESPACE = "urn:open-control-library:bundle:"
 CARD_SCHEMA = "ocl/card/v1"
+UPDATE = "run python3 tools/update_digests.py --write"
+# What a receipt's `execution_modes` holds when every scenario ran in both.
+MODES = ["reference", "checked"]
 CATEGORIES = (
     "CRITICAL_WASTE",
     "EFFICIENCY_LOSS",
@@ -165,40 +169,68 @@ def check_parameters(params: object, root_id: str, nodes: list[dict]) -> set[str
     return named
 
 
-def check_runs(receipt: dict, scenarios: list[str]) -> None:
-    """V-5's two runs: every scenario of the set ran in Checked and in Reference execution, and each
-    run executed a frame for every tick of the clock and passed."""
-    rows = receipt["body"]["scenarios"]
+def as_json(value) -> str:
+    """The value as JSON text. Two equal texts are the same JSON: 1, 1.0 and true differ."""
+    return json.dumps(value, sort_keys=True)
+
+
+def tick_count(clock) -> int:
+    """The ticks of a vector set's clock, from 0 to `horizon_s`. The quotient is rounded, as the
+    engine does it, because its floor is one short on some clocks, such as 4.3 s in steps of 0.1."""
+    try:
+        return round(clock["horizon_s"] / clock["step_s"]) + 1
+    except (KeyError, TypeError, ValueError, ArithmeticError):
+        raise ValueError(
+            f"vectors.json: the clock {as_json(clock)} has no whole number of steps"
+        ) from None
+
+
+def check_runs(receipt: dict, scenarios: list[str], clock) -> None:
+    """V-5's two runs, against the scenario names and the clock of `vectors.json`: every scenario
+    ran in Reference and in Checked execution, and each run executed every tick and passed."""
+    body = receipt["body"]
+    rows = body["scenarios"]
     names = [row["name"] for row in rows]
     if names != scenarios:
+        listed, held = Counter(scenarios), Counter(names)
+        differs = [
+            f"{word} {list(rest.elements())}"
+            for word, rest in (("missing", listed - held), ("extra", held - listed))
+            if rest
+        ]
         raise ValueError(
-            "receipt.json: its scenarios are not those of vectors.json in the same order; "
-            f"missing {[name for name in scenarios if name not in names]} (V-5)"
+            "receipt.json: its scenarios are not those of vectors.json:"
+            f" {', '.join(differs) or 'another order'} (V-5); {UPDATE}"
+        )
+    if as_json(body["clock"]) != as_json(clock):
+        raise ValueError(
+            f"receipt.json: its clock {as_json(body['clock'])} is not that of vectors.json,"
+            f" {as_json(clock)} (V-5); {UPDATE}"
         )
     # Each mode with a member of a scenario that says its run took place. A receipt of engine 0.13.0
     # or earlier has neither member. Checked comes first, because that is the run it lacks.
     for mode, member in (("checked", "checked"), ("reference", "reference_status")):
-        without = [row["name"] for row in rows if member not in row]
-        if without:
-            raise ValueError(f"receipt.json: no {mode} run of the scenarios {without} (V-5)")
-        if mode not in receipt.get("execution_modes", []):
+        if without := [row["name"] for row in rows if not row.get(member)]:
             raise ValueError(
-                f"receipt.json: execution_modes does not name {mode!r}, so not every scenario"
-                " ran in it (V-5)"
+                f"receipt.json: no {mode} run of the scenarios {without} (V-5); {UPDATE}"
             )
-    clock = receipt["body"]["clock"]
-    ticks = round(clock["horizon_s"] / clock["step_s"]) + 1
+    if receipt.get("execution_modes") != MODES:
+        raise ValueError(
+            f"receipt.json: execution_modes is {as_json(receipt.get('execution_modes'))},"
+            f" not {as_json(MODES)} (V-5); {UPDATE}"
+        )
+    complete = as_json({"executed": tick_count(clock), "refused": 0, "substituted": 0})
     for row in rows:
         # `status` is `reference_status`, or `fail` when Checked refused a frame.
         for mode, run, verdict in (
             ("reference", row, row["reference_status"]),
             ("checked", row["checked"], row["status"]),
         ):
-            frames = run["frames"]
-            if frames["refused"] or "refusal" in run:
+            frames = as_json(run.get("frames"))
+            if "refusal" in run:
                 problem = "refused a frame"
-            elif frames["executed"] != ticks:
-                problem = f"executed {frames['executed']} of {ticks} frames"
+            elif frames != complete:
+                problem = f"has the frames {frames}, not {complete}"
             elif verdict != "pass":
                 problem = f"did not pass: {verdict}"
             else:
@@ -208,10 +240,8 @@ def check_runs(receipt: dict, scenarios: list[str]) -> None:
             )
 
 
-def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
-    receipt = json.loads((directory / "receipt.json").read_bytes())
-    vectors = json.loads((directory / "vectors.json").read_bytes())
-    check_runs(receipt, [scenario["name"] for scenario in vectors["scenarios"]])
+def check_score(receipt: dict, paths: set[str]) -> None:
+    """The rest of V-5, and M-6: an exact pass, with every mutant in `paths` caught."""
     body = receipt["body"]
     score = body["mutants"]
     if not (
@@ -236,6 +266,25 @@ def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
             raise ValueError(
                 f"{entry['path']}: mutant not caught by an expectation (M-6)"
             )
+
+
+def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
+    vectors = json.loads((directory / "vectors.json").read_bytes())
+    scenarios = [scenario["name"] for scenario in vectors["scenarios"]]
+    data = (directory / "receipt.json").read_bytes()
+    try:
+        receipt = json.loads(data)
+        check_runs(receipt, scenarios, vectors.get("clock"))
+        check_score(receipt, paths)
+        stamp_fields(receipt)  # Its members too: what fails after this is the stamp.
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise ValueError(f"receipt.json: is not JSON: {error} (V-5); {UPDATE}") from error
+    except (LookupError, TypeError, AttributeError) as error:
+        member = f": no member {error}" if isinstance(error, KeyError) else ""
+        raise ValueError(
+            "receipt.json: does not have the shape of an oce/receipt/v1 vector receipt"
+            f"{member} (V-5); {UPDATE}"
+        ) from error
     check_stamp_fields(receipt, stamp)
 
 
@@ -248,12 +297,9 @@ def stamp_fields(receipt: dict) -> dict:
 
 def check_stamp_fields(receipt: dict, stamp: dict) -> None:
     # JSON equality here distinguishes true from 1 and refuses extra fields.
-    if json.dumps(stamp, sort_keys=True) != json.dumps(
-        stamp_fields(receipt), sort_keys=True
-    ):
+    if as_json(stamp) != as_json(stamp_fields(receipt)):
         raise ValueError(
-            "card.md: verified stamp differs from receipt.json (V-6);"
-            " run python3 tools/update_digests.py --write"
+            f"card.md: verified stamp differs from receipt.json (V-6); {UPDATE}"
         )
 
 
