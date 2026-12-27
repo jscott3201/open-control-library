@@ -101,7 +101,8 @@ a new issue, not a drive-by.
 run `bash .agents/gate.sh full` first-hand on the final head and **paste the tail of the real
 output** into the pull request: the step list, the observed totals and the closing line. A summary
 of a gate is a claim about a gate. A fix round re-runs it; the tail in the description always
-names the head commit that is being merged.
+names the head commit that is being merged. After an edit of a card, a graph or a dictionary, run
+`python3 tools/update_digests.py --write` and paste its table into the pull request.
 
 **Pull request.** Title `type(scope): what it does` in the imperative (`fix(verify): …`, `ci: …`,
 `docs(schema): …`). Body: `Closes #N` for each issue it closes, what changed and why in two
@@ -133,17 +134,18 @@ for a rehearsal). Write `### Release highlights` by hand immediately below the n
 `## [X.Y.Z] - YYYY-MM-DD` heading, before the generated sections. Stage `CHANGELOG.md`
 and the fragment deletions, run the full gate and merge the preparation PR into `development`.
 
-A release is a pull request from `development` into `main` through
-`release-gate.yml`, tagged `vX.Y.Z` on `main`; the book publishes from `main`. `main` requires
-`CI OK` on a branch that is up to date with it, so a release pull request can merge only while
-`main` is an ancestor of `development`. Check before opening one:
-`git merge-base --is-ancestor origin/main origin/development`. It fails after any release that was
-merged through a pull request, because the merge leaves a commit on `main` that `development` does
-not contain (a merge commit or a squash; rebase merging is off). When it fails, bring `main` back
-into `development` first: branch from `development`, `git merge origin/main`, open a pull request
-into `development`, and merge it with a **merge commit, not a squash**. A squash copies the
-content and leaves `main`'s commit outside `development`'s history, so the check keeps failing. It
-is the one pull request into `development` that is not squash-merged.
+A release is a pull request from `development` into `main` through `release-gate.yml`, tagged
+`vX.Y.Z` on `main`; the book publishes from `main`. Merge a release pull request with a merge
+commit, not a squash: after a squash, the run on `main` can fail over the entries for the engine
+pin. `main` requires `CI OK` on a branch that is up to date with it, so a release pull request can
+merge only while `main` is an ancestor of `development`. Check before opening one: `git merge-base
+--is-ancestor origin/main origin/development`. It fails after any release that was merged through a
+pull request, because the merge leaves a commit on `main` that `development` does not contain (the
+merge commit itself). When it fails, bring `main` back into `development` first: branch from
+`development`, `git merge origin/main`, open a pull request into `development`, and merge it with a
+**merge commit, not a squash**. A squash copies the content and leaves `main`'s commit outside
+`development`'s history, so the check keeps failing. It is the one pull request into `development`
+that is not squash-merged.
 
 On the release commit, check for remaining fragments before tagging. Use the generated
 title (`open-control-library vX.Y.Z`) and notes verbatim for the GitHub Release:
