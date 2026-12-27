@@ -10,7 +10,7 @@ review](https://github.com/jscott3201/open-control-library/pull/286#issuecomment
 to break the counter and could not. Its ten findings, and the
 [correction](https://github.com/jscott3201/open-control-library/pull/286#issuecomment-8045752208) of
 the same day, are worked into this text. On 2026-12-27 CHW-0009 and PMP-0004 got a [window of
-3300 s](#the-window-of-chw-0009-and-pmp-0004).
+3200 s](#the-window-of-chw-0009-and-pmp-0004).
 
 This note specifies the counter and the continuity input, states what each output guarantees, and
 records the measurements behind it. It changes no bundle, card, vector or tool; the [build
@@ -300,15 +300,15 @@ Two readings, not one, leave room for uneven states: each state still gets a rea
 time is between 25 % and 75 % of the cycle. The [measurements](#a-plant-around-the-limit) show both
 cures.
 
-W is 3300 s in CHW-0009 and PMP-0004 and 3600 s in the other six rules. Values are rounded down to
+W is 3200 s in CHW-0009 and PMP-0004 and 3600 s in the other six rules. Values are rounded down to
 a whole second.
 
 | Rule | Lane | Limit | Longest gap (s) | A site stays below (s) | Slowest shared poll and frame period that may lose a poll (s) | Commissioned clock (s) |
 |---|---|---:|---:|---:|---:|---:|
-| CHW-0009 | start | 3 | 206 | 550 | 94, by [rule 7](#what-schema-and-the-dictionaries-need-step-4) | 60 |
+| CHW-0009 | start | 3 | 200 | 533 | 100 | 60 |
 | HP-0002 | start | 4 | 180 | 450 | 90 | **300** |
 | HW-0001 | start | 4 | 180 | 450 | 90 | **300** |
-| PMP-0004 | start | 4 | 165 | 412 | 82 | 60 |
+| PMP-0004 | start | 4 | 160 | 400 | 80 | 60 |
 | TOWER-0003 | start | 5 | 150 | 360 | 75 | 60 |
 | RTU-0001 | start | 6 | 128 | 300 | 64 | 60 |
 | AHU-0004 | change | 7 | 225 | 514 | 112 | **300** |
@@ -321,8 +321,9 @@ a whole second.
   shortest on time or off time that its equipment enforces, and always below W/(2N) for starts and
   W/N for changes, the fifth column. A longer W or a lower limit does not lengthen the gap.
 - **The host computes the gap again when the site changes the limit or the window.** The formula can
-  only shorten the card's value: a higher limit gives 112 s at seven starts, and 100 s at eight. A
-  60 s host then no longer accepts a lost poll, and separate timers need 30 s polls and 30 s frames.
+  only shorten the card's value: a higher limit gives 112 s at seven starts, and 100 s at eight. In
+  CHW-0009 and PMP-0004 it gives 100 s at seven, and they do not take eight. A 60 s host then no
+  longer accepts a lost poll, and separate timers need 30 s polls and 30 s frames.
   A longer W or a lower limit leaves the card's value in force. The
   [rules](#what-schema-and-the-dictionaries-need-step-4) for every combination are with the ranges.
 - **The gap is card data. It is not in the graph,** and no block checks it.
@@ -506,7 +507,7 @@ at 4860 s:
 ## Measurements
 
 CHW-0009 and PMP-0004 ran with W = 3600 s and longest gaps of 225 and 180 s in all of these. Their
-window of 3300 s came later. With it PMP-0004 no longer accepts a gap of 180 s, and the scenarios of
+window of 3200 s came later. With it PMP-0004 no longer accepts a gap of 180 s, and the scenarios of
 both rules are worked out again in step 5.
 
 ### Setup
@@ -724,40 +725,50 @@ N + 1 for a moment, and alarms. **Measured** in a model of the ring, with 60 s p
 3 % of polls lost, on equipment that often has exactly N starts in an hour and never more: 105 of 120
 runs of 60 hours had a false alarm.
 
-**Both rules get W = 3300 s, and still no alarm delay.** The limit stays "more than 3 (4) starts in an
-hour". The planning project decided it on 2026-12-27.
+**Both rules get W = 3200 s, and still no alarm delay.** The limit stays "more than 3 (4) starts in an
+hour".
 
-- **Why it closes the gap.** N + 1 starts on the ring mean N + 1 real starts within W + gap + age of
-  the reading. When that sum is at most 3600 s, every alarm means more than N real starts within one
-  hour. It holds at each frame by itself. So late starts cannot join, and it does not matter that no
-  frame sees a start expire.
+- **Why it closes the gap (argued).** A start lies after the last reading that did not show it. The
+  reading that shows it comes at most one gap later, and is used at most one gap after it was taken:
+  the tracker's flag is false when either is longer. So N + 1 starts on the ring are N + 1 real starts
+  within W plus twice the gap. When that sum is at most 3600 s, every alarm means more than N real
+  starts within one hour. It holds at each frame by itself. So late starts cannot join, it does not
+  matter that no frame sees a start expire, and the host has no further duty.
 - **The condition** is rule 7 of the [ranges](#what-schema-and-the-dictionaries-need-step-4). At the
-  default gaps it allows frames 94 s apart (CHW-0009) and 135 s (PMP-0004); rule 5 can ask for less.
-- **Measured** in the same model: no false alarm in the 120 runs, and none in 12,480 runs with random
-  equipment, separate timers, irregular frames and gaps up to the longest one.
+  default gaps the sum is 3600 s (CHW-0009) and 3520 s (PMP-0004).
+- **Measured** in the same model: no false alarm in the 120 runs, and none in a scan of the worst case
+  (the reading that shows the first start comes one gap late and is used up to one gap later; every
+  second of the frames' phase). With W = 3300 s the same scan alarms on both rules once that reading
+  is 103 s (CHW-0009) or 144 s (PMP-0004) old. The first case of that kind is from the
+  [review of #496](https://github.com/jscott3201/open-control-library/pull/496).
 - **What a site sees.** Steady starts alarm when they come less than W / N apart. The first clear comes
-  after 55 min. A clear says that no more than N starts came in the last 55 min.
+  after 53 min 20 s.
 
-  | Rule | Alarm today: starts closer than | With W = 3300 s | Starts an hour |
+  | Rule | Alarm today: starts closer than | With W = 3200 s | Starts an hour |
   |---|---:|---:|---:|
-  | CHW-0009 | 20 min | 18 min 20 s | about 3.3 |
-  | PMP-0004 | 15 min | 13 min 45 s | about 4.4 |
+  | CHW-0009 | 20 min | 17 min 46 s | about 3.4 |
+  | PMP-0004 | 15 min | 13 min 20 s | about 4.5 |
 
-  So steady cycling only just above the limit stays quiet. This is accepted, because the limits are
-  placeholders that the site sets.
-- **The cards** say that the count runs over 55 min, so that a late reading cannot push it past the
-  hour, and they give the table's figures. The migration note does too.
-- **Vectors.** The repeating case of
-  [#390](https://github.com/jscott3201/open-control-library/issues/390) stays quiet, and so does this
-  one: starts at 482, 602, 722, 4083, 4203 and 4323 s with frames at 60 k s, and from 3600 s on at
-  60 k + 4 s. Steady starts every 17 min (CHW-0009) and 13 min (PMP-0004) alarm; every 19 min and
-  14 min 30 s they stay quiet. If the graph shows other figures, they are corrected here.
+- **What stays quiet.** Steady cycling only just above the limit, and N starts in a burst that comes
+  again after more than 53 min 20 s but within the hour. The second case has up to 2N starts in one
+  hour, and today's window alarms on it. On average it is still about N starts in 53 min. Both are
+  accepted, because the limits are placeholders that the site sets.
+- **The cards** say that the count runs over 53 min 20 s, so that a late reading cannot push it past
+  the hour. They give the table's figures, and that up to 2N starts in an hour can read clear. The
+  migration note does too. `yClear` promises what it promises on every rule, over W
+  ([exactness](#exactness-of-yclear)).
+- **Vectors.** Quiet: the repeating case of
+  [#390](https://github.com/jscott3201/open-control-library/issues/390), and starts at 482, 602, 722,
+  4083, 4203 and 4323 s (PMP-0004 also 842 and 4443 s) with readings at 60 k + 1 s and frames at 60 k
+  s, from 3600 s on at 60 k + 3 s and 60 k + 4 s. Steady starts every 17 min (CHW-0009) and 13 min
+  (PMP-0004) alarm; every 19 min and 14 min 30 s they stay quiet. If the graph shows other figures,
+  they are corrected here.
 
-An alarm delay of 300 s was the first answer, and was dropped. It hides one late start, but several in
-a row can join: a late start expires between two frames, a new start shows at the next one, and no
-frame sees the count drop. The [review of
-#496](https://github.com/jscott3201/open-control-library/pull/496) built the case above, which alarms
-in spite of the delay.
+Two other answers were dropped. An alarm delay of 300 s hides one late start, but several in a row can
+join: a late start expires between two frames, a start of the next hour shows at the second of them,
+and no frame sees the count drop. The case above alarms in spite of that delay. A window of 3300 s
+holds only while each reading is used within 94 s (CHW-0009) or 135 s (PMP-0004), and nothing in the
+rule or the tracker checks that.
 
 ### Breaking changes
 
@@ -767,7 +778,7 @@ All eight rules in one identity break, with the output pair, as #285 orders:
 - `yWindowValid` replaced by `yClear`, and start-up validity at W + P instead of W;
 - the register, guard and sample-period literals gone, and with them every content id;
 - W and P as card parameters again, and a new unit for the limit;
-- W = 3300 s in CHW-0009 and PMP-0004;
+- W = 3200 s in CHW-0009 and PMP-0004;
 - faster polls and frames for HP-0002, HW-0001 and AHU-0004, and vectors at 60 s for all eight
   rules.
 
@@ -793,9 +804,9 @@ All eight rules in one identity break, with the output pair, as #285 orders:
 
   | Parameter | `min` | `max` | `range_basis` |
   |---|---|---|---|
-  | The limit N | 1 | N_max: 8 starts, 10 changes | The ring holds N_max + 1 ages. |
-  | W | 360 (N + 1) s for starts, 180 (N + 1) s for changes, with N at its default: CHW-0009, AHU-0004, FCU-0001 1440 s; HP-0002, HW-0001, PMP-0004 1800 s; TOWER-0003 2160 s; RTU-0001 2520 s | 7200 s; CHW-0009 3334 s and PMP-0004 3375 s, where rule 7 ends at 60 s frames | The longest gap stays at 90 s or more. In HP-0002 no uncounted delay is above W. Ages below 8192 s are exact. |
-  | P, in the six rules with a delay | start rules: the default longest gap plus 60 s, 188 to 240 s; change rules: 1995 s | 3600 s | Events dated a reading late raise no alarm by themselves (rule 7). The first clear waits W + P. |
+  | The limit N | 1 | N_max: 8 starts, 10 changes; 7 in CHW-0009 and PMP-0004, by rule 2 | The ring holds N_max + 1 ages. |
+  | W | 360 (N + 1) s for starts, 180 (N + 1) s for changes, with N at its default: CHW-0009, AHU-0004, FCU-0001 1440 s; HP-0002, HW-0001, PMP-0004 1800 s; TOWER-0003 2160 s; RTU-0001 2520 s | 7200 s; CHW-0009 3200 s and PMP-0004 3280 s, by rule 7 | The longest gap stays at 90 s or more. In HP-0002 no uncounted delay is above W. Ages below 8192 s are exact. |
+  | P, in the six rules with a delay | start rules: the default longest gap plus 60 s, 188 to 240 s; change rules: 2355 s, or less at a lower limit, by rule 7 | 3600 s | One event dated a reading late raises no alarm by itself; what several can do is in rule 7. The first clear waits W + P. |
   | HP-0002's `max_defrost_duration` | 180 s, its default longest gap | 1800 s | One lost poll does not make a defrost overlong by itself. It is an uncounted delay, so it stays at or below the `min` of W. |
 
   The ranges hold for one parameter at a time. These rules hold for every combination, and the card
@@ -805,7 +816,7 @@ All eight rules in one identity break, with the output pair, as #285 orders:
      N and W. The host computes it again after every change of N or W.
   2. The gap in force is at least 90 s: W ≥ 360 (N + 1) s for starts, W ≥ 180 (N + 1) s for changes.
      At N_max that is 3240 s and 1980 s. The host refuses a combination below it at commissioning.
-  3. P is at most W. Near the limit, a delay of twice the window found about half as many faults as
+  3. P is at most W. In the two change rules W is so never below the P of rule 7. Near the limit, a delay of twice the window found about half as many faults as
      one equal to it (starts, 1.25 times the limit).
   4. A site that raises the gap to its equipment's shortest on or off time also raises P, or
      shortens W, by rule 7, and keeps HP-0002's `max_defrost_duration` at or above that gap.
@@ -816,17 +827,21 @@ All eight rules in one identity break, with the output pair, as #285 orders:
      more than 90 s, so a lost poll can still cost the verdict there.
   6. The limit counts events in W. A site that changes W changes the limit too, or the allowed rate
      moves. Where the scaled limit would pass N_max, W cannot be that long. CHW-0009 and PMP-0004
-     are the exception: they count over 3300 s for a limit that is stated for the hour.
-  7. A late reading raises no alarm by itself. The *lag* is the gap in force plus one frame period,
-     and a host whose readings travel for longer than a moment adds that time.
-     - CHW-0009 and PMP-0004: W plus the lag is at most 3600 s.
-     - The four start rules with a delay: P is at least the lag. This covers late starts that join
-       only once the engine has [#1167](#what-the-engines-planned-slices-change-argued).
-     - The two change rules: P is at least N times the lag. A change needs no reading of the old state
-       in between, so up to N late changes can join even then.
+     are the exception: they count over 3200 s for a limit that is stated for the hour.
+  7. A late reading raises no alarm by itself. The *lag* is the gap in force plus the longest time
+     between two frames.
+     - CHW-0009 and PMP-0004: W plus twice the gap in force is at most 3600 s. The flag holds both
+       parts of that sum, so nothing else has to be checked.
+     - The four start rules with a delay: P is at least the lag. Until the engine has
+       [#1167](#what-the-engines-planned-slices-change-argued), several late starts can still join.
+     - The two change rules: P is at least N times the lag plus N − 1 times the longest time between
+       two frames, 2355 s at the defaults and 60 s frames. A change needs no reading of the old state
+       in between, so up to N late changes can join. With #1167, N times the lag is enough.
+     - Both lines for P need each reading to be in hand at the next frame. One that travels for longer
+       lets late events join, with #1167 too.
 
   **Why rule 1 does not let the gap grow** (the same model): at W = 7200 s, with a gap that grew and
-  P at its `min`, one event dated late raised a false alarm in 30 to 40 of 40 runs at limits 4, 6
+  P at the default gap, one event dated late raised a false alarm in 30 to 40 of 40 runs at limits 4, 6
   and 7. With P at least the gap in force, none of these runs did; rule 7 adds the frame period. At
   limit 1 that gap is 900 s, and equipment that starts at three times the limit with short runs read
   clear 77 % of the time. With the gap held at 225 s: 0 %.
@@ -903,8 +918,10 @@ separate timers. 30 s polls with 60 s frames do not help: 92 % and 72 %. Step 6 
     starts in a row can keep the count above N for longer than one lag, because no frame sees the
     count dip. In the model RTU-0001 alarmed so with 59 s frames, TOWER-0003 with 61 s and HW-0001
     with 89 s, on equipment that is never above its limit. With each expiry evaluated at its own
-    instant none did (**review**). So the cards of the six rules keep the sentence that the starts are
-    real, but the hour can be up to one reading longer, until the pin has #1167.
+    instant none did (**review**). So until the pin has #1167 the cards of the six rules keep the
+    sentence that the starts are real, but the hour can be up to one reading longer, and on separate
+    timers by the age of the reading too. On the two change rules it is a caution: their default delay
+    already covers every join.
   - **Consequence.** HP-0002, HW-0001, TOWER-0003, RTU-0001, AHU-0004 and FCU-0001 say so on their
     cards. The 905 s case becomes a fixture. The pin advance that brings #1167 plans a re-bless. The
     ring itself does not change.
@@ -941,7 +958,7 @@ The order of #285. Each step is one pull request unless stated.
      TOWER-0003 and RTU-0001), the condition under which `yClear` is exact, the window's ends, W and
      P with their ranges and the seven rules for every combination, what `yCount` is, and the effect
      of #1167 on the six rules with a delay.
-   - CHW-0009 and PMP-0004: the [window of 3300 s](#the-window-of-chw-0009-and-pmp-0004) with its
+   - CHW-0009 and PMP-0004: the [window of 3200 s](#the-window-of-chw-0009-and-pmp-0004) with its
      reason, its figures and its vectors.
    - Vectors at 60 s with start-up at W + P, and the witnesses of step 4.
    - The cases in which today's graphs alarm on equipment that is never above the limit, kept as
@@ -991,8 +1008,9 @@ The order of #285. Each step is one pull request unless stated.
    gap, and jitter that stays inside the gap.
 
 **Settled by the planning project**, 2026-12-27: the [window](#the-window-of-chw-0009-and-pmp-0004) of
-3300 s for CHW-0009 and PMP-0004, and the replays of the cases on #389 and #390. The lag in rule 7,
-and the factor N for the change rules, are the lead's additions after the review.
+CHW-0009 and PMP-0004, shorter than the hour and without a delay, and the replays of the cases on
+#389 and #390. The figure of 3200 s, the lag in rule 7 and the bound for the change rules are the
+lead's, after the review.
 
 **The lead's:** block names and the writer's interface, the mutant list, the witness re-expression,
 the name of the card field for the longest gap, and the sub-issue split.
@@ -1005,7 +1023,7 @@ the name of the card field for the longest gap, and the sub-issue split.
   pin is 1.25.1 until engine #1187.
 - Behaviour under event iteration and between-frame events was not run in the Engine. The
   OpenModelica run and the held frames above stand in for it. Block-wise hold is argued.
-- The window of 3300 s was checked in a model of the ring, not in a graph.
+- The window of 3200 s was checked in a model of the ring, not in a graph.
 - The mutants of step 3 and the hunting rules' amplitude lanes were not built. The parameter ranges
   were checked in a model of the ring, not in the Engine.
 - The class `oco:Observation_Continuity` and the `provided` table are not released.
