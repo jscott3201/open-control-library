@@ -27,6 +27,14 @@ texts:
           count from a zero that is not a whole number of {step} s away has other sample instants
           and can reach another verdict. A frame made only for the instant is not a new reading, so
           it does not shorten a gap between readings.
+  zero:
+    from: A common zero of time is needed only
+    to: for every rule compared, are enough.
+    paragraphs:
+      - - >-
+          A common zero of time is needed only for hosts that are compared with each other or with a
+          replay, and zeros that are a whole number of sample periods apart, for every rule
+          compared, are enough.
   preconditions:
     from: The readings must also be close enough together
     to: (Host requirements).

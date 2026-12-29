@@ -202,6 +202,7 @@ engine_step 'clock witness fixture run with pinned oce' python3 -m unittest tool
 engine_step 'replay witness fixtures run with pinned oce' python3 -m unittest tools.lint.tests.pinned_replay_witnesses -v
 engine_step 'oce verify fails a bundle that only Checked execution refuses' python3 -m unittest tools.lint.tests.pinned_checked_refusal -v
 engine_step 'two hosts of the counting rules replayed with pinned oce' python3 -m unittest tools.lint.tests.counting_rules_replay -v
+engine_step 'two hosts of the other sampled rules replayed with pinned oce' python3 -m unittest tools.lint.tests.sampled_rules_replay -v
 engine_step 'data package tests' cargo test --locked
 engine_step 'data package ships exactly its files (cargo package --list)' \
   python3 tools/lint/package.py --cargo

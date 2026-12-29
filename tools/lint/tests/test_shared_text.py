@@ -19,6 +19,10 @@ CLEANED = {"HP-0002", "TOWER-0003", "AHU-0004", "FCU-0001"}
 UNSET = {"TOWER-0003"}
 # Rules that count with Integers.OnCounter and whose card does not hold the text, with the reason.
 EXCEPTIONS: dict[str, str] = {}
+SAMPLED_SOURCE = "tools/shared-text/sampled-rules.yaml"
+SAMPLED = yaml.safe_load((registry.REPO / SAMPLED_SOURCE).read_text(encoding="utf-8"))["cards"]
+# Rules that sample their inputs and whose card does not say its frames yet (#534, step 4).
+NOT_YET = {"AHU-0023", "AHU-0024"}
 
 
 def card_path(repo: Path, fid: str) -> Path:
@@ -155,6 +159,48 @@ class SharedTextTests(unittest.TestCase):
             if "Integers.OnCounter" in path.read_text(encoding="utf-8")
         }
         self.assertEqual(counting, CARDS.keys() | EXCEPTIONS.keys())
+
+    def test_a_card_holds_the_texts_that_it_names_from_any_file(self):
+        shutil.copy(registry.REPO / SAMPLED_SOURCE, self.repo / SAMPLED_SOURCE)
+        for fid in SAMPLED:
+            path = card_path(self.repo, fid)
+            path.parent.mkdir(parents=True)
+            shutil.copy(card_path(registry.REPO, fid), path)
+        self.assertEqual(shared_text.findings(self.repo), [])
+        self.edit(self.repo / SOURCE, "for every rule\n          compared, are enough.", "are enough.")
+        self.edit(self.repo / SOURCE, "to: for every rule compared, are enough.", "to: are enough.")
+        self.assertEqual(
+            shared_text.findings(self.repo),
+            [f"{fid}: text 'zero' differs from counting-rules.yaml" for fid in CARDS]
+            + [f"{fid}: text 'zero' differs from sampled-rules.yaml" for fid in SAMPLED],
+        )
+
+    def test_every_rule_with_a_sampled_block_says_its_frames(self):
+        sampled = {
+            path.parent.name
+            for path in registry.REPO.glob("faults/*/*/graph.oce")
+            if "samplePeriod" in path.read_text(encoding="utf-8")
+        }
+        self.assertEqual(sampled, CARDS.keys() | SAMPLED.keys() | NOT_YET)
+
+    def test_the_frames_of_a_sampled_rule_are_those_of_its_graph(self):
+        for fid, values in SAMPLED.items():
+            with self.subTest(fid):
+                card = card_path(registry.REPO, fid)
+                graph = card.with_name("graph.oce").read_text("utf-8")
+                [(kind, step)] = set(
+                    re.findall(r"CDL\.Discrete\.(\w+)\(samplePeriod = ([\d.]+)\)", graph)
+                )
+                self.assertEqual(values["step"], float(step))
+                front = yaml.safe_load(card.read_text("utf-8").split("---\n")[1])
+                param = front["params"][values["param"]]
+                self.assertEqual(param["default"], values["step"])
+                self.assertIn(".samplePeriod", str(param["cxf"]))
+                # A held reference needs a frame for each reading. A unit delay does not bear one.
+                frames = {"Sampler": "clock", "UnitDelay": "instants"}[kind]
+                self.assertEqual(values["texts"][:2], [frames, "zero"])
+                stops = "last settled values from before the stop" in front["preconditions"]
+                self.assertEqual("stop" in values["texts"], stops)
 
 
 if __name__ == "__main__":

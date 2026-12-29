@@ -5,8 +5,9 @@
     python3 tools/lint/shared_text.py --write    # fill the cards from the source
 
 Each `tools/shared-text/*.yaml` holds texts with `{name}` in place of a value, and the values of every
-card that carries them. A card holds the full text, because a host reads the card alone. After `--write`,
-bring the digests up to date with `python3 tools/update_digests.py --write`.
+card that carries them. A card holds the texts of its file, or those that it names in `texts`, from any
+of the files. It holds the full text, because a host reads the card alone. After `--write`, bring the
+digests up to date with `python3 tools/update_digests.py --write`.
 """
 
 import re
@@ -50,15 +51,20 @@ def render(text: dict, values: dict) -> str:
 
 def findings(repo: Path, write: bool = False) -> list[str]:
     failures = []
-    for source in sorted(repo.glob("tools/shared-text/*.yaml")):
-        shared = yaml.safe_load(source.read_text(encoding="utf-8"))
+    sources = {
+        source: yaml.safe_load(source.read_text(encoding="utf-8"))
+        for source in sorted(repo.glob("tools/shared-text/*.yaml"))
+    }
+    texts = {name: text for shared in sources.values() for name, text in shared["texts"].items()}
+    for source, shared in sources.items():
         for fid, values in shared["cards"].items():
             path = repo / "faults" / fid.split("-")[0].lower() / fid / "card.md"
             if not path.is_file():
                 failures.append(f"{source.name}: {fid} has no card")
                 continue
             before = card = path.read_text(encoding="utf-8")
-            for name, text in shared["texts"].items():
+            for name in values.get("texts", shared["texts"]):
+                text = texts[name]
                 want = render(text, values)
                 first, last = (re.escape(text[end]).replace(r"\ ", r"\s+") for end in ("from", "to"))
                 held = re.findall(f"{first}.*?{last}", card, re.DOTALL)

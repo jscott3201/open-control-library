@@ -36,6 +36,23 @@ HOUR = 3600
 RUNS = 50
 
 
+def replay(graph: Path, inputs: list[str], rows: list[tuple]) -> tuple[list, dict[str, list]]:
+    """The times and the outputs of the graph. Each row is a time and the values of the inputs."""
+    lines = [",".join(["time", *inputs])]
+    lines += [",".join(str(value).lower() for value in row) for row in rows]
+    done = subprocess.run(
+        [OCE, "replay", graph, "-", "--render", "never"],
+        input="\n".join(lines) + "\n",
+        capture_output=True,
+        text=True,
+    )
+    if done.returncode:
+        raise AssertionError(f"{graph}: {done.stdout[:600]}{done.stderr[:600]}")
+    trace = json.loads(done.stdout)["trace"]
+    outputs = {o["path"].rsplit(".", 1)[1]: o["values"] for o in trace["outputs"]}
+    return trace["times"], outputs
+
+
 class Rule:
     def __init__(self, fid: str, values: dict):
         self.fid, self.step, self.delay = fid, values["step"], values["delay"]
@@ -57,25 +74,13 @@ class Rule:
 
     def run(self, frames: list[tuple]) -> list[tuple]:
         """(time, verdict) of each frame."""
-        lines = [",".join(["time", self.status, *self.others])]
-        for time, value in frames:
-            value = str(value).lower()
-            lines.append(",".join([str(time), value, *map(str, self.others.values())]))
-        done = subprocess.run(
-            [OCE, "replay", self.graph, "-", "--render", "never"],
-            input="\n".join(lines) + "\n",
-            capture_output=True,
-            text=True,
-        )
-        if done.returncode:
-            raise AssertionError(f"{self.fid}: {done.stdout[:600]}{done.stderr[:600]}")
-        trace = json.loads(done.stdout)["trace"]
-        out = {o["path"].rsplit(".", 1)[1]: o["values"] for o in trace["outputs"]}
+        rows = [(time, value, *self.others.values()) for time, value in frames]
+        times, out = replay(self.graph, [self.status, *self.others], rows)
         verdicts = [
             ("alarm" if fault else "quiet") if valid else "NO_EVAL"
             for fault, valid in zip(out["yFault"], out["yWindowValid"], strict=True)
         ]
-        return list(zip(trace["times"], verdicts, strict=True))
+        return list(zip(times, verdicts, strict=True))
 
 
 RULES = {
