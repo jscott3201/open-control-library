@@ -16,7 +16,7 @@ from tools.lint.tests.binding_literals import (
 from tools.lint.tests.binding_requests import REQUESTS, domain, request
 
 # The frozen bytes, with their empty `provided` table.
-REQUESTS_SHA256 = "09d6326022714f84b11b2626ee2da7f062ef4a2b55825d540127a993966f1be3"
+REQUESTS_SHA256 = "9c4cbefb769fc91b8e681b1375145d07698db6eb1843ea95d208906402f7637c"
 
 
 def check_requests(requests):

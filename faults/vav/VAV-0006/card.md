@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §10, VAV-0006"
   - "Torabi et al. 2022"
@@ -64,7 +64,7 @@ energy_impact:
   runtime_estimation: "waste_kw = rht_vlv_cmd/100 × vav_rht_capacity_kw (reheat at minimum flow during cooling season)"
 emissions:
   scope: "1"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:5329f5159450d052a59eb87d58f888e833dc0e4b34b3de60fd649d0a422e5de5"
   engine_version: "0.14.0"
@@ -125,19 +125,20 @@ after a restart.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. The waste is on the wire:
-`waste_kw = rht_vlv_cmd/100 × vav_rht_capacity_kw` for every hour the condition
-holds, with no counterfactual to model — and the cooling energy spent making the
-air it undoes is waste on top. The reference gives 5–20% of zone thermal energy
-and PNNL-25985 maps the fix to EEM-15 (VAV minimum flow reduction) and EEM-16.
-Cooling-dominant by climate, though the multiplier is what matters: a building
-runs dozens to hundreds of these boxes, and EEM-15 is the highest-impact
-individual measure across all building types in the PNNL study at 5–16% of site
-energy, 7.7% nationally.
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION. The rule reads the valve command,
+not heat, so `waste_kw = rht_vlv_cmd/100 × vav_rht_capacity_kw` is an estimate: it
+takes the heat to follow the command in proportion, up to the coil's rated capacity.
+It counts every hour the condition holds, with no counterfactual to model — and the
+cooling energy spent making the air it undoes is waste on top. The reference gives
+5–20% of zone thermal energy and PNNL-25985 maps the fix to EEM-15 (VAV minimum flow
+reduction) and EEM-16. Cooling-dominant by climate, though the multiplier is what
+matters: a building runs dozens to hundreds of these boxes, and EEM-15 is the
+highest-impact individual measure across all building types in the PNNL study at
+5–16% of site energy, 7.7% nationally.
 
 ## Emissions Impact
 
-Scope 1, DIRECT_EMISSIONS, HIGH confidence; typically 500–3,000 kg CO₂e/yr per
+Scope 1, PROXY_EMISSIONS, HIGH confidence; typically 500–3,000 kg CO₂e/yr per
 zone. The reference reports scope 1 because hot-water reheat is usually fed by a
 gas-fired boiler, so the waste is on-site combustion. Boxes with electric reheat
 coils, or hot water from a heat pump or district loop, move the same kilowatts
@@ -146,6 +147,11 @@ Avoided-emissions basis: marginal operating emissions rate (MOER).
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads a valve command, the outdoor temperature and the damper
+  position, so it now says PROXY_ESTIMATION and PROXY_EMISSIONS.
 - **`cooling_season` is implemented as the OAT comparison the reference puts in
   parentheses, not as a host-supplied season flag.** It is one comparison on a
   point the rule needs no help obtaining; consuming a host "cooling season"

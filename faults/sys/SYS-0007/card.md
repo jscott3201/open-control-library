@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0007 (pdf pp. 145-146) — equation, all three tunables, the four diagnoses, the whole impact profile, and the truncated notes line"
   - "The reference's own provenance line for that card: PNNL RetuningOpps Z01; ~20% prevalence (PNNL 151-building study)"
@@ -53,7 +53,7 @@ energy_impact:
   runtime_estimation: "waste_kw = rht_vlv_cmd/100 × vav_rht_capacity_kw, accumulated over the hours yFault holds; the cooling energy spent on the air the coil is undoing is waste on top and belongs to the air handler's own accounting"
 emissions:
   scope: "1"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:444035970400dabd1c29674280c400a835cab6f603feed962fda007939781e87"
   engine_version: "0.14.0"
@@ -121,19 +121,21 @@ The reference's four, in its order:
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT — the reference's profile.
-The waste term needs no counterfactual: `waste_kw = rht_vlv_cmd/100 ×
-vav_rht_capacity_kw` for every hour the condition holds, all of it pure loss
-because the heat is applied to air the plant just paid to cool. The reference
-puts it at 100% of reheat energy while active and up to 20% of the zone's annual
-energy, at ~20% prevalence across the PNNL 151-building study. Cooling-dominant
-by climate, but the multiplier is what matters: the defect is nearly always
-systemic, so the site number is the per-zone number times the count of zones
-sharing the sequence.
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION — the reference's profile except
+for the method (see Deviations). The waste term needs no counterfactual: `waste_kw =
+rht_vlv_cmd/100 × vav_rht_capacity_kw` for every hour the condition holds, all of it
+pure loss because the heat is applied to air the plant just paid to cool. It is an
+estimate all the same: the rule reads a valve command and the outdoor temperature,
+not heat, and the formula takes the heat to follow the command in proportion, up to
+the coil's rated capacity. The reference puts it at 100% of reheat energy while
+active and up to 20% of the zone's annual energy, at ~20% prevalence across the PNNL
+151-building study. Cooling-dominant by climate, but the multiplier is what matters:
+the defect is nearly always systemic, so the site number is the per-zone number
+times the count of zones sharing the sequence.
 
 ## Emissions Impact
 
-Scope 1, DIRECT_EMISSIONS, HIGH confidence; the reference gives 500-4,000 kg
+Scope 1, PROXY_EMISSIONS, HIGH confidence; the reference gives 500-4,000 kg
 CO₂e/yr for reheat waste during warm weather, on a static Scope 1 factor. That
 assumes hot-water reheat from a gas-fired boiler, the common case. Electric
 reheat, or hot water from a heat pump or district loop, moves the same kilowatts
@@ -142,6 +144,11 @@ should follow the actual heating source (the same caveat VAV-0006 carries).
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** The
+  reference rates the estimate DIRECT_MEASUREMENT. No point of this rule measures power
+  or heat: it reads a valve command and the outdoor temperature, so this card says
+  PROXY_ESTIMATION, and PROXY_EMISSIONS to match.
 - **`lockout_check_duration` and `AlarmDelay` are treated as one knob.** The
   reference's equation ends "sustained for `lockout_check_duration`" but its
   tunables table publishes three parameters, none named that, including
@@ -193,10 +200,10 @@ should follow the actual heating source (the same caveat VAV-0006 carries).
   document** — "Found in ~20% of buildings. In perimeter zones this is
   especially" — and is quoted below as far as the source runs. The perimeter-zone
   claim is not recoverable from the chapter text and has not been reconstructed.
-- Severity 3, `method: rule`, phase 2 and the whole impact profile are the
-  chapter card's, matching the provisional row in `faults/sys/README.md`; the
-  reference's §5.8.1 index carries no severity column, so the chapter card
-  governs.
+- Severity 3, `method: rule`, phase 2 and the impact profile, except for the
+  estimation and emissions methods, are the chapter card's, matching the provisional
+  row in `faults/sys/README.md`; the reference's §5.8.1 index carries no severity
+  column, so the chapter card governs.
 - Operating states and preconditions are declared in frontmatter for host
   enforcement rather than encoded in the block graph, per the library's design
   stance.

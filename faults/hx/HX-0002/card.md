@@ -11,7 +11,7 @@ method: rule
 severity: 2
 category: PROTECTIVE
 confidence: MEDIUM
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: QUALITATIVE_ONLY
 source:
   - "EnergyPlus 25.1 Input/Output Reference, HeatExchanger:FluidToFluid — generic four-port model and control modes request both connection flows when exchange operates: https://bigladdersoftware.com/epx/docs/25-1/input-output-reference/group-condenser-equipment.html#heatexchangerfluidtofluid"
   - "EnergyPlus 25.1 official PlantLoopChainHeating.idf and PlantLoopChainCooling.idf test models — separate supply/demand-side mass flows and operation status"
@@ -57,7 +57,7 @@ energy_impact:
   runtime_estimation: "Qualitative from this rule. Use measured pump/plant power and the lost validated heat-transfer expectation only after identifying which side and component failed."
 emissions:
   scope: "1+2"
-  method: QUALITATIVE_ONLY
+  method: QUALITATIVE_EMISSIONS
 verified:
   content_id: "oce:canon1:b01f4d801cd009e9013de707b4e3b343b1385b155a57cbe3d73861b1e1ad1c26"
   engine_version: "0.14.0"
@@ -106,7 +106,7 @@ The strict `LessThreshold` makes exactly the configured floor safe.
 
 ## Energy Impact
 
-PROTECTIVE with DIRECT_MEASUREMENT and MEDIUM confidence. Pumps and plant may
+PROTECTIVE with QUALITATIVE_ONLY and MEDIUM confidence. Pumps and plant may
 consume energy while the exchanger delivers little or no useful transfer, but
 this Boolean/flow signature cannot quantify the loss safely. In low-temperature
 or protective service, delivery/freeze/equipment consequences can outweigh
@@ -114,7 +114,7 @@ energy cost.
 
 ## Emissions Impact
 
-Scope 1+2, QUALITATIVE_ONLY. Quantify only after measuring the active plant and
+Scope 1+2, QUALITATIVE_EMISSIONS. Quantify only after measuring the active plant and
 pump energy plus any replacement heat source used during the incomplete path.
 
 ## Deviations

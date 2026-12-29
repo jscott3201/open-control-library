@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §9, AHU-0018"
   - "PNNL-27338 §2"
@@ -49,7 +49,7 @@ energy_impact:
   runtime_estimation: "waste_kw = metered fan power + active heating/cooling. Without a meter, ahu_fan_design_kw × (sf_speed/100)³ is only an estimate of the fan power: a cube of speed along a fixed system curve"
 emissions:
   scope: "1+2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:3aa067c16cfe1f8e81a8ab1b4e9c89c9e80681308d5d916968a5f17a26edc6d6"
   engine_version: "0.14.0"
@@ -104,9 +104,10 @@ would alarm 15 minutes later, which is why the preconditions leave planned runs 
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT. While active, the entire
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION. While active, the entire
 AHU draw is waste: the metered fan power plus the active heating or cooling
-(thermal penalty typically 1.5–3× the fan energy). Without a meter,
+(thermal penalty typically 1.5–3× the fan energy). The rule reads a fan status, the
+schedule and an override flag, so the host supplies both terms. Without a meter,
 `ahu_fan_design_kw × (sf_speed/100)³` is only an estimate of the fan power: a
 cube of speed along a fixed system curve. Savings range 3–16% of site energy
 (PNNL-25985 EEM-04 shortened
@@ -115,7 +116,7 @@ operating hours, not weather. Prevalence ~15%.
 
 ## Emissions Impact
 
-Scope 1 + 2, DIRECT_EMISSIONS, HIGH confidence; typical 3,000–20,000 kg
+Scope 1 + 2, PROXY_EMISSIONS, HIGH confidence; typical 3,000–20,000 kg
 CO₂e/yr (full AHU energy during unoccupied hours). After-hours waste lands in
 evening/overnight hours when the marginal grid generator is often coal or gas
 peaking — in solar-heavy regions the nighttime MOER can be 2–3× the midday
@@ -124,6 +125,11 @@ Avoided-emissions basis: MOER.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads a fan status, the schedule and an override flag, so it now
+  says PROXY_ESTIMATION and PROXY_EMISSIONS.
 - The reference's logic calls `in_occupied_schedule(current_time,
   occ_schedule)` — a schedule-evaluation function over a schedule object. Our
   rule consumes the host-evaluated boolean `occ_schedule` point instead;

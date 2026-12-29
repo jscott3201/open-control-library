@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §16, SYS-0004 (pdf pp. 141-142) — equation, AlarmDelay 15 min, severity 3 (warning), the four diagnoses, and the whole impact profile"
   - "The reference's own provenance line for that card: Mazzetto 2025"
@@ -45,7 +45,7 @@ energy_impact:
   runtime_estimation: "waste_kw = metered fan power + conditioning penalty. Without a meter, ef_rated_kw × (ef_speed/100)³ is only an estimate of the fan power: a cube of speed along a fixed system curve"
 emissions:
   scope: "2"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:524869bde1ab7565836bb4d5b3561038fceb6a796333333a12c4eea28878f4d6"
   engine_version: "0.14.0"
@@ -114,9 +114,11 @@ The reference's four, in its order:
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT — the reference's profile.
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION — the reference's profile except for
+the method (see Deviations).
 The waste is the metered fan power plus the conditioning penalty, the thermal
-cost of replacing what went out the roof. Without a meter,
+cost of replacing what went out the roof. The rule reads a fan status, the hours of use
+and an override flag, so the host supplies both terms. Without a meter,
 `ef_rated_kw × (ef_speed/100)³` is only an estimate of the fan power: a cube of
 speed along a fixed system curve. PNNL-25985
 puts EEM-07 at 0.5-3% of site energy, modest per fan and additive because
@@ -127,7 +129,7 @@ metre twice — once to heat it and once in perimeter complaints next morning.
 
 ## Emissions Impact
 
-Scope 2, DIRECT_EMISSIONS, HIGH confidence; the reference's range is 200-2,000
+Scope 2, PROXY_EMISSIONS, HIGH confidence; the reference's range is 200-2,000
 kg CO₂e/yr covering the fan plus the conditioning penalty. Avoided-emissions
 basis MOER (marginal) — the unoccupied schedule can include daylight hours, and
 marginal emissions depend on the region and actual operating hours. The conditioning half is Scope 1 wherever the makeup
@@ -136,6 +138,11 @@ air is heated by a fuel-fired plant; the reference assigns the whole card Scope
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** The
+  reference rates the estimate DIRECT_MEASUREMENT. No point of this rule measures power
+  or heat: it reads a fan status, the hours of use and an override flag, so this card
+  says PROXY_ESTIMATION, and PROXY_EMISSIONS to match.
 - **`occ_scheduled` replaces the reference's schedule-evaluation call.** The
   reference writes `NOT in_occupied_schedule(current_time, occ_schedule)`, a
   function over a calendar. The block graph has no clock, so the host evaluates

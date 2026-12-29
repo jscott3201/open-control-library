@@ -11,7 +11,7 @@ method: rule
 severity: 3
 category: CRITICAL_WASTE
 confidence: HIGH
-estimation_method: DIRECT_MEASUREMENT
+estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §12, FCU-0005"
   - "G36 §5.22.6 FC#5 (the chapter's cited source; clause text not available — see Deviations)"
@@ -56,7 +56,7 @@ energy_impact:
   runtime_estimation: "waste_kw = ((sat − rat) − dTSF) × fcu_airflow_m3s × 1.2 kg/m³ × 1.005 kJ/kg·K. The reference writes it as waste_kw = (leaving_temp − entering_temp) × fcu_airflow × cp_air; the air density and the subtraction of the fan's own rise are this card's, because the fan sits between the two sensors and none of its heat is the coil's doing. At the threshold the fan is 1.0 of a 3.0 °C measured rise, so crediting it to the coil would overstate the waste by half. Design airflow stands in — an FCU almost never has a measurement station — and in the cooling season the zone's cooling pays the same bill a second time"
 emissions:
   scope: "1"
-  method: DIRECT_EMISSIONS
+  method: PROXY_EMISSIONS
 verified:
   content_id: "oce:canon1:20653759abce3bbfab37372f13336bd7a60f33a2bc800a18f929891e722c3d3a"
   engine_version: "0.14.0"
@@ -135,11 +135,11 @@ own diagnosis order.
 
 ## Energy Impact
 
-CRITICAL_WASTE, HIGH confidence, DIRECT_MEASUREMENT, 3–10% of zone heating
+CRITICAL_WASTE, HIGH confidence, PROXY_ESTIMATION, 3–10% of zone heating
 energy, mapped by the reference to PNNL EEM-03 (fix leaking valves).
-DIRECT_MEASUREMENT is honest here: the two temperatures the rule reads *are* the
-measurement, and the runtime formula converts them to thermal power with one
-substitution — design airflow for measured, since an FCU has no flow station.
+The rule measures two air temperatures, not heat. The runtime formula turns their
+difference into thermal power with the design airflow, since an FCU almost never has a
+flow station, and with an allowance for the fan's own heat. That makes it an estimate.
 HIGH confidence because a sustained rise across a coil commanded shut has no
 benign explanation other than a sensor. Cooling-dominant per the chapter, and the
 reason also explains when the rule can see anything: heat leaking into a zone in
@@ -149,7 +149,7 @@ deep heating weather the same leak hides behind legitimate calls for heat.
 
 ## Emissions Impact
 
-Scope 1, DIRECT_EMISSIONS, HIGH confidence; typically 100–800 kg CO₂e/yr per unit
+Scope 1, PROXY_EMISSIONS, HIGH confidence; typically 100–800 kg CO₂e/yr per unit
 of parasitic heating, MOER basis. Scope 1 is the reference's assignment and it
 assumes a fuel-fired hot water plant; on a site whose hot water comes from an
 electric boiler or a heat pump the same leaked heat is Scope 2, and the cooling
@@ -159,6 +159,11 @@ nothing to attribute at all.
 
 ## Deviations
 
+- **The estimate is a proxy
+  ([#504](https://github.com/jscott3201/open-control-library/issues/504)).** This card
+  said DIRECT_MEASUREMENT and DIRECT_EMISSIONS before. No point of this rule measures
+  power or heat: it reads a valve command and two air temperatures, so it now says
+  PROXY_ESTIMATION and PROXY_EMISSIONS.
 - **`inactive_coil_threshold` is adopted, not transcribed.** The reference names
   the parameter and publishes no tunables line for this card. 3.0 °C uses G36
   §5.16.14's composition — root-sum-square of the two sensor errors plus a

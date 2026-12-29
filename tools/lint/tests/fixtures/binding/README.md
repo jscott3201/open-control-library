@@ -607,6 +607,13 @@ branch the `base` requests of these five rules moved, on `c` alone. The 5 envelo
 digest moved with them. Every other request is byte-identical, and so are all 165 answer bodies and
 the provided controls (the baseline answer digest is still `91f12e39`).
 
+For #504, which changes the estimation and emissions methods of 17 cards, 16 of them to a proxy and
+HX-0002 to qualitative, and corrects what PMP-0003 and AHU-0011 say about other cards, the script
+reproduced every committed lock on base `e52ba7a8`. On the branch the `base` requests of these 19
+rules moved, on `c` alone. Their 19 envelopes and the registry digest moved with them. Every other
+request is byte-identical, and so are all 165 answer bodies and the provided controls (the baseline
+answer digest is still `91f12e39`).
+
 ## Re-freezes
 
 A mapping review under
@@ -719,8 +726,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `09d6326022714f84b11b2626ee2da7f062ef4a2b55825d540127a993966f1be3` |
-| 165 private answer envelopes | `b1f787c0745874e71f95360ce760cf36a54c961fcd400676ccd06376b95a3597` |
+| 165 complete requests, as frozen | `9c4cbefb769fc91b8e681b1375145d07698db6eb1843ea95d208906402f7637c` |
+| 165 private answer envelopes | `31bfbb74102dbd4ed6bcfef608299a6bad0283c8d4ae1c6e0bc3e8a7739efd92` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 

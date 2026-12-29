@@ -144,10 +144,10 @@ cooling is doing free cooling's job: every kilowatt at the chiller buys a
 temperature drop the outdoor air had already made. The waste is real and
 continuous but not computable here — two temperatures carry no airflow, no coil
 load, and no counterfactual for the correct state. An upper bound is the
-cooling energy spent over the fault's duration; a host with airflow and coil
-data can substitute the direct measurement AHU-0017 uses. Cooling-dominant,
-and most common in shoulder seasons when outdoor air swings across the
-changeover point.
+cooling energy spent over the fault's duration; a host with the cooling valve
+command and the coil's design capacity can substitute AHU-0017's command-scaled
+estimate. Cooling-dominant, and most common in shoulder seasons when outdoor air
+swings across the changeover point.
 
 ## Emissions Impact
 
