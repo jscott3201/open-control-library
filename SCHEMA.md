@@ -676,7 +676,7 @@ symbols to them explicitly.
 | C-13 | `params.<name>` holds no key but the seven the table names. Where it has a `min` or a `max`, each is a finite number, `default` is a finite number, `min <= default <= max`, and `range_basis` is a string that is not empty. Without either limit there is no `range_basis`. | `tools/lint/fault_bundle.py`; that `range_basis` is one sentence and names a source: `reader` |
 | C-14 | A parameter that sets or guards a divisor of the graph states a `min` above zero, with the two exceptions named above. | X-4 for each `min` a card states; that no divisor is missed: `reader` |
 | C-15 | A text that several cards share is, on each of them, the text of its source in `tools/shared-text/` with the values of that card. | `tools/lint/shared_text.py`, through `tools/lint/registry.py` |
-| C-16 | Each reference to a step of a playbook names the playbook, the number and the title of the step, and an item with its first words, in the form below. The playbook has that step under that number and title, and an item under that number that begins with those words. The other forms listed below are refused. | `tools/lint/playbook_steps.py`, through `tools/lint/registry.py`, for every Markdown file under `faults/` and `routines/`; that the step is about what the card says: `reader` |
+| C-16 | Each reference to a step of a playbook names the playbook, the number and the title of the step, and an item with its first words, in the form below. The playbook has that step under that number and title, and an item under that number that begins with those words. An item number stands once in a step, and none is left out. A section that is no step is cited by its title. The other forms listed below are refused. | `tools/lint/playbook_steps.py`, through `tools/lint/registry.py`, for every Markdown file under `faults/`, `routines/` and `playbooks/`, and for the short forms of `vectors.json`; that the step is about what the card says: `reader` |
 
 ### Prose
 
@@ -716,7 +716,8 @@ Step 2D "Performance degradation" of the [cooling-tower-performance](…) playbo
 - An item is quoted from its first word, with enough words that no other item of the step begins with
   them: three or more, or all of the words in bold with which it begins. Backticks, bold
   and italic marks may be left out. `item 2.1` is entry 1 of the
-  list below item 2. More items follow with a comma or "and", each with its words.
+  list below item 2, and `item 2.1.3` entry 3 of the list below that. More items follow with a comma or
+  "and", each with the word "item", its number and its words.
 - The playbook is the one named right after the reference with "of", "in" or "from", or else the last
   one named before it in the same paragraph or list entry: by a link, by its path, by its slug in
   backticks, or by its slug before the word "playbook". Only "the" may stand between "of" and the
@@ -734,11 +735,36 @@ Step 2D "Performance degradation" of the [cooling-tower-performance](…) playbo
 - A step of another document stands right after its section, in the same sentence (`§2.6.3 step 3`), or
   after the word "original" (`original Step 1.3`, for the numbers of the reference's own playbooks). The
   check counts these and does not look them up.
+- A section of a playbook that is no step is cited by its whole title, without the rule ids at its end,
+  right after the playbook and a comma: `economizer-failure`, "Too much outdoor air". Any quotation in
+  that place is read as such a title.
+
+**Inside a playbook** the form is the same, and a reference that names no playbook means the playbook it
+stands in. Another playbook is a link (`[low-delta-t](low-delta-t.md)`) right before the reference, or
+right after it with "of", "in" or "from". When the paragraph names another playbook in any other place
+before the reference, or in the rest of its sentence, write "of this playbook" or "of this guide" after
+the reference. The same holds when it names one in words ("the Missing Reset playbook"), also after "this
+guide" earlier in the paragraph, and for a paragraph that says "playbook" or "guide" in another sense. A
+reference to another playbook is refused only when the rest of its sentence names one in words.
+
+**In `vectors.json`** the receipt covers the whole text of the file (`spec_id`, V-4), so a description keeps a
+short form: `playbook step 2.1`, or `playbook Step 3, COP item 1` for entry 1 below the item of Step 3
+whose words in bold begin with "COP". It means the one playbook that the card binds. `VECTOR_WORDS` in
+`tools/lint/playbook_steps.py` holds the title of the step and the first words of the item for each of
+them, and the check looks up the number and compares both. A new reference needs its entry there, and an
+entry without its reference or its file is refused. So are these: another number after "step", "item" or
+"entry"; a second number joined to the first ("2.1 and 2.9", "2.1-9", "2.1(b)"); a number up to ten in words
+after "step" or "item"; "step", "item" or "entry" after "playbook" or "guide" in a sentence, and before "of"
+or "in" and the playbook ("the last entry of the playbook").
 
 The check refuses these other forms of a reference:
 
 - "step" or "item" with a number and no title or words (`Step 2`, `step 2.1`, `Step No 2`, `items 2–3`,
   `step number two`, `2nd step`, `step two`), also where the number begins the next line;
+- a second number joined to a reference without the word "item" or "Step" (`item 2 "…" and 9`, `to 9`,
+  `or 9`), unless it has a unit;
+- a reference or one of these forms in the text of a link to a playbook (`[Step 9](missing-reset.md)`):
+  write it beside the link;
 - a playbook with a dotted number (`missing-reset 2.1`, with the slug in backticks);
 - the steps of a playbook without a number ("the playbook's on-site steps", "a step of that guide");
 - after a reference in the same paragraph, a step, item or entry in words ("its second entry",
@@ -756,15 +782,18 @@ So some prose that means no step of a playbook is refused too. Write it another 
 It does not see everything. These pass, and a reader has to check them:
 
 - a change of the rest of an item after the words quoted, and of any item of a step cited whole;
-- an item that moved to the same number in another numbered list of its step;
 - a pointer in other words ("branch E", "section D", "the playbook's remote fix"), a number in
   parentheses (`step (2.3)`), and "its second entry" before the first reference of a
   paragraph or in a paragraph without one;
 - a step called "original" or placed after a section (`§2.6.3 step 3`) that is a playbook's after all;
-- the title of a section that is no step, a reference inside a playbook, and the descriptions in
-  `vectors.json`.
+- the title of a section that does not stand right after its playbook and a comma;
+- a number with a unit that means a step after all ("Step 2 K");
+- in `vectors.json`, "steps" with a number and no playbook in its sentence, because a signal "steps
+  20% to 80%", and a pointer without a number ("the playbook's multi-story warning");
+- a reference in another file, such as the text of a mutant or a witness.
 
-The lint prints how many references it checked. Compare the count when a card gains one.
+The lint prints how many references it checked: in the cards and other texts, inside the playbooks and in
+`vectors.json`. Compare the count when a text gains one.
 
 ## Diagrams: `diagram.svg`
 
@@ -1380,9 +1409,14 @@ for its members. Related cases and source notes belong outside the row.
 `tools/lint/catalog.py` checks both directions; the book links these IDs to their entries.
 
 A step is a heading `## Step <number> — <title>`, and a branch of it a heading
-`### <letter>. <title>`, which cards cite as `Step 2D`. Each number and letter stands once. Cards quote
+`### <letter>. <title>`, which cards cite as `Step 2D`. Each number and letter stands once. An item is an entry of a
+numbered list, written `1.` or `1)`, and its number stands once in its step or branch. The numbers run on
+from 1 with none left out, because a page counts them so, and the second list of a step goes on with the
+numbers of the first. A list that no text cites can stand below a bullet instead, with numbers of its own:
+an entry below a bullet has no number that a text could cite. Code, fenced or indented, and quotations hold
+no step and no item. Cards and playbooks quote
 these titles and the first words of the items, so a change of either is made in the playbook and in
-every card that cites it (C-16).
+every text that cites it (C-16).
 
 ## The data package
 

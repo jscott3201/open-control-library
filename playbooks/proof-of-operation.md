@@ -54,7 +54,8 @@ addenda x (§5.20.17.6) and y (§5.21.10.5), boiler prove in addendum y (§5.21.
    Never reset or bypass one only to clear this alarm. A commanded fan can start
    without warning, and draft can turn an idle one: a qualified person locks out the
    drive and secures the fan against turning before anyone enters the fan stack or
-   touches the drive. Branch A of
+   touches the drive. Step 2A "No fan proof or
+   unexpected fan operation" of
    [cooling-tower-performance](cooling-tower-performance.md) has the other checks, and
    says when to compare with TOWER-0003.
 8. FCU/FPB/RTU fans: inspect subtype sequence, condensate, freeze, smoke,
