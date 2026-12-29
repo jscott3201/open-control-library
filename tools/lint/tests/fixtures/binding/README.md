@@ -592,12 +592,13 @@ SYS-0008 and VAV-0002 changed in their text. The 15 envelopes and the registry d
 them. Every other request is byte-identical, and so are all 165 answer bodies and the provided
 controls (the baseline answer digest is still `91f12e39`).
 
-For #489, which quotes the title of each step of a playbook that a card cites, corrects the wrong ones
-and corrects what six cards say about their playbook, the script reproduced every committed lock on base `96c9e348`. On the branch the `base`
-requests of the 65 rules whose card changed moved, on `c` alone, and so did the 14 site scenarios on
-AHU-0031 and the two on VAV-0005, which cite their cards. The 81 envelopes and the registry digest
-moved with them. Every other request is byte-identical, and so are all 165 answer bodies and the
-provided controls (the baseline answer digest is still `91f12e39`).
+For #489, which quotes the title of each step of a playbook that a card cites, corrects the wrong
+ones and corrects what six cards say about their playbook, the script reproduced every committed
+lock on base `96c9e348`. On the branch the `base` requests of the 65 rules whose card changed moved,
+on `c` alone, and so did the 14 site scenarios on AHU-0031 and the two on VAV-0005, which cite their
+cards. The 81 envelopes and the registry digest moved with them. Every other request is
+byte-identical, and so are all 165 answer bodies and the provided controls (the baseline answer
+digest is still `91f12e39`).
 
 ## Re-freezes
 
