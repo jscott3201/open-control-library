@@ -193,17 +193,26 @@ the chillers in percent of the loop's design load. The design load is the `Desig
 Capacity [W]` of the `PlantLoop` in `eplusout.eio`, from the sizing calculation of the
 same run. It is not the installed capacity, which can be larger or smaller.
 `Chiller Part Load Ratio` is no substitute: EnergyPlus divides the output of one
-chiller by the capacity available at the present temperatures. Where the output of
-a chiller is not known, a sample at which it runs counts as load 0, so NO_EVAL.
+chiller by the capacity available at the present temperatures.
 
-The harness ends with the reason when the loop has no single design load above 0,
-when a cooling rate is missing or not a number from 0 up, and when the chillers it
-reads are not exactly the equipment on the supply branches of the loop. So it refuses
-a model with two chilled water loops, or with another cooling source on the loop,
-for every plant rule.
+The load is never estimated: where the output of a chiller is not known, the harness
+refuses the run. It ends with the reason when
+
+- the sizing results have no design load above 0 for the loop, have two, or end inside
+  that line;
+- a cooling rate is missing or not a number from 0 up (above -1 W counts as 0);
+- a row of the output is not as long as its header;
+- the load is above 300% of the design load, which only a wrong rate or a wrong design
+  load gives: a full set of spare chillers at 120% of their capacity makes 240%;
+- the chillers it reads are not, by type and name, exactly the equipment on the supply
+  branches of the loop. So it refuses a model with two chilled water loops, or with
+  another cooling source on the loop.
+
+Each of these ends the run for every plant rule, not only for CHW-0004.
 
 The replay leaves `design_delta_t` at the shipped 5.6 °C, and reads the temperatures
-of the loop that holds the chillers, also where a secondary loop serves the coils.
+of the loop that holds the chillers, also where a secondary loop serves the coils. The
+printed line of CHW-0004 has the lowest delta-T in its windows.
 `evidence/CHW-0004/simulation-fpr.sh` works out the result that the card quotes.
 
 ### Rules per machine

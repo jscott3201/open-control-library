@@ -21,7 +21,7 @@ set -euo pipefail
 
 july=(
   "CoolSys1_Supply: design cooling load 2102261 W from the sizing results"
-  "  CHW-0004: 11 loaded window(s), 2315 evaluated tick(s)"
+  "  CHW-0004: 11 loaded window(s), 2315 evaluated tick(s), lowest delta-T 3.97 K"
   "CHW-0004: PASS"
 )
 january=(
