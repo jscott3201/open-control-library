@@ -96,7 +96,10 @@ replacement procedures.
    dropped (valve mostly closed when the zone is comfortable).
 2. Faults should clear within 24 hours. VAV-0003 clears on the correction in
    Step 2 "Remote fix", item 2 "If the reheat valve is commanded open", not on a lower
-   minimum.
+   minimum. While reheat is active, VAV-0001 goes on alarming on a box whose minimum
+   stays above 1.5 times the ventilation figure for one of the needs in Step 2 "Remote
+   fix", item 1 "Reduce the minimum airflow setpoint": do not lower it further to clear
+   the alarm.
 3. If more than 50% of boxes were affected, the air-handler-level fault (SAT
    setpoint too low) should also improve or resolve.
 4. At 5–16% of site energy, this fix alone often pays for the entire FDD

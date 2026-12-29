@@ -22,7 +22,7 @@ suppressed_by: []
 related: [FCU-0004, FCU-0005]
 playbooks: [simultaneous-hc, fcu-faults]
 operating_states: "normal automatic FCU heating or cooling when simultaneous cooling-plus-reheat is not an intended humidity-control sequence"
-preconditions: "htg_vlv_cmd and clg_vlv_cmd must be physical 0-100% valve commands for heating and cooling coils on the same FCU, with known scaling and fail positions. Exclude valve exercise, freeze protection, and intentional dehumidification/cooling-plus-reheat. A commissioning test is left out where the people who run it log it; a missing log does not block the rule. If simultaneous conditioning is a designed mode, provide a host mode gate or do not instantiate this rule. Inputs must be fresh and aligned; other unmet obligations are NO_EVAL, not healthy."
+preconditions: "htg_vlv_cmd and clg_vlv_cmd must be physical 0-100% valve commands for heating and cooling coils on the same FCU, with known scaling and fail positions. Exclude valve exercise, freeze protection, and intentional dehumidification/cooling-plus-reheat. A commissioning test is left out where the people who run it log it; a missing log does not block the rule. If simultaneous conditioning is a designed mode, provide a host mode gate or do not instantiate this rule. Inputs must be fresh and aligned; unmet obligations are NO_EVAL, not healthy."
 points:
   - Valve_Position_Command__Heating_Valve
   - Valve_Position_Command__Cooling_Valve
@@ -104,8 +104,8 @@ Simultaneous commands can add and remove heat at the same terminal, increasing
 plant and fan energy. Commands alone do not prove valve position, water flow,
 or thermal transfer, so this card makes no portable savings claim.
 
-Confidence is MEDIUM because a commissioning test that nobody logged opens both valves on
-a healthy unit, and the rule judges it: a missing log does not block the rule
+Confidence is MEDIUM because a commissioning test that nobody logged can hold both valves
+open on a healthy unit, and the rule judges it: a missing log does not block the rule
 (preconditions). So ask whether a test was running before a repair is ordered.
 
 ## Emissions Impact

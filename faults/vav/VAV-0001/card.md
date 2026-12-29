@@ -137,8 +137,8 @@ fan share runs whenever the box does.
 
 Confidence is MEDIUM because a healthy box can give the alarm.
 `ventilation_requirement` counts the air for ventilation only. The minimum may rightly
-lie above the limit for the lowest airflow that the box can measure, for the zone's
-heating load or for exhaust make-up (diagnosis 4).
+lie above the rule's limit, for the lowest airflow that the box can measure, for the
+zone's heating load or for exhaust make-up (diagnosis 4).
 
 ## Emissions Impact
 
@@ -216,8 +216,11 @@ fleet-average reheat command exceeds 50%.
 The remote fix is Step 2 "Remote fix", item 1 "Reduce the minimum airflow setpoint", of
 the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook: reduce
 the minimum to the lowest primary airflow the zone needs for ventilation, but not below
-the lowest airflow that the box can measure, what the heating load needs or the make-up
-air. Review the heating maximum on dual-maximum boxes at the same time. Clearing this fault should also
+the lowest airflow that the box can measure, what the heating load needs (on a
+dual-maximum box the heating maximum covers that, not the minimum) or the make-up air.
+Review the heating maximum on dual-maximum boxes at the same time. Where one of these
+needs keeps the minimum above the rule's limit, the alarm stays while reheat is active:
+do not lower the minimum further to clear it. Clearing this fault should also
 quiet VAV-0006 on the same box, since an oversized minimum is its diagnosis 1; it will
 not quiet VAV-0003, which reports a valve commanded open with the zone already warmer
 than its heating setpoint asks for.

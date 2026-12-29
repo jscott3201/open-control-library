@@ -118,8 +118,8 @@ ahu_clg_capacity_kw`. It takes the heat of each coil to follow its command in
 proportion. Savings range 10–30% of AHU thermal energy (PNNL-27338,
 EEM-38). Present in the majority of buildings; wastes energy in all seasons.
 
-Confidence is MEDIUM because a commissioning test that nobody logged opens both valves on
-a healthy unit, and the rule judges it: a missing log does not block the rule
+Confidence is MEDIUM because a commissioning test that nobody logged can hold both valves
+open on a healthy unit, and the rule judges it: a missing log does not block the rule
 (preconditions). So ask whether a test was running before a repair is ordered.
 
 ## Emissions Impact

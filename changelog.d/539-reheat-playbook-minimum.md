@@ -1,6 +1,6 @@
 ---
 section: Fixed
 ---
-- The `vav-min-flow-reheat` playbook checks the lowest airflow the box can measure, the heating load
-  and the make-up air before the minimum is lowered. It lowered it to the ventilation figure alone.
-  VAV-0006 quotes the step as it is now (#539).
+- The `vav-min-flow-reheat` playbook checks the lowest measurable airflow, the heating load and the
+  make-up air first. Before, it lowered the minimum to the ventilation figure alone, and VAV-0006
+  quoted that. `simultaneous-hc` no longer calls a mode transition NO_EVAL for FCU-0007 (#539).
