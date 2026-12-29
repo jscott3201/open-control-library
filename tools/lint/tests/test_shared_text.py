@@ -132,11 +132,13 @@ class SharedTextTests(unittest.TestCase):
                     continue
                 name = CARDS[fid]["limit_param"]
                 self.assertIn(f"more than `{name}` off-to-on changes", " ".join(text.split()))
+                front = yaml.safe_load(text.split("---\n")[1])
+                self.assertIn(f"more than {name} off-to-on changes", front["preconditions"])
                 graph = card_path(registry.REPO, fid).with_name("graph.oce").read_text("utf-8")
                 [(block, limit)] = re.findall(
                     r"block (\w+) = CDL\.Integers\.GreaterThreshold\(t = (\d+)\)", graph
                 )
-                param = yaml.safe_load(text.split("---\n")[1])["params"][name]
+                param = front["params"][name]
                 self.assertEqual((param["cxf"], param["default"]), (f"{block}.t", int(limit)))
 
     def test_only_a_card_without_a_starting_set_time_says_that_nothing_is_cleaned(self):

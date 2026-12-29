@@ -114,11 +114,13 @@ commissioning or site/OEM values as stated on each card.
    until the site enters a set time, so a contact that drops out for a moment
    counts as a start. Look at the proof with readings a few seconds apart before
    you change anything. Where the site has entered a set time, look at the
-   number of dropouts that the host took out and at its notice, which says that
-   the count would be above the limit without the cleaning. Both can come from
-   the contact, or from a trip after which the fan starts again within that
-   time. A low number does not rule flicker out. Where every gap between polled
-   readings is longer than half that time, the host takes nothing out.
+   number of dropouts that the host took out and at the notices that it showed
+   before the alarm. Both can come from the contact, or from a trip after which
+   the fan starts again within that time. A notice without an alarm means that
+   without the cleaning the count would be above the limit, so check the contact
+   and the trip log in the same way. A low number does not rule flicker out.
+   Where every gap between polled readings is longer than half that time, the
+   host takes nothing out.
 2. Review leaving-water deadband, cell-stage sequence, and minimum on/off times.
    A fan that chases a setpoint it cannot reach stays on. It does not cycle.
 3. If sequence corrections do not resolve it, inspect VFD/starter, overload,

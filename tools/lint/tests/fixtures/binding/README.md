@@ -734,8 +734,8 @@ hashes before parsing and rejects changed output before writing bytes.
 | Brick 1.5.0 `Brick.ttl` | `f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9` |
 | OCO 0.1.0 `brick-extension.nt` | `7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7` |
 | Equipment index, 49,390 bytes, 442 explicit edges, 369 distinct children | `4c862d90558179af2cd6eb06cd6d9bb59ea7885bc4aab7301ca918e74c1ab7b4` |
-| 165 complete requests, as frozen | `9b193d58ea0f440e01ecccf050227ac2202cd60f9548f44e4837a216fb4b0333` |
-| 165 private answer envelopes | `b93c8bd20976e83f5815a5ee0c2088990afdada887eee9bb05433da53f3d42de` |
+| 165 complete requests, as frozen | `63339673ffa7b849dcf5cc20419ff6d117790488128bb7db269fa301a986b8ae` |
+| 165 private answer envelopes | `1cb80a6f37902a2f16a28b00d9b2c0a5957d6301c5239c3b4e81f12138351114` |
 | 42 provided controls | `8f249356a4c2ffe54fbfeccdb824bc1203256fd92878f3da0d2a28b8b92ea8f6` |
 | Their 42 answers | `5f4fb6aabb8aa541f5887559156fa1c8759e6845cf951d814fe4d571ee525ca0` |
 
