@@ -1065,10 +1065,14 @@ def receipt(**changes) -> dict:
     document = {
         "schema": "oce/receipt/v1",
         "kind": "vectors",
+        "content_id": "oce:canon1:0",
+        "engine_version": "0.14.0",
+        "spec_id": "spec:fnv1a128:0",
         "comparison": {"mode": "exact"},
         "passed": True,
         "body": {
             "status": "pass",
+            "clock": {"step_s": 30, "horizon_s": 60},
             "load_warnings_total": 0,
             "totals": {"scenarios": {"pass": 1}},
             "scenarios": [{"name": "a", "status": "pass", "failures": []}],
@@ -1131,7 +1135,13 @@ class Receipt(unittest.TestCase):
             **{
                 "body.status": "fail",
                 "body.scenarios.0": {"name": "a", "status": "fail", "failures": [failure]},
-                "body.mutants": {"status": "not_run", "total": 2, "caught": 0, "survived": 0},
+                "body.mutants": {
+                    "status": "not_run",
+                    "total": 2,
+                    "caught": 0,
+                    "survived": 0,
+                    "entries": [{"path": path, "status": "not_run"} for path in LISTED],
+                },
             },
         )
         self.assertEqual(

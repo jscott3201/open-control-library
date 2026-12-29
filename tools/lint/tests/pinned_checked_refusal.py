@@ -18,6 +18,7 @@ import unittest
 from pathlib import Path
 
 from tools.lint.fault_bundle import check_runs
+from tools.lint.vector_receipt import read_vector_receipt
 from tools.lint.verification_coverage import OCE, ROOT, emit_command, verify_command
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures/checked_refusal"
@@ -59,7 +60,7 @@ class CheckedRefusal(unittest.TestCase):
         with self.assertRaisesRegex(
             ValueError, f"the checked run of scenario '{REFUSED}' refused a frame .V-5"
         ):
-            check_runs(receipt, [CONTROL, REFUSED], clock)
+            check_runs(read_vector_receipt(receipt), [CONTROL, REFUSED], clock)
 
 
 if __name__ == "__main__":
