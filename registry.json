@@ -265,9 +265,9 @@
       "equipment": "ahu",
       "files": [
         {
-          "bytes": 38436,
+          "bytes": 45222,
           "path": "card.md",
-          "sha256": "ec2b606f9acaa7d34704904d233ed43679b879f110f371ec532f1ade08b947b7"
+          "sha256": "2ee17229899c060e1501f684a65380c51b15a08151c927e654d3ea83a192f355"
         },
         {
           "bytes": 9749,
@@ -4800,9 +4800,9 @@
       "equipment": "chw",
       "files": [
         {
-          "bytes": 29373,
+          "bytes": 35633,
           "path": "card.md",
-          "sha256": "3f911aed07ea5a15b444ae412c6cdaa985bebc067e8efb1a004e92bf5fc6024b"
+          "sha256": "68abf3398292dc4d9557e0767502391c912b9bea0d413c0316836f674738b078"
         },
         {
           "bytes": 8767,
@@ -5318,9 +5318,9 @@
       "equipment": "fcu",
       "files": [
         {
-          "bytes": 42760,
+          "bytes": 49546,
           "path": "card.md",
-          "sha256": "117cb5a9f79c6b5a4fc350b92866b68d744d764c6374410c7d9f14521d804cad"
+          "sha256": "fbddb76cd32d6119bebe25028632aa7fd4e3409dae5e691fa631a435d97b68cd"
         },
         {
           "bytes": 10210,
@@ -7130,9 +7130,9 @@
       "equipment": "hp",
       "files": [
         {
-          "bytes": 55428,
+          "bytes": 61662,
           "path": "card.md",
-          "sha256": "c09307d004d943f39b2fc6dcd7b7d6011c36481328a9068383bfb213062d91ca"
+          "sha256": "09c8b48afd63960513dbce209116dd9c6275d5c65c4992dd671e3e80300cb981"
         },
         {
           "bytes": 11385,
@@ -7741,9 +7741,9 @@
       "equipment": "hw",
       "files": [
         {
-          "bytes": 36911,
+          "bytes": 43171,
           "path": "card.md",
-          "sha256": "b8f04e068ce4f908342ecb4483d9ffb10bc6dc6a367517c751070851f56726b4"
+          "sha256": "844c6b00b6fd653126734fddcd0746d50f3b553ff8f23a195ac455fe2d9f5efa"
         },
         {
           "bytes": 9430,
@@ -9445,9 +9445,9 @@
       "equipment": "pmp",
       "files": [
         {
-          "bytes": 29508,
+          "bytes": 35768,
           "path": "card.md",
-          "sha256": "5adfceacef5dd8b4ed832c76d1a9c9ff7a47078e105dc880d4622e8383ca0275"
+          "sha256": "2ab1782784aa55952e7013a672ad85af18f4e196eedc60c08981eb1c6666b9fc"
         },
         {
           "bytes": 8764,
@@ -9704,9 +9704,9 @@
       "equipment": "rtu",
       "files": [
         {
-          "bytes": 35319,
+          "bytes": 41579,
           "path": "card.md",
-          "sha256": "ffa68c29bbfdd4ee6bea47550ea1cf9c65a4ec976e375566d2010952805dd4fe"
+          "sha256": "f7835ef8fd02dc6aa54b5c03acc911479e58fc8b257d0693aea903532909e7d0"
         },
         {
           "bytes": 9423,
@@ -11883,9 +11883,9 @@
       "equipment": "tower",
       "files": [
         {
-          "bytes": 51099,
+          "bytes": 57333,
           "path": "card.md",
-          "sha256": "e4fbd7cb17562a7d3eac2cd3c942631150fd97aef0dbe07796b95c6baac41ad8"
+          "sha256": "2bf69d4879af88f07332d36e0048217351c5424b8ba2caddb698c066a1e68764"
         },
         {
           "bytes": 9431,

@@ -42,12 +42,12 @@ texts:
             holds only while the host confirms that the subscription works. For this it reads the
             value again at a regular interval, no longer than the limit on that gap which the
             verdict needs. A confirmed reading is a notification, or a re-read that shows the held
-            value. If a re-read differs from the held value, a change was lost at an unknown time,
-            and the time since the last confirmed reading is a gap between two readings. A re-read
-            without an answer confirms nothing. The subscription must report every change, with no
-            minimum interval that swallows one. Otherwise each notification and each re-read is one
-            reading, like a polled one. A state that is shorter than the device's own scan stays
-            invisible in every case.
+            value. If a re-read differs from the held value and no notification explains it (below),
+            a change was lost at an unknown time, and the time since the last confirmed reading is a
+            gap between two readings. A re-read without an answer confirms nothing. The subscription
+            must report every change, with no minimum interval that swallows one. Otherwise each
+            notification and each re-read is one reading, like a polled one. A state that is shorter
+            than the device's own scan stays invisible in every case.
         - >-
             At a start, where the value arrives only on a change, the host subscribes first and
             reads the value afterwards, so that no change is lost between the two. That read is the
@@ -56,36 +56,84 @@ texts:
             same or a later time counts after that read, also when it arrives before the answer.
             Where the device gives the answer of a read no time, and a notification arrived after
             the host asked, the notification stands, because the answer can be the older value. If
-            the host's stamp for that answer is later than the notification, the answer takes the
-            time of the earliest such notification and comes before it. After a re-read without an
-            answer the held value counts as read only up to the last confirmed reading. The gap runs
-            from there, and not from that re-read, to the next reading. The time of such a re-read
-            is the time at which the host asked. A re-read whose answer arrives longer than the
-            delivery delay (below) after the time that the answer carries is treated like one
-            without an answer. A re-read without an answer that has the same time as a notification
-            acts on the value before the notification, whichever of the two arrived first. A
-            notification that arrives longer than the delivery delay after its own time is not used.
-            It is a lost change, so the time since the last confirmed reading is a gap. The value
-            that the host held at the time of that notification is known to be old. It does not
-            count as read after the last confirmed reading, until the host has read the value again,
-            which it does at once. A notification that repeats the held value counts as one more
-            reading. It can mean a lost change, and it is also what a device sends when a
+            the host's stamp for that answer is not earlier than such notifications, the answer
+            takes the time of the first of them that reports the same value, and comes before it. If
+            none of them reports its value, it takes the time of the first of them all. It is then a
+            sign of a lost change, unless it shows the value held before them or a later
+            notification explains it (below). Where a notification with a time before the question
+            arrives after it, such an answer goes before that notification too, unless a later one
+            reports its value. Where it goes before that notification, the value of the notification
+            stands until the next re-read, also where the answer is the newer one. After a re-read
+            without an answer the held value counts as read only up to the last confirmed reading.
+            The gap runs from there, and not from that re-read, to the next reading. The time of
+            such a re-read is the time at which the host asked. A re-read whose answer arrives
+            longer than the delivery delay (below) after the time that the answer carries is treated
+            like one without an answer. Where the device also sends the value to the host on a
+            change, the delay of an answer without a time of its own runs from the time at which the
+            host asked, for the first read too. For a value that the host only polls, the host's
+            stamp is the time of the reading. A re-read without an answer that has the same time as
+            a notification acts on the value before the notification, whichever of the two arrived
+            first. A notification that arrives longer than the delivery delay after its own time is
+            not used. It is a lost change, so the time since the last confirmed reading is a gap.
+            The value that the host held at the time of that notification is known to be old. It
+            does not count as read after the last confirmed reading, until the host has read the
+            value again, which it does at once. A notification that repeats the held value counts as
+            one more reading. It can mean a lost change, and it is also what a device sends when a
             subscription is renewed. The host counts such notifications and shows the number.
         - >-
             Of two readings with the same time, the one that arrived later stands. A read and a
             notification with the same time are the exception: the host takes the read first and
             then the notification, whichever of the two arrived first, because the notification
             reports a change. A read that shows what such a notification reports is no sign of a
-            lost change. The host counts the readings that it replaced in these ways. Two changes
-            with one time stamp can hide a whole dropout or a whole state. The host then does not
-            see it
+            lost change: the notification explains the answer. A later notification that reports
+            what the read shows explains the answer too. For an answer with a time of its own, the
+            notification only has to be later than that time; for one without, it must have arrived
+            after the host asked. In both cases it arrives no later than the delivery delay after
+            the time of the answer (the host's stamp, where the answer has no time). A notification
+            explains an answer only if no notification that reports the value held before the answer
+            lies between the two, also one that arrived too late to be used. A newer re-read that
+            shows the value held before the answer, and lies between the two, blocks the explanation
+            too, unless a notification of that value that is used comes after the one that explains
+            the answer, and no later than the delivery delay after that re-read (from the host's
+            stamp, where it has no time). A re-read is newer if its own time is later than that of
+            the answer, or if the host asked it after the answer arrived. Whether it blocks, the
+            host knows when the delay after that re-read is over. An answer without a time lies
+            where the host put it (above). Where a notification explains the answer, the old value
+            counts as read up to where the answer lies, the answer is the reading that shows the
+            change, and the notification is one more reading. Where none does, the answer is a sign
+            of a lost change. A live host knows that only when the delivery delay after the answer
+            is over, and does not call the answer a lost change before. The host counts the readings
+            that it replaced in these ways. Two changes with one time stamp can hide a whole dropout
+            or a whole state. The host then does not see it
         - cleaned: ", and the count of dropouts does not hold it"
+        - "."
+        - flag: >-
+            Where the notification of a stop is lost and another one with the same value comes
+            within the delivery delay after the answer, a real stop can go as a dropout, and an
+            alarm can be missed. Keep the delivery delay as short as the site allows.
+        - mode: >-
+            Where the notification of a change is lost and another one with the same value comes
+            within the delivery delay after the answer, a real state can go as a dropout, and an
+            alarm can be missed. Keep the delivery delay as short as the site allows.
+        - raw: >-
+            Where the notification of a stop is lost and another one with the same value comes
+            within the delivery delay after the answer, the host does not see that a change was
+            lost, and an alarm can be missed. Keep the delivery delay as short as the site allows.
+        - mode: >-
+            An answer can overtake two changes of the mode: it shows 5, and the notifications of 4
+            and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can
+            then alarm, and with a longer set time the 4 can go as a dropout, so the count of
+            changes can be low.
         - >-
-            . The site enters the longest delivery delay, from the time of a reading to its arrival
-            at the host. It is 0 where the host stamps the readings when they arrive. A reading that
-            arrives longer than this delay after its own time is not used. It counts as missing in
-            the test for gaps between readings, and the host counts such readings and shows the
-            number.
+            The site enters the longest delivery delay, from the time of a reading to its arrival
+            at the host. It is 0 where the host stamps the readings when they arrive, but not on a
+            device that sends the host the value on a change and gives the answer of a read no time.
+            There it must cover the round trip of a read, because with a delay of 0 every re-read is
+            late. For every value that is sent on a change, it must also cover how much later than
+            the time of an answer the notification of the same change can arrive, whether the answer
+            has a time of its own or the host's stamp. A reading that arrives longer than this delay
+            after its own time is not used. It counts as missing in the test for gaps between
+            readings, and the host counts such readings and shows the number.
         - unset: >-
             The set time of the cleaning starts at 0: nothing is cleaned, and the frame for a time
             goes out the delivery delay after that time. An alarm can then come from a flickering
@@ -253,17 +301,17 @@ texts:
             counters v2](../../../docs/design/event-counters-v2.md)).
       - - >-
             **A value that arrives only on a change** (change of value) counts as read until the
-            next notification, also for the limits on the gap between two readings below. That
-            holds only while the host confirms that the subscription works. For this it reads the
-            value again at a regular interval, no longer than the limit on that gap which the
-            verdict needs. With a longer interval the notifications of two changes can both be
-            lost, and the next re-read still agrees. If a re-read differs from the held value, a
-            change was lost at an unknown time. The time since the last confirmed reading (the last
-            notification, or the last re-read that agreed) is then a gap between two readings. A
-            re-read without an answer confirms nothing. The subscription must report every change,
-            with no minimum interval that swallows one. Otherwise each notification and each
-            re-read is one reading, like a polled one. A state that is shorter than the device's
-            own scan stays invisible in every case.
+            next notification, also for the limits on the gap between two readings below. That holds
+            only while the host confirms that the subscription works. For this it reads the value
+            again at a regular interval, no longer than the limit on that gap which the verdict
+            needs. With a longer interval the notifications of two changes can both be lost, and the
+            next re-read still agrees. If a re-read differs from the held value and no notification
+            explains it (below), a change was lost at an unknown time. The time since the last
+            confirmed reading (the last notification, or the last re-read that agreed) is then a gap
+            between two readings. A re-read without an answer confirms nothing. The subscription
+            must report every change, with no minimum interval that swallows one. Otherwise each
+            notification and each re-read is one reading, like a polled one. A state that is shorter
+            than the device's own scan stays invisible in every case.
       - - >-
             **The first reading of such a value.** At a start the host subscribes first and reads
             the value afterwards, so that no change is lost between the two. That read is the first reading.
@@ -276,17 +324,26 @@ texts:
       - - >-
             **An answer without a time.** Where the device gives the answer of a read no time, and a
             notification arrived after the host asked, the notification stands, because the answer
-            can be the older value. If the host's stamp for that answer is later than the
-            notification, the answer takes the time of the earliest such notification and comes
-            before it.
+            can be the older value. If the host's stamp for that answer is not earlier than such
+            notifications, the answer takes the time of the first of them that reports the same
+            value, and comes before it. If none of them reports its value, it takes the time of the
+            first of them all. It is then a sign of a lost change, unless it shows the value held
+            before them or a later notification explains it (below). Where a notification with a
+            time before the question arrives after it, such an answer goes before that notification
+            too, unless a later one reports its value. Where it goes before that notification, the
+            value of the notification stands until the next re-read, also where the answer is the
+            newer one.
       - - >-
             **A re-read without an answer, a late notification and a repeated one.** After a re-read
             without an answer the held value counts as read only up to the last confirmed reading.
             The gap runs from there, and not from that re-read, to the next reading. The time of
             such a re-read is the time at which the host asked. A re-read whose answer arrives
             longer than the delivery delay (below) after the time that the answer carries is treated
-            like one without an answer. A re-read without an answer that has the same time as a
-            notification acts on the value before the notification, whichever of the two arrived
+            like one without an answer. Where the device also sends the value to the host on a
+            change, the delay of an answer without a time of its own runs from the time at which the
+            host asked, for the first read too. For a value that the host only polls, the host's
+            stamp is the time of the reading. A re-read without an answer that has the same time as
+            a notification acts on the value before the notification, whichever of the two arrived
             first. A notification that arrives longer than the delivery delay after its own time is
             not used. It is a lost change, so the time since the last confirmed reading is a gap.
             The value that the host held at the time of that notification is known to be old. It
@@ -299,17 +356,60 @@ texts:
             notification with the same time are the exception: the host takes the read first and
             then the notification, whichever of the two arrived first, because the notification
             reports a change. A read that shows what such a notification reports is no sign of a
-            lost change. The host counts the readings that it replaced in these ways. Two changes
-            with one time stamp can hide a whole dropout or a whole state. The host then does not
-            see it
+            lost change: the notification explains the answer. The host counts the readings that it
+            replaced in these ways. Two changes with one time stamp can hide a whole dropout or a
+            whole state. The host then does not see it
         - cleaned: ", and the count of dropouts does not hold it"
         - "."
       - - >-
+            **An answer that comes before its notification.** A later notification that reports what
+            the read shows explains the answer too. For an answer with a time of its own, the
+            notification only has to be later than that time; for one without, it must have arrived
+            after the host asked. In both cases it arrives no later than the delivery delay after
+            the time of the answer (the host's stamp, where the answer has no time). A notification
+            explains an answer only if no notification that reports the value held before the answer
+            lies between the two, also one that arrived too late to be used. A newer re-read that
+            shows the value held before the answer, and lies between the two, blocks the explanation
+            too, unless a notification of that value that is used comes after the one that explains
+            the answer, and no later than the delivery delay after that re-read (from the host's
+            stamp, where it has no time). A re-read is newer if its own time is later than that of
+            the answer, or if the host asked it after the answer arrived. Whether it blocks, the
+            host knows when the delay after that re-read is over. An answer without a time lies
+            where the host put it (above). Where a notification explains the answer, the old value
+            counts as read up to where the answer lies, the answer is the reading that shows the
+            change, and the notification is one more reading. Where none does, the answer is a sign
+            of a lost change. A live host knows that only when the delivery delay after the answer
+            is over, and does not call the answer a lost change before. The frame for the time of
+            the answer goes out no sooner than that. Where the answer went before an earlier
+            notification, the frame for that time can be out already, and it stays.
+        - flag: >-
+            Where the notification of a stop is lost and another one with the same value comes
+            within the delivery delay after the answer, a real stop can go as a dropout, and an
+            alarm can be missed. Keep the delivery delay as short as the site allows.
+        - mode: >-
+            Where the notification of a change is lost and another one with the same value comes
+            within the delivery delay after the answer, a real state can go as a dropout, and an
+            alarm can be missed. Keep the delivery delay as short as the site allows.
+        - raw: >-
+            Where the notification of a stop is lost and another one with the same value comes
+            within the delivery delay after the answer, the host does not see that a change was
+            lost, and an alarm can be missed. Keep the delivery delay as short as the site allows.
+        - mode: >-
+            An answer can overtake two changes of the mode: it shows 5, and the notifications of 4
+            and 5 come after it, so the order is 5, 4, 5. With a set time of 0 a sound {thing} can
+            then alarm, and with a longer set time the 4 can go as a dropout, so the count of
+            changes can be low.
+      - - >-
             **The site enters the longest delivery delay,** from the time of a reading to its
-            arrival at the host. It is 0 where the host stamps the readings when they arrive. A
-            reading that arrives longer than this delay after its own time is not used, because the
-            frame that needs it can be gone. It counts as missing in the test for gaps between
-            readings. The host counts such readings and shows the number.
+            arrival at the host. It is 0 where the host stamps the readings when they arrive, but
+            not on a device that sends the host the value on a change and gives the answer of a read
+            no time. There it must cover the round trip of a read, because with a delay of 0 every
+            re-read is late. For every value that is sent on a change, it must also cover how much
+            later than the time of an answer the notification of the same change can arrive, whether
+            the answer has a time of its own or the host's stamp. A reading that arrives longer than
+            this delay after its own time is not used, because the frame that needs it can be gone.
+            It counts as missing in the test for gaps between readings. The host counts such
+            readings and shows the number.
       - - defrost: >-
             **Read every 60 s.** {alarm_gap} s is the limit for this rule and not a setting. A host
             that reads every {alarm_gap} s passes it with the first late reading, and one that
