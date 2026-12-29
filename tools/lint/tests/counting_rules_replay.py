@@ -346,7 +346,7 @@ class LateAndTogether(unittest.TestCase):
     def test_a_slow_answer_without_a_time_of_its_own(self):
         """Decision 3. Asked at 10 and stamped at 14, when it came. The off of 12 came between."""
         messages = [read(0, True), change(12, False), read(14, True, asked=10), change(50, True)]
-        host = Host(60)
+        host = Host(60, delay=5)
         self.assertEqual(self.used(host, *messages), [(0, True), (12, False), (50, True)])
         self.assertEqual(host.replaced, 1)
 
@@ -359,8 +359,8 @@ class LateAndTogether(unittest.TestCase):
             messages.append(read(t + 1, (t - 1) % 1200 >= 600, asked=t - 1))
         for t in range(600, end, 1200):
             messages += [change(t, True), change(t + 600, False)]
-        self.assertIsNone(alarm(self.verdicts(rule, messages, end)))
-        wrong = self.verdicts(rule, messages, end, wrong="a slow answer keeps its stamp")
+        self.assertIsNone(alarm(self.verdicts(rule, messages, end, delay=2)))
+        wrong = self.verdicts(rule, messages, end, delay=2, wrong="a slow answer keeps its stamp")
         self.assertIsNotNone(alarm(wrong))
 
     def test_an_answer_that_shows_the_new_value_is_no_lost_change(self):
@@ -398,12 +398,189 @@ class LateAndTogether(unittest.TestCase):
                 messages.append(read(t + 153, value, asked=t + 149 + asked))
         return messages
 
+    def test_an_answer_that_overtakes_its_notification(self):
+        """#533, 1, on two rules. The same sound unit, on a host that stamps on receipt. The answer
+        of a re-read shows each drop 1 s before the notification of it arrives. In a second run the
+        device gives the answer its time and the host stamps the notification. The old value counts
+        as read up to the answer, so each dropout goes. With the text before, each one stays."""
+        end = 6 * HOUR
+        false_alarms = {"TOWER-0003": 3780, "HP-0002": 4500}
+        for fid, false_alarm in false_alarms.items():
+            for timed in (False, True):
+                with self.subTest(fid, timed=timed):
+                    on = (360, 420, 480, 540, 600)
+                    messages = [read(t, t % 1200 in on) for t in range(0, end, 60)]
+                    for t in range(300, end, 1200):
+                        messages += [change(t, True), change(t + 149, False)]
+                        messages += [change(t + 169, True), change(t + 320, False)]
+                        messages.append(
+                            read(t + 148, False, t + 150)
+                            if timed
+                            else read(t + 148, False, asked=t + 147)
+                        )
+                    host = RULES[fid].host(set_time=30, delay=5)
+                    self.used(host, *messages)
+                    values, taken = host.clean(host.readings(messages))
+                    self.assertEqual(taken, [t + 169 for t in range(300, end, 1200)])
+                    self.assertIsNone(alarm(RULES[fid].run(host.frames(values, end))))
+                    host.wrong = "as merged"
+                    values, taken = host.clean(host.readings(messages))
+                    self.assertEqual(taken, [])
+                    self.assertEqual(alarm(RULES[fid].run(host.frames(values, end))), false_alarm)
+
+    def test_how_long_a_notification_can_explain_an_answer(self):
+        """#533, 1. The answer comes at 40 and the delivery delay is 5 s."""
+
+        def explained(*others, answer=read(40, False, asked=38), **kwargs):
+            host = Host(60, set_time=30, delay=5, **kwargs)
+            messages = [read(0, True), answer, *others]
+            self.used(host, *messages)
+            return next(r.held for r in host.readings(messages) if r.time >= 40)
+
+        self.assertTrue(explained(change(45, False)))
+        self.assertFalse(explained(change(46, False)))
+        self.assertTrue(explained(change(46, False), wrong="no limit"))
+        self.assertFalse(explained(change(45, True)))  # it reports another value
+        # The delay runs from the time of the answer, also when the answer arrives later than that.
+        for arrived, expected in ((45, True), (46, False)):
+            slow = read(40, False, 44)
+            self.assertEqual(explained(change(43, False, arrived), answer=slow), expected)
+
+    def test_a_notification_that_comes_before_the_answer(self):
+        """#533, 1. It explains an answer only when nothing else came between: here the mode went on
+        to 5, and the answer of 13 says 4 again, so the change back to 4 was lost."""
+        host = Host(60, set_time=30, delay=5, drops=False)
+        messages = [read(0, 3), change(11, 4), change(12, 5), read(13, 4)]
+        self.used(host, *messages)
+        self.assertFalse(host.readings(messages)[-1].held)
+        host.wrong = "an earlier notification explains"
+        self.assertTrue(host.readings(messages)[-1].held)
+        # One that arrived before the question explains nothing, whatever time it carries.
+        host = Host(60, set_time=30, delay=8, drops=False)
+        messages = [read(0, 3), change(6, 4, 7), change(5, 5, 12), read(13, 4, asked=10)]
+        self.used(host, *messages)
+        self.assertFalse(host.readings(messages)[1].held)
+
+    def test_a_notification_an_hour_later_would_hide_a_fault(self):
+        """#533, 1, on the rule. A fan starts 8 times an hour and is off for 45 s each time, longer
+        than the set time. The notification of each stop is lost, but not that of the last one. A
+        re-read shows each stop after 20 s. If the last notification could explain them all, each
+        off time would count from its re-read, 25 s, and go."""
+        rule, end = RULES["TOWER-0003"], 4 * HOUR
+        stops = range(610, end, 450)
+        messages = [read(0, True)]
+        for t in range(30, end, 30):
+            if not any(stop - 1 <= t <= stop + 45 for stop in stops):
+                messages.append(read(t + 1, True, asked=t))
+        for t in stops:
+            messages += [read(t + 20, False, asked=t + 19), change(t + 45, True)]
+        messages.append(change(stops[-1] + 1, False))
+        host = rule.host(set_time=30, delay=5)
+        self.used(host, *messages)
+        self.assertIsNotNone(alarm(rule.run(host.frames(host.values(messages), end))))
+        host.wrong = "no limit"
+        self.assertIsNone(alarm(rule.run(host.frames(host.values(messages), end))))
+
+    def test_a_mode_that_changes_twice_while_the_host_waits(self):
+        """#533, 2. The mode goes 3, 4, 5, and the answer without a time says 5."""
+        messages = [read(0, 3), change(11, 4), change(12, 5), read(13, 5, asked=10), change(35, 3)]
+        host = Host(60, set_time=30, delay=5, drops=False)
+        self.used(host, *messages)
+        self.assertEqual(host.clean(host.readings(messages))[1], [35])
+        self.assertEqual([value for _, value in host.order], [3, 4, 5, 5, 3])
+        host.wrong = "the first notification of all"
+        host.readings(messages)
+        self.assertEqual([value for _, value in host.order], [3, 5, 4, 5, 3])
+        host.wrong = "as merged"
+        self.assertEqual(host.clean(host.readings(messages))[1], [])
+
+    def test_a_mode_that_changes_twice_would_give_a_false_alarm(self):
+        """#533, 2, on two rules. A sound unit stays in mode 3. Three times an hour the signal shows
+        4, then 5, and is back after 20 s. A re-read is asked just before and answered with 5."""
+        end = 6 * HOUR
+        for fid in ("AHU-0004", "FCU-0001"):
+            with self.subTest(fid):
+                messages = [read(t, 3) for t in range(0, end, 60)]
+                for t in range(645, end, 1200):
+                    messages += [change(t, 4), change(t + 1, 5), change(t + 20, 3)]
+                    messages.append(read(t + 2, 5, asked=t - 1))
+                host = RULES[fid].host(delay=5)
+                self.used(host, *messages)
+                self.assertIsNone(alarm(RULES[fid].run(host.frames(host.values(messages), end))))
+                host.wrong = "as merged"
+                verdicts = RULES[fid].run(host.frames(host.values(messages), end))
+                self.assertIsNotNone(alarm(verdicts))
+
+    def test_an_answer_whose_value_no_notification_reports(self):
+        """#533, 2. The time stays that of the first notification after the question."""
+        for shown, later, held in (
+            (6, [], False),  # a value that nothing reports: a lost change
+            (3, [], True),  # the older value
+            (3, [change(40, 3)], True),  # the older value, and the mode returns later
+            (5, [change(17, 5)], True),  # the answer overtook the second change
+            (5, [change(19, 5)], False),  # too late to explain it
+        ):
+            with self.subTest(shown=shown, later=later):
+                messages = [read(0, 3), change(11, 4), read(13, shown, asked=10), *later]
+                host = Host(60, set_time=30, delay=5, drops=False)
+                self.used(host, *messages)
+                self.assertEqual(host.order[1:3], [(11, shown), (11, 4)])
+                self.assertEqual(host.readings(messages)[1].held, held)
+
+    def test_a_live_host_waits_before_it_calls_an_answer_a_lost_change(self):
+        """#533, 1. The answer of 30 says 5 and goes to the time 11. The frame for 11 goes out at 41
+        and the notification of 5 comes at 45, in time for the answer. A host that did not wait for
+        it would leave in the frame a state that a replay takes out."""
+        messages = [read(0, 3), change(11, 4), change(15, 3), read(30, 5, asked=10), change(45, 5)]
+        host = Host(20, set_time=10, delay=20, drops=False)
+        self.used(host, *messages)
+        host.wrong = "a lost change at once"
+        frames = host.frames(host.values(messages), 45)
+        self.assertNotEqual(host.live_frames(messages, 45), frames)
+
+    def test_the_first_read_without_a_time_of_its_own(self):
+        """#533, 2, at a start. The answer goes before the notification that reports its value, so an
+        earlier one is not used. If that one is out in a frame by then, the frame stays."""
+        for arrived, expected in ((9, [(9, 5)]), (13, [(9, 5)]), (14, [(5, 4), (9, 5)])):
+            with self.subTest(arrived=arrived):
+                messages = [change(5, 4), change(9, 5, arrived), read(10, 5, asked=4)]
+                self.assertEqual(self.used(Host(60, delay=8, drops=False), *messages), expected)
+
+    def test_an_answer_without_a_time_that_comes_too_late(self):
+        """#533, 3. Asked at 4800 and answered with a delivery delay of 5 s. An answer after 6 s is
+        no reading, so a quiet result does not count until the wait is over."""
+        rule, end, limit = RULES["RTU-0001"], 9420, 45
+        for wrong, answered, expected in (
+            ("", 4805, True),
+            ("", 4806, False),
+            ("a slow answer is never late", 4806, True),
+        ):
+            with self.subTest(wrong, answered=answered):
+                messages = [read(t + 1, False, asked=t) for t in range(0, end, 30) if t != 4800]
+                messages.append(read(answered, False, asked=4800))
+                host = rule.host(delay=5, wrong=wrong)
+                self.used(host, *messages)
+                self.assertEqual(host.late, 0 if expected else 1)
+                verdicts = dict(rule.run(host.frames(host.values(messages), end)))
+                self.assertEqual(verdicts[4860], "quiet")
+                readings = host.readings(messages)
+                self.assertEqual(judged(rule, readings, 4860, limit), expected)
+                self.assertTrue(judged(rule, readings, 4831 + rule.wait, limit))
+
+    def test_a_delivery_delay_of_0_leaves_out_every_answer_without_a_time(self):
+        """#533, 3. There is no first reading then, so the verdict stays NO_EVAL."""
+        messages = [read(t + 1, False, asked=t) for t in range(0, HOUR, 30)] + [change(900, True)]
+        host = Host(60)
+        self.assertEqual((self.used(host, *messages), host.late), ([], HOUR // 30))
+        self.assertEqual(len(self.used(Host(60, delay=1), *messages)), HOUR // 30 + 1)
+
     def test_a_read_that_is_answered_too_late(self):
         """Decision 4. The answer for 30 arrives at 50 with a delivery delay of 5 s."""
         in_time, too_late, none = read(30, True, 34), read(30, True, 50), read(30, None)
-        for answer, taken in ((in_time, [55]), (too_late, []), (none, [])):
+        untimed = read(100, True, asked=30)  # its gap runs from the question too
+        for answer, taken in ((in_time, [55]), (too_late, []), (none, []), (untimed, [])):
             host = Host(60, set_time=30, delay=5)
-            messages = [read(0, True), answer, change(30, False, 32), change(55, True)]
+            messages = [read(0, True), answer, change(30 + (answer is untimed), False, 32), change(55, True)]
             self.used(host, *messages)
             self.assertEqual(host.clean(host.readings(messages))[1], taken)
         gaps = [
@@ -500,7 +677,7 @@ class LateAndTogether(unittest.TestCase):
                 elif kind < 16:
                     messages.append(read(t, value if kind > 10 else None, t + slow * (kind > 10)))
                 else:
-                    wait = rng.randint(0, 6)
+                    wait = rng.randint(0, max(6, delay + 3))
                     messages.append(read(t + wait, value, asked=t))
             if any(not m.change and m.value is not None for m in messages):
                 with self.subTest(seed=seed):

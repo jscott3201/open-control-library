@@ -3,7 +3,8 @@ model for `counting_rules_replay.py`. It turns what arrives into the frames of o
 graph.
 
 `delay` is the longest delivery delay and `set_time` the set time of the cleaning, 0 for none.
-`wrong` names a wrong variant, which the built cases have to catch.
+`wrong` names a wrong variant, which the built cases have to catch. "as merged" is the text before
+#533.
 """
 
 from dataclasses import dataclass, field, replace
@@ -20,6 +21,11 @@ class Message:
     arrived: float
     change: bool = False
     asked: float | None = None  # when the host asked, where the device gave the answer no time
+
+    @property
+    def since(self) -> float:
+        """From when the delivery delay runs: an answer without a time has it from the question."""
+        return self.time if self.asked is None else self.asked
 
 
 def read(time, value, arrived=None, asked=None) -> Message:
@@ -46,6 +52,46 @@ class Host:
     wrong: str = ""
     late: int = field(default=0, init=False)
     replaced: int = field(default=0, init=False)
+    order: list = field(default_factory=list, init=False)  # what it takes, one after the other
+
+    def in_time(self, m: Message) -> bool:
+        kept = self.wrong in ("as merged", "a slow answer is never late")
+        return m.arrived <= (m.time if kept else m.since) + self.delay
+
+    def taken_at(self, m: Message, used: list[Message], first: bool) -> float:
+        """The time that a used message counts for. An answer without a time goes before the first
+        notification after the question that reports its value, or else before the first of all, and
+        never to a time later than its stamp."""
+        if m.asked is None or self.wrong == "a slow answer keeps its stamp":
+            return m.time
+        since = [c for c in used if c.change and c.arrived > m.asked and c.time <= m.time]
+        if not since:
+            return m.time
+        earliest = min(c.time for c in since)
+        same = [c for c in since if c.value == m.value]
+        if first:  # the first frame can go out before the host knows the notification that fits
+            gone_out = max(earliest + self.set_time + self.delay, m.arrived)
+            same = same if any(c.arrived <= gone_out for c in same) else []
+        if self.wrong in ("as merged", "the first notification of all"):
+            same = []
+        return min((c.time for c in same), default=earliest)
+
+    def explained(self, m: Message, time: float, used: list[Message]) -> bool:
+        """Whether a notification reports what the read `m`, which counts for `time`, shows: one of
+        that time, or a later one that arrived after the host asked and no later than the delivery
+        delay after the answer. A device time cannot lie before the question, so for an answer with
+        one the later time is enough."""
+        if self.wrong == "the new value is a lost change":
+            return False
+        same = [c for c in used if c.change and c.value == m.value]
+        if any(c.time == time for c in same):
+            return True
+        if self.wrong == "as merged":
+            return False
+        limit = NEVER if self.wrong == "no limit" else m.time + self.delay
+        early = self.wrong == "an earlier notification explains"
+        asked = -NEVER if m.asked is None else m.asked
+        return any((c.time > time or early) and asked < c.arrived <= limit for c in same)
 
     def readings(self, messages: list[Message]) -> list[Reading]:
         """The readings that the rule uses, in the order of their times."""
@@ -53,20 +99,17 @@ class Host:
         doubts = []  # (time, known): what the host held at that time was old
         used = []
         for m in messages:
-            if m.value is not None and m.arrived <= m.time + self.delay:
+            if m.value is not None and self.in_time(m):
                 used.append(m)
             elif m.change:  # late: a lost change, known only when it arrives
                 doubts.append((m.time, m.arrived))
             else:  # a read without an answer, or with one that came too late
-                doubts.append((m.time, -NEVER))
+                doubts.append((m.since, -NEVER))
         self.late = sum(m.value is not None for m in messages) - len(used)
         at: dict[float, list] = {}
         first = None  # the time of the first answered read
         for order, m in enumerate(used):
-            time = m.time
-            if m.asked is not None and self.wrong != "a slow answer keeps its stamp":
-                later = (c.time for c in used if c.change and c.arrived > m.asked)
-                time = min(time, min(later, default=time))
+            time = self.taken_at(m, used, first is None)
             # At one time the reads come first, then the notifications, each in arrival order.
             by_kind = m.change and self.wrong != "the later arrival stands"
             at.setdefault(time, []).append((by_kind, order, m))
@@ -74,19 +117,24 @@ class Host:
                 first = time
         times = sorted(time for time in at if first is not None and time >= first)
         self.replaced = sum(len(at[time]) - 1 for time in times)
+        self.order = [(t, m.value) for t in times for *_, m in sorted(at[t], key=lambda e: e[:2])]
         result: list[Reading] = []
         for time in times:
-            *before, (_, _, last) = sorted(at[time], key=lambda entry: entry[:2])
-            held = last.change and bool(result)
+            entries = [m for _, _, m in sorted(at[time], key=lambda entry: entry[:2])]
+            last = entries[-1]
+            held = False
             if result:
                 previous = result[-1]
-                # A read that shows what a notification of its time reports tells of no lost change.
-                told = {m.value for _, _, m in at[time] if m.change}
-                if self.wrong == "the new value is a lost change":
-                    told = set()
-                for _, _, m in before:
-                    if not m.change and m.value != previous.value and m.value not in told:
-                        doubts.append((time, m.arrived))
+                held = last.change
+                for m in entries:
+                    if m.change or m.value == previous.value:
+                        continue
+                    if self.explained(m, time, used):
+                        # The old value counts as read up to this answer.
+                        held |= m is last and self.wrong != "as merged"
+                    elif m is not last:  # known when no notification can explain it any more
+                        at_once = self.wrong in ("as merged", "a lost change at once")
+                        doubts.append((time, m.arrived if at_once else m.time + self.delay))
                 gone_out = time + self.set_time + self.delay
                 held &= not any(previous.time < t <= time and k <= gone_out for t, k in doubts)
             result.append(Reading(time, last.value, held))
@@ -134,7 +182,7 @@ class Host:
         delivery delay after the time that it carries, from what has arrived by then."""
         now_knows = replace(self)
         answers = [m for m in messages if not m.change and m.value is not None]
-        begin = min((m.arrived for m in answers if m.arrived <= m.time + self.delay), default=NEVER)
+        begin = min((m.arrived for m in answers if self.in_time(m)), default=NEVER)
         times = {float(t) for t in range(0, int(end) + 1, self.step)}
         times |= {float(m.time) for m in messages}
         out = []
@@ -142,8 +190,8 @@ class Host:
             now = max(time + self.set_time + self.delay, begin)
             known = [m for m in messages if m.arrived <= now]
             for m in messages:  # the host asked, and the delivery delay is over without an answer
-                if not m.change and m.asked is None and m.time + self.delay <= now < m.arrived:
-                    known.append(read(m.time, None))
+                if not m.change and m.since + self.delay <= now < m.arrived:
+                    known.append(read(m.since, None))
             values = dict(now_knows.values(known))
             if time in values or (time % self.step == 0 and values and time >= min(values)):
                 out.append((time, values[max(t for t in values if t <= time)]))
