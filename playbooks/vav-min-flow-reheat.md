@@ -30,7 +30,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    in cfm is about twice as high as it should be and hides an oversized minimum.
    The reference finds many boxes set 2–5× above the first figure.
 2. If the minimum airflow setpoint is significantly higher than that primary
-   airflow (VAV-0001 alarms above 1.5 times), it is set too high.
+   airflow (VAV-0001 alarms above 1.5 times), it is set too high, unless one of
+   the needs in Step 2 "Remote fix", item 1 "Reduce the minimum airflow setpoint",
+   explains it.
 3. Check whether the zone is in deadband (satisfied) or heating mode — is the
    reheat valve active?
 4. Count how many boxes are flagged (leave out boxes that only VAV-0003
@@ -49,8 +51,15 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
 
 1. Reduce the minimum airflow setpoint to the lowest primary airflow the zone
    needs for ventilation (Step 1 "Verify the fault", item 1 "For each flagged VAV
-   box"). Do not go down to its outdoor air figure when
-   part of the air is recirculated: the zone would get too little outdoor air.
+   box"). Check three other needs first:
+   - the lowest airflow that the box can measure;
+   - the airflow that the zone's heating load needs. On a dual-maximum box the
+     heating maximum covers it, not the minimum;
+   - the make-up air for what is exhausted from the zone.
+
+   The minimum does not go below the highest of them, nor below the ventilation
+   figure. Do not go down to the zone's outdoor air figure when part of the air is
+   recirculated: the zone would get too little outdoor air.
    For dual-maximum VAV boxes, also review the heating maximum flow — it may
    be higher than necessary. G36 recommends a minimum of 20% of design
    airflow or the ventilation minimum, whichever is greater.
@@ -83,7 +92,7 @@ replacement procedures.
 ## Step 4 — Confirm resolution
 
 1. After reducing minimums, verify zone airflow during satisfied/deadband
-   periods sits close to that primary airflow, not below it, and reheat energy has
+   periods sits close to the new minimum, not below it, and reheat energy has
    dropped (valve mostly closed when the zone is comfortable).
 2. Faults should clear within 24 hours. VAV-0003 clears on the correction in
    Step 2 "Remote fix", item 2 "If the reheat valve is commanded open", not on a lower
