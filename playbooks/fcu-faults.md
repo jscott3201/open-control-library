@@ -31,9 +31,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 171–172).
    a pause in the readings.
    Before a visit, look at the number of dropouts that the host took out of the
    mode. Many of them point to the signal itself. A low number does not rule
-   flicker out. Where every gap between readings is longer than half the time
-   that the site set for this (15 s with the 30 s to start with), the host takes
-   nothing out, and an alarm there can be flicker. A dropout is sure to go only
+   flicker out. Where every gap between polled readings is longer than half the
+   time that the site set for this (15 s with the 30 s to start with), the host
+   takes nothing out, and an alarm there can be flicker. A dropout is sure to go only
    when its length plus twice the longest gap between readings is at most that
    time. With 30 s, a dropout of 10 s needs readings never more than 10 s apart,
    one of 20 s never more than 5 s. Between the two, it depends on where the
