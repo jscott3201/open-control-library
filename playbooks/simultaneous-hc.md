@@ -19,8 +19,11 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 153–154). FCU
    different library defaults; verify the deployed parameters before triage.
 3. Check data quality flags — rule out bad sensor readings before acting.
 4. Check for intentional cooling-plus-reheat/dehumidification, freeze
-   protection, valve exercise, commissioning, or mode transition. These states
-   are NO_EVAL for FCU-0007 unless the deployed sequence explicitly says otherwise.
+   protection, valve exercise, commissioning, or mode transition. All of them but the
+   mode transition are NO_EVAL for FCU-0007 unless the deployed sequence explicitly says
+   otherwise; a commissioning test that nobody logged is still judged. So is a mode
+   transition: FCU-0007 alarms when it leaves both commands above their thresholds for
+   the configured duration.
    The cards of AHU-0016 and AHU-0025 say how the host leaves out all of them but the
    mode transition, and which it can miss, such as a test that nobody logged.
 5. If position feedback sensors exist, compare command vs. actual position to

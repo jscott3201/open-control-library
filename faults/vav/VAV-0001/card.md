@@ -10,7 +10,7 @@ phase: 2
 method: rule
 severity: 3
 category: EXCESS_CONSUMPTION
-confidence: HIGH
+confidence: MEDIUM
 estimation_method: PROXY_ESTIMATION
 source:
   - "HVAC FDD Reference v1.0 §10, VAV-0001"
@@ -118,10 +118,14 @@ longer warm-up. `delayOnInit = true` requires a fresh window when starting from 
    switched off or never enabled
 3. Code-required minimum genuinely higher than necessary — overdesign in the
    original ventilation calculation, a design-review item rather than a BAS fix
+4. A minimum that is rightly higher than ventilation needs: for a required air-change rate
+   or room pressure, for the lowest airflow that the box can measure, for the zone's
+   heating load, or for exhaust make-up. Nothing is wrong. Check these needs before the
+   minimum is lowered
 
 ## Energy Impact
 
-EXCESS_CONSUMPTION, HIGH confidence, PROXY_ESTIMATION. Two subsystems pay at
+EXCESS_CONSUMPTION, PROXY_ESTIMATION. Two subsystems pay at
 once: the reheat coil warms air the zone never needed and the supply fan moves
 it. The reference's 10–20% excess reheat energy is the per-box figure;
 PNNL-25985's EEM-15 gives the building-scale one at 5–16% of site energy, and
@@ -132,9 +136,15 @@ command, not thermal flow: the waste share
 entirely on `ventilation_requirement` being right. Heating-dominant, though the
 fan share runs whenever the box does.
 
+Confidence is MEDIUM because a healthy box can give the alarm.
+`ventilation_requirement` counts the air for ventilation only. The minimum may rightly
+lie above the rule's limit, for a required air-change rate or room pressure, for the
+lowest airflow that the box can measure, for the zone's heating load or for exhaust
+make-up (diagnosis 4).
+
 ## Emissions Impact
 
-Scope 1 + 2, PROXY_EMISSIONS, HIGH confidence; typically 200–1,500 kg CO₂e/yr
+Scope 1 + 2, PROXY_EMISSIONS; typically 200–1,500 kg CO₂e/yr
 per zone. The split follows the two subsystems — gas at the boiler serving the
 reheat coil is scope 1, fan electricity is scope 2 — and hydronic reheat off an
 electric boiler or heat pump moves the whole thing into scope 2.
@@ -207,8 +217,15 @@ fleet-average reheat command exceeds 50%.
 
 The remote fix is Step 2 "Remote fix", item 1 "Reduce the minimum airflow setpoint", of
 the [vav-min-flow-reheat](../../../playbooks/vav-min-flow-reheat.md) playbook: reduce
-the minimum to the lowest primary airflow the zone needs for ventilation, reviewing the
-heating maximum on dual-maximum boxes at the same time. Clearing this fault should also
+the minimum to the lowest primary airflow the zone needs for ventilation, but not below
+what a required air-change rate or room pressure needs, the lowest airflow that the box
+can measure, what the heating load needs (on a dual-maximum box the heating maximum
+covers that, not the minimum) or the make-up air. Do not change the minimum of a room
+with a required air-change rate or pressure relation without the person who is
+responsible for it.
+Review the heating maximum on dual-maximum boxes at the same time. Where one of these
+needs keeps the minimum above the rule's limit, the alarm stays while reheat is active:
+do not lower the minimum further to clear it. Clearing this fault should also
 quiet VAV-0006 on the same box, since an oversized minimum is its diagnosis 1; it will
 not quiet VAV-0003, which reports a valve commanded open with the zone already warmer
 than its heating setpoint asks for.
