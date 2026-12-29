@@ -65,10 +65,8 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    figure. Do not go down to the zone's outdoor air figure when part of the air is
    recirculated: the zone would get too little outdoor air.
    Do not set a share of the design airflow as the minimum: a box is often larger
-   than its zone needs. The 20% of design airflow that some energy codes name is an
-   upper limit, with exceptions, for the airflow while the zone neither heats nor
-   cools. It is not a value to set
-   ([VAV-0001](../faults/vav/VAV-0001/card.md), Deviations, names the sources).
+   than its zone needs. Where an energy code names 20%, it is a ceiling, not a value
+   to set ([VAV-0001](../faults/vav/VAV-0001/card.md), Deviations).
    For dual-maximum VAV boxes, also review the heating maximum flow — it may
    be higher than necessary.
 2. If the reheat valve is commanded open while the zone is already satisfied
@@ -87,9 +85,14 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 160–161).
    entirely. SYS-0007 specifically detects zone reheat active during warm
    weather (~20% of buildings).
 4. For buildings with many flagged boxes, consider a dual-maximum control
-   strategy — separate heating-maximum and cooling-maximum airflow setpoints
-   allow very low airflow during heating while keeping design airflow for
-   cooling. First check, for each box, the needs in Step 2 "Remote fix", item 1
+   strategy: one airflow maximum for heating and another for cooling. The airflow
+   is at the minimum while the zone neither heats nor cools, and in the first part
+   of heating, while the discharge air gets warmer; an electric heater can need more
+   than the minimum. With more heating demand the airflow rises to the heating
+   maximum, so that maximum has to carry the zone's heating load. (Source: the
+   Guideline 36 reheat box in the Modelica Buildings Library,
+   [DamperValves](https://github.com/lbl-srg/modelica-buildings/blob/eccb40b3974bb10eef120c5670a6454e43ca36e3/Buildings/Controls/OBC/ASHRAE/G36/TerminalUnits/Reheat/Subsequences/DamperValves.mo).)
+   First check, for each box, the needs in Step 2 "Remote fix", item 1
    "Reduce the minimum airflow setpoint", of this playbook.
 
 ## Step 3 — On-site service

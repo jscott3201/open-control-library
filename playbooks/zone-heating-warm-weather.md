@@ -36,14 +36,15 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 172–173). SYS
    - the airflow for a required air-change rate or a pressure relation to the rooms
      beside it, as in patient rooms, isolation rooms and some laboratories. Do not
      change the minimum of such a room without the person who is responsible for it;
-   - the lowest primary airflow that gives the zone its ventilation;
+   - the lowest primary airflow that gives the zone its ventilation. Where the air
+     handler recirculates air, this is more than the zone's outdoor air figure;
    - the lowest airflow that the box can measure;
    - the airflow for the zone's heating load. On a dual-maximum box the heating
      maximum covers it, not the minimum;
    - the make-up air for what is exhausted from the zone.
 
    The minimum does not go below the highest of them. Only a minimum above all of
-   them is too high, and lowering it to the highest removes this cause of the reheat.
+   them is too high, and lowering it to the highest reduces the reheat.
    Work from Step 2 "Remote fix", item 1 "Reduce the minimum airflow setpoint", of the
    [vav-min-flow-reheat](vav-min-flow-reheat.md) playbook.
 3. For building-wide issues, check the AHU SAT setpoint:
@@ -69,7 +70,9 @@ Adapted from HVAC FDD Reference v1.0, Remediation Playbooks (pp. 172–173). SYS
 1. Monitor reheat valve commands during warm weather for 7 days.
 2. Reheat valves should remain at 0% when OAT is above the lockout threshold
    and zones are satisfied.
-3. The fault should clear within 24 hours.
+3. The fault should clear within 24 hours. If a need in Step 2 "Remote fix", item 2
+   "Check the zone's minimum airflow setpoint", holds the minimum up, the fault may
+   stay: do not lower the minimum to clear it.
 
 ## Related guides
 
