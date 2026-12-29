@@ -69,7 +69,13 @@ try:
     from tools.lint import package
     from tools.lint.fault_bundle import read_card, write_stamp
     from tools.lint.tests import binding_locks
-    from tools.lint.vector_receipt import UnreadableReceipt, read_vector_receipt
+    from tools.lint.vector_receipt import (
+        UnreadableReceipt,
+        decode_receipt,
+        load_receipt,
+        read_vector_receipt,
+        receipt_bytes,
+    )
     from tools.lint.verification_coverage import OCE, emit_command, verify_command
     from tools.trees import (
         Bases,
@@ -379,11 +385,11 @@ def stamp_bundles(tree: Path, oce: Path, ids: dict[str, str | None]) -> None:
                 run_oce(command, directory, name)
             except ValueError as error:
                 raise ValueError(f"{error}{failures(receipt)}") from None
-            data = receipt.read_bytes()
-        try:
-            verified = read_vector_receipt(json.loads(data))
-        except UnreadableReceipt as error:
-            raise ValueError(f"{name}: the receipt of oce verify {error}") from error
+            try:
+                data = receipt_bytes(receipt)
+                verified = read_vector_receipt(decode_receipt(data))
+            except UnreadableReceipt as error:
+                raise ValueError(f"{name}: the receipt of oce verify {error}") from error
         if verified.content_id != ids[card["id"]]:
             raise ValueError(f"{name}: oce id and oce verify name two content ids")
         (directory / "receipt.json").write_bytes(data)
@@ -393,13 +399,17 @@ def stamp_bundles(tree: Path, oce: Path, ids: dict[str, str | None]) -> None:
 
 
 def failures(receipt: Path) -> str:
-    """The scenarios that failed and the mutants that were not caught, from a red receipt."""
+    """The scenarios that failed and the mutants that were not caught, from a red receipt. When it
+    cannot be read, the text says why: it only ends the refusal of the run."""
     if not receipt.is_file():
         return ""
-    body = json.loads(receipt.read_bytes())["body"]
-    names = [s["name"] for s in body["scenarios"] if s["status"] != "pass"]
-    entries = body.get("mutants", {}).get("entries", [])
-    names += [e["path"] for e in entries if e["status"] == "survived"]
+    try:
+        red = read_vector_receipt(load_receipt(receipt))
+    except UnreadableReceipt as error:
+        return f"; its receipt {error}"
+    names = [scenario.name for scenario in red.failed_scenarios()]
+    entries = red.mutants.entries if red.mutants else ()
+    names += [mutant.path for mutant in entries if mutant.status == "survived"]
     return "; not as expected: " + ", ".join(names[:5]) if names else ""
 
 

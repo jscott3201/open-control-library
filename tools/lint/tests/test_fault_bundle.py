@@ -491,12 +491,12 @@ class FaultBundleTests(unittest.TestCase):
                 (
                     "infinite horizon",
                     clock(horizon_s=float("inf")),
-                    another_clock('{"horizon_s": Infinity, "step_s": 60}'),
+                    f"cannot be read: non-finite number Infinity {RENEW}",
                 ),
             )
         )
         (self.bundle / "receipt.json").write_text('{"body": ')
-        with self.assertRaisesRegex(ValueError, "^receipt.json: is not JSON: Expecting value: .*V-5"):
+        with self.assertRaisesRegex(ValueError, "^receipt.json: cannot be read: not JSON: Expecting .*V-5"):
             lint_fault(self.bundle, "verified", self.corpus)
 
     def set_clock(self, step, horizon, frames=None):
@@ -528,7 +528,7 @@ class FaultBundleTests(unittest.TestCase):
             lint_fault(self.bundle, "verified", self.corpus)
 
     def test_clock_that_counts_no_ticks_is_one_readable_line(self):
-        for step, horizon in ((0, 1800), (60, float("inf")), (60, float("nan")), ("60", 1800)):
+        for step, horizon in ((0, 1800), (1e-10, 1e308), ("60", 1800)):
             with self.subTest(step=step, horizon=horizon):
                 self.set_clock(step, horizon, frames=31)
                 with self.assertRaisesRegex(
