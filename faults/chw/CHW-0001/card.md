@@ -330,9 +330,9 @@ dispatched.
 - **`clusters: [CLU-06]` is the existing cluster set's membership, not this
   card's authorship** — `clusters/clusters.json` names this fault as the
   trigger of "Chilled Water Plant Inefficiency" with CHW-0004, CHW-0005 and
-  CHW-0006 as members, and its `playbook` slug resolves to the reference's
-  transcribed `playbooks/chiller-efficiency.md`. Membership is conditional:
-  a member's widened approach or collapsed delta-T is an alarm for that
+  CHW-0006 as members, and its `playbook` slug resolves to
+  `playbooks/chiller-efficiency.md`, adapted from the reference. Membership is
+  conditional: a member's widened approach or collapsed delta-T is an alarm for that
   condition, not proof of its cause, and fixing this trigger clears a member
   only where that condition was the efficiency loss. CHW-0002 and CHW-0003
   are deliberately excluded — a missing CHWST or CHW DP reset is not cleared
