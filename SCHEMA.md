@@ -745,8 +745,8 @@ before the reference, or in the rest of its sentence, write "of this playbook" o
 the reference. The same holds when it names one in words ("the Missing Reset playbook"), and for a
 paragraph that says "playbook" or "guide" in another sense.
 
-**In `vectors.json`** a receipt states the digest of the file, so a description keeps a short form:
-`playbook step 2.1`, or `playbook Step 3, COP item 1` for entry 1 below the item of Step 3 whose words in
+**In `vectors.json`** the receipt covers the whole text of the file (`spec_id`, V-4), so a description keeps a
+short form: `playbook step 2.1`, or `playbook Step 3, COP item 1` for entry 1 below the item of Step 3 whose words in
 bold begin with "COP". It means the one playbook that the card binds. `VECTOR_WORDS` in
 `tools/lint/playbook_steps.py` holds the title of the step and the first words of the item for each of
 them, and the check looks up the number and compares both. A new reference needs its entry there, and an

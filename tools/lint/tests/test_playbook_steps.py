@@ -562,7 +562,9 @@ class PlaybookStepTests(unittest.TestCase):
             ("1. A a and step\n   2. B b\n", [("1", "A a")]),
             # Code and quotes.
             ("1. A a\n\n   ```sh\n   1. B b\n   ```\n\n~~~\n2. C c\n```\n~~~\n\n3. D d\n", [("1", "A a"), ("3", "D d")]),
+            ("1. A a\n\n````\n```\n2. C c\n````\n\n3. D d\n", [("1", "A a"), ("3", "D d")]),
             ("1. A a\n\n> 2. B b\n", [("1", "A a")]),
+            ("1. A\n> B b\n", [("1", "A")]),
         ):
             with self.subTest(body=body):
                 self.assertEqual(self.items(body), items)
@@ -698,6 +700,10 @@ class PlaybookStepTests(unittest.TestCase):
         )
         # Both playbooks have a step of this number and title, so nothing else would show it.
         self.assert_inside(f"Read [valves](stuck-valve.md). Then do {step}.", f'{claim} ("of this playbook")')
+        self.assert_inside(
+            f'See [valves](stuck-valve.md), Step 2A "Valve stuck open", and {step}.',
+            f'{claim} ("of this playbook")',
+        )
         self.assert_inside(f"Do {step}, as [valves](stuck-valve.md) says.", claim)
         for text in (
             f"In the Stuck Valve playbook, {step}.",
