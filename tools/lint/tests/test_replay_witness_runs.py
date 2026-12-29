@@ -147,10 +147,14 @@ class ReplayOnlyReceipt(unittest.TestCase):
         )
         broken = vectors("survived", "survived")
         del broken["body"]["mutants"]
-        for receipt in ({}, broken, {**vectors(), "body": []}):
+        for receipt, missing in (
+            ({}, ": no member 'schema'"),
+            (broken, ": no member 'mutants'"),
+            ({**vectors(), "body": []}, ""),
+        ):
             self.assertEqual(
                 replay_only_findings(receipt, LISTED),
-                ["the receipt does not have the oce/receipt/v1 vector shape (W-17)"],
+                [f"the receipt does not have the oce/receipt/v1 vector shape{missing} (W-17)"],
             )
 
 

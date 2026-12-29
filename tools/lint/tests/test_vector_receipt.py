@@ -53,6 +53,10 @@ def caught_without_a_failure(document: dict) -> None:
     entry.pop("failure", None)
 
 
+def caught_with_a_list(document: dict) -> None:
+    document["body"]["mutants"]["entries"][0].update(status="caught", failure=["code"])
+
+
 def caught_without_a_code(document: dict) -> None:
     document["body"]["mutants"]["entries"][0].update(status="caught", failure={"t": 0.0})
 
@@ -158,7 +162,7 @@ def refused_for_shape(missing: str | None = None) -> dict[str, list[str]]:
     """What the checks say when the reader refuses the shape: the same of each check."""
     named = f": no member {missing!r}" if missing else ""
     shape = "does not have the shape of an oce/receipt/v1 vector receipt"
-    sentence = "the receipt does not have the oce/receipt/v1 vector shape"
+    sentence = f"the receipt does not have the oce/receipt/v1 vector shape{named}"
     return {
         "V-5": [f"{BUNDLE}: receipt.json: {shape}{named} (V-5); {RENEW}"],
         "W-9": [f"{WITNESS}: {sentence} (W-9)"],
@@ -282,6 +286,10 @@ JUDGED = {
         without("body.scenarios.1.reference_status"),
         says(f"receipt.json: no reference run of the scenarios [{SCENARIO!r}] (V-5); {RENEW}"),
     ),
+    "a refusal that is null": (
+        holds("body.scenarios.1.checked.refusal", None),
+        says(f"receipt.json: the checked run of scenario {SCENARIO!r} refused a frame (V-5)"),
+    ),
     "an extra refusal": (
         holds("body.scenarios.1.checked.refusal", {"t": 0.0}),
         says(f"receipt.json: the checked run of scenario {SCENARIO!r} refused a frame (V-5)"),
@@ -329,6 +337,9 @@ class MalformedReceipts(unittest.TestCase):
         ):
             with self.subTest(missing):
                 self.assertEqual(self.checks.answers(change), refused_for_shape(missing))
+
+    def test_a_failure_that_is_no_object_is_refused_by_every_check(self):
+        self.assertEqual(self.checks.answers(caught_with_a_list), refused_for_shape())
 
     def test_another_kind_of_receipt_is_refused_by_every_check(self):
         for path, value in (
@@ -407,28 +418,38 @@ def renamed(value: object, name: str):
     return value
 
 
+def reader_knows(name: str):
+    """The reader, and nothing else, changed to read `new_<name>` where the format had `name`."""
+    read = vector_receipt.member
+
+    def member(parent, wanted, kind=object):
+        return read(parent, f"new_{name}" if wanted == name else wanted, kind)
+
+    return mock.patch.object(vector_receipt, "member", member)
+
+
+REQUIRED_NAMES = sorted({path.rsplit(".", 1)[-1] for path in REQUIRED})
+
+
 class ChangeOfTheFormat(unittest.TestCase):
     """The engine writes a member under another name. Each check refuses the receipt through the
-    reader, and once the reader alone knows the new name, each accepts it again."""
+    reader, and once the reader alone knows the new name, each accepts it again. The gate's run of
+    every bundle has the same test in `test_verification_coverage.py`."""
 
     def test_a_renamed_member_is_changed_in_the_reader_alone(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         checks = Checks(Path(temporary.name))
-        read = vector_receipt.member
-        for name in sorted({path.rsplit(".", 1)[-1] for path in REQUIRED}):
+        for name in REQUIRED_NAMES:
 
             def write_new_name(document):
                 changed = renamed(document, name)
                 document.clear()
                 document.update(changed)
 
-            def read_new_name(parent, wanted, kind=object):
-                return read(parent, f"new_{name}" if wanted == name else wanted, kind)
-
             with self.subTest(name):
                 self.assertEqual(checks.answers(write_new_name), refused_for_shape(name))
-                with mock.patch.object(vector_receipt, "member", read_new_name):
+                with reader_knows(name):
                     self.assertEqual(checks.answers(write_new_name), ACCEPTED)
 
 

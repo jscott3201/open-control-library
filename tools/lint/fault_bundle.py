@@ -8,13 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from tools.lint.vector_receipt import (
-    RECEIPT_SCHEMA,
-    OtherReceipt,
-    ReceiptShape,
-    VectorReceipt,
-    read_vector_receipt,
-)
+from tools.lint.vector_receipt import UnreadableReceipt, VectorReceipt, read_vector_receipt
 from tools.point_resolution import PointCorpus
 
 NAMESPACE = "urn:open-control-library:bundle:"
@@ -284,14 +278,8 @@ def check_stamp(directory: Path, stamp: dict, paths: set[str]) -> None:
         check_score(receipt, paths)
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise ValueError(f"receipt.json: is not JSON: {error} (V-5); {UPDATE}") from error
-    except OtherReceipt as error:
-        raise ValueError(f"receipt.json: is {error} (V-5); {UPDATE}") from error
-    except ReceiptShape as error:
-        member = f": {error}" if error.missing else ""
-        raise ValueError(
-            f"receipt.json: does not have the shape of an {RECEIPT_SCHEMA} vector receipt"
-            f"{member} (V-5); {UPDATE}"
-        ) from error
+    except UnreadableReceipt as error:
+        raise ValueError(f"receipt.json: {error} (V-5); {UPDATE}") from error
     check_stamp_fields(receipt, stamp)
 
 

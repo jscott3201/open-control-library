@@ -455,6 +455,24 @@ class UpdateDigests(unittest.TestCase):
             with self.nothing_written(), self.assertRaisesRegex(ValueError, message):
                 self.run_command()
 
+    def test_a_receipt_of_another_shape_names_its_bundle(self):
+        def without_a_clock(command, cwd):
+            result = fake_oce.invoke(command, cwd)
+            if command[1] == "verify" and cwd.name == "HW-0003":
+                path = Path(command[-1]) / "receipt.json"
+                receipt = json.loads(path.read_bytes())
+                del receipt["body"]["clock"]
+                path.write_text(json.dumps(receipt))
+            return result
+
+        message = "^faults/hw/HW-0003: the receipt of oce verify .*: no member 'clock'$"
+        with (
+            mock.patch.object(digests, "invoke", without_a_clock),
+            self.nothing_written(),
+            self.assertRaisesRegex(ValueError, message),
+        ):
+            self.run_command()
+
     def test_a_write_that_fails_halfway_is_taken_back(self):
         edit(self.root, CARD, "\n---\n", "\n---\nOne more sentence.\n")
         new = self.root / "evidence/HW-0003/witnesses/mutants/extra.oce"

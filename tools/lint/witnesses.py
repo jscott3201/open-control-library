@@ -62,8 +62,8 @@ from tools.lint.fault_bundle import NAMESPACE, conditional_line, read_graph  # n
 from tools.lint.registry import read_rows  # noqa: E402
 from tools.lint.vector_receipt import (  # noqa: E402
     RECEIPT_SCHEMA,
-    OtherReceipt,
     ReceiptShape,
+    UnreadableReceipt,
     read_vector_receipt,
 )
 from tools.sampled_counter import (  # noqa: E402
@@ -1181,7 +1181,7 @@ def check_receipt(document: dict, listed: tuple[str, ...]) -> list[str]:
     an expectation. Each finding is one sentence."""
     try:
         receipt = read_vector_receipt(document)
-    except (OtherReceipt, ReceiptShape) as error:
+    except UnreadableReceipt as error:
         return [unreadable_receipt(error, "W-9")]
     findings = []
     if receipt.comparison != "exact":
@@ -1217,11 +1217,12 @@ def check_receipt(document: dict, listed: tuple[str, ...]) -> list[str]:
     return findings
 
 
-def unreadable_receipt(error: OtherReceipt | ReceiptShape, rule: str) -> str:
+def unreadable_receipt(error: UnreadableReceipt, rule: str) -> str:
     """The finding on a receipt that `read_vector_receipt` refuses."""
-    if isinstance(error, OtherReceipt):
-        return f"the receipt is {error} ({rule})"
-    return f"the receipt does not have the {RECEIPT_SCHEMA} vector shape ({rule})"
+    if isinstance(error, ReceiptShape):
+        shape = f"{RECEIPT_SCHEMA} vector shape{error.missing}"
+        return f"the receipt does not have the {shape} ({rule})"
+    return f"the receipt {error} ({rule})"
 
 
 def check_mutant(oce: Path, root: Path, folder: Folder, name: str, scratch: Path) -> None:
@@ -1645,7 +1646,7 @@ def replay_only_findings(document: dict, listed: tuple[str, ...]) -> list[str]:
                 " nothing of the replay-only mutants (W-17)"
             ]
         mutants = receipt.score().entries
-    except (OtherReceipt, ReceiptShape) as error:
+    except UnreadableReceipt as error:
         return [unreadable_receipt(error, "W-17")]
     findings = []
     if tuple(mutant.path for mutant in mutants) != listed:

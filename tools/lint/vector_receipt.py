@@ -2,18 +2,24 @@
 
 Three checks judge a receipt: V-5 (`fault_bundle.check_stamp`), W-9 (`witnesses.check_receipt`) and
 W-17 (`witnesses.replay_only_findings`). Each hands the parsed JSON to `read_vector_receipt` and
-judges the parts it gets back, so the names and the nesting of the format's members are written
-here and nowhere in those checks. A change of the format at an advance of `ENGINE_PIN` is made here.
-One thing stays outside: `witnesses.describe`, which W-12 shares, words a failure record for a
-finding. The format is `docs/design/vectors.md` of the engine, "The receipt".
+judges the parts it gets back. So do the stamp (`fault_bundle.stamp_fields`, `update_digests.py`)
+and the totals of the gate's run (`verification_coverage.verify_bundle`). For these, a change of the
+format at an advance of `ENGINE_PIN` is made here. The format is `docs/design/vectors.md` of the
+engine, "The receipt".
 
-**What the reader checks.** That the document is a vector receipt, that every member a check judges
-is there, and that each object, list, name and path is one, and the count of passed scenarios an
-integer. It checks the whole shape for every check: W-17 does not judge `comparison`, and refuses a
-receipt without it.
+**Who else reads a receipt.** These name members of the format themselves, and such a change has to
+look at them too: W-12 (`witnesses.check_equivalent`), `witnesses.describe`, which words a failure
+record, `update_digests.failures`, `trees.claimed_ids`, which also reads the receipts of older
+commits, and `receipt_outcome` of `tools/simharness/harness.py`.
+
+**What the reader checks.** That the document is a vector receipt, that every member those checks
+judge is there, and that each object, list, name and path is one, and the count of passed scenarios
+an integer. It checks the whole shape for every check: W-17 does not judge `comparison`, and refuses
+a receipt without it.
 
 **What it leaves to the checks.** Every value: a status, a count or a flag is handed over as the
-JSON holds it, of whatever type, and the check that wants `pass`, 0 or true refuses the rest. It also
+JSON holds it, of whatever type, and each check compares it with the value that it wants. That is
+Python's `==`, so where a check wants the count 0 it also takes `false` and `0.0`. The reader also
 leaves them the members that say in which execution modes a scenario ran, because V-5 names the run
 that is missing: a receipt of engine 0.13.0 or earlier has none of them. A member that no check
 judges is not read, so an extra one is no finding here; V-4 compares a bundle's receipt byte for
@@ -26,17 +32,24 @@ RECEIPT_SCHEMA = "oce/receipt/v1"
 VECTORS_KIND = "vectors"
 
 
-class OtherReceipt(ValueError):
+class UnreadableReceipt(ValueError):
+    """The reader refuses the document. The text says why, to follow the name of the receipt."""
+
+
+class OtherReceipt(UnreadableReceipt):
     """The document is a receipt of another schema or kind."""
 
 
-class ReceiptShape(ValueError):
-    """The document does not have the shape of a vector receipt. `missing` names the member that is
-    not there; it is None when a member is there and is not what the format puts there."""
+class ReceiptShape(UnreadableReceipt):
+    """The document does not have the shape of a vector receipt. `missing` ends the finding with
+    the member that is not there; it is empty when one is there and is not what the format puts
+    there."""
 
     def __init__(self, missing: str | None = None):
-        super().__init__(f"no member {missing!r}" if missing else "a member of another type")
-        self.missing = missing
+        self.missing = f": no member {missing!r}" if missing else ""
+        super().__init__(
+            f"does not have the shape of an {RECEIPT_SCHEMA} vector receipt{self.missing}"
+        )
 
 
 @dataclass(frozen=True)
@@ -161,10 +174,10 @@ def read_score(score: dict) -> Score:
 
 
 def read_vector_receipt(document: object) -> VectorReceipt:
-    """The parts of a parsed receipt; `OtherReceipt` or `ReceiptShape` when it is not one."""
+    """The parts of a parsed receipt; `UnreadableReceipt` when it is not one."""
     document = typed(document, dict)
     if (member(document, "schema"), member(document, "kind")) != (RECEIPT_SCHEMA, VECTORS_KIND):
-        raise OtherReceipt(f"not an {RECEIPT_SCHEMA} vector receipt")
+        raise OtherReceipt(f"is not an {RECEIPT_SCHEMA} vector receipt")
     body = member(document, "body", dict)
     totals = member(member(body, "totals", dict), "scenarios", dict)
     return VectorReceipt(
