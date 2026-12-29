@@ -77,22 +77,39 @@ class Host:
             same = []
         return min((c.time for c in same), default=earliest)
 
-    def explained(self, m: Message, time: float, used: list[Message]) -> bool:
-        """Whether a notification reports what the read `m`, which counts for `time`, shows: one of
-        that time, or a later one that arrived after the host asked and no later than the delivery
-        delay after the answer. A device time cannot lie before the question, so for an answer with
-        one the later time is enough."""
+    def lost(self, m: Message, time: float, before: object, used: list[Message]) -> float | None:
+        """None where a notification explains the read `m`, which counts for `time` and differs from
+        `before`, the value held until then. Else when the host knows that a change was lost.
+
+        A notification of the same time or a later one explains what it reports too. For an answer
+        without a time, a later one must have arrived after the host asked. In both cases it arrives
+        no later than the delivery delay after the answer. None that reports `before` may lie
+        between the two. One that arrives after that delay still counts from then on."""
+        limit = m.time + self.delay
+        if self.wrong in ("as merged", "a lost change at once"):
+            limit = m.arrived
         if self.wrong == "the new value is a lost change":
-            return False
-        same = [c for c in used if c.change and c.value == m.value]
-        if any(c.time == time for c in same):
-            return True
+            return limit
+        early = self.wrong == "an earlier notification explains"
+        # The read comes before the notifications of its time. `used` has the order of arrival.
+        after = [c for c in used if c.change and (c.time >= time or early)]
+        after.sort(key=lambda c: c.time)
+        back = []  # when each notification of the old value arrived
+        for c in after:
+            if c.value == before:
+                back.append(c.arrived)
+            if c.value == m.value and (c.time == time or self.in_reach(m, c)):
+                if not back or self.wrong in ("as merged", "a return between is no matter"):
+                    return None
+                return max(limit, min(back))
+        return limit
+
+    def in_reach(self, m: Message, c: Message) -> bool:
+        """Whether the notification `c` arrived in the time in which it can explain the read `m`."""
         if self.wrong == "as merged":
             return False
         limit = NEVER if self.wrong == "no limit" else m.time + self.delay
-        early = self.wrong == "an earlier notification explains"
-        asked = -NEVER if m.asked is None else m.asked
-        return any((c.time > time or early) and asked < c.arrived <= limit for c in same)
+        return (m.asked is None or c.arrived > m.asked) and c.arrived <= limit
 
     def readings(self, messages: list[Message]) -> list[Reading]:
         """The readings that the rule uses, in the order of their times."""
@@ -127,16 +144,15 @@ class Host:
             if result:
                 previous = result[-1]
                 held = last.change
+                gone_out = time + self.set_time + self.delay
                 for m in entries:
                     if m.change or m.value == previous.value:
                         continue
-                    if self.explained(m, time, used):
-                        # The old value counts as read up to this answer.
-                        held |= m is last and self.wrong != "as merged"
-                    elif m is not last:  # known when no notification can explain it any more
-                        at_once = self.wrong in ("as merged", "a lost change at once")
-                        doubts.append((time, m.arrived if at_once else m.time + self.delay))
-                gone_out = time + self.set_time + self.delay
+                    known = self.lost(m, time, previous.value, used)
+                    if known is not None:
+                        doubts.append((time, known))
+                    # Without a doubt the old value counts as read up to this answer.
+                    held |= m is last and self.wrong != "as merged"
                 held &= not any(previous.time < t <= time and k <= gone_out for t, k in doubts)
             result.append(Reading(time, last.value, held))
         return result

@@ -479,19 +479,148 @@ class LateAndTogether(unittest.TestCase):
         self.used(host, *messages)
         self.assertFalse(host.readings(messages)[1].held)
 
+    def test_a_return_between_an_answer_and_a_notification(self):
+        """#533, 1. The notification of the old value came back between the two, so the one after it
+        tells of another change, and the change that the answer shows was lost."""
+
+        def held(*messages, set_time=30, **kwargs):
+            host = Host(60, set_time=set_time, delay=20, **kwargs)
+            self.used(host, *messages)
+            return host.readings(list(messages))[1].held
+
+        on, off = read(0, True), read(40, False, asked=39)
+        self.assertTrue(held(on, off, change(55, False)))
+        self.assertFalse(held(on, off, change(45, True), change(55, False)))
+        # Equal times count in the order in which the host takes them.
+        self.assertFalse(held(on, off, change(40, True), change(55, False)))
+        self.assertFalse(held(on, off, change(55, True, 55), change(55, False, 56)))
+        self.assertTrue(held(on, off, change(55, False, 55), change(55, True, 56)))
+        self.assertFalse(held(on, read(40, False), change(40, True, 41), change(40, False, 42)))
+        # One that arrives after the delay of the answer counts while the frame has not gone out.
+        late = on, off, change(45, True, 64), change(55, False)
+        self.assertFalse(held(*late))
+        self.assertTrue(held(*late, set_time=3))  # that frame went out at 63
+        # A third mode between the two does not matter, the old mode does. The place of the answer
+        # is before the 4, because no notification up to its stamp reports the 5.
+        old, answer = read(0, 3), read(13, 5, asked=10)
+        for between, expected in (([], True), ([change(12, 3)], False), ([change(12, 6)], True)):
+            messages = [old, change(11, 4), *between, answer, change(14, 5)]
+            self.assertEqual(held(*messages, drops=False), expected)
+
+    def test_a_return_between_the_two_would_hide_a_fault(self):
+        """#533, 1, on the rule. Three times an hour a fan stops for 45 s and again for 45 s, with a
+        run of 10 s between. The notification of the first stop is lost, and an answer shows it
+        after 40 s. The notification of the second stop comes in time for that answer."""
+        rule, end = RULES["TOWER-0003"], 3 * HOUR
+        stops = range(600, end, 1200)
+        messages = [
+            read(t + 1, True, asked=t)
+            for t in range(0, end, 30)
+            if not any(stop - 1 <= t <= stop + 101 for stop in stops)
+        ]
+        for t in stops:
+            messages += [read(t + 40, False, asked=t + 39), change(t + 45, True)]
+            messages += [change(t + 55, False), change(t + 100, True)]
+        host = rule.host(set_time=30, delay=20)
+        self.used(host, *messages)
+        self.assertEqual(alarm(rule.run(host.frames(host.values(messages), end))), 4620)
+        host.wrong = "a return between is no matter"
+        self.assertIsNone(alarm(rule.run(host.frames(host.values(messages), end))))
+
+    def test_an_answer_with_a_device_time_before_the_question(self):
+        """#533, 1. A gateway returns the value of its last sample. The answer keeps that time. As
+        an answer without a time it would show a start that never happened."""
+        for asked, expected in ((None, []), (35, [36])):
+            answer = read(25, True, 36) if asked is None else read(36, True, asked=asked)
+            host = Host(60, delay=20)
+            messages = [read(0, True), change(30, False), answer]
+            self.assertEqual(rises(self.used(host, *messages)), expected)
+        # The notification arrived before the host asked, and it is later than the answer.
+        host = Host(60, set_time=30, delay=20)
+        messages = [read(0, True), change(34, False), read(33, False, 36)]
+        self.assertEqual(self.used(host, *messages), [(0, True), (33, False), (34, False)])
+        self.assertTrue(host.readings(messages)[1].held)
+        # A notification with the very time of the answer follows it and explains it too.
+        messages = [read(0, True), change(33, False, 34), read(33, False, 36)]
+        self.assertEqual(self.used(host, *messages), [(0, True), (33, False)])
+        self.assertTrue(host.readings(messages)[1].held)
+
+    def test_an_answer_that_overtakes_two_changes(self):
+        """#533, a limit that the cards name. A sound unit makes 6 changes an hour, and passes mode
+        4 for 1 s each time. The answer shows the new mode before both notifications. With a set
+        time of 0 the unit alarms. With one of 30 s the 4 goes as a dropout, and half the changes
+        count."""
+        end = 6 * HOUR
+        for fid, false_alarm in {"AHU-0004": 6600, "FCU-0001": 7200}.items():
+            messages, plain, mode = [read(0, 3)], [read(0, 3)], 3
+            for t in range(300, end, 1200):
+                mode = 8 - mode
+                told = [change(t + 2, 4), change(t + 3, mode)]
+                messages += [read(t + 1, mode, asked=t - 1), *told]
+                plain += told
+            for set_time, expected, count, gone in ((0, false_alarm, 54, 0), (30, None, 18, 18)):
+                with self.subTest(fid, set_time=set_time):
+                    host = RULES[fid].host(set_time=set_time, delay=5)
+                    self.used(host, *messages)
+                    values, taken = host.clean(host.readings(messages))
+                    self.assertEqual((changes(values), len(taken)), (count, gone))
+                    self.assertEqual(alarm(RULES[fid].run(host.frames(values, end))), expected)
+                    self.assertEqual(changes(host.values(plain)), 36)
+
+    def test_a_notification_from_before_the_question(self):
+        """#533, a limit that the cards name. The off of 9 arrives at 15, and the answer to the
+        question of 10 says on. The answer goes before the off, which stands until the re-read."""
+        host = Host(60, set_time=30, delay=8)
+        messages = [read(0, True), change(9, False, 15), read(12, True, asked=10), read(70, True)]
+        self.assertEqual(self.used(host, *messages), [(0, True), (9, False), (70, True)])
+        self.assertFalse(host.readings(messages)[2].held)
+
+    def test_with_no_lost_message_the_host_counts_the_true_changes(self):
+        """States of 60 to 200 s with dropouts of 1 to 5 s, and re-reads around each change. A flag
+        always counts right. A mode does when no answer overtakes a dropout and the next change."""
+        for seed in range(1200):
+            rng = random.Random(seed)
+            mode, stamped, timed = seed % 2, seed // 2 % 2, seed // 4 % 2
+            delay, others = rng.choice((4, 8, 20)), (3, 4, 5) if mode else (True, False)
+            state = 3 if mode else False
+            edges, t, true = [(-1, state)], 40, 0
+            for _ in range(8):
+                t += rng.randint(60, 200)
+                state = rng.choice([x for x in others if x != state])
+                edges.append((t, state))
+                true += 1
+                if rng.random() < 0.7 and (mode or state):
+                    t += rng.randint(60, 200)
+                    edges.append((t, rng.choice([x for x in others if x != state])))
+                    t += rng.randint(1, 5)
+                    edges.append((t, state))
+            messages, last = [read(0, edges[0][1])], 0
+            for time, value in edges[1:]:
+                last = max(last + 1, time + rng.randint(0, delay // 2))
+                messages.append(change(last if stamped else time, value, last))
+            asks = [q + rng.randint(-3, 3) for q, _ in edges[1:]] + list(range(33, t + 60, 30))
+            for q in asks:
+                [(time, value)] = polled(edges, [q + rng.randint(0, delay // 4)])
+                arrived = time + rng.randint(0, delay // 4)
+                asked = None if timed else q
+                messages.append(read(time if timed else arrived, value, arrived, asked))
+            with self.subTest(seed=seed):
+                host = Host(60, set_time=30, delay=delay, drops=not mode)
+                self.assertEqual(changes(host.values(messages)), true)
+
     def test_a_notification_an_hour_later_would_hide_a_fault(self):
         """#533, 1, on the rule. A fan starts 8 times an hour and is off for 45 s each time, longer
-        than the set time. The notification of each stop is lost, but not that of the last one. A
-        re-read shows each stop after 20 s. If the last notification could explain them all, each
-        off time would count from its re-read, 25 s, and go."""
-        rule, end = RULES["TOWER-0003"], 4 * HOUR
+        than the set time. No notification comes but that of the last stop. Re-reads show each stop
+        after 20 s and the run after it after 46 s. If the last notification could explain them all,
+        each off time would count from its re-read, 26 s, and go."""
+        rule, end = RULES["TOWER-0003"], 3 * HOUR
         stops = range(610, end, 450)
         messages = [read(0, True)]
         for t in range(30, end, 30):
             if not any(stop - 1 <= t <= stop + 45 for stop in stops):
                 messages.append(read(t + 1, True, asked=t))
         for t in stops:
-            messages += [read(t + 20, False, asked=t + 19), change(t + 45, True)]
+            messages += [read(t + 20, False, asked=t + 19), read(t + 46, True, asked=t + 45)]
         messages.append(change(stops[-1] + 1, False))
         host = rule.host(set_time=30, delay=5)
         self.used(host, *messages)
@@ -560,7 +689,7 @@ class LateAndTogether(unittest.TestCase):
         """#533, 1. The answer of 30 says 5 and goes to the time 11. The frame for 11 goes out at 41
         and the notification of 5 comes at 45, in time for the answer. A host that did not wait for
         it would leave in the frame a state that a replay takes out."""
-        messages = [read(0, 3), change(11, 4), change(15, 3), read(30, 5, asked=10), change(45, 5)]
+        messages = [read(0, 3), change(11, 4), read(15, 3), read(30, 5, asked=10), change(45, 5)]
         host = Host(20, set_time=10, delay=20, drops=False)
         self.used(host, *messages)
         host.wrong = "a lost change at once"
@@ -730,6 +859,10 @@ class LateAndTogether(unittest.TestCase):
             if any(not m.change and m.value is not None for m in messages):
                 with self.subTest(seed=seed):
                     self.used(host, *messages)
+
+
+def changes(values: list[tuple]) -> int:
+    return sum(a[1] != b[1] for a, b in zip(values, values[1:]))
 
 
 def in_the_hour(times: list[float], t: float) -> int:
