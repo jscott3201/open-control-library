@@ -34,12 +34,12 @@ texts:
           During a stop, and until the plant has settled again, every frame carries the last settled
           values, also one on a sample instant.
   period:
-    from: The sample period is
+    from: The sample period is the parameter
     to: the whole multiples of that value.
     paragraphs:
       - - >-
-          The sample period is {param}, {step} s as shipped. Where the site sets another value, the
-          sample instants are the whole multiples of that value.
+          The sample period is the parameter {param}, {step} s as shipped. Where the site sets
+          another value, the sample instants are the whole multiples of that value.
 cards:
   CHW-0002: {texts: [clock, zero, stop, period], groups: [], step: 604800, param: evaluation_window}
   CHW-0003: {texts: [clock, zero, stop, period], groups: [], step: 259200, param: evaluation_window}
